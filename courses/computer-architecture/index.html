@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터구조·디지털 논리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1 id="컴퓨터구조-디지털-논리">컴퓨터구조·디지털 논리</h1>
+<h2 id="주교재와-구성">주교재와 구성</h2>
+<p>David A. Patterson, John L. Hennessy, <em>Computer Organization and Design RISC-V Edition: The Hardware Software Interface</em>, 2판, Morgan Kaufmann, ISBN 9780128203316. <a href="https://shop.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6">출판사 목차</a></p>
+<p>본문의 추상화와 성능 → 명령어 → 컴퓨터 산술 → 프로세서 → 메모리 계층 → 병렬 프로세서 순서를 따른다. 디지털 논리 부록 A는 데이터패스 직전에 읽고, 입출력은 여러 장을 연결하는 보충 주차로 둔다. 실습에서는 RV32I 명령어 일부와 동작을 단순화한 Python 모형을 사용한다. 정수 가감산 실습에는 C11 컴파일러가 필요하다.</p>
+<p>표의 쪽수는 해당 판본의 인쇄 쪽수이며, 각 주차에서 읽을 절의 시작 또는 해당 소주제가 나오는 쪽이다.</p>
+<h2 id="강의계획">강의계획</h2>
+<ul>
+<li>선수 지식 — C 기초, 배열과 포인터</li>
+<li>수업 구성 — 18주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 논리 회로에서 명령어 실행까지 설명하고, 파이프라인·캐시·주소 변환이 프로그램의 동작에 미치는 영향을 계산한다.</li>
+<li>평가 초안 — 주차 실습 35%, 중간 평가 25%, 기말 프로젝트 40%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>교재 범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">컴퓨터 추상화와 성능</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a></td>
+<td>1장 §1.1–1.6 · 3, 29쪽</td>
+<td>프로그램에서 ISA와 하드웨어까지</td>
+<td>실행 시간, 명령 수, CPI, 클록 주기의 관계를 계산한다.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">RISC-V 명령어와 피연산자</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a></td>
+<td>2장 §2.1–2.3, §2.6–2.7 · 68, 73, 95, 98쪽</td>
+<td>레지스터, 산술, 적재·저장, 분기</td>
+<td>소형 ISA에서 배열 합 코드를 손으로 실행한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">RISC-V 명령 인코딩과 함수 호출</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a></td>
+<td>2장 §2.5, §2.8, §2.12 · 87, 104, 131쪽</td>
+<td>I형 명령 인코딩, ra, 호출 규약</td>
+<td>RV32I addi를 인코딩하고 중첩 호출의 복귀 주소를 추적한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">부호 있는 정수와 가감산</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a></td>
+<td>2장 §2.4, 3장 §3.2 · 80, 190쪽</td>
+<td>이진수, 2의 보수, 부호와 오버플로</td>
+<td>8비트 덧셈의 결과·올림·부호 오버플로를 예측한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">곱셈·나눗셈과 부동소수점</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a></td>
+<td>3장 §3.3–3.5 · 193, 199, 208쪽</td>
+<td>시프트 곱셈, 몫과 나머지, IEEE 754 단정밀도</td>
+<td>정수 연산을 비트로 추적하고 32비트 실수의 필드를 읽는다.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">게이트·조합회로와 ALU</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a></td>
+<td>부록 A §A.2–A.5 · A-4, A-9, A-26쪽</td>
+<td>진리표, 게이트, 조합 회로</td>
+<td>반가산기·전가산기 진리표를 만든다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">클록·레지스터와 상태기계</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a></td>
+<td>부록 A §A.7–A.10 · A-47, A-49, A-66쪽</td>
+<td>플립플롭, 레지스터, 상태 전이</td>
+<td>클록별 카운터 상태를 추적한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">RISC-V 데이터패스와 제어</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a></td>
+<td>4장 §4.1–4.5 · 254, 261, 269, 282쪽</td>
+<td>ALU, 레지스터 파일, 제어 신호</td>
+<td>load와 branch의 데이터 경로와 제어 신호를 그린다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">파이프라인과 해저드</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a></td>
+<td>4장 §4.6–4.9 · 283, 296, 313, 325쪽</td>
+<td>단계, 처리량, 데이터·제어 해저드</td>
+<td>정지와 포워딩을 적용해 사이클 표를 비교한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">예외·인터럽트와 명령어 수준 병렬성</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a></td>
+<td>4장 §4.10–4.11 · 333, 340쪽</td>
+<td>동기 예외, 비동기 인터럽트, 특권</td>
+<td>타이머 인터럽트 전후 PC와 저장 상태를 그린다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">중간 평가</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a></td>
+<td>1–4장과 부록 A 복습 · 29, 87, 190, 283, A-4쪽</td>
+<td>회로에서 파이프라인까지</td>
+<td>주어진 명령열의 레지스터 상태와 사이클 수를 계산한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">메모리 기술과 지역성</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a></td>
+<td>5장 §5.1–5.2, §5.4 · 388, 392, 412쪽</td>
+<td>시간·공간 지역성, 평균 접근 시간</td>
+<td>배열 순회 순서를 바꾸고 주소 접근 기록을 비교한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">캐시 구성과 성능</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a></td>
+<td>5장 §5.3–5.4 · 398, 412쪽</td>
+<td>태그, 인덱스, 블록, 연관도</td>
+<td>같은 주소열에서 직접 매핑과 2-way의 적중률을 비교한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">가상 주소·TLB·가상 메모리</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a></td>
+<td>5장 §5.6–5.8 · 436, 440, 464쪽</td>
+<td>페이지 테이블, TLB, 페이지 폴트</td>
+<td>주소 변환과 TLB 미스를 손으로 추적한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">입출력과 저장장치</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a></td>
+<td>보충 · 1장 §1.4, 4장 §4.10, 5장 §5.11 복습 · 16, 333, 479쪽</td>
+<td>메모리 매핑 I/O, 폴링, DMA</td>
+<td>폴링과 인터럽트 방식의 타임라인을 비교한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">멀티코어와 병렬 성능</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a></td>
+<td>5장 §5.10, 6장 §6.2–6.6, §6.11 · 475, 522, 537, 542, 561쪽</td>
+<td>멀티코어, 캐시 일관성, 암달의 법칙</td>
+<td>병렬 비율을 변화시켜 최대 속도 향상을 계산한다</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="week17/session1_theory.html">종합 실습 · 프로세서와 캐시</a> · <a href="week17/session2_lab.html" aria-label="17주차 실습">실습</a></td>
+<td>4장 §4.3, 5장 §5.3–5.4 복습 · 261, 398, 412쪽</td>
+<td>명령어 실행에서 메모리 접근까지</td>
+<td>시뮬레이터의 명령어 기록과 캐시 통계를 검증한다</td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="week18/session1_theory.html">기말 발표</a> · <a href="week18/session2_lab.html" aria-label="18주차 실습">실습</a></td>
+<td>1장 §1.6, 6장 §6.11 복습 · 29, 561쪽</td>
+<td>모델 검증과 결과 해석</td>
+<td>예상과 측정 결과가 다른 사례를 설명한다</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="기말-프로젝트">기말 프로젝트</h2>
+<p>소형 명령어 시뮬레이터에 직접 매핑 캐시를 연결하고 동일 프로그램의 실행 기록과 적중률을 비교하는 프로젝트를 제출한다.</p>
+<p>제출물은 결과 보고서, 실행 또는 계산 절차, 원본 기록을 포함한다. 개념의 정확성 40%, 근거의 타당성 35%, 재현 가능성 25%로 평가한다.</p>
+
+</main>
+</body>
+</html>
