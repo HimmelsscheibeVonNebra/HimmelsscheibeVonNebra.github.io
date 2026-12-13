@@ -7,37 +7,44 @@ const configurations = {
   network: {
     root: "/python-lab/",
     filename: "course-trace.py",
-    program: `set -eu
-dir=$(mktemp -d)
-trap 'rm -rf "$dir"' EXIT
-printf 'course lab\n' > "$dir/index.html"
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$dir" > "$dir/server.log" 2>&1 &
-server=$!
-trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; rm -rf "$dir"' EXIT
-python3 - <<'PY'
-import socket
-import time
+    program: `python3 -u - <<'PY'
+from contextlib import redirect_stderr, redirect_stdout
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import StringIO
+from pathlib import Path
+import runpy
+from tempfile import TemporaryDirectory
+from threading import Thread
 
-for attempt in range(40):
-    try:
-        with socket.create_connection(("127.0.0.1", 8000), timeout=0.5):
-            break
-    except OSError:
-        time.sleep(0.1)
-else:
-    raise SystemExit("실습 HTTP 서버 시작 실패")
+def verify(path, expected_status, expected_exit):
+    output = StringIO()
+    with redirect_stdout(output), redirect_stderr(output):
+        result = trace["main"](path)
+    evidence = output.getvalue()
+    print(evidence, end="")
+    if result != expected_exit or expected_status not in evidence:
+        raise SystemExit("관찰값이 기댓값과 다릅니다.")
+
+trace = runpy.run_path("/mnt/host/course-trace.py")
+with TemporaryDirectory() as directory:
+    Path(directory, "index.html").write_text("course lab")
+    handler = partial(SimpleHTTPRequestHandler, directory=directory)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        trace["main"].__globals__["PORT"] = server.server_port
+        thread = Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            print("=== 정상 경로 · 예상 HTTP 200 ===")
+            verify("/", "응답 헤더: 200", 0)
+            print("=== 없는 경로 · 예상 HTTP 404 ===")
+            verify("/missing-example", "응답 헤더: 404", 0)
+        finally:
+            server.shutdown()
+            thread.join()
+    print("=== 서버 종료 후 · 예상 TCP 연결 거부 ===")
+    verify("/", "TCP 연결 실패", 1)
 PY
-echo '=== 경로 / · 예상 HTTP 200 ==='
-python3 /mnt/host/course-trace.py /
-echo '=== 없는 경로 · 예상 HTTP 404 ==='
-python3 /mnt/host/course-trace.py /missing-example
-kill "$server"
-wait "$server" 2>/dev/null || true
-echo '=== 서버 종료 후 · 예상 TCP 연결 거부 ==='
-if python3 /mnt/host/course-trace.py /; then
-  echo '오류: 종료된 서버에 연결되었습니다.'
-  exit 1
-fi
 `,
   },
 };
