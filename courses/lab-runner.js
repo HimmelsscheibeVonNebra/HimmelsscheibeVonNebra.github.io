@@ -31,7 +31,7 @@ if (panel) {
       const source = await response.text();
       const exit = runner === "python"
         ? await runPython(source, { onOutput, onStatus, signal })
-        : await (await import("./guest-runner.js")).runGuest(runner, source, { onOutput, onStatus, signal });
+        : await (await import("./guest-runner.js?v=2")).runGuest(runner, source, { onOutput, onStatus, signal });
       onStatus(exit === 0 ? "실행 완료" : `실행 종료 · 종료 상태 ${exit}`);
     } catch (error) {
       onStatus(error.message || String(error));
