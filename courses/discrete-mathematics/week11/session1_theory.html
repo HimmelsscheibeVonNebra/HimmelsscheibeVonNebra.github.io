@@ -3,38 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 그래프의 정의와 연결성 · HimmelsscheibeVonNebra</title>
+<title>11주차 · 그래프 모델링·연결성·너비 우선 탐색 · 이산수학</title>
 <link rel="stylesheet" href="/courses/course.css">
+<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">이산수학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
 <main>
-<h1 id="11주차-그래프의-정의와-연결성">11주차 · 그래프의 정의와 연결성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>교재 범위</strong> — 4장 §4.1 · 233쪽</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="간선 — AB · BC · 차수 — A:1 B:2 C:1 D:0 · 차수 합 — 4 = 2 × 2"><figcaption>무방향 간선 한 개는 양 끝 정점의 차수에 각각 기여합니다.</figcaption></figure>
+<h1 id="11주차-그래프-모델링-연결성-너비-우선-탐색">11주차 · 그래프 모델링·연결성·너비 우선 탐색</h1>
+<figure class="concept"><img src="concept.png" width="960" height="244" alt="정점과 간선 → 거리 층 → 경로"><figcaption>정점과 간선 → 거리 층 → 경로</figcaption></figure>
+<p><strong>교재 범위</strong> — 4장 §4.1 · 233쪽, CLRS Ch 20 응용</p>
+<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch11.html">후속 알고리즘 강의</a></p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul>
-<li>그래프와 차수에 해당하는 개념과 관찰값을 설명한다.</li>
-<li>연결성과 홀수 차수에 해당하는 규칙을 예제에 적용하고 각 단계의 근거를 기록한다.</li>
+<li>정점과 간선의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+<li>거리 층을 판서 예제에 적용하고 결과를 예측한다.</li>
+<li>경로의 근거를 반례나 계산 기록으로 설명한다.</li>
 </ul>
-<h2 id="이론-1교시-그래프와-차수">이론 1교시 · 그래프와 차수</h2>
-<p>무방향 단순 그래프에서 한 간선은 두 끝점의 차수에 1씩 기여한다.</p>
-<p><strong>확인 문제</strong> — 간선 AB, BC와 고립 정점 D가 있는 그래프를 그린다. 계산하거나 실행하기 전에 먼저 어떤 값이나 상태를 기록해야 하는지 적는다.</p>
-<h2 id="이론-2교시-연결성과-홀수-차수">이론 2교시 · 연결성과 홀수 차수</h2>
-<p>경로가 있는 정점끼리 연결 성분을 이룬다. 차수 합은 짝수이므로 홀수 차수 정점 수는 짝수다.</p>
-<p><strong>적용 문제</strong> — 차수와 연결 성분을 구하고 차수 합 정리를 검산한다.</p>
+<h2 id="이론-1교시-정점과-간선">이론 1교시 · 정점과 간선</h2>
+<p>그래프를 정의할 때 방향, 중복 간선, 가중치, 고립 정점을 명시한다. 무방향 단순 그래프에서는 간선 하나가 양 끝의 차수를 하나씩 늘리므로 차수의 합은 2|E|다. 인접 리스트는 그래프를 훑는 비용을 정점과 간선의 수로 설명하기 좋다.</p>
+<h2 id="이론-2교시-거리-층에서-경로까지">이론 2교시 · 거리 층에서 경로까지</h2>
+<p>BFS는 FIFO 큐를 사용하며 거리 d층을 거리 d+1층보다 앞에서 처리한다. 처음 방문한 경로가 최소 간선 수라는 성질은 간선 비용이 같을 때 성립한다. 부모 정보를 함께 저장하면 목표에서 출발까지 거슬러 올라갈 수 있다.</p>
 <h2 id="판서-예제">판서 예제</h2>
-<ol>
-<li>AB는 A와 B에 1씩, BC는 B와 C에 1씩 더한다</li>
-<li>D는 맞닿은 간선이 없어 차수 0이다</li>
-<li>차수 합 4와 간선 수의 두 배 4를 비교하며 D는 단독 연결 성분으로 기록한다</li>
-</ol>
-<h2 id="풀이와-토의">풀이와 토의</h2>
-<p>차수는 1,2,1,0이고 연결 성분은 {A,B,C}, {D}다.</p>
-<p>어떤 가정을 사용했는지 표시하고, 입력이나 조건 하나를 바꿨을 때 결론이 어떻게 달라지는지 토의한다.</p>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-
+<p>A에서 B,C가 거리 1이고 B와 C가 모두 D와 이웃이면 D는 거리 2다. B부터 큐에 넣으면 D의 부모가 B가 될 수 있다. 이웃 순서를 바꾸면 부모는 달라질 수 있으나 최소 거리는 그대로다.</p>
+<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<p>BFS에서 방문 표시를 큐에 넣을 때 해야 하는 이유를, 마름모 그래프의 D가 두 번 들어가는 경우로 설명하라. 인접 리스트의 정점과 간선당 처리 횟수도 적어라.</p>
+<p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
+<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
 </main>
 </body>
 </html>

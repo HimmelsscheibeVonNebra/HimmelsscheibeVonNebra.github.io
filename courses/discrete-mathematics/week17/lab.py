@@ -1,10 +1,25 @@
-def multiply(left, right):
-    coefficients = [0] * (len(left) + len(right) - 1)
-    for i, a in enumerate(left):
-        for j, b in enumerate(right):
-            coefficients[i + j] += a * b
-    return coefficients
+# %% 1단계 · 나머지 전이
+from math import gcd
+a,b=252,105
+original=gcd(a,b)
+while b:
+    a,b=b,a%b
+    assert gcd(a,b)==original
+    print(a,b)
 
-assert multiply([1, 1, 1], [1, 1]) == [1, 2, 2, 1]
-assert multiply([1, 1, 1], [1, 0, 1]) == [1, 1, 2, 1, 1]
-print("PASS 생성함수 곱의 계수")
+# %% 2단계 · 베주 계수 구하기
+def extended(a,b):
+    if not b:
+        return a,1,0
+    gcd,x,y=extended(b,a%b)
+    return gcd,y,x-(a//b)*y
+
+for a,b in ((17,43),(12,18)):
+    gcd,x,y=extended(a,b)
+    assert a*x+b*y==gcd
+    print(a,b,gcd,x,y)
+
+# %% 3단계 · 역원 존재 판정
+for a,modulus in ((17,43),(6,15)):
+    inverses = [x for x in range(modulus) if a*x % modulus == 1]
+    print(a,modulus,inverses)

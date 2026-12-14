@@ -3,38 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · 트리와 신장 트리 · HimmelsscheibeVonNebra</title>
+<title>12주차 · 유향 그래프·DFS와 위상 순서 · 이산수학</title>
 <link rel="stylesheet" href="/courses/course.css">
+<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">이산수학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
 <main>
-<h1 id="12주차-트리와-신장-트리">12주차 · 트리와 신장 트리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>교재 범위</strong> — 4장 §4.2 · 247, 253쪽</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="탐색 시작 — 정점 0 · 처음 방문한 간선 — 0–1 · 0–2 · 2–3 · 신장 트리 — 정점 4 · 간선 3"><figcaption>첫 방문 간선만 남기면 탐색으로 신장 트리를 만들 수 있습니다.</figcaption></figure>
+<h1 id="12주차-유향-그래프-dfs와-위상-순서">12주차 · 유향 그래프·DFS와 위상 순서</h1>
+<figure class="concept"><img src="concept.png" width="960" height="244" alt="선행 조건 → 위상 순서 → 순환 증거"><figcaption>선행 조건 → 위상 순서 → 순환 증거</figcaption></figure>
+<p><strong>교재 범위</strong> — 4장 §4.1 · 233쪽 응용, CLRS Ch 20</p>
+<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch11.html">후속 알고리즘 강의</a></p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul>
-<li>트리와 신장 트리에 해당하는 개념과 관찰값을 설명한다.</li>
-<li>탐색과 증명에 해당하는 규칙을 예제에 적용하고 각 단계의 근거를 기록한다.</li>
+<li>선행 조건의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+<li>위상 순서을 판서 예제에 적용하고 결과를 예측한다.</li>
+<li>순환 증거의 근거를 반례나 계산 기록으로 설명한다.</li>
 </ul>
-<h2 id="이론-1교시-트리와-신장-트리">이론 1교시 · 트리와 신장 트리</h2>
-<p>트리는 연결되고 순환이 없는 무방향 그래프다. 정점이 n개이면 간선은 n−1개다.</p>
-<p><strong>확인 문제</strong> — 삼각형에 꼬리 간선 하나가 붙은 그래프를 탐색한다. 계산하거나 실행하기 전에 먼저 어떤 값이나 상태를 기록해야 하는지 적는다.</p>
-<h2 id="이론-2교시-탐색과-증명">이론 2교시 · 탐색과 증명</h2>
-<p>정점을 처음 방문한 간선만 남기면 시작점에서 도달한 정점들을 연결하고 순환을 만들지 않는다. 잎 제거로 간선 수를 귀납 증명할 수도 있다.</p>
-<p><strong>적용 문제</strong> — 탐색 순서를 바꿔 다른 신장 트리를 만들고 검산한다.</p>
+<h2 id="이론-1교시-선행-조건">이론 1교시 · 선행 조건</h2>
+<p>유향 간선 u→v는 진입과 진출을 구별한다. 위상 정렬에서는 모든 간선이 결과의 앞쪽에서 뒤쪽으로 향한다. 순환이 있으면 한 정점이 결국 자기보다 먼저여야 하는 모순이 생겨 위상 순서가 없다.</p>
+<h2 id="이론-2교시-위상-순서에서-순환-증거까지">이론 2교시 · 위상 순서에서 순환 증거까지</h2>
+<p>진입차수 0을 제거하는 알고리즘의 불변식은 현재 목록에서 제거한 정점의 모든 선행 조건이 이미 처리되었다는 것이다. DFS에서는 탐색 중인 정점으로 가는 역방향 간선이 순환의 단서다. 내부 재귀 상태, 완료 상태를 구분해야 서로 다른 가지로 가는 간선을 잘못 판정하지 않는다.</p>
 <h2 id="판서-예제">판서 예제</h2>
-<ol>
-<li>0을 방문하고 1과 2의 첫 방문 간선을 남긴다</li>
-<li>1에서 2로 이어진 간선은 이미 방문했으므로 추가하지 않는다</li>
-<li>2에서 처음 방문하는 3의 간선을 추가하여 4개 정점과 3개 간선을 얻는다</li>
-</ol>
-<h2 id="풀이와-토의">풀이와 토의</h2>
-<p>정점 4개에서 탐색 추가 간선은 3개다.</p>
-<p>어떤 가정을 사용했는지 표시하고, 입력이나 조건 하나를 바꿨을 때 결론이 어떻게 달라지는지 토의한다.</p>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-
+<p>A→B, A→C, B→D, C→D에서는 A가 첫 번째, D가 마지막이며 B와 C의 순서는 선택할 수 있다. D→A를 추가하면 A→B→D→A가 순환이다.</p>
+<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<p>모든 유한 DAG에 진입차수 0인 정점이 있다는 사실을 증명하라. 진입차수가 0인 정점이 없다면 이전 정점을 반복해 따라갈 때 어떤 일이 생기는가?</p>
+<p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
+<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
 </main>
 </body>
 </html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20주차 3단계 · 비교 실험과 평가 · 이산수학</title>
+<link rel="stylesheet" href="/courses/course.css">
+<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session1_theory.html">이론 교안</a><a href="session2_lab.html">실험 목차</a></nav></header>
+<main>
+<h1 id="20주차-3단계-비교-실험과-평가">20주차 3단계 · 비교 실험과 평가</h1>
+<h2 id="예측하기">예측하기</h2>
+<p>별·경로·삼각형에서 근사비를 예상한다.</p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="experiment-03.py" data-runner="python">
+<h2 id="lab-console-title">실험 코드</h2>
+<p><label for="stage-code">코드 또는 입력을 바꿔 실행할 수 있습니다.</label></p>
+<textarea id="stage-code" data-editor rows="13" wrap="off" spellcheck="false">from itertools import combinations
+cases={&quot;별&quot;:[(0,1),(0,2),(0,3)],&quot;경로&quot;:[(0,1),(1,2),(2,3)],&quot;삼각형&quot;:[(0,1),(1,2),(2,0)]}
+for name, pairs in cases.items():
+    edges=[set(e) for e in pairs]
+    vertices=sorted(set.union(*edges))
+    optimum=next(k for k in range(len(vertices)+1)
+                 if any(all(e.intersection(s) for e in edges) for s in combinations(vertices,k)))
+    approximate=set()
+    for e in edges:
+        if not e &amp; approximate:
+            approximate |= e
+    assert optimum&lt;=len(approximate)&lt;=2*optimum
+    print(name,optimum,len(approximate),len(approximate)/optimum)
+</textarea>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<button type="button" data-reset>원본 코드</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<details><summary>기본 입력의 출력</summary><pre>별 1 2 2.0
+경로 2 4 2.0
+삼각형 2 2 1.0</pre></details>
+<noscript><p>브라우저 실행에는 JavaScript가 필요합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=3"></script>
+<h2 id="입력-바꾸기">입력 바꾸기</h2>
+<p>빈 그래프와 정점 여섯 개 그래프를 추가하고, 항상 두 배 이하인 이유를 관찰과 증명으로 나누어 작성한다.</p>
+<h2 id="결과-설명">결과 설명</h2>
+<p>바꾼 입력, 실행 결과, 바뀐 이유를 기록한다. 코드에서 검사가 통과하더라도 그 조건을 만족하는 일반 증명은 이론 교안의 정의에 따라 따로 작성한다.</p>
+<p><a href="session2_lab.html">실험 목차로 돌아가기</a> · <a href="session2_lab.html">실험 목차</a></p>
+</main>
+</body>
+</html>

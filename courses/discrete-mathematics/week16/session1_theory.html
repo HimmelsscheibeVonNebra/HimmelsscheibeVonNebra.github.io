@@ -3,38 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 유향 그래프와 위상 정렬 · HimmelsscheibeVonNebra</title>
+<title>16주차 · 이분 그래프·Hall 조건·증가 경로 · 이산수학</title>
 <link rel="stylesheet" href="/courses/course.css">
+<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">이산수학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
 <main>
-<h1 id="16주차-유향-그래프와-위상-정렬">16주차 · 유향 그래프와 위상 정렬</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>교재 범위</strong> — 보충 · 4장 §4.1 복습 · 233쪽</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="진입차수 0 — A를 먼저 제거 · 다음 후보 — B와 C · 마지막 — D"><figcaption>모든 선행 정점이 제거된 뒤에 D를 배치합니다.</figcaption></figure>
+<h1 id="16주차-이분-그래프-hall-조건-증가-경로">16주차 · 이분 그래프·Hall 조건·증가 경로</h1>
+<figure class="concept"><img src="concept.png" width="960" height="244" alt="배정 제약 → Hall 증거 → 매칭 개선"><figcaption>배정 제약 → Hall 증거 → 매칭 개선</figcaption></figure>
+<p><strong>교재 범위</strong> — 4장 §4.6 · 283쪽</p>
+<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch17.html">후속 알고리즘 강의</a></p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul>
-<li>위상 정렬과 이분성에 해당하는 개념과 관찰값을 설명한다.</li>
-<li>실패의 증거에 해당하는 규칙을 예제에 적용하고 각 단계의 근거를 기록한다.</li>
+<li>배정 제약의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+<li>Hall 증거을 판서 예제에 적용하고 결과를 예측한다.</li>
+<li>매칭 개선의 근거를 반례나 계산 기록으로 설명한다.</li>
 </ul>
-<h2 id="이론-1교시-위상-정렬과-이분성">이론 1교시 · 위상 정렬과 이분성</h2>
-<p>DAG에서는 선행 간선의 시작점이 끝점보다 앞서는 순서를 만들 수 있다. 진입차수 0인 정점부터 제거하는 법을 쓴다.</p>
-<p><strong>확인 문제</strong> — A→B, A→C, B→D, C→D에 순서를 준다. 계산하거나 실행하기 전에 먼저 어떤 값이나 상태를 기록해야 하는지 적는다.</p>
-<h2 id="이론-2교시-실패의-증거">이론 2교시 · 실패의 증거</h2>
-<p>위상 정렬이 불가능하면 유향 순환이 있다. 무방향 그래프의 2색칠 불가능을 설명할 때는 홀수 길이 순환을 찾는다.</p>
-<p><strong>적용 문제</strong> — D→A를 추가하고 순환을 한 개 제시한다.</p>
+<h2 id="이론-1교시-배정-제약">이론 1교시 · 배정 제약</h2>
+<p>이분 매칭은 왼쪽과 오른쪽 정점 사이의 간선 중 끝점을 공유하지 않는 집합이다. 더 붙일 간선이 없는 극대 매칭과 간선 수가 가장 많은 최대 매칭을 구분한다. 이미 배정된 항목을 재배정해야 더 큰 해가 나오는 경우가 있다.</p>
+<h2 id="이론-2교시-hall-증거에서-매칭-개선까지">이론 2교시 · Hall 증거에서 매칭 개선까지</h2>
+<p>왼쪽 전체를 덮는 매칭의 필요충분조건은 모든 왼쪽 부분집합 S에 |N(S)|≥|S|인 것이다. 필요성은 S의 서로 다른 원소가 서로 다른 이웃을 필요로 한다는 사실로 보인다. 증가 경로는 비매칭 간선과 매칭 간선을 번갈아 지나며 양 끝이 미배정 상태다. 경로 위 간선의 소속을 뒤집으면 크기가 1 증가한다.</p>
 <h2 id="판서-예제">판서 예제</h2>
-<ol>
-<li>처음 진입차수 0인 A를 제거한다</li>
-<li>B와 C의 진입차수가 동시에 0이므로 둘의 순서는 바꿀 수 있다</li>
-<li>D는 두 선행 정점이 모두 제거된 뒤에만 목록에 놓인다</li>
-</ol>
-<h2 id="풀이와-토의">풀이와 토의</h2>
-<p>A,B,C,D와 A,C,B,D가 가능하다. 추가 후 A→B→D→A가 순환한다.</p>
-<p>어떤 가정을 사용했는지 표시하고, 입력이나 조건 하나를 바꿨을 때 결론이 어떻게 달라지는지 토의한다.</p>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a> · <a href="../week17/session1_theory.html">17주차 →</a></p>
-
+<p>A–x, B–x, B–y에서 B–x 하나만 고르면 극대다. 그러나 미배정 A에서 x, 현재 배정을 따라 B, 그리고 미배정 y로 가는 증가 경로가 있다. 매칭을 뒤집으면 A–x와 B–y가 남는다.</p>
+<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<p>왼쪽 3개, 오른쪽 3개에서 각각의 왼쪽 정점에 이웃이 한 개 이상 있어도 완전한 배정이 불가능한 예를 설계하고 Hall 위반 집합을 작성하라.</p>
+<p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
+<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
 </main>
 </body>
 </html>

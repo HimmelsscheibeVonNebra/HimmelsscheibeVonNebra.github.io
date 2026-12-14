@@ -3,31 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 조합과 조합적 증명 · HimmelsscheibeVonNebra</title>
+<title>4주차 · 합·곱의 법칙과 탐색 공간 · 이산수학</title>
 <link rel="stylesheet" href="/courses/course.css">
+<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">이산수학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
 <main>
-<h1 id="4주차-조합과-조합적-증명">4주차 · 조합과 조합적 증명</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>교재 범위</strong> — 1장 §1.2–1.5 · 70, 81, 89, 103쪽</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="4개 중 2개 — 특정 원소 기준 분할 · 원소 포함 — 3개 중 1개 · 원소 제외 — 3개 중 2개"><figcaption>같은 대상을 두 갈래로 세어 파스칼 항등식을 얻습니다.</figcaption></figure>
+<h1 id="4주차-합-곱의-법칙과-탐색-공간">4주차 · 합·곱의 법칙과 탐색 공간</h1>
+<figure class="concept"><img src="concept.png" width="960" height="244" alt="선택 순서 → 후보 수 → 열거 비용"><figcaption>선택 순서 → 후보 수 → 열거 비용</figcaption></figure>
+<p><strong>교재 범위</strong> — 1장 §1.1, §1.3 · 57, 81쪽</p>
+<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch05.html">후속 알고리즘 강의</a></p>
 <h2 id="학습-목표">학습 목표</h2>
 <ul>
-<li>같은 대상을 두 방식으로 세고 열거로 검산한다.</li>
+<li>선택 순서의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+<li>후보 수을 판서 예제에 적용하고 결과를 예측한다.</li>
+<li>열거 비용의 근거를 반례나 계산 기록으로 설명한다.</li>
 </ul>
-<h2 id="이론-1교시-선택과-순서">이론 1교시 · 선택과 순서</h2>
-<p>서로 다른 n개 중 r개를 순서 있게 고르면 n!/(n−r)!이다. 순서를 구분하지 않는 조합은 각 선택의 r!개 재배열을 합친다.</p>
-<h2 id="이론-2교시-두-가지-세기">이론 2교시 · 두 가지 세기</h2>
-<p>한 원소의 포함 여부로 r-부분집합을 나누면 파스칼 항등식이 나온다. 같은 물건 m개를 k개 항목에 배분하는 경우는 m개의 별과 k−1개의 막대의 배치로 바꾼다.</p>
+<h2 id="이론-1교시-선택-순서">이론 1교시 · 선택 순서</h2>
+<p>서로 겹치지 않는 경우를 합할 때는 합의 법칙, 한 결정 다음에 여러 결정이 이어질 때는 곱의 법칙을 적용한다. 결정마다 선택 수가 달라지면 분기별 곱을 합한다. 한 대상을 여러 순서로 만드는 경우에는 같은 대상을 몇 번 세는지도 따져야 한다.</p>
+<h2 id="이론-2교시-후보-수에서-열거-비용까지">이론 2교시 · 후보 수에서 열거 비용까지</h2>
+<p>n개 중 서로 다른 r개를 나열하면 n(n−1)…(n−r+1)개다. 순서를 버리면 각 조합에서 r!개의 나열이 나오므로 r!로 나눈다. 완전탐색을 설계할 때 후보 하나의 검증 비용과 후보 수를 따로 분석한다.</p>
 <h2 id="판서-예제">판서 예제</h2>
-<p>4원소 중 2개를 고를 때 특정 원소를 포함하는 3가지와 포함하지 않는 3가지를 더해 6을 얻는다.</p>
-<h2 id="적용-문제와-풀이">적용 문제와 풀이</h2>
-<p>동일한 물건 4개를 구별되는 3상자에 넣는 경우를 세고, 각 상자에 한 개 이상 넣는 경우와 비교한다.</p>
-<p>빈 상자 허용은 C(6,2)=15이다. 모두 한 개씩 먼저 넣으면 남은 한 개의 상자를 고르는 3가지다.</p>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-
+<p>5명 중 팀장과 기록자를 뽑으면 역할 순서가 있어 5×4=20가지다. 두 역할 없이 두 명의 팀을 뽑으면 10가지다. 전체 팀을 확인하는 비용과 역할을 붙인 후보를 확인하는 비용은 같은 명세에서 비교해야 한다.</p>
+<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<p>0~9로 만드는 서로 다른 숫자 세 자리 코드 중 첫 자리가 0이 아닌 경우를 세고, 첫 자리 0을 허용하는 코드와 비교하라.</p>
+<p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
+<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
 </main>
 </body>
 </html>

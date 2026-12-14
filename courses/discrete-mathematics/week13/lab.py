@@ -1,13 +1,18 @@
-from itertools import combinations, product
+# %% 1단계 · 간선 제거의 효과
+edges = {("A","B"),("B","C"),("A","C")}
+for removed in (set(), {("A","C")}, {("A","C"),("B","C")}):
+    current = edges-removed
+    print(sorted(current), "간선 수", len(current))
 
-def colorable(vertices, edges, number_of_colors):
-    return any(all(colors[u] != colors[v] for u, v in edges)
-               for colors in product(range(number_of_colors), repeat=vertices))
+# %% 2단계 · 절단을 건너는 간선
+edges = [(1,"A","B"),(2,"B","C"),(4,"A","C")]
+left = {"A"}
+crossing = sorted(e for e in edges if (e[1] in left) != (e[2] in left))
+print("후보", crossing, "최소", crossing[0])
 
-triangle = [(0, 1), (1, 2), (2, 0)]
-square = [(0, 1), (1, 2), (2, 3), (3, 0)]
-assert len(list(combinations(range(5), 2))) > 3 * 5 - 6
-assert not colorable(3, triangle, 2)
-assert colorable(3, triangle, 3)
-assert colorable(4, square, 2)
-print("PASS 평면성 간선 상한과 정점 색칠")
+# %% 3단계 · 작은 그래프에서 최적성 확인
+from itertools import combinations
+edges = [(1,"A","B"),(2,"B","C"),(4,"A","C")]
+for selected in combinations(edges,2):
+    assert len({v for _,u,w in selected for v in (u,w)}) == 3
+    print(selected, "비용", sum(weight for weight,_,_ in selected))

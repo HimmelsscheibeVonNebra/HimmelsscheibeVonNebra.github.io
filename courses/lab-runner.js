@@ -4,6 +4,11 @@ if (panel) {
   const stop = panel.querySelector("[data-stop]");
   const status = panel.querySelector("[role=status]");
   const output = panel.querySelector("pre");
+  const editor = panel.querySelector("[data-editor]");
+  panel.querySelector("[data-reset]")?.addEventListener("click", () => {
+    editor.value = editor.defaultValue;
+    editor.focus();
+  });
   let active;
   let count = 0;
 
@@ -26,9 +31,12 @@ if (panel) {
     stop.disabled = false;
     onStatus(runner === "python" ? "브라우저 Python 환경 준비 중…" : "기존 실습실의 Linux 부팅 중…");
     try {
-      const response = await fetch(panel.dataset.labSource, { signal });
-      if (!response.ok) throw new Error("실습 코드를 불러오지 못했습니다.");
-      const source = await response.text();
+      let source = editor?.value;
+      if (!editor) {
+        const response = await fetch(panel.dataset.labSource, { signal });
+        if (!response.ok) throw new Error("실습 코드를 불러오지 못했습니다.");
+        source = await response.text();
+      }
       const exit = runner === "python"
         ? await runPython(source, { onOutput, onStatus, signal })
         : await (await import("./guest-runner.js?v=2")).runGuest(runner, source, { onOutput, onStatus, signal });

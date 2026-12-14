@@ -1,20 +1,20 @@
-def check(actual, expected):
-    if actual != expected:
-        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")
-    print(f"PASS {actual!r}")
+# %% 1단계 · 완화 순서 추적
+edges = [("A","B",2),("A","C",5),("C","B",-4)]
+d = {"A":0,"B":float("inf"),"C":float("inf")}
+for u,v,w in edges:
+    d[v] = min(d[v],d[u]+w)
+    print((u,v), dict(d))
 
+# %% 2단계 · 도달 불가능 상태
+edges = [(0,1,2),(2,3,-10)]
+d = [0,float("inf"),float("inf"),float("inf")]
+for _ in range(len(d)-1):
+    for u,v,w in edges:
+        d[v] = min(d[v],d[u]+w)
+print(d)
 
-groups = [{0, 1, 2}, {3, 4, 5}]
-edges = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)]
-check([sum(v in edge for edge in edges) for v in range(6)], [2] * 6)
-check(all(any(set(edge) <= group for group in groups) for edge in edges), True)
-
-def uses_each_edge_once(edges, trail):
-    normalize = lambda u, v: tuple(sorted((u, v)))
-    traversed = [normalize(u, v) for u, v in zip(trail, trail[1:])]
-    return sorted(traversed) == sorted(normalize(u, v) for u, v in edges)
-
-
-triangle = [(0, 1), (1, 2), (2, 0)]
-check(uses_each_edge_once(triangle, [0, 1, 2, 0]), True)
-check(uses_each_edge_once(triangle, [0, 1, 0, 2]), False)
+# %% 3단계 · 최단 거리 증명서
+edges = [("A","B",2),("A","C",5),("C","B",-4)]
+for values in ({"A":0,"B":1,"C":5},{"A":0,"B":2,"C":5}):
+    violations = [(u,v) for u,v,w in edges if values[v]>values[u]+w]
+    print(values, "위반", violations)
