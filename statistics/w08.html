@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 표본분포와 중심극한정리 — Statistics Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='20' font-weight='700' fill='%23ffffff'%3E%CF%83%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">σ</span><span>Statistics Lab</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">목차</span><span class="toc-title">파이썬으로 배우는 통계학 · 21주</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="w01.html"><span class="toc-num">1</span><span>데이터와 기술통계</span></a></li>
+          <li><a href="w02.html"><span class="toc-num">2</span><span>분포의 모양과 시각화</span></a></li>
+          <li><a href="w03.html"><span class="toc-num">3</span><span>두 변수의 관계</span></a></li>
+          <li><a href="w04.html"><span class="toc-num">4</span><span>확률과 조건부 확률</span></a></li>
+          <li><a href="w05.html"><span class="toc-num">5</span><span>이산확률변수와 분포</span></a></li>
+          <li><a href="w06.html"><span class="toc-num">6</span><span>연속확률변수와 정규분포</span></a></li>
+          <li><a href="w07.html"><span class="toc-num">7</span><span>결합분포와 확률변수의 합</span></a></li>
+          <li><a href="w08.html" aria-current="page"><span class="toc-num">8</span><span>표본분포와 중심극한정리</span></a></li>
+          <li><a href="w09.html"><span class="toc-num">9</span><span>점추정</span></a></li>
+          <li><a href="w10.html"><span class="toc-num">10</span><span>구간추정</span></a></li>
+          <li><a href="w11.html"><span class="toc-num">11</span><span>부트스트랩</span></a></li>
+          <li><a href="w12.html"><span class="toc-num">12</span><span>가설검정의 논리</span></a></li>
+          <li><a href="w13.html"><span class="toc-num">13</span><span>평균 비교</span></a></li>
+          <li><a href="w14.html"><span class="toc-num">14</span><span>범주형 자료 분석</span></a></li>
+          <li><a href="w15.html"><span class="toc-num">15</span><span>분산분석</span></a></li>
+          <li><a href="w16.html"><span class="toc-num">16</span><span>비모수 검정</span></a></li>
+          <li><a href="w17.html"><span class="toc-num">17</span><span>단순선형회귀</span></a></li>
+          <li><a href="w18.html"><span class="toc-num">18</span><span>다중회귀</span></a></li>
+          <li><a href="w19.html"><span class="toc-num">19</span><span>로지스틱 회귀</span></a></li>
+          <li><a href="w20.html"><span class="toc-num">20</span><span>베이즈 추론</span></a></li>
+          <li><a href="w21.html"><span class="toc-num">21</span><span>종합 실습: 자료 분석 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="주차 바로가기">
+        <a href="w01.html" title="중심·산포 · 데이터와 기술통계">1</a>
+        <a href="w02.html" title="시각화 · 분포의 모양과 시각화">2</a>
+        <a href="w03.html" title="상관 · 두 변수의 관계">3</a>
+        <a href="w04.html" title="확률 · 확률과 조건부 확률">4</a>
+        <a href="w05.html" title="이산분포 · 이산확률변수와 분포">5</a>
+        <a href="w06.html" title="정규분포 · 연속확률변수와 정규분포">6</a>
+        <a href="w07.html" title="결합분포 · 결합분포와 확률변수의 합">7</a>
+        <a href="w08.html" aria-current="page" title="CLT · 표본분포와 중심극한정리">8</a>
+        <a href="w09.html" title="추정량 · 점추정">9</a>
+        <a href="w10.html" title="신뢰구간 · 구간추정">10</a>
+        <a href="w11.html" title="재표본추출 · 부트스트랩">11</a>
+        <a href="w12.html" title="p값 · 가설검정의 논리">12</a>
+        <a href="w13.html" title="t검정 · 평균 비교">13</a>
+        <a href="w14.html" title="카이제곱 · 범주형 자료 분석">14</a>
+        <a href="w15.html" title="ANOVA · 분산분석">15</a>
+        <a href="w16.html" title="순위 · 비모수 검정">16</a>
+        <a href="w17.html" title="최소제곱 · 단순선형회귀">17</a>
+        <a href="w18.html" title="다중회귀 · 다중회귀">18</a>
+        <a href="w19.html" title="분류 · 로지스틱 회귀">19</a>
+        <a href="w20.html" title="베이즈 · 베이즈 추론">20</a>
+        <a href="w21.html" title="프로젝트 · 종합 실습: 자료 분석 프로젝트">21</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="page">
+    <header class="page-head">
+      <div class="page-head-top">
+        <span class="eyebrow">8주차 · Part III · 표본과 추정 · CLT</span>
+        <nav class="pager" aria-label="주차 이동"><a class="prev" href="w07.html">← 7주차</a> <a class="next" href="w09.html">9주차 →</a></nav>
+      </div>
+      <ol class="stepnav" aria-label="8주차 안에서 이동">
+        <li><a href="w08.html" aria-current="page" title="표본분포와 중심극한정리">개요</a></li>
+        <li><a href="w08-1.html" title="통계량의 표본분포와 표준오차">1단계</a></li>
+        <li><a href="w08-2.html" title="대수의 법칙">2단계</a></li>
+        <li><a href="w08-3.html" title="중심극한정리">3단계</a></li>
+        <li><a href="w08-4.html" title="중심극한정리가 느리거나 성립하지 않는 경우">4단계</a></li>
+        <li><a href="w08-5.html" title="연습: 표본비율의 분포와 여론조사의 오차한계">5단계</a></li>
+        <li><a href="w08-review.html" title="핵심 정리와 확인 문제">정리</a></li>
+      </ol>
+      <h1>표본분포와 중심극한정리</h1>
+      <div class="lead"><p>표본을 반복해 뽑아 표본평균의 분포를 만들고, 표준오차 σ/√n과 중심극한정리가 성립하는 경우와 성립하지 않는 경우를 시뮬레이션으로 확인한다</p></div>
+    </header>
+
+    <article class="notes narrow">
+      <h2>학습 목표</h2>
+      <ul>
+        <li>통계량이 표본마다 달라지는 확률변수임을 이해하고 표본분포와 표준오차를 설명한다</li>
+        <li>표본평균의 표준오차가 σ/√n임을 시뮬레이션으로 확인하고, 대수의 법칙과 연결한다</li>
+        <li>중심극한정리를 여러 모집단에서 확인하고 표본평균에 관한 확률을 정규분포로 계산한다</li>
+        <li>중심극한정리가 느리게 작동하거나 성립하지 않는 조건(심한 치우침, 무한 분산)을 구별한다</li>
+      </ul>
+      <h2>실습 단계</h2>
+      <p>한 쪽에 한 단계씩 실행한다. 각 단계의 노트북은 그 단계만으로 처음부터 끝까지 실행된다.</p>
+      <ol class="step-list">
+        <li><a href="w08-1.html">1단계 · 통계량의 표본분포와 표준오차</a><p>같은 모집단에서 표본을 1만 번 뽑아 표본평균의 분포를 만들고, 그 표준편차가 σ/√n과 같은지 확인한다.</p></li>
+        <li><a href="w08-2.html">2단계 · 대수의 법칙</a><p>표본이 커질수록 표본평균이 모평균에 가까워지는 과정을 누적평균 그래프로 보고, 벗어날 확률이 줄어드는 속도를 체비쇼프 부등식과 비교한다.</p></li>
+        <li><a href="w08-3.html">3단계 · 중심극한정리</a><p>균등·지수·이산 모집단에서 표본평균을 표준화한 분포가 n이 커지면서 표준정규분포에 가까워지는 것을 확인하고, 이를 이용해 표본평균의 확률을 계산한다.</p></li>
+        <li><a href="w08-4.html">4단계 · 중심극한정리가 느리거나 성립하지 않는 경우</a><p>심하게 치우친 로그정규 모집단에서 정규근사가 얼마나 느리게 맞아 가는지 보고, 분산이 없는 코시분포에서는 표본평균이 전혀 모이지 않음을 확인한다.</p></li>
+        <li><a href="w08-5.html">5단계 · 연습: 표본비율의 분포와 여론조사의 오차한계</a><p>표본비율의 표본분포를 시뮬레이션해 정규근사와 비교하고, 여론조사의 &quot;95% 신뢰수준에서 ±3.1%p&quot;가 어디서 나오는지 계산한다.</p></li>
+        <li><a href="w08-review.html">정리 · 핵심 정리와 확인 문제</a><p>핵심 정리를 읽고 제출 실습과 확인 문제를 푼다.</p></li>
+      </ol>
+      <p class="hero-actions">
+        <a class="btn primary" href="w08-1.html">1단계 시작 →</a>
+        <a class="btn" href="lite/lab/index.html?path=w08%2Fsampling_distributions.ipynb" target="_blank" rel="noopener">전체 노트북을 JupyterLab으로 열기 ↗</a>
+        <a class="btn" href="lite/files/w08/sampling_distributions.ipynb" download>.ipynb 받기</a>
+      </p>
+    </article>
+  </div>
+</body>
+</html>
