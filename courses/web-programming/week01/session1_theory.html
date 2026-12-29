@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 웹은 어떻게 동작하는가 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 웹은 어떻게 동작하는가</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — WHATWG URL 표준, RFC 9110(HTTP 의미)의 개요. MDN "웹의 동작 방식"</p>
+<p>이번 주에 푸는 문제: 주소창에 주소를 넣고 Enter를 누른 뒤 화면이 나오기까지 브라우저는 무슨 일을 하는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="링크 — ../img/logo.png · 기준 주소 — …/shows/list.html?page=2 · 절대 주소 — …com/img/logo.png"><figcaption>브라우저는 문서 안의 상대 주소를 지금 문서의 주소에 대어 절대 주소로 바꾼 뒤 요청을 보냅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>URL을 스킴, 호스트, 포트, 경로, 쿼리, 프래그먼트로 나누고 각 부분이 어디에 쓰이는지 설명한다.</li>
+<li>문서 안의 상대 주소를 기준 주소에 대어 절대 주소로 계산한다.</li>
+<li>주소 입력부터 첫 화면까지의 과정을 요청과 응답의 순서로 추적한다.</li>
+</ul>
+<h2>이론 1교시 · URL</h2>
+<p>웹의 모든 자원은 URL로 가리킨다. <code>https://shop.example.com:443/shows/list.html?page=2#top</code> 은 여섯 부분으로 나뉜다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>값</th>
+<th>쓰이는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스킴</td>
+<td><code>https</code></td>
+<td>어떤 프로토콜로 말할지</td>
+</tr>
+<tr>
+<td>호스트</td>
+<td><code>shop.example.com</code></td>
+<td>어느 서버인지 (DNS로 IP 주소를 찾는다)</td>
+</tr>
+<tr>
+<td>포트</td>
+<td><code>443</code></td>
+<td>서버의 어느 문인지. 생략하면 http는 80, https는 443</td>
+</tr>
+<tr>
+<td>경로</td>
+<td><code>/shows/list.html</code></td>
+<td>서버 안의 어느 자원인지</td>
+</tr>
+<tr>
+<td>쿼리</td>
+<td><code>page=2</code></td>
+<td>자원에 넘기는 <code>이름=값</code> 쌍 (<code>&amp;</code> 로 잇는다)</td>
+</tr>
+<tr>
+<td>프래그먼트</td>
+<td><code>top</code></td>
+<td>문서 안의 위치. <strong>서버로 보내지 않고</strong> 브라우저만 쓴다</td>
+</tr>
+</tbody>
+</table></div>
+<p>HTML 안의 주소는 대부분 상대 주소다. 브라우저는 지금 문서의 주소를 기준으로 삼아 절대 주소를 만든다. <code>/about</code> 처럼 <code>/</code> 로 시작하면 같은 호스트의 루트부터, <code>detail.html</code> 처럼 이름으로 시작하면 지금 문서가 든 폴더부터, <code>../</code> 는 한 폴더 위, <code>?page=3</code> 은 같은 문서에 쿼리만, <code>#seat</code> 는 같은 문서에 프래그먼트만 바꾼다. <code>//cdn.example.com/app.js</code> 는 스킴만 물려받는다. 기준 주소의 마지막 <code>/</code> 뒤는 "파일 이름"으로 보고 버리므로 <code>/shows</code> 와 <code>/shows/</code> 는 기준으로 쓸 때 결과가 다르다.</p>
+<p>스킴, 호스트, 포트 세 가지를 묶어 <strong>출처(origin)</strong> 라 한다. 경로가 달라도 이 셋이 같으면 같은 출처다. 출처는 12주차의 보안 정책과 9주차의 저장소가 "누구의 것인가"를 가르는 단위다.</p>
+<pre><code class="language-js">const u = new URL(&quot;../img/logo.png&quot;, &quot;https://shop.example.com/shows/list.html?page=2#top&quot;);
+u.href;       // &quot;https://shop.example.com/img/logo.png&quot;
+u.origin;     // &quot;https://shop.example.com&quot;
+new URL(&quot;https://shop.example.com/shows/list.html?page=2&quot;).searchParams.get(&quot;page&quot;);   // &quot;2&quot;
+</code></pre>
+<h2>이론 2교시 · 요청, 응답, 페이지 로딩</h2>
+<p>브라우저는 서버에게 HTTP 요청을 보내고 응답을 받는다. 요청에는 메서드(<code>GET</code>, <code>POST</code> …)와 경로, 헤더가 있고, 응답에는 상태 코드(200 성공, 301·302 다른 주소로, 304 바뀌지 않음, 404 없음, 500 서버 오류)와 헤더, 본문이 있다. 응답의 <code>Content-Type</code> 헤더가 본문을 무엇으로 해석할지 정한다. <code>text/html</code> 이면 문서로, <code>text/css</code> 면 스타일시트로, <code>application/json</code> 이면 데이터로 다룬다.</p>
+<pre><code>GET /shows/list.html?page=2 HTTP/1.1
+Host: shop.example.com
+Accept: text/html
+</code></pre>
+<p>주소를 입력한 뒤의 순서는 이렇다. ① 주소를 해석한다. ② 호스트 이름의 IP 주소를 DNS로 찾는다. ③ 서버와 연결을 맺는다(https면 암호화 협상까지). ④ HTML을 요청해 받는다. ⑤ HTML을 앞에서부터 읽으면서 그 안에서 발견한 CSS, 스크립트, 이미지의 주소를 절대 주소로 바꿔 <strong>각각 다시 요청</strong>한다. ⑥ 문서 구조와 스타일을 합쳐 화면을 그린다. 페이지 하나가 요청 하나가 아니라 수십 개의 요청으로 이루어진다는 점이 중요하다. 개발자 도구의 네트워크 탭에서 이 요청들을 순서대로 볼 수 있다.</p>
+<p>②~④의 속 내용(DNS, TCP, TLS, HTTP 메시지 형식)은 포털의 <a href="/courses/computer-network/">컴퓨터 네트워크</a>에서, 요청을 받은 서버가 하는 일은 <a href="/courses/backend/">백엔드 프로그래밍</a>에서 다룬다. 이 과목은 ①과 ⑤~⑥, 곧 브라우저 안에서 일어나는 일을 다룬다.</p>
+<p>lab.py는 표준 라이브러리의 주소 해석 함수를 쓰지 않고 주소를 직접 나누고 합치는 모형이다. 사용자 이름, IPv6 주소, 퍼센트 인코딩처럼 실제 URL 표준이 처리하는 경우는 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<p>기준 주소는 <code>https://shop.example.com/shows/list.html?page=2#top</code> 이다.</p>
+<ol>
+<li>기준 주소를 나누면 스킴 <code>https</code>, 호스트 <code>shop.example.com</code>, 포트 443(생략됨), 경로 <code>/shows/list.html</code>, 쿼리 <code>page=2</code>, 프래그먼트 <code>top</code> 이다.</li>
+<li><code>detail.html?id=7</code> 은 <code>https://shop.example.com/shows/detail.html?id=7</code>, <code>../img/logo.png</code> 는 <code>https://shop.example.com/img/logo.png</code>, <code>/about</code> 은 <code>https://shop.example.com/about</code> 이 된다.</li>
+<li><code>?page=3</code> 은 <code>…/shows/list.html?page=3</code> 으로 경로를 유지하고 프래그먼트를 버린다. <code>#seat</code> 는 <code>…/shows/list.html?page=2#seat</code> 로 쿼리까지 유지한다.</li>
+<li>링크 8개 가운데 기준 문서와 같은 출처는 5개다. <code>//cdn.example.com/app.js</code>(호스트가 다름), <code>http://shop.example.com/shows/</code>(스킴이 다름), <code>https://shop.example.com:8443/admin</code>(포트가 다름)은 다른 출처다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

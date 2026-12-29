@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 분산 시스템이란: 부분 고장과 고장 모형 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 분산 시스템이란: 부분 고장과 고장 모형</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1의 표를 계산기로 먼저 채운다(1 − 0.999ⁿ). 이어서 요청 손실과 응답 손실의 네 조합을 표로 그리고 각 칸의 확률과 클라이언트가 보는 결과(응답, 타임아웃)를 적는다. 위의 실행 버튼으로 lab.py를 돌려 정확한 확률 세 줄과 모의 실행의 횟수를 자기 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>one_call</code> 이 돌려주는 값은 (클라이언트가 본 것, 서버에서 실제로 일어난 일) 한 쌍이다. 클라이언트는 앞의 값만 볼 수 있다는 점을 확인한다. 모의 실행은 시드를 고정했으므로 몇 번을 돌려도 같은 횟수가 나온다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>P_LOSS</code> 를 <code>Fraction(1, 5)</code> 로 바꾸고 세 경과의 정확한 확률과 "타임아웃일 때 이미 실행됐을 확률"을 기록한다. 값이 바뀌므로 <code>assert</code> 의 기댓값도 손으로 계산해 고친다.</li>
+<li>노드의 고장 확률이 1/1000일 때, 적어도 한 대가 고장 날 확률이 처음으로 1/2을 넘는 노드 수를 반복문으로 찾는다.</li>
+<li>정확한 확률 계산에 "서버가 요청을 받은 뒤 실행 전에 멈출 확률 1/20"을 추가한다(<code>one_call</code> 의 두 번째 인수를 쓴다). 응답을 받을 확률과 타임아웃일 때 이미 실행됐을 확률을 다시 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 응답 16/25(0.64), 타임아웃·실행됨 4/25(0.16), 타임아웃·실행 안 됨 1/5(0.20)이고, 타임아웃일 때 실행됐을 확률은 4/9 ≈ 0.444다. 같은 시드의 모의 실행은 응답 1260회, 요청 손실 426회, 응답 손실 314회다. 과제 2의 답은 693대다. 과제 3에서 응답을 받을 확률은 9/10 × 19/20 × 9/10 = 1539/2000 ≈ 0.770, 타임아웃·실행됨은 171/2000, 타임아웃·실행 안 됨은 1/10 + 9/10 × 1/20 = 29/200이므로 타임아웃일 때 실행됐을 확률은 171/461 ≈ 0.371이다.</p>
+<p>어느 경우든 클라이언트는 타임아웃만으로 두 상황을 가르지 못한다. 손실률을 낮추면 타임아웃이 줄 뿐 모호함은 남는다. 그래서 "다시 보내도 안전한가"를 프로토콜이 따로 보장해야 하며, 이것이 2주차의 주제다.</p>
+<h2>제출물</h2>
+<p>네 조합의 확률표, 과제 1~3의 계산 과정과 실행 결과, 그리고 "타임아웃은 실패가 아니다"를 자기 말로 설명한 세 문장을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

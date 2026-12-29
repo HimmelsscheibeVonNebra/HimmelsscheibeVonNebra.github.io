@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 상호 배제와 리더 선출 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 상호 배제와 리더 선출</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>노드 1~5를 한 줄로 그리고 5번에 고장 표시를 한다. 2번이 선거를 시작했을 때 오가는 메시지를 종이에 순서대로 적고 종류별로 센다. 위의 실행 버튼으로 lab.py를 돌려 출력된 메시지 13줄과 비교한다. 큐에서 꺼내는 순서 때문에 줄의 순서는 자기 기록과 다를 수 있지만 종류별 개수는 같아야 한다. 아래 표에서 시작 노드별 메시지 수를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>bully</code> 에서 "타임아웃까지 OK가 없으면 리더"가 어느 줄에 해당하는지, <code>started</code> 집합이 왜 필요한지(같은 노드가 선거를 두 번 시작하지 않게 한다) 찾아 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>CRASHED</code> 를 <code>{4, 5}</code>, <code>STARTER</code> 를 1로 바꾼다. 새 리더, 불리의 종류별 메시지 수, 링의 메시지 수를 먼저 예측하고 실행해 확인한다(바뀐 값에 맞게 <code>assert</code> 를 고친다).</li>
+<li>아무도 고장 나지 않았는데 1번이 리더(5번)가 죽었다고 잘못 판단해 선거를 시작한 경우를 실행한다(<code>CRASHED = set()</code>). 메시지가 몇 개 쓰이는지, 결과적으로 무엇이 바뀌는지 적는다.</li>
+<li>판서 예제 4의 식 n(n−1)을 n = 3~8에 대해 <code>bully</code> 로 검산하는 반복문을 쓴다. 링 알고리즘의 메시지 수 2(n−1)과 나란히 표로 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 ELECTION 6, OK 3, COORDINATOR 4로 13개이고 새 리더는 4번이다. 과제 1에서 리더는 3번이고 불리의 메시지는 ELECTION 9, OK 3, COORDINATOR 4로 16개, 링은 살아 있는 3대가 두 바퀴를 돌려 6개다. 과제 2에서는 ELECTION 10, OK 10, COORDINATOR 4로 24개가 쓰이고 리더는 그대로 5번이다. 잘못된 의심 한 번이 메시지 24개짜리 선거를 일으키지만 결과는 바뀌지 않는다. 다만 선거 동안 리더가 하던 일이 멈출 수 있으므로 타임아웃을 너무 짧게 잡으면 안 된다. 과제 3의 값은 n = 3, 4, 5, 6, 7, 8에서 6, 12, 20, 30, 42, 56이고 링은 4, 6, 8, 10, 12, 14다. 불리는 최악의 경우 메시지가 노드 수의 제곱에 비례하고, 링은 노드 수에 비례하지만 메시지가 한 바퀴를 돌아야 하므로 시간이 노드 수에 비례한다.</p>
+<h2>제출물</h2>
+<p>메시지 추적 기록, 과제 1~3의 결과표와 코드, 타임아웃에 기대는 선출이 실제 네트워크에서 위험한 이유를 쓴 두 문장을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

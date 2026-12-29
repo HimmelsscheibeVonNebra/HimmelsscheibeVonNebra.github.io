@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · SPA 라우팅과 빌드 도구 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · SPA 라우팅과 빌드 도구</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 클라이언트 라우터, 브라우저의 방문 기록, 번들러의 의존 순서 계산을 줄인 파이썬 <strong>모형</strong>이다. <code>PATHS</code> 의 경로 7개가 어느 패턴에 맞을지, <code>MODULES</code> 의 그래프를 그려 번들 순서가 어떻게 될지 먼저 예측하고 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저의 방문 기록은 아무 페이지의 콘솔에서 확인한다. 주소창이 바뀌지만 네트워크 탭에 새 문서 요청이 생기지 않는 것을 본다.</p>
+<pre><code class="language-js">addEventListener(&quot;popstate&quot;, () =&gt; console.log(&quot;popstate:&quot;, location.pathname));
+history.pushState(null, &quot;&quot;, &quot;/shows&quot;);
+history.pushState(null, &quot;&quot;, &quot;/shows/42&quot;);       // 여기까지 popstate 는 찍히지 않는다
+history.back();                                  // popstate: /shows
+location.pathname.split(&quot;/&quot;);                    // [&quot;&quot;, &quot;shows&quot;]
+</code></pre>
+<p>이 상태에서 새로 고침을 누르면 브라우저가 <code>/shows</code> 를 서버에 요청한다. 그 사이트에 그런 경로가 없으면 404가 나온다. 모듈은 <code>main.js</code> 와 <code>format.js</code> 두 파일을 만들고 <code>&lt;script type="module" src="main.js"&gt;</code> 로 읽어, 네트워크 탭에서 <code>import</code> 한 파일이 따로 요청되는 것을 확인한다. 모듈은 <code>file://</code> 로 열면 읽히지 않으므로 그 폴더에서 <code>python3 -m http.server</code> 로 서버를 띄운다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ROUTES</code> 에 <code>/shows/:id/edit</code> 를 추가하고 <code>/shows/42/edit</code>, <code>/shows/new/edit</code>, <code>/shows/42/</code>, <code>/shows/42/x/y</code> 의 결과를 기록한다.</li>
+<li><code>/</code> 에서 <code>/shows</code>, <code>/shows/1</code>, <code>/shows/2</code> 로 이동한 뒤 뒤로 네 번 가면 각각 어디인지, 이어서 <code>go(+2)</code> 를 하면 어디인지 예측하고 <code>History</code> 로 확인한다.</li>
+<li><code>router.js</code> 가 <code>views/detail.js</code> 를 정적으로 <code>import</code> 하지 않게(동적 <code>import</code> 로 미루었다고 보고) 그래프에서 빼면 첫 번들의 순서와 크기가 어떻게 되는지 기록한다. <code>util/format.js</code> 가 <code>views/list.js</code> 를 <code>import</code> 하면 어떤 순환이 보고되는가? 프로젝트에서는 목록·상세·관심 화면에 주소를 주고 뒤로 가기가 되게 한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 <code>/shows/42/edit</code> 과 <code>/shows/new/edit</code> 은 둘 다 <code>/shows/:id/edit</code> 에 맞는다(id가 각각 <code>42</code>, <code>new</code>). 조각 수가 3이라 <code>/shows/new</code> 와는 비교되지 않는다. <code>/shows/42/</code> 는 끝의 <code>/</code> 를 떼어 <code>/shows/:id</code> 에, <code>/shows/42/x/y</code> 는 <code>*</code> 에 맞는다. 과제 2는 <code>/shows/1</code>, <code>/shows</code>, <code>/</code>, <code>/</code>(더 갈 곳이 없어 그대로), <code>go(+2)</code> 는 <code>/shows/1</code> 이다. 과제 3에서 첫 번들은 <code>util/http.js</code>, <code>api.js</code>, <code>util/format.js</code>, <code>views/list.js</code>, <code>router.js</code>, <code>main.js</code> 의 6개, 13kB가 된다. 상세 화면의 5kB는 그 화면에 들어갈 때 받는다. 순환은 <code>views/list.js → util/format.js → views/list.js</code> 다. 순환 의존은 모듈이 아직 준비되지 않은 상대를 쓰게 만들 수 있으므로 공통 부분을 제3의 모듈로 빼서 끊는다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 콘솔에서 확인한 <code>pushState</code>·<code>popstate</code> 기록, 프로젝트의 라우트 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

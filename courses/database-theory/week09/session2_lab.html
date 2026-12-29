@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 정규형과 BCNF 분해, 무손실 조인 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 정규형과 BCNF 분해, 무손실 조인</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1–4의 릴레이션마다 후보 키와 주요 속성을 먼저 구하고 정규형을 판정한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 키, 정규형, BCNF 분해 결과와 두 추적 표의 마지막 상태를 대조한다. 출력되는 추적 표는 더 바뀌지 않게 된 뒤의 표다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>CASES</code>에 7주차의 <code>("R5", "ABCDE", [("A", "BC"), ("CD", "E"), ("B", "D"), ("E", "A")])</code>를 추가한다. 정규형과 분해 결과를 기록하고, 모든 속성이 주요 속성인데도 BCNF가 아닌 이유를 적는다(마지막의 정규형 <code>assert</code>는 그대로 통과한다).</li>
+<li>R1을 {ABC, CD}로 나눈 분해와 {ABC, AD}로 나눈 분해를 <code>lossless("ABCD", […], CASES[0][2], show=True)</code>로 각각 검사한다. 결과가 다른 이유를 공통 속성으로 설명한다.</li>
+<li>R(A, B, C)의 인스턴스 {(1, 1, 1), (2, 1, 2)}를 AB와 BC로 추출한 뒤 자연 조인한다. 결과 튜플을 모두 적고 가짜 튜플을 표시한다. 이 인스턴스는 A → B를 만족하는가?</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 R5는 3NF다. B → D에서 B는 수퍼키가 아니지만 D가 주요 속성이라 3NF 조건은 통과하고 BCNF 조건은 통과하지 못한다. 분해 결과는 {BD, ABCE}다. 과제 2에서 {ABC, CD}는 손실, {ABC, AD}는 무손실이다. 앞의 공통 속성 C는 어느 쪽의 수퍼키도 아니고, 뒤의 공통 속성 A는 AD의 키다. 과제 3의 조인 결과는 (1, 1, 1), (1, 1, 2), (2, 1, 1), (2, 1, 2)의 4튜플이고 가운데 둘이 가짜다. 인스턴스는 A → B를 만족하지만, 공통 속성 B가 AB의 키도 BC의 키도 아니어서 손실이 생긴다.</p>
+<h2>제출물</h2>
+<p>릴레이션별 키·정규형 판정 표, 과제 2의 추적 표 두 개, 과제 3의 조인 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

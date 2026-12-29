@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 합의 1: FLP, Paxos 개요, Raft 리더 선출 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 합의 1: FLP, Paxos 개요, Raft 리더 선출</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>위의 실행 버튼으로 lab.py를 돌리고 출력을 시간순으로 읽는다. 노드 다섯 개의 세로줄을 그리고 임기 1의 선거를 옮겨 그린다. 누가 누구에게 투표를 승낙하고 거절했는지, 거절한 이유가 "이미 이 임기에 투표했다"인지 확인한다. 이어서 임기 2에서 표가 2 대 2로 갈리는 과정과 임기 3에서 풀리는 과정을 같은 방식으로 그린다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>코드에서 다음 세 곳을 찾는다. 더 큰 임기를 보면 팔로워로 내려가는 <code>see_term</code>, 한 임기에 한 표를 지키는 <code>grant</code> 조건, 타이머 번호로 예전 타임아웃을 무시하는 <code>reset_timer</code>.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SEED</code> 를 0으로 바꿔 실행하고 임기별 후보·득표·리더 표를 기록한다. 시드 6과 무엇이 다른지 쓴다.</li>
+<li>선거 타임아웃 범위를 <code>T_MIN, T_MAX = 150, 160</code> 으로 좁혀 실행한다(시드 6). 어떤 일이 일어나는지 표로 확인하고, 범위를 150~200으로 넓히면 어떻게 달라지는지 비교한다. 메시지 지연 5~25 ms와 관련지어 설명한다.</li>
+<li><code>N</code> 을 4로 바꿔 실행한다(시드 6). 리더가 되는 데 필요한 표 수와, 리더가 멈춘 뒤 남은 노드 가운데 몇 대가 투표해야 하는지 기록한다. 4대와 5대가 각각 몇 대의 고장을 견디는지 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 표는 임기 1: S4 4표·S1 1표, 리더 S4 / 임기 2: S0 2표·S2 2표, 리더 없음 / 임기 3: S3 4표, 리더 S3이다. 과제 1(시드 0)에서는 임기 1에 S2가 5표로, S2가 멈춘 뒤 임기 2에 S1이 4표로 리더가 된다. 후보가 한 명씩만 나와 표가 갈리지 않는다. 대부분의 시드가 이렇다.</p>
+<p>과제 2에서 범위가 150~160이면 실행이 끝날 때까지 임기 9까지 올라가도 리더가 나오지 않고 마지막 <code>assert</code> 가 그 사실을 알린다. 타임아웃의 차이(최대 10 ms)가 메시지 지연(최대 25 ms)보다 작아, 한 후보의 요청이 도착하기 전에 다른 노드들도 후보가 되어 자신에게 투표해 버린다. 이 동안에도 한 임기에 리더가 둘 나오는 일은 없다. 안전성은 지켜지고 종료성만 잃는다는 FLP의 모습이다. 150~200으로 넓히면 임기 1에 S2가 5표, 임기 2에 S0이 4표로 곧바로 뽑힌다.</p>
+<p>과제 3에서 4대의 과반수는 3표다. 임기 1에 S1이 4표로 리더가 되고, S1이 멈춘 뒤에는 남은 3대가 <strong>모두</strong> 투표해야 하며 S3이 3표로 리더가 된다. 4대는 1대, 5대는 2대의 고장을 견딘다. 4대는 3대보다 더 견디는 것 없이 과반수만 커지므로 보통 홀수로 구성한다.</p>
+<h2>제출물</h2>
+<p>세 임기의 메시지 그림, 과제 1~3의 표와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 중간 복습 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 중간 복습</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 1~7주 복습: 관계 모델과 키, 관계 대수와 관계 해석, SQL의 다중집합·NULL 의미, ER 사상, 함수 종속</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="범위 — 1~7주: 모델, 대수, SQL, 종속 · 방법 — 손으로 푼 답을 먼저 적는다 · 확인 — 복습 6문제의 기준 답과 대조"><figcaption>전반부의 네 주제를 문제 여섯 개로 되짚고 손으로 푼 답을 계산 결과와 맞춰 봅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>하나의 질의를 관계 대수, 관계 해석, SQL의 세 형식으로 쓰고 결과가 같은 조건을 설명한다.</li>
+<li>집합 의미와 다중집합 의미, 2값 논리와 3값 논리에서 결과가 달라지는 지점을 짚는다.</li>
+<li>폐포 계산으로 후보 키와 최소 덮개를 구하는 절차를 실수 없이 수행한다.</li>
+</ul>
+<h2>이론 1교시 · 질의 언어 되짚기</h2>
+<p>전반부의 질의 언어는 세 층으로 정리된다. 관계 대수는 연산의 순서를 적고, 관계 해석은 결과의 조건을 적고, SQL은 해석의 꼴로 쓰되 다중집합과 NULL을 더했다. 안전한 관계 해석과 관계 대수는 표현력이 같으므로 한쪽으로 쓴 질의는 다른 쪽으로 옮길 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>질의의 꼴</th>
+<th>관계 대수</th>
+<th>관계 해석</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>조건에 맞는 것</td>
+<td>σ, π</td>
+<td>{ t | R(t) ∧ p }</td>
+<td><code>WHERE</code></td>
+</tr>
+<tr>
+<td>관련된 것끼리</td>
+<td>⋈</td>
+<td>∃</td>
+<td><code>JOIN</code>, <code>EXISTS</code>, <code>IN</code></td>
+</tr>
+<tr>
+<td>…하지 않은 것</td>
+<td>−</td>
+<td>¬∃</td>
+<td><code>NOT EXISTS</code>, <code>EXCEPT</code></td>
+</tr>
+<tr>
+<td>모든 …에 대해</td>
+<td>÷</td>
+<td>∀</td>
+<td><code>NOT EXISTS</code> 두 번</td>
+</tr>
+</tbody>
+</table></div>
+<p>대수와 SQL의 결과가 달라지는 곳은 두 군데다. 첫째, 추출은 중복을 없애지만 <code>SELECT</code>는 남긴다. 집계 앞에 조인이 있으면 중복이 그대로 계산에 들어간다. 둘째, NULL이 있으면 조건이 UNKNOWN이 되어 <code>p</code>와 <code>NOT p</code> 어느 쪽에도 나오지 않는 행이 생긴다. 집계 함수가 NULL을 건너뛰므로 <code>AVG(a)</code>는 <code>SUM(a) / COUNT(*)</code>가 아니라 <code>SUM(a) / COUNT(a)</code>다.</p>
+<h2>이론 2교시 · 설계 이론 되짚기</h2>
+<p>ER 사상에서 틀리기 쉬운 것은 세 가지다. M:N 관계와 다중값 속성은 반드시 새 릴레이션이 된다. 약한 개체의 기본키에는 소유 개체의 키가 들어간다. 1:N 관계의 외래키는 N 쪽에 둔다.</p>
+<p>함수 종속 문제는 모두 폐포 계산으로 돌아간다. 함의 판정은 Y ⊆ X⁺, 수퍼키 판정은 X⁺ = 전체, 후보 키는 최소의 수퍼키다. 어느 종속의 오른쪽에도 없는 속성은 모든 후보 키에 들어가고, 오른쪽에만 나오는 속성은 어느 후보 키에도 들어가지 않는다. 최소 덮개는 오른쪽 쪼개기, 왼쪽 줄이기, 종속 빼기의 순서로 구하며, 종속은 하나씩 뺀다.</p>
+<p>중간 평가는 판서 예제와 같은 꼴의 문제를 손으로 푸는 방식이다. 9주차부터는 이 폐포 계산을 그대로 써서 정규형을 판정하고 릴레이션을 분해한다.</p>
+<h2>판서 예제</h2>
+<p>마당서점 표본(Book 10튜플, Orders 10튜플)과 다음 종속 집합으로 푼다.</p>
+<ol>
+<li>π publisher (σ price&lt;10000 (Book))의 튜플 수는 2다(굿스포츠, 삼성당). 굿스포츠 책 세 권이 조건을 만족하지만 추출에서 하나가 된다.</li>
+<li>굿스포츠 책을 주문한 고객은 3명이다(고객 1, 2, 3). 대수식 π custid (σ publisher='굿스포츠' (Book) ⋈ Orders)와 ∃를 쓴 해석식의 답이 같다.</li>
+<li><code>SELECT publisher, COUNT(*) FROM Book GROUP BY publisher HAVING COUNT(*) &gt;= 2</code>는 3행이다(굿스포츠 3, 대한미디어 2, 이상미디어 2).</li>
+<li>price가 (10000, NULL, 20000, NULL)인 네 행에서 <code>AVG(price)</code>는 15000이다. <code>COUNT(*)</code>인 4로 나눈 7500이 아니다.</li>
+<li>R(A, B, C, D), {AB → C, C → D, D → A}: B는 어느 오른쪽에도 없으므로 모든 키에 들어간다. AB⁺ = ABCD이고, C⁺ = ACD이므로 BC와 BD도 수퍼키다. 후보 키는 AB, BC, BD다.</li>
+<li>{A → B, AB → C, A → C}의 최소 덮개는 {A → B, A → C}로 종속 2개다. AB → C의 B는 A⁺에 있으므로 불필요하고, 줄이면 이미 있는 A → C와 같아진다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

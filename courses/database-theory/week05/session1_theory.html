@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · SQL의 의미 2: NULL, 3값 논리, 부속질의 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · SQL의 의미 2: NULL, 3값 논리, 부속질의</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — NULL의 의미, 3값 논리의 진리표, NULL과 집계·그룹, 부속질의(IN, EXISTS, 한정 비교)와 상관 부속질의</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="조건 — 5 NOT IN (1, …, 4, NULL) · 3값 논리 — NOT (F ∨ … ∨ U) = U · 결과 — WHERE 통과 0행"><figcaption>비교에 NULL이 끼면 결과는 UNKNOWN이고, WHERE는 참인 행만 통과시킵니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>AND, OR, NOT의 3값 진리표를 쓰고 NULL이 든 조건의 값을 계산한다.</li>
+<li><code>= NULL</code>과 <code>IS NULL</code>, <code>COUNT(*)</code>와 <code>COUNT(속성)</code>의 결과 차이를 설명한다.</li>
+<li><code>NOT IN</code>과 <code>NOT EXISTS</code>가 다른 결과를 내는 경우를 추적한다.</li>
+</ul>
+<h2>이론 1교시 · NULL과 3값 논리</h2>
+<p>NULL은 값이 아니라 "값이 없다"는 표시다. 값을 모르는 경우와 해당 사항이 없는 경우를 구별하지 않는다. NULL과의 비교(<code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code> 등)는 참도 거짓도 아닌 UNKNOWN이 된다. <code>NULL = NULL</code>도 UNKNOWN이다. 그래서 NULL인지 묻는 전용 술어 <code>IS NULL</code>이 따로 있다.</p>
+<p>참 T, 알 수 없음 U, 거짓 F를 F &lt; U &lt; T 순서로 놓으면 AND는 둘 중 작은 값, OR는 큰 값이고 NOT은 T와 F를 맞바꾸며 U는 그대로 둔다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>a AND b</th>
+<th>a OR b</th>
+<th>NOT a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>U</td>
+<td>U</td>
+<td>T</td>
+<td>F</td>
+</tr>
+<tr>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+</tr>
+<tr>
+<td>U</td>
+<td>F</td>
+<td>F</td>
+<td>U</td>
+<td>U</td>
+</tr>
+</tbody>
+</table></div>
+<p>WHERE와 HAVING은 조건이 <strong>참인</strong> 행만 통과시킨다. UNKNOWN은 거짓과 똑같이 버려진다. 그 결과 2값 논리의 항진식이 깨진다. <code>p OR NOT p</code>가 모든 행을 돌려주지 않는다. 한편 CHECK 제약은 조건이 <strong>거짓이 아닌</strong> 한 받아들이므로 UNKNOWN을 통과시킨다. 같은 U가 자리에 따라 다르게 다뤄진다는 점을 기억한다.</p>
+<p>집계 함수는 NULL을 건너뛴다. <code>COUNT(*)</code>만 행 자체를 세고, <code>COUNT(a)</code>, <code>SUM(a)</code>, <code>AVG(a)</code>는 a가 NULL이 아닌 행만 쓴다. 반면 GROUP BY와 DISTINCT는 NULL끼리를 같은 것으로 묶는다.</p>
+<h2>이론 2교시 · 부속질의</h2>
+<p>부속질의는 질의 안에 들어 있는 SELECT 문이다. 값 하나를 내는 스칼라 부속질의, 목록을 내는 <code>IN</code>·<code>ANY</code>·<code>ALL</code>, 행이 있는지만 묻는 <code>EXISTS</code>가 있다. 바깥 질의의 속성을 안에서 참조하면 상관 부속질의이고, 뜻으로는 바깥 행마다 안쪽을 다시 계산한다. <code>EXISTS</code>는 3주차의 ∃에, <code>NOT EXISTS</code>는 ¬∃에 해당한다.</p>
+<p><code>x IN (v1, …, vn)</code>의 뜻은 <code>x = v1 OR … OR x = vn</code>이다. 목록에 NULL이 있고 x와 같은 값이 없으면 F OR … OR U = U가 된다. <code>NOT IN</code>은 이를 부정하므로 NOT U = U이고, WHERE를 통과하지 못한다. 목록에 NULL이 하나만 있어도 <code>NOT IN</code>은 어떤 행도 돌려주지 않는다. <code>EXISTS</code>는 부속질의의 결과에 행이 있는지만 보므로 항상 T 아니면 F이고, 이런 문제가 없다.</p>
+<pre><code class="language-sql">SELECT name FROM Customer c
+WHERE NOT EXISTS (SELECT * FROM Orders o WHERE o.custid = c.custid);
+</code></pre>
+<p>실습 모형은 UNKNOWN을 Python의 <code>None</code>으로 나타내고 세 연산을 함수로 만든다. Python의 <code>and</code>, <code>or</code>, <code>not</code>은 <code>None</code>을 거짓으로 취급하므로 그대로 쓰면 안 된다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>U AND F = F, U OR T = T, U AND T = U, U OR F = U, NOT U = U.</li>
+<li><code>Customer</code> 5행 가운데 박세리의 <code>phone</code>이 NULL이다. <code>phone = NULL</code>은 0행, <code>phone IS NULL</code>은 1행이다.</li>
+<li><code>phone = '000-5000-0001'</code>은 1행, <code>phone &lt;&gt; '000-5000-0001'</code>은 3행, 두 조건의 OR는 4행이다. 박세리의 행은 어느 쪽에도 나오지 않는다.</li>
+<li><code>COUNT(*)</code>는 5, <code>COUNT(phone)</code>은 4다.</li>
+<li>주문의 <code>custid</code> 목록이 (1, 1, 2, 3, 4, 1, 4, 3, 2, 3, NULL)일 때, 고객 5에 대해 <code>IN</code>은 U, <code>NOT IN</code>도 U다. 고객 1–4는 <code>NOT IN</code>이 F다. 그래서 <code>NOT IN</code> 질의는 0행, <code>NOT EXISTS</code> 질의는 박세리 1행이다. 부속질의에 <code>WHERE custid IS NOT NULL</code>을 더하면 <code>NOT IN</code>도 박세리를 돌려준다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

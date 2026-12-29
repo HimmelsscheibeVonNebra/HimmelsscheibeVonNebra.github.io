@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 저장과 인덱스 개요 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 저장과 인덱스 개요</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1–3의 데이터 페이지 수, 노드당 항목 수, 수준별 노드 수를 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 값을 대조하고, 선택도 표에서 "선택" 열이 바뀌는 줄을 찾는다. 같은 현상을 실제 DBMS에서 보려면 DB 마당의 PostgreSQL 실습에서 <code>EXPLAIN</code>으로 실행 계획이 인덱스 스캔에서 순차 스캔으로 바뀌는 것을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>RECORD_BYTES</code>를 200으로 바꾼다. 데이터 페이지 수, 트리의 높이, 선택도 2.5%에서의 선택이 어떻게 달라지는지 기록하고 이유를 적는다(실패하는 <code>assert</code>는 새 값으로 고친다).</li>
+<li><code>btree_levels(1_000_000, 128)</code>과 <code>btree_levels(100_000_000, 256)</code>을 출력한다. 항목 크기가 두 배가 되거나 레코드가 100배가 될 때 높이가 얼마나 변하는지 적는다.</li>
+<li><code>SELECTIVITIES</code>에 1.0을 추가한다. 클러스터드 인덱스로 전체를 읽는 비용이 전체 스캔보다 큰 이유를 식의 항으로 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 페이지당 20건, 데이터 페이지는 50000개가 된다. 인덱스는 레코드 크기와 무관하므로 높이는 3 그대로다. 전체 스캔이 두 배 비싸졌으므로 2.5%에서도 비클러스터드 인덱스(25100)가 선택되고, 경계는 49804건(약 4.98%)으로 옮겨 간다. 과제 2의 결과는 [7813, 62, 1]과 [390625, 1526, 6, 1]이다. 항목이 두 배 커져도 높이는 3이고, 레코드가 100배가 되어도 높이는 4다. 높이는 로그로 늘어난다. 과제 3에서 클러스터드 인덱스의 비용은 2 + 3907 + 25000 = 28909다. 데이터 페이지를 모두 읽는 데다 리프 3907개를 더 읽기 때문이다.</p>
+<h2>제출물</h2>
+<p>계산 과정, 과제 1–3의 값과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

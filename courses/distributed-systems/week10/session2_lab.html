@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 합의 2: Raft 로그 복제와 안전성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 합의 2: Raft 로그 복제와 안전성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>다섯 노드의 로그를 칸으로 그리고 칸마다 임기를 적는다. L이 인덱스 4에 새 항목을 적은 뒤, 라운드마다 팔로워별로 prev 값, 성공·거절, 로그의 변화를 손으로 따라간다. 위의 실행 버튼으로 lab.py를 돌려 표와 비교한다. matchIndex가 바뀌는 줄과 commitIndex가 0에서 4로 바뀌는 줄을 찾고, 그 순간 인덱스 4를 가진 노드가 누구인지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>append_entries</code> 에서 거절 조건, 충돌 항목을 지우는 줄, 이미 있는 항목을 다시 붙이지 않는 줄을 찾는다. 같은 메시지를 두 번 받아도 로그가 같다는 점(멱등, 2주차)을 확인한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>UNREACHABLE</code> 을 <code>{1: {"B", "C"}}</code> 로 바꾼다. 커밋 인덱스가 4가 되는 라운드와 그때 과반수를 채운 팔로워를 예측하고 확인한다.</li>
+<li>임기 3의 선거에서 L이 아니라 B가 후보였다면 누가 표를 주었을지 <code>up_to_date</code> 로 계산한다. B가 리더가 됐다면 (임기 2, y=9)는 어떻게 됐을지, 그래도 안전성에 문제가 없는 이유를 쓴다.</li>
+<li>거절할 때 팔로워가 자기 로그 길이를 돌려주고, 리더가 nextIndex를 한 칸씩 줄이는 대신 그 값에 맞추도록 고친다(<code>next_index[f] = min(next_index[f] - 1, len(LOGS[f]) + 1)</code>). 거절 횟수와 끝나는 라운드가 어떻게 달라지는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 거절은 (라운드 1, A), (라운드 1, D), (라운드 2, D) 세 번이고 커밋 인덱스는 라운드 2에서 A가 성공할 때 4가 된다. 과제 1에서는 라운드 1에 A와 D가 거절만 하고, 라운드 2에서 A가 성공한 뒤(L, A 두 노드) B가 성공하는 순간 세 노드가 되어 커밋 인덱스가 4가 된다. 최종 로그와 상태는 같다. 메시지가 닿지 않는 노드가 있으면 커밋이 늦어질 뿐 결과는 바뀌지 않는다.</p>
+<p>과제 2에서 B의 로그는 마지막 임기 2, 길이 4로 다른 네 노드 모두보다 최신이거나 같으므로 L, A, C, D가 모두 표를 줄 수 있다. B가 리더가 되면 y=9는 지워지지 않고 다른 노드로 복제되며, B가 임기 3의 항목을 커밋할 때 함께 커밋된다. y=9는 한 번도 커밋된 적이 없으므로 살아남아도, 덮어쓰여도 안전성과 무관하다. 클라이언트는 응답을 받지 못했을 뿐이고 다시 요청하면 된다(그래서 명령에 멱등 키가 필요하다). 과제 3에서는 D가 라운드 1에서 거절하며 길이 1을 알려 주고 라운드 2에 prev = (1, 1)로 바로 성공한다. 거절은 2번, 모든 로그가 같아지는 것은 라운드 2다.</p>
+<h2>제출물</h2>
+<p>라운드별 로그 그림, 과제 1~3의 실행 결과와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

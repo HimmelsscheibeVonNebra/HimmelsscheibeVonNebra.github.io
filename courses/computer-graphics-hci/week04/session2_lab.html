@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 2D·3D 변환과 동차좌표 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 2D·3D 변환과 동차좌표</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>T(5, 1) 과 R(90°) 를 손으로 곱해 합성 행렬을 구하고 L 자 모양의 다섯 점이 어디로 가는지 모눈종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 격자에서 <code>o</code> 는 원래 점, <code>#</code> 는 옮긴 점이고 y 는 위로 증가한다. 행렬은 리스트의 리스트이고 곱셈 함수 <code>matmul</code> 은 세 겹 합으로 직접 쓴 것이다. 90도의 배수는 cos, sin 을 정수로 넣어 결과를 정확히 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ANGLE</code> 을 180 으로 바꾼다. 합성 행렬과 옮겨 간 다섯 점을 손으로 구해 <code>assert</code> 를 고친다. 격자 밖으로 나가는 점이 있으면 좌표를 적는다.</li>
+<li>3차원 모델 행렬의 순서를 바꾼 <code>matmul(ry(90), t3(2, 0, 0))</code> 을 점 (1, 0, 0, 1) 에 적용한 결과를 예측하고 출력해 확인한다. 원래 순서의 결과 (2, 0, −1) 과 왜 다른지 "무엇이 먼저 적용되는가"로 설명한다.</li>
+<li><code>rz(deg)</code> 함수를 추가한다. Rz(90°) 가 (1, 0, 0) 을 (0, 1, 0) 으로 보내는지 확인하고, 점 (0, 1, 0) 에 Rz(90°)·Rx(90°) 와 Rx(90°)·Rz(90°) 를 적용한 결과를 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번의 합성 행렬은 <code>[[−1, 0, 5], [0, −1, 1], [0, 0, 1]]</code> 이고 점들은 (5,1), (4,1), (3,1), (5,0), (5,−1) 로 간다. 마지막 점은 y = −1 이어서 격자에 찍히지 않는다. 2번은 먼저 (2, 0, 0) 을 더해 (3, 0, 0) 이 된 뒤 회전하므로 (0, 0, −3) 이다. 원래 순서는 회전으로 (0, 0, −1) 을 만든 뒤 이동한다. 3번은 Rz·Rx 가 (0, 0, 1), Rx·Rz 가 (−1, 0, 0) 이다.</p>
+<p>원래 값에서 프로그램은 2차원 합성 행렬 <code>[[0, −1, 5], [1, 0, 1], [0, 0, 1]]</code>, 순서에 따른 (5, 2) 와 (8, 2), 점 (2, 0, −1, 1) 과 방향 (0, 0, −1, 0), M·(Rᵀ·T(−t)) 가 단위행렬임을 확인한다.</p>
+<h2>제출물</h2>
+<p>과제 1의 행렬 계산과 그림, 과제 2의 설명, 과제 3에서 추가한 함수와 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

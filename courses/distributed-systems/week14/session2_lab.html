@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>요청 0~8번(도착 시각 0~8, 처리 시간 12, 2, 2, 12, 2, 2, 12, 2, 2)을 서버 3대에 라운드 로빈으로 배정해 시각별 동시 연결 수를 표로 그린다. 같은 요청을 최소 연결로 배정해 비교한다(연결 수가 같으면 번호가 작은 서버). 위의 실행 버튼으로 lab.py를 돌려 30개 전체의 결과와 비교한다. 이어서 오토스케일링 표의 각 줄을 식으로 검산한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>simulate</code> 에서 끝난 연결을 정리하는 줄과 두 정책이 갈리는 줄을 찾는다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>긴 요청의 주기를 3에서 4로 바꾼다(<code>t % 4 == 0</code>). 두 정책의 작업량과 최대 동시 연결을 기록하고, 라운드 로빈이 이번에는 나쁘지 않은 이유를 쓴다(달라진 값에 맞게 <code>assert</code> 를 고친다).</li>
+<li><code>TARGET_CPU</code> 를 80으로 바꿔 대수의 변화를 기록한다. 목표를 높이면 무엇을 얻고 무엇을 잃는지 과부하 구간의 사용률로 설명한다.</li>
+<li>줄일 때는 한 구간에 최대 2대만 줄이도록 고친다(<code>desired = max(desired, replicas - 2)</code>). 대수의 변화를 기록하고, 구간 6 이후에 부하가 다시 900으로 뛴다면 원래 방식과 어느 쪽이 유리한지 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 라운드 로빈이 요청 [10, 10, 10], 작업량 [120, 20, 20], 최대 동시 연결 [4, 1, 1]이고 최소 연결이 [7, 9, 14], [64, 58, 38], [2, 2, 2]다. 과제 1에서 주기가 4이면 긴 요청이 서버 0, 1, 2로 번갈아 가므로 라운드 로빈의 작업량이 [50, 50, 40], 최대 동시 연결이 [2, 2, 2]로 고르다. 최소 연결은 [62, 40, 38], [2, 2, 1]이다. 라운드 로빈의 약점은 요청의 크기 패턴이 서버 수와 맞물릴 때 드러나고, 평소에는 눈에 띄지 않는다. 실제 요청은 패턴을 미리 알 수 없으므로 연결 수나 응답 시간을 보는 정책이 더 안전하다.</p>
+<p>과제 2에서 목표가 80%이면 다음 대수가 2, 2, 3, 6, 6, 10, 4, 2, 2다. 같은 부하를 더 적은 서버로 처리하지만 급증 구간의 사용률이 120%, 160%, 150%로 목표 60%일 때(120%, 120%, 112.5%)보다 높다. 여유를 줄이면 비용이 줄고 급증에 약해진다. 과제 3에서는 대수가 2, 2, 4, 8, 8, 10, 8, 6, 4로 천천히 준다. 부하가 다시 뛰면 서버가 남아 있는 쪽이 유리하고, 뛰지 않으면 그만큼 비용을 더 쓴 것이다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 동시 연결 표, 과제 1~3의 결과표와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · HTML의 의미 구조와 접근성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · HTML의 의미 구조와 접근성</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — WHATWG HTML 표준의 요소와 구문, W3C WCAG 2의 지각·운용 원칙. MDN "HTML 기초", "접근성"</p>
+<p>이번 주에 푸는 문제: 눈으로 보기에 똑같은 두 페이지가 왜 하나는 읽기 쉽고 하나는 화면 낭독기로 쓸 수 없는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="HTML 문자열 — &lt;main&gt;&lt;h2&gt;이번 주&lt;/h2&gt;… · 파서 — 토큰 35개 → 요소 16개 · 점검 — 접근성 문제 4건"><figcaption>브라우저는 HTML을 토큰으로 나눠 요소의 트리를 만들고, 이 트리의 구조가 화면과 보조 기술이 읽는 내용을 정합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>문서의 뼈대와 구획 요소(<code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code>, <code>section</code>, <code>footer</code>)를 내용의 의미에 맞게 고른다.</li>
+<li>HTML 문자열이 토큰을 거쳐 DOM 트리가 되는 과정을 손으로 추적한다.</li>
+<li>대체 텍스트, 레이블, 제목 단계, 언어 표시가 빠진 문서를 찾아 고친다.</li>
+</ul>
+<h2>이론 1교시 · 요소, 의미, 문서의 뼈대</h2>
+<p>HTML은 내용에 <strong>의미</strong>를 붙이는 언어다. <code>&lt;h1&gt;</code> 은 "크고 굵은 글씨"가 아니라 "이 문서의 제목"이고, <code>&lt;nav&gt;</code> 는 "이 묶음은 이동 메뉴"라는 뜻이다. 모양은 다음 주의 CSS가 맡는다. 의미를 맞게 붙이면 검색 엔진, 화면 낭독기, 브라우저의 읽기 모드가 문서를 제대로 이해한다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;공연 일정&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;&lt;h1&gt;공연 일정&lt;/h1&gt;&lt;nav&gt;&lt;a href=&quot;/shows&quot;&gt;전체 공연&lt;/a&gt;&lt;/nav&gt;&lt;/header&gt;
+  &lt;main&gt;
+    &lt;h2&gt;이번 주&lt;/h2&gt;
+    &lt;img src=&quot;poster.png&quot; alt=&quot;레미제라블 포스터&quot;&gt;
+    &lt;p&gt;레미제라블&lt;br&gt;저녁 7시&lt;/p&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>요소는 여는 태그, 내용, 닫는 태그로 이루어지고 여는 태그에 <code>이름="값"</code> 속성을 둔다. <code>br</code>, <code>img</code>, <code>input</code>, <code>meta</code>, <code>link</code> 같은 <strong>빈 요소</strong>는 내용과 닫는 태그가 없다. <code>div</code> 와 <code>span</code> 은 의미가 없는 묶음이므로 맞는 요소가 없을 때만 쓴다. 누르는 것은 <code>button</code>, 다른 곳으로 가는 것은 <code>a href</code>, 목록은 <code>ul</code>·<code>ol</code> 과 <code>li</code>, 표는 <code>table</code> 로 쓴다. <code>div</code> 에 클릭 처리기를 붙여 버튼처럼 만들면 키보드로 누를 수 없고 화면 낭독기가 버튼이라고 알려 주지 않는다.</p>
+<p>브라우저의 파서는 문자열을 여는 태그·닫는 태그·글자 토큰으로 나누고, 열린 요소의 스택을 써서 트리를 만든다. 여는 태그를 만나면 스택 맨 위 요소의 자식으로 붙이고 스택에 넣으며, 닫는 태그를 만나면 스택에서 꺼낸다. 이 트리가 DOM이고, 6주차부터 자바스크립트가 다루는 대상이다. 실제 파서는 닫는 태그가 빠지거나 순서가 어긋나도 멈추지 않고 표준에 정해진 규칙대로 고쳐서 트리를 만든다. lab.py의 모형은 그런 복구를 하지 않고 오류로 멈추며, 따옴표로 감싼 속성만 읽고 공백뿐인 글자 토큰은 버린다.</p>
+<h2>이론 2교시 · 접근성</h2>
+<p>접근성은 시각·청각·운동·인지 능력이나 쓰는 기기가 달라도 같은 내용에 이를 수 있게 하는 일이다. 브라우저는 DOM에서 <strong>접근성 트리</strong>를 만들어 화면 낭독기 같은 보조 기술에 넘긴다. 여기에 요소의 역할(버튼, 링크, 제목 2단계), 이름(레이블이나 대체 텍스트), 상태(선택됨, 펼쳐짐)가 들어간다. 의미에 맞는 요소를 쓰면 이 정보가 저절로 채워진다. 점검할 기본 항목은 다음과 같다.</p>
+<ul>
+<li><code>html</code> 에 <code>lang</code> 을 적는다. 낭독기가 어느 언어의 발음으로 읽을지 정한다.</li>
+<li>이미지에 <code>alt</code> 를 적는다. 내용을 전하는 그림은 그 내용을, 꾸밈용 그림은 <code>alt=""</code> 로 비워 건너뛰게 한다. <code>alt</code> 자체가 없으면 낭독기가 파일 이름을 읽기도 한다.</li>
+<li>제목은 <code>h1</code> 부터 단계를 건너뛰지 않는다. 낭독기 사용자는 제목 목록으로 문서를 훑는다.</li>
+<li>입력란에는 <code>&lt;label for="q"&gt;</code> 처럼 레이블을 연결한다. 레이블을 눌러도 입력란에 초점이 가고, 낭독기가 입력란의 이름을 읽는다.</li>
+<li>모든 기능을 키보드(Tab, Enter, Space)만으로 쓸 수 있어야 하고, 초점이 어디 있는지 보여야 한다.</li>
+<li>글자와 배경의 명도 대비를 확보한다. WCAG 2의 AA 수준은 보통 크기 글자에 4.5:1 이상을 요구한다.</li>
+</ul>
+<p><code>role</code> 이나 <code>aria-*</code> 속성(WAI-ARIA)은 HTML 요소만으로 표현할 수 없는 위젯에 역할과 상태를 덧붙이는 수단이다. 맞는 요소가 있으면 그것을 먼저 쓴다. ARIA는 동작을 만들어 주지 않고 보조 기술에 알리는 정보만 바꾸기 때문이다.</p>
+<h2>판서 예제</h2>
+<p>lab.py의 <code>HTML</code> 은 위 문서에서 일부러 네 군데를 틀리게 한 것이다.</p>
+<ol>
+<li>이 문자열은 토큰 35개로 나뉘고(DOCTYPE 제외), 요소 16개의 트리가 된다. <code>br</code>, <code>img</code> 두 개, <code>input</code> 은 빈 요소라 스택에 넣지 않는다.</li>
+<li>제목만 뽑으면 <code>h1 공연 일정</code>, <code>h2 이번 주</code>, <code>h4 예매 안내</code> 다. <code>h2</code> 다음에 <code>h4</code> 가 와서 단계가 건너뛴다.</li>
+<li>구획 요소는 <code>header</code>, <code>nav</code>, <code>main</code> 세 개가 쓰였다.</li>
+<li>찾은 문제는 4건이다. <code>html</code> 에 <code>lang</code> 이 없고, <code>poster.png</code> 에 <code>alt</code> 가 없고, 제목이 <code>h2</code> 에서 <code>h4</code> 로 건너뛰고, <code>input#q</code> 에 연결된 <code>label</code> 이 없다. <code>map.png</code> 는 <code>alt="공연장 약도"</code> 가 있어 통과한다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

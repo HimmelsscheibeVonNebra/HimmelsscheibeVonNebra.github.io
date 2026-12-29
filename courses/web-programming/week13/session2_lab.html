@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 성능: 렌더링 경로와 캐시 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 성능: 렌더링 경로와 캐시</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저의 두 가지 판단(첫 화면을 언제 그릴 수 있는가, 저장한 응답을 그대로 써도 되는가)을 줄인 파이썬 <strong>모형</strong>이다. 실제 네트워크를 쓰지 않고 정해 둔 시간과 크기로 계산한다. <code>PAGES</code> 세 구성의 첫 렌더링 시각과 <code>RESOURCES</code> 네 자원의 방문별 판정을 먼저 표로 예측하고, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 자주 가는 사이트를 열고 개발자 도구의 네트워크 탭에서 자원 몇 개의 응답 헤더(<code>Cache-Control</code>, <code>ETag</code>)를 읽는다. 새로 고침한 뒤 상태 코드 304와 "캐시에서 가져옴" 표시를 찾는다. 콘솔에서는 다음을 실행한다.</p>
+<pre><code class="language-js">const nav = performance.getEntriesByType(&quot;navigation&quot;)[0];
+Math.round(nav.responseStart); Math.round(nav.domContentLoadedEventEnd); Math.round(nav.loadEventEnd);
+performance.getEntriesByType(&quot;resource&quot;)
+  .map(r =&gt; [r.name.split(&quot;/&quot;).pop(), r.initiatorType, Math.round(r.duration), r.transferSize]);
+[...document.scripts].map(s =&gt; [s.src.split(&quot;/&quot;).pop(), s.defer, s.async, s.type]);
+</code></pre>
+<p><code>transferSize</code> 가 0인 항목은 네트워크를 쓰지 않고 캐시에서 온 것이다(다른 출처의 자원은 정보가 가려져 0으로 보이기도 한다). 네트워크 탭의 속도 제한을 느린 설정으로 바꿔 다시 불러 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>CSS가 500ms 걸리도록 바꾸면(구성 1과 2의 <code>style.css</code>) 세 구성의 첫 렌더링이 어떻게 되는지 계산한다. <code>defer</code> 의 효과가 사라지는 이유를 쓴다.</li>
+<li><code>api/shows</code> 의 <code>max-age</code> 를 120으로 늘리면 네 번의 판정, 전체 네트워크 요청 수와 전송량이 어떻게 달라지는지 기록한다. 얻은 것과 잃은 것을 쓴다.</li>
+<li><code>index.html</code> 을 <code>max-age=3600</code> 으로 바꾸면 200초의 판정이 무엇이 되는지 확인하고, 사용자에게 어떤 일이 생기는지 설명한다. 프로젝트의 자원마다 알맞은 <code>Cache-Control</code> 을 표로 정한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 700, 700, 200ms다. 첫 렌더링은 렌더링을 막는 자원 가운데 가장 늦은 것이 정하는데, CSS가 스크립트보다 느려지면 스크립트를 미뤄도 CSS를 기다려야 한다. 줄일 대상은 언제나 가장 늦은 것이다. 과제 2에서 <code>api/shows</code> 는 새로 받음, 신선, 신선, 재검증 200이 되어 요청이 12번에서 11번으로 줄고 전송량은 184kB로 같다. 대신 내용이 100초에 바뀌었는데도 120초까지는 옛 목록을 보여 주게 된다. <code>max-age</code> 는 "이만큼 낡은 것은 괜찮다"는 약속이다. 과제 3에서 <code>index.html</code> 은 200초에도 신선한 캐시로 판정되어 요청이 9번, 전송량이 176kB로 줄지만, 100초에 배포한 새 화면이 한 시간 동안 보이지 않는다. HTML은 다른 자원의 이름을 담은 진입점이므로 매번 재검증하게 둔다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 계산과 결과, 네트워크 탭에서 읽은 자원 세 개의 캐시 헤더와 상태 코드, 프로젝트의 캐시 정책 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

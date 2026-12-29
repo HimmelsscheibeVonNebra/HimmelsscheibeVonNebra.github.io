@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 뷰잉과 투영 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 뷰잉과 투영</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>정육면체(각 좌표 ±1)의 꼭짓점 (1, 1, 1) 과 (1, 1, −1) 을 눈 (0, 0, 3) 에서 본 클립 좌표, NDC, 화면 칸을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 여덟 꼭짓점의 표와 대조한다. 문자 화면에서 <code>F</code> 는 앞면(z = +1), <code>B</code> 는 뒷면(z = −1)의 꼭짓점이다. 문자 칸은 세로가 가로의 두 배쯤 길어서 31×15 칸이 대략 정사각형 화면이 된다. 변은 그리지 않고 꼭짓점만 찍는 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>EYE</code> 를 <code>(0, 0, 5)</code> 로 물린다. 앞면과 뒷면 꼭짓점의 w, NDC x, NDC z 를 예측하고 실패하는 <code>assert</code> 를 고친다. 화면에서 앞면과 뒷면 사각형의 크기 비가 어떻게 달라졌는지 적는다.</li>
+<li><code>EYE</code> 를 되돌리고 <code>FOVY</code> 를 60 으로 바꾼다. 앞면 꼭짓점의 NDC x 를 t = 1/tan 30° 로 계산해 확인하고, 시야각을 좁히는 것이 화면에서 어떤 효과인지 적는다.</li>
+<li><code>FOVY</code> 를 되돌리고 <code>NEAR</code> 를 0.1 로 바꾼다. 앞면과 뒷면의 NDC z 를 기록하고 원래 값(0.1111, 0.6667)과 비교해, 두 면의 깊이 차이가 얼마나 줄었는지 계산한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 앞면 w = 4, NDC ±0.25, 깊이 0.6667, 뒷면 w = 6, NDC ±0.1667, 깊이 0.8519 다. 화면 칸은 앞면 (11, 5)–(19, 9), 뒷면 (12, 6)–(18, 8) 이다. NDC 크기의 비는 눈이 가까울 때 2:1 이던 것이 1.5:1 로 줄어, 멀리서 볼수록 원근 효과가 약해진다. 2번은 t = 1.7321 이므로 앞면 0.5·1.7321 = ±0.8660, 뒷면 ±0.4330 이다. 시야각을 좁히면 같은 물체가 화면에서 커진다(망원). 깊이 값은 그대로다. 3번은 앞면 0.9192, 뒷면 0.9697 로 차이가 0.5556 에서 0.0505 로 줄어든다. 가까운 절단면을 당기면 깊이 값이 +1 근처에 몰린다.</p>
+<p>원래 값에서 프로그램은 앞면 NDC ±0.5 와 깊이 0.1111, 뒷면 ±0.25 와 0.6667, 화면 칸 (23, 3) 과 (19, 5), 두 절단면이 NDC z = −1, +1 로 가는 것을 확인한다.</p>
+<h2>제출물</h2>
+<p>꼭짓점 두 개의 손 계산, 과제 1–3의 표(w, NDC, 화면 칸)와 각 과제의 설명 한두 문장을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

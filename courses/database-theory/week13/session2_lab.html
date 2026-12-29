@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 트랜잭션과 직렬 가능성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 트랜잭션과 직렬 가능성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제의 S2, S3, S4에서 충돌하는 연산 쌍을 모두 찾아 선행 그래프를 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 간선 목록과 판정, S3의 실행 결과 130을 대조한다. 두 트랜잭션이 동시에 도는 모습을 실제로 보려면 DB 마당의 PostgreSQL 실습에서 두 번째 세션을 열어 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SCHEDULES</code>에 <code>"S5 덮어쓰기": "r1(A) w2(A) w1(A) w3(A)"</code>를 추가해 판정을 기록한다. 이 스케줄의 최종 결과가 직렬 순서 T1, T2, T3과 같은 이유를 적고, 그런데도 "직렬 가능하지 않다"고 나오는 까닭을 충돌 직렬 가능성의 정의로 설명한다.</li>
+<li>S4의 마지막 두 연산을 <code>r3(B) w3(B)</code>로 바꾸면 간선과 직렬 순서가 어떻게 되는지 예측하고 실행한다. 동등한 직렬 순서가 하나뿐인지 적는다(S4에 대한 <code>assert</code>는 새 값으로 고친다).</li>
+<li><code>PROGRAMS</code>에서 T2를 <code>lambda v: v * 2</code>로 바꾼다. S3의 결과와 두 직렬 실행의 결과를 기록하고, 직렬 결과 둘이 서로 다른데 어느 것이 "정답"인지 적는다(결과를 검사하는 <code>assert</code>는 새 값으로 고친다).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 간선은 T1 → T2, T2 → T1, T1 → T3, T2 → T3이고 사이클이 있다. T3이 아무것도 읽지 않고 마지막에 덮어쓰므로 최종 값은 T1, T2, T3 순서의 직렬 실행과 같다. 뷰 직렬 가능하지만 충돌 직렬 가능하지는 않은 예다. 과제 2의 간선은 T1 → T3, T2 → T3이고 프로그램은 T1, T2, T3을 낸다. T1과 T2 사이에는 간선이 없으므로 T2, T1, T3도 동등한 직렬 순서다. 과제 3에서 S3의 결과는 200이고 직렬 실행은 300(T1 먼저) 또는 250(T2 먼저)이다. 직렬 가능성은 어느 직렬 순서와 같아도 되므로 300과 250은 둘 다 올바르고, 200은 어느 것과도 다르므로 올바르지 않다.</p>
+<h2>제출물</h2>
+<p>선행 그래프 그림 세 개, 과제 1–3의 판정과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분산 시스템·클라우드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>분산 시스템·클라우드</h1>
+<h2>교재와 구성</h2>
+<p>정해진 한 권을 따라가지 않고, 분산 시스템 교과서에서 공통으로 다루는 주제를 원 논문의 설계와 함께 읽는다. 참고 도서는 Maarten van Steen·Andrew S. Tanenbaum 『Distributed Systems』, Martin Kleppmann 『Designing Data-Intensive Applications』(번역서 『데이터 중심 애플리케이션 설계』)이고, 주차마다 해당 주제의 원 논문을 읽을거리로 붙인다. Lamport의 논리 시계, Chandy·Lamport의 분산 스냅샷, Fischer·Lynch·Paterson의 합의 불가능성, Gilbert·Lynch의 CAP 증명, Ongaro·Ousterhout의 Raft, 그리고 Dynamo·GFS·MapReduce 논문이다. 실제 시스템은 논문에 실린 설계 수준까지만 다루고 제품별 설정이나 성능 수치는 다루지 않는다.</p>
+<p>흐름은 세 부분이다. 1~7주는 분산 시스템의 기본 문제다. 부분 고장, 원격 호출과 재시도, 시간과 순서, 전역 상태, 리더 선출, 복제와 일관성 모형, 정족수와 CAP을 다룬다. 9~13주는 여러 노드가 하나처럼 동작하게 하는 방법이다. 합의(Raft), 분산 트랜잭션, 파티셔닝과 일관된 해싱, 가십과 CRDT를 다룬다. 14~16주는 이 원리가 클라우드에서 쓰이는 모습이다. 가상화와 서비스 모델, 부하 분산과 오토스케일링, 클라우드 저장소와 맵리듀스, 관측성과 신뢰성 계산이다. 8주차는 중간 복습, 16주차 후반은 학기 정리와 기말 프로젝트 발표 준비다.</p>
+<p>실습은 주차마다 <code>lab.py</code> 하나를 브라우저에서 실행한다. 파이썬 표준 라이브러리만 쓰고 소켓·스레드를 쓰지 않는다. 여러 노드와 네트워크를 <strong>한 프로세스 안의 결정적 모의 실행</strong>으로 옮긴다. 메시지는 큐나 사건 목록에 넣었다가 정해진 순서로 꺼내고, 무작위가 필요하면 시드를 고정한 난수를 써서 몇 번을 돌려도 같은 결과가 나온다. 실제 시스템과 달리 동시성이 없고 시계가 하나라는 점이 가장 큰 단순화이며, 주차별로 모형이 실제와 다른 점을 교안에 밝힌다. 패킷·TCP·재전송은 포털의 <a href="/courses/computer-network/">컴퓨터 네트워크</a>, 프로세스·동기화·저널링은 <a href="/courses/operating-systems/">운영체제</a>, 컨테이너의 내부는 <a href="/courses/docker/">Docker</a>, 서버 한 대 안의 트랜잭션·멱등 키·배포는 <a href="/courses/backend/">백엔드 프로그래밍</a> 과목에서 다룬다. 이 과목은 그 내용을 다시 설명하지 않고, 노드가 여러 대가 될 때 새로 생기는 문제만 다룬다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — Python 기초(함수, 클래스, 딕셔너리), 자료구조. 운영체제와 컴퓨터 네트워크를 수강했다면 수월하다</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 부분 고장과 비동기 통신에서 생기는 문제를 설명하고, 논리 시계·정족수·합의·분산 트랜잭션·일관된 해싱의 동작을 작은 예에서 손으로 추적하며, 클라우드 서비스의 확장성과 가용성을 계산으로 따진다.</li>
+<li>평가 초안 — 주차 실습 30%, 중간 평가 25%, 기말 프로젝트 35%, 출석·토론 10%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">분산 시스템이란: 부분 고장과 고장 모형</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>분산 시스템의 정의, 고장 모형, 타이밍 모형, 여덟 가지 오해</td>
+<td>부분 고장, 충돌·누락·비잔틴 고장, 동기·비동기 모형</td>
+<td>노드 수에 따른 고장 확률을 계산하고 타임아웃 뒤의 서버 상태를 분류한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">통신과 RPC: 재시도와 멱등성</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>원격 프로시저 호출, 실행 보장, 타임아웃과 백오프</td>
+<td>최대 한 번·최소 한 번, 멱등 연산과 멱등 키</td>
+<td>손실이 있는 통신로에서 세 가지 재시도 정책의 실행 횟수를 센다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>시계 동기화, happened-before 관계, 논리 시계</td>
+<td>오프셋 추정, 램포트 시계의 규칙, 벡터 시계와 동시성</td>
+<td>사건 10개에 두 가지 시각을 붙이고 동시인 쌍을 찾는다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">전역 상태와 분산 스냅샷</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>일관된 절단, 챈디–램포트 알고리즘</td>
+<td>전역 상태, 마커 규칙, 채널 상태</td>
+<td>토큰을 주고받는 세 프로세스의 스냅샷에서 총량 보존을 확인한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">상호 배제와 리더 선출</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>분산 상호 배제, 불리 알고리즘, 링 알고리즘</td>
+<td>중앙 조정자·토큰·허가 방식, 선출의 조건</td>
+<td>불리 선출의 메시지를 큐로 추적하고 링 방식과 메시지 수를 비교한다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">복제와 일관성 모형</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>복제 방식, 선형화 가능성, 순차·인과·최종 일관성</td>
+<td>리더 기반 복제와 복제 지연, 일관성 모형의 포함 관계</td>
+<td>작은 실행 기록이 선형화 가능한지 순열을 전수 조사한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">정족수와 CAP·PACELC</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>N/R/W 정족수, CAP 정리, PACELC</td>
+<td>겹침 조건 R+W&gt;N, 분할 때의 선택, 지연과 일관성</td>
+<td>쓰기·읽기 집합의 모든 조합에서 낡은 읽기를 센다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">중간 복습: 고장에서 정족수까지</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>1~7주 복습</td>
+<td>개념 연결, 필기 예상 문제</td>
+<td>손으로 푼 여섯 문제의 답을 모형으로 채점한다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">합의 1: FLP, Paxos 개요, Raft 리더 선출</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>합의 문제, FLP 불가능성, Paxos, Raft의 임기와 투표</td>
+<td>합의의 세 조건, 과반수, 무작위 선거 타임아웃</td>
+<td>5대 클러스터의 선거를 사건 목록으로 돌려 임기별 득표를 추적한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">합의 2: Raft 로그 복제와 안전성</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>AppendEntries, 커밋, 투표 제한, 안전성 성질</td>
+<td>로그 일치 성질, 커밋 인덱스, 리더 완전성</td>
+<td>어긋난 팔로워 로그를 맞추고 커밋 인덱스의 변화를 기록한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">분산 트랜잭션: 2PC, 3PC, 사가</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>원자적 커밋, 2단계 커밋의 블로킹, 3PC와 사가 개요</td>
+<td>준비·결정 단계, 조정자 고장, 보상 트랜잭션</td>
+<td>조정자가 멈추는 시점별로 참여자의 상태와 막힌 수를 센다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">파티셔닝과 일관된 해싱</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>범위·해시 파티셔닝, 일관된 해싱, 가상 노드</td>
+<td>재배치 비용, 해시 링, 부하 균형</td>
+<td>노드를 추가할 때 옮겨지는 키를 두 방식에서 센다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">가십·장애 감지와 CRDT</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>가십 전파, 하트비트 장애 감지, G-카운터·PN-카운터·OR-집합</td>
+<td>전파 라운드, 감지기의 오판, 병합의 세 법칙</td>
+<td>소식이 퍼지는 라운드를 세고 카운터 병합의 법칙을 assert로 확인한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>가상 머신과 컨테이너, IaaS·PaaS·SaaS, 탄력성, 부하 분산</td>
+<td>자원 풀과 탄력성, 분산 정책, 목표 추적 스케일링</td>
+<td>라운드 로빈과 최소 연결을 비교하고 스케일링 결정을 추적한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>객체 저장소, Dynamo·GFS 설계 개요, 맵리듀스와 데이터플로</td>
+<td>두 설계의 선택 비교, 맵·셔플·리듀스, 재실행</td>
+<td>단어 세기를 맵·셔플·리듀스로 나누어 실행하고 재실행을 확인한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">관측성과 신뢰성, 학기 정리</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>SLI·SLO·오류 예산, 가용성 계산, 전체 복습과 기말 프로젝트</td>
+<td>지표·로그·추적, 직렬·병렬 가용성, 한 학기의 연결</td>
+<td>9의 개수와 중단 시간, 구성별 가용성, 오류 예산 소진 속도를 계산한다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>기말 프로젝트</h2>
+<p>주차 실습의 모형 하나를 골라 확장하고, 고장 시나리오를 넣어 성질이 지켜지는지 검사한다. 예: Raft 선거 모형(9주)과 로그 복제 모형(10주)을 합쳐 리더가 바뀌어도 커밋된 항목이 사라지지 않음을 보이기, 정족수 모형(7주)에 일관된 해싱(12주)을 붙여 키별 복제본 목록 만들기, 2단계 커밋(11주)을 사가로 바꾸어 보상 순서 검사하기.</p>
+<p>제출물은 코드, 시나리오별 실행 기록, 지켜져야 할 성질과 그것을 검사하는 <code>assert</code>, 모형이 실제 시스템과 다른 점을 적은 한 쪽 보고서다. 성질의 정확한 서술 40%, 시나리오와 검사의 타당성 35%, 재현 가능성 25%로 평가한다.</p>
+</main>
+</body>
+</html>

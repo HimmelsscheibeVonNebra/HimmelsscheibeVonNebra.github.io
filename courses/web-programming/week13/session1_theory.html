@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 · 성능: 렌더링 경로와 캐시 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>13주차 · 성능: 렌더링 경로와 캐시</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — RFC 9111(HTTP 캐시), WHATWG HTML 표준의 <code>script</code> 요소(<code>async</code>, <code>defer</code>). MDN "중요 렌더링 경로", "HTTP 캐싱"</p>
+<p>이번 주에 푸는 문제: 첫 화면이 늦게 뜨는 이유는 무엇이고, 두 번째 방문은 어떻게 더 빠르게 만드는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="자원 — api/shows · max-age=60 · 판정 — 30초 신선 · 90초 재검증 · 전송 — 600kB → 184kB"><figcaption>브라우저는 응답의 Cache-Control로 저장한 사본을 그대로 쓸지, 서버에 바뀌었는지 물을지, 새로 받을지를 정합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>HTML 수신부터 첫 화면까지의 단계를 설명하고 렌더링을 막는 자원을 찾아낸다.</li>
+<li><code>Cache-Control</code> 과 <code>ETag</code> 로 저장된 응답의 신선도와 재검증 결과를 판정한다.</li>
+<li>자원의 성격에 맞는 캐시 정책을 고르고 전송량의 차이를 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 중요 렌더링 경로</h2>
+<p>브라우저가 받은 바이트를 화면의 점으로 바꾸는 과정은 다음 순서다. HTML을 해석해 <strong>DOM</strong>을 만들고, CSS를 해석해 <strong>CSSOM</strong>을 만들고, 둘을 합쳐 보이는 요소만 담은 렌더 트리를 만들고, 각 상자의 크기와 위치를 계산하고(<strong>배치</strong>), 그린다(<strong>페인트</strong>). 이 순서에서 두 가지가 첫 화면을 늦춘다.</p>
+<ul>
+<li><strong>CSS는 렌더링을 막는다.</strong> 스타일 없이 그렸다가 다시 그리는 것을 피하려고, 브라우저는 <code>head</code> 의 스타일시트가 모두 도착할 때까지 첫 화면을 그리지 않는다.</li>
+<li><strong>스크립트는 해석을 막는다.</strong> 속성 없는 <code>&lt;script src&gt;</code> 를 만나면 브라우저는 HTML 해석을 멈추고 스크립트를 받아 실행한 뒤 이어 간다. 스크립트가 DOM을 고칠 수 있기 때문이다.</li>
+</ul>
+<pre><code class="language-html">&lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;          &lt;!-- 해석을 멈추고 받아서 실행 --&gt;
+&lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;    &lt;!-- 해석과 나란히 받고, 해석이 끝난 뒤 문서 순서대로 실행 --&gt;
+&lt;script src=&quot;stats.js&quot; async&gt;&lt;/script&gt;  &lt;!-- 나란히 받고, 도착하는 대로 실행(순서 보장 없음) --&gt;
+&lt;img src=&quot;poster.jpg&quot; alt=&quot;포스터&quot; width=&quot;400&quot; height=&quot;600&quot; loading=&quot;lazy&quot;&gt;
+</code></pre>
+<p>DOM이 필요한 스크립트는 <code>defer</code>(또는 5주차의 <code>type="module"</code>)로, 다른 코드와 무관한 통계 스크립트는 <code>async</code> 로 읽는다. 이미지는 렌더링을 막지 않지만 크기를 모르면 도착했을 때 주변을 밀어내므로 <code>width</code> 와 <code>height</code> 를 적어 자리를 잡아 두고, 화면 밖의 이미지는 <code>loading="lazy"</code> 로 미룬다. 첫 화면에 필요한 CSS가 작다면 HTML 안에 넣어 요청 하나를 줄이는 방법도 있다. 무엇보다 보내는 양을 줄인다. 압축, 알맞은 크기의 이미지, 11주차의 코드 분할이 여기에 든다.</p>
+<p>그린 뒤에도 비용이 든다. 요소의 크기나 위치를 바꾸면 배치부터 다시 하고, 색만 바꾸면 페인트만 다시 한다. <code>transform</code> 과 <code>opacity</code> 의 변화는 대개 배치와 페인트 없이 합성 단계에서 처리되어 움직임에 알맞다. 성능은 짐작하지 말고 잰다. 개발자 도구의 네트워크 탭에서 요청의 폭포 그림을, 성능 탭에서 긴 작업을 보고, 느린 네트워크를 흉내 내는 설정으로 다시 잰다.</p>
+<h2>이론 2교시 · HTTP 캐시</h2>
+<p>가장 빠른 요청은 보내지 않는 요청이다. 브라우저는 받은 응답을 저장해 두고, 응답의 <code>Cache-Control</code> 헤더에 따라 다음 요청에서 어떻게 할지 정한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>지시</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max-age=60</code></td>
+<td>받은 뒤 60초 동안은 <strong>신선</strong>하다. 그동안은 서버에 묻지 않고 사본을 쓴다</td>
+</tr>
+<tr>
+<td><code>no-cache</code></td>
+<td>저장은 하되, 쓰기 전에 매번 서버에 바뀌었는지 확인한다</td>
+</tr>
+<tr>
+<td><code>no-store</code></td>
+<td>저장하지 않는다</td>
+</tr>
+<tr>
+<td><code>immutable</code></td>
+<td>신선한 동안에는 새로 고침해도 다시 확인하지 않아도 된다</td>
+</tr>
+</tbody>
+</table></div>
+<p>신선한 기간이 지난(또는 <code>no-cache</code> 인) 사본은 버리지 않고 <strong>재검증</strong>한다. 서버가 응답에 붙여 준 <code>ETag</code>(내용의 식별자)를 <code>If-None-Match</code> 헤더에 실어 조건부 요청을 보내고, 바뀌지 않았으면 서버는 본문 없는 <code>304 Not Modified</code> 로 답한다. 브라우저는 사본을 다시 신선한 것으로 치고 쓴다. 요청은 한 번 오가지만 본문을 다시 받지 않는다. 바뀌었으면 <code>200</code> 과 새 본문이 온다.</p>
+<p>정책은 자원의 성격으로 정한다. 이름에 내용 해시가 든 파일(<code>app.3f9a.js</code>)은 내용이 바뀌면 이름이 바뀌므로 <code>max-age=31536000, immutable</code> 로 길게 둔다. 그 파일들을 가리키는 <code>index.html</code> 은 <code>no-cache</code> 로 매번 확인해야 배포한 새 판이 바로 보인다. HTML에 긴 <code>max-age</code> 를 주면 사용자는 그 시간 동안 옛 화면을 보게 되고, 서버에서 되돌릴 방법이 없다. 자주 바뀌는 API 응답은 짧은 <code>max-age</code>, 개인 정보가 든 응답은 <code>no-store</code> 로 한다. 이 헤더를 붙이는 쪽은 서버다(포털의 <a href="/courses/backend/">백엔드 프로그래밍</a>과 <a href="/courses/computer-network/">컴퓨터 네트워크</a> 참고). 15주차의 서비스 워커는 이 HTTP 캐시와 별개로, 스크립트가 직접 다루는 캐시를 하나 더 둔다.</p>
+<p>lab.py의 렌더링 모형은 HTML이 도착한 뒤 나머지 자원을 동시에 받기 시작하고 해석·실행 시간은 0이라고 본다. 캐시 모형은 사본의 나이를 "저장한 뒤 흐른 시간"으로만 계산하고, <code>304</code> 응답의 헤더 크기는 0으로 친다. 시간과 크기는 정해 둔 값이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>HTML 200ms, CSS 300ms, 스크립트 400ms, 이미지 900ms일 때 CSS와 스크립트를 <code>head</code> 에 그대로 두면 첫 렌더링은 200 + max(300, 400) = 600ms다. 스크립트에 <code>defer</code> 를 붙이면 200 + 300 = 500ms, 첫 화면의 CSS까지 HTML에 넣으면 200ms다. 모든 자원이 도착하는 시각은 세 경우 모두 1100ms다.</li>
+<li><code>api/shows</code>(<code>max-age=60</code>, 20kB)를 0, 30, 90, 200초에 요청하면 새로 받음, 신선한 캐시, 재검증 304, 재검증 200이다. 90초에는 60초가 지났지만 내용이 그대로이고, 내용은 100초에 바뀐다.</li>
+<li><code>app.3f9a.js</code> 는 처음 한 번만 받고, <code>index.html</code>(<code>no-cache</code>)은 매번 확인해 304, 304, 200을 받으며, <code>api/me</code>(<code>no-store</code>)는 매번 새로 받는다.</li>
+<li>자원 4개를 4번씩 요청한 16번 가운데 네트워크를 쓰는 것은 12번이고, 전송한 본문은 184kB다. 캐시가 없으면 600kB다.</li>
+</ol>
+<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
+</main>
+</body>
+</html>

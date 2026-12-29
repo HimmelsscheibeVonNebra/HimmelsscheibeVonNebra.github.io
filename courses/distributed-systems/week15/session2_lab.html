@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>문서 0과 1 두 개만 가지고 단어 세기를 손으로 실행한다. 맵의 출력 쌍을 모두 적고, 컴바이너를 적용하고, 단어를 두 구획으로 나누고(어느 구획인지는 lab.py의 출력을 본다), 리듀스의 합을 구한다. 위의 실행 버튼으로 lab.py를 돌려 네 문서 전체의 결과를 확인한다. "리듀스 0의 입력 일부"에서 값 목록이 어떤 모양인지 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>run</code> 에서 맵, 컴바이너, 구획 나누기, 셔플, 리듀스가 각각 어느 줄인지 표시한다. 마지막 <code>assert</code> 는 맵리듀스의 결과를 <code>Counter</code> 로 직접 센 값과 비교한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>R</code> 을 3으로 바꿔 리듀스 태스크별 출력 단어 수를 기록한다. 고르게 나뉘는지, 고르지 않다면 왜 그런지 쓴다(구획에 묶인 <code>assert</code> 는 그대로 통과해야 한다).</li>
+<li>단어 세기를 역색인으로 바꾼다. 맵은 (단어, 문서 번호)를 내고 리듀스는 문서 번호를 중복 없이 정렬한 목록을 낸다. fox와 quick의 결과를 출력한다. 컴바이너로 무엇을 쓸 수 있는지도 정한다.</li>
+<li>"단어별 평균 길이"가 아니라 "첫 글자별 평균 단어 길이"를 구하는 작업을 생각한다. 컴바이너로 평균을 그대로 쓰면 왜 틀리는지 숫자 예를 들어 보이고, 옳은 컴바이너(합과 개수의 쌍)를 구현한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 셔플되는 쌍은 컴바이너 없이 31개, 있으면 26개이고 단어는 14종이다. 과제 1에서 R = 3이면 리듀스 0이 9단어, 리듀스 1이 3단어(barks, dog, runs), 리듀스 2가 2단어(fox, of)를 받는다. 키가 14종뿐이어서 해시가 고르게 흩어도 구획의 크기는 들쭉날쭉하다. 키가 많으면 고르게 되지만, the처럼 한 키에 값이 몰리면 그 키를 받은 리듀스 태스크만 오래 걸린다(12주차의 인기 키 문제).</p>
+<p>과제 2에서 fox는 [0, 1, 2, 3], quick은 [0, 2]다. 컴바이너는 조각 안의 중복 제거다. 과제 3에서 평균의 평균은 전체 평균이 아니다. 한 조각의 값이 [2, 4], 다른 조각의 값이 [9]이면 조각별 평균은 3과 9, 그 평균은 6이지만 전체 평균은 15 ÷ 3 = 5다. (합, 개수) 쌍 (6, 2)와 (9, 1)을 보내 리듀스에서 (15, 3)으로 더한 뒤 나누어야 한다. 컴바이너는 연산이 결합·교환 법칙을 만족할 때만 쓸 수 있다.</p>
+<h2>제출물</h2>
+<p>두 문서의 손 실행 기록, 과제 1의 결과, 과제 2·3의 코드와 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

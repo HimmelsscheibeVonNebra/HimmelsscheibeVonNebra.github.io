@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — SQL 질의의 다중집합(bag) 의미, SELECT 문의 논리적 평가 순서, 조인의 의미, GROUP BY·HAVING과 집계 함수</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="FROM·WHERE — Orders 10행 · GROUP BY — custid별 4그룹 · HAVING — 3건 이상: 고객 1, 3"><figcaption>SELECT 문은 FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY의 순서로 뜻이 정해집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>SELECT 문을 관계 대수식에 대응시키고 집합 의미와 다중집합 의미의 결과를 구분한다.</li>
+<li>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 질의 결과를 손으로 계산한다.</li>
+<li>조인 뒤의 집계에서 행이 중복 계산되는 경우를 찾아 고친다.</li>
+</ul>
+<h2>이론 1교시 · 다중집합과 평가 순서</h2>
+<p>SQL 문법과 사용법은 <a href="/database/">DB 마당</a> 실습에서 익힌다. 이 과목은 같은 문장이 <strong>무엇을 뜻하는지</strong>를 대수로 따진다. 기본 꼴 <code>SELECT A FROM R, S WHERE p</code>는 π A (σ p (R × S))에 대응한다. 다만 SQL의 표는 집합이 아니라 같은 행이 여러 번 나올 수 있는 다중집합이다. 중복 제거에는 정렬이나 해싱이 들어 비용이 크기 때문에 <code>DISTINCT</code>를 쓸 때만 한다.</p>
+<p>다중집합에서는 행마다 중복도(나오는 횟수)를 센다. 한 행이 R에 m번, S에 n번 나오면 결과의 중복도는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>연산</th>
+<th>중복도</th>
+<th>중복을 없애는 형태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UNION ALL</code></td>
+<td>m + n</td>
+<td><code>UNION</code></td>
+</tr>
+<tr>
+<td><code>INTERSECT ALL</code></td>
+<td>min(m, n)</td>
+<td><code>INTERSECT</code></td>
+</tr>
+<tr>
+<td><code>EXCEPT ALL</code></td>
+<td>max(m − n, 0)</td>
+<td><code>EXCEPT</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>절을 적는 순서와 뜻이 정해지는 순서는 다르다. 논리적으로는 FROM(곱과 조인) → WHERE(행 걸러내기) → GROUP BY(그룹 만들기) → HAVING(그룹 걸러내기) → SELECT(식 계산, DISTINCT) → ORDER BY 순서다. 그래서 WHERE에는 집계 함수를 쓸 수 없고, HAVING에는 쓸 수 있다. DBMS가 실제로 이 순서로 실행한다는 뜻은 아니다. 결과가 같다면 어떤 순서로든 실행한다(12주차).</p>
+<h2>이론 2교시 · 조인, 그룹, 집계</h2>
+<p><code>R JOIN S ON θ</code>는 세타 조인, <code>LEFT OUTER JOIN</code>은 3주차의 외부 조인이다. FROM에 표를 쉼표로 나열하고 WHERE에 조인 조건을 쓰는 것과 <code>INNER JOIN … ON</code>은 뜻이 같다. 조인은 짝의 수만큼 행을 만든다. 한 행에 짝이 둘이면 그 행의 값이 결과에 두 번 나온다.</p>
+<p>GROUP BY는 그룹 속성의 값이 같은 행을 한 그룹으로 묶고, 그룹마다 결과 행 하나를 만든다. 그러므로 SELECT 목록에는 그룹 속성과 집계 함수(<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>)만 올 수 있다. 그룹 안에서 값이 여럿일 수 있는 속성은 한 행에 적을 수 없기 때문이다. WHERE는 그룹을 만들기 전에 행을 버리고 HAVING은 만든 뒤에 그룹을 버린다. 같은 조건처럼 보여도 어디에 두느냐에 따라 건수가 달라진다.</p>
+<p>조인한 결과에 집계를 하면 중복된 행이 그대로 더해진다. "팔린 책의 정가 합"을 <code>Book JOIN Orders</code>에서 <code>SUM(price)</code>로 구하면 두 번 팔린 책이 두 번 더해진다. 책마다 한 번만 세려면 <code>WHERE bookid IN (SELECT bookid FROM Orders)</code>처럼 행을 늘리지 않는 형태(세미 조인)로 쓴다. 실습 모형은 표를 딕셔너리의 리스트로 두고 위의 평가 순서를 함수 하나로 구현한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>SELECT publisher FROM Book</code>은 10행, <code>SELECT DISTINCT publisher FROM Book</code>은 6행이다. 굿스포츠의 중복도는 3이다.</li>
+<li>주문된 도서 번호(10행, 서로 다른 값 8개)와 정가 13000 이상인 도서 번호(6행)에 대해: <code>UNION ALL</code> 16행, <code>UNION</code> 9행, <code>INTERSECT</code> 5행, <code>EXCEPT</code> 3행, <code>EXCEPT ALL</code> 5행. 8번과 10번은 두 번씩 주문되어 <code>EXCEPT ALL</code>에서 한 번씩 남는다.</li>
+<li><code>SELECT custid, COUNT(*), SUM(saleprice) FROM Orders GROUP BY custid</code>의 결과는 (1, 3, 39000), (2, 2, 15000), (3, 3, 31000), (4, 2, 33000)이다.</li>
+<li><code>WHERE saleprice &gt;= 8000</code>을 붙이면 그룹별 건수가 2, 1, 2, 2가 된다. <code>HAVING COUNT(*) &gt;= 3</code>을 붙이면 고객 1과 3의 두 그룹만 남는다.</li>
+<li><code>Book JOIN Orders</code>의 <code>SUM(price)</code>는 128000이고, 팔린 책 8권의 정가 합은 102000이다. 차이 26000은 두 번 팔린 8번과 10번의 정가 13000씩이다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

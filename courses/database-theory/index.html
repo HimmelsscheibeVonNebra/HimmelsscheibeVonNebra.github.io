@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터베이스 이론 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>데이터베이스 이론</h1>
+<h2>교재와 구성</h2>
+<p>이 과목은 학부 데이터베이스 과목의 표준 이론 범위를 16주로 짠 것이다. 특정 교재의 장·절을 따르지 않고, 주차마다 다루는 개념의 이름을 범위로 적었다. 순서는 관계 모델 → 관계 대수와 관계 해석 → SQL의 의미 → ER 모델 → 함수 종속과 정규화 → 저장과 질의 처리 → 트랜잭션, 동시성 제어, 회복이다. 앞의 절반은 "질의가 무엇을 뜻하는가"와 "스키마를 어떻게 정하는가"를, 뒤의 절반은 "좋은 스키마의 기준이 무엇인가"와 "DBMS가 질의와 트랜잭션을 어떻게 처리하는가"를 묻는다.</p>
+<p>이 과목은 두 과목의 이론 쪽 짝이다. <a href="/database/">DB 마당</a>은 브라우저 안의 SQLite와 PostgreSQL로 SQL을 직접 실행하는 실습이고, 이 과목은 같은 마당서점 데이터(Book, Customer, Orders)를 써서 그 문장들이 왜 그런 결과를 내는지를 대수와 논리로 설명한다. <a href="/courses/file-structure/">파일 구조</a>는 페이지, 인덱스, B+ 트리, 해싱, 외부 정렬, 로그를 자세히 다룬다. 그래서 이 과목의 11주차는 저장과 인덱스를 비용 계산에 필요한 만큼만 개요로 다루고, 15주차는 로그의 기본을 되풀이하지 않고 ARIES의 구조에 집중한다.</p>
+<p>실습은 DBMS를 쓰지 않는다. 관계 대수 연산, 3값 논리, 속성 폐포, 분해와 추적 검사, 조인 알고리즘, 선행 그래프, 잠금 관리자, 로그 회복을 수십 줄의 Python 모형으로 만들어 브라우저에서 실행하고, 손으로 푼 답을 <code>assert</code>로 검산한다. 모형이 실제 시스템과 다른 점은 각 주차 교안에 적는다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — Python 기초(리스트, 딕셔너리, 집합, 함수), 이산수학의 집합·논리·그래프, SQL 기초(DB 마당의 SQLite 실습 정도)</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 질의를 관계 대수와 관계 해석으로 쓰고 SQL의 다중집합·NULL 의미를 설명한다. 함수 종속으로 후보 키와 정규형을 판정하고 무손실·종속성 보존 분해를 만든다. 질의 실행 비용을 추정하고, 스케줄의 직렬 가능성과 잠금·회복의 동작을 추적한다.</li>
+<li>평가 초안 — 주차 실습 35%, 중간 평가(1~7주, 8주차) 25%, 기말 평가와 설계 프로젝트(9~15주, 16주차) 40%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">데이터 모델과 관계 모델</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>관계 모델의 구조, 키, 무결성 제약</td>
+<td>릴레이션, 스키마와 인스턴스, 수퍼키·후보 키·외래키, 개체·참조 무결성</td>
+<td>인스턴스에서 유일한 속성 집합을 찾고 삽입 네 건의 제약 위반을 판정한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">관계 대수: 기본 연산</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>선택, 추출, 개명, 집합 연산, 카티전 곱</td>
+<td>여섯 기본 연산, 합병 가능 조건, 식의 조립</td>
+<td>튜플 집합으로 연산을 구현하고 주문되지 않은 도서를 차집합으로 구한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">조인·나눗셈과 관계 해석</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>조인의 종류, 나눗셈, 튜플 관계 해석 개요</td>
+<td>자연·외부·세미 조인, 나눗셈의 전개, ∃·∀와 안전한 식</td>
+<td>나눗셈을 기본 연산으로 풀고 같은 질의를 해석식으로 써서 비교한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">SQL의 의미 1: 다중집합, 조인, 그룹과 집계</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>다중집합 의미, 논리적 평가 순서, GROUP BY·HAVING</td>
+<td>중복도, UNION ALL 등, WHERE와 HAVING의 차이, 조인 뒤 집계</td>
+<td>평가 순서를 함수로 구현하고 조인 중복으로 합계가 달라지는 것을 확인한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">SQL의 의미 2: NULL, 3값 논리, 부속질의</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>NULL, 3값 논리, IN·EXISTS, 상관 부속질의</td>
+<td>진리표, WHERE의 UNKNOWN 처리, 집계와 NULL, NOT IN의 함정</td>
+<td>3값 논리 평가기를 만들고 NOT IN과 NOT EXISTS의 결과를 비교한다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">ER 모델과 관계 스키마로의 사상</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>개체·속성·관계, 대응 수, 약한 개체, 사상 규칙</td>
+<td>ER 요소와 표기, 요소별 사상 규칙, 외래키의 위치</td>
+<td>대학 ER 스키마를 릴레이션 8개와 외래키 8개로 사상한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>함수 종속, 암스트롱 공리, 속성 폐포, 최소 덮개</td>
+<td>함의와 폐포 알고리즘, 후보 키 찾기, 최소 덮개의 세 단계</td>
+<td>폐포를 추적하고 후보 키 네 개와 최소 덮개를 구한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">중간 복습</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>1~7주 복습</td>
+<td>질의 언어 세 가지의 대응, 설계 이론 요약</td>
+<td>복습 문제 여섯 개를 손으로 풀고 채점기로 대조한다 · 중간 평가</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">정규형과 BCNF 분해, 무손실 조인</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>이상 현상, 1NF–BCNF, BCNF 분해, 추적 검사</td>
+<td>정규형의 조건, 분해 알고리즘, 무손실 조인의 판정</td>
+<td>네 릴레이션의 정규형을 판정하고 분해를 추적 표로 검사한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">3NF 합성, 종속성 보존, 4NF 개요</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>종속성 보존, 3NF 합성, 다치 종속과 4NF</td>
+<td>보존 검사, 합성 알고리즘, BCNF와 3NF의 절충, 다치 종속</td>
+<td>3NF 합성을 수행하고 BCNF 분해가 잃는 종속을 찾는다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">저장과 인덱스 개요</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>페이지와 파일, B+ 트리·해시 인덱스 개요, 접근 경로 비용</td>
+<td>인덱스의 구조와 용도, 클러스터링, 선택도와 접근 경로 선택</td>
+<td>트리 높이와 접근 경로별 페이지 읽기 횟수를 계산한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">질의 처리와 최적화</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>대수 동치, 조인 알고리즘, 결과 크기 추정</td>
+<td>선택 내리기, 조인 순서, 중첩 루프·정렬 합병·해시 조인의 비용</td>
+<td>조인 알고리즘 네 가지의 페이지 입출력을 세고 선택도 추정을 실제와 비교한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">트랜잭션과 직렬 가능성</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>ACID, 이상 현상, 스케줄, 충돌 직렬 가능성</td>
+<td>네 성질, 충돌하는 연산, 선행 그래프와 사이클</td>
+<td>스케줄 네 개의 선행 그래프를 만들어 판정하고 갱신 손실을 재현한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">동시성 제어: 2PL, 교착, 타임스탬프, MVCC</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>잠금과 2PL, 교착, 타임스탬프 순서, MVCC 개요</td>
+<td>엄격한 2PL, 대기 그래프, 읽기·쓰기 타임스탬프, 스냅숏</td>
+<td>잠금 관리자로 교착을 탐지해 풀고 스냅숏 가시성을 확인한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">회복: WAL과 ARIES 개요</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>버퍼 정책, 로그 선행 기록, ARIES의 세 단계</td>
+<td>steal·no-force, LSN과 두 표, 분석·재실행·취소, 보상 로그 레코드</td>
+<td>로그와 디스크 상태로 세 단계를 추적하고 회복 도중의 장애를 재현한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">기말 정리와 설계 프로젝트</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>9~15주 복습, 설계 프로젝트</td>
+<td>설계 절차 요약, 시스템 쪽 판정 도구, 프로젝트 요구 사항</td>
+<td>분해안의 BCNF·무손실·종속성 보존을 검사기로 확인한다 · 기말 평가</td>
+</tr>
+</tbody>
+</table></div>
+<h2>기말 설계 프로젝트</h2>
+<p>도서관 대출 시스템의 스키마를 설계한다. 한 릴레이션 대출(회원번호, 회원이름, 도서번호, 제목, 출판사, 출판사주소, 대출일, 반납예정일)과 함수 종속 네 개에서 출발해 분해안을 만들고, 16주차의 검사기로 BCNF 여부, 무손실 조인, 종속성 보존을 확인한다. 이어서 대표 질의 두 개의 대수식과 비용 추정, 동시에 실행되는 두 대출 트랜잭션의 스케줄 판정, 장애 시점에 따른 회복 뒤의 상태를 적는다.</p>
+<p>제출물은 설계 보고서와 검사기 실행 결과다. 설계의 정확성 40%, 선택의 근거 35%, 질의·트랜잭션 분석 25%로 평가한다.</p>
+</main>
+</body>
+</html>

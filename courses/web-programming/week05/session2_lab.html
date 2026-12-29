@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 자바스크립트 언어의 핵심 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 자바스크립트 언어의 핵심</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 자바스크립트 엔진이 이름과 속성을 찾는 방식을 줄인 파이썬 <strong>모형</strong>이다. 자바스크립트 코드를 실행하는 것이 아니라, 스코프를 <code>Env</code> 객체로, 프로토타입 링크를 <code>proto</code> 로 직접 만들어 찾는 단계 수를 센다. 판서 예제의 결과를 먼저 예측하고 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 동작은 브라우저 개발자 도구의 콘솔에 <a href="session1_theory.html">이론 교안</a>의 <code>makeCounter</code>, 반복문, <code>animal</code>·<code>dog</code>·<code>rex</code> 코드를 붙여 넣어 확인한다. 이어서 아래를 한 줄씩 실행해 결과를 예측과 비교한다.</p>
+<pre><code class="language-js">typeof null; typeof []; typeof (() =&gt; 1); Array.isArray([]);
+&quot;1&quot; + 1; &quot;3&quot; - 1; &quot;1&quot; == 1; &quot;1&quot; === 1; null == undefined; NaN === NaN;
+rex.hasOwnProperty(&quot;legs&quot;);          // 대입하기 전에는 false
+Object.getPrototypeOf(Object.getPrototypeOf(rex)) === animal;
+</code></pre>
+<p>콘솔에서 <code>rex</code> 를 펼치면 <code>[[Prototype]]</code> 을 따라 체인을 눈으로 볼 수 있다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>전역의 <code>step</code> 을 2로 바꾸면 <code>calls</code> 가 어떻게 되는지 예측하고 확인한다. 카운터를 만든 <strong>뒤에</strong> <code>step</code> 을 바꿔도 결과가 바뀌는 이유를 쓴다.</li>
+<li><code>loop</code> 의 반복 횟수를 5로 바꿔 <code>var</code> 와 <code>let</code> 의 결과를 기록한다. <code>var</code> 를 쓴 채로 <code>[0, 1, 2, 3, 4]</code> 를 얻으려면 자바스크립트 코드를 어떻게 고쳐야 하는지 쓴다.</li>
+<li><code>dog</code> 의 <code>speak</code> 을 지운 뒤 <code>get(rex, "speak")</code> 의 결과와 단계 수를, <code>animal</code> 의 <code>legs</code> 를 6으로 바꾼 뒤 <code>get(rex, "legs")</code> 와 <code>get(dog, "legs")</code> 를 기록한다(<code>rex.legs = 3</code> 을 한 뒤다).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 <code>[2, 4, 2, 6]</code> 이다. 클로저는 <code>step</code> 의 값을 복사해 둔 것이 아니라 전역 스코프의 변수 <code>step</code> 을 가리키므로 호출하는 시점의 값을 읽는다. 과제 2는 <code>var</code> 가 <code>[5, 5, 5, 5, 5]</code>, <code>let</code> 이 <code>[0, 1, 2, 3, 4]</code> 다. <code>var</code> 로 같은 결과를 얻으려면 반복마다 함수를 한 번 더 호출해 새 스코프를 만든다(<code>fns.push((j =&gt; () =&gt; j)(i))</code>). 과제 3에서 <code>rex.speak</code> 은 2단계 위 <code>animal</code> 의 <code>"..."</code> 이 된다. <code>animal.legs</code> 를 6으로 바꾸면 <code>dog.legs</code> 는 1단계 위에서 6을 읽지만, <code>rex.legs</code> 는 자기 속성 3이 가리고 있어 그대로 3이다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 콘솔에서 실행한 타입·비교 식의 결과표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

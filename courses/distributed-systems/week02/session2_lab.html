@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 통신과 RPC: 재시도와 멱등성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 통신과 RPC: 재시도와 멱등성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>"요청 전달 → 서버 실행 → 응답 전달" 세 단계를 종이에 그리고, 첫 응답만 사라진 호출에서 멱등 키가 없을 때와 있을 때 서버의 잔액이 어떻게 달라지는지 먼저 적는다. 위의 실행 버튼으로 lab.py를 돌려 "첫 응답만 사라진 호출 하나"의 두 줄과 비교한다. 이어서 표의 세 정책에서 응답 받음, 총 시도, 실행 횟수, 잔액이 서로 어떻게 맞물리는지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>call</code> 에서 요청 손실과 응답 손실이 각각 어느 줄인지, <code>Server.deposit</code> 에서 중복을 거르는 줄이 어디인지 찾는다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>MAX_TRIES</code> 를 3으로 줄여 세 정책의 결과를 기록한다. 멱등 키를 쓰는 정책에서 "응답 받음"과 "실행 횟수"가 달라지는 이유를 설명한다. (값이 바뀌어 마지막 <code>assert</code> 가 실패하면, 실패한 조건이 무엇을 뜻하는지도 적는다.)</li>
+<li><code>P_LOSS</code> 를 0.5로 올리고 <code>MAX_TRIES</code> 는 6으로 되돌린다. 총 시도 횟수와 중복 실행 횟수가 어떻게 변하는지 기록한다.</li>
+<li><code>Server</code> 에 멱등인 연산 <code>set_balance(key, amount)</code> 를 추가하고, 멱등 키 없이 재시도해도 결과가 같음을 <code>assert</code> 로 보인다. 입금을 "설정"으로 바꿀 수 없는 이유도 한 문장으로 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 재시도 없음 127/200/160/16000, 재시도 200/301/245/24500, 재시도 + 멱등 키 200/301/200/20000이다(응답 받음/총 시도/실행 횟수/잔액). 과제 1에서 <code>MAX_TRIES</code> 가 3이면 재시도는 191/290/235/23500, 멱등 키는 191/290/199/19900이다. 응답을 받은 호출은 191건인데 실행은 199건이다. 8건은 서버에서 반영됐지만 클라이언트는 세 번 모두 응답을 못 받아 실패로 알고 있고, 1건은 요청이 세 번 다 사라져 실행되지 않았다. 재시도에 상한이 있으면 멱등 키로도 "모름"은 없어지지 않으며, 클라이언트가 나중에 같은 키로 다시 물으면 그때 결과를 알 수 있다. 과제 2에서 손실 확률이 0.5이면 재시도는 173/622/329/32900, 멱등 키는 173/622/195/19500이다. 시도가 301번에서 622번으로 늘고 중복 실행은 45회에서 134회로 는다.</p>
+<p>과제 3에서 설정 연산은 몇 번 실행해도 잔액이 같다. 그러나 입금은 "지금 잔액"을 클라이언트가 알아야 설정으로 바꿀 수 있고, 그사이 다른 입금이 끼어들면 그 입금을 덮어쓴다.</p>
+<h2>제출물</h2>
+<p>세 정책의 결과표(기본, 과제 1, 과제 2), 과제 3의 코드와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

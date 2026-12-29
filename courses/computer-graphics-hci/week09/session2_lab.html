@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 조명과 셰이딩 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 조명과 셰이딩</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>구의 중심에서 N·L, 확산 항, 블린–퐁 정반사 항을 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. 프로그램은 법선 네 개에서 두 모형의 값을 비교하고, 구를 문자 10단계(<code>.:-=+*#%@</code>)로 그린 뒤, 변 하나를 따라 세 가지 셰이딩 방식의 밝기를 표로 찍는다. 구는 직교 투영으로 그리므로 화면의 (x, y) 에서 법선 (x, y, √(r² − x² − y²)) 을 바로 얻는다. 빛은 흰색 평행광 하나, 밝기는 단일 값인 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SHININESS</code> 를 5 와 100 으로 바꿔 구의 그림에서 <code>@</code> 와 <code>%</code> 가 차지하는 영역을 비교한다. 구 중심의 세기를 각각 기록하고 실패하는 <code>assert</code> 를 확인한다.</li>
+<li><code>LIGHT</code> 를 <code>(0, 0, 1)</code> 로 바꾼다. 구 중심의 세기와 그림에서 하이라이트의 위치를 예측하고 출력과 대조한다.</li>
+<li>셰이딩 비교에서 변의 가운데(t = 0.5)에 법선 (0, 0, 1) 인 꼭짓점을 하나 더 넣어 변을 둘로 나눈다고 하자. t = 0.25 에서의 고로 셰이딩 값을 손으로 계산하고, 표의 퐁 셰이딩 값과 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번에서 α = 5 이면 구 중심의 세기는 0.6121 이고 밝은 문자가 왼쪽 위에 넓게 퍼진다. α = 100 이면 0.4464 이고 <code>@</code> 는 한두 칸으로 줄어든다. 중심의 블린–퐁 정반사 항이 0.1657 에서 0.0000 으로 줄기 때문이다. 세기 0.4743 을 검사하는 <code>assert</code> 가 실패한다. 2번은 L = V = N 이 되어 중심의 세기가 0.1 + 0.6 + 0.3 = 1.0 이고 하이라이트가 구의 한가운데로 온다. 3번은 새 꼭짓점의 세기가 1.0 이므로 t = 0.25 의 고로 값은 (0.5246 + 1.0)/2 = 0.7623 이다. 퐁 셰이딩의 0.6689 와 다르지만 하이라이트 자체는 되살아난다. 삼각형을 잘게 나누면 고로 셰이딩도 퐁 셰이딩에 가까워진다.</p>
+<p>원래 값에서 프로그램은 구 중심의 세기 0.4743, N = H 일 때 두 모형의 정반사 0.3, 변 가운데에서 고로 0.5246 과 퐁 1.0000 을 확인한다.</p>
+<h2>제출물</h2>
+<p>구 중심의 손 계산, 과제 1–2의 문자 그림과 중심 세기, 과제 3의 계산과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

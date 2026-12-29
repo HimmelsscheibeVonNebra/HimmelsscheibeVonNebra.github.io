@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · DOM과 이벤트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · DOM과 이벤트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저의 이벤트 전달(<code>dispatchEvent</code>)을 줄인 파이썬 <strong>모형</strong>이다. 실제 DOM이 아니라 부모 링크와 리스너 목록을 가진 <code>Node</code> 객체로 트리를 만든다. 트리를 그리고 리스너가 달린 곳에 표시한 다음 호출 순서를 예측하고, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 아래 문서를 <code>week06.html</code> 로 저장해 열고, 두 번째 항목의 글자를 눌러 콘솔의 순서를 본다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;6주차&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;ul id=&quot;menu&quot;&gt;
+  &lt;li data-id=&quot;1&quot;&gt;&lt;a href=&quot;#&quot;&gt;&lt;span&gt;레미제라블&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-id=&quot;2&quot;&gt;&lt;a href=&quot;#&quot;&gt;&lt;span&gt;오페라의 유령&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li data-id=&quot;3&quot;&gt;&lt;a href=&quot;#&quot;&gt;&lt;span&gt;캣츠&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;script&gt;
+  const ul = document.querySelector(&quot;#menu&quot;);
+  const a2 = ul.querySelector('[data-id=&quot;2&quot;] a'), span2 = a2.querySelector(&quot;span&quot;);
+  const say = (text) =&gt; (event) =&gt; console.log(text, &quot;/ target:&quot;, event.target.tagName);
+  document.addEventListener(&quot;click&quot;, say(&quot;캡처:document&quot;), { capture: true });
+  ul.addEventListener(&quot;click&quot;, say(&quot;캡처:ul&quot;), { capture: true });
+  ul.addEventListener(&quot;click&quot;, say(&quot;버블:ul&quot;));
+  a2.addEventListener(&quot;click&quot;, say(&quot;버블:a[2]&quot;));
+  span2.addEventListener(&quot;click&quot;, say(&quot;타깃:span[2]&quot;));
+  document.body.addEventListener(&quot;click&quot;, say(&quot;버블:body&quot;));
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+</code></pre>
+<p>콘솔에서 <code>a2.addEventListener("click", e =&gt; e.stopPropagation())</code> 을 실행한 뒤 다시 눌러 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>body</code> 에 캡처 리스너를 하나 더 달면(<code>document</code> 의 캡처 리스너 바로 다음 줄) 호출 순서가 어떻게 되는지 예측하고 확인한다.</li>
+<li><code>stop_propagation</code> 을 부르는 리스너를 <code>a[2]</code> 가 아니라 <code>ul</code> 의 <strong>캡처</strong> 리스너로 옮기면 어떤 리스너가 불리는지 기록한다. 이 방법이 위험한 이유를 쓴다.</li>
+<li>위임 예제에서 <code>ul</code> 자체를 타깃으로 클릭을 보내면(<code>dispatch(Event("click", ul))</code>) 어떤 오류가 나는지 확인하고 리스너를 고친다. 프로젝트에서는 공연 목록의 "관심" 버튼을 위임 리스너 하나로 처리한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 <code>캡처:document → 캡처:body → 캡처:ul#menu → 타깃:span[2] → 버블:a[2] → 버블:ul#menu → 버블:body</code> 로 7번이다. 과제 2에서는 <code>캡처:document</code>, <code>캡처:ul#menu</code>(원래 것), <code>캡처:ul#menu</code>(전파를 멈추는 것)까지만 불리고 타깃에 이르지 못한다. 조상이 캡처 단계에서 전파를 멈추면 그 아래의 모든 리스너가 이유도 모른 채 동작하지 않게 된다. 과제 3에서 모형은 <code>'NoneType' object has no attribute 'data'</code> 오류를 낸다. <code>closest("li")</code> 가 <code>None</code> 을 돌려주었기 때문이다. 자바스크립트에서는 <code>null</code> 의 속성을 읽으려 해 <code>TypeError</code> 가 난다. <code>if (!li) return;</code> 에 해당하는 검사를 넣어 고친다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 브라우저 콘솔의 출력, 프로젝트의 위임 리스너 코드를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

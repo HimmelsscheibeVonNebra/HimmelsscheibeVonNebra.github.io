@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 삼각형 채우기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 삼각형 채우기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>A = (1, 1), B = (10, 2), C = (4, 8) 에 대해 E(A, B, C) 와 점 (5, 3) 의 세 에지 함수 값을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 무게중심 좌표 표와 대조한다. 프로그램은 <code>fractions.Fraction</code> 으로 좌표를 분수 그대로 계산하고, 삼각형 두 개를 문자 격자에 <code>1</code>, <code>2</code> 로, 두 번 칠한 화소를 <code>X</code> 로 찍는다. 격자는 y 가 아래로 증가한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>VALUE</code> 를 <code>(60, 0, 0)</code> 으로 바꾸면 보간값은 λA 에 60 을 곱한 값이 된다. 표의 다섯 점에서 보간값을 예측하고, 실패하는 <code>assert</code> 를 새 값으로 고친다.</li>
+<li><code>raster</code> 의 판정을 <code>&gt;= 0</code> 에서 <code>&gt; 0</code> 으로 바꾼다. 두 삼각형의 화소 수와 두 번 칠한 화소가 어떻게 달라지는지, 공유 변 위의 격자점 일곱 개가 어느 삼각형에 속하게 되는지 기록한다.</li>
+<li>꼭짓점 순서를 <code>raster(A, C, B)</code> 로 바꿔도 같은 화소 집합이 나오는지 확인하고, <code>edge(A, C, B)</code> 의 값과 함께 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번에서 점 (5, 3) 의 보간값은 60·2/5 = 24 이고, 변 BC 위의 (4, 8) 과 (7, 5) 에서는 0, (2, 5) 에서는 30, 밖의 점 (8, 5) 에서는 음수(−6)가 나온다. <code>assert</code> 의 보간값 40 은 24 로 고친다. 삼각형 밖에서는 보간이 아니라 외삽이 되어 속성의 범위를 벗어난다. 2번은 삼각형1 이 27화소, 삼각형2 가 17화소로 줄고 두 번 칠한 화소는 없어지지만, 공유 변 위의 (10, 2)…(4, 8) 일곱 화소는 어느 쪽에도 속하지 않아 격자에 대각선 모양의 틈이 생긴다. 한쪽에만 주는 규칙이 필요한 이유다. 3번은 <code>edge(A, C, B)</code> 가 −60 이지만 분자의 부호도 함께 바뀌어 무게중심 좌표는 그대로이므로 화소 집합이 같다.</p>
+<p>원래 값에서 프로그램은 넓이 30, 점 (5, 3) 의 좌표 (2/5, 11/30, 7/30) 와 보간값 40, 삼각형1 의 35화소, 두 번 칠한 7화소를 확인한다.</p>
+<h2>제출물</h2>
+<p>과제 1의 보간값 표, 과제 2의 화소 수 비교와 격자 출력, 과제 3의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

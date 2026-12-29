@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · SQL의 의미 2: NULL, 3값 논리, 부속질의 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · SQL의 의미 2: NULL, 3값 논리, 부속질의</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>3값 진리표 9행을 손으로 채운다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 출력된 표와 대조하고, 고객 5의 <code>IN</code>, <code>NOT IN</code>, <code>NOT EXISTS</code> 값이 U, U, T로 나오는 줄을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>NOT(AND(U, F))</code>, <code>AND(OR(U, F), T)</code>, <code>OR(NOT(U), AND(T, U))</code>의 값을 손으로 구한 뒤 <code>print</code>로 확인한다.</li>
+<li><code>ORDER_CUSTIDS</code>에서 마지막의 <code>None</code>을 지우고 실행한다. 어느 <code>assert</code>가 실패하는지, <code>NOT IN</code>의 결과가 어떻게 바뀌는지 기록한다.</li>
+<li><code>x &gt; ALL (목록)</code>을 뜻하는 함수 <code>gt_all(x, values)</code>를 <code>AND</code>로 만든다. NULL과의 크기 비교는 U를 돌려주게 한다. <code>gt_all(8000, [7000, None])</code>, <code>gt_all(6000, [7000, None])</code>, <code>gt_all(8000, [])</code>의 값을 기록하고 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 값은 차례로 T, U, U다. 과제 2에서는 <code>not_in == []</code>를 검사하는 <code>assert</code>가 실패하고, <code>NOT IN</code>의 결과는 <code>NOT EXISTS</code>와 같은 박세리 한 행이 된다. 과제 3에서 8000은 T AND U = U(NULL이 8000보다 클 수도 있다), 6000은 F AND U = F(7000보다 크지 않으므로 나머지와 상관없이 거짓), 빈 목록은 T다. 조건을 어길 원소가 하나도 없기 때문이며, 3주차 과제에서 제수가 공집합일 때와 같은 이치다. NULL이 들어올 수 있는 속성에는 <code>NOT IN</code>보다 <code>NOT EXISTS</code>를 쓰는 것이 안전하다는 점을 정리한다.</p>
+<h2>제출물</h2>
+<p>손으로 채운 진리표, 과제 1–3의 값과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

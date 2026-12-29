@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · CSS 캐스케이드와 박스 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · CSS 캐스케이드와 박스 모델</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저의 스타일 계산을 줄인 파이썬 <strong>모형</strong>이다. <code>RULES</code> 7개의 명시도를 손으로 계산하고 속성 네 개의 승자를 예측한 뒤, 위의 실행 버튼으로 lab.py를 돌려 비교한다. 후보를 정렬하는 키 <code>(important, specificity, order)</code> 가 캐스케이드의 세 단계와 어떻게 대응하는지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 아래 문서를 <code>week03.html</code> 로 저장해 열고, 요소 탭에서 <code>a</code> 를 골라 스타일 창의 취소선을 본다. 콘솔에서 최종 값과 폭을 읽는다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;3주차&lt;/title&gt;
+&lt;style&gt;
+  a { color: blue; width: auto; display: inline-block; border-style: solid; }
+  .btn { color: green; padding: 8px; border-width: 2px !important; }
+  nav a.btn { color: purple; }
+  #buy { color: red; border-width: 1px; }
+  .btn.primary { color: orange; width: 200px; }
+  footer a { color: gray; }
+  .menu .btn { padding: 12px; }
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;&lt;nav class=&quot;menu&quot;&gt;&lt;a id=&quot;buy&quot; class=&quot;btn primary&quot; href=&quot;#&quot;&gt;예매&lt;/a&gt;&lt;/nav&gt;&lt;/body&gt;&lt;/html&gt;
+</code></pre>
+<pre><code class="language-js">const a = document.querySelector(&quot;#buy&quot;);
+getComputedStyle(a).color;               // &quot;rgb(255, 0, 0)&quot;
+a.getBoundingClientRect().width;         // 228
+a.style.boxSizing = &quot;border-box&quot;;
+a.getBoundingClientRect().width;         // 200
+</code></pre>
+<p><code>display: inline-block</code> 과 <code>border-style: solid</code> 는 인라인 요소인 <code>a</code> 에 폭과 테두리가 실제로 적용되게 하려고 넣은 것이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ul li a</code>, <code>#nav .item a</code>, <code>.a.b.c</code>, <code>a#buy.btn</code> 의 명시도를 손으로 계산하고 <code>specificity</code> 로 확인한다.</li>
+<li><code>RULES</code> 끝에 <code>("a.btn.primary", {"color": "black"})</code> 을 추가했을 때와, 첫 규칙의 <code>blue</code> 를 <code>blue !important</code> 로 바꿨을 때 <code>color</code> 의 승자를 각각 기록한다.</li>
+<li><code>width: 300px; padding: 20px; border-width: 4px</code> 인 상자의 차지하는 폭과 내용 폭을 두 <code>box-sizing</code> 에 대해 계산하고 <code>box</code> 로 확인한다. 프로젝트의 스타일시트에는 <code>box-sizing: border-box</code> 를 전체에 적용하고, 공연 카드의 스타일을 클래스 선택자만으로 작성한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 답은 <code>(0,0,3)</code>, <code>(1,1,1)</code>, <code>(0,3,0)</code>, <code>(1,1,1)</code> 이다. 과제 2에서 <code>a.btn.primary</code> 는 <code>(0,2,1)</code> 로 클래스 선택자들보다 높지만 <code>#buy</code> 의 <code>(1,0,0)</code> 을 넘지 못해 색은 그대로 <code>red</code> 다. 첫 규칙에 <code>!important</code> 를 붙이면 명시도가 가장 낮은 <code>a</code> 의 <code>blue</code> 가 이긴다. 중요도를 명시도보다 먼저 비교하기 때문이다. 과제 3은 <code>content-box</code> 에서 차지하는 폭 348px·내용 300px, <code>border-box</code> 에서 차지하는 폭 300px·내용 252px다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 계산과 실행 결과, 브라우저에서 읽은 <code>getComputedStyle</code> 값, 프로젝트 스타일시트를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

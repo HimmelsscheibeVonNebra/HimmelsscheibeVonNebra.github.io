@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 · 회복: WAL과 ARIES 개요 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>15주차 · 회복: WAL과 ARIES 개요</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 장애의 종류, 버퍼 관리 정책과 취소·재실행의 필요, 로그 선행 기록(WAL), ARIES의 분석·재실행·취소 단계와 보상 로그 레코드, 체크포인트</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="분석 — 미완료 T2, T4 · 더티 3쪽 · 재실행 — LSN 2부터 역사를 되풀이 · 취소 — 보상 레코드 3개, P1은 20"><figcaption>로그를 먼저 쓰는 규칙 덕분에 장애 뒤 분석·재실행·취소의 세 단계로 일관된 상태를 되찾습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>버퍼 관리 정책(steal, no-force)이 왜 취소와 재실행을 필요하게 만드는지 설명한다.</li>
+<li>로그와 장애 직후의 디스크 상태에서 분석·재실행·취소 세 단계를 추적한다.</li>
+<li>보상 로그 레코드가 회복 도중의 장애에서 하는 역할을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 장애, 버퍼, 로그 선행 기록</h2>
+<p>회복은 원자성과 지속성을 맡는다. 트랜잭션이 스스로 철회하거나 오류로 중단되는 경우, 전원이 꺼져 메모리의 내용이 사라지는 시스템 장애, 디스크 자체가 손상되는 매체 장애가 대상이다. 이번 주는 시스템 장애를 다룬다. 로그 레코드의 형식과 기본적인 재실행·취소, 백업은 <a href="/courses/file-structure/">파일 구조</a> 15–16주차에서 다루었으므로, 여기서는 그것들이 DBMS의 버퍼 관리와 어떻게 맞물려 하나의 알고리즘이 되는지를 본다.</p>
+<p>갱신은 먼저 버퍼의 페이지에 적용되고 디스크에는 나중에 쓰인다. 두 가지 정책이 회복의 일을 정한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>정책</th>
+<th>뜻</th>
+<th>장애 뒤에 필요한 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>steal</td>
+<td>커밋되지 않은 트랜잭션이 고친 페이지도 디스크에 쓸 수 있다</td>
+<td>디스크에 남은 미완료 변경의 <strong>취소</strong></td>
+</tr>
+<tr>
+<td>no-force</td>
+<td>커밋할 때 고친 페이지를 디스크에 쓰지 않아도 된다</td>
+<td>디스크에 못 간 커밋된 변경의 <strong>재실행</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>두 정책을 모두 허용해야 버퍼를 자유롭게 쓸 수 있어 빠르다. 그 대가로 취소와 재실행에 필요한 정보를 로그에 남긴다. <strong>로그 선행 기록(WAL)</strong> 은 두 가지를 요구한다. 페이지를 디스크에 쓰기 전에 그 페이지의 변경을 적은 로그 레코드가 먼저 안정 저장소에 있어야 한다. 트랜잭션은 커밋 레코드까지의 로그가 안정 저장소에 쓰인 뒤에야 커밋된 것으로 본다. 로그는 끝에 이어 쓰기만 하므로 페이지를 여기저기 쓰는 것보다 싸다.</p>
+<h2>이론 2교시 · ARIES의 세 단계</h2>
+<p>ARIES는 WAL에 바탕을 둔 회복 알고리즘이다. 로그 레코드마다 일련번호 LSN이 있고, 같은 트랜잭션의 직전 레코드를 가리키는 prevLSN으로 이어진다. 페이지마다 마지막으로 반영된 레코드의 LSN을 pageLSN으로 적어 둔다. 실행 중에는 활동 트랜잭션 표(트랜잭션별 마지막 LSN)와 더티 페이지 표(페이지를 처음 더럽힌 레코드의 recLSN)를 유지하고, 체크포인트 때 두 표를 로그에 적는다. 체크포인트는 페이지를 디스크로 내보내지 않으므로 실행을 멈추지 않는다.</p>
+<p>장애 뒤의 회복은 세 단계다.</p>
+<ol>
+<li><strong>분석</strong> — 마지막 체크포인트의 두 표에서 시작해 로그 끝까지 읽으며 표를 고친다. 끝났을 때 활동 트랜잭션 표에 남은 것이 미완료 트랜잭션이다.</li>
+<li><strong>재실행</strong> — 더티 페이지 표의 가장 작은 recLSN부터 모든 갱신을 순서대로 다시 적용한다. 커밋 여부를 가리지 않고 장애 직전의 상태를 그대로 되살리므로 "역사를 되풀이한다"고 한다. 페이지의 pageLSN이 레코드의 LSN 이상이면 이미 반영된 것이므로 건너뛴다.</li>
+<li><strong>취소</strong> — 미완료 트랜잭션의 갱신을 LSN이 큰 것부터 되돌린다. 되돌릴 때마다 보상 로그 레코드(CLR)를 쓰고, 거기에 다음에 취소할 레코드의 LSN(undoNextLSN)을 적는다.</li>
+</ol>
+<p>CLR은 재실행만 되고 취소되지 않는다. 취소 도중에 다시 장애가 나면 재실행 단계가 CLR까지 되풀이한 뒤, 취소 단계가 undoNextLSN부터 이어 간다. 같은 갱신을 두 번 되돌리는 일이 없으므로 회복은 몇 번 중단되어도 끝난다.</p>
+<p>실습 모형은 페이지를 값 하나로 보고, 로그 전체가 안정 저장소에 있다고 가정한다. 실제 ARIES는 커밋된 트랜잭션을 종료 레코드가 나올 때까지 표에 남겨 두지만, 모형은 커밋 레코드에서 바로 뺀다. 매체 장애에 대비한 백업은 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<p>로그: LSN 1 T1 P1 10→20, 2 T2 P2 5→7, 3 T1 커밋, 4 체크포인트(활동 T2: 2, 더티 P2: 2), 5 T3 P3 1→2, 6 T2 P1 20→30, 7 T3 커밋, 8 T4 P3 2→3. 장애 직후 디스크는 P1 = 20(pageLSN 1), P2 = 5(0), P3 = 2(5)다.</p>
+<ol>
+<li>분석: 체크포인트 뒤의 레코드로 표를 고치면 미완료는 T2(마지막 LSN 6)와 T4(8), 더티 페이지는 P2(recLSN 2), P3(5), P1(6)이다. T3은 커밋했으므로 빠진다.</li>
+<li>재실행은 LSN 2부터다. LSN 2는 P2의 pageLSN 0 &lt; 2이므로 적용(7), LSN 5는 P3의 pageLSN이 5이므로 건너뜀, LSN 6 적용(P1 = 30), LSN 8 적용(P3 = 3). 미완료 트랜잭션의 갱신도 다시 적용한다는 점에 주의한다.</li>
+<li>취소: LSN 8을 되돌려 P3 = 2, CLR은 LSN 9. T4는 더 되돌릴 것이 없어 종료 레코드(LSN 10). LSN 6을 되돌려 P1 = 20, CLR 11(undoNextLSN 2). LSN 2를 되돌려 P2 = 5, CLR 12, T2 종료(13).</li>
+<li>결과는 P1 = 20, P2 = 5, P3 = 2이고 로그는 8개에서 13개가 된다. 커밋된 T1과 T3의 변경만 남았다.</li>
+<li>CLR 둘(LSN 9, 11)을 쓴 직후 다시 장애가 나면, 두 번째 회복은 CLR까지 재실행한 뒤 CLR 11의 undoNextLSN인 2부터 취소를 이어 간다. CLR은 모두 3개로, 처음부터 끝까지 한 번에 회복한 경우와 같다.</li>
+</ol>
+<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
+</main>
+</body>
+</html>

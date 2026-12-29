@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간 복습 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간 복습</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>삼각형 N, F, X 의 꼭짓점 하나씩을 골라 클립 좌표, 아웃코드, NDC, 화면 좌표를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 문자 화면을 대조한다. 프로그램은 1~7주차의 단계를 한 번에 잇는다. 모든 값을 <code>Fraction</code> 으로 계산하므로 경계 위의 화소도 정확히 판정된다. 아웃코드는 z&gt;w, z&lt;−w, y&gt;w, y&lt;−w, x&gt;w, x&lt;−w 순서의 6비트다. 시야에 걸친 삼각형을 다각형으로 자르지는 않고, 전부 밖인 삼각형만 버린 뒤 화면 범위 안의 화소만 도는 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>삼각형 N 을 F 뒤로 보낸다. 세 꼭짓점의 z 를 1 에서 −4 로 바꾸고, N 의 클립 w, NDC 깊이, 화면에 남는 화소 수를 예측한다. 실패하는 <code>assert</code> 를 고친다.</li>
+<li>N 을 되돌리고 삼각형 X 를 <code>[(2, 0, 1), (4, 0, 1), (3, 2, 1)]</code> 로 옮긴다. 꼭짓점별 아웃코드와 판정을 예측하고, 화면 오른쪽 끝에서 X 가 어떻게 그려지는지 기록한다.</li>
+<li>X 를 되돌리고 <code>CAMERA_Z</code> 를 6 으로 물린다. N 과 F 의 화소 수와 깊이가 어떻게 변하는지, X 의 판정이 왜 "그림"으로 바뀌는데도 화소가 0 개인지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 카메라 z = −8, w = 8, NDC 깊이 (1.25·8 − 2.25)/8 = 0.9688 이다. F 의 0.875 보다 멀어서 N 은 한 화소도 남지 않고 F 가 42화소를 모두 차지한다. 2번의 아웃코드는 000000, 000010, 000000 이다. AND 가 0 이므로 버리지 않고, 화면 좌표 (19.5, 5.5), (27.5, 5.5), (23.5, 1.5) 가운데 x ≤ 23 인 부분의 10화소만 그려진다. 화면 밖 화소를 돌지 않는 것이 자르기를 대신한다. 3번은 N 이 w = 5, 깊이 0.8, 6화소, F 가 w = 8, 깊이 0.9688, 14화소로 둘 다 작아지고 깊이 값은 1 쪽으로 몰린다. X 는 꼭짓점 (5, 0, 1) 이 x = 5 = w 로 경계에 놓여 아웃코드 000000 이 되므로 버려지지 않지만, 화면 좌표가 x ≥ 23.5 여서 화면 안에 화소 중심이 없다.</p>
+<p>원래 값에서 프로그램은 N 의 화면 꼭짓점 (7.5, 7.5), F 의 (11.5, 2.5) 와 깊이 0.875, X 의 아웃코드 000010, 남은 화소 N 20 과 F 22 를 확인한다.</p>
+<h2>제출물</h2>
+<p>꼭짓점 세 개의 단계별 손 계산 표, 과제 1–3의 출력과 설명, 이론 교안의 서술형 세 문제에 대한 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

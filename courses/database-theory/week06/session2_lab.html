@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · ER 모델과 관계 스키마로의 사상 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · ER 모델과 관계 스키마로의 사상</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제의 대학 ER 스키마를 ER 도형으로 그리고, 사상 규칙을 손으로 적용해 릴레이션 목록을 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 출력된 스키마와 대조한다. 출력에서 밑줄(<code>_학번_</code>)로 둘러싼 속성이 기본키다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>복수 전공을 허용하도록 소속의 대응 수를 <code>"M:N"</code>으로 바꾼다. 릴레이션과 외래키의 수, <code>학생</code>의 속성이 어떻게 달라지는지 기록한다(실패하는 <code>assert</code>는 새 값으로 고친다).</li>
+<li>원래 스키마에 관계 <code>("지도", "학생", "교수", "N:1", [])</code>을 추가한다. 어느 릴레이션에 무슨 속성이 생기는지, 릴레이션과 외래키의 수를 기록한다.</li>
+<li>학과장 관계의 외래키를 <code>교수</code> 쪽에 두는 설계와 비교한다. 교수가 30명이고 학과가 5개라면 각 설계에서 NULL이 몇 개 생기는지 계산하고 어느 쪽이 나은지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서는 <code>소속(학번, 학과코드)</code> 릴레이션이 새로 생겨 릴레이션 9개, 외래키 9개가 되고 <code>학생</code>은 (학번, 이름)만 남는다. 과제 2에서는 <code>학생</code>에 <code>지도_교수번호</code>가 추가되어 릴레이션은 8개 그대로, 외래키는 9개다. 과제 3에서 외래키를 <code>학과</code>에 두면 모든 학과에 학과장이 있으므로 NULL이 없고, <code>교수</code>에 두면 학과장이 아닌 25명의 행에서 외래키와 임명일이 NULL이 된다(값으로는 50개). 전체 참여하는 쪽에 외래키를 두는 규칙의 근거다.</p>
+<h2>제출물</h2>
+<p>ER 도형, 사상 결과 스키마, 과제 1–3의 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

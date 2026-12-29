@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 기말 복습과 프로젝트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 기말 복습과 프로젝트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>설계 A 의 저장 버튼에 대해 Fitts 시간과 대비율을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 두 설계안의 문자 화면과 검사 결과를 대조한다. 프로그램은 위젯을 층 값으로 깊이 검사하며 그리고, 가려진 칸 수, 버튼별 예측 이동 시간과 대비율, SUS 평균을 찍은 뒤 설계 B 가 네 항목 모두에서 나아졌는지 <code>assert</code> 로 확인한다. Fitts 상수와 SUS 응답은 가정하거나 꾸민 값이고, 포인터는 항상 같은 출발점에서 움직인다고 본 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>설계 B 의 삭제 버튼 색을 <code>"#FF0000", "#FFFFFF"</code> (빨간 글자, 흰 배경)로 바꾼다. 어느 <code>assert</code> 가 실패하는지 예측하고 대비율을 기록한다. 빨간색의 느낌을 유지하면서 기준을 넘는 색 조합을 하나 찾는다.</li>
+<li>색을 되돌리고 <code>START</code> 를 화면 왼쪽 위 <code>(0, 0)</code> 으로 옮긴다. 두 설계안의 버튼별 시간과 합을 기록하고, 설계 B 에서 가장 빨리 누를 수 있는 버튼이 무엇으로 바뀌는지, 그것이 왜 문제인지 적는다.</li>
+<li>자신의 프로젝트 화면을 <code>DESIGN_A</code>(개선 전), <code>DESIGN_B</code>(개선 후) 자리에 넣는다. 위젯을 세 개 이상 두고, 동료 두 명 이상에게 받은 SUS 응답을 <code>PILOT_SUS</code> 에 넣어 실행한다. <code>assert</code> 는 자신의 설계에 맞게 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 삭제 버튼의 대비율이 4.00:1 이 되어 "설계 B 의 최소 대비율이 4.5 이상"이라는 <code>assert</code> 가 실패한다. 원래의 흰 글자/#B00000 (7.38:1)처럼 배경을 어두운 빨강으로 하고 글자를 흰색으로 하면 기준을 넘는다. 2번은 설계 A 가 0.721, 0.702, 0.617초(합 2.040초), 설계 B 가 저장 0.502, 취소 0.554, 삭제 0.388초(합 1.445초)다. 포인터가 왼쪽 위에서 출발하면 설계 B 에서 가장 빨리 눌리는 것이 삭제 버튼이 된다. 위험한 동작을 멀리 둔다는 의도가 출발점 가정에 달려 있었다는 뜻이므로, 포인터가 실제로 어디에 머무는지 관찰해 확인하거나 삭제에 확인 단계(오류 예방)를 더해야 한다. 3번은 정답이 없다. 수치의 한계(가정한 상수, 작은 표본)를 보고서에 밝혔는지를 본다.</p>
+<p>원래 값에서 프로그램은 설계 A 의 겹침(S 2칸, C 1칸)과 대비율 4.48:1, 4.00:1 불합격, 이동 시간 합 1.693초, 설계 B 의 겹침 0, 최소 대비율 7.38:1, 이동 시간 합 1.224초, SUS 평균 40.0 에서 80.0 으로의 변화를 확인한다.</p>
+<h2>제출물</h2>
+<p>기말 프로젝트의 프로그램과 실행 출력, 두 쪽 이내의 보고서(개선 전후 수치, 적용한 원칙, 한계)를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

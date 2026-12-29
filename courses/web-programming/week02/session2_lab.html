@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · HTML의 의미 구조와 접근성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · HTML의 의미 구조와 접근성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저의 HTML 파서와 접근성 검사 도구를 줄인 파이썬 <strong>모형</strong>이다. <code>HTML</code> 문자열을 보고 트리를 손으로 그린 다음, 위의 실행 버튼으로 lab.py를 돌려 들여쓰기로 출력된 트리와 비교한다. <code>build</code> 에서 스택에 넣는 줄과 꺼내는 줄을 찾는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 같은 문서를 <code>week02.html</code> 로 저장해 열고, 개발자 도구의 요소 탭에서 트리를 본 뒤 콘솔에서 같은 점검을 한다.</p>
+<pre><code class="language-js">document.documentElement.lang;                              // &quot;&quot; 이면 lang 이 없다
+document.querySelectorAll(&quot;img:not([alt])&quot;);                // alt 가 없는 그림
+[...document.querySelectorAll(&quot;h1,h2,h3,h4,h5,h6&quot;)].map(h =&gt; h.tagName + &quot; &quot; + h.textContent);
+[...document.querySelectorAll(&quot;input&quot;)].filter(i =&gt; i.labels.length === 0);   // 레이블 없는 입력란
+</code></pre>
+<p>마우스를 쓰지 않고 Tab 키만으로 링크와 입력란을 차례로 옮겨 다녀 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>HTML</code> 을 고쳐 문제 4건을 모두 없앤다(<code>lang</code>, <code>alt</code>, 제목 단계, <code>label</code>). 고친 뒤의 토큰 수와 요소 수를 기록하고, 마지막의 <code>assert</code> 를 그 값에 맞게 바꾼다.</li>
+<li>원래 <code>HTML</code> 에서 <code>&lt;/p&gt;</code> 하나를 지우고 실행해 모형이 내는 오류 메시지를 기록한다. 같은 문서를 브라우저로 열어 요소 탭의 트리를 보고, 브라우저가 어떻게 처리했는지 비교한다.</li>
+<li><code>walk</code> 를 써서 트리의 최대 깊이를 구하는 코드를 추가한다(<code>#document</code> 가 깊이 0). 그리고 프로젝트의 공연 목록 페이지를 의미에 맞는 요소로 작성해 위 콘솔 점검 네 가지를 통과시킨다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 <code>label</code> 요소가 하나 늘어 토큰은 38개, 요소는 17개가 되고 문제는 0건, 제목은 <code>h1</code>, <code>h2</code>, <code>h3</code> 이 된다. 과제 2에서 모형은 <code>&lt;/main&gt; 가 &lt;p&gt; 를 닫으려 한다</code> 는 오류로 멈춘다. 브라우저는 멈추지 않는다. <code>p</code> 는 닫는 태그를 생략할 수 있는 요소라서, 뒤따르는 제목 요소를 만나는 순간 <code>p</code> 를 닫은 것으로 처리해 원래와 같은 트리를 만든다. 브라우저가 고쳐 주더라도 고친 결과가 의도와 같다는 보장은 없으므로 닫는 태그를 직접 쓴다. 과제 3에서 최대 깊이는 6이다(<code>#document</code> → <code>html</code> → <code>body</code> → <code>header</code> → <code>nav</code> → <code>a</code> → 글자).</p>
+<h2>제출물</h2>
+<p>고친 HTML, 과제 1~3의 기록, 프로젝트 공연 목록 페이지의 콘솔 점검 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

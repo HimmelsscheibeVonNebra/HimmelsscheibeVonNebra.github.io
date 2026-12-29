@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터 그래픽스·HCI · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>컴퓨터 그래픽스·HCI</h1>
+<h2>교재와 구성</h2>
+<p>특정 교재를 지정하지 않는다. 앞의 11주는 학부 컴퓨터 그래픽스 입문의 표준 순서인 래스터 영상과 색 → 선·원·삼각형의 래스터화 → 변환과 동차좌표 → 뷰잉과 투영 → 클리핑 → 가시성 → 조명과 셰이딩 → 텍스처와 곡선 → 광선 추적과 GPU 파이프라인을 따른다. 뒤의 4주는 인간–컴퓨터 상호작용(HCI) 입문으로, 지각·인지와 Fitts·Hick 법칙 → 설계 원칙·휴리스틱·프로토타이핑 → 사용성 평가 → 접근성과 색 대비를 다룬다. 8주차는 중간 복습, 16주차는 기말 복습과 프로젝트 점검이다. 주차별 "범위"에는 그 주에 다루는 주제만 적는다. HCI 주차에서 인용하는 기준은 닐슨의 사용성 휴리스틱 10가지, SUS(System Usability Scale) 설문, ISO 9241-210 의 인간 중심 설계 활동, W3C 의 WCAG 2 대비율 정의다.</p>
+<p>두 부분은 "화면에 무엇을 어떻게 그리는가"와 "그린 화면을 사람이 어떻게 보고 쓰는가"로 이어진다. 1주차의 sRGB 선형화와 휘도 계산은 15주차의 대비율 공식에 그대로 다시 쓰이고, 16주차에서는 직접 그린 화면을 Fitts 법칙·대비율·SUS 로 검사한다. 행렬과 벡터 계산은 포털의 <a href="/courses/linear-algebra/">선형대수</a> 과목(3주차 행렬 곱, 16주차 동차좌표)을 전제로 하되 필요한 만큼 다시 설명한다. 이미 만들어진 영상을 필터링·변환·분석하는 쪽은 <a href="/image_processing/">영상처리</a> 과목이 다루고, 이 과목은 기하 정보에서 영상을 만들어 내는 쪽을 다룬다.</p>
+<p>실습은 주차마다 <code>lab.py</code> 하나를 브라우저에서 실행한다. 파이썬 표준 라이브러리만 쓰고 영상 파일이나 그래픽 라이브러리를 쓰지 않는다. 화면은 작은 문자 격자로 출력하고, 행렬은 리스트의 리스트로 직접 곱하며, 결과는 <code>assert</code> 로 검산한다. 정확한 값이 필요한 곳(무게중심 좌표, 클리핑 교점, 드 카스텔조)은 <code>fractions.Fraction</code> 으로 계산한다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — 파이썬 기초(리스트, 함수), 벡터의 내적과 행렬 곱, 삼각함수</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 삼각형 하나가 변환·투영·클리핑·래스터화·깊이 검사·셰이딩을 거쳐 화소가 되는 과정을 손으로 계산하고, 화면 설계를 Fitts 법칙·휴리스틱·SUS·대비율로 평가해 근거와 함께 개선안을 낸다.</li>
+<li>평가 초안 — 주차 실습 40%, 중간 평가(1–7주차 범위) 25%, 기말 프로젝트 35%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">래스터 영상과 색</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>화소, 프레임버퍼, 8비트 RGB, sRGB 전달 함수(감마), 휘도</td>
+<td>영상의 표현과 선형 빛·부호값의 구별</td>
+<td>화소를 묶고 sRGB 왕복 변환과 휘도를 계산한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">선과 원의 래스터화</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>DDA, 브레젠험 선 알고리즘, 중점 원 알고리즘</td>
+<td>정수 판별값으로 다음 화소 고르기</td>
+<td>브레젠험 선과 원을 문자 격자에 그리고 DDA 와 비교한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">삼각형 채우기</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>다각형 채우기, 에지 함수, 무게중심 좌표, 속성 보간</td>
+<td>안팎 판정과 보간을 한 식으로</td>
+<td>삼각형을 채우고 무게중심 좌표로 속성을 보간한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">2D·3D 변환과 동차좌표</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>이동·회전·확대, 3×3 과 4×4 행렬, 합성 순서, 점과 방향</td>
+<td>모든 변환을 행렬 곱 하나로</td>
+<td>3×3, 4×4 행렬을 손으로 곱해 합성 변환을 검산한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">뷰잉과 투영</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>look-at 행렬, 원근 투영 행렬, 원근 나눗셈, 뷰포트</td>
+<td>세계 좌표에서 화면 좌표까지</td>
+<td>정육면체 꼭짓점 8개를 투영해 문자 화면에 찍는다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">클리핑</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>코언–서덜랜드, 서덜랜드–호지먼</td>
+<td>아웃코드와 경계별 자르기</td>
+<td>선분 5개와 삼각형 하나를 창에 맞춰 자른다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">가시성</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>z-버퍼, 뒷면 제거, 화가 알고리즘의 한계</td>
+<td>화소마다 가장 가까운 면 고르기</td>
+<td>서로 뚫고 지나가는 두 삼각형을 깊이 버퍼로 그린다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">중간 복습</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>1–7주차 복습: 변환에서 깊이 검사까지</td>
+<td>파이프라인 한 바퀴와 복습 문제</td>
+<td>삼각형 세 개를 투영·판정·래스터화해 값을 대조한다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">조명과 셰이딩</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>람베르트, 퐁·블린–퐁 반사 모형, 플랫·고로·퐁 셰이딩</td>
+<td>법선·광원·시선으로 밝기 계산</td>
+<td>구를 문자 밝기 단계로 그리고 셰이딩 방식을 비교한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">텍스처 필터링과 베지에 곡선</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>텍스처 좌표, 최근접·쌍선형 필터링, 밉맵, 베지에 곡선, 드 카스텔조, B-스플라인 개요</td>
+<td>선형 보간을 겹쳐 쓰는 두 가지 방법</td>
+<td>쌍선형 표본과 드 카스텔조 단계를 계산한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">광선 추적과 GPU 파이프라인</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>광선–구 교차, 그림자, 반사, 셰이더와 파이프라인 단계</td>
+<td>화소마다 광선을 쏘는 방식과 래스터화의 비교</td>
+<td>구 세 개짜리 장면을 광선 추적해 문자로 그린다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">지각·인지와 Fitts·Hick 법칙</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>지각과 기억의 한계, Fitts 법칙(섀넌 공식), Hick 법칙</td>
+<td>사람의 한계를 수식으로 예측하기</td>
+<td>난이도 지수와 예측 시간 표를 만들고 직선을 맞춘다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">설계 원칙·휴리스틱·프로토타이핑</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>설계 원칙, 닐슨의 10가지 휴리스틱, 심각도, 사용자 중심 설계 과정, 프로토타입</td>
+<td>전문가 평가와 반복 설계</td>
+<td>휴리스틱 평가의 심각도를 집계해 우선순위를 정한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">사용성 평가</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>소리 내어 생각하기, SUS 채점, A/B 테스트 해석</td>
+<td>사용자와 함께 측정하기</td>
+<td>SUS 점수를 계산하고 두 비율의 차를 검정한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">접근성과 색 대비</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>WCAG 의 원칙과 수준, 상대 휘도, 대비율, 색에만 의존하지 않기</td>
+<td>누구나 읽고 조작할 수 있는 화면</td>
+<td>색 조합의 대비율을 계산해 합격 여부를 판정한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">기말 복습과 프로젝트</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>전 범위 복습, 기말 프로젝트 점검</td>
+<td>그리기와 평가를 한 흐름으로</td>
+<td>화면 설계 두 안을 그리고 Fitts·대비·SUS 로 비교한다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>표기와 약속</h2>
+<p>화소 좌표는 정수이고 화소의 중심을 가리킨다. 래스터 격자에서는 왼쪽 위가 원점이고 y 는 아래로 증가한다. 3차원 좌표계는 오른손 좌표계이며 카메라는 자기 좌표계의 −z 방향을 본다. 벡터는 열벡터로 쓰고 행렬을 왼쪽에서 곱하므로, 곱에서 오른쪽에 있는 행렬이 먼저 적용된다. 깊이는 작을수록 가깝다. Fitts·Hick 법칙의 상수 a, b 처럼 측정으로 정해지는 값은 교안과 실습에서 "가정한 예시 값"이라고 밝히고 쓴다.</p>
+<h2>기말 프로젝트</h2>
+<p>문자 격자 화면 하나(버튼 세 개 이상)를 설계해 <code>lab.py</code> 형식의 프로그램으로 그리고, 같은 프로그램에서 겹침, 목표까지의 예측 이동 시간, 글자·배경 대비율을 검사한다. 개선 전과 개선 후 두 안을 비교하고, 동료 두 명 이상에게 받은 SUS 응답을 채점해 덧붙인다.</p>
+<p>제출물은 프로그램, 실행 출력, 두 쪽 이내의 보고서다. 계산의 정확성 40%, 개선 근거의 타당성 35%, 재현 가능성 25%로 평가한다.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 관측성과 신뢰성, 학기 정리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 관측성과 신뢰성, 학기 정리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1의 표를 계산기로 채운다(1년은 525,600분, 30일은 43,200분). 이어서 부하 분산기 → 앱 서버 → 데이터베이스 구성의 가용성을 앱 서버가 1대, 2대일 때 손으로 계산한다. 위의 실행 버튼으로 lab.py를 돌려 네 표를 자기 계산과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>series</code>, <code>parallel</code>, <code>at_least</code> 세 함수가 이론 교안의 세 계산에 대응한다. <code>at_least(2, 3, 0.99)</code> 가 3대 중 2대 정족수의 가용성이고, 7주차의 "쓰기가 견디는 고장 수"를 확률로 바꾼 것이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>앱 서버 2대 구성에서 데이터베이스도 2대 병렬로 둔다고 하고(복제와 장애 조치가 완벽하다고 가정) 전체 가용성과 1년 허용 중단 시간을 계산한다. 이 가정이 현실에서 왜 낙관적인지 6~10주의 내용으로 설명한다.</li>
+<li>노드의 가용성이 0.9일 때 1대, 3대(정족수 2), 5대(정족수 3)의 가용성을 구한다. 노드가 덜 믿을 만할 때 복제의 효과가 어떻게 달라지는지 0.99일 때와 비교한다.</li>
+<li>SLO를 99.95%로 올린다. 30일 허용 중단 시간과 오류 예산 건수를 구하고, 같은 실패 기록(10일 동안 1200건)에서 소진 속도와 예산이 바닥나는 날을 계산한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 전체 가용성은 앱 서버 1대 0.989406, 2대 0.999300, 3대 0.999399다. 과제 1에서 데이터베이스까지 이중화하면 0.9999 × 0.9999 × (1 − 0.0005²) ≈ 0.999800이고 1년에 약 1.75시간이다. 그러나 데이터베이스의 병렬은 "하나만 살아 있으면 된다"가 아니다. 살아남은 쪽이 최신 데이터를 가지고 있어야 하고, 누가 리더인지 합의해야 하며, 장애 조치 중에는 쓰기가 멈춘다. 복제본 사이의 일관성 때문에 실제 가용성은 이 계산보다 낮다.</p>
+<p>과제 2에서 0.9짜리 노드는 1대 0.9, 3대 0.972, 5대 0.99144다. 0.99일 때는 0.99, 0.999702, 0.999990이었다. 죽어 있는 비율로 보면 0.99일 때는 3대로 약 34분의 1, 0.9일 때는 약 3.6분의 1로 준다. 정족수는 부품이 이미 꽤 믿을 만할 때 효과가 크다. 과제 3에서 99.95%의 30일 허용 중단은 21.6분, 오류 예산은 1000건이다. 10일 만에 1200건을 썼으므로 이미 예산을 넘겼고(120%), 소진 속도는 3.6배, 바닥난 시점은 8.3일째다. SLO의 9를 반 개 올리면 같은 장애가 예산 초과가 된다.</p>
+<h2>제출물</h2>
+<p>가용성 계산표, 과제 1~3의 계산과 설명을 제출한다. 기말 프로젝트는 코드, 시나리오별 실행 기록, 한 쪽 보고서를 발표 전날까지 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

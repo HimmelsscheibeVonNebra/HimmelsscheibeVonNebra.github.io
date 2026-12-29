@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 동시성 제어: 2PL, 교착, 타임스탬프, MVCC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 동시성 제어: 2PL, 교착, 타임스탬프, MVCC</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>REQUESTS</code>의 일곱 요청을 차례로 처리하며 항목별 잠금 표와 대기 그래프를 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 요청마다의 결과, 교착이 탐지되는 시점, 타임스탬프 판정 네 줄, 스냅숏 읽기를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>희생자 선택을 <code>min(cycle)</code>로 바꿔 가장 오래된 트랜잭션을 철회시킨다. 교착 뒤의 진행이 어떻게 달라지는지 기록한다(교착 뒤의 결과를 검사하는 <code>assert</code>들은 지우거나 새 값으로 고친다). 오래된 트랜잭션을 희생시키는 정책의 단점을 적는다.</li>
+<li><code>TS_OPS</code>를 <code>[(1, "r", "A"), (2, "w", "A"), (1, "w", "A")]</code>로 바꿔 판정을 기록한다. 마지막 쓰기는 어차피 TS 2의 값에 덮일 값이다. 이 쓰기를 철회 대신 무시해도 되는 조건을 RTS와 WTS로 적는다.</li>
+<li><code>VERSIONS</code>에 <code>(200, 30)</code>을 추가하고 <code>SNAPSHOTS</code>에 29와 30을 더해 읽는 값을 기록한다. 스냅숏 시각 15인 트랜잭션이 끝날 때까지 지우면 안 되는 버전이 무엇인지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서는 T1이 철회되어 T2의 X(A)가 획득되고, T3의 X(A)는 T2를 기다린다. 오래된 트랜잭션은 해 놓은 일이 많아 철회 비용이 크고, 계속 희생되면 끝나지 못할 수 있다. 과제 2의 판정은 허용, 허용, 거부다. TS 1의 쓰기는 TS ≥ RTS이고 TS &lt; WTS인 경우로, 이 값을 읽었어야 할 트랜잭션이 없으므로 쓰기를 건너뛰어도 타임스탬프 순서의 직렬 실행과 결과가 같다(토머스 쓰기 규칙). 과제 3에서 스냅숏 29는 180을, 30은 200을 읽는다. 시각 15의 스냅숏은 150을 읽으므로 그 트랜잭션이 끝나기 전에는 버전 150을 지울 수 없다. 100은 시각 10 이후의 어떤 스냅숏에도 보이지 않으므로 그보다 오래된 스냅숏이 없다면 정리할 수 있다.</p>
+<h2>제출물</h2>
+<p>잠금 표와 대기 그래프, 과제 1–3의 결과와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

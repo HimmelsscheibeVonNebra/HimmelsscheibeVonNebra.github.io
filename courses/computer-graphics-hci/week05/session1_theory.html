@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 뷰잉과 투영 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 뷰잉과 투영</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — look-at(뷰) 행렬, 원근 투영 행렬, 원근 나눗셈, 뷰포트 변환</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="꼭짓점 — (1, 1, 1), 눈은 (0, 0, 3) · 뷰·투영 — 클립 w = 2 로 나눈다 · 화면 — NDC (0.5, 0.5) → 칸 (23, 3)"><figcaption>뷰 행렬로 카메라 좌표를 만들고 투영 행렬을 곱한 뒤 w로 나누면, 멀리 있는 점일수록 화면 가운데로 모입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>눈의 위치·바라보는 점·위쪽 방향에서 뷰 행렬을 구성한다.</li>
+<li>원근 투영 행렬을 곱하고 w 로 나누어 정규화 장치 좌표(NDC)를 계산한다.</li>
+<li>NDC 를 뷰포트의 화소 좌표로 바꾸고 깊이 값이 거리에 비례하지 않음을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 카메라 좌표: look-at</h2>
+<p>꼭짓점은 모델 좌표 → 세계 좌표 → <strong>카메라 좌표</strong> → 클립 좌표 → NDC → 화면 좌표의 순서로 바뀐다. 카메라 좌표계에서 카메라는 원점에 있고 −z 방향을 보며 +y 가 위다. 세계 좌표를 카메라 좌표로 바꾸는 <strong>뷰 행렬</strong>은 눈의 위치 eye, 바라보는 점 target, 위쪽 방향 up 으로 정한다.</p>
+<pre><code>f = normalize(target − eye)        # 보는 방향
+s = normalize(f × up)              # 오른쪽
+u = s × f                          # 진짜 위쪽
+V = [[ s.x,  s.y,  s.z, −s·eye],
+     [ u.x,  u.y,  u.z, −u·eye],
+     [−f.x, −f.y, −f.z,  f·eye],
+     [ 0,    0,    0,    1    ]]
+</code></pre>
+<p>행은 카메라의 세 축이고 넷째 열은 눈을 원점으로 옮기는 이동이다. 4주차에서 본 강체 변환의 역행렬 Rᵀ·T(−eye) 와 같은 꼴이다. 눈이 (0, 0, 3) 에서 원점을 보면 회전 부분은 단위행렬이고 z 에서 3 을 빼기만 한다.</p>
+<h2>이론 2교시 · 원근 투영, 나눗셈, 뷰포트</h2>
+<p><strong>원근 투영</strong>은 눈에서 먼 것을 작게 그린다. 세로 시야각 fovy, 종횡비 aspect(가로/세로), 가까운 절단면 n, 먼 절단면 f(둘 다 양수인 거리)가 정하는 잘린 사각뿔(시야 절두체) 안만 보인다. t = 1 / tan(fovy/2) 일 때 투영 행렬은 다음과 같다.</p>
+<pre><code>P = [[t/aspect, 0,  0,            0          ],
+     [0,        t,  0,            0          ],
+     [0,        0,  (f+n)/(n−f),  2fn/(n−f)  ],
+     [0,        0,  −1,           0          ]]
+</code></pre>
+<p>P 를 곱한 결과가 <strong>클립 좌표</strong> (x, y, z, w) 다. 넷째 행 때문에 w = −z_카메라, 곧 눈에서 보는 방향으로 잰 거리가 된다. x, y, z 를 w 로 나누는 <strong>원근 나눗셈</strong>을 하면 <strong>NDC</strong> 가 되고, 절두체 안의 점은 세 좌표가 모두 −1 과 1 사이에 들어온다. 거리가 2배가 되면 x, y 가 절반이 된다. 이 행렬은 OpenGL 의 관례이고, NDC 의 z 범위를 0~1 로 잡는 API 도 있다.</p>
+<p>NDC 의 z 는 가까운 절단면에서 −1, 먼 절단면에서 +1 이지만 그 사이는 거리에 비례하지 않는다. 거리 d 인 점의 값은 (f+n)/(f−n) − 2fn/((f−n)·d) 로 1/d 꼴이어서, 가까운 쪽에 값의 범위 대부분이 몰린다. n 을 너무 작게 잡으면 먼 물체들의 깊이 값이 거의 같아져 7주차의 깊이 비교가 부정확해진다.</p>
+<p>마지막으로 <strong>뷰포트 변환</strong>이 NDC 를 화면에 맞춘다. 폭 W, 높이 H 인 화면에서 x_화면 = (x + 1)/2·W, y_화면 = (1 − y)/2·H 다. 화면의 y 는 아래로 증가하므로 뒤집는다. 실습에서는 이 값의 소수부를 버려 문자 칸 번호로 쓴다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>eye = (0, 0, 3), target = 원점, up = (0, 1, 0), fovy = 90°(t = 1), aspect = 1, n = 1, f = 10. 꼭짓점 (1, 1, 1) 의 카메라 좌표는 (1, 1, −2) 다.</li>
+<li>클립 좌표: z = (11/−9)(−2) + 20/(−9) = 2/9, w = 2. NDC = (0.5, 0.5, 0.1111).</li>
+<li>뒤쪽 꼭짓점 (1, 1, −1): 카메라 z = −4, w = 4, NDC = (0.25, 0.25, 0.6667). 거리가 2배가 되자 x, y 는 절반이 되었고, 깊이는 0.1111 에서 0.6667 로 뛰었다.</li>
+<li>W = 31, H = 15 인 문자 화면에서 (0.5, 0.5) 는 (1.5/2·31, 0.5/2·15) = (23.25, 3.75) → 칸 (23, 3), (0.25, 0.25) 는 (19.375, 5.625) → 칸 (19, 5) 다.</li>
+<li>눈을 (3, 0, 0) 에 두고 원점을 보면 세계의 점 (1, 0, 0) 은 카메라 좌표 (0, 0, −2) 가 된다. 눈앞 정면, 거리 2 다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

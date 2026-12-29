@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 · 비동기 자바스크립트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>7주차 · 비동기 자바스크립트</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — WHATWG HTML 표준의 이벤트 루프, ECMAScript의 프로미스와 async 함수, WHATWG Fetch 표준. MDN "비동기 JavaScript"</p>
+<p>이번 주에 푸는 문제: 스레드가 하나뿐인 자바스크립트가 어떻게 서버의 응답을 기다리는 동안에도 화면을 멈추지 않는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="스크립트 — log · 타이머 · then · log · 이벤트 루프 — 동기 → 마이크로 → 태스크 · 출력 — A F C E D B"><figcaption>이벤트 루프는 지금 실행 중인 코드를 끝낸 뒤 마이크로태스크를 모두 비우고, 그다음에 태스크를 하나 꺼내 실행합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>동기 코드, 마이크로태스크, 태스크가 섞인 스크립트의 실행 순서를 추적한다.</li>
+<li>프로미스 체인에서 값과 오류가 전달되는 경로를 설명한다.</li>
+<li><code>fetch</code> 와 <code>async</code>/<code>await</code> 로 데이터를 불러오고, 순차 요청과 동시 요청의 시간을 비교한다.</li>
+</ul>
+<h2>이론 1교시 · 이벤트 루프</h2>
+<p>페이지의 자바스크립트는 스레드 하나에서 돈다. 실행을 시작한 함수는 끝날 때까지 중간에 끊기지 않는다. 그래서 오래 걸리는 계산은 그동안 클릭도 화면 갱신도 막는다. 대신 기다림이 필요한 일(타이머, 네트워크, 사용자 입력)은 브라우저에게 맡기고 "끝나면 이 함수를 불러 달라"고 등록한다. 브라우저는 일이 끝나면 그 함수를 큐에 넣고, <strong>이벤트 루프</strong>가 큐에서 꺼내 실행한다. 큐는 두 종류다.</p>
+<ul>
+<li><strong>태스크 큐</strong> — <code>setTimeout</code> 의 콜백, 클릭 같은 이벤트의 리스너, 스크립트 실행 자체</li>
+<li><strong>마이크로태스크 큐</strong> — 프로미스의 <code>then</code> 콜백, <code>await</code> 뒤의 나머지 코드, <code>queueMicrotask</code> 의 콜백</li>
+</ul>
+<p>규칙은 하나다. 태스크 하나를 끝까지 실행하고, <strong>마이크로태스크 큐가 빌 때까지</strong> 모두 실행하고(실행 중에 새로 들어온 것도 포함), 필요하면 화면을 그린 뒤, 다음 태스크로 간다.</p>
+<pre><code class="language-js">console.log(&quot;A&quot;);
+setTimeout(() =&gt; console.log(&quot;B&quot;), 0);
+Promise.resolve().then(() =&gt; console.log(&quot;C&quot;)).then(() =&gt; console.log(&quot;D&quot;));
+queueMicrotask(() =&gt; console.log(&quot;E&quot;));
+console.log(&quot;F&quot;);
+// A F C E D B
+</code></pre>
+<p>동기 코드 A, F가 먼저 끝난다. 그때 마이크로태스크 큐에는 C, E가 있다. C를 실행하면 그 결과로 D가 큐 뒤에 들어가므로 C, E, D 순서다. 지연이 0인 타이머 B는 태스크라서 마이크로태스크가 모두 끝난 뒤에 실행된다. <code>setTimeout(f, 0)</code> 은 "즉시"가 아니라 "지금 하던 일과 마이크로태스크를 마친 다음"이다.</p>
+<h2>이론 2교시 · 프로미스, async/await, fetch</h2>
+<p><strong>프로미스</strong>는 아직 끝나지 않은 일의 결과를 나타내는 객체다. 대기(pending)에서 이행(fulfilled) 또는 거부(rejected)로 한 번만 바뀐다. <code>then(f)</code> 은 이행되면 <code>f</code> 를 부르고 <strong>새 프로미스</strong>를 돌려준다. <code>f</code> 가 값을 반환하면 새 프로미스가 그 값으로 이행되고, 예외를 던지면 거부되며, 프로미스를 반환하면 그 결과를 이어받는다. 거부는 처리기(<code>catch</code>)를 만날 때까지 중간의 <code>then</code> 을 건너뛰고, <code>catch</code> 가 값을 반환하면 체인은 다시 이행 상태로 이어진다.</p>
+<p><code>async</code> 함수는 항상 프로미스를 반환하고, 그 안의 <code>await p</code> 는 <code>p</code> 가 끝날 때까지 <strong>그 함수만</strong> 멈춘 채 제어를 이벤트 루프에 돌려준다. <code>then</code> 체인을 위에서 아래로 읽히게 쓴 것이고, 거부는 <code>try</code>/<code>catch</code> 로 잡는다.</p>
+<pre><code class="language-js">async function loadShows() {
+  try {
+    const response = await fetch(&quot;/api/shows.json&quot;);
+    if (!response.ok) throw new Error(&quot;HTTP &quot; + response.status);   // 404, 500 은 거부가 아니다
+    return await response.json();
+  } catch (error) {
+    console.error(&quot;불러오지 못했다:&quot;, error.message);
+    return [];
+  }
+}
+</code></pre>
+<p><code>fetch</code> 는 응답의 헤더가 도착하면 <code>Response</code> 로 이행되는 프로미스를 준다. 본문은 <code>response.json()</code> 이나 <code>response.text()</code> 로 한 번 더 기다려 읽는다. 주의할 점은 <code>fetch</code> 의 프로미스가 네트워크 실패에만 거부된다는 것이다. 서버가 404나 500으로 응답해도 이행되므로 <code>response.ok</code> 를 직접 확인한다. 받은 데이터로 화면을 만들 때는 불러오는 중, 성공, 실패 세 상태를 모두 보여 준다.</p>
+<p>서로 관계없는 요청 두 개를 <code>await</code> 로 차례로 쓰면 앞의 것이 끝난 뒤에야 뒤의 것을 보낸다. 먼저 둘 다 보내 놓고 <code>Promise.all</code> 로 함께 기다리면 걸리는 시간이 합이 아니라 최댓값이 된다.</p>
+<pre><code class="language-js">const shows = await fetch(&quot;/api/shows.json&quot;);                       // 300ms
+const seats = await fetch(&quot;/api/seats.json&quot;);                       // + 200ms = 500ms
+const [s, t] = await Promise.all([fetch(&quot;/api/shows.json&quot;), fetch(&quot;/api/seats.json&quot;)]);   // 300ms
+</code></pre>
+<p>lab.py는 태스크 큐, 마이크로태스크 큐, 가짜 시계와 작은 <code>Promise</code> 클래스로 만든 모형이다. 화면 그리기 단계가 없고, 타이머의 최소 지연과 프로미스를 이어받을 때 실제 엔진이 쓰는 추가 마이크로태스크는 흉내 내지 않는다. 응답 시간 300ms와 200ms는 정해 둔 값이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>위 스크립트의 출력은 <code>A F C E D B</code> 다.</li>
+<li><code>Promise.resolve(2)</code> 에 <code>then(x =&gt; x * 10)</code>, <code>then(예외를 던짐)</code>, <code>then(…)</code>, <code>catch(e =&gt; "복구")</code>, <code>then(v =&gt; …)</code> 를 이으면 기록은 <code>then 20 → catch 서버 오류 → 최종 복구</code> 다. 예외 뒤의 세 번째 <code>then</code> 은 건너뛴다.</li>
+<li>300ms와 200ms가 걸리는 요청을 차례로 기다리면 시각 500ms에 끝난다.</li>
+<li>둘을 먼저 보내면 200ms에 좌석이, 300ms에 공연이 도착해 300ms에 모두 끝난다.</li>
+</ol>
+<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
+</main>
+</body>
+</html>

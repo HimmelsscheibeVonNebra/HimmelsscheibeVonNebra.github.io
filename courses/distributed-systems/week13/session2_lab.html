@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 가십·장애 감지와 CRDT · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 가십·장애 감지와 CRDT</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>노드 8대를 원으로 그리고 주사위나 난수표로 푸시 가십을 손으로 세 라운드 돌려 본다(아는 노드마다 상대 한 명을 골라 화살표를 긋는다). 이미 아는 노드를 고르는 "헛수고"가 언제부터 생기는지 본다. 위의 실행 버튼으로 lab.py를 돌려 64대의 라운드별 막대를 확인한다. 이어서 판서 예제 3, 4의 병합을 손으로 계산하고 출력과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>마지막의 <code>assert</code> 세 줄이 교환·결합·멱등 법칙을 상태 다섯 개의 모든 조합에서 검사한다는 점을 확인한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>FANOUT</code> 을 2로 바꿔 라운드별 수와 시드 50개의 통계를 기록한다. 라운드 수가 절반으로 줄지 않는 이유를 쓴다.</li>
+<li><code>N</code> 을 256으로 바꿔(<code>FANOUT</code> 은 1) 통계를 기록한다. 노드가 4배가 될 때 라운드가 몇 개 늘었는지 log₂N + ln N과 비교한다.</li>
+<li><code>merge</code> 를 칸별 합(<code>x + y</code>)으로 바꾼다. 세 법칙의 <code>assert</code> 가운데 어느 것이 실패하는지 확인하고, 실패 전까지의 출력에서 "b를 한 번 더 병합"한 값이 어떻게 달라졌는지 기록한다. 가십과 함께 쓸 때 왜 문제가 되는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 11라운드, 시드 50개에서 최소 9·평균 11.0·최대 15다. 과제 1에서 한 라운드에 두 명에게 전하면 1, 3, 9, 23, 46, 60, 62, 64로 7라운드이고 통계는 최소 6·평균 6.7·최대 8이다. 초반에는 세 배씩 늘지만 후반의 "남은 몇 대 찾기"는 여전히 여러 라운드가 든다. 과제 2에서 256대는 최소 12·평균 14.6·최대 18이다(시드 5에서는 16라운드). 노드가 4배가 됐는데 평균은 3.6라운드 늘었고, log₂N + ln N의 증가분 2 + 1.4 = 3.4와 비슷하다. 규모가 커져도 라운드 수는 천천히 는다.</p>
+<p>과제 3에서 칸별 합은 교환 법칙과 결합 법칙은 통과하고 멱등 법칙에서 실패한다. b를 한 번 더 병합한 결과가 (2,6,0), 값 8이 된다. 가십은 같은 상태를 여러 번, 여러 경로로 전하므로 멱등이 아닌 병합은 전달 횟수만큼 값을 부풀린다. 최댓값은 몇 번을 받아도 같다.</p>
+<h2>제출물</h2>
+<p>손으로 돌린 가십 그림, 과제 1·2의 통계표, 과제 3의 실행 결과와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

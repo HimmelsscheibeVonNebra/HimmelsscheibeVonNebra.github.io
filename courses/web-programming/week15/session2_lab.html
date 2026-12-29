@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 오프라인과 서비스 워커 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 오프라인과 서비스 워커</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 서비스 워커의 <code>fetch</code> 처리기가 캐시와 네트워크 가운데 무엇을 쓸지 정하는 부분만 줄인 파이썬 <strong>모형</strong>이다. 실제 캐시와 네트워크 대신 사전과 "온라인 여부" 값으로 계산한다. <code>TIMELINE</code> 의 요청 다섯 개에 대해 네 전략이 각각 무엇을 어디서 가져와 응답할지 표로 예측한 뒤, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 폴더에 <code>index.html</code>, <code>offline.html</code>, <code>app.css</code>, <code>app.js</code>, <a href="session1_theory.html">이론 교안</a>의 <code>sw.js</code> 를 두고 <code>python3 -m http.server</code> 로 띄워 <code>http://localhost:8000/</code> 을 연다. <code>index.html</code> 에서 서비스 워커를 등록한다.</p>
+<pre><code class="language-html">&lt;script&gt;
+  if (&quot;serviceWorker&quot; in navigator) {
+    navigator.serviceWorker.register(&quot;/sw.js&quot;).then(reg =&gt; console.log(&quot;범위:&quot;, reg.scope));
+  }
+&lt;/script&gt;
+</code></pre>
+<p>개발자 도구의 애플리케이션 탭에서 서비스 워커의 상태와 Cache Storage의 내용을 본다. 콘솔에서 <code>await caches.keys()</code> 와 <code>await (await caches.open("shows-v1")).keys()</code> 로도 확인한다. 네트워크 탭에서 "오프라인"을 켜고 새로 고침해 페이지가 뜨는지, 캐시에 없는 주소로 가면 <code>offline.html</code> 이 나오는지 본다. 실습이 끝나면 애플리케이션 탭에서 서비스 워커를 등록 해제한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>시각 5도 오프라인으로 바꾸면 네 전략의 응답이 어떻게 되는지 예측하고 확인한다. 시각 1을 오프라인으로 바꾸면(첫 방문이 오프라인) 어떻게 되는가?</li>
+<li><code>TIMELINE</code> 을 "온라인에서 <code>/shows</code> 를 100번 요청, 서버는 계속 v1"으로 바꿔 전략별 네트워크 시도 수를 비교한다. 캐시 우선이 맞는 자원의 조건을 쓴다.</li>
+<li><code>PRECACHE</code> 를 비우면 어떤 오류가 나는지 확인하고, 대체 화면이 없을 때 사용자에게 무엇이 보일지 설명한다. 프로젝트에 매니페스트와 서비스 워커를 추가하고, 자원 종류별로 전략을 정해 표로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 시각 5가 오프라인이면 캐시 우선은 그대로 v1, 네트워크 우선과 stale-while-revalidate는 캐시의 v2, 네트워크만은 오류다. 시각 1이 오프라인이면 캐시를 쓰는 세 전략 모두 첫 응답이 오프라인 안내이고 그 뒤로는 <code>v2, v2, 오프라인 안내, v2</code> 다. 캐시 우선도 시각 2에 처음 저장한 것이 v2라서 낡은 응답이 없다. 한 번도 방문하지 않은 화면은 어떤 전략으로도 보여 줄 수 없으므로 꼭 필요한 것은 설치할 때 미리 넣는다. 과제 2는 캐시 우선 1번, 나머지 세 전략은 100번이다. 내용이 바뀌지 않거나, 바뀌면 주소가 바뀌는 자원이라면 캐시 우선이 요청을 가장 많이 줄인다. 과제 3에서 모형은 <code>KeyError: '/offline.html'</code> 을 낸다. 실제 서비스 워커라면 응답 없이 실패해 브라우저의 기본 오류 화면이 나온다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 오프라인에서 열린 페이지와 Cache Storage의 화면, 프로젝트의 자원별 전략 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 클라이언트에서 보는 웹 보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 클라이언트에서 보는 웹 보안</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저가 내리는 두 가지 결정(같은 출처인가, 다른 출처의 응답을 스크립트에 넘겨도 되는가)과 HTML 이스케이프를 줄인 파이썬 <strong>모형</strong>이다. 실제 요청은 보내지 않고, 요청의 조건과 응답 헤더를 사전으로 주면 판정을 돌려준다. <code>CASES</code> 9건의 판정을 먼저 예측하고 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 자기가 만든 페이지(또는 <code>about:blank</code>)의 콘솔에서 확인한다. 공격이 아니라 자기 페이지를 지키는 방법을 확인하는 실습이므로 자기 문서에서만 한다.</p>
+<pre><code class="language-js">const text = '&lt;img src=x onerror=&quot;console.log(\'실행됨\')&quot;&gt; 최고 &amp; 감동';
+const safe = document.createElement(&quot;p&quot;), unsafe = document.createElement(&quot;p&quot;);
+document.body.append(safe, unsafe);
+safe.textContent = text;             // 글자 그대로 보인다
+safe.innerHTML;                      // 브라우저가 이스케이프한 결과
+unsafe.innerHTML = text;             // 콘솔에 &quot;실행됨&quot; 이 찍힌다 — 입력이 코드로 실행된 것이다
+
+new URL(&quot;https://shop.example.com:443/a&quot;).origin === new URL(&quot;https://shop.example.com/b&quot;).origin;   // true
+</code></pre>
+<p>다른 출처의 응답을 읽으려 할 때의 오류는, CORS 헤더를 주지 않는 다른 출처의 주소로 <code>await fetch(주소)</code> 를 해 보면 볼 수 있다. 콘솔의 오류 문구와, 네트워크 탭에서 요청이 실제로 나갔는지를 함께 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>다음 쌍이 같은 출처인지 예측하고 <code>origin</code> 으로 확인한다. <code>https://a.com</code> 과 <code>https://a.com:443</code>, <code>http://a.com</code> 과 <code>https://a.com</code>, <code>https://a.com</code> 과 <code>https://www.a.com</code>, <code>https://a.com/x</code> 와 <code>https://a.com/y?z</code>.</li>
+<li>다음 요청의 판정을 예측하고 <code>cors</code> 로 확인한다. <code>STRICT</code> 응답에 <code>DELETE</code>, <code>OPEN</code> 응답에 폼 형식(<code>application/x-www-form-urlencoded</code>)의 <code>POST</code>, <code>STRICT</code> 응답에 <code>X-Token</code> 헤더를 붙인 <code>GET</code>, <code>Allow-Origin</code> 이 <code>https://other.example.com</code> 인 응답에 <code>GET</code>.</li>
+<li><code>"&gt;&lt;script&gt;alert(1)&lt;/script&gt;</code> 와 <code>Tom &amp; Jerry's</code> 를 <code>escape</code> 한 결과를 기록한다. <code>escape</code> 에서 <code>&amp;</code> 를 맨 마지막에 바꾸도록 순서를 고치면 결과가 어떻게 잘못되는지 확인한다. 프로젝트에서는 사용자 입력이 화면에 들어가는 곳을 모두 찾아 <code>textContent</code> 를 쓰는지 점검한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 같음, 다름(스킴), 다름(호스트), 같음(경로와 쿼리는 출처가 아니다)이다. 과제 2는 차례로 허용(사전 요청 통과), 허용(단순 요청이라 사전 요청도 없다), 차단(사전 요청에서 <code>x-token</code> 헤더가 허락되지 않음), 차단(<code>Allow-Origin</code> 불일치)이다. 둘째 경우에서 서버는 요청을 이미 처리했다는 점을 기억한다. 폼 형식의 <code>POST</code> 는 CORS가 막아 주지 않으므로 서버는 상태를 바꾸는 요청에 따로 방어가 있어야 한다. 과제 3은 <code>&amp;quot;&amp;gt;&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;</code> 와 <code>Tom &amp;amp; Jerry&amp;#x27;s</code> 다. <code>&amp;</code> 를 마지막에 바꾸면 앞에서 만든 <code>&amp;lt;</code> 의 <code>&amp;</code> 가 다시 바뀌어 <code>&amp;amp;lt;</code> 가 되고, 화면에 <code>&amp;lt;</code> 라는 글자가 그대로 보인다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 브라우저에서 <code>textContent</code> 와 <code>innerHTML</code> 을 비교한 기록, 프로젝트의 입력 출력 지점 점검표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

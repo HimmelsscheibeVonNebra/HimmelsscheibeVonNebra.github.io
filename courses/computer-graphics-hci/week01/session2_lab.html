@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 래스터 영상과 색 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 래스터 영상과 색</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>부호값 128 과 255 를 계산기로 선형 세기로 바꾸고, 선형 세기 0.5 를 부호값으로 되돌려 본다. 그다음 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. 프로그램은 화소 하나를 24비트 정수로 묶고, sRGB 변환이 0~255 전체에서 왕복되는지 확인한 뒤, 색 다섯 개의 휘도와 16칸짜리 밝기 띠 두 줄을 문자로 찍는다. 문자 10단계는 화면의 밝기를 흉내 낸 모형이며 실제 화소의 밝기와 정확히 대응하지는 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PIXEL</code> 을 <code>(0, 128, 255)</code> 로 바꾼다. 묶은 16진수 값, 휘도, 같은 휘도의 회색 부호값을 먼저 손으로 구하고 출력과 대조한다. <code>assert</code> 가 실패하는 줄은 새 값으로 고친다.</li>
+<li>흰색 25%, 검정 75% 를 섞은 회색의 부호값을 선형 평균으로 구한다. <code>to8(linear_to_srgb(0.25))</code> 를 출력하는 줄을 추가해 확인하고, 부호값을 그대로 섞은 값(64)의 선형 세기와 비교한다.</li>
+<li><code>WIDTH, HEIGHT</code> 를 <code>1920, 1080</code> 으로 바꾸고 화소당 4바이트(RGBA)일 때의 크기를 계산하는 줄을 추가한다. 밝기 띠 두 줄에서 문자가 바뀌는 위치가 왜 다른지 한 문단으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 <code>0x0080FF</code>, 휘도 0.7152·0.2159 + 0.0722 = 0.2266, 회색 부호값 131 이다. 2번은 선형 0.25 → 부호값 137 이고, 부호값 64 의 선형 세기는 0.0513 으로 의도한 0.25 의 약 5분의 1 이다. 3번은 1920·1080·4 = 8,294,400 바이트다. 밝기 띠의 아래 줄은 선형 세기를 같은 간격으로 나눈 것이어서, 첫 칸을 지나면 부호값이 이미 0.28 을 넘는다. 그래서 어두운 문자가 한두 칸에 몰리고 나머지는 밝은 문자가 차지한다.</p>
+<p>원래 값에서 프로그램은 <code>0xFF8000</code>, 921,600 바이트, 부호값 128 의 선형 세기 0.2159, 선형 평균의 부호값 188, 주황의 휘도 0.3670 과 회색 부호값 163 을 확인한다.</p>
+<h2>제출물</h2>
+<p>과제 1–3의 계산 과정과 고친 <code>lab.py</code> 의 실행 출력, 밝기 띠에 대한 설명 한 문단을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

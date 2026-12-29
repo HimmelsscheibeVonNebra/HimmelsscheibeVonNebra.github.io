@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 컴포넌트와 선언적 렌더링 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 컴포넌트와 선언적 렌더링</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 선언적 렌더링 라이브러리의 핵심(가상 트리, diff, 패치 적용)을 줄인 파이썬 <strong>모형</strong>이다. 실제 DOM 대신 같은 모양의 리스트 트리에 패치를 적용한다. 상태 <code>s0 → s1 → s2 → s3</code> 의 화면을 트리로 그리고 패치를 예측한 뒤, 위의 실행 버튼으로 lab.py를 돌려 비교한다. 패치의 <code>위치</code> 는 루트에서부터의 자식 번호다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 아래를 <code>week10.html</code> 로 저장해 연다. 상태에서 화면을 통째로 다시 만드는 가장 단순한 선언적 렌더링이다. 입력란에 글자를 치다가 버튼을 눌러, 다시 그릴 때 입력값이 어떻게 되는지 본다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;10주차&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;div id=&quot;app&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+  let state = { todos: [{ id: 1, title: &quot;예매&quot;, done: false }, { id: 2, title: &quot;결제&quot;, done: false }] };
+  function view(state) {
+    const root = document.createElement(&quot;section&quot;);
+    const count = document.createElement(&quot;p&quot;);
+    count.textContent = `남은 일 ${state.todos.filter(t =&gt; !t.done).length}개`;
+    const list = document.createElement(&quot;ul&quot;);
+    for (const todo of state.todos) {
+      const li = document.createElement(&quot;li&quot;);
+      li.dataset.id = todo.id;
+      li.textContent = todo.title + (todo.done ? &quot; (끝)&quot; : &quot;&quot;);
+      list.append(li);
+    }
+    const input = document.createElement(&quot;input&quot;);
+    input.setAttribute(&quot;aria-label&quot;, &quot;메모&quot;);
+    root.append(count, list, input);
+    return root;
+  }
+  function setState(next) { state = next; document.querySelector(&quot;#app&quot;).replaceChildren(view(state)); }
+  document.querySelector(&quot;#app&quot;).addEventListener(&quot;click&quot;, (event) =&gt; {
+    const li = event.target.closest(&quot;li&quot;);
+    if (!li) return;
+    setState({ todos: state.todos.map(t =&gt; t.id === Number(li.dataset.id) ? { ...t, done: !t.done } : t) });
+  });
+  setState(state);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+</code></pre>
+<p>항목을 누르면 상태만 바꾸고 <code>view</code> 를 다시 부른다. 그런데 전체를 새로 만들기 때문에 입력란에 치던 글자가 사라진다. diff가 필요한 이유다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>s1</code> 에서 1번도 끝낸 상태로 갈 때와, <code>s2</code> 에서 <code>s1</code> 로 돌아갈 때(마지막 항목 삭제)의 패치를 예측하고 <code>diff</code> 로 확인한다.</li>
+<li><code>s2</code> 에서 <strong>첫</strong> 항목을 지운 상태로 갈 때 자리 비교의 패치 수와 <code>keyed_ops</code> 의 결과를 비교한다.</li>
+<li>같은 상태로 <code>diff</code> 를 하면 패치가 몇 개인지 확인하고, 그것이 "상태가 같으면 화면도 같다"는 성질과 어떤 관계인지 쓴다. 프로젝트에서는 공연 목록 화면을 <code>state → view</code> 구조로 다시 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 첫 경우는 패치 2개다(글자 <code>남은 일 1개</code>, 위치 <code>[1, 0]</code> 에 <code>class="done"</code>). 둘째도 2개다(글자 <code>남은 일 2개</code>, <code>ul</code> 의 마지막 자식 떼기). 과제 2에서 자리 비교는 7개가 나온다. 개수 글자 1개, 남은 세 자리의 글자 교체 3개, <code>done</code> 클래스가 앞으로 당겨지는 속성 변경 2개, 마지막 자식 떼기 1개다. key로 비교하면 <code>REMOVE 1</code> 하나다. 과제 3은 0개다. <code>view</code> 가 상태만으로 결과를 정하는 함수라서 같은 상태는 같은 트리를 만들고, 그러면 고칠 것이 없다. <code>view</code> 안에서 현재 시각이나 난수를 쓰면 이 성질이 깨진다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예측과 결과, 브라우저에서 입력값이 사라지는 것을 확인한 기록, 프로젝트의 <code>view</code> 함수를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

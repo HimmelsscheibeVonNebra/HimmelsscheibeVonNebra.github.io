@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · CSS 캐스케이드와 박스 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · CSS 캐스케이드와 박스 모델</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — W3C CSS Cascading and Inheritance, Selectors, CSS Box Model. MDN "캐스케이드와 상속", "박스 모델"</p>
+<p>이번 주에 푸는 문제: 분명히 색을 바꿨는데 왜 화면은 그대로인가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="선언 5개 — color: blue … orange · 캐스케이드 — 중요도 → 명시도 → 순서 · 최종 값 — #buy (1,0,0) 의 red"><figcaption>한 요소의 같은 속성에 선언이 여러 개 걸리면 브라우저는 중요도, 명시도, 적힌 순서를 차례로 비교해 하나를 고릅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>선택자의 명시도를 (id, 클래스, 태그) 세 수로 계산한다.</li>
+<li>한 요소에 걸린 여러 선언 가운데 어느 것이 이기는지 캐스케이드 순서로 판정한다.</li>
+<li><code>box-sizing</code> 에 따라 요소가 차지하는 폭과 내용의 폭을 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 선택자, 명시도, 캐스케이드</h2>
+<p>CSS 규칙은 <strong>선택자</strong>와 <strong>선언</strong>(<code>속성: 값</code>)으로 이루어진다. 선택자는 어떤 요소에 적용할지를 고른다. 태그(<code>a</code>), 클래스(<code>.btn</code>), id(<code>#buy</code>), 속성(<code>[type="text"]</code>), 의사 클래스(<code>:hover</code>)를 붙여 쓰고(<code>a.btn</code>), 공백으로 이으면 자손(<code>nav a</code> 는 <code>nav</code> 안의 모든 <code>a</code>), <code>&gt;</code> 로 이으면 바로 아래 자식을 뜻한다.</p>
+<pre><code class="language-css">a            { color: blue; }
+.btn         { color: green; padding: 8px; }
+nav a.btn    { color: purple; }
+#buy         { color: red; }
+.btn.primary { color: orange; width: 200px; }
+</code></pre>
+<p><code>&lt;a id="buy" class="btn primary"&gt;</code> 에는 위 다섯 규칙이 모두 걸린다. 같은 속성에 선언이 여럿이면 브라우저는 다음 순서로 비교해 하나만 남긴다. 이것이 캐스케이드다.</p>
+<ol>
+<li><strong>출처와 중요도</strong> — 작성자의 스타일시트가 브라우저 기본 스타일을 이긴다. <code>!important</code> 가 붙은 선언은 붙지 않은 선언을 이긴다.</li>
+<li><strong>명시도</strong> — 선택자에 든 id의 수, 클래스·속성·의사 클래스의 수, 태그의 수를 차례로 비교한다. <code>(1,0,0)</code> 은 <code>(0,9,9)</code> 보다 높다. 자릿수가 넘어가지 않는다. <code>style="…"</code> 속성에 직접 쓴 선언은 어떤 선택자보다 우선한다.</li>
+<li><strong>순서</strong> — 그래도 같으면 나중에 적힌 선언이 이긴다.</li>
+</ol>
+<p><code>a</code> 는 <code>(0,0,1)</code>, <code>.btn</code> 은 <code>(0,1,0)</code>, <code>nav a.btn</code> 은 <code>(0,1,2)</code>, <code>.btn.primary</code> 는 <code>(0,2,0)</code>, <code>#buy</code> 는 <code>(1,0,0)</code> 이므로 색은 빨강이다. <code>!important</code> 는 이 비교를 건너뛰게 하므로 한번 쓰면 그것을 이기려고 또 써야 한다. 명시도를 낮게 유지하고(클래스 하나 정도) 순서로 조절하는 편이 관리하기 쉽다.</p>
+<p>선언이 하나도 걸리지 않은 속성은 <strong>상속</strong>되거나 초깃값을 쓴다. <code>color</code>, <code>font-family</code>, <code>line-height</code> 같은 글자 관련 속성은 부모의 값을 물려받고, <code>margin</code>, <code>padding</code>, <code>border</code>, <code>width</code> 같은 상자 관련 속성은 물려받지 않는다. 개발자 도구의 스타일 창은 걸린 규칙을 이긴 순서대로 보여 주고 진 선언에 취소선을 긋는다.</p>
+<h2>이론 2교시 · 박스 모델</h2>
+<p>모든 요소는 사각형 상자다. 안쪽부터 내용(content), 안쪽 여백(padding), 테두리(border), 바깥 여백(margin)이다. <code>width</code> 가 무엇의 폭인지는 <code>box-sizing</code> 이 정한다.</p>
+<ul>
+<li><code>content-box</code>(초깃값) — <code>width</code> 는 내용의 폭이다. 화면에서 차지하는 폭은 <code>width</code> + 좌우 padding + 좌우 border다.</li>
+<li><code>border-box</code> — <code>width</code> 가 테두리까지 포함한 폭이다. 내용의 폭은 거기서 padding과 border를 뺀 값이다.</li>
+</ul>
+<p><code>width: 200px; padding: 12px; border-width: 2px</code> 이면 <code>content-box</code> 에서는 200 + 24 + 4 = 228px을 차지하고, <code>border-box</code> 에서는 200px을 차지하면서 내용이 172px로 줄어든다. 폭을 정한 대로 차지하는 <code>border-box</code> 가 배치를 계산하기 쉬워서 문서 전체에 적용하는 경우가 많다.</p>
+<pre><code class="language-css">*, *::before, *::after { box-sizing: border-box; }
+</code></pre>
+<p><code>display</code> 가 상자의 종류를 정한다. 블록 상자(<code>div</code>, <code>p</code>, <code>h1</code>)는 줄을 통째로 차지하며 위에서 아래로 쌓이고, 인라인 상자(<code>a</code>, <code>span</code>)는 글자처럼 한 줄 안에 흐르며 <code>width</code> 와 <code>height</code> 가 적용되지 않는다. 위아래로 맞닿은 블록의 세로 margin은 더해지지 않고 큰 쪽 하나만 남는다(여백 상쇄).</p>
+<p>lab.py의 모형은 자손 결합자(공백)와 태그·클래스·id 선택자만 다루고, 작성자 스타일시트 한 장만 있다고 본다. 브라우저 기본 스타일, 인라인 <code>style</code>, 캐스케이드 레이어(<code>@layer</code>), 상속은 계산하지 않는다.</p>
+<h2>판서 예제</h2>
+<p>대상은 <code>&lt;body&gt;&lt;nav class="menu"&gt;&lt;a id="buy" class="btn primary"&gt;예매&lt;/a&gt;&lt;/nav&gt;&lt;/body&gt;</code> 의 <code>a</code> 이고 규칙은 lab.py의 <code>RULES</code> 7개다.</p>
+<ol>
+<li>명시도는 차례로 <code>(0,0,1)</code>, <code>(0,1,0)</code>, <code>(0,1,2)</code>, <code>(1,0,0)</code>, <code>(0,2,0)</code>, <code>(0,0,2)</code>, <code>(0,2,0)</code> 이다. 여섯 번째 <code>footer a</code> 는 조상에 <code>footer</code> 가 없어 일치하지 않는다.</li>
+<li><code>color</code> 의 후보는 5개이고 <code>#buy</code> 의 <code>red</code> 가 이긴다. <code>width</code> 는 <code>a</code> 의 <code>auto</code> 와 <code>.btn.primary</code> 의 <code>200px</code> 가운데 <code>200px</code> 다.</li>
+<li><code>padding</code> 은 <code>.btn</code> 의 <code>8px</code> <code>(0,1,0)</code> 과 <code>.menu .btn</code> 의 <code>12px</code> <code>(0,2,0)</code> 가운데 <code>12px</code> 다. <code>border-width</code> 는 <code>#buy</code> 의 <code>1px</code> 가 명시도는 높지만 <code>.btn</code> 의 <code>2px !important</code> 가 이긴다.</li>
+<li>이 값으로 상자의 폭은 <code>content-box</code> 에서 228px(내용 200px), <code>border-box</code> 에서 200px(내용 172px)이다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

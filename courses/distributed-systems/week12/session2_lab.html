@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 파티셔닝과 일관된 해싱 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 파티셔닝과 일관된 해싱</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>작은 링을 손으로 만들어 본다. 원 위에 0~99의 눈금을 두고 노드 A, B, C를 20, 55, 80에, 키 다섯 개를 10, 30, 60, 85, 95에 놓은 뒤 각 키의 담당 노드를 적는다(85와 95는 한 바퀴 돌아 A가 맡는다). 노드 D를 70에 추가하면 어느 키가 옮겨지는지 확인한다(60 하나). 위의 실행 버튼으로 lab.py를 돌려 나머지 연산 배치와 일관된 해싱의 이동량을 비교하고, 가상 노드 수에 따른 노드별 키 수를 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>Ring.owner</code> 가 이분 탐색(<code>bisect_right</code>)으로 "시계 방향 첫 점"을 찾는 방법과, 마지막 점을 지나면 <code>%</code> 로 첫 점에 돌아가는 부분을 확인한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>노드를 추가하는 대신 B를 제거하는 경우를 계산한다(<code>Ring(NODES, v)</code> 와 <code>Ring(["A", "C", "D"], v)</code> 를 비교). 점이 1개일 때와 100개일 때 옮겨지는 키의 수, 옮겨진 키가 어느 노드로 가는지 기록한다.</li>
+<li><code>VNODES</code> 에 1000을 추가한다. 부하 균형(최대/평균)이 100일 때보다 좋아지는지 확인하고 이유를 쓴다.</li>
+<li>복제본 3개를 둘 노드 목록을 구하는 함수 <code>preference_list(key, n=3)</code> 를 <code>Ring</code> 에 추가한다. 키의 위치에서 시계 방향으로 가며 서로 다른 노드 n개를 모은다. 점이 100개인 링에서 <code>user-0</code> 과 <code>user-1</code> 의 목록을 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 옮겨진 키는 나머지 연산 1590개, 일관된 해싱은 점 1개 343개, 10개 479개, 100개 388개다. 과제 1에서 B를 빼면 B가 맡던 키만 옮겨진다. 점이 1개이면 30개가 모두 C로 가고, 100개이면 506개가 C 215, A 180, D 111로 나뉜다. 가상 노드는 빠진 노드의 부하를 여러 노드에 나눈다. 과제 2에서 점이 1000개이면 최대/평균이 1.06, 옮겨진 키가 422개로 100개일 때(1.02, 388개)보다 좋아지지 않는다. 키가 2000개뿐이어서 링의 구간이 고른 정도보다 키 자체의 표본 편차가 더 크기 때문이다. 점을 늘리면 링 구조가 커지고 탐색이 느려지므로 무작정 늘리지 않는다.</p>
+<p>과제 3의 답은 <code>user-0</code> 이 [B, C, A], <code>user-1</code> 이 [A, D, C]다. 같은 노드의 점이 연달아 나오면 건너뛰어야 복제본 세 개가 서로 다른 노드에 놓인다.</p>
+<h2>제출물</h2>
+<p>손으로 만든 링, 이동량과 부하 표, 과제 1~3의 코드와 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

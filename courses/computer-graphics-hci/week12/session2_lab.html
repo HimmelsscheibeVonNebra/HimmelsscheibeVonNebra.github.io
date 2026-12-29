@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 지각·인지와 Fitts·Hick 법칙 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 지각·인지와 Fitts·Hick 법칙</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>목표 다섯 개의 D/W, 난이도 지수, 예측 시간을 계산기로 먼저 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. 프로그램은 Fitts 표, Hick 표, 한 단계 메뉴와 두 단계 메뉴의 비교, 측정값에 맞춘 회귀직선을 차례로 찍는다. 프로그램 위쪽의 상수 a, b 와 측정값은 모두 가정한 예시 값이다. 실제 장치에서는 직접 재야 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>목록에 <code>("새 버튼", 700, 100)</code> 과 폭을 절반으로 줄인 <code>("좁은 버튼", 700, 50)</code> 을 추가한다. 두 목표의 ID 와 예측 시간을 손으로 구하고, 폭을 절반으로 줄인 것과 같은 효과를 내려면 거리를 어떻게 바꿔야 하는지 적는다. 기존 <code>assert</code> 는 앞의 다섯 목표만 검사하므로, 새 목표의 ID 를 검사하는 <code>assert</code> 를 한 줄 추가한다.</li>
+<li>선택지 8개를 한 화면에 두는 경우와 2개 → 4개의 두 단계로 나누는 경우의 결정 시간을 <code>hick_time</code> 으로 계산해 비교한다. 두 단계 쪽이 유리해지는 것은 어떤 상황인지 이론 교안의 적용 조건을 근거로 적는다.</li>
+<li><code>MEASURED</code> 를 <code>[(1, 0.42), (2, 0.55), (3, 0.66), (4, 0.79), (5, 0.93)]</code> 으로 바꾼다. 맞춘 a, b 를 기록하고, 이 장치가 원래 자료의 장치보다 빠른지 느린지 b 의 뜻으로 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 D/W = 7 → ID = 3 비트, 0.5초, 그리고 D/W = 14 → ID = log₂ 15 = 3.907 비트, 0.591초다. 폭을 절반으로 줄이는 것은 D/W 를 두 배로 하는 것이므로 거리를 두 배로 늘린 것과 같고, 되돌리려면 거리를 절반(350)으로 줄여야 한다. 2번은 한 화면 0.2 + 0.15·log₂ 9 = 0.675초, 두 단계 (0.2 + 0.15·log₂ 3) + (0.2 + 0.15·log₂ 5) = 0.986초다. 모형 안에서는 한 화면이 항상 빠르다. 두 단계가 유리해지는 것은 항목이 낯설어 하나씩 읽어야 하는(시간이 n 에 비례하는) 경우, 또는 한 화면에 다 넣으면 목표가 작아져 Fitts 시간이 늘어나는 경우다. 3번은 a = 0.292, b = 0.126 이다. b 는 난이도 1비트가 늘 때 추가되는 시간이므로 값이 큰 이 장치가 더 느리다(처리율 1/b 는 약 7.9 비트/초로, 원래의 10.5 보다 작다).</p>
+<p>원래 값에서 프로그램은 ID 2·4·6·4·1 비트와 예측 시간 0.4·0.6·0.8·0.6·0.3초, Hick 7개 0.65초, 한 단계 0.813초와 두 단계 1.097초, 회귀 a = 0.215, b = 0.095 를 확인한다.</p>
+<h2>제출물</h2>
+<p>Fitts·Hick 표의 손 계산, 과제 1–3의 출력과 설명, 자주 쓰는 앱 화면 하나에서 "크고 가까운 목표" 원칙을 지킨 예와 어긴 예를 하나씩 찾아 적은 메모를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 질의 처리와 최적화 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 질의 처리와 최적화</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1–4의 비용을 공식으로 먼저 계산한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 알고리즘이 실제로 센 값과 대조한다. 네 알고리즘의 결과가 같은 튜플 200개인지 검사하는 <code>assert</code>를 코드에서 찾아본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BUFFER</code>를 12로 바꾸어 실행한다. 네 비용이 각각 어떻게 변하는지 기록하고, 변하지 않는 것과 그 이유를 적는다(비용을 검사하는 <code>assert</code>는 새 값으로 고친다).</li>
+<li>바깥과 안쪽을 바꾸어 S를 바깥에 두면 페이지 중첩 루프와 블록 중첩 루프(B = 6)의 비용이 얼마인지 공식으로 계산한다. 어느 쪽을 바깥에 두는 것이 유리한지 일반적인 규칙을 적는다.</li>
+<li><code>sum(b == 1 for _, b in R)</code>와 <code>sum(b == 25 for _, b in R)</code>를 출력해 σ cid=1 (R)과 σ cid=25 (R)의 실제 크기를 구하고 추정값 9.1과 비교한다. 값별 건수를 알고 있다면 추정을 어떻게 고칠 수 있는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 페이지 중첩 루프는 버퍼를 쓰지 않으므로 220 그대로다. 블록 중첩 루프는 20 + ⌈20 / 10⌉ × 10 = 40, 정렬 합병은 R이 런 2개로 80, S가 런 1개로 20이 되어 합계 130이다. 분할 해시는 분할이 11개로 늘면서 덜 찬 페이지가 생겨 100이 된다. 3(M + N)은 분할의 페이지가 꽉 찰 때의 근삿값이다. 과제 2는 10 + 10 × 20 = 210과 10 + ⌈10 / 4⌉ × 20 = 70이다. 페이지 중첩 루프는 작은 쪽을 바깥에 두는 것이 유리하고, 블록 중첩 루프는 이 크기에서는 차이가 없다. 과제 3의 실제 크기는 8튜플과 20튜플이다. 값마다 건수를 적어 둔 히스토그램이 있으면 균등 분포 가정 대신 그 건수를 쓴다.</p>
+<h2>제출물</h2>
+<p>공식 계산과 실행 결과의 대조표, 과제 1–3의 값과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

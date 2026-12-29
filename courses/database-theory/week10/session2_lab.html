@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 3NF 합성, 종속성 보존, 4NF 개요 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 3NF 합성, 종속성 보존, 4NF 개요</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1–2의 최소 덮개와 3NF 합성을 손으로 수행한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 최소 덮개, 합성 결과, 잃은 종속, 다치 종속 검사 결과를 대조한다. <code>preserved</code> 함수의 안쪽 반복이 이론 교안의 Z 계산과 같은지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>F</code>에 <code>("E", "A")</code>를 추가해 실행한다. 최소 덮개와 합성 결과가 어떻게 바뀌는지, 이번에는 키만으로 된 릴레이션이 따로 더해지지 않는 이유를 적는다(실패하는 <code>assert</code>는 새 값으로 고친다).</li>
+<li><code>preserved(["AB", "BC"], [("A", "B"), ("B", "C"), ("C", "A")])</code>와 <code>preserved(["AB", "AC"], [("A", "B"), ("B", "C")])</code>를 출력한다. 첫째에서 C → A의 두 속성이 한 릴레이션에 없는데도 보존되는 이유를 Z 계산으로 보인다.</li>
+<li><code>CTB</code>에 <code>("OS", "박", "실습")</code>을 추가했을 때와, 거기에 <code>("OS", "최", "원리")</code>를 더 추가했을 때 과목 →→ 교수가 성립하는지 각각 확인한다. 성립하게 하려면 어떤 튜플이 더 있어야 하는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 최소 덮개는 {A → B, BC → D, D → E, E → A}이고 합성 결과는 {AB, BCD, DE, EA}다. BC⁺가 전체가 되어 BCD가 후보 키 BC를 포함하므로 키 릴레이션을 더할 필요가 없다. 과제 2의 첫째는 잃은 종속이 없다. Z = {C}에서 BC 안의 C⁺ ∩ BC로 B가 들어오고, AB 안의 B⁺ ∩ AB로 A가 들어온다. 둘째는 B → C를 잃는다. 과제 3에서 (OS, 박, 실습)만 더하면 성립한다(교수 1명 × 교재 2권). (OS, 최, 원리)를 더하면 깨지고, (OS, 최, 실습)이 있어야 다시 성립한다. 교수와 교재를 한 릴레이션에 두면 한쪽에 값을 하나 더할 때마다 다른 쪽의 수만큼 튜플을 넣어야 한다는 것이 4NF 분해의 이유다.</p>
+<h2>제출물</h2>
+<p>최소 덮개와 합성 과정, 과제 1–3의 결과와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

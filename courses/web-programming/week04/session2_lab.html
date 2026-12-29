@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 배치와 반응형 디자인 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 배치와 반응형 디자인</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저의 배치 계산 가운데 세 가지(flex 주축 크기, grid의 <code>fr</code>, 미디어 쿼리 판정)를 줄인 파이썬 <strong>모형</strong>이다. 판서 예제의 값을 손으로 계산한 뒤 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실제 브라우저에서는 아래 문서를 <code>week04.html</code> 로 저장해 열고 콘솔에서 폭을 읽는다. 개발자 도구의 기기 툴바(반응형 모드)로 뷰포트 크기를 바꿔 가며 카드의 열 수가 바뀌는 지점을 찾는다.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ko&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;4주차&lt;/title&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;style&gt;
+  body { margin: 0; }
+  .row { display: flex; gap: 20px; width: 640px; }
+  .row &gt; * { min-width: 0; height: 40px; background: #cde; }
+  .side { flex: 1 1 100px; } .body { flex: 2 1 200px; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .cards &gt; * { height: 60px; background: #edc; }
+  @media (min-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) and (orientation: landscape) { .cards { grid-template-columns: repeat(3, 1fr); } }
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;side&quot;&gt;&lt;/div&gt;&lt;div class=&quot;body&quot;&gt;&lt;/div&gt;&lt;div class=&quot;side&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;cards&quot;&gt;&lt;div&gt;&lt;/div&gt;&lt;div&gt;&lt;/div&gt;&lt;div&gt;&lt;/div&gt;&lt;div&gt;&lt;/div&gt;&lt;div&gt;&lt;/div&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;
+</code></pre>
+<pre><code class="language-js">[...document.querySelectorAll(&quot;.row &gt; *&quot;)].map(e =&gt; e.getBoundingClientRect().width);   // [150, 300, 150]
+document.querySelector(&quot;.row&quot;).style.width = &quot;340px&quot;;                                    // 다시 읽으면 [75, 150, 75]
+matchMedia(&quot;(min-width: 600px)&quot;).matches;
+getComputedStyle(document.querySelector(&quot;.cards&quot;)).gridTemplateColumns;
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ITEMS</code> 의 grow를 모두 1로 바꾼 경우와, 세 항목을 모두 <code>(0, 1, 1)</code>(CSS의 <code>flex: 1</code>)로 바꾼 경우의 폭을 640px 컨테이너에서 계산한다. 두 결과가 다른 이유를 쓴다.</li>
+<li>340px 컨테이너에서 가운데 항목의 shrink만 0으로 바꾸면 폭이 어떻게 되는지 계산한다.</li>
+<li>뷰포트 600×900, 899×600, 900×600, 900×1000의 열 수를 예측하고 확인한다. <code>RULES</code> 에 <code>("(min-width: 1200px)", 4)</code> 를 추가하면 노트북(1280×720)의 열 수와 카드 폭은 얼마인가? 프로젝트의 공연 목록을 모바일 우선 grid로 만든다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 grow가 모두 1이면 남는 200px을 똑같이 나눠 약 166.7·266.7·166.7px이고, basis가 모두 0이면 남는 공간이 600px이 되어 200·200·200px이다. <code>flex-grow</code> 는 전체 폭이 아니라 <strong>남는 공간</strong>을 나누므로 basis가 다르면 grow가 같아도 폭이 다르다. 과제 2는 50·200·50px이다. 줄어들 수 있는 양쪽이 100px을 나눠 맡는다. 과제 3은 차례로 2열, 2열, 3열, 2열이다. 900×1000은 폭은 충분하지만 세로가 더 길어 <code>orientation: landscape</code> 에 맞지 않는다. 1200px 규칙을 추가하면 노트북은 4열, 카드 폭은 (1280 − 48) / 4 = 308px이다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 계산과 실행 결과, 브라우저의 반응형 모드에서 열 수가 바뀌는 폭을 적은 표, 프로젝트의 공연 목록 화면(좁은 화면과 넓은 화면)을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

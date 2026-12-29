@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 웹은 어떻게 동작하는가 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 웹은 어떻게 동작하는가</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py는 브라우저가 아니라 이 페이지 안의 파이썬에서 돌아가는 <strong>모형</strong>이다. 브라우저의 <code>new URL(링크, 기준 주소)</code> 가 하는 일을 <code>parse</code>, <code>resolve</code>, <code>unparse</code> 세 함수로 줄였다. <code>LINKS</code> 의 링크 8개가 어떤 절대 주소가 될지 먼저 종이에 적고, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>같은 계산을 실제 브라우저로 확인한다. 아무 페이지에서 개발자 도구(F12)의 콘솔을 열고 실행한다.</p>
+<pre><code class="language-js">const base = &quot;https://shop.example.com/shows/list.html?page=2#top&quot;;
+for (const link of [&quot;detail.html?id=7&quot;, &quot;../img/logo.png&quot;, &quot;/about&quot;, &quot;?page=3&quot;, &quot;#seat&quot;, &quot;//cdn.example.com/app.js&quot;]) {
+  const u = new URL(link, base);
+  console.log(link, &quot;→&quot;, u.href, u.origin === new URL(base).origin);
+}
+</code></pre>
+<p>이어서 네트워크 탭을 연 채로 자주 가는 사이트 하나를 새로 고침하고, 첫 요청(HTML)과 그 뒤에 이어지는 요청의 수, 종류, 상태 코드를 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>LINKS</code> 에 <code>./a/../b.html</code> 과 <code>../../x.css</code> 를 추가해 결과를 기록한다. 루트보다 위로 올라가려는 <code>..</code> 은 어떻게 처리되는가?</li>
+<li>기준 주소를 <code>https://shop.example.com/shows/</code> 와 <code>https://shop.example.com/shows</code> 로 각각 바꾸고 <code>detail.html?id=7</code> 의 결과를 비교한다. 차이가 나는 이유를 <code>resolve</code> 의 어느 줄로 설명할 수 있는가?</li>
+<li><code>https://shop.example.com:443/about</code> 이 기준 문서와 같은 출처인지 예측하고 확인한다. 그리고 네트워크 탭에서 본 페이지 하나의 요청 수를 종류(문서, 스타일시트, 스크립트, 이미지, 기타)별로 표로 만든다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 8개 중 5개가 같은 출처다. 과제 1에서 <code>./a/../b.html</code> 은 <code>https://shop.example.com/shows/b.html</code>, <code>../../x.css</code> 는 <code>https://shop.example.com/x.css</code> 다. 루트에서 더 올라갈 곳이 없으면 <code>..</code> 은 무시된다. 과제 2에서 기준이 <code>/shows/</code> 면 <code>https://shop.example.com/shows/detail.html?id=7</code>, <code>/shows</code> 면 <code>https://shop.example.com/detail.html?id=7</code> 이다. 마지막 <code>/</code> 뒤를 버리고 붙이기 때문에(<code>rsplit("/", 1)[0]</code>) <code>/shows</code> 의 <code>shows</code> 는 파일 이름으로 취급된다. 폴더를 가리키는 주소 끝에 <code>/</code> 를 붙이는 이유다. 과제 3에서 <code>:443</code> 은 https의 기본 포트이므로 같은 출처이고, 다시 문자열로 만들면 포트가 생략된다. 실제 브라우저에서도 <code>new URL("https://shop.example.com:443/about").port</code> 는 빈 문자열이다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 결과표와 설명, 네트워크 탭에서 센 요청 수 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>
