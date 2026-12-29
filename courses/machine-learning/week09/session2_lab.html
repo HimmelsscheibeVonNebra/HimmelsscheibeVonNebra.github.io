@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 앙상블: 배깅, 랜덤 포레스트, 부스팅 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 앙상블: 배깅, 랜덤 포레스트, 부스팅</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1 을 손으로 계산해 1회 뒤의 가중치 0.167 과 0.071 을 얻는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 회마다의 그루터기, <code>ε</code>, <code>α</code>, 새 가중치와 비교한다. 마지막 열에서 앙상블의 학습 오류가 0.3, 0.3, 0.0 으로 바뀌는 것을 본다. 아래쪽은 같은 그루터기를 부트스트랩 표본 25개에 학습해 다수결한 배깅 결과다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ROUNDS</code> 를 6 으로 늘려 4~6회에 고른 그루터기와 <code>ε</code> 를 기록한다. 학습 오류가 0 이 된 뒤에도 <code>ε</code> 가 0 이 되지 않는 까닭을 설명한다.</li>
+<li><code>x = 4</code> 의 정답을 +1 로 바꾸고(<code>Y</code> 의 다섯째 값) <code>ROUNDS</code> 를 8 로 한다. 회마다의 학습 오류를 기록하고 몇 회에 0 이 되는지, 잡음 한 점이 비용을 얼마나 늘렸는지 적는다. 값을 검사하는 <code>assert</code> 는 지운다.</li>
+<li>배깅의 <code>B</code> 를 1, 5, 101 로 바꿔 다수결 정확도를 기록한다. 그루터기 하나의 0.7 을 넘는 경우가 있는지, 있다면 어떻게 가능한지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>4~6회에는 1~3회와 같은 세 그루터기가 <code>ε = 0.1944, 0.1897, 0.1915</code> 로 다시 뽑힌다. <code>ε</code> 는 그 회의 가중치로 잰 그루터기 하나의 오류이고, 그루터기 하나는 어떤 가중치에서도 이 자료를 다 맞히지 못하므로 0 이 될 수 없다. 앙상블의 오류와는 다른 값이다.</p>
+<p><code>x = 4</code> 를 뒤집으면 학습 오류가 회마다 0.2, 0.2, 0.1, 0.2, 0.1, 0.1, 0.0, 0.0 으로 움직여 7회에 0 이 된다. 처음에 고르는 그루터기는 "<code>x &lt; 8.5</code> 이면 +1"(<code>ε = 0.2</code>, <code>α = 0.6931</code>)이다. 한 점을 맞히려고 그루터기 네 개가 더 들었고, 오류가 회마다 줄기만 하는 것도 아니다.</p>
+<p>배깅은 <code>B = 1</code> 과 5 에서 0.7, 25 에서 0.7, 101 에서 1.0 이다. 부트스트랩 표본마다 가장 좋은 그루터기가 달라지고, 서로 다른 경계를 가진 그루터기들의 다수결은 그루터기 하나로는 만들 수 없는 여러 구간의 경계를 만든다. 다만 같은 무게로 더하므로 AdaBoost 가 3개로 한 일에 훨씬 많은 그루터기가 필요했다. 표본에 들어간 서로 다른 자료의 비율은 평균 0.632(<code>B = 25</code>), 0.644(<code>B = 101</code>)로 이론값 <code>1 − 0.9^10 = 0.651</code> 근처다.</p>
+<h2>제출물</h2>
+<p>AdaBoost 3회의 손 계산표, 잡음 점을 넣은 실행 기록, <code>B</code> 별 배깅 정확도와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

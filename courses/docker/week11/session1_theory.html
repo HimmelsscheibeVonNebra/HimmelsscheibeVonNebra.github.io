@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 네트워킹 2: 포트 매핑, 방화벽, DNS · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 네트워킹 2: 포트 매핑, 방화벽, DNS</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 10장 · <code>moby/daemon/libnetwork/drivers/bridge/port_mapping_linux.go</code>, <code>moby/daemon/libnetwork/portallocator/</code>, <code>moby/daemon/libnetwork/drivers/bridge/internal/firewaller/</code>, <code>moby/daemon/libnetwork/resolver.go</code>, <code>moby/cmd/docker-proxy/</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — 호스트 8080/tcp · 규칙 — DNAT와 conntrack · 도착 — 172.17.0.2:80"><figcaption>포트 매핑은 목적지를 컨테이너 주소로 바꾸는 규칙이고, 응답은 연결 추적으로 되돌아갑니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>포트 매핑을 호스트 포트 예약, NAT 규칙, 사용자 공간 프록시의 세 부분으로 나누어 설명한다.</li>
+<li>외부 요청과 그 응답, 컨테이너에서 나가는 패킷의 주소가 어떻게 바뀌는지 계산한다.</li>
+<li>내장 DNS가 컨테이너 이름을 주소로 바꾸는 조건을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · -p 8080:80이 심는 것</h2>
+<p>포트 매핑은 <code>Endpoint.Join()</code> 뒤에 bridge 드라이버의 <code>bridgeNetwork.addPortMappings()</code>에서 시작한다. 먼저 호스트 포트를 예약한다(<code>moby/daemon/libnetwork/portallocator/</code>). 같은 호스트 포트를 두 컨테이너에 줄 수 없는 것은 이 단계 때문이다. 다음으로 방화벽 규칙을 넣고, 필요하면 <code>docker-proxy</code> 프로세스(<code>moby/cmd/docker-proxy/</code>)를 띄운다.</p>
+<p>규칙은 netfilter의 훅에 걸린다. 외부에서 호스트의 8080번으로 온 패킷은 PREROUTING에서 목적지가 컨테이너 주소와 포트로 바뀌고(DNAT), FORWARD를 지나 브리지와 veth를 거쳐 컨테이너의 80번에 닿는다. 커널은 이 변환을 연결 추적(conntrack)에 기록해 두고, 응답 패킷의 출발지를 원래의 호스트 주소와 포트로 되돌린다. 클라이언트는 컨테이너 주소를 보지 못한다. 반대로 컨테이너가 외부로 보내는 패킷은 POSTROUTING에서 출발지가 호스트 주소로 바뀐다(MASQUERADE). 주소 변환의 원리는 컴퓨터 네트워크 과목의 NAT와 같다.</p>
+<p>이 버전의 bridge 드라이버는 방화벽 조작을 <code>firewaller</code> 인터페이스 뒤에 두고 iptables 구현(<code>iptabler</code>)과 nftables 구현(<code>nftabler</code>)을 갖는다. 어느 쪽이 쓰이는지는 데몬 설정(<code>firewall-backend</code>)과 환경에 달려 있으므로 실습 전에 먼저 확인한다. Docker의 규칙은 호스트 방화벽 도구가 관리하는 규칙과 별개의 자리에 들어가므로, 다른 도구로 막았다고 생각한 포트가 <code>-p</code>로 공개될 수 있다.</p>
+<h2>이론 2교시 · 내장 DNS와 overlay 개요</h2>
+<p>사용자 정의 네트워크의 컨테이너 안에서 <code>resolv.conf</code>는 <code>127.0.0.11</code>을 가리킨다. 이 주소에서 듣는 것은 컨테이너 안의 프로세스가 아니라 dockerd의 내장 DNS 서버다(<code>moby/daemon/libnetwork/resolver.go</code>의 <code>Resolver.Start()</code>, <code>Resolver.serveDNS()</code>). 데몬은 호스트 namespace에 있지만, 컨테이너의 네트워크 namespace 안에서 소켓을 열어 두는 방식으로 그 안의 <code>127.0.0.11</code>에서 듣는다. 질의가 같은 네트워크의 컨테이너 이름이면 내부 레코드로 답하고, 아니면 외부 DNS로 전달한다. 기본 <code>bridge</code> 네트워크에서는 컨테이너 이름 조회가 되지 않는다. <code>resolv.conf</code>와 <code>hosts</code> 파일은 <code>moby/daemon/libnetwork/sandbox_dns_unix.go</code>가 구성한다.</p>
+<p>overlay 네트워크(<code>moby/daemon/libnetwork/drivers/overlay/</code>)는 여러 호스트의 컨테이너를 한 네트워크로 묶는다. 호스트마다 VXLAN 인터페이스를 만들어 컨테이너의 프레임을 호스트 사이의 UDP 패킷에 담아 보내고, 어느 컨테이너가 어느 호스트에 있는지는 피어 정보로 채운다. 이 과목에서는 개요만 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>-p 8080:80</code>을 준 컨테이너가 <code>172.17.0.2</code>일 때, <code>198.51.100.7:51000 → 203.0.113.10:8080</code> 요청은 DNAT 뒤 <code>198.51.100.7:51000 → 172.17.0.2:80</code>이 된다.</li>
+<li>응답 <code>172.17.0.2:80 → 198.51.100.7:51000</code>은 conntrack 기록에 따라 <code>203.0.113.10:8080 → 198.51.100.7:51000</code>으로 복원된다.</li>
+<li>컨테이너가 <code>192.0.2.50:443</code>으로 보내는 패킷의 출발지는 <code>172.17.0.2</code>에서 <code>203.0.113.10</code>으로 바뀐다. 같은 브리지의 <code>172.17.0.3</code>으로 가는 패킷은 바뀌지 않는다.</li>
+<li>두 번째 컨테이너에 같은 <code>-p 8080:80</code>을 주면 호스트 포트 예약에서 실패한다. <code>-p 8081:80</code>은 된다. 규칙이 없는 8081번이나 UDP 8080번으로 온 패킷은 전달되지 않는다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

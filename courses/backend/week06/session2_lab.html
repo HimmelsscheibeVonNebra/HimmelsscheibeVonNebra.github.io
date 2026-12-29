@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 구조화: 계층과 의존성 주입 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 구조화: 계층과 의존성 주입</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>lab.py에서 <code>reserve_seat</code>(라우터), <code>reserve</code>(서비스), <code>SeatRepository</code>(저장소)를 찾아 각 함수가 무엇을 알고 무엇을 모르는지 표로 적는다. <code>reserve_seat(seat_id=1)</code> 요청의 실행 순서를 먼저 예상한 뒤, 위의 실행 버튼으로 돌려 세 요청의 추적 결과와 비교한다. <code>solve</code> 가 인자의 기본값을 보고 의존성을 푸는 과정을 한 줄씩 따라간다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 <code>main.py</code> 하나를 라우터·서비스·저장소 모듈로 쪼개고, "예매 가능 여부" 규칙을 라우터에서 서비스로 옮기고, DB 세션을 <code>Depends(get_db)</code> 로 주입받고, 설정 클래스와 "좌석 없음 → 409" 예외 처리기를 만든다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>예매 취소를 추가한다. 서비스 함수 <code>cancel(repo, seat_id)</code> 는 예매되지 않은 좌석이면 새 예외 <code>SeatNotReserved</code> 를 던지고, <code>HANDLERS</code> 에 이 예외를 409로 바꾸는 처리기를 등록한다. 라우터 <code>cancel_seat</code> 를 만들어 좌석 2번 취소(성공)와 다시 취소(409)를 확인한다.</li>
+<li><code>OVERRIDES</code> 로 <code>get_repository</code> 가 아니라 <code>get_session</code> 을 바꿔 본다. 별도의 딕셔너리 <code>{1: "available"}</code> 를 <code>yield</code> 하는 <code>get_test_session</code> 을 등록하고 예매한 뒤, 원래의 <code>SEATS</code> 가 바뀌지 않았는지 확인한다.</li>
+<li>설정 의존성 <code>get_settings()</code> 가 <code>{"sales_open": False}</code> 를 돌려주게 하고 라우터에 주입한다. 판매가 닫혀 있으면 <code>SalesClosed</code> 예외를 던지고 403으로 바꾼다. 이때의 실행 순서를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 결과는 201, 409, 201이고, 앞의 두 요청은 순서가 세션 열림 → 저장소 생성 → 라우터 실행 → 서비스 규칙 → 세션 닫힘으로 같다. 과제 1에서 고친 곳은 서비스 함수 하나, 예외 하나, 처리기 한 줄, 라우터 하나이고 저장소에는 상태를 되돌리는 메서드만 더하면 된다. 규칙이 어디에 있는지 분명하므로 고칠 곳도 분명하다. 과제 2는 9주차의 "테스트용 DB로 바꿔 끼우기"와 같은 방법이며 <code>SEATS</code> 는 그대로다. 과제 3에서 설정 검사를 라우터에 두면 의존성을 모두 푼 다음에 예외가 나므로 세션이 열렸다가 닫힌다. 검사를 별도의 의존성으로 옮기고 먼저 풀리게 하면 세션을 열기 전에 거절할 수 있다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 코드와 추적 출력을 제출한다. 프로젝트 저장소에는 라우터·서비스·저장소로 나눈 폴더 구조를 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

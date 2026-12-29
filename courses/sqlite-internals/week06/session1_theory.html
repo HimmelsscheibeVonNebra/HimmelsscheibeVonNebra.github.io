@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 코드 생성: 이름 해석과 표현식 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 코드 생성: 이름 해석과 표현식</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/build.c</code>의 <code>sqlite3StartTable</code>·<code>sqlite3EndTable</code>·<code>sqlite3FinishCoding</code>, <code>src/resolve.c</code>의 <code>sqlite3ResolveExprNames</code>·<code>resolveExprStep</code>·<code>lookupName</code>, <code>src/select.c</code>의 <code>sqlite3Select</code>·<code>sqlite3SelectPrep</code>, <code>src/expr.c</code>의 <code>sqlite3ExprCode</code>·<code>sqlite3ExprIfFalse</code>, <code>src/vdbeaux.c</code>의 <code>sqlite3VdbeAddOp3</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="트리 — EQ(ID tid, INTEGER 2) · 해석 — ID tid → 커서 0, 컬럼 2 · 명령어 — Column 0 2 1 / Ne 2 7 1"><figcaption>이름이 커서와 컬럼 번호로 바뀐 뒤, 식 트리는 레지스터에 값을 싣고 비교해 뛰는 명령어로 번역됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>이름 해석이 <code>TK_ID</code> 노드를 <code>TK_COLUMN</code>(커서 번호, 컬럼 번호)으로 바꾸는 과정을 설명한다.</li>
+<li>식 트리 하나가 어떤 레지스터와 명령어로 번역되는지 추적한다.</li>
+<li>레이블로 적어 둔 점프 목적지가 나중에 주소로 바뀌는 이유를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 이름이 의미가 되는 순간</h2>
+<p>5주의 트리에서 <code>tid</code>는 글자였다. 뜻을 붙이려면 스키마가 필요하다. SQLite의 스키마는 데이터베이스 안의 <code>sqlite_schema</code> 테이블에 <code>CREATE</code> 문장의 텍스트로 저장돼 있다. 연결이 스키마를 처음 쓸 때 그 텍스트를 다시 파싱해 메모리에 <code>Table</code>, <code>Column</code>, <code>Index</code> 구조체를 만든다. 이때도 <code>sqlite3StartTable</code>과 <code>sqlite3EndTable</code>이 불린다. 스키마 로드는 곧 재파싱이다.</p>
+<p><code>sqlite3Select</code>는 먼저 <code>sqlite3SelectPrep</code>을 부른다. 여기서 <code>*</code>가 실제 컬럼 목록으로 펼쳐지고(<code>selectExpander</code>) 이름이 해석된다. <code>sqlite3ResolveExprNames</code>가 식 트리를 걸으며 노드마다 <code>resolveExprStep</code>을 부르고, 식별자 노드에서는 <code>lookupName</code>이 FROM 절의 테이블들에서 같은 이름의 컬럼을 찾는다. 찾으면 노드의 <code>op</code>를 <code>TK_COLUMN</code>으로 바꾸고 <code>iTable</code>에 커서 번호, <code>iColumn</code>에 컬럼 번호를 적는다. rowid의 별칭인 <code>INTEGER PRIMARY KEY</code> 컬럼은 <code>iColumn</code>이 −1이다. 못 찾으면 <code>no such column</code> 오류다. 이 순간부터 트리는 "어느 커서의 몇 번째 컬럼"이라는 뜻을 가진다.</p>
+<h2>이론 2교시 · 식을 명령어로</h2>
+<p>코드 생성기의 출력 수단은 <code>sqlite3VdbeAddOp3(v, op, p1, p2, p3)</code> 계열 함수다. 부를 때마다 프로그램 끝에 명령어 하나가 붙고 그 주소가 반환된다. <code>sqlite3ExprCode</code>는 식의 값을 지정한 레지스터에 싣는 코드를 낸다. 노드 종류에 따른 switch로, <code>TK_INTEGER</code>면 <code>OP_Integer</code>, <code>TK_COLUMN</code>이면 <code>OP_Column</code>(rowid면 <code>OP_Rowid</code>), <code>TK_PLUS</code>면 양쪽을 각각 코드화한 뒤 <code>OP_Add</code>를 낸다.</p>
+<p>WHERE 조건은 값이 아니라 <strong>분기</strong>가 필요하다. <code>sqlite3ExprIfFalse(pParse, pExpr, dest, ...)</code>는 "조건이 거짓이면 <code>dest</code>로 뛰어라"를 코드화한다. <code>a = 2</code>가 거짓이면 뛰어야 하므로 <code>OP_Eq</code>가 아니라 반대인 <code>OP_Ne</code>가 나온다. <code>AND</code>는 양쪽에 같은 목적지로 <code>sqlite3ExprIfFalse</code>를 한 번씩 부르면 된다. 왼쪽이 거짓이면 오른쪽은 실행되지 않으므로 단락 평가가 점프만으로 구현된다.</p>
+<p>뛰어갈 주소는 코드를 낼 때 아직 모른다. 루프의 끝이 어디인지는 루프 본문을 다 낸 뒤에야 정해진다. 그래서 <code>sqlite3VdbeMakeLabel</code>로 레이블을 받아 P2에 적어 두고, 위치가 정해지면 <code>sqlite3VdbeResolveLabel</code>로 묶는다. 루프 안에서 변하지 않는 상수는 한 번만 싣도록 프로그램 끝의 초기화 구간으로 밀려난다. <code>EXPLAIN</code> 출력에서 <code>Integer</code>가 <code>Transaction</code> 뒤에 있는 이유다. <code>sample.db</code>의 <code>SELECT name FROM u WHERE tid = 2</code>는 다음 프로그램이 된다.</p>
+<pre><code>0 Init 0 9 0        4 Ne 2 7 1          8 Halt
+1 OpenRead 0 3 0    5 Column 0 1 3      9 Transaction 0 0 3
+2 Rewind 0 8 0      6 ResultRow 3 1 0  10 Integer 2 2 0
+3 Column 0 2 1      7 Next 0 3 0       11 Goto 0 1 0
+</code></pre>
+<h2>판서 예제</h2>
+<ol>
+<li>테이블 <code>u(id INTEGER PRIMARY KEY, name, tid)</code>에서 <code>tid</code>는 <code>COLUMN(커서 0, 컬럼 2)</code>, <code>name</code>은 <code>COLUMN(0, 1)</code>, <code>id</code>는 <code>COLUMN(0, −1)</code>로 해석된다.</li>
+<li><code>tid = 2</code>는 <code>Column 0 2 1</code>(r[1]=tid)과 <code>Ne 2 7 1</code>(r[1]≠r[2]이면 7번으로)이 된다. 상수 2는 10번 <code>Integer 2 2 0</code>에서 r[2]에 한 번만 실린다.</li>
+<li><code>SELECT id, name FROM u WHERE tid = 2 AND name &lt;&gt; 'x'</code>는 명령어 16개다. 두 조건이 <code>Ne 2 10 1</code>과 <code>Eq 3 10 1</code>로 같은 목적지(10번 <code>Next</code>)를 쓰고, 결과는 <code>Rowid 0 4</code>와 <code>Column 0 1 5</code>로 r[4], r[5]에 실린다. 레지스터는 5개를 쓴다.</li>
+<li><code>nosuch = 1</code>을 해석하면 <code>no such column: nosuch</code> 오류가 난다. 명령어는 하나도 나오지 않는다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

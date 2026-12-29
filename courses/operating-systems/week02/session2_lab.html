@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 프로세스와 상태 전이 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 프로세스와 상태 전이</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>EVENTS</code> 의 사건 13개를 위에서부터 읽으며 A 와 B 의 상태를 종이에 표로 적는다. 거부될 사건 두 개를 먼저 표시한 뒤, 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 줄마다 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>세 번째 프로세스 C 를 추가한다. C 는 A 가 입출력을 기다리는 동안 생성되고 B 다음에 실행되도록 사건열을 짠다. 사건마다 세 프로세스의 상태를 기록한다.</li>
+<li><code>("RUNNING", "exit")</code> 의 다음 상태를 <code>ZOMBIE</code> 로 바꾸고, <code>("ZOMBIE", "reap"): "TERMINATED"</code> 를 추가한다. 부모가 <code>wait</code> 를 부르는 시점에 해당하는 <code>reap</code> 사건을 넣어 끝까지 실행되게 고친다.</li>
+<li><code>("READY", "io_wait")</code> 같은 표에 없는 사건 세 개를 골라 넣고, 각각이 왜 운영체제에서 일어날 수 없는 전이인지 한 줄씩 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 거부되는 사건은 4번과 7번이고 dispatch 는 4회다. 4번은 전이 표에는 있지만 "RUNNING 은 하나"라는 불변식 때문에, 7번은 표에 없어서 거부된다. 두 종류의 거부를 구분하는 것이 요점이다. 과제 2에서 <code>reap</code> 을 넣지 않으면 마지막 <code>assert</code> 가 실패한다. 종료한 프로세스의 PCB 가 부모의 <code>wait</code> 전까지 남는다는 사실을 모형으로 확인한 것이다. 준비 상태의 프로세스는 CPU 를 쓰고 있지 않으므로 입출력을 요청할 수도, 종료할 수도 없다.</p>
+<h2>제출물</h2>
+<p>세 프로세스의 상태 추적표, 좀비 상태를 추가한 전이 표와 실행 결과, 거부된 사건 세 개의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

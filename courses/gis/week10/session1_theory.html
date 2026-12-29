@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 선과 네트워크 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 선과 네트워크</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 선형 참조, 그래프 모델, 최단경로, 위상 · <code>ST_LineMerge</code>, <code>ST_LineLocatePoint</code>, <code>ST_LineInterpolatePoint</code>, <code>ST_LineSubstring</code>, 재귀 CTE</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="그래프 — 노드 18개(역, 호선) · 탐색 — 데이크스트라, 환승 4분 · 최단경로 — 광화문 → 명동 14분"><figcaption>선 위의 위치는 시작점부터의 비율로 적고, 이어진 선은 노드와 간선의 그래프로 바꿔 가장 비용이 작은 경로를 찾습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>선 위의 위치를 비율과 거리로 나타내고 선을 구간으로 자른다.</li>
+<li>노드와 간선으로 그래프를 만들고 연결 여부를 검사한다.</li>
+<li>데이크스트라 알고리즘을 손으로 따라가 최단경로를 구한다.</li>
+</ul>
+<h2>이론 1교시 · 선형 참조</h2>
+<p>강이나 도로 위의 위치는 좌표보다 "시작점에서 몇 km"로 말하는 편이 쓸모 있다. 이것이 선형 참조다. PostGIS는 선 위의 위치를 0(시작점)에서 1(끝점) 사이의 비율로 다룬다.</p>
+<ul>
+<li><code>ST_LineLocatePoint(line, point)</code> — 선에서 점에 가장 가까운 곳의 비율.</li>
+<li><code>ST_LineInterpolatePoint(line, f)</code> — 비율 f인 곳의 점.</li>
+<li><code>ST_LineSubstring(line, f1, f2)</code> — 비율 f1에서 f2까지의 구간.</li>
+</ul>
+<p>비율에 선의 길이를 곱하면 시작점에서의 거리다. 세 함수는 LineString 하나를 받는다. 예제의 <code>river</code>는 MultiLineString이므로 <code>ST_LineMerge</code>로 이어 붙여 한 줄이 되는지 먼저 확인한다. 길이를 미터로 얻으려면 geography로 재거나 미터 좌표계에서 잰다.</p>
+<pre><code class="language-sql">SELECT c.name,
+       ST_LineLocatePoint(r.line, c.geom) AS fraction
+FROM city c, (SELECT ST_LineMerge(geom) AS line FROM river WHERE name = 'Donau') r
+WHERE c.name IN ('Vienna', 'Budapest', 'Belgrade');
+</code></pre>
+<p>가장 가까운 곳은 선분마다 점을 선분에 수직으로 내린 발을 구하고(선분 밖이면 끝점으로 당긴다) 그 가운데 가장 가까운 것을 고른다.</p>
+<h2>이론 2교시 · 그래프와 최단경로</h2>
+<p>선 도형은 "어디에 있는가"를 적을 뿐 "어디와 이어지는가"는 적지 않는다. 두 선이 그림에서 만나도 꼭짓점을 함께 갖지 않으면 이어졌다고 볼 근거가 없다. 이어짐(위상)을 다루려면 노드 테이블과 간선 테이블로 그래프를 만든다. 지하철이라면 노드는 (역, 호선), 간선은 같은 호선의 이웃 역 사이(타고 가기)와 같은 역의 다른 호선 사이(환승)다. 간선에는 거리나 시간 같은 비용을 붙인다. 그래프를 만든 뒤에는 한 노드에서 출발해 모든 노드에 닿는지 검사한다. 닿지 않는 노드가 있으면 자료나 만드는 규칙에 구멍이 있다.</p>
+<p>데이크스트라 알고리즘은 비용이 음수가 아닌 그래프에서 최단경로를 구한다. 출발 노드의 비용을 0으로 두고, 아직 확정되지 않은 노드 가운데 비용이 가장 작은 것을 꺼내 확정한 뒤, 그 이웃의 비용을 "지금 비용 + 간선 비용"이 더 작으면 고친다. 도착 노드가 확정되면 끝난다. SQL에서는 재귀 CTE(<code>WITH RECURSIVE</code>)로 간선을 따라가며 경로를 넓혀 같은 답을 구할 수 있다.</p>
+<p><code>lab.py</code>의 그래프는 도심의 다섯 호선 일부만 담았고, 구간 2분·환승 4분은 가상의 값이다. 실제 소요 시간이 아니다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>꺾은선 (0 0), (30 40), (90 40), (90 100)의 구간 길이는 50, 60, 60이고 전체 170 km다.</li>
+<li>도시 (60, 50)에서 가장 가까운 곳은 둘째 구간 위의 (60, 40)이고 10 km 떨어져 있다. 시작점에서 50 + 30 = 80 km이므로 비율은 80/170 ≈ 0.4706이다.</li>
+<li>비율 0.5인 곳은 시작점에서 85 km, 곧 (65, 40)이다. 비율 0.25~0.75 구간의 길이는 85 km다.</li>
+<li>노드 18개인 그래프에서 광화문(5호선)→명동(4호선)의 최단 시간은 14분이다. 경로는 광화문→종로3가→을지로4가→동대문역사문화공원(5호선, 6분), 4호선으로 환승(4분), 충무로→명동(4분)이다. 종로3가와 충무로에서 두 번 갈아타는 길은 2 + 4 + 4 + 4 + 2 = 16분이다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

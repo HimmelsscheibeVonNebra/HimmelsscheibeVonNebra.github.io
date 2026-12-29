@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 소프트웨어 타이머 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 소프트웨어 타이머</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>COMMANDS</code> 표의 명령(시작, 리셋, 정지)을 시간축에 표시하고 두 타이머의 만료 시각을 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 콜백 기록과 비교한다. 모형의 데몬은 틱마다 명령 큐를 먼저 비우고 만료를 검사하며, 콜백은 시간이 들지 않는다고 본다. 명령 큐의 길이 제한은 넣지 않았다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BUSY</code> 를 <code>(8, 13)</code> 으로 늘려 콜백 기록을 다시 만든다. 같은 틱에 몰려 실행되는 콜백을 찾고 각각의 지연을 기록한다.</li>
+<li>11틱에 리셋 명령을 하나 더 넣어 '무입력' 타이머의 만료 시각을 예측하고 확인한다. "5초 동안 입력이 없으면 꺼지는 LED"를 이 패턴으로 구현하는 C 코드의 뼈대를 쓴다.</li>
+<li>주기 2, 3, 5틱인 자동 재적재 타이머 셋(<code>LED0</code>, <code>LED1</code>, <code>LED2</code>)이 콜백 하나를 함께 쓰도록 <code>TIMERS</code> 와 명령을 바꾸고, 20틱 동안의 타이머별 호출 횟수를 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 LED 타이머는 3, 6, 9, 12틱에 만료하고, 바쁜 구간 [8, 11)이 있으면 9틱의 콜백만 11틱으로 2틱 늦는다. 무입력 타이머는 12틱에 만료한다. 바쁜 구간을 [8, 13)으로 늘리면 LED 의 9틱·12틱 콜백과 무입력 타이머의 12틱 콜백이 모두 13틱에 실행되어 지연은 4, 1, 1틱이다. 데몬이 밀리면 콜백이 한꺼번에 몰린다. 11틱에 리셋을 추가하면 무입력 타이머의 만료는 16틱이다. 과제 3의 호출 횟수는 <code>LED0</code> 9번, <code>LED1</code> 6번, <code>LED2</code> 3번이다. 콜백 안에서 타이머 ID 로 LED 번호를 꺼내면 함수 하나로 충분하다.</p>
+<h2>제출물</h2>
+<p>과제 1의 콜백 기록, 과제 2의 예측과 코드 뼈대, 과제 3의 호출 횟수 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

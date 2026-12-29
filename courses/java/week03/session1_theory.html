@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 제어 흐름 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 제어 흐름</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 「이것이 자바다」 3판 4장 · <em>Core Java</em> 14판 I권 3.8</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="값 — score / 10 → 7 · 전통 switch — case 7 에 break 없음 · 출력 — C 다음 D 까지 실행"><figcaption>전통 switch는 맞는 case에서 시작해 break를 만날 때까지 아래 case의 문장도 실행합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>같은 분기를 <code>if-else</code>, 전통 <code>switch</code>, 화살표 <code>switch</code>로 쓰고 실행 흐름의 차이를 설명한다.</li>
+<li>반복문의 실행 횟수와 종료 조건을 손으로 추적한다.</li>
+<li><code>break</code>와 <code>continue</code>가 건너뛰는 문장을 가려낸다.</li>
+</ul>
+<h2>이론 1교시 · 조건문과 switch의 두 형식</h2>
+<p><code>if-else if</code> 사슬은 위에서부터 차례로 검사해 처음 참인 가지만 실행한다. 그래서 범위 조건은 큰 값부터(또는 작은 값부터) 한 방향으로 쓴다. 블록 안에서 선언한 변수는 그 블록이 끝나면 쓸 수 없다.</p>
+<p><strong>전통 <code>switch</code></strong>는 값과 같은 <code>case</code>로 건너뛴 뒤, <code>break</code>를 만날 때까지 아래 문장을 계속 실행한다. 이것을 fall-through라 하고, <code>break</code>를 빼먹으면 버그가 된다. <strong>화살표 <code>switch</code></strong>(<code>case 값 -&gt;</code>)는 해당 가지만 실행하므로 <code>break</code>가 필요 없고, 여러 값은 쉼표로 묶는다. <code>switch</code>를 식으로 쓰면 값을 돌려준다. 이때는 가능한 모든 값이 처리되어야 하므로 <code>int</code>에는 <code>default</code>가 필요하다. 가지가 여러 문장이면 블록 안에서 <code>yield</code>로 값을 낸다.</p>
+<pre><code class="language-java">String grade = switch (score / 10) {
+    case 10, 9 -&gt; &quot;A&quot;;
+    case 8 -&gt; &quot;B&quot;;
+    case 7 -&gt; &quot;C&quot;;
+    case 6 -&gt; &quot;D&quot;;
+    default -&gt; &quot;F&quot;;
+};
+</code></pre>
+<h2>이론 2교시 · 반복과 반복 제어</h2>
+<p><code>while</code>은 조건을 먼저 검사하고, <code>do-while</code>은 본문을 한 번 실행한 뒤 검사한다. <code>for</code>는 초기화, 조건, 증감을 한 줄에 모은다. 자주 쓰는 틀은 카운터(횟수 세기), 누적(합계), 센티널(특정 입력이 올 때까지), 입력 검증(올바른 값이 올 때까지 다시 묻기)이다.</p>
+<p><code>break</code>는 가장 안쪽 반복을 끝내고, <code>continue</code>는 이번 회차의 남은 문장을 건너뛰고 다음 회차로 간다. 경계 오류(off-by-one)는 <code>&lt;</code>와 <code>&lt;=</code>, 시작값 0과 1을 헷갈릴 때 생긴다. 첫 회차, 마지막 회차, 한 번도 돌지 않는 경우를 손으로 따라가 본다. 디버거의 중단점과 한 줄씩 실행은 이 추적표를 자동으로 보여 주는 도구다.</p>
+<pre><code class="language-java">while (tries &lt; MAX_TRIES) {
+    int guess = Integer.parseInt(IO.readln(&quot;숫자(1~100): &quot;));
+    if (guess &lt; 1 || guess &gt; 100) continue;   // 횟수를 세지 않고 다시 묻는다
+    tries++;
+    if (guess == answer) { solved = true; break; }
+    IO.println(guess &lt; answer ? &quot;UP&quot; : &quot;DOWN&quot;);
+}
+</code></pre>
+<h2>판서 예제</h2>
+<ol>
+<li>85점은 <code>85 / 10 = 8</code>이므로 B, 90점은 A, 59점은 <code>default</code>로 F다. <code>if-else</code> 버전과 <code>switch</code> 버전의 결과가 0~100 모든 점수에서 같아야 한다.</li>
+<li>전통 <code>switch</code>에서 <code>case 7</code>의 <code>break</code>를 빼면 70점에서 C를 출력한 뒤 <code>case 6</code>의 D까지 출력한다(출력 <code>CD</code>).</li>
+<li>1~100에서 가운데 값을 부르며 범위를 절반씩 줄이면 정답 37은 50(DOWN) → 25(UP) → 37로 3번에 찾는다.</li>
+<li>같은 방법으로 가장 오래 걸리는 경우가 7번이다. 횟수별 정답 개수는 1번 1개, 2번 2개, 3번 4개, 4번 8개, 5번 16개, 6번 32개, 7번 37개다. 2의 7제곱인 128이 100보다 크기 때문이다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

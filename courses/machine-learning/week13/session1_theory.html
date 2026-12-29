@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>13주차 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 퍼셉트론 학습 규칙과 그 한계, 다층 퍼셉트론의 순전파, 연쇄 법칙으로 유도하는 역전파. 인공지능 개론의 "퍼셉트론과 활성화 함수", "손실과 역전파"에서 본 내용을 식으로 다시 세운다.</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="순전파 — 은닉 h, 출력 p 를 계산 · 출력 오차 — d = p - t · 역전파 — d_j = d·v_j·h_j(1 - h_j)"><figcaption>출력의 오차를 연쇄 법칙으로 은닉층까지 되돌려 보내 모든 가중치의 기울기를 구합니다. 그림의 p 는 출력, d 는 본문의 δ 입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>퍼셉트론 학습 규칙을 손으로 수행하고 XOR 을 배우지 못하는 이유를 설명한다.</li>
+<li>2-2-1 신경망의 순전파와 역전파 식을 연쇄 법칙으로 유도한다.</li>
+<li>역전파로 구한 기울기를 수치 미분으로 검산한다.</li>
+</ul>
+<h2>이론 1교시 · 퍼셉트론과 그 한계</h2>
+<p>퍼셉트론은 <code>w·x + b &gt; 0</code> 이면 1, 아니면 0 을 내는 선형 분류기다. 학습 규칙은 틀렸을 때만 고친다. 정답이 <code>t</code>, 출력이 <code>y</code> 일 때</p>
+<pre><code>w ← w + (t − y)·x,      b ← b + (t − y)
+</code></pre>
+<p>1 이어야 하는데 0 을 냈으면 <code>x</code> 를 더해 점수를 올리고, 반대면 빼서 내린다. 자료가 직선(초평면)으로 갈리면 이 규칙은 유한한 횟수 안에 모든 자료를 맞히는 가중치에 도달한다(퍼셉트론 수렴 정리). 4주차의 로지스틱 회귀와 달리 확률을 내지 않고, 10주차의 SVM 과 달리 갈라 놓기만 하면 멈춘다.</p>
+<p>XOR 은 <code>(0,1)</code> 과 <code>(1,0)</code> 이 1, <code>(0,0)</code> 과 <code>(1,1)</code> 이 0 이다. 네 조건 <code>b ≤ 0</code>, <code>w1 + b &gt; 0</code>, <code>w2 + b &gt; 0</code>, <code>w1 + w2 + b ≤ 0</code> 을 함께 만족하는 수는 없다. 둘째와 셋째를 더하면 <code>w1 + w2 + 2b &gt; 0</code> 인데 첫째와 넷째를 더하면 <code>w1 + w2 + 2b ≤ 0</code> 이기 때문이다. 직선 하나로는 안 되고, 입력을 다른 표현으로 바꾸는 층이 필요하다.</p>
+<h2>이론 2교시 · 다층 퍼셉트론과 역전파</h2>
+<p>입력 2개, 은닉 뉴런 2개, 출력 1개인 신경망을 쓴다. 활성화 함수는 시그모이드 <code>σ</code> 다.</p>
+<pre><code>은닉:  a_j = w_j1·x_1 + w_j2·x_2 + b_j,    h_j = σ(a_j)       (j = 1, 2)
+출력:  z = v_1·h_1 + v_2·h_2 + c,          ŷ = σ(z)
+손실:  L = −[ t·ln ŷ + (1 − t)·ln(1 − ŷ) ]
+</code></pre>
+<p>은닉층은 입력을 <code>(h_1, h_2)</code> 라는 새 좌표로 옮기고, 출력 뉴런은 그 좌표에서 로지스틱 회귀를 한다. 은닉층의 가중치도 함께 배운다는 점이 3주차의 손으로 만든 특징과 다르다. 계단 함수는 기울기가 0 이어서 경사하강법을 쓸 수 없으므로 매끄러운 활성화 함수를 쓴다.</p>
+<p>기울기는 출력에서 입력 쪽으로 연쇄 법칙을 적용해 구한다. 4주차에서 본 대로 <code>∂L/∂z = ŷ − t</code> 다. 이를 <code>δ</code> 라 하자.</p>
+<pre><code>출력층:  ∂L/∂v_j = δ·h_j,      ∂L/∂c = δ
+은닉층:  δ_j = ∂L/∂a_j = (∂L/∂z)·(∂z/∂h_j)·(∂h_j/∂a_j) = δ·v_j·h_j(1 − h_j)
+         ∂L/∂w_jk = δ_j·x_k,   ∂L/∂b_j = δ_j
+</code></pre>
+<p>어느 층에서나 "가중치의 기울기 = 그 가중치가 들어가는 쪽의 δ × 나오는 쪽의 값"이다. 층이 더 있어도 <code>δ</code> 를 한 층씩 뒤로 넘기며 같은 계산을 되풀이하면 되고, 순전파 한 번과 역전파 한 번으로 모든 기울기가 나온다. 식을 잘못 옮기기 쉬우므로 가중치 하나를 조금 바꿔 손실의 변화를 재는 수치 미분 <code>(L(θ + h) − L(θ − h))/2h</code> 로 검산한다. 신경망의 손실은 볼록하지 않아서 시작점에 따라 다른 곳에 멈출 수 있다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>퍼셉트론으로 AND 를 학습한다(<code>w = (0, 0)</code>, <code>b = 0</code> 에서 시작, 자료 순서 <code>(0,0), (0,1), (1,0), (1,1)</code>). 첫 에포크에서는 <code>(1,1)</code> 만 틀려 <code>w = (1, 1)</code>, <code>b = 1</code> 이 된다. 6번째 에포크에 오류가 0 이 되고 <code>w = (2, 1)</code>, <code>b = −2</code> 다. 검산: <code>(1,1)</code> 은 <code>2 + 1 − 2 = 1 &gt; 0</code>, <code>(1,0)</code> 은 <code>0</code>, <code>(0,1)</code> 은 <code>−1</code>.</li>
+<li>같은 규칙으로 XOR 을 20 에포크 돌려도 오류가 0 이 되는 에포크는 없다.</li>
+<li>2-2-1 신경망에서 네 자료의 평균 손실에 대한 아홉 기울기를 역전파와 수치 미분으로 각각 구하면 가장 큰 차이가 <code>6.6e-11</code> 이다. 예를 들어 출력 절편 <code>c</code> 에 대한 기울기는 둘 다 −0.0951 이다.</li>
+<li>학습률 1.0 으로 3000 에포크 학습하면 평균 손실이 0.7132 에서 0.0042 로 줄고 출력은 <code>0.004, 0.996, 0.995, 0.003</code> 이 된다. 은닉층의 표현은 <code>(0,0) → (0.97, 0.03)</code>, <code>(1,1) → (0.98, 0.02)</code> 로 정답이 0 인 두 입력이 거의 같은 자리에 모인다.</li>
+</ol>
+<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
+</main>
+</body>
+</html>

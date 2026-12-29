@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 · 이미지: pull과 콘텐츠 스토어 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>7주차 · 이미지: pull과 콘텐츠 스토어</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 7장 · <code>moby/daemon/containerd/image_pull.go</code>, <code>moby/daemon/image_store_choice.go</code>, <code>containerd/core/remotes/docker/</code>, <code>containerd/core/content/content.go</code>, <code>containerd/plugins/content/local/</code>, <code>containerd/core/unpack/unpacker.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="이름 — nginx · 해석 — 태그, 다이제스트, manifest · 결과 — 검증된 blob 묶음"><figcaption>짧은 이름은 다이제스트로 바뀌고, 다이제스트가 가리키는 blob은 받을 때마다 검증됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>이미지 참조의 정규화 규칙과 index → manifest → config·layer로 이어지는 구조를 설명한다.</li>
+<li>내용 주소 저장소가 다이제스트로 무결성과 중복 제거를 보장하는 방식을 계산으로 보인다.</li>
+<li>태그, layer 다이제스트, diffID, chainID가 각각 무엇을 가리키는지 구분한다.</li>
+</ul>
+<h2>이론 1교시 · 이름에서 blob까지</h2>
+<p><code>docker pull nginx</code>의 <code>nginx</code>는 먼저 <code>docker.io/library/nginx:latest</code>로 정규화된다. 레지스트리 호스트가 없으면 <code>docker.io</code>, 저장소 경로가 한 단어면 <code>library/</code>, 태그가 없으면 <code>latest</code>를 붙인다. dockerd의 <code>ImageService.PullImage()</code> → <code>ImageService.pullTag()</code>가 containerd 클라이언트의 pull을 부르고, resolver(<code>containerd/core/remotes/docker/resolver.go</code>)가 태그를 다이제스트로 바꾼다. 인증이 필요하면 레지스트리가 401로 답하고, 클라이언트는 토큰을 발급받아 다시 요청한다.</p>
+<p>받는 순서는 트리를 따라 내려간다. 멀티 플랫폼 이미지라면 index에서 플랫폼에 맞는 manifest를 고르고, manifest는 config 하나와 layer 목록을 다이제스트와 크기로 가리킨다. 각 blob은 fetcher가 내려받아 콘텐츠 스토어의 writer에 쓰고, 다이제스트를 검증한 뒤 commit한다(<code>containerd/plugins/content/local/</code>). 이어서 <code>Unpacker.Unpack()</code>이 layer를 순서대로 스냅샷에 풀고(8주차), 이미지 레코드가 메타데이터에 저장된다. 이 구조와 통신 규약은 OCI image-spec과 distribution-spec이 정한다.</p>
+<p>moby에는 이미지 저장 방식이 두 갈래다. containerd 이미지 스토어(<code>moby/daemon/containerd/</code>)와 예전 graphdriver 방식(<code>moby/daemon/images/</code>, <code>moby/daemon/internal/layer/</code>)이 공존하고 <code>moby/daemon/image_store_choice.go</code>가 고른다. 이 과목은 containerd 쪽을 본줄기로 삼는다.</p>
+<h2>이론 2교시 · 내용 주소와 세 식별자</h2>
+<p>콘텐츠 스토어에서 blob의 이름은 내용의 SHA-256 해시(<code>sha256:…</code>)다. 이름이 내용에서 나오므로 같은 내용은 한 번만 저장되고, 읽을 때 다시 해시해 이름과 비교하면 변조나 손상이 드러난다. 태그는 다이제스트를 가리키는 바꿀 수 있는 이름이고, 다이제스트가 가리키는 내용은 바뀔 수 없다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>식별자</th>
+<th>무엇의 해시인가</th>
+<th>쓰이는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>layer 다이제스트</td>
+<td>압축된 layer blob</td>
+<td>manifest, 레지스트리, 콘텐츠 스토어</td>
+</tr>
+<tr>
+<td>diffID</td>
+<td>압축을 푼 layer tar</td>
+<td>이미지 config의 <code>rootfs.diff_ids</code></td>
+</tr>
+<tr>
+<td>chainID</td>
+<td>아래 층부터 쌓은 결과</td>
+<td>풀린 스냅샷의 이름</td>
+</tr>
+</tbody>
+</table></div>
+<p>압축 결과는 압축기와 설정에 따라 달라질 수 있어서, 전송 단위의 식별자(다이제스트)와 내용의 식별자(diffID)를 따로 둔다. chainID는 맨 아래 층에서는 diffID와 같고, 그 위로는 <code>sha256(아래 chainID + " " + 이 층의 diffID)</code>로 정의된다. 같은 layer라도 아래에 무엇이 쌓였는지에 따라 풀린 결과가 다른 스냅샷이 되기 때문이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>nginx</code> → <code>docker.io/library/nginx:latest</code>, <code>team/app</code> → <code>docker.io/team/app:latest</code>, <code>ghcr.io/team/app:1.0</code>은 그대로다.</li>
+<li>base layer를 공유하는 이미지 두 개를 넣으면 put은 8번(이미지마다 layer 2, config 1, manifest 1) 호출되지만 저장된 blob은 7개다.</li>
+<li>모형에서 base layer는 압축 전 4007바이트, 압축 후 46바이트다. diffID는 <code>sha256:e13384923d77…</code>, layer 다이제스트는 <code>sha256:01246d7e682d…</code>로 서로 다르다.</li>
+<li>저장된 base blob의 마지막 1바이트를 바꾸면 읽을 때 <code>다이제스트 불일치</code>로 거부된다.</li>
+</ol>
+<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
+</main>
+</body>
+</html>

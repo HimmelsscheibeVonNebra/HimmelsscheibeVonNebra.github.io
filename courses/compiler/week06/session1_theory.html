@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 스택 IR과 경로의 깊이 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 스택 IR과 경로의 깊이</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week06.pdf</code> 기초 이론(식을 간단한 명령들로 풀기, 값의 수로 계산 검산하기, 실행 전 경로 검산), 실험 06.01·06.05·06.08 · <code>minicc/ir.py</code>의 <code>effect</code>·<code>verify</code>·<code>listing</code>, <code>examples/sum.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="IR — load 0; const 0; gt; jz B1 · 실행 전 깊이 — d = 0, 1, 2, 1 · 검증 — 합류점 깊이 일치, peak=2"><figcaption>검증기는 명령마다 실행 전 값 스택의 깊이를 구하고, 여러 길이 만나는 곳에서 깊이가 같은지 확인합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>스택 IR의 명령마다 꺼내는 값과 올리는 값의 수를 말한다.</li>
+<li>분기와 반복이 있는 명령열에서 PC별 실행 전 깊이 <code>d</code>와 최대 깊이 <code>peak</code>를 구한다.</li>
+<li>합류점의 깊이 불일치와 도달 불가 명령을 근거와 함께 가려낸다.</li>
+</ul>
+<h2>이론 1교시 · 값 스택과 명령의 효과</h2>
+<p><strong>IR(중간 표현)</strong>은 트리와 기계어 사이에 놓인 명령열이다. MiniC의 IR은 임시 값을 스택에 쌓는 방식이다. 지역 변수의 칸(슬롯)과 임시 값의 스택은 서로 다른 곳이다. <code>load 0</code>은 슬롯 0의 값을 스택에 복사해 올리고, <code>store 1</code>은 스택 맨 위 값을 꺼내 슬롯 1에 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th style="text-align: right;">꺼냄</th>
+<th style="text-align: right;">올림</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const k</code>, <code>load s</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td>상수 또는 슬롯의 값을 올린다</td>
+</tr>
+<tr>
+<td><code>add</code> <code>sub</code> <code>mul</code> <code>div</code> <code>mod</code> <code>lt</code> <code>le</code> <code>gt</code> <code>ge</code> <code>eq</code> <code>ne</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td>두 값으로 결과 하나를 만든다</td>
+</tr>
+<tr>
+<td><code>neg</code>, <code>not</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td>맨 위 값을 바꾼다</td>
+</tr>
+<tr>
+<td><code>store s</code>, <code>jz L</code>, <code>ret</code></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td>값을 쓰거나, 0인지 보고 뛰거나, 돌려준다</td>
+</tr>
+<tr>
+<td><code>label L</code>, <code>jmp L</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>위치를 표시하거나 무조건 뛴다</td>
+</tr>
+<tr>
+<td><code>call f n</code></td>
+<td style="text-align: right;">n</td>
+<td style="text-align: right;">1</td>
+<td>인자 n개를 결과 하나로 바꾼다</td>
+</tr>
+</tbody>
+</table></div>
+<p>식 하나를 다 계산하면 스택에 값이 정확히 하나 늘고, 문장 하나가 끝나면 깊이는 문장을 시작할 때로 돌아온다. <code>--stage ir</code> 출력의 <code>d=</code>는 그 명령을 실행하기 <strong>전</strong>의 깊이이고, <code>peak</code>는 함수 안에서 깊이가 가장 컸던 값이다. <code>peak</code>는 7주차에 프레임의 임시 칸 수가 된다.</p>
+<h2>이론 2교시 · 경로마다 깊이 재기</h2>
+<p>분기가 있으면 명령을 위에서 아래로 한 번 훑는 것으로는 부족하다. <code>verify</code>는 명령열을 그래프로 본다. <code>jz L</code>은 조건값을 꺼낸 뒤 <strong>두 곳</strong>(바로 다음 명령과 <code>L</code>)으로 이어지고, <code>jmp L</code>은 <code>L</code> 한 곳으로만, <code>ret</code>은 어디로도 이어지지 않는다. PC 0, 깊이 0에서 출발해 이어진 곳을 차례로 방문하며 깊이를 적는다.</p>
+<p>이미 방문한 PC에 다시 도착하면 새로 적지 않고 <strong>전에 적은 깊이와 같은지</strong>만 본다. 다르면 <code>inconsistent join depth</code>다. 같은 자리의 명령이 어느 길로 왔느냐에 따라 다른 임시 칸을 써야 한다면 기계 코드를 하나로 만들 수 없기 때문이다. 합류점에서 같아야 하는 것은 값이 아니라 깊이다. 그 밖에 꺼낼 값이 모자라면 <code>IR stack underflow</code>, <code>ret</code> 뒤에 값이 남으면 <code>unbalanced return</code>, 명령열 끝을 지나치면 <code>IR fallthrough</code>다.</p>
+<p><code>while</code>의 머리 레이블은 위에서 내려오는 길과 본문 끝의 <code>jmp</code>가 되돌아오는 길이 만나는 합류점이다. 한 번도 방문하지 못한 PC는 <strong>도달 불가</strong>이고 출력에 <code>d=-</code>로 표시된다. <code>if (a &lt; 13) return 3; else return 5;</code>에서는 두 갈래가 모두 <code>ret</code>으로 끝나므로, 참 본문 뒤의 <code>jmp</code>와 끝 레이블에는 갈 길이 없다. 검증기는 실행하지 않고 구조만 본다. 조건이 실제로 참인지 거짓인지는 따지지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>examples/sum.c</code>의 <code>sum_to</code>는 명령 19개, <code>peak=2</code>다. <code>03 load 0</code>, <code>04 const 0</code>, <code>05 gt</code>, <code>06 jz B1</code>, <code>07 load 1</code>의 <code>d</code>는 0, 1, 2, 1, 0이다.</li>
+<li>머리 <code>02 label B0</code>에는 PC 1에서 내려오는 길과 <code>15 jmp B0</code>에서 돌아오는 길이 모두 깊이 0으로 도착한다. 출구 <code>16 label B1</code>도 깊이 0이다.</li>
+<li><code>load 0; const 13; lt; jz B0; const 3; ret; jmp B1; label B0; const 5; ret; label B1</code>에서 PC 6(<code>jmp B1</code>)과 PC 10(<code>label B1</code>)은 도달 불가(<code>d=-</code>)이고 <code>peak=2</code>다.</li>
+<li><code>load 0; jz B0; const 7; label B0; const 1; ret</code>은 PC 3에 깊이 0과 1로 도착하므로 <code>inconsistent join depth</code>로 거절된다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

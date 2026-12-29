@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 · 구조 기반 시험과 커버리지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>9주차 · 구조 기반 시험과 커버리지</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 제어 흐름 그래프, 문장 커버리지와 분기 커버리지, 커버리지의 해석과 한계</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="시험 묶음 B — 입력 2개 · 추적 — 지난 줄 8/8, 분기 5/6 · 커버리지 — 문장 100%, 분기 83.3%"><figcaption>시험이 실행한 줄과 if 의 참·거짓 갈래를 기록하면 아직 한 번도 실행되지 않은 코드와 확인되지 않은 갈래가 드러납니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>문장 커버리지와 분기 커버리지를 정의하고 주어진 시험 묶음에 대해 손으로 계산한다.</li>
+<li>줄 단위 실행 추적으로 커버리지를 재는 원리를 설명한다.</li>
+<li>커버리지 100%가 보장하는 것과 보장하지 않는 것을 구별한다.</li>
+</ul>
+<h2>이론 1교시 · 문장과 분기</h2>
+<p>8주차의 시험 설계는 명세에서 출발했다(블랙박스). 이번 주는 코드의 구조에서 출발한다(화이트박스). 함수의 <strong>제어 흐름 그래프</strong>는 문장을 노드로, 실행이 넘어갈 수 있는 순서를 간선으로 그린 것이다. <code>if</code> 문은 간선이 둘(참, 거짓) 나가는 노드다.</p>
+<ul>
+<li><strong>문장 커버리지</strong> = 시험이 한 번 이상 실행한 문장 수 ÷ 실행 가능한 문장 수</li>
+<li><strong>분기 커버리지</strong> = 시험이 지나간 분기 수 ÷ 전체 분기 수. <code>if</code> 하나에 분기가 둘이다.</li>
+</ul>
+<p>분기를 모두 지나면 문장도 모두 지나지만 그 반대는 성립하지 않는다. <code>else</code>가 없는 <code>if</code>는 조건이 참인 시험 하나로 안의 문장이 모두 실행되지만 "조건이 거짓이어서 건너뛰는" 갈래는 한 번도 지나지 않는다. 그 갈래에서만 드러나는 결함(건너뛰었을 때 변수가 초기화되지 않는다 등)은 문장 커버리지 100%로도 남는다.</p>
+<p>시험 대상은 다음 함수다. 줄 번호는 실습에서 쓰는 번호와 같다.</p>
+<pre><code class="language-python">def fee(hours, student, peak):   # 1
+    price = hours * 1000         # 2
+    if student:                  # 3
+        price -= 1500            # 4
+    if peak:                     # 5
+        price += 500             # 6
+    if price &lt; 0:                # 7
+        price = 0                # 8
+    return price                 # 9
+</code></pre>
+<p>실행 가능한 문장은 2~9줄의 8개, 분기는 <code>if</code> 3개 × 2 = 6개다.</p>
+<h2>이론 2교시 · 측정 방법과 한계</h2>
+<p>Python은 <code>sys.settrace</code>로 등록한 함수를 줄이 실행될 때마다 불러 준다. 추적 함수가 줄 번호를 집합에 모으면 실행된 문장을 알 수 있다. 직전 줄과 지금 줄의 쌍(호)을 함께 기록하면 <code>if</code> 줄에서 본문 첫 줄로 갔는지(참), 다른 줄로 갔는지(거짓)를 알 수 있다. 실습의 측정기는 이 방법으로 <code>else</code>가 없는 <code>if</code>만 다룬다. 실제 커버리지 도구는 반복문, 예외, 한 줄에 여러 문장이 있는 경우까지 처리한다.</p>
+<p>커버리지는 "시험이 닿지 않은 곳"을 알려 주는 지표다. 낮은 커버리지는 시험이 부족하다는 분명한 증거다. 높은 커버리지는 시험이 충분하다는 증거가 아니다. 이유는 세 가지다. 첫째, 실행만 하고 결과를 확인하지 않는 시험도 커버리지를 올린다. 둘째, 코드에 없는 것은 잴 수 없다. 명세가 요구하는데 구현하지 않은 규칙은 어떤 커버리지에도 잡히지 않는다. 셋째, 같은 갈래를 지나도 값에 따라 결함이 드러나기도 하고 숨기도 한다. 8주차의 경계 결함은 분기 커버리지 100%인 시험 묶음으로도 놓칠 수 있다. 그래서 명세 기반 설계로 시험을 만들고, 커버리지로 빠진 곳을 찾아 보충하는 순서로 쓴다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>묶음 A는 <code>fee(2, True, True)</code> 하나다. 결과는 2000 − 1500 + 500 = 1000이고 8줄만 실행되지 않아 문장 7/8 = 87.5%다. 지난 분기는 3줄 참, 5줄 참, 7줄 거짓의 3/6 = 50%다.</li>
+<li>묶음 B는 A에 <code>fee(1, True, False)</code>를 더한다. 1000 − 1500 = −500이므로 7줄이 참이 되어 8줄이 실행되고 결과는 0이다. 문장 8/8 = 100%, 분기는 5줄 거짓과 7줄 참이 더해져 5/6 = 83.3%다.</li>
+<li>묶음 B에서 지나지 않은 분기는 3줄의 거짓, 곧 학생이 아닌 경우다. 문장은 다 실행했지만 일반 요금 경로를 한 번도 확인하지 않았다.</li>
+<li>묶음 C는 <code>fee(1, False, False)</code>(결과 1000)를 더해 분기 6/6 = 100%가 된다.</li>
+</ol>
+<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
+</main>
+</body>
+</html>

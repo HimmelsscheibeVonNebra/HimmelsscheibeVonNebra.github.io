@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 · 나이브 베이즈 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>7주차 · 나이브 베이즈</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 베이즈 정리로 하는 분류, 조건부 독립 가정, 다항 모형과 라플라스 평활, 가우스 모형. 베이즈 정리 자체는 통계학 20주에서 다룬다.</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="사전확률 — 스팸 문서의 비율 3/7 · 가능도 — 스팸에서 무료는 5/21 · 사후확률 — 스팸일 확률 0.711"><figcaption>클래스의 사전확률에 단어별 가능도를 곱해 비교하고, 합이 1이 되게 나누면 사후확률입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>나이브 베이즈 분류기의 가정과 판정 규칙을 식으로 쓴다.</li>
+<li>단어 개수 표에서 평활한 가능도와 사후확률을 계산한다.</li>
+<li>평활이 없을 때 생기는 문제와 로그로 계산하는 이유를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 베이즈 정리와 "나이브"한 가정</h2>
+<p>클래스 <code>c</code> 와 특징 <code>x = (x_1, …, x_d)</code> 에 베이즈 정리를 쓰면 다음과 같다.</p>
+<pre><code>P(c | x) = P(c)·P(x | c) / P(x)
+</code></pre>
+<p><code>P(c)</code> 는 사전확률, <code>P(x | c)</code> 는 가능도, <code>P(c | x)</code> 는 사후확률이다. 분모 <code>P(x)</code> 는 모든 클래스에 공통이므로 어느 클래스가 더 큰지 비교할 때는 분자만 보면 된다. 문제는 <code>P(x | c)</code> 다. 특징의 조합마다 확률을 따로 추정하려면 자료가 턱없이 모자란다. 나이브 베이즈는 클래스가 주어지면 특징들이 서로 독립이라고 가정해 이를 곱으로 쪼갠다.</p>
+<pre><code>P(x | c) = P(x_1 | c) · P(x_2 | c) · … · P(x_d | c)
+판정: P(c) · Π_j P(x_j | c) 가 가장 큰 c
+</code></pre>
+<p>실제로 단어들은 독립이 아니다. 그래서 계산된 사후확률의 값 자체는 믿기 어려운 경우가 많지만, 어느 클래스가 더 큰지는 자주 맞아서 문서 분류의 기준선으로 널리 쓰인다. 학습은 개수를 세는 것이 전부여서 빠르다.</p>
+<h2>이론 2교시 · 다항 모형, 평활, 가우스 모형</h2>
+<p>문서를 단어의 개수로 나타내는 다항 모형에서는 클래스 <code>c</code> 의 문서에 나온 전체 단어 수 <code>N_c</code> 가운데 단어 <code>w</code> 가 차지하는 비율로 <code>P(w | c)</code> 를 추정한다. 한 번도 나오지 않은 단어는 비율이 0 이 되고, 곱 전체를 0 으로 만든다. 이를 막으려고 모든 단어의 개수에 <code>α</code> 를 더한다(라플라스 평활, 보통 <code>α = 1</code>). <code>V</code> 는 어휘의 크기다.</p>
+<pre><code>P(w | c) = (count(w, c) + α) / (N_c + α·V)
+</code></pre>
+<p>분모에 <code>α·V</code> 를 더했으므로 어휘 전체에 대한 합은 여전히 1 이다. 작은 확률을 많이 곱하면 컴퓨터에서 0 으로 떨어지므로 로그를 취해 더한다. <code>ln P(c) + Σ ln P(w | c)</code> 가 가장 큰 클래스를 고른다. 사후확률이 필요하면 두 클래스의 <code>P(c)·P(문서 | c)</code> 를 구해 합으로 나눈다.</p>
+<p>특징이 실수이면 클래스마다 특징별 평균 <code>μ</code> 와 분산 <code>σ²</code> 을 구해 정규분포의 밀도를 가능도로 쓴다(가우스 나이브 베이즈).</p>
+<pre><code>P(x_j | c) = (1 / √(2π·σ²)) · exp( −(x_j − μ)² / (2σ²) )      (μ, σ² 은 클래스 c, 특징 j 의 값)
+</code></pre>
+<h2>판서 예제</h2>
+<p>학습 문서 7개: 스팸 3개(단어 10개), 정상 4개(단어 12개). 어휘는 11개. 판정할 문서는 "무료 일정 클릭".</p>
+<ol>
+<li>사전확률: <code>P(스팸) = 3/7 = 0.4286</code>, <code>P(정상) = 4/7 = 0.5714</code>.</li>
+<li>평활한 가능도(α = 1): 스팸의 분모는 <code>10 + 11 = 21</code>, 정상은 <code>12 + 11 = 23</code>. "무료"는 스팸에 4번, 정상에 1번 나오므로 5/21 = 0.2381 과 2/23 = 0.0870. "일정"은 0번과 2번이므로 1/21 = 0.0476 과 3/23 = 0.1304. "클릭"은 2번과 0번이므로 3/21 = 0.1429 와 1/23 = 0.0435.</li>
+<li>스팸: <code>(3/7)·(5·1·3)/21³ = 0.000694</code>, 로그는 −7.2728. 정상: <code>(4/7)·(2·3·1)/23³ = 0.000282</code>, 로그는 −8.1743. 스팸이 더 크다.</li>
+<li>사후확률: <code>0.000694/(0.000694 + 0.000282) = 0.7113</code>. 평활이 없으면 스팸 쪽은 "일정"이, 정상 쪽은 "클릭"이 0 이어서 둘 다 0 이 되고 비교할 수 없다.</li>
+</ol>
+<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
+</main>
+</body>
+</html>

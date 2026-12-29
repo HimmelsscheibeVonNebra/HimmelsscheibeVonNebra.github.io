@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · B+ 트리의 탐색·삽입·삭제와 범위 검색 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · B+ 트리의 탐색·삽입·삭제와 범위 검색</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>키 10부터 100까지 10 간격으로 넣으며 분할이 일어날 때마다 트리를 다시 그린다. 높이가 2와 3이 되는 삽입이 각각 무엇인지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 삽입별 높이와 루트의 분기 키, 최종 트리, 삭제 세 건의 결과를 그림과 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>INSERTS</code> 끝에 110, 120, 130, 140, 150, 160을 추가한다. 140과 160을 넣은 뒤의 루트 분기 키와 오른쪽 부분 트리를 기록한다. 루트에 대한 <code>assert</code>는 새 값으로 고친다.</li>
+<li>원래 <code>INSERTS</code>로 만든 트리에서 리프 5개의 항목 수를 세어 점유율(항목 수 / 리프 용량 합)을 구한다. 키를 커지는 순서로만 넣을 때 앞쪽 리프가 2개에서 더 채워지지 않는 이유를 적는다.</li>
+<li><code>DELETES</code>를 <code>[100]</code>으로 바꾸고 출력의 <code>dump(root.children[0])</code>을 <code>dump(root)</code>로 바꿔 실행한다. 오른쪽 내부 노드가 어떤 상태가 되는지 기록하고, 완전한 알고리즘이라면 왼쪽 내부 노드에서 무엇을 빌려 와야 하는지 그림으로 그린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>140까지 넣으면 루트는 <code>[70]</code> 그대로이고 오른쪽 내부 노드가 <code>[90, 110, 130]</code>으로 가득 찬다. 160을 넣으면 그 노드가 분할되어 루트가 <code>[70, 130]</code>이 되고 내부 노드는 <code>[30, 50]</code>, <code>[90, 110]</code>, <code>[150]</code>의 셋이 된다. 높이는 3 그대로다. 원래 트리의 리프는 <code>[10, 20]</code>, <code>[30, 40, 45]</code>, <code>[50, 60]</code>, <code>[70, 80]</code>, <code>[90, 100]</code>으로 11 / 15 ≈ 73%다. 커지는 순서로 넣으면 새 키가 항상 마지막 리프로 가므로 분할로 남겨진 왼쪽 리프에는 다시 삽입이 오지 않는다. 과제 3에서는 리프가 <code>[70, 80, 90]</code>으로 합쳐지면서 오른쪽 내부 노드의 분기 키가 0개가 된다. 완전한 알고리즘은 왼쪽 내부 노드의 마지막 자식 <code>[50, 60]</code>을 오른쪽으로 넘기고, 루트의 70을 오른쪽 내부 노드로 내리며, 왼쪽의 분기 키 50을 루트로 올린다.</p>
+<h2>제출물</h2>
+<p>분할 단계별 트리 그림, 과제 1–2의 값, 과제 3의 재분배 그림을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

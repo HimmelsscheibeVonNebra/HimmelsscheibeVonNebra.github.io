@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 · 기말고사와 발표 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>16주차 · 기말고사와 발표</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 9~15주 복습 · 「이것이 자바다」 3판 8~18장 · <em>Core Java</em> 14판 I권 6~10장, II권 1~2장 · MiniLib 최종 데모</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="시나리오 — 방문자가 3번째 대출 요청 · 규칙 — 한도 2권, 대출 중이면 예약 · 결과 — 한도 초과 예외 · 대기열"><figcaption>최종 데모는 회원 유형별 한도, 예외, 예약 대기열, 저장이 한 시나리오에서 함께 맞는지 확인합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>9~15주의 실행 규칙(<code>default</code> 선택, 예외 전파, 타입 소거, 해시 버킷, 지연 평가, 끼어들기)으로 코드의 동작을 예측한다.</li>
+<li>MiniLib의 대출 규칙을 인터페이스, 예외, 컬렉션, 동기화로 구현하고 시나리오로 검증한다.</li>
+</ul>
+<h2>이론 1교시 · 총정리 R1~R3: 타입 설계, 예외, 제네릭과 컬렉션</h2>
+<p><strong>R1 인터페이스와 봉인된 타입</strong> — 바뀌는 규칙은 인터페이스 뒤로 보낸다. <code>default</code> 메서드는 클래스가 먼저, 다음은 더 구체적인 인터페이스, 그래도 겹치면 컴파일 오류다. <code>sealed</code> 타입과 <code>default</code> 없는 <code>switch</code>를 함께 쓰면 빠진 경우를 컴파일러가 찾는다(9주).</p>
+<p><strong>R2 예외와 테스트</strong> — 예외는 처음 맞는 <code>catch</code>를 만날 때까지 스택을 거슬러 올라가고, 지나는 프레임의 <code>finally</code>는 모두 실행된다. 자원은 연 순서의 반대로 닫힌다. 규칙 위반은 의미 있는 예외로 알리고 규칙은 테스트로 고정한다(10주).</p>
+<p><strong>R3 제네릭과 컬렉션</strong> — 타입 인자는 컴파일할 때만 검사되고 실행할 때는 지워진다. <code>ArrayList</code>는 순회 중 구조가 바뀌면 <code>ConcurrentModificationException</code>을 던진다(11주). <code>HashMap</code>은 해시 코드로 버킷을 고르고 <code>equals</code>로 키를 찾으며, 순회 순서에 기대면 안 된다. 꺼내는 순서가 필요하면 <code>Deque</code>를 쓴다(12주).</p>
+<h2>이론 2교시 · 총정리 R4~R5: 스트림, 입출력, 동시성</h2>
+<p><strong>R4 람다와 스트림</strong> — 중간 연산은 계획만 쌓고 최종 연산이 원소를 하나씩 끌어당긴다. <code>sorted</code>는 앞 단계를 모두 모으고 <code>limit</code>은 일찍 멈춘다. 분류와 집계는 수집기로 쓴다(13주).</p>
+<p><strong>R5 입출력과 동시성</strong> — 줄과 레코드를 바꾸는 메서드는 쌍으로 만들고 잘못된 줄의 정책을 정한다. 날짜는 <code>LocalDate</code>로 계산한다(14주). 읽고 고쳐 쓰는 구간은 한 잠금으로 묶어야 갱신 손실과 중복 승인이 없다(15주).</p>
+<p>최종 데모의 대출 메서드는 이 규칙들이 한곳에서 만나는 자리다. 확인(한도, 대출 여부)과 변경(대출 기록)이 한 <code>synchronized</code> 메서드 안에 있다.</p>
+<pre><code class="language-java">synchronized String borrow(Member m, String item) {
+    List&lt;String&gt; mine = loans.computeIfAbsent(m, k -&gt; new ArrayList&lt;&gt;());
+    if (mine.size() &gt;= limit(m)) throw new LoanLimitExceededException(m);   // switch (m) 로 5, 10, 2
+    if (holder.containsKey(item)) {
+        waiting.computeIfAbsent(item, k -&gt; new ArrayDeque&lt;&gt;()).offer(m);    // 예약 대기열 끝에
+        return &quot;예약&quot;;
+    }
+    holder.put(item, m);
+    mine.add(item);
+    return &quot;대출&quot;;
+}
+</code></pre>
+<h2>판서 예제</h2>
+<ol>
+<li>(R1·R2) 한도가 2권인 방문자 g1이 B1, B2를 빌린 뒤 B3을 요청하면 <code>LoanLimitExceededException</code>이다. 한도 검사가 대출 여부 검사보다 먼저다.</li>
+<li>(R3) 대출 중인 B1을 학생 s1, 교직원 f1이 차례로 요청하면 둘 다 예약 대기열에 선다. 없는 자료 B9는 <code>NoSuchElementException</code>이다.</li>
+<li>(R3) B1이 반납되면 먼저 예약한 s1에게 넘어가고 대기열에는 f1만 남는다. 그 뒤 f1이 B3을 빌리면 대출 중인 자료는 B1(s1), B2(g1), B3(f1)이다.</li>
+<li>(R4·R5) 누적 대출 횟수는 g1 2회, s1 1회, f1 1회로 상위는 g1이다. <code>loans.csv</code>는 <code>B1,s1</code> / <code>B2,g1</code> / <code>B3,f1</code> 세 줄이고, 다시 읽으면 대출 상태와 일치한다.</li>
+</ol>
+<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

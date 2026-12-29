@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · dockerd 기동과 API 서버 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · dockerd 기동과 API 서버</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 4장 · <code>moby/daemon/command/daemon.go</code>, <code>moby/daemon/daemon.go</code>, <code>moby/daemon/server/server.go</code>, <code>moby/daemon/server/router/container/</code>, <code>moby/daemon/server/middleware/version.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — GET /v1.40/containers/json · 경로 — 라우터, 미들웨어, 백엔드 · 결과 — 200과 컨테이너 목록"><figcaption>리스너에 도착한 요청은 라우터와 미들웨어를 지나 백엔드 인터페이스로 넘어갑니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>dockerd</code> 시작부터 API 서버가 요청을 받기까지의 초기화 순서를 나열한다.</li>
+<li>라우터, 미들웨어, 백엔드 인터페이스의 3단 구조에서 요청 한 건의 경로를 추적한다.</li>
+<li>버전 접두사가 있는 경로와 없는 경로가 같은 핸들러에 도달하는 이유를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 기동 순서</h2>
+<p>진입점은 <code>moby/cmd/dockerd/main.go</code>이고 <code>newDaemonCommand()</code> → <code>runDaemon()</code> → <code>daemonCLI.start()</code>로 이어진다. <code>start()</code>가 이 장의 중심이다. 순서대로 읽으면 설정 로드(플래그와 <code>daemon.json</code> 병합) → 루트 디렉터리와 pidfile → 리스너(unix, tcp, fd 소켓) → containerd 연결 → <code>NewDaemon()</code> → 라우터 구성(<code>buildRouters()</code>) → 서버 시작 → 준비 완료 통지다. containerd가 이미 떠 있으면 그 소켓에 붙고, 없으면 <code>daemonCLI.initializeContainerd()</code>가 자식 프로세스로 띄울 수 있다.</p>
+<p><code>NewDaemon()</code>은 길다. 전부 읽지 말고 무엇을 어떤 순서로 만드는지만 목록으로 정리한다: 런타임 설정, 이미지 서비스 선택, 볼륨 서비스, 네트워크 컨트롤러, 컨테이너 복구. 마지막 항목에서 <code>Daemon.loadContainers()</code>와 <code>Daemon.restore()</code>가 디스크에 저장된 컨테이너를 다시 읽고 실행 중이던 것을 되찾는다. dockerd가 죽어도 컨테이너가 살아 있을 수 있는 것은 컨테이너 프로세스의 부모가 dockerd가 아니라 shim이기 때문이다.</p>
+<h2>이론 2교시 · 라우터, 미들웨어, 백엔드</h2>
+<p>요청 한 건은 리스너 → mux → <code>Server.makeHTTPHandler()</code> → 미들웨어 → 핸들러 → 백엔드 호출 순서로 지나간다. <code>Server.CreateMux()</code>가 각 라우터의 라우트를 mux에 등록한다. 컨테이너 라우트는 <code>moby/daemon/server/router/container/container.go</code>에서 등록되고, <code>postContainersCreate()</code> 같은 핸들러는 요청을 해석한 뒤 <code>backend.go</code>에 정의된 인터페이스의 메서드를 부른다.</p>
+<p>라우터 패키지는 <code>Daemon</code> 구조체를 직접 알지 못하고 자신에게 필요한 메서드만 모은 <code>Backend</code> 인터페이스만 안다. 그래서 라우터를 가짜 백엔드로 시험할 수 있고, 데몬 내부가 바뀌어도 HTTP 계층은 영향을 덜 받는다. 미들웨어는 핸들러를 감싸는 함수다. <code>VersionMiddleware.WrapHandler()</code>는 요청 경로의 API 버전을 확인하고, 인가 플러그인 미들웨어는 <code>moby/pkg/authorization/</code>에 있다.</p>
+<p>경로에는 <code>/v1.40/containers/json</code>처럼 버전 접두사가 붙을 수도, 없을 수도 있다. 라우트를 접두사가 있는 꼴과 없는 꼴 모두에 대응시키므로 두 요청은 같은 핸들러에 도달하고, 접두사가 없으면 서버의 기본 버전으로 처리한다. 버전은 문자열이 아니라 숫자 묶음으로 비교해야 한다. 문자열로는 <code>"1.9"</code>가 <code>"1.40"</code>보다 크다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>POST /containers/create</code>는 <code>postContainersCreate</code> 핸들러에 도달하고 모형의 백엔드가 <code>{'Id': 'id-1'}</code>을 돌려준다(201).</li>
+<li><code>GET /v1.40/containers/json</code>과 <code>GET /containers/json</code>은 같은 핸들러에 도달해 같은 결과 <code>['web']</code>을 낸다(200).</li>
+<li>모형의 지원 범위가 1.40~1.50일 때 <code>/v1.9/containers/json</code>은 400이다. <code>(1, 9) &lt; (1, 40)</code>이기 때문이다. <code>/v1.99/_ping</code>도 400이다.</li>
+<li>등록되지 않은 <code>GET /hello</code>는 404이고, 라우트를 하나 추가하면 200이 된다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 주소 공간 · 세그먼테이션과 페이징 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 주소 공간 · 세그먼테이션과 페이징</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 주소 공간, 베이스·한계, 세그먼테이션, 페이징, 단편화</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="가상 주소 — 0x1234 · 페이지 테이블 — VPN 1 → PFN 7 · 물리 주소 — 0x7234"><figcaption>가상 주소의 위쪽 비트는 표로 바꾸고, 아래쪽 오프셋은 그대로 붙여 물리 주소를 만듭니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>가상 주소와 물리 주소를 구분하고 주소 변환이 보호와 재배치를 어떻게 함께 해결하는지 설명한다.</li>
+<li>베이스·한계, 세그먼테이션, 페이징에서 가상 주소를 물리 주소로 변환하고 폴트를 판정한다.</li>
+<li>외부 단편화와 내부 단편화가 각각 어느 방식에서 생기는지 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 주소 공간과 세그먼테이션</h2>
+<p>프로세스는 자신만의 <strong>주소 공간</strong>을 가진 것처럼 실행된다. 코드, 데이터, 힙이 낮은 주소 쪽에, 스택이 높은 주소 쪽에 놓이고 힙은 위로, 스택은 아래로 자란다. 프로그램이 쓰는 주소는 <strong>가상 주소</strong>이고, 메모리 접근마다 하드웨어가 이를 <strong>물리 주소</strong>로 바꾼다. 변환에 쓰는 표와 레지스터는 커널만 바꿀 수 있으므로, 프로세스는 자기 주소 공간 밖의 메모리를 가리킬 방법이 없다.</p>
+<p>가장 단순한 방식은 <strong>베이스·한계</strong> 레지스터 한 쌍이다. 가상 주소가 한계보다 작으면 베이스를 더해 물리 주소로 삼고, 아니면 예외를 일으킨다. 주소 공간 전체가 물리 메모리에 연속해 놓여야 하므로 힙과 스택 사이의 쓰지 않는 공간까지 차지한다.</p>
+<p><strong>세그먼테이션</strong>은 코드, 힙, 스택마다 베이스와 크기를 따로 둔다. 가상 주소의 위쪽 비트가 세그먼트 번호, 나머지가 오프셋이다. 오프셋이 크기 안이면 베이스에 더한다. 아래로 자라는 스택은 세그먼트의 최대 크기에서 오프셋을 뺀 만큼 베이스에서 내려간 곳이 물리 주소다. 쓰지 않는 공간에는 물리 메모리가 들지 않지만, 길이가 제각각인 세그먼트를 넣고 빼다 보면 빈 공간이 잘게 흩어져 합은 충분한데 연속한 자리가 없는 <strong>외부 단편화</strong>가 생긴다.</p>
+<h2>이론 2교시 · 페이징</h2>
+<p><strong>페이징</strong>은 가상 주소 공간을 같은 크기의 <strong>페이지</strong>로, 물리 메모리를 같은 크기의 <strong>프레임</strong>으로 나눈다. 어느 페이지든 어느 프레임에나 놓을 수 있으므로 외부 단편화가 없다. 가상 주소는 가상 페이지 번호(VPN)와 오프셋으로 나뉘고, <strong>페이지 테이블</strong>이 VPN 을 물리 프레임 번호(PFN)로 바꾼다.</p>
+<pre><code class="language-text">물리 주소 = (PFN &lt;&lt; 오프셋 비트 수) | 오프셋
+</code></pre>
+<p>페이지 테이블 항목(PTE)에는 PFN 과 함께 유효 비트, 읽기·쓰기·실행 권한, 사용자 접근 가능 여부, 참조 비트와 변경 비트가 들어간다. 유효하지 않은 항목을 접근하면 페이지 폴트가 난다. 대가는 두 가지다. 마지막 페이지의 남는 부분은 쓰이지 않는 <strong>내부 단편화</strong>가 되고, 메모리 접근마다 표를 한 번 더 읽어야 하며 표 자체도 크다. 이 둘은 11주차에 TLB 와 다단계 표로 해결한다.</p>
+<p>실습 모형은 세 방식을 서로 다른 작은 주소 공간으로 따로 보여 준다. 세그먼테이션은 14비트 가상 주소(세그먼트 2비트, 오프셋 12비트), 페이징은 16비트 가상 주소(VPN 4비트, 오프셋 12비트)다. 실제 커널의 페이지 테이블 코드는 Linux 0.11 소스 분석의 "주소 변환과 페이지 관리" 회차와 MINIX Lab 의 "메모리 관리" 장에서 읽는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>베이스 <code>0x4000</code>, 한계 <code>0x1000</code> 일 때 가상 <code>0x0123</code> 은 물리 <code>0x4123</code> 이고, 가상 <code>0x1000</code> 은 한계를 넘어 예외다.</li>
+<li>힙 세그먼트(번호 1)의 베이스가 <code>0x8800</code>, 크기가 <code>0x0C00</code> 일 때 가상 <code>0x1068</code> 은 오프셋 <code>0x068</code> 이므로 물리 <code>0x8868</code> 이다. 가상 <code>0x1C00</code> 은 오프셋이 크기와 같아 세그먼테이션 폴트다.</li>
+<li>스택 세그먼트(번호 3)는 베이스 <code>0x7000</code> 에서 아래로 <code>0x0800</code> 까지 자란다. 가상 <code>0x3C00</code> 은 오프셋 <code>0xC00</code>, 곧 꼭대기에서 <code>0x400</code> 아래이므로 물리 <code>0x6C00</code> 이다. 가상 <code>0x3400</code> 은 <code>0xC00</code> 아래여서 폴트다.</li>
+<li>페이지 테이블이 VPN 1 → PFN 7, VPN 15 → PFN 2 이면 가상 <code>0x1234</code> 는 물리 <code>0x7234</code>, 가상 <code>0xF008</code> 은 물리 <code>0x2008</code> 이다. 항목이 없는 VPN 3의 가상 <code>0x3000</code> 은 페이지 폴트다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

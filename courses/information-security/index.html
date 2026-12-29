@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정보보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>정보보안</h1>
+<h2>교재와 구성</h2>
+<p>학부 입문 과목이다. 특정 교재 한 권을 따르지 않고, 보안 목표와 위험 → 암호 기초(고전 암호, 대칭 암호, 해시, 메시지 인증) → 공개키 암호와 인증서 → 인증과 접근 통제 → 소프트웨어·웹·네트워크 보안 → 사고 대응과 법·윤리 순서로 16주를 짰다. 각 주차의 "범위"에는 읽을 표준 문서(NIST 문서, RFC)와 주제 이름을 적었다. 참고 서적으로 William Stallings·Lawrie Brown의 <em>Computer Security: Principles and Practice</em>, Ross Anderson의 <em>Security Engineering</em>을 권한다.</p>
+<p>이 과목은 방어를 위한 과목이다. 공격은 방어를 이해하는 데 필요한 만큼만, 장난감 모형으로 원리를 다루고 각 주제는 대응책으로 끝난다. 실제 소프트웨어나 서비스를 공격하는 코드와 절차는 다루지 않는다. 보안 점검과 실험은 자기 소유이거나 서면으로 허가받은 시스템에서만 한다. 이 원칙은 1주차에 약속하고 16주차에 법과 함께 다시 정리한다.</p>
+<p>실습은 주차마다 <code>lab.py</code> 하나를 브라우저에서 실행한다. Python 표준 라이브러리만 쓰고 네트워크와 파일을 건드리지 않는 작은 모형이며, 작은 수와 합성 자료로 그 주의 개념을 계산하고 검산한다. 포털의 시스템 프로그래밍(권한과 소유권), Rust Lab(메모리 안전), 컴퓨터 네트워크(TLS 주차)와 이어지는 주차에는 그 과목을 함께 보도록 적어 두었다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — Python 기초, 이산수학의 나머지 연산과 확률 기초, 운영체제·네트워크 개론 수준의 용어</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 보안 목표와 위협을 기준으로 시스템의 위험을 설명하고, 암호·인증·접근 통제 기법이 무엇을 보장하고 무엇을 보장하지 않는지 작은 모형으로 계산해 보이며, 대표적인 공격 유형마다 맞는 방어책을 고른다.</li>
+<li>평가 초안 — 주차 실습 40%, 중간 평가 25%, 기말 평가 35%. 중간 평가는 8주차 뒤에 1~8주차 범위로, 기말 평가는 16주차 총정리 뒤에 본다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">보안 목표와 위험</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>기밀성·무결성·가용성, 위협 모델링, 위험 평가</td>
+<td>자산·위협·취약점·통제, STRIDE, 위험 = 가능성 × 영향</td>
+<td>위험 점수와 연간 기대 손실로 통제의 순편익을 계산한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">고전 암호와 빈도 분석</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>카이사르, 단일 치환, 비즈네르, 일회용 패드</td>
+<td>키 공간과 통계적 약점, 케르크호프스 원칙</td>
+<td>카이사르·비즈네르 암호문에서 빈도만으로 키를 복원한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">대칭 암호와 운용 모드</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>블록 암호, AES 개요, ECB·CBC·CTR</td>
+<td>키로 정해지는 치환, IV, ECB가 무늬를 흘리는 이유</td>
+<td>장난감 블록 암호로 비트맵을 ECB와 CBC로 암호화해 비교한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">해시 함수</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>역상·제2역상·충돌 저항성, 생일 한계</td>
+<td>해시의 성질과 쓰임, n비트 해시의 충돌 비용 2^(n/2)</td>
+<td>쇄도 효과를 재고 잘라 낸 해시에서 생일 충돌을 찾는다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">메시지 인증 코드</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>MAC, HMAC, 길이 확장, 상수 시간 비교</td>
+<td>무결성과 출처 인증, H(키‖메시지)가 약한 이유</td>
+<td>HMAC을 직접 구현해 검증하고 비교 방식의 차이를 센다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">정수론 기초</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>나머지 연산, 유클리드 호제법, 모듈러 역원과 거듭제곱</td>
+<td>합동, 베주 항등식, 제곱-곱 알고리즘</td>
+<td>확장 유클리드와 빠른 거듭제곱을 단계별로 추적한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">공개키 암호 RSA</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>RSA 키 생성·암호화·서명, 패딩의 필요성</td>
+<td>공개키와 개인키, 인수분해의 어려움, 교과서 RSA의 한계</td>
+<td>작은 소수로 RSA를 계산하고 패딩 없는 RSA의 약점을 확인한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">디피-헬먼 키 교환</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>이산 로그, 키 합의, 중간자, 인증된 교환</td>
+<td>공유 비밀을 만드는 법, 인증이 빠지면 생기는 일</td>
+<td>작은 소수로 키를 합의하고 중간자 모형과 서명 대책을 계산한다. 중간 평가 범위는 여기까지다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">전자서명·인증서와 TLS</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>해시 후 서명, X.509 인증서, PKI, TLS 핸드셰이크 개요</td>
+<td>신뢰 사슬, 인증서 검증 항목, 핸드셰이크가 하는 일</td>
+<td>인증서 체인 검증 모형으로 유효·거부 사례 6개를 판정한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">인증과 비밀번호 저장</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>인증 요소, 솔트, 느린 해시, 엔트로피, 다중 인증</td>
+<td>비밀번호를 저장하는 법, 추측 비용, 일회용 코드</td>
+<td>PBKDF2로 저장·검증하고 엔트로피와 일회용 코드를 계산한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">접근 통제 · DAC와 RBAC</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>접근 행렬, 유닉스 권한 비트, 역할 기반 접근 통제</td>
+<td>주체·객체·권한, 최소 권한, 직무 분리</td>
+<td>권한 비트 평가기와 RBAC 검사기로 접근 요청을 판정한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">강제 접근 통제 모델</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>보안 레이블, 벨-라파듈라, 비바</td>
+<td>위로 읽지 않기·아래로 쓰지 않기와 그 반대</td>
+<td>두 모델의 규칙 검사기로 24개 접근 요청을 판정한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">소프트웨어 보안</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>메모리 안전, 입력 검증, 주입 취약점과 방어</td>
+<td>스택 모형으로 보는 경계 검사, 자료와 코드의 분리</td>
+<td>스택 프레임 모형과 질의 조립 모형에서 방어 전후를 비교한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">웹 보안</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>동일 출처 정책, XSS, CSRF와 방어</td>
+<td>출처, 출력 인코딩, CSRF 토큰과 SameSite 쿠키</td>
+<td>출력 인코딩 함수를 시험하고 출처와 토큰을 판정한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">네트워크 보안</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>방화벽, 패킷 필터 규칙, 침입 탐지</td>
+<td>기본 거부, 첫 일치 규칙, 오탐과 미탐</td>
+<td>합성 패킷에 규칙을 적용하고 규칙 순서의 영향을 확인한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">사고 대응과 법·윤리, 총정리</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>악성코드 분류, 로그, 사고 대응, 개인정보, 책임 있는 공개</td>
+<td>탐지에서 복구까지, 허가된 범위에서만 하는 점검</td>
+<td>합성 로그에서 반복된 로그인 실패를 탐지하고 학기 내용을 정리한다. 기말 평가</td>
+</tr>
+</tbody>
+</table></div>
+<h2>실습 규칙</h2>
+<ul>
+<li>모든 실습은 <code>lab.py</code> 안의 장난감 모형과 합성 자료만 대상으로 한다. 실제 서버, 타인의 계정, 학교 전산망에 실습 내용을 시험하지 않는다.</li>
+<li>실습 코드의 암호 구현은 원리를 보이기 위한 것이다. 실제 프로그램에서는 검증된 라이브러리를 쓴다.</li>
+</ul>
+</main>
+</body>
+</html>

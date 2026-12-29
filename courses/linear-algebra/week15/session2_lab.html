@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 특잇값 분해와 저랭크 근사 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 특잇값 분해와 저랭크 근사</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1–3을 손으로 풀어 AᵀA, 특잇값, v₁, u₁, A₁ 을 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 특이벡터는 uᵢ 와 vᵢ 의 부호를 함께 바꿔도 되므로 출력의 부호가 손 계산과 반대일 수 있다. 4×4 그림은 표의 "저장할 수"와 오차를 함께 읽는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>A</code> 를 <code>[[2, 2], [-1, 1]]</code> 로 바꾼다. AᵀA 와 특잇값, 특이벡터, 랭크 1 근사를 손으로 구해 <code>assert</code> 를 고친다.</li>
+<li><code>ITERATIONS</code> 를 1, 2, 3, 5 로 줄여 원래 A 의 σ₁ 추정값을 표로 만든다. 한 번 반복할 때 오차가 대략 몇 분의 1 로 주는지 고윳값의 비로 설명한다.</li>
+<li><code>IMAGE</code> 의 왼쪽 위 화소 4 를 5 로 바꾼다. 랭크와 특잇값이 어떻게 달라지는지, 랭크 2 근사의 오차가 얼마인지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 AᵀA = <code>[[5, 3], [3, 5]]</code>, 고윳값 8, 2, 특잇값 2√2 ≈ 2.828427, √2 ≈ 1.414214 다. v₁ = (1, 1)/√2, u₁ = (1, 0) 이고 A₁ = <code>[[2, 2], [0, 0]]</code>, 오차는 √2 다. 2번의 추정값은 6.704119, 6.708153, 6.708203, 6.708204 다. AᵀA 를 한 번 곱할 때마다 v 에 섞인 v₂ 성분이 고윳값의 비 5/45 = 1/9 로 줄고, σ₁ 추정값의 오차는 그 제곱인 약 1/81 로 준다. 3번은 화소 하나가 바뀌어 랭크가 3 이 되고 특잇값이 약 9.285276, 3.250929, 0.463795 다. 랭크 2 근사의 오차는 셋째 특잇값 0.463795 로, 바뀐 화소 하나의 영향은 작은 특잇값에 담긴다.</p>
+<p>원래 값에서 프로그램은 특잇값 √45, √5, σ₁σ₂ = 15, A₁ 과 오차 √5, 그림의 랭크 2 와 특잇값 두 개, 그리고 k = 0, 1, 2 에서 "오차 = 버린 특잇값의 제곱합의 제곱근"을 확인한다.</p>
+<h2>제출물</h2>
+<p>손으로 푼 SVD 두 건, 반복 횟수별 추정값 표, 과제 3의 특잇값과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

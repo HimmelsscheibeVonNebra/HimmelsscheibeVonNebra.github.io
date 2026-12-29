@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간고사 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간고사</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>이론 교안의 공연 후기 API 명세를 읽고, lab.py의 <code>SPEC</code> 12항목 각각에 대해 기대 상태 코드를 가린 채 먼저 답을 적는다. 위의 실행 버튼으로 lab.py를 돌려 기대·실제·판정 열과 자기 답을 비교한다. 틀린 항목은 명세의 검사 순서(401 → 422 → 404 → 403·409) 가운데 어디서 걸리는지를 <code>api</code> 함수에서 찾는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>실기 시험에서는 같은 종류의 명세를 FastAPI로 구현한다. 연습으로 이 명세를 자기 프로젝트 구조(라우터·서비스·저장소)에 맞춰 구현해 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>api</code> 의 POST 처리에서 "공연이 있는가(404)" 검사를 입력 검증(422)보다 앞으로 옮기고 다시 실행한다. 어느 항목이 실패하고 점수는 몇 점이 되는지 기록한 뒤 원래대로 되돌린다.</li>
+<li>후기 수정 <code>PATCH /reviews/{review_id}</code> 를 명세에 추가한다. 규칙(로그인 필요, 본인만, <code>rating</code> 범위)을 표로 쓰고, <code>SPEC</code> 에 경우를 4개 이상 추가한 다음 구현해 모두 통과시킨다.</li>
+<li>이론 교안의 필기 예상 문제 가운데 3개를 골라 답을 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 12/12이고, 마지막에 남는 후기는 lee의 1건(평균 별점 3.0)이다. 과제 1처럼 순서를 바꾸면 5번 항목(없는 공연에 범위 밖 별점)만 404가 나와 실패하고 점수는 11/12가 된다. 검사 순서가 명세의 일부라는 뜻이다. FastAPI에서는 의존성이 던지는 예외(401)와 요청 검증(422)이 경로 함수 본문보다 먼저 일어나므로, 함수 안에서 하는 404·403·409 검사는 자연히 그 뒤가 된다. 과제 2의 PATCH는 DELETE와 검사 구조가 같고 입력 검증만 더해진다. 구현 전에 <code>SPEC</code> 에 경우를 먼저 적으면 명세의 빈틈이 보인다(9주차 테스트로 이어진다).</p>
+<h2>제출물</h2>
+<p>과제 1의 기록, 과제 2의 명세표·<code>SPEC</code>·구현, 과제 3의 답안을 제출한다. 중간고사 실기 답안은 시험 시간에 따로 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

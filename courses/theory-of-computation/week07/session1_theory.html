@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 · 문맥 자유 문법·유도·모호성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>7주차 · 문맥 자유 문법·유도·모호성</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 문맥 자유 문법의 정의, 유도와 파스 트리, 최좌단 유도, 모호성</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="문법 — E → E+E, E → E*E, E → a · 최좌단 유도 — a+a*a 에 대해 2개 · 결론 — 모호한 문법"><figcaption>한 문자열에 파스 트리가 둘 이상이면 그 문법은 모호합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>문맥 자유 문법을 4-튜플로 쓰고 주어진 문자열의 최좌단 유도와 파스 트리를 만든다.</li>
+<li>간단한 언어(0^n 1^n, 균형 괄호, 산술식)를 생성하는 문법을 설계한다.</li>
+<li>문법이 모호함을 보이고, 우선순위와 결합 방향을 넣어 모호하지 않은 문법으로 고친다.</li>
+</ul>
+<h2>이론 1교시 · 문법과 유도</h2>
+<p><strong>문맥 자유 문법(CFG)</strong> 은 G = (V, Σ, R, S)이다. V는 변수(비단말)의 유한 집합, Σ는 V와 겹치지 않는 단말의 유한 집합, R은 A → w 꼴(A ∈ V, w ∈ (V ∪ Σ)*)인 규칙의 유한 집합, S ∈ V는 시작 변수다. 규칙의 좌변이 변수 하나뿐이어서, 그 변수가 어떤 문맥에 있든 바꿔 쓸 수 있다.</p>
+<p>uAv에 규칙 A → w를 적용해 uwv를 얻는 것을 uAv ⇒ uwv로 쓰고, 0번 이상 반복한 것을 ⇒*로 쓴다. L(G) = {w ∈ Σ* | S ⇒* w}이고, 어떤 CFG가 생성하는 언어를 <strong>문맥 자유 언어(CFL)</strong> 라 한다. 예: S → 0S1 | ε은 {0^n 1^n | n ≥ 0}을 생성한다. 이 언어는 정규가 아니므로 CFL은 정규 언어보다 넓다. 거꾸로 모든 정규 언어는 CFL이다(DFA의 전이 δ(q, a) = r마다 규칙 Q → aR을, 수락 상태마다 Q → ε을 둔다).</p>
+<p><strong>최좌단 유도</strong>는 매 걸음 가장 왼쪽 변수를 바꿔 쓰는 유도다. <strong>파스 트리</strong>는 뿌리가 S, 내부 노드가 변수, 잎이 단말(또는 ε)이고, 각 내부 노드와 자식들이 규칙 하나에 대응하는 트리다. 파스 트리 하나에는 최좌단 유도가 정확히 하나 대응한다.</p>
+<h2>이론 2교시 · 모호성</h2>
+<p>문자열 w에 서로 다른 파스 트리가 둘 이상(같은 말로, 서로 다른 최좌단 유도가 둘 이상) 있으면 G는 w를 <strong>모호하게</strong> 생성한다고 하고, 그런 w가 하나라도 있으면 G는 <strong>모호한 문법</strong>이다. 유도의 순서만 다른 것은 모호성이 아니다. 트리가 달라야 한다.</p>
+<p>G1: E → E+E | E*E | a는 모호하다. a+a*a의 파스 트리가 "a+(a*a)" 모양과 "(a+a)*a" 모양 두 개 있다. 프로그래밍 언어에서는 트리가 곧 계산 순서이므로 모호성을 없애야 한다. G2: E → E+T | T, T → T*F | F, F → a는 같은 언어를 생성하면서, 곱셈이 더 깊은 층(T)에 있어 우선순위가 높고 좌재귀여서 왼쪽 결합이 된다. 컴파일러 과목의 파싱 단원은 이 문법에서 출발한다.</p>
+<p>모호성은 문법의 성질이다. 다만 어떤 문법으로 써도 모호할 수밖에 없는 CFL이 있으며 이를 <strong>본질적으로 모호한 언어</strong>라 한다. 또 주어진 CFG가 모호한지 판정하는 알고리즘은 없다(결정 불가능성은 13주차에 정의하며, 이 사실은 증명 없이 인용한다).</p>
+<h2>판서 예제</h2>
+<ol>
+<li>G1에서 a+a*a의 최좌단 유도는 2개다. E ⇒ E+E ⇒ a+E ⇒ a+E*E ⇒ a+a*E ⇒ a+a*a 와 E ⇒ E*E ⇒ E+E*E ⇒ a+E*E ⇒ a+a*E ⇒ a+a*a.</li>
+<li>G2에서 a+a*a의 최좌단 유도는 하나뿐이다. E ⇒ E+T ⇒ T+T ⇒ F+T ⇒ a+T ⇒ a+T*F ⇒ a+F*F ⇒ a+a*F ⇒ a+a*a (8걸음).</li>
+<li>G1의 최좌단 유도 수: a+a+a는 2개, a+a*a+a는 5개. G2는 어느 것이나 1개다. 연산자가 n개이면 G1의 파스 트리는 n번째 카탈랑 수(1, 2, 5, 14, …)만큼 있다.</li>
+<li>길이 5 이하에서 G1과 G2가 생성하는 문자열은 같은 7개다: a, a*a, a+a, a*a*a, a*a+a, a+a*a, a+a+a.</li>
+</ol>
+<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
+</main>
+</body>
+</html>

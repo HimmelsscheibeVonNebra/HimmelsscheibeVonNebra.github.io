@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17주차 실습 · 빌드: Dockerfile에서 LLB까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>17주차 실습 · 빌드: Dockerfile에서 LLB까지</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서의 Dockerfile 다섯 줄을 위에서 아래로 적고, 줄마다 캐시 키의 재료(부모의 키, 명령, 파일 내용)를 옆에 쓴다. <code>app.py</code>의 내용을 바꿨을 때 키가 달라지는 줄에 표시한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>CACHED</code>와 <code>실행</code>을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 명령을 한 줄 사슬로 보고 "부모의 키 + 명령 (+ 파일 내용)"을 해시하는 모형이다. 실제 BuildKit은 LLB 정점의 다이제스트와 내용 기반 키를 함께 쓰고, 스테이지가 여럿이면 사슬이 아니라 그래프가 된다. 출력의 12자리 키는 모형의 값이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>좋은 순서의 Dockerfile에서 <code>requirements.txt</code>의 내용을 <code>flask==3.1</code>로 바꾸고 다시 실행되는 단계 수를 기록한다.</li>
+<li>이어서 <code>RUN pip install -r requirements.txt</code>를 <code>RUN pip install --no-cache-dir -r requirements.txt</code>로 바꿔 빌드하고 실행 단계 수를 기록한다. 그다음 Dockerfile과 파일을 처음 상태로 되돌려 빌드하면 몇 단계가 실행되는지 확인한다.</li>
+<li><code>ADD https://…</code> 같은 외부 입력이나 <code>RUN apt-get update</code>가 캐시될 때 생길 수 있는 문제를 한 가지 적고, 모형의 <code>cache_keys</code>에 "빌드 인자(<code>ARG</code>)가 바뀌면 키가 바뀐다"를 추가하는 방법을 설계한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>requirements.txt</code>의 내용이 바뀌면 <code>FROM</code>만 <code>CACHED</code>이고 4단계가 다시 실행된다. <code>RUN</code>의 명령 문자열을 바꾸면 그 줄과 아래의 3단계가 실행되고 위의 두 줄은 <code>CACHED</code>다. 처음 상태로 되돌리면 실행 0단계다. 예전 키들이 캐시에 그대로 남아 있기 때문이며, 캐시는 "마지막 빌드"가 아니라 "키"로 찾는다는 뜻이다. <code>RUN apt-get update</code>의 키에는 저장소의 현재 상태가 들어가지 않으므로 오래된 패키지 목록이 계속 쓰일 수 있다.</p>
+<h2>제출물</h2>
+<p>줄별 키 재료 표, 과제별 실행 단계 수, "명령 순서를 바꾸면 캐시가 깨지는 이유"를 그래프의 말로 설명한 문단을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

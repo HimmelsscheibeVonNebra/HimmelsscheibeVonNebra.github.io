@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>p = 1일 때 s = abc의 분해 6가지를 손으로 적고 각각 i = 0 또는 2에서 깨짐을 확인한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 분해 수 표, A ∩ B의 원소, 두 문법의 공집합 판정 결과를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>splits</code>는 (u, v, x, y, z)의 경계 위치를 모두 열거하므로 6주차보다 분해가 훨씬 많다. 6주차와 마찬가지로 유한한 p에서의 확인은 증명이 아니라 검산이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>L' = {ww | w ∈ {a,b}*}의 소속 함수를 만들어 s = a^p b^p a^p b^p에서 모든 분해가 i = 0 또는 2로 깨지는지 p = 1..4에서 확인한다. s = a^p b a^p b로 바꾸면 살아남는 분해가 생기는지 확인하고, 하나를 출력한다.</li>
+<li>D = {a^i b^j c^k | i = j 또는 j = k}는 A ∪ B이므로 CFL이다. 길이 6 이하에서 D의 원소 수와 A ∩ B의 원소 수를 세어 비교하고, "합집합에는 닫혀 있고 교집합에는 닫혀 있지 않다"를 이 예로 설명한다.</li>
+<li><code>generating</code>을 써서 <code>G_OK</code>에서 쓸모없는 변수(생성 불가능한 변수)를 지운 문법을 만든다. 이어서 "시작 변수에서 도달 가능한 변수"를 구하는 함수를 추가하고, 두 단계를 거친 문법의 규칙을 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>a^p b^p a^p b^p는 p = 1..4에서 모든 분해가 깨진다. a^p b a^p b는 p = 1, 2에서는 모든 분해가 깨지지만 p ≥ 3이면 살아남는 분해가 있다. p = 3, s = aaabaaab에서 u = aa, v = a, x = b, y = a, z = aab로 두면 |vxy| = 3 ≤ p이고, 펌핑하면 a^(2+i) b a^(2+i) b가 되어 모든 i에서 L'에 남는다. 가운데 b 양옆의 a를 함께 늘리고 줄일 수 있기 때문이다. 그래서 증명에는 블록 사이가 p 이상 떨어진 a^p b^p a^p b^p를 쓴다. 길이 6 이하에서 D = A ∪ B는 29개, A ∩ B는 3개(ε, abc, aabbcc)다. D는 문법 S → S1 | S2로 바로 얻지만, A ∩ B는 판서 예제 1에 의해 어떤 문법으로도 생성할 수 없다. <code>G_OK</code>에서 A를 지우면 S → AB도 사라져 S → C, B → b, C → cC | c가 남고, 도달 가능성까지 적용하면 B도 지워져 S → C, C → cC | c가 된다.</p>
+<h2>제출물</h2>
+<p>과제 1의 실행 기록과 완성한 증명, 과제 2의 개수와 설명, 과제 3의 함수와 정리된 문법을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

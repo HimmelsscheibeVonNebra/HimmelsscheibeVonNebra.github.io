@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · REST API 설계와 CRUD · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · REST API 설계와 CRUD</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 주교재 3장 (REST API 개요, GET·POST·PUT/PATCH·DELETE API)</p>
+<p>이번 주에 푸는 문제: API의 주소와 동작을 어떤 규칙으로 정해야 다른 사람이 설명 없이도 쓸 수 있는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="리소스 — /shows/1 · 메서드 — PUT을 두 번 보냄 · 상태 — 한 번 보낸 것과 같음"><figcaption>주소는 리소스를 가리키고 메서드가 동작을 정하며, 멱등한 메서드는 여러 번 보내도 서버 상태가 한 번 보낸 것과 같습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>리소스 중심으로 주소를 설계하고 CRUD를 HTTP 메서드와 상태 코드에 대응시킨다.</li>
+<li>PUT과 PATCH의 차이, 메서드의 멱등성을 서버 상태로 설명한다.</li>
+<li>요청용·응답용 모델을 나누고 오류 응답의 형식을 통일한다.</li>
+</ul>
+<h2>이론 1교시 · REST와 CRUD</h2>
+<p>REST 방식의 API에서 주소는 리소스(명사)를 가리키고 동작은 메서드가 정한다. <code>/getShows</code>, <code>/deleteShow?id=1</code> 처럼 동사를 주소에 넣지 않고 <code>/shows</code>, <code>/shows/1</code> 로 쓴다. 컬렉션은 복수형으로, 포함 관계는 <code>/shows/1/seats</code> 처럼 경로로 나타낸다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>동작</th>
+<th>메서드와 주소</th>
+<th>성공 코드</th>
+<th>멱등</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>생성</td>
+<td><code>POST /shows</code></td>
+<td>201</td>
+<td>아니다</td>
+</tr>
+<tr>
+<td>목록·상세 조회</td>
+<td><code>GET /shows</code>, <code>GET /shows/{show_id}</code></td>
+<td>200</td>
+<td>그렇다</td>
+</tr>
+<tr>
+<td>전체 교체</td>
+<td><code>PUT /shows/{show_id}</code></td>
+<td>200</td>
+<td>그렇다</td>
+</tr>
+<tr>
+<td>부분 수정</td>
+<td><code>PATCH /shows/{show_id}</code></td>
+<td>200</td>
+<td>보장되지 않는다</td>
+</tr>
+<tr>
+<td>삭제</td>
+<td><code>DELETE /shows/{show_id}</code></td>
+<td>204</td>
+<td>그렇다</td>
+</tr>
+</tbody>
+</table></div>
+<p>PUT은 리소스 전체를 보낸 값으로 바꾸므로 모든 필드를 보내야 하고, PATCH는 보낸 필드만 바꾼다. 멱등하다는 것은 같은 요청을 여러 번 보내도 <strong>서버 상태</strong>가 한 번 보낸 것과 같다는 뜻이다. 응답까지 같을 필요는 없어서, DELETE를 두 번 보내면 두 번째는 404지만 "그 공연은 없다"는 상태는 같다. POST는 보낼 때마다 새 리소스가 생기므로 멱등이 아니다. PATCH는 "가격을 45000으로"처럼 값을 지정하면 멱등이지만 "가격을 1000 올려라" 같은 수정은 그렇지 않아서, 규격이 멱등을 보장하지 않는다. 네트워크 오류 뒤에 안심하고 다시 보낼 수 있는 요청이 어떤 것인지가 여기서 갈린다(10주차 멱등 키로 이어진다).</p>
+<h2>이론 2교시 · 스키마 분리, 오류 형식, 문서화</h2>
+<p>클라이언트가 보내는 데이터와 서버가 돌려주는 데이터는 모양이 다르다. 생성할 때는 <code>id</code> 가 없고, 수정할 때는 모든 필드가 선택이며, 응답에는 <code>id</code> 가 있고 내부용 필드는 빠져야 한다. 그래서 모델을 나눈다.</p>
+<pre><code class="language-python">from fastapi import APIRouter
+from pydantic import BaseModel, Field
+
+class ShowBase(BaseModel):
+    title: str = Field(description=&quot;공연 제목&quot;, examples=[&quot;햄릿&quot;])
+    genre: str
+    price: int = Field(ge=0)
+
+class ShowCreate(ShowBase):
+    pass
+
+class ShowUpdate(BaseModel):          # PATCH: 모든 필드가 선택
+    title: str | None = None
+    genre: str | None = None
+    price: int | None = Field(default=None, ge=0)
+
+class ShowResponse(ShowBase):
+    id: int
+
+router = APIRouter(prefix=&quot;/shows&quot;, tags=[&quot;shows&quot;])
+
+@router.patch(&quot;/{show_id}&quot;, response_model=ShowResponse, summary=&quot;공연 부분 수정&quot;)
+def update_show(show_id: int, body: ShowUpdate):
+    changes = body.model_dump(exclude_unset=True)     # 클라이언트가 실제로 보낸 필드만
+    SHOWS[show_id].update(changes)
+    return SHOWS[show_id]
+
+@router.delete(&quot;/{show_id}&quot;, status_code=204)
+def delete_show(show_id: int):
+    del SHOWS[show_id]
+</code></pre>
+<p><code>response_model</code> 을 지정하면 반환값에서 그 모델에 있는 필드만 응답에 나간다. 라우터는 <code>app.include_router(router)</code> 로 앱에 붙인다. 오류 응답은 모든 엔드포인트가 같은 모양(예: <code>{"error": {"code": ..., "message": ...}}</code>)을 쓰게 하고, 직접 정의한 예외를 <code>@app.exception_handler(ShowNotFound)</code> 로 등록한 함수 한곳에서 <code>JSONResponse</code> 로 바꾼다.</p>
+<p>FastAPI는 경로·모델 정의에서 OpenAPI 문서(<code>/openapi.json</code>)를 만들고 <code>/docs</code> 화면으로 보여 준다. <code>summary</code>, <code>tags</code>, <code>Field</code> 의 설명과 예시가 그대로 문서에 실린다. 문서는 코드에서 만들어지므로 코드와 어긋나지 않으며, 프런트엔드 개발자와의 계약 역할을 한다.</p>
+<p>lab.py는 다섯 동작을 메모리 딕셔너리 위의 함수로 구현한 모형이다. HTTP 연결과 Pydantic 없이 <code>(상태 코드, 본문)</code> 튜플을 돌려준다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>햄릿(가격 40000)을 만든 뒤 <code>PATCH {"price": 45000}</code> 을 보내면 가격만 45000으로 바뀌고 제목과 장르는 그대로다.</li>
+<li><code>PUT {"title": "햄릿", "price": 50000}</code> 은 <code>genre</code> 가 빠졌으므로 422다. PUT은 전체 교체이기 때문이다. 가격은 45000으로 남는다.</li>
+<li>공연이 1건 있는 상태에서 같은 요청을 두 번 보낸다. POST는 201·201이고 공연 수가 2 → 3으로 달라지므로 멱등이 아니다. PUT과 PATCH는 200·200이고 상태가 같다. DELETE는 204·404지만 공연 수는 0 → 0으로 같으므로 멱등이다.</li>
+<li>저장소에는 <code>memo</code>(내부 메모)가 있지만 응답 모델에 없으므로 어떤 응답에도 나가지 않는다. 없는 공연 9번을 조회하면 404와 <code>{"error": {"code": "SHOW_NOT_FOUND", ...}}</code> 를 받는다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

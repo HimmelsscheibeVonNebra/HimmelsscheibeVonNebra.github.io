@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 인라인 어셈블리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 인라인 어셈블리</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 08장 「인라인 어셈블리」 · 예제 <code>basic</code>, <code>constraints</code>, <code>clobbers</code>, <code>syscall_c</code>, <code>cpuid_rdtsc</code>, <code>atomic</code> · 읽기 <code>musl/arch/i386/syscall_arch.h</code>, <code>musl/arch/i386/atomic_arch.h</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="제약 — &quot;a&quot;(4), &quot;b&quot;(1), &quot;c&quot;(buf) · 컴파일러 — eax=4, ebx=1, ecx=buf · 본문 — int $0x80 → &quot;=a&quot;(ret)"><figcaption>제약 글자는 C 의 값을 어느 레지스터에 실어 본문에 넘기고 결과를 어디서 받을지를 컴파일러에게 알려 줍니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>GCC 확장 인라인 어셈블리의 네 부분(본문, 출력, 입력, clobber)을 읽고 쓴다.</li>
+<li>레지스터 제약 글자가 가리키는 레지스터를 말하고 clobber 를 빠뜨렸을 때의 결과를 설명한다.</li>
+<li><code>lock cmpxchg</code> 와 <code>lock xadd</code> 의 동작을 값으로 추적한다.</li>
+</ul>
+<h2>이론 1교시 · 확장 asm 의 문법</h2>
+<pre><code class="language-c">int ret;
+asm volatile(&quot;int $0x80&quot;
+             : &quot;=a&quot;(ret)                          /* 출력 */
+             : &quot;a&quot;(4), &quot;b&quot;(fd), &quot;c&quot;(buf), &quot;d&quot;(len) /* 입력 */
+             : &quot;memory&quot;);                         /* clobber */
+</code></pre>
+<p>본문은 컴파일러가 어셈블러에 그대로 넘기는 글이고 gcc 의 기본 문법인 AT&amp;T 로 쓴다. 콜론 뒤에 차례로 출력 피연산자, 입력 피연산자, clobber 목록이 온다. 각 피연산자는 <code>"제약"(C 식)</code> 꼴이다. 본문에서는 <code>%0</code>, <code>%1</code> 처럼 번호로 피연산자를 가리키고, 레지스터 이름을 직접 쓸 때는 <code>%%eax</code> 처럼 <code>%</code> 를 두 번 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>제약</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r</code></td>
+<td>컴파일러가 고른 범용 레지스터</td>
+</tr>
+<tr>
+<td><code>a</code> <code>b</code> <code>c</code> <code>d</code></td>
+<td><code>eax</code> <code>ebx</code> <code>ecx</code> <code>edx</code></td>
+</tr>
+<tr>
+<td><code>S</code> <code>D</code></td>
+<td><code>esi</code> <code>edi</code></td>
+</tr>
+<tr>
+<td><code>m</code></td>
+<td>메모리</td>
+</tr>
+<tr>
+<td><code>=</code> 접두사</td>
+<td>출력(쓰기 전용), <code>+</code> 는 읽고 쓰기</td>
+</tr>
+</tbody>
+</table></div>
+<p>컴파일러는 본문을 해석하지 않는다. 본문이 피연산자에 없는 레지스터를 바꾸거나 메모리에 쓴다면 clobber 목록에 그 레지스터 이름이나 <code>"memory"</code> 를 적어 알려야 한다. 빠뜨리면 컴파일러는 그 레지스터에 두었던 값이 그대로라고 믿고 코드를 만들므로, 최적화 수준에 따라 조용히 틀린 결과가 나온다(<code>clobbers</code> 예제). <code>volatile</code> 은 결과를 쓰지 않는 것처럼 보여도 이 asm 을 지우지 말라는 표시다.</p>
+<h2>이론 2교시 · 인라인 asm 으로만 할 수 있는 일</h2>
+<p>시스템 콜은 C 문법으로는 쓸 수 없는 명령 <code>int $0x80</code> 이 필요하므로 libc 도 결국 인라인 어셈블리로 쓴다. 위의 코드는 musl 의 <code>syscall_arch.h</code> 에 있는 <code>__syscall3</code> 과 같은 모양이다. 번호와 인자를 제약 글자로 레지스터에 실으면 나머지 함수는 평범한 C 다.</p>
+<p><code>cpuid</code> 는 <code>eax</code> 에 넣은 번호에 따라 프로세서 정보를 <code>eax</code>·<code>ebx</code>·<code>ecx</code>·<code>edx</code> 에 돌려준다. 번호 0 이면 제조사 문자열 12글자가 <code>ebx</code>, <code>edx</code>, <code>ecx</code> 순서로 4글자씩 나온다. <code>rdtsc</code> 는 64비트 타임스탬프 카운터의 위 32비트를 <code>edx</code>, 아래 32비트를 <code>eax</code> 에 놓는다. 둘 다 결과가 여러 레지스터에 나뉘어 나오므로 출력 제약을 여러 개 쓴다.</p>
+<p><code>lock</code> 접두사는 메모리를 읽고 고쳐 쓰는 명령 하나를 다른 프로세서가 끼어들 수 없는 한 동작으로 만든다. <code>lock xadd [m], r</code> 은 <code>[m]</code> 에 <code>r</code> 을 더하고 더하기 전의 값을 <code>r</code> 에 돌려준다. <code>lock cmpxchg [m], r</code> 은 <code>eax</code> 와 <code>[m]</code> 을 견주어 같으면 <code>[m]</code> 에 <code>r</code> 을 쓰고 ZF=1, 다르면 <code>[m]</code> 의 값을 <code>eax</code> 로 읽어 오고 ZF=0 이다. "읽은 뒤로 아무도 바꾸지 않았을 때만 쓴다"는 이 명령으로 musl 의 <code>a_cas</code> 가 만들어지고, 실패하면 다시 시도하는 반복문이 그 위에 올라간다. 스레드에서의 쓰임은 16주차에 다시 본다.</p>
+<p>실습의 Python 모형은 제약 글자 → 레지스터 대응과 명령의 의미만 흉내 낸다. clobber 실험은 "컴파일러가 값을 둘 레지스터를 고른다"는 한 가지 결정만 단순화해 보여 준다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>"a"(4), "b"(1), "c"(buf), "d"(16)</code> 이면 <code>int $0x80</code> 직전에 <code>eax = 4</code>, <code>ebx = 1</code>, <code>ecx = buf</code>, <code>edx = 16</code> 이다. <code>write(1, buf, 16)</code> 과 같다.</li>
+<li>본문이 <code>ecx</code> 를 망가뜨리는데 clobber 에 없으면 컴파일러가 <code>x = 41</code> 을 <code>ecx</code> 에 둘 수 있고, 그러면 <code>x + 1</code> 은 42 가 아니라 <code>0xdead + 1 = 0xdeae</code> 가 된다. <code>"ecx"</code> 를 적으면 <code>x</code> 는 다른 레지스터에 놓여 42 다.</li>
+<li>카운터가 10 일 때 읽은 뒤 다른 흐름이 15 로 바꾸면, <code>eax = 10</code> 으로 한 <code>cmpxchg</code> 는 ZF=0 으로 실패하고 <code>eax = 15</code> 가 된다. 다시 <code>eax = 15</code>, 새 값 16 으로 시도하면 ZF=1 이고 카운터는 16 이다.</li>
+<li><code>rdtsc</code> 가 <code>edx = 0x12</code>, <code>eax = 0x9abcdef0</code> 을 내면 값은 <code>0x129abcdef0</code> 이다. <code>cpuid</code> 0 번이 <code>ebx = 0x756e6547</code>, <code>edx = 0x49656e69</code>, <code>ecx = 0x6c65746e</code> 를 내면 문자열은 <code>GenuineIntel</code> 이다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

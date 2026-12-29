@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 트랜잭션과 동시성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 트랜잭션과 동시성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>A와 B의 단계 AR, AW, BR, BW를 각자의 순서를 지키며 섞는 6가지를 종이에 모두 쓰고, 보호가 없을 때 예매 기록이 2건이 되는 순서에 표시한다. 위의 실행 버튼으로 lab.py를 돌려 표의 "보호 없음" 열과 비교하고, 나머지 세 열이 모두 1인지 확인한다. <code>run</code> 에서 세 가지 대책이 각각 어느 줄인지 찾는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 예매를 트랜잭션으로 구현해 중간에 일부러 실패시켜 보고, 터미널 두 개로 같은 행을 읽고 쓰며 격리 수준의 차이를 보고, 같은 좌석에 동시 요청 100개를 보내 중복 예매를 재현한 뒤 막고, 멱등 키 헤더를 처리한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>세 번째 요청 C를 추가한다(<code>STEPS</code> 에 C의 read·write를 넣고 <code>orders</code> 의 조건을 고친다). 가능한 순서의 수, 보호가 없을 때 예매 기록이 1건·2건·3건인 순서의 수, 유일 제약을 쓸 때의 결과를 기록한다.</li>
+<li>원래의 6가지 순서마다 세 가지 대책에서 A와 B 가운데 누가 201을 받는지 표로 만든다(<code>run</code> 이 돌려주는 두 번째 값을 출력한다). 대책에 따라 승자가 달라지는 순서를 찾아 이유를 설명한다.</li>
+<li><code>reserve_once</code> 를 서로 다른 멱등 키로 두 번 호출하면 예매 기록이 몇 건이 되는지 확인한다. 멱등 키만으로는 무엇을 막지 못하는지 쓰고, 좌석 중복 검사를 추가해 두 번째 호출이 409를 받게 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 중복 예매가 생기는 순서는 보호 없음 4, 나머지 세 대책 0이다. 과제 1에서 세 요청의 순서는 90가지이고, 보호가 없으면 1건이 18가지, 2건이 36가지, 3건이 36가지다. 요청이 늘수록 안전한 순서의 비율이 줄어든다(6가지 중 2가지에서 90가지 중 18가지로). 유일 제약을 쓰면 90가지 모두 1건이다. 과제 2에서 승자가 갈리는 순서는 AR BR BW AW와 BR AR AW BW다. 행 잠금은 먼저 읽은 쪽이 락을 쥐므로 먼저 읽은 요청이 이기고, 유일 제약과 버전 컬럼은 먼저 쓴 요청이 이긴다. 과제 3에서 키가 다르면 기록이 2건 생긴다. 멱등 키는 "같은 요청의 반복"을 막을 뿐 "서로 다른 요청의 충돌"은 막지 못하므로, 유일 제약 같은 대책과 함께 써야 한다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 코드, 표, 설명을 제출한다. 프로젝트 저장소에는 중복 예매가 일어나지 않는 예매 API와 동시 요청 스크립트의 실행 결과를 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

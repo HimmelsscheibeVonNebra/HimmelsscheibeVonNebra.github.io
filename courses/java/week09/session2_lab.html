@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 인터페이스와 타입 설계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 인터페이스와 타입 설계</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1~2의 다섯 클래스에 대해 <code>label()</code>의 주인을 규칙 (1)~(3)으로 먼저 판정한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 컴파일러가 하는 세 가지 판정(<code>default</code> 메서드 선택, 정책 합성 결과, <code>switch</code>의 빠진 경우)을 표와 함수로 옮겼다. 메서드가 <code>label()</code> 하나뿐이라고 가정했고 오류 문구도 실제 <code>javac</code>와 다르다. 정책과 <code>sealed</code> 타입은 JDK 25에서 실행한다.</p>
+<pre><code class="language-java">// Policies.java  —  java Policies.java
+public class Policies {
+    interface DiscountPolicy {
+        int apply(int price);
+        default DiscountPolicy andThen(DiscountPolicy next) { return price -&gt; next.apply(apply(price)); }
+    }
+    sealed interface Member permits StudentMember, Faculty, Guest {}
+    record StudentMember(String id) implements Member {}
+    record Faculty(String id) implements Member {}
+    record Guest(String id) implements Member {}
+
+    static int loanLimit(Member m) {
+        return switch (m) {
+            case StudentMember s -&gt; 5;
+            case Faculty f -&gt; 10;
+            case Guest _ -&gt; 2;
+        };
+    }
+    public static void main(String[] args) {
+        DiscountPolicy tenOff = price -&gt; price * 90 / 100;
+        DiscountPolicy minus500 = price -&gt; Math.max(0, price - 500);
+        System.out.println(tenOff.andThen(minus500).apply(10000));   // 8500
+        System.out.println(minus500.andThen(tenOff).apply(10000));   // 8550
+        System.out.println(loanLimit(new Guest(&quot;g1&quot;)));              // 2
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TYPES</code>에 <code>F</code>를 추가한다. <code>F</code>는 <code>Item</code>을 상속하고 <code>Printable</code>, <code>Loanable</code>을 구현하며 <code>label()</code>을 직접 쓰지 않는다. <code>D</code>와 달리 오류가 아닌 이유를 규칙 번호로 설명한다.</li>
+<li><code>ten_off</code>를 두 번 이어 붙인 정책(10% 뒤 다시 10%)으로 10000원과 999원을 계산하고, 정수 나눗셈 때문에 버려지는 금액을 적는다.</li>
+<li><code>Policies.java</code>에 <code>record Alumni(String id) implements Member {}</code>를 추가하고 <code>permits</code>에도 넣은 뒤 컴파일한다. <code>loanLimit</code>에서 나는 오류 메시지를 기록하고 <code>case</code>를 추가해 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>F</code>의 <code>label()</code>은 <code>Item</code>의 것이다. 규칙 (1)에서 상위 클래스의 메서드가 먼저 정해지므로 인터페이스끼리의 충돌(규칙 3)까지 가지 않는다. 10%를 두 번 적용하면 10000원은 8100원이다. 999원은 <code>999 * 90 / 100 = 899</code>, 다시 <code>899 * 90 / 100 = 809</code>원이 된다. 실수로 계산한 809.19원에서 소수 부분이 2주의 정수 나눗셈 규칙대로 버려진다. <code>Alumni</code>를 추가하면 <code>switch</code>가 모든 경우를 다루지 않는다는 컴파일 오류가 난다. 종류를 추가했을 때 고쳐야 할 곳을 컴파일러가 찾아 주는 것이 <code>sealed</code>와 <code>default</code> 없는 <code>switch</code>를 함께 쓰는 이유다.</p>
+<h2>제출물</h2>
+<p>여섯 클래스의 판정표와 규칙 번호, 합성 정책의 계산 과정, 컴파일 오류 메시지와 고친 <code>Policies.java</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

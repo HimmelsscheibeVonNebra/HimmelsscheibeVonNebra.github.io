@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 촘스키 정규형과 CYK 알고리즘 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 촘스키 정규형과 CYK 알고리즘</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>aabb의 CYK 표 10칸을 종이에 아래에서 위로 채운다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 맞춘다. 출력의 맨 아래 줄이 길이 1, 맨 위 줄이 길이 4이고, 줄 안에서 왼쪽부터 시작 위치 0, 1, …이다(프로그램은 위치를 0부터 센다).</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>cyk</code>는 칸마다 변수 → 파스 트리 수의 사전을 저장한다. 집합만 보면 소속 판정이고, 수까지 보면 모호성의 정도다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>WORD</code>를 <code>aaabbb</code>와 <code>aabbb</code>로 바꿔 표를 출력한다. 각 경우 맨 위 칸과, S가 들어 있는 칸의 위치를 모두 기록한다.</li>
+<li>균형 괄호 문법 S → SS | (S) | ()를 CNF로 바꿔 규칙 리스트로 적고(<code>(</code>와 <code>)</code>를 a, b로 써도 된다), <code>abab</code>와 <code>aabb</code>, <code>ababab</code>의 파스 트리 수를 구한다. 1보다 큰 값이 나오는 이유를 설명한다.</li>
+<li><code>cyk</code> 안에 가장 안쪽 반복이 몇 번 도는지 세는 카운터를 넣어, 길이 4, 8, 16인 a^n b^n 입력에서 횟수를 기록하고 n³에 비례하는지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>aaabbb</code>는 맨 위 칸이 {S}이고 S는 (위치 2, 길이 2), (위치 1, 길이 4), (위치 0, 길이 6)에 있다. <code>aabbb</code>는 맨 위 칸이 {T}여서 S가 없으므로 거부되고, S는 (위치 1, 길이 2), (위치 0, 길이 4)에만 있다(접두사 aabb는 문법에 속한다). 균형 괄호의 CNF는 S → SS | AT | AB, T → SB, A → a, B → b이고 파스 트리 수는 <code>abab</code> 1, <code>aabb</code> 1, <code>ababab</code> 2다. <code>ababab</code>는 S → SS로 (ab)(abab)와 (abab)(ab) 두 가지로 나뉘기 때문이며, 이 문법은 모호하다. 가장 안쪽 반복(나누는 위치 × 규칙)의 횟수는 규칙 수를 r이라 할 때 r·(n³ − n)/6으로, 길이가 2배가 되면 약 8배가 된다.</p>
+<h2>제출물</h2>
+<p>과제 1의 표 두 개, 과제 2의 CNF 문법과 파스 트리 수, 과제 3의 횟수 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

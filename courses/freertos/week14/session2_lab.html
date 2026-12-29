@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 스택 점검과 디버깅·트레이스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 스택 점검과 디버깅·트레이스</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>64워드 스택에 호출 경로별 프레임 크기를 쌓아 가며 스택 포인터의 최저점과 최고 수위를 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 두 오버플로 사례의 검사 결과와 CPU 점유율 표를 확인한다. 모형은 프레임 크기를 워드 수로만 다루고, 방식 2 가 살펴보는 범위를 스택 끝 4워드로 정했다. 문맥 저장에 쓰이는 스택은 넣지 않았다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>스택을 48워드로 줄이고 정상 경로(태스크 20, 센서 12, 출력 24 + 16)를 실행해 최고 수위, 두 검사의 결과, 스택 밖에 쓴 워드 수를 기록한다. 이 태스크에 줄 스택 크기를 여유율과 함께 제안한다.</li>
+<li>깊은 호출(20 + 30 + 18워드)의 가장 깊은 지점에서 문맥 전환이 일어났다고 보고 그 시점에 <code>check1()</code> 을 불러 결과를 확인한다. 방식 1 이 잡는 경우와 못 잡는 경우를 한 문장씩 정리한다.</li>
+<li><code>TRACE</code> 에서 표시 태스크가 1,200 us 가 아니라 4,000 us 에 끝나도록 바꾸고 점유율 표를 다시 만든다. 표에서 문제 태스크를 찾는 기준을 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 최고 수위는 출력 경로 전 32워드, 후 4워드다. 깊은 호출 사례는 최고 수위 0, 방식 1 놓침, 방식 2 검출, 밖에 쓴 워드 4개이고, 쓰지 않은 큰 배열 사례는 최고 수위 44워드에 두 방식 모두 놓친다. 스택을 48워드로 줄이면 정상 경로가 60워드를 쓰므로 12워드를 밖에 쓰고 최고 수위는 0, 방식 2 만 검출한다. 필요한 양이 60워드이니 25% 여유를 두면 75워드 이상을 준다. 가장 깊은 지점에서 전환이 일어나면 스택 포인터가 범위 밖(−4)이라 방식 1 도 잡는다. 과제 3에서 표시 태스크는 3,700 us 로 37%, idle 은 57% 가 된다. 낮은 우선순위 태스크의 점유율이 예상보다 크고 idle 이 줄었다면 그 태스크의 실행 시간이나 주기를 먼저 의심한다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 기록과 스택 크기 제안, 과제 3의 점유율 표를 제출한다. 프로젝트 2 의 구현과 보고서를 함께 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

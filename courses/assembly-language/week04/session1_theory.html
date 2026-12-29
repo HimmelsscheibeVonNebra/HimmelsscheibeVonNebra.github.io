@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · 산술 연산과 플래그 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · 산술 연산과 플래그</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 04장 「산술 연산과 플래그」 · 예제 <code>addsub</code>, <code>muldiv</code>, <code>flags</code>, <code>setcc_cmov</code>, <code>print_uint</code>, <code>bits</code>, <code>divzero</code> · 읽기 <code>linux/arch/x86/kernel/traps.c</code> 의 <code>exc_divide_error</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="연산 — add: 0x7fffffff + 1 · 결과 — 0x80000000 · 플래그 — CF=0 ZF=0 SF=1 OF=1"><figcaption>같은 덧셈이 부호 없는 수로는 맞고 부호 있는 수로는 넘쳤다는 것을 CF 와 OF 가 따로 알려 줍니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>32비트 덧셈·뺄셈의 결과와 CF, ZF, SF, OF 를 계산한다.</li>
+<li>자리올림(CF)과 부호 있는 넘침(OF)을 구별해 설명한다.</li>
+<li><code>mul</code>·<code>div</code> 가 쓰는 <code>edx:eax</code> 와 나눗셈 오류가 나는 조건을 말한다.</li>
+</ul>
+<h2>이론 1교시 · 덧셈, 뺄셈과 네 플래그</h2>
+<p>레지스터의 32비트에는 부호가 적혀 있지 않다. <code>0xffffffff</code> 는 부호 없는 수로 4294967295, 2의 보수로 −1 이다. <code>add</code> 와 <code>sub</code> 는 두 해석에 대해 똑같은 비트를 만들고, 그 결과에 대해 CPU 가 플래그를 남긴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>플래그</th>
+<th><code>eflags</code> 비트</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CF</td>
+<td>0</td>
+<td>부호 없는 수로 보았을 때 자리올림(덧셈) 또는 빌림(뺄셈)이 났다</td>
+</tr>
+<tr>
+<td>ZF</td>
+<td>6</td>
+<td>결과가 0 이다</td>
+</tr>
+<tr>
+<td>SF</td>
+<td>7</td>
+<td>결과의 최상위 비트(부호 비트)가 1 이다</td>
+</tr>
+<tr>
+<td>OF</td>
+<td>11</td>
+<td>부호 있는 수로 보았을 때 결과가 범위를 벗어났다</td>
+</tr>
+</tbody>
+</table></div>
+<p>덧셈에서 OF 는 부호가 같은 두 수를 더했는데 결과의 부호가 달라질 때 1 이다. 뺄셈 <code>a − b</code> 에서 CF 는 부호 없는 수로 <code>a &lt; b</code> 일 때 1 이다. <code>cmp a, b</code> 는 <code>a − b</code> 를 계산해 플래그만 남기고 결과를 버린다. <code>inc</code> 와 <code>dec</code> 는 CF 를 바꾸지 않고, <code>neg</code> 는 0 에서 빼는 것과 같다. <code>mov</code> 와 <code>lea</code> 는 플래그를 바꾸지 않는다.</p>
+<p><code>adc</code> 는 CF 까지 더한다. 64비트 덧셈은 아래 32비트를 <code>add</code> 로, 위 32비트를 <code>adc</code> 로 더하면 된다. <code>sbb</code> 는 뺄셈에서 같은 일을 한다. 플래그를 값으로 꺼내는 명령으로 <code>setcc</code>(조건이 참이면 1바이트에 1)와 <code>cmovcc</code>(조건이 참일 때만 복사)가 있고 조건의 이름은 5주차의 조건 점프와 같다.</p>
+<h2>이론 2교시 · 곱셈, 나눗셈, 시프트</h2>
+<p><code>mul r32</code> 는 <code>eax</code> 와 피연산자를 부호 없이 곱해 64비트 결과를 <code>edx:eax</code>(위 32비트가 <code>edx</code>)에 놓는다. <code>imul</code> 은 부호 있는 곱셈이고 <code>imul eax, ebx</code> 처럼 피연산자 둘을 쓰는 형태는 아래 32비트만 남긴다. <code>div r32</code> 는 <code>edx:eax</code> 를 피연산자로 나누어 몫을 <code>eax</code>, 나머지를 <code>edx</code> 에 놓는다. 그러므로 32비트 수를 나누기 전에는 <code>xor edx, edx</code>(부호 없는 경우)나 <code>cdq</code>(<code>eax</code> 의 부호를 <code>edx</code> 에 채움, <code>idiv</code> 앞)를 해야 한다. <code>idiv</code> 의 몫은 0 쪽으로 버려지고 나머지는 나뉘는 수의 부호를 따른다.</p>
+<p>0 으로 나누거나 몫이 32비트에 들어가지 않으면 CPU 는 나눗셈 오류 예외를 일으키고 리눅스는 프로그램에 SIGFPE 를 보낸다. 셸에는 <code>Arithmetic exception</code> 이 보이고 종료 상태는 136 이다(<code>divzero</code> 예제). <code>INT_MIN / −1</code> 의 <code>idiv</code> 도 같은 예외다.</p>
+<p><code>shl</code>·<code>shr</code> 은 왼쪽·오른쪽으로 밀고 빈자리를 0 으로 채운다. <code>sar</code> 은 오른쪽으로 밀면서 부호 비트를 채운다. <code>and</code>·<code>or</code>·<code>xor</code>·<code>not</code>·<code>test</code> 로 비트를 다룬다. 10진수 출력은 <code>xor edx, edx</code> / <code>div</code> 10 을 반복해 나머지를 버퍼의 뒤부터 채우는 방식으로 만든다(<code>print_uint</code> 예제).</p>
+<p>실습의 Python 모형은 32비트 정수와 네 플래그만 계산한다. PF·AF 는 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>0x7fffffff + 1 = 0x80000000</code>, CF=0 ZF=0 SF=1 OF=1. 부호 없는 수로는 2147483648 로 맞고 부호 있는 수로는 −2147483648 이 되어 넘쳤다.</li>
+<li><code>0xffffffff + 1 = 0</code>, CF=1 ZF=1 SF=0 OF=0. 부호 있는 수로는 −1 + 1 = 0 으로 맞다.</li>
+<li><code>cmp 0xffffffff, 1</code> 은 <code>0xfffffffe</code> 를 만들고 CF=0 ZF=0 SF=1 OF=0 을 남긴다.</li>
+<li><code>0x00000001_ffffffff + 1</code>: <code>add</code> 로 아래쪽 <code>0x00000000</code>(CF=1), <code>adc</code> 로 위쪽 <code>1 + 0 + 1 = 2</code>.</li>
+<li><code>div</code>: <code>edx:eax = 100</code>, 나누는 수 7 → <code>eax = 14</code>, <code>edx = 2</code>. <code>idiv</code>: −7 / 2 → 몫 −3, 나머지 −1.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

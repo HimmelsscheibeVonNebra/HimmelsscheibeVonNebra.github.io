@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간 정리와 첫 변경: SQL 함수 추가 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간 정리와 첫 변경: SQL 함수 추가</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>src/func.c</code>에서 <code>FUNCTION(abs</code>와 <code>FUNCTION(max</code>가 있는 줄을, <code>src/callback.c</code>에서 <code>matchQuality</code>를 찾아 읽는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "이름·인수 개수 → 고른 FuncDef" 표와 호출 추적을 확인한다. <code>lab.py</code>는 <code>sqlite3FindFunction</code>을 줄인 모형이다. 텍스트 인코딩에 따른 가산점과 해시 표를 생략했고, 집계 함수는 등록만 되어 있고 실행하지 않는다. <code>hello</code>의 동작은 변경 3호 시연의 기대 출력(<code>hello('world')</code> → <code>world</code>)을 따랐다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BUILTIN</code>에 <code>("coalesce", -4, ...)</code>를 추가한다. 구현은 NULL이 아닌 첫 인수를 돌려준다. <code>coalesce(None, 5)</code>와 <code>coalesce(5)</code>의 결과(또는 오류)를 기록한다.</li>
+<li><code>create_function("max", -1, ...)</code>로 개수 무관인 사용자 <code>max</code>를 등록한 뒤 <code>find_function("max", 1)</code>과 <code>find_function("max", 3)</code>이 무엇을 고르는지, 점수는 몇인지 기록한다.</li>
+<li>중간고사 대비: <code>SELECT upper(b) FROM t WHERE a = 2</code>가 지나는 함수를 <code>sqlite3_prepare_v2</code>부터 <code>OP_Function</code>까지 계층별로 한 줄씩 적는다(토크나이저, 파서, 해석, 코드 생성, 실행).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>coalesce(None, 5)</code>는 5다. <code>coalesce(5)</code>는 <code>nArg=-4</code>가 인수 2개 이상을 요구하므로 <code>wrong number of arguments to function coalesce()</code>다. 실제 <code>func.c</code>에서도 <code>coalesce</code>의 <code>nArg</code>는 −4다. 과제 2에서 사용자 표를 먼저 보기 때문에 두 경우 모두 사용자 <code>max</code>가 점수 1로 골라진다. 모형에서는 인수 하나짜리 집계 <code>max</code>까지 가려진다. 과제 3의 뼈대는 <code>sqlite3GetToken</code> → <code>parse.y</code>의 함수 호출 규칙(<code>TK_FUNCTION</code> 노드) → <code>sqlite3ResolveExprNames</code>와 <code>sqlite3FindFunction</code> → <code>sqlite3ExprCode</code>가 내는 <code>OP_Function</code> → <code>sqlite3VdbeExec</code>의 <code>OP_Function</code> case다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 실행 결과와 과제 3의 경로 다섯 줄을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 세마포어 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 세마포어</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>사건 시각 0, 10, 20, 30, 200, 210, 400 ms 와 처리 시간 50 ms 로 바이너리 세마포어의 계수 변화를 시간순으로 적고 유실된 사건에 표시한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 로그와 비교한다. 모형은 1 ms 단위로 진행하며, 같은 시각에 인터럽트와 take 가 겹치면 인터럽트를 먼저 처리한다. 핸들러를 늦추는 다른 태스크는 없다고 가정한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PROCESS_MS</code> 를 20 으로 줄였을 때 바이너리 세마포어의 유실 건수와 유실이 없어지는 최소 최대 계수를 구한다.</li>
+<li>사건이 10 ms 간격으로 n 번 연달아 오고 처리 시간이 50 ms 일 때 필요한 최대 계수를 n = 4, 8, 12 에 대해 <code>simulate()</code> 로 구하고, 표로 정리한다.</li>
+<li><code>EVENTS</code> 에서 사건 사이의 간격이 150 ms 를 넘는 곳을 찾아, 타임아웃 150 ms 로 기다리던 감시 태스크가 경고를 내는 시각(앞 사건 시각 + 150)을 출력하는 함수를 추가한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 바이너리 세마포어는 5건을 처리하고 2건을 잃는다. 최대 계수 2 는 6건 처리에 1건 유실, 3 이상은 7건 모두 처리다. 처리 시간이 20 ms 이면 바이너리에서 1건만 잃고 최대 계수 2 로 충분하다. 모형에서 20 ms 의 인터럽트가 핸들러의 take 보다 먼저 처리되어 그 순간 계수가 이미 1 이기 때문이다. 10 ms 간격으로 n 번 오는 사건에 필요한 최대 계수는 n = 4, 8, 12 에서 3, 6, 9 다. 연타가 길어질수록 계수가 따라 커지므로, 연타의 최대 길이를 요구사항에서 정해야 한다. 과제 3의 간격은 30 → 200 ms(170 ms)와 210 → 400 ms(190 ms)에서 150 ms 를 넘으므로 경고 시각은 180 ms 와 360 ms 다. 최대 계수는 "핸들러가 밀린 동안 쌓일 수 있는 사건 수"로 정하고, 유실이 허용되는지에 따라 바이너리와 카운팅을 고른다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 표와 과제 3의 함수, 최대 계수를 정한 근거를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

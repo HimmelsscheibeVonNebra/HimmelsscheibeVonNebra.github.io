@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 해시 함수 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 해시 함수</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>16비트 해시에서 충돌과 역상에 각각 몇 번쯤 걸릴지 먼저 계산해 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 쇄도 효과의 평균, 충돌까지의 입력 수, 역상까지의 시도 수를 예상과 비교한다. 충돌 실험은 표준 SHA-256의 앞 비트만 잘라 쓴 것이며, 잘라 내지 않은 SHA-256의 충돌을 찾는 것이 아니다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BITS</code>를 12로 바꿔 충돌 평균과 역상 시도 수를 기록한다(범위를 검사하는 <code>assert</code>는 새 값에 맞게 고친다). 16비트 결과와 함께 표로 만들고 2^(n/2), 2^n 과 비교한다.</li>
+<li><code>MESSAGE</code>를 자기 이름으로 바꿔 쇄도 효과의 평균·최소·최대를 기록한다. 평균이 128 근처에 머무는 이유를 설명한다.</li>
+<li>생일 문제를 직접 계산한다. 365일 가운데 23명의 생일이 모두 다를 확률을 곱으로 구하는 코드를 세 줄로 추가하고, 충돌 확률이 처음으로 1/2를 넘는 인원을 찾는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 쇄도 평균 128.4비트, 16비트 충돌 평균 285개, 역상 65,877번이다. 과제 1에서 12비트는 충돌 평균 83개(이론값 80), 역상 3,309번(기댓값 4,096)이 나온다. 비트 수가 4 늘면 이론상 충돌 비용은 4배, 역상 비용은 16배가 되며 실험값도 그 근처다. 과제 3에서 23명이 모두 다를 확률은 약 0.493 이므로 충돌 확률은 약 0.507 이고, 22명에서는 아직 1/2에 못 미친다. 실험값은 시도마다 흩어지므로 평균과 이론값을 함께 적는다. 결론은 해시 길이를 정할 때 충돌 비용 2^(n/2) 를 기준으로 삼아야 한다는 것이다.</p>
+<h2>제출물</h2>
+<p>12비트와 16비트의 비교 표, 과제 2의 측정값, 과제 3의 코드와 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 정규 표현식과 유한 오토마타의 동치 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 정규 표현식과 유한 오토마타의 동치</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>0*1*</code>의 톰프슨 NFA를 종이에 그려 상태 8개와 ε 간선 9개를 확인한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌리면 정규식마다 NFA 상태 수, ε 간선 수, DFA 상태 수, 길이 7 이하에서 수락한 문자열 수가 표로 나온다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>thompson</code>은 재귀 하강 파서다. <code>union → concat → star → atom</code> 순서가 연산자 우선순위(합집합 &lt; 접합 &lt; 스타)를 정한다. 지원하는 문법은 문자, <code>|</code>, 접합, <code>*</code>, 괄호뿐이고 ε과 ∅를 직접 쓰는 표기는 없다. 이 범위에서는 <code>re.fullmatch</code>와 뜻이 같으므로 표준 라이브러리를 정답지로 쓴다. 파이프라인 전체를 담느라 이 주의 <code>lab.py</code>는 다른 주보다 길다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>REGEXES</code>에 <code>(0|1)*1(0|1)(0|1)</code>을 추가하고 NFA 상태 수를 식에서 먼저 계산한 뒤 출력과 비교한다. DFA 상태 수와 3주차 N1의 DFA 상태 수가 다른 이유를 설명한다.</li>
+<li>"0이 짝수 개" DFA에 s, f를 붙인 뒤 이번에는 e를 먼저, o를 나중에 없애는 순서로 정규식을 구하고, <code>REGEXES</code>에 넣어 수락 문자열 수가 128인지 확인한다.</li>
+<li><code>x+</code>(1번 이상 반복)를 <code>star</code> 함수에 추가한다. <code>(01)+</code>가 <code>01(01)*</code>와 같은 문자열을 수락하는지 <code>re.fullmatch</code>와 대조한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>(0|1)*1(0|1)(0|1)</code>은 기호 7개, 합집합 3개, 스타 1개이므로 NFA 상태 22개다. DFA는 9개로, 3주차의 8개보다 하나 많다. 톰프슨 NFA의 시작 집합이 "아무것도 읽지 않은" 상태로 따로 남기 때문이며, 5주차의 최소화를 거치면 8개가 된다. e를 먼저 없애면 s → f가 <code>1*</code>, s → o가 <code>1*0</code>, o → f가 <code>01*</code>, o의 자기 간선이 <code>1 | 01*0</code>이 되고, 이어서 o를 없애면 <code>1*|1*0(1|01*0)*01*</code>를 얻는다. 모양은 <code>(1|01*0)*</code>와 다르지만 같은 128개를 수락한다. <code>x+</code>는 스타 조각에서 "새 시작 → 새 수락" ε 간선만 빼면 된다.</p>
+<h2>제출물</h2>
+<p>과제 1의 계산과 설명, 과제 2의 제거 과정(단계별 간선 식)과 결과, 과제 3의 고친 <code>star</code> 함수를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

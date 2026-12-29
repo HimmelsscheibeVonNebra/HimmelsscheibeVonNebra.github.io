@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 정확한 주기와 프로젝트 1 · 디지털 시계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 정확한 주기와 프로젝트 1 · 디지털 시계</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 4장 4.6~4.8, 4.12 · 5장(프로젝트: 디지털 시계·스톱워치)</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="주기 태스크 — 주기 10틱, 작업 0~2틱 · 지연 함수 — vTaskDelay 대 DelayUntil · 1000주기 오차 — 750틱 대 0틱"><figcaption>상대 지연은 작업 시간만큼 주기가 밀리고, 절대 주기는 이전 기상 시각을 기준으로 깨어나 밀리지 않습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>vTaskDelay()</code> 와 <code>xTaskDelayUntil()</code> 의 차이를 설명하고 누적 오차를 계산한다.</li>
+<li>주기 태스크를 절대 주기로 작성하고, 틱 카운트가 넘친 뒤에도 옳은 시간 비교를 쓴다.</li>
+<li>시계 프로젝트의 태스크 구성과 우선순위·주기의 근거를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 상대 지연과 절대 주기</h2>
+<p><code>vTaskDelay(n)</code> 은 부른 시점부터 n 틱 동안 블록한다. 루프 안에서 "작업 → <code>vTaskDelay(주기)</code>"로 쓰면 실제 주기는 작업 시간과 지연의 합이 된다. 작업 시간이 변하면 주기도 변하고, 오차는 주기마다 쌓인다. 더 높은 우선순위 태스크에게 밀린 시간도 그대로 더해진다.</p>
+<p><code>xTaskDelayUntil()</code> 은 이전에 깨어난 시각에 주기를 더한 절대 시각까지 블록한다. 작업 시간이 주기보다 짧기만 하면 깨어나는 시각은 처음 기준에서 주기의 배수만큼 떨어진 곳에 고정된다. 예전 이름은 <code>vTaskDelayUntil()</code> 이다.</p>
+<pre><code class="language-c">static void vTimeKeeper(void *pvParameters)
+{
+    TickType_t xLastWakeTime = xTaskGetTickCount();
+    const TickType_t xPeriod = pdMS_TO_TICKS(10);
+
+    for (;;) {
+        clock_add_10ms();
+        xTaskDelayUntil(&amp;xLastWakeTime, xPeriod);   /* xLastWakeTime 은 함수가 갱신한다 */
+    }
+}
+</code></pre>
+<p>작업이 주기를 넘겨 다음 기상 시각이 이미 지났다면 <code>xTaskDelayUntil()</code> 은 블록하지 않고 바로 돌아오며 <code>pdFALSE</code> 를 돌려준다. 태스크는 밀린 주기를 연달아 실행해 원래 시간표를 따라잡는다. 이 반환값으로 주기 초과를 감지할 수 있다.</p>
+<p>틱 카운트는 <code>TickType_t</code> 의 폭(<code>configTICK_TYPE_WIDTH_IN_BITS</code>)만큼만 세고 0 으로 돌아간다. 커널의 지연 함수는 이를 스스로 처리한다. 응용 코드에서 경과 시간을 잴 때는 <code>now - start</code> 의 부호 없는 뺄셈을 쓰면 넘침 뒤에도 옳다. <code>now &gt; start + timeout</code> 같은 비교는 넘치는 순간 틀린다.</p>
+<h2>이론 2교시 · 시계 프로젝트의 설계</h2>
+<p>프로젝트 1 은 태스크와 시간 관리만으로 시계·스톱워치를 만든다. 인터럽트 핸들러, 큐, 세마포어, 소프트웨어 타이머는 쓰지 않는다. 시:분:초를 1초마다 표시하고, 버튼 A 로 모드(시계, 스톱워치, 시간 설정)를 바꾸며, 스톱워치 해상도는 10 ms, 10분 동안의 시간 오차는 틱 한 개 이내여야 한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>태스크</th>
+<th>우선순위</th>
+<th>주기</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시간 유지</td>
+<td>높음</td>
+<td>10 ms</td>
+<td>시계와 스톱워치 카운터 갱신</td>
+</tr>
+<tr>
+<td>버튼</td>
+<td>중간</td>
+<td>20 ms</td>
+<td>폴링, 디바운스, 짧게·길게 누름 판별</td>
+</tr>
+<tr>
+<td>표시</td>
+<td>낮음</td>
+<td>100 ms</td>
+<td>현재 모드의 화면 출력</td>
+</tr>
+<tr>
+<td>하트비트</td>
+<td>낮음</td>
+<td>500 ms</td>
+<td>LED 토글</td>
+</tr>
+</tbody>
+</table></div>
+<p>시간 유지 태스크가 가장 높은 것은 주기가 가장 짧고 밀리면 안 되기 때문이다. 출력은 오래 걸릴 수 있으므로 표시 태스크는 낮게 둔다. 태스크 사이의 데이터는 전역 구조체로 공유한다. 표시 태스크가 시·분·초를 읽는 도중에 시간 유지 태스크가 끼어들면 "12:59:59"와 "13:00:00"이 섞인 값을 읽을 수 있다. 이번 프로젝트에서는 쓰는 태스크를 하나로 제한하는 정도의 임시 해법만 쓰고, 이 불편을 보고서에 기록한다. 정식 해법은 6주차의 큐와 9주차의 뮤텍스다. 버튼 폴링의 낭비는 7주차에 인터럽트로 고친다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>주기 10틱, 작업이 0, 1, 0, 2틱을 반복해서 넘기는 태스크를 <code>vTaskDelay(10)</code> 으로 돌리면 시작 시각은 0, 10, 21, 31, 43, 53 … 이고 1,000번째 주기는 10,750틱에 시작한다. 누적 오차는 750틱이다.</li>
+<li>같은 태스크를 <code>xTaskDelayUntil()</code> 로 돌리면 시작 시각은 0, 10, 20, 30, 40, 50 … 이고 1,000번째 주기는 정확히 10,000틱이다.</li>
+<li>틱이 1 ms 일 때 10분(600,000틱) 뒤 상대 지연으로 만든 시계는 558.14초를 가리켜 41.86초 늦고, 절대 주기로 만든 시계는 600.00초를 가리킨다.</li>
+<li>세 번째 작업이 25틱 걸리면 <code>xTaskDelayUntil()</code> 의 시작 시각은 0, 10, 20, 45, 45, 50, 60 이 된다. 두 번은 블록 없이 돌아와(<code>pdFALSE</code>) 밀린 주기를 따라잡고 50틱부터 원래 시간표로 돌아간다.</li>
+<li>16비트 틱 카운트에서 시작이 <code>0xFFF0</code>, 지금이 <code>0x0010</code> 이면 <code>now &gt; start</code> 는 거짓이지만 <code>(now - start)</code> 의 부호 없는 결과는 32틱으로 옳다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

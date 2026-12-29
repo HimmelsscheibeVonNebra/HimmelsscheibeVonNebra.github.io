@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 측정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 측정</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>지도에서 광화문점과 강남점 사이가 몇 km쯤일지 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 네 가지 값(도, 구면, 국지 평면, 3857)을 견준다. <code>lab.py</code>는 <code>ST_Distance</code>(geometry), <code>ST_DistanceSphere</code>, 3857에서의 <code>ST_Distance</code>, <code>ST_Azimuth</code>를 수식으로 계산하는 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TARGETS</code>에 수유점 (127.0260, 37.6380)을 더해 구면 거리와 방위각을 기록한다. 방위각이 뜻하는 방향을 말로 적는다.</li>
+<li><code>R</code>을 3857이 쓰는 6378137.0으로 바꾸면 강남점까지의 구면 거리가 얼마가 되는지 기록한다. 반지름을 어떻게 잡느냐에 따라 몇 m가 달라지는가? (이때 광화문역 91.5 m의 <code>assert</code>가 어떻게 되는지도 본다.)</li>
+<li>같은 경도 차 0.01도의 길이를 위도 0도와 60도에서 구한다. <code>haversine(126.9769, 0, 126.9869, 0)</code>처럼 호출한다. 두 값의 비를 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>수유점까지는 8633.9 m, 방위각 30.1도(북북동)다. 반지름을 6378137.0으로 바꾸면 강남점까지 9267.5 m로 10.4 m 길어진다. 광화문역까지는 91.6 m가 되어 <code>assert</code>가 실패한다. 실습 DB의 <code>ST_DistanceSphere</code>는 평균 반지름에 가까운 값을 쓴다는 뜻이다. 경도 0.01도는 적도에서 1112.0 m, 위도 60도에서 556.0 m다. cos 60° = 0.5이므로 절반이다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 값과, "4326 좌표에 <code>ST_Distance</code>를 쓴 결과를 거리라고 부를 수 없는 까닭"을 두세 문장으로 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

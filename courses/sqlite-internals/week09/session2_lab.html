@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 쿼리 플래너와 비용 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 쿼리 플래너와 비용 모델</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>src/util.c</code>의 <code>sqlite3LogEst</code>를 읽고 10, 20, 1000의 LogEst를 종이에서 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비용 표를 확인한다. <code>lab.py</code>의 <code>log_est</code>, <code>log_est_add</code>, <code>log_est_to_int</code>는 C 함수를 그대로 옮긴 것이다. 비용 식은 <code>whereLoopAddBtree</code>와 그 안에서 불리는 인덱스 처리 함수에서 핵심 항만 옮긴 모형이다. <code>ANALYZE</code> 통계에 따른 보정, 범위 조건, <code>IN</code>, 조인 순서는 다루지 않는다. <code>SZ_TAB_ROW</code>와 <code>SZ_IDX_ROW</code>는 가정한 값이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>행이 1000개인 테이블(<code>log_est(1000)</code>)에서 전체 스캔 비용과, 키당 1·10·100·500·1000행일 때의 인덱스 비용(커버링 아님)을 구해 표로 만든다. 어느 경우에 전체 스캔이 선택되는지 적는다.</li>
+<li>기본 설정에서 키당 100000행일 때 커버링 여부에 따른 비용 차이를 LogEst와 <code>log_est_to_int</code>로 바꾼 값 양쪽으로 기록한다. LogEst 13 차이가 약 몇 배인지 계산한다.</li>
+<li><code>SZ_IDX_ROW</code>를 66으로 바꿔(인덱스 항목이 테이블 행만큼 넓다고 가정) 실행한다. 어떤 <code>assert</code>가 실패하는지, 키당 524288행에서 선택이 어떻게 바뀌는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>log_est(1000)</code>은 99이고 전체 스캔은 115다. 인덱스 비용은 키당 1행 39, 10행 59, 100행 90, 500행 112, 1000행 122다. 1000행(모든 행이 같은 키)일 때만 122 &gt; 115로 전체 스캔이 선택된다. 과제 2: 189 대 176이고 정수로 바꾸면 약 491520 대 196608이다. LogEst 13은 2^1.3, 약 2.5배다. 과제 3: 인덱스를 읽는 항이 9에서 15로 커져 키당 10행의 비용이 63(커버링 56)이 되므로 <code>cost_index_eq(r_size, 33, False) == 61</code>을 확인하는 줄이 실패한다. 키당 524288행의 인덱스 비용은 216으로 전체 스캔과 같아지고, "더 쌀 때만 인덱스" 규칙에 따라 전체 스캔으로 바뀐다. 넓은 인덱스는 좁은 인덱스보다 덜 매력적이다.</p>
+<h2>제출물</h2>
+<p>손으로 구한 LogEst 세 개, 과제 1의 표, 과제 2·3의 수치와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

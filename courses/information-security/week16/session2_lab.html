@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 사고 대응과 법·윤리, 총정리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 사고 대응과 법·윤리, 총정리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>make_log</code>가 만드는 네 종류의 기록(평소 로그인, 한 계정에 빠른 반복, 여러 계정에 느린 시도, 반복 실패 뒤 성공)을 읽고, 규칙 1과 규칙 2가 각각 어느 것을 잡을지 예상한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 경보 네 건의 시각과 종류를 대조한다. 로그는 고정된 시드로 만든 합성 자료이고 주소는 문서 예시용 대역이다. 실제 시스템의 로그를 허가 없이 수집하거나 분석하지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>THRESHOLD</code>를 3으로, 다시 1로 바꿔 경보 목록을 기록한다(경보 목록을 고정한 <code>assert</code>는 잠시 주석 처리한다). 새로 생긴 경보가 어느 주소의 것인지, 내부 주소(10.0.0.x)에 경보가 생기는지 확인하고 오탐과 미탐의 균형을 설명한다.</li>
+<li>한 계정에 여러 주소에서 실패가 몰리는 경우를 잡는 규칙 3을 추가한다(한 계정에 600초 안에 서로 다른 주소 4개에서 실패). 이 유형의 기록을 <code>make_log</code>에 직접 추가해 시험한다.</li>
+<li>경보 네 건에 대해 사고 대응 기록을 작성한다. 경보마다 심각도, 처음 확인할 것, 봉쇄 조치, 사후에 고칠 통제를 한 줄씩 적는다. 이 조치들 가운데 허가가 필요한 것과 그 허가를 누가 내리는지도 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 경보는 116초 203.0.113.7 반복 실패, 380초 198.51.100.9 여러 계정 시도, 620초 192.0.2.44 반복 실패, 640초 192.0.2.44 실패 뒤 성공의 네 건이고 내부 주소의 오탐은 없다. 과제 1에서 기준이 3이면 경보는 다섯 건이 된다. 198.51.100.9 가 340초에 규칙 1에도 걸리고, 다른 경보는 108초와 610초로 빨라지며, 내부 주소의 경보는 없다. 기준이 1이면 경보가 14건으로 늘고 한 번 틀린 내부 사용자까지 경보가 된다. 기준을 낮추면 빨리, 많이 잡지만 처리할 수 없는 양의 오탐이 따라온다. 과제 3에서 가장 급한 것은 실패 뒤 성공이다. 해당 계정의 세션을 끊고 비밀번호를 바꾸게 하며 그 계정이 한 일을 로그로 확인한다. 주소 차단과 계정 잠금 같은 조치는 운영 책임자의 권한과 절차에 따라 하고, 상대 주소의 기기를 역으로 조사하거나 접속해 보는 일은 하지 않는다.</p>
+<p>기말 평가는 전 범위에서 낸다. 9~16주차의 판서 예제와 같은 형식의 판정 문제, 그리고 작은 시스템 설명을 주고 위협, 통제, 남는 위험을 쓰게 하는 서술 문제로 구성한다.</p>
+<h2>제출물</h2>
+<p>과제 1의 경보 표와 설명, 과제 2의 규칙과 시험 출력, 과제 3의 대응 기록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

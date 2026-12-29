@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 구조체와 배열 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 구조체와 배열</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>STRUCTS</code> 의 네 구조체에 대해 필드의 오프셋, 여백의 위치, 전체 크기를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 모형은 네 가지 타입만 아는 단순화한 배치 계산기다. 실제 컴파일러의 값은 Assembly Lab 11장의 <code>padding</code> 예제에서 C 의 <code>sizeof</code>·<code>offsetof</code> 와 NASM 상수를 나란히 찍어 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>{ char a; short b; char c; int d; }</code> 의 배치를 계산하고, 같은 필드를 크기가 가장 작아지도록 다시 늘어놓아 <code>layout()</code> 으로 확인한다.</li>
+<li>기저 <code>0x804a000</code> 에서 <code>struct loose v[4]</code> 의 <code>v[2].b</code> 와 <code>int g[3][4]</code> 의 <code>g[1][2]</code> 의 주소를 구한다. <code>v[i].b</code> 에 접근하는 NASM 코드를 <code>i</code> 가 <code>ecx</code> 에 있다고 하고 두세 줄로 쓴다.</li>
+<li><code>NODES</code> 의 마지막 노드 뒤에 오프셋 16 에 놓인 값 100 의 노드를 잇고, 지나간 주소의 열과 합을 기록한다. <code>assert</code> 는 새 값에 맞게 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: 오프셋은 <code>a</code> 0, <code>b</code> 2, <code>c</code> 4, <code>d</code> 8 이고 크기는 12 다. <code>int d; short b; char a; char c;</code> 로 놓으면 오프셋 0, 4, 6, 7 에 크기 8 로 여백이 없다. 과제 2: <code>v[2].b</code> 는 <code>0x804a000 + 2×12 + 4 = 0x804a01c</code>, <code>g[1][2]</code> 는 <code>0x804a000 + 16 + 8 = 0x804a018</code> 이다. 코드의 한 예는 <code>lea eax, [ecx+ecx*2]</code>(3배) 뒤 <code>mov eax, [v+eax*4+loose.b]</code> 다. 과제 3: 지나간 주소는 <code>0x804a000</code>, <code>0x804a018</code>, <code>0x804a008</code>, <code>0x804a010</code> 이고 합은 142 다.</p>
+<h2>제출물</h2>
+<p>네 구조체의 배치 그림, 과제 1·2의 계산과 코드, 과제 3의 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

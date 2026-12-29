@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 람다와 스트림 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 람다와 스트림</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 2의 실행 기록을 먼저 손으로 적는다. <code>filter</code>를 다섯 번 다 한 뒤 <code>map</code>을 한다고 예상했다면 어디서 달라지는지 본다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 기록과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 파이썬 제너레이터로 "최종 연산이 원소를 하나씩 끌어당긴다"는 동작을 흉내 냈다. Java 스트림의 내부 구현은 이와 다르고, 병렬 스트림은 모형에 없다. 같은 기록을 JDK 25에서 확인한다.</p>
+<pre><code class="language-java">// Lazy.java  —  java Lazy.java
+import java.util.*;
+import java.util.stream.*;
+
+public class Lazy {
+    record Stu(String name, String dept, double gpa) {}
+
+    public static void main(String[] args) {
+        List&lt;Stu&gt; list = List.of(new Stu(&quot;kim&quot;, &quot;CS&quot;, 3.9), new Stu(&quot;lee&quot;, &quot;EE&quot;, 3.2), new Stu(&quot;park&quot;, &quot;CS&quot;, 3.6),
+                                 new Stu(&quot;choi&quot;, &quot;EE&quot;, 3.8), new Stu(&quot;han&quot;, &quot;CS&quot;, 2.9));
+        Stream&lt;String&gt; pipeline = list.stream()
+            .filter(s -&gt; { System.out.println(&quot;filter(&quot; + s.name() + &quot;)&quot;); return s.gpa() &gt;= 3.5; })
+            .map(s -&gt; { System.out.println(&quot;map(&quot; + s.name() + &quot;)&quot;); return s.name(); })
+            .sorted();
+        System.out.println(&quot;최종 연산 전&quot;);            // 이 줄이 가장 먼저 출력된다
+        System.out.println(pipeline.toList());         // [choi, kim, park]
+        System.out.println(list.stream()
+            .collect(Collectors.partitioningBy(s -&gt; s.gpa() &gt;= 3.0, Collectors.counting())));   // {false=1, true=4}
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>첫 파이프라인에서 <code>sorted()</code>를 <code>map</code> 앞으로 옮긴다(<code>filter → sorted → map</code>). 실행 기록이 어떻게 달라지는지 예상하고 <code>lab.py</code>에서 확인한다. 튜플은 이름, 학과, 평점 순으로 비교된다.</li>
+<li><code>limit(2)</code>를 <code>limit(1)</code>과 <code>limit(0)</code>으로 바꿔 <code>filter</code>가 호출된 횟수를 기록한다.</li>
+<li><code>Lazy.java</code>에 학과별 평균 평점(<code>groupingBy</code>와 <code>averagingDouble</code>)과 최고 평점 학생(<code>max</code>와 <code>Comparator.comparingDouble</code>)을 추가한다. <code>pipeline.toList()</code>를 한 번 더 호출했을 때의 예외도 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>sorted</code>를 앞으로 옮기면 <code>filter</code>가 다섯 번 모두 끝난 뒤에야 <code>map</code>이 시작된다. 기록은 <code>filter(kim) filter(lee) filter(park) filter(choi) filter(han) map(choi) map(kim) map(park)</code>이고 결과는 같다. <code>sorted</code>가 앞 단계의 원소를 전부 모아야 첫 원소를 내보낼 수 있기 때문이다. <code>limit(1)</code>은 첫 원소 kim이 통과하자마자 멈추므로 <code>filter</code>는 1번, <code>limit(0)</code>은 0번이다. Java에서 학과별 평균은 <code>{EE=3.5, CS=3.466666666666667}</code>처럼 반올림 없이 출력되고(<code>HashMap</code>이라 순서는 보장되지 않는다), 최고 평점은 kim이다. 스트림을 다시 쓰면 <code>IllegalStateException</code>이 난다.</p>
+<h2>제출물</h2>
+<p>세 파이프라인의 실행 기록, <code>limit</code> 실험표, 집계를 추가한 <code>Lazy.java</code>와 실행 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

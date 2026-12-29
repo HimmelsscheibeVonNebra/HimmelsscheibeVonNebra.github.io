@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 기말고사: 9~15주 복습과 모의문제 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 기말고사: 9~15주 복습과 모의문제</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 다섯 묶음을 종이에서 먼저 푼다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 주차별 출력 한 줄씩과 대조하고, 다른 값이 나온 줄은 해당 주차의 교안으로 돌아가 다시 계산한다. <code>lab.py</code>는 9~15주의 계산을 작은 함수 다섯 개로 다시 구현한 것이어서, 각 함수가 몇 주차의 어떤 식인지 주석으로 적어 보는 것도 복습이 된다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>LEARNING_RATE</code>를 0.25로 바꿔 두 걸음의 w와 손실을 예측한 뒤 확인한다. 손실이 줄지 않는 이유를 그림으로 설명한다. 원래 값 0.1로 되돌리고 <code>gd_steps(0.0, 4)</code>를 출력해 네 걸음의 손실이 몇 배씩 줄어드는지 구한다.</li>
+<li><code>SCORES</code>를 <code>[1.0, 2.0, 5.0]</code>으로 바꿨을 때 마스크 뒤의 가중치를 손으로 계산하고, 파일 끝에 <code>print(masked_softmax([1.0, 2.0, 5.0], MASK))</code>를 추가해 비교한다. <code>softmax_t(LOGITS, 0.5)</code>도 같은 방법으로 확인한다.</li>
+<li>이론 교안의 연결 표 다섯 줄 가운데 세 줄을 골라, 전반부 실습의 값과 후반부 실습의 값을 하나씩 들어 연결을 설명한다(예: 1주의 <code>가</code> = EA B0 80과 14주의 토큰 수).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>학습률 0.25에서는 w가 0 → 4 → 0으로 정답 2의 양쪽을 오가고 손실은 16에서 변하지 않는다. 한 걸음이 최저점까지 거리의 정확히 두 배이기 때문이다. 학습률 0.1에서는 손실이 16, 0.64, 0.0256, 0.001024로 걸음마다 25분의 1이 되고 w는 1.6, 1.92, 1.984로 2에 다가간다. 점수 [1, 2]의 소프트맥스는 [1/(1 + e), e/(1 + e)] ≈ [0.269, 0.731]이고 가려진 셋째는 0이다. logit [ln 4, 0]을 T=0.5로 나누면 [ln 16, 0]이므로 확률은 [16/17, 1/17] ≈ [0.941, 0.059]다. 과제 3은 값과 함께 "같은 문제의 어느 층인가"를 밝히면 된다. 예를 들어 2주의 float32 한 개는 4바이트이고 15주의 int8 한 개는 1바이트이며, 둘 다 실수를 유한한 비트로 근사한다.</p>
+<h2>제출물</h2>
+<p>판서 예제의 손 풀이, 과제 1·2의 출력과 설명, 과제 3의 연결 설명 세 개를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

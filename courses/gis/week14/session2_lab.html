@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 공간 분석 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 공간 분석</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>"한쪽에 몰림" 격자의 모런 I를 이론 교안의 판서 예제 2처럼 손으로 계산한다. <code>POINTS</code>를 모눈종이에 찍고 반지름 1.5인 원을 그려 가며 핵심 점을 먼저 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 견준다. <code>lab.py</code>의 <code>dbscan</code>은 <code>ST_ClusterDBSCAN</code>과 같은 규칙(자신을 포함해 세기, 잡음은 번호 없음)을 따르는 모형이다. 군집 번호가 매겨지는 순서는 실제와 다를 수 있다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>GRIDS</code>에 세 격자를 더해 모런 I를 기록한다: 위 두 행이 1이고 아래 두 행이 0인 격자, 왼쪽 위 한 칸만 5이고 나머지가 0인 격자, 열마다 1, 0, 1, 0이 번갈아 놓인 격자(<code>[[1, 0, 1, 0]] * 4</code>).</li>
+<li><code>EPS, MINPOINTS</code>를 1.0, 2로 바꿔 군집과 잡음을 기록한다(<code>assert</code>는 값에 맞게 고친다). 1.5, 4로도 실행해 1.5, 3일 때와 무엇이 같고 무엇이 다른지 적는다.</li>
+<li><code>eps</code>를 3.5로 키웠을 때 (5, 5)가 군집 0에 드는 까닭을 거리로 설명하고, (12, 1)이 끝까지 잡음으로 남으려면 <code>eps</code>가 얼마보다 작아야 하는지 가장 가까운 점까지의 거리로 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>위아래로 나뉜 격자는 좌우로 나뉜 격자를 돌려놓은 것이라 똑같이 0.6667이다. 한 칸만 5인 격자는 −0.0222로 0에 가깝다. 높은 칸이 하나뿐이라 모였다고도 엇갈렸다고도 할 수 없다. 열이 번갈아 놓인 격자는 0이다. 세로 이웃은 모두 같고(+) 가로 이웃은 모두 다르며(−) 그 수가 12쌍씩 같아 서로 지워진다. <code>eps</code> 1.0, <code>minpoints</code> 2이면 군집은 (1, 1)·(2, 1)과 (8.5, 9)·(9, 8.2)·(9.4, 9.3) 두 개이고 잡음이 6개다. 1.5, 4이면 군집과 잡음은 1.5, 3일 때와 같지만 (1, 1), (8, 8), (9.4, 9.3)이 핵심 점에서 경계 점으로 바뀐다. (5, 5)에서 (3.4, 2.8)까지는 약 2.72로 3.5보다 가깝고 (3.4, 2.8)이 그때는 핵심 점이다. (12, 1)에서 가장 가까운 점은 (9, 8.2)로 약 7.8 떨어져 있으므로 <code>eps</code>가 그보다 작으면 잡음이다.</p>
+<h2>제출물</h2>
+<p>격자 일곱 개의 모런 I 표, 매개변수 세 벌의 DBSCAN 결과, 과제 3의 거리 계산을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

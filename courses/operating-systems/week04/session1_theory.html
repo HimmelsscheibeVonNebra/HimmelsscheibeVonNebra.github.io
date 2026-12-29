@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · CPU 스케줄링 1 · 기본 정책 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · CPU 스케줄링 1 · 기본 정책</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 스케줄링 지표, FCFS, SJF, SRTF, 라운드 로빈</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="작업 — A0/8 B1/4 C2/9 D3/5 · 정책 — SRTF: 남은 시간 최소 · 결과 — 평균 반환 13.00"><figcaption>같은 작업 집합이라도 어떤 정책으로 고르느냐에 따라 평균 반환 시간과 응답 시간이 달라집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>반환 시간과 응답 시간을 정의하고 간트 차트에서 계산한다.</li>
+<li>FCFS, SJF, SRTF, 라운드 로빈의 선택 규칙과 선점 여부를 설명한다.</li>
+<li>같은 작업 집합에 네 정책을 적용해 지표를 비교하고 차이의 원인을 말한다.</li>
+</ul>
+<h2>이론 1교시 · 지표와 비선점 정책</h2>
+<p>스케줄러는 준비 상태의 프로세스 가운데 다음에 실행할 것을 고른다. 정책을 비교하려면 지표가 필요하다. <strong>반환 시간</strong>은 완료 시각에서 도착 시각을 뺀 값이고, <strong>응답 시간</strong>은 처음 CPU 를 받은 시각에서 도착 시각을 뺀 값이다. 일괄 처리에서는 반환 시간이, 대화형 작업에서는 응답 시간이 중요하다. 그 밖에 처리량, CPU 사용률, 공정성도 본다.</p>
+<p><strong>FCFS</strong>(선입 선처리)는 도착한 순서대로 끝까지 실행한다. 구현이 간단하지만 긴 작업 뒤에 짧은 작업들이 줄을 서면 평균 반환 시간이 크게 나빠진다. 이를 호위 효과라고 한다. <strong>SJF</strong>(최단 작업 우선)는 CPU 가 빌 때 실행 시간이 가장 짧은 작업을 고른다. 모든 작업이 동시에 도착한 경우 비선점 정책 가운데 평균 반환 시간이 가장 작다. 그러나 긴 작업이 먼저 도착해 실행을 시작하면, 뒤에 온 짧은 작업은 기다릴 수밖에 없다.</p>
+<p>두 정책 모두 <strong>비선점</strong>이다. 실행을 시작한 작업은 스스로 끝나거나 대기 상태가 될 때까지 CPU 를 내놓지 않는다.</p>
+<h2>이론 2교시 · 선점 정책</h2>
+<p><strong>SRTF</strong>(최소 잔여 시간 우선)는 SJF 의 선점형이다. 새 작업이 도착할 때마다 남은 실행 시간을 비교해, 더 짧은 작업이 있으면 실행 중인 작업을 멈추고 바꾼다. 평균 반환 시간은 가장 좋지만 두 가지 약점이 있다. 실행 시간을 미리 알아야 하고, 짧은 작업이 계속 들어오면 긴 작업이 굶는다.</p>
+<p><strong>라운드 로빈(RR)</strong> 은 준비 큐의 맨 앞 작업에 <strong>시간 할당량</strong>만큼 CPU 를 주고, 다 쓰면 큐의 맨 뒤로 보낸다. 실행 시간을 몰라도 되고 모든 작업이 빨리 첫 차례를 받으므로 응답 시간이 좋다. 대신 모든 작업의 완료가 늦춰져 평균 반환 시간은 나쁘다. 할당량을 줄이면 응답 시간은 좋아지지만 문맥 교환이 잦아지고, 늘리면 FCFS 에 가까워진다.</p>
+<p>실습 모형은 시간을 1단위씩 진행하고 문맥 교환 비용을 0으로 둔다. RR 에서 어떤 시각에 새 작업의 도착과 할당량 소진이 겹치면 새 작업을 큐에 먼저 넣는다. 이 규칙은 교재마다 다를 수 있으므로 손 계산을 할 때 먼저 정해 둔다.</p>
+<h2>판서 예제</h2>
+<p>작업 (이름, 도착, 실행 시간) 은 A(0, 8), B(1, 4), C(2, 9), D(3, 5), RR 의 할당량은 2다.</p>
+<ol>
+<li>FCFS 의 완료 시각은 A 8, B 12, C 21, D 26 이다. 평균 반환 시간은 (8 + 11 + 19 + 23) / 4 = 15.25, 평균 응답 시간은 (0 + 7 + 10 + 18) / 4 = 8.75 다.</li>
+<li>SJF 는 A 가 끝난 뒤 B, D, C 순서로 고른다. 평균 반환 시간 14.25, 평균 응답 시간 7.75.</li>
+<li>SRTF 는 시각 1에 B(4) 가 A(남은 7) 를 선점한다. 간트 차트는 A 1칸, B 4칸, D 5칸, A 7칸, C 9칸이고 평균 반환 시간은 (17 + 4 + 24 + 7) / 4 = 13.00, 평균 응답 시간은 4.25 다.</li>
+<li>RR 의 간트 차트는 <code>AABBCCAADDBBCCAADDCCAADCCC</code> 이다. 평균 응답 시간은 (0 + 1 + 2 + 5) / 4 = 2.00 으로 가장 좋고, 평균 반환 시간은 19.25 로 가장 나쁘다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

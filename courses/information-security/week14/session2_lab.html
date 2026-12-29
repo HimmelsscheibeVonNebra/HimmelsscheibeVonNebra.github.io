@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 웹 보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 웹 보안</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SAMPLES</code>의 다섯 문자열을 손으로 인코딩해 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 인코딩 표, "브라우저가 보는 태그" 표, 출처 판정, 토큰 검사를 차례로 대조한다. 시험 문자열은 인코딩 함수를 검사하기 위한 것이고, 프로그램은 문자열을 해석기 모형에 넣어 볼 뿐 어떤 페이지도 열지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>이미 인코딩된 문자열 <code>&amp;lt;</code>를 <code>escape_html</code>에 넣은 결과를 기록한다. 이것이 올바른 동작인 이유와, 인코딩을 저장 시점과 출력 시점에 두 번 하면 생기는 문제를 적는다.</li>
+<li>속성에 따옴표를 빼고 <code>&lt;input value={…}&gt;</code> 꼴로 <code>x autofocus</code>를 인코딩해 넣은 뒤 <code>Shape</code>로 속성 목록을 출력한다. 인코딩했는데도 속성이 늘어나는 이유를 설명하고 템플릿을 고친다.</li>
+<li><code>origin</code>으로 <code>https://SHOP.example.kr/</code>과 <code>https://shop.example.kr.evil.example/</code>을 기준 출처와 견준다. 그다음 <code>safe_url</code>에 <code>HTTPS://example.kr</code>, <code>javascript:alert(1)</code>, <code>/relative/path</code>를 넣어 보고, 사이트 안의 상대 경로도 허용하도록 고친 뒤 시험을 추가한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 인코딩 5건이 표준 라이브러리 <code>html.escape</code>와 일치하고, 인코딩 뒤에는 태그가 p 하나, 속성이 value 하나이며, 출처는 네 개 중 하나만 같고, 토큰은 세 경우 중 올바른 것 하나만 통과한다. 과제 1의 결과는 <code>&amp;amp;lt;</code>다. 사용자가 입력한 글자 <code>&amp;lt;</code>를 화면에 그대로 보여 주는 올바른 결과이며, 같은 값을 두 번 인코딩하면 원래 <code>&lt;</code>였던 글자가 <code>&amp;lt;</code>로 보이게 된다. 과제 2에서는 속성이 value(값 <code>x</code>)와 autofocus 두 개로 나뉜다. 따옴표가 없으면 공백이 속성의 경계가 되는데 공백은 인코딩 대상이 아니기 때문이다. 속성값은 항상 따옴표로 감싼다. 과제 3에서 호스트 이름은 대소문자를 가리지 않으므로 첫째는 같은 출처이고, 둘째는 호스트가 <code>shop.example.kr.evil.example</code>로 전혀 다른 사이트다. 앞부분이 같다는 이유로 출처를 문자열의 시작 부분만 견주어 판정하면 안 된다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 출력과 설명, 과제 3의 고친 <code>safe_url</code>과 시험을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

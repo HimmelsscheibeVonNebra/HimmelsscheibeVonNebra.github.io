@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 공간 관계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 공간 관계</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 내부·경계·외부, DE-9IM, 교차·포함·인접 술어 · <code>ST_Relate</code>, <code>ST_Intersects</code>, <code>ST_Contains</code>, <code>ST_Within</code>, <code>ST_Covers</code>, <code>ST_Touches</code>, <code>ST_Crosses</code>, <code>ST_Overlaps</code>, <code>ST_Equals</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 도형 — 구역(면)과 경계 위의 점 · 행렬 — ST_Relate → F0FFFF212 · 술어 — Covers 참, Contains 거짓"><figcaption>두 도형의 관계는 내부·경계·외부가 만나는 방식 아홉 칸으로 적으며, 이름 붙은 술어는 그 행렬의 특정 무늬입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>도형의 내부·경계·외부를 구별하고 DE-9IM 행렬을 읽는다.</li>
+<li>질문에 맞는 술어를 골라 질의한다.</li>
+<li>경계 위의 점에서 <code>ST_Contains</code>와 <code>ST_Covers</code>의 답이 갈리는 까닭을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 내부·경계·외부와 DE-9IM</h2>
+<p>모든 도형은 평면을 내부, 경계, 외부 셋으로 나눈다. 면의 경계는 고리(테두리와 구멍의 테두리)이고 내부는 그 안쪽이다. 선의 경계는 양 끝점이고 내부는 나머지다. 점은 경계가 없고 점 자체가 내부다.</p>
+<p>DE-9IM은 두 도형 a, b의 내부(I)·경계(B)·외부(E)가 서로 만나는 부분의 차원을 3×3 표로 적는다. 칸의 값은 만나지 않으면 F, 점으로 만나면 0, 선으로 만나면 1, 면으로 만나면 2다. 표를 행 순서로 이어 붙인 9글자가 <code>ST_Relate(a, b)</code>의 결과다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>a \ b</th>
+<th>내부</th>
+<th>경계</th>
+<th>외부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>내부</td>
+<td>II</td>
+<td>IB</td>
+<td>IE</td>
+</tr>
+<tr>
+<td>경계</td>
+<td>BI</td>
+<td>BB</td>
+<td>BE</td>
+</tr>
+<tr>
+<td>외부</td>
+<td>EI</td>
+<td>EB</td>
+<td>EE</td>
+</tr>
+</tbody>
+</table></div>
+<p>점 a가 면 b의 내부에 있으면 <code>0FFFFF212</code>다. 점의 내부(점 자체)가 면의 내부와 0차원으로 만나고(첫 글자 0), 점에는 경계가 없어 둘째 줄은 FFF이며, 점의 바깥에는 면의 내부(2)·경계(1)·외부(2)가 모두 남는다. 점이 면의 경계 위에 있으면 <code>F0FFFF212</code>, 바깥에 있으면 <code>FF0FFF212</code>다.</p>
+<h2>이론 2교시 · 이름 붙은 술어</h2>
+<p>자주 쓰는 무늬에는 이름이 있다.</p>
+<ul>
+<li><code>ST_Intersects(a, b)</code> — 한 점이라도 함께 가진다. <code>ST_Disjoint</code>의 반대다.</li>
+<li><code>ST_Contains(a, b)</code> — b의 어떤 점도 a의 외부에 없고, 두 도형의 내부가 적어도 한 점에서 만난다. <code>ST_Within(b, a)</code>와 같다.</li>
+<li><code>ST_Covers(a, b)</code> — b의 어떤 점도 a의 외부에 없다. 경계 위에만 있어도 참이다.</li>
+<li><code>ST_Touches(a, b)</code> — 만나지만 내부끼리는 만나지 않는다(경계에서만 닿는다).</li>
+<li><code>ST_Overlaps(a, b)</code> — 차원이 같은 두 도형이 내부를 일부 함께 갖되 서로를 포함하지 않는다.</li>
+<li><code>ST_Crosses(a, b)</code> — 선이 면을 가로지르거나 두 선이 한 점에서 엇갈리는 경우처럼, 내부가 만나되 한쪽이 다른 쪽에 다 들어가지 않는다.</li>
+<li><code>ST_Equals(a, b)</code> — 같은 점 집합이다.</li>
+</ul>
+<pre><code class="language-sql">SELECT c.name, n.name                       -- 도시가 속한 나라
+FROM city c JOIN country n ON ST_Covers(n.geom, c.geom);
+
+SELECT a.name, b.name                       -- 국경을 맞댄 나라
+FROM country a JOIN country b ON a.name &lt; b.name AND ST_Touches(a.geom, b.geom);
+</code></pre>
+<p>경계 위의 점은 <code>ST_Contains</code>로는 어느 면에도 들지 않고 <code>ST_Covers</code>로는 닿은 면 모두에 든다. 무엇이 맞는지는 질문이 정한다. 또 실제 자료에서는 이웃한 나라의 경계선이 조금 어긋나 겹치거나 떨어져 있을 수 있고, 그러면 <code>ST_Touches</code>가 거짓이 된다. 술어의 답이 현실과 다르면 정의와 자료를 함께 의심한다.</p>
+<p><code>lab.py</code>는 점과 면의 위치를 광선 투사로 판정하고, 면과 면은 축에 나란한 직사각형만 다룬다. 임의의 도형 쌍에 대한 DE-9IM 계산은 구현하지 않았다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>구역은 (0 0)–(8 6) 직사각형이고 구멍은 (3 2)–(5 4)다. 점 (2, 3)은 내부(<code>0FFFFF212</code>), 점 (8, 3)은 경계(<code>F0FFFF212</code>), 점 (9, 9)는 외부(<code>FF0FFF212</code>)다.</li>
+<li>점 (4, 3)은 구멍 안이므로 면의 외부이고, 점 (3, 3)은 구멍의 테두리 위이므로 면의 경계다.</li>
+<li>경계 위의 점 (8, 3)에 대해 <code>ST_Covers(면, 점)</code>은 참, <code>ST_Contains(면, 점)</code>과 <code>ST_Within(점, 면)</code>은 거짓, <code>ST_Intersects</code>는 참이다.</li>
+<li>직사각형 A (0 0)–(4 4)와 B (4 0)–(8 4)는 변을 맞대어 Touches, A와 C (4 4)–(6 6)은 꼭짓점 하나로 Touches, A와 D (2 2)–(6 6)은 Overlaps, A와 E (1 1)–(2 2)는 A가 Contains다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 튜링 기계와 변형 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 튜링 기계와 변형</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 튜링 기계의 정의, 형상, 인식과 판정, 다중 테이프·비결정적 튜링 기계</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="테이프 — 0011 · 전이 — 0 을 X 로, 짝인 1 을 Y 로 · 결과 — 13걸음 뒤 수락하고 정지"><figcaption>튜링 기계는 테이프를 읽고 쓰며 좌우로 움직이고, 수락하거나 거부하거나 멈추지 않습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>튜링 기계를 7-튜플로 쓰고 형상의 열로 계산을 추적한다.</li>
+<li>"인식한다"와 "판정한다"의 차이를 정지 여부로 설명한다.</li>
+<li>다중 테이프·비결정적 튜링 기계가 단일 테이프 기계와 같은 언어 족을 인식함을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 튜링 기계</h2>
+<p><strong>튜링 기계(TM)</strong> 는 M = (Q, Σ, Γ, δ, q0, q_accept, q_reject)이다. Σ는 입력 알파벳(빈칸 기호 ␣를 포함하지 않는다), Γ는 테이프 알파벳(Σ ⊆ Γ, ␣ ∈ Γ), δ : Q × Γ → Q × Γ × {L, R}은 전이 함수이고 q_accept ≠ q_reject이다. 테이프는 오른쪽으로 무한하며 처음에는 입력이 왼쪽 끝부터 쓰여 있고 나머지는 빈칸이다. 한 걸음에 머리 아래 기호를 읽고, 기호를 쓰고, 한 칸 움직이고, 상태를 바꾼다. 왼쪽 끝에서 L로 움직이면 제자리에 머문다. q_accept나 q_reject에 들어가면 즉시 멈춘다.</p>
+<p>유한 오토마타·PDA와 다른 점: 테이프에 쓸 수 있고, 머리가 양쪽으로 움직이며, 입력을 다 읽는다고 끝나지 않고 수락·거부 상태에 들어가야 끝난다. 그래서 결과가 세 가지다 — 수락, 거부, <strong>멈추지 않음</strong>.</p>
+<p><strong>형상</strong>은 테이프 내용, 머리 위치, 상태를 합친 것으로, u q v(머리가 v의 첫 기호 위, 상태 q)로 쓴다. M이 w를 수락한다는 것은 시작 형상 q0 w에서 수락 형상에 이르는 형상의 열이 있다는 뜻이다. L(M)은 M이 수락하는 문자열의 집합이며, M은 L(M)을 <strong>인식한다</strong>고 한다. M이 모든 입력에서 멈추면 M은 L(M)을 <strong>판정한다</strong>고 한다. 인식만 하는 기계는 언어에 속하지 않는 입력에서 영원히 돌 수 있다.</p>
+<h2>이론 2교시 · 변형과 강건성</h2>
+<p><strong>다중 테이프 TM</strong>은 테이프와 머리가 k개다. <strong>정리:</strong> 모든 다중 테이프 TM에는 같은 언어를 인식하는 단일 테이프 TM이 있다. 증명 스케치: k개 테이프의 내용을 구분 기호로 이어 한 테이프에 적고 머리 위치는 표시한 기호로 나타낸다. 한 걸음을 흉내 내려면 테이프 전체를 훑어 표시된 기호를 읽고, 다시 훑어 고친다. t걸음 계산을 O(t²)걸음으로 흉내 낸다(t(n) ≥ n일 때).</p>
+<p><strong>비결정적 TM</strong>은 δ : Q × Γ → P(Q × Γ × {L, R})이고, 수락하는 계산 가지가 하나라도 있으면 수락한다. <strong>정리:</strong> 모든 비결정적 TM에는 같은 언어를 인식하는 결정적 TM이 있다. 증명 스케치: 계산 트리를 너비 우선으로 탐색한다(깊이 우선은 무한한 가지에 빠질 수 있다). 이 흉내는 걸음 수가 지수적으로 늘어나며, 이보다 본질적으로 빠른 방법이 있는지가 14주차의 P 대 NP 문제와 이어진다.</p>
+<p>이 밖에 양쪽으로 무한한 테이프, 제자리에 머무는 이동 등 어떤 합리적인 변형도 인식하는 언어의 범위를 바꾸지 않는다. 모형의 세부에 답이 좌우되지 않는다는 이 강건성이 다음 주의 처치–튜링 논제를 뒷받침한다. 반면 <strong>걸음 수</strong>는 모형에 따라 달라진다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>{0^n 1^n | n ≥ 0}을 판정하는 기계: q0에서 0을 X로 바꾸고 오른쪽으로(q1), q1에서 0과 Y를 지나 첫 1을 Y로 바꾸고 왼쪽으로(q2), q2에서 X를 만나면 한 칸 오른쪽으로 가 q0. q0에서 Y를 보면 q3로 가서 Y만 지나 빈칸이면 수락. 표에 없는 경우는 모두 거부(q_reject로 가는 전이를 생략한 것)다.</li>
+<li>입력 0011의 형상 열은 <code>[q0]0011</code>, <code>X[q1]011</code>, <code>X0[q1]11</code>, <code>X[q2]0Y1</code>, <code>[q2]X0Y1</code>, <code>X[q0]0Y1</code>, <code>XX[q1]Y1</code>, <code>XXY[q1]1</code>, <code>XX[q2]YY</code>, <code>X[q2]XYY</code>, <code>XX[q0]YY</code>, <code>XXY[q3]Y</code>, <code>XXYY[q3]_</code>에 이어 13걸음째에 수락 상태로 들어간다(<code>[q]</code>는 머리가 바로 뒤 기호 위에 있음을, <code>_</code>는 빈칸을 뜻한다).</li>
+<li>0^n 1^n에 대한 걸음 수는 n = 0, 1, …, 6에서 1, 5, 13, 25, 41, 61, 85로 2n² + 2n + 1이다. 짝을 하나 지울 때마다 테이프를 왕복하므로 입력 길이의 제곱에 비례한다.</li>
+<li>거부 예: 001은 7걸음, 0101은 4걸음, 10은 0걸음(첫 기호에서 바로) 만에 거부한다. 이 기계는 모든 입력에서 멈추므로 판정기다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

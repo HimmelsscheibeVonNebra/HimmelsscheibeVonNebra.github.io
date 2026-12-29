@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · containerd 2: shim과 task · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · containerd 2: shim과 task</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>PID, 부모 PID, 이름의 세 칸짜리 표를 그린다. init(1), containerd(100), shim(200), <code>runc create</code>(250), <code>runc init</code>(300)을 적고, <code>runc create</code>가 끝난 뒤 300의 부모 칸을 고친다. 이어서 containerd 종료, nginx 종료를 차례로 반영한 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>Table</code>은 프로세스 표와 세 가지 규칙(고아는 가장 가까운 subreaper 조상에게, 종료하면 좀비, 부모가 <code>wait</code>하면 사라짐)만 가진 모형이다. PID namespace, 프로세스 그룹, 시그널 전달 과정은 없고 PID는 설명용 숫자다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>docker exec</code>를 흉내 낸다. <code>start_container(True)</code> 뒤에 <code>spawn(260, "runc exec", 200)</code>, <code>spawn(310, "sh", 260)</code>을 하고 260을 종료시킨다. 310의 부모와, 그 뒤 310이 종료했을 때 shim의 <code>wait</code> 결과를 기록한다.</li>
+<li>nginx가 살아 있는 상태에서 shim(200)을 종료 상태 137로 끝내고 nginx의 부모가 누구로 바뀌는지 기록한다. 이때 종료 코드를 containerd에 알려 줄 프로세스가 남아 있는지 적는다.</li>
+<li><code>SIGTERM</code>(15번)으로 끝난 프로세스의 종료 코드를 계산하고, 5주차의 <code>docker stop</code> 유예 시간과 연결해 137과 어떻게 구별되는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>runc exec</code>가 끝나면 310의 부모는 200이 되고 shim은 <code>(260, 0)</code>을 수거한다. 310이 끝나면 <code>(310, 0)</code>을 수거하며, 이 종료는 주 프로세스가 아니므로 컨테이너 상태를 바꾸지 않는다. shim이 죽으면 nginx의 부모는 1이 된다. 프로세스는 살아 있지만 종료를 수거해 이벤트로 올려 줄 주체가 없으므로, 모형만으로는 이후 동작을 말할 수 없고 실제 환경에서 관찰해야 한다. <code>SIGTERM</code>으로 끝나면 128 + 15 = 143이다. 유예 시간 안에 스스로 끝나면 143이나 프로그램이 정한 코드가, 유예가 지나 <code>SIGKILL</code>을 맞으면 137이 남는다.</p>
+<h2>제출물</h2>
+<p>세 시점의 프로세스 표, 과제별 출력, "컨테이너 프로세스의 부모가 runc가 아닌 이유"를 설명하는 문단을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 처치–튜링 논제와 결정 가능·인식 가능 언어 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 처치–튜링 논제와 결정 가능·인식 가능 언어</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>위의 실행 버튼으로 <code>lab.py</code>를 돌려, 인식기를 10걸음만 돌린 결과, 번갈아 돌린 판정기의 표, 열거기의 단계별 출력을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>기계는 파이썬 제너레이터로 흉내 낸다. <code>yield</code> 한 번이 한 걸음이고, <code>return True</code>가 수락, 끝나지 않는 반복이 "멈추지 않음"이다. <code>run_for</code>는 걸음 수 상한을 두고 돌려 <code>True</code> 또는 <code>None</code>(아직 모름)을 돌려준다. <code>False</code>를 돌려주는 경우가 없다는 점이 인식기의 핵심이다. 튜링 기계의 테이프와 전이표는 이 모형에 없다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>decide</code>를 "번갈아"가 아니라 "차례로"(먼저 <code>rec_square</code>를 끝까지, 그다음 <code>rec_nonsquare</code>) 돌리도록 고친 <code>decide_sequential</code>을 만든다. 실행하지 말고 n = 5에서 무슨 일이 일어나는지 설명한 뒤, <code>run_for</code>로 1000걸음 상한을 두어 확인한다.</li>
+<li>두 인식 가능 언어의 합집합 인식기 <code>rec_union(m1, m2)</code>를 번갈아 실행으로 만든다. B = {세제곱수}의 인식기를 추가해 A ∪ B를 0..30에서 100걸음 상한으로 돌리고, 수락된 수를 기록한다. 교집합 인식기는 차례로 돌려도 되는 이유를 쓴다.</li>
+<li><code>STAGES</code>를 12로 늘려 열거기의 출력 순서를 기록한다. 같은 수가 두 번 출력되지 않게 하는 부분이 코드의 어디인지, 그 부분이 없으면 열거기의 정의에 어긋나는지 논한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>차례로 돌리면 n = 5에서 <code>rec_square</code>가 끝나지 않아 <code>rec_nonsquare</code>를 시작하지 못하고, 1000걸음 뒤에도 답은 <code>None</code>이다. A ∪ B는 0..30에서 0, 1, 4, 8, 9, 16, 25, 27을 수락한다. 교집합은 두 인식기가 모두 수락해야 하므로, 첫째가 멈추지 않으면 어차피 수락할 수 없어 차례로 돌려도 된다. <code>STAGES = 12</code>이면 2단계에 0, 3단계에 1, 4단계에 4, 9단계에 9를 출력한다(9는 입력 범위에 들어오는 9단계에서, 필요한 걸음 수 5를 이미 넘겼으므로 바로 나온다). <code>printed</code>에 있는지 검사하는 부분이 중복을 막는다. 열거기의 정의는 중복 출력을 허용하므로 없어도 정의에는 어긋나지 않는다.</p>
+<h2>제출물</h2>
+<p>과제 1의 설명과 확인 결과, 과제 2의 <code>rec_union</code>과 수락 목록, 과제 3의 출력 기록과 논의를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

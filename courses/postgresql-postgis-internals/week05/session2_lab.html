@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 재작성기와 플래너 I — 경로 생성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 재작성기와 플래너 I — 경로 생성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>KEYS</code>의 앞 여섯 개(50, 20, 70, 10, 30, 60)를 한 페이지에 키 3개 규칙으로 손으로 넣어 본다. 넷째 키에서 첫 분할이 일어나는지 확인한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 18개를 모두 넣은 뒤의 루트, 리프 목록, 65의 탐색 경로를 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>출력의 마지막 줄은 키 하나를 찾을 때 인덱스 경로와 순차 경로가 읽는 페이지 수다. 플래너는 이 차이에 가격을 매겨 경로를 고르며, 그 가격표가 다음 주의 주제다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>CAP</code>을 4로 바꾸고 루트, 높이, 리프 수, 65의 탐색 경로, 오른쪽 이동 횟수를 기록한다.</li>
+<li>범위 조건 <code>30 &lt;= k &lt;= 60</code>을 처리하는 함수 <code>range_scan(root, lo, hi)</code>를 쓴다. <code>search</code>처럼 내려가 시작 리프를 찾은 뒤 오른쪽 링크만 따라가며 키를 모으고, 읽은 리프 수를 함께 돌려준다. <code>CAP = 3</code>에서 결과와 읽은 리프 수를 기록한다.</li>
+<li><code>CAP = 3</code>에서 키 1000개(1~1000을 순서대로)를 넣으면 높이가 얼마인지 실행해 확인하고, 키 하나를 찾는 데 읽는 페이지 수가 키 수에 따라 어떻게 늘어나는지 한 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>CAP = 4</code>이면 루트는 <code>[60]</code>, 높이는 그대로 3, 리프는 7장이다. 65의 경로는 <code>[60]</code> → <code>[70, 85]</code> → <code>[60, 65]</code>이고 가장 왼쪽 리프에서 오른쪽 이동은 4번이다. 과제 2의 결과는 <code>30, 35, 40, 45, 50, 55, 60</code>이고 리프 <code>[30,35]</code>, <code>[40,45]</code>, <code>[50,55]</code>, <code>[60,65]</code> 네 장을 읽는다. 내부 페이지는 처음 내려갈 때 한 번만 읽는다. 과제 3에서 높이는 키 수의 로그에 비례해 늘어난다. 순차 경로가 읽는 페이지는 키 수에 비례하므로, 테이블이 클수록 조건에 맞는 행이 적은 질의에서 두 경로의 차이가 벌어진다.</p>
+<h2>제출물</h2>
+<p>과제 1의 기록, 과제 2의 함수와 출력, 과제 3의 높이와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

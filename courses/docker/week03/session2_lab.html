@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · CLI: 명령이 HTTP 요청이 되기까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · CLI: 명령이 HTTP 요청이 되기까지</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>docker run -d -p 8080:80 --memory 64m --name web nginx</code>의 플래그를 세 구조체 중 어디에 넣을지 먼저 표로 나눈다. 그다음 조건별로 나갈 HTTP 요청을 순서대로 적고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 플래그 일곱 개만 아는 작은 해석기다. 실제 CLI의 플래그 수십 개와 API 버전 협상용 ping, 인증 헤더는 다루지 않는다. resize 요청을 start 뒤에 둔 것은 모형의 배치이므로, 리눅스 VM이 있으면 <code>socat</code>으로 <code>docker.sock</code> 앞에 프록시를 두고 실제 순서를 확인한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>["-d", "-p", "8080:80", "-p", "8443:443", "--memory", "1g", "nginx"]</code>를 <code>parse_run</code>에 넣고 <code>HostConfig</code>를 기록한다.</li>
+<li><code>["-d", "--rm", "nginx"]</code>를 이미지가 없는 조건(<code>image_local=False</code>)으로 <code>api_calls</code>에 넣어 요청 목록과 wait의 조건을 기록한다.</li>
+<li><code>-e KEY=VALUE</code> 플래그를 추가한다. 값을 어느 구조체에 넣을지 정하고 그 이유를 한 줄로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번의 <code>PortBindings</code>는 <code>{'80/tcp': [{'HostPort': '8080'}], '443/tcp': [{'HostPort': '8443'}]}</code>이고 <code>Memory</code>는 1073741824다. 2번은 <code>_ping</code>, create, <code>POST /images/create</code>, create, <code>wait?condition=removed</code>, start의 6개다. <code>--rm</code>의 삭제 자체는 데몬이 하고, CLI는 "삭제됨"을 기다릴 뿐이다. 환경 변수는 컨테이너 자체의 설정이므로 <code>Config</code>(<code>Config["Env"]</code>)에 넣는다.</p>
+<h2>제출물</h2>
+<p>플래그 분류표, 조건별 요청 목록, 수정한 <code>parse_run</code>과 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

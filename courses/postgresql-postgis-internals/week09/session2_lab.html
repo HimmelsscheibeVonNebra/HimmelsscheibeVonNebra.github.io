@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 버퍼 관리자·WAL·체크포인트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 버퍼 관리자·WAL·체크포인트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 2의 바늘 움직임을 종이에 그린 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌린다. 각 줄의 대괄호 안이 버퍼 풀의 상태다. <code>A2*</code>는 페이지 A, <code>usage_count</code> 2, 더러움(<code>*</code>)을 뜻하고 <code>p</code>는 핀이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>출력 끝의 두 줄에서 크래시 직후의 디스크와 복구 뒤의 디스크를 비교한다. 어떤 페이지가 재실행되었고 어떤 페이지가 건너뛰어졌는지 WAL 레코드 번호로 적어 본다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BM_MAX_USAGE_COUNT</code>를 1로 바꾸고 lsn 5에서 희생되는 버퍼가 무엇으로 바뀌는지 기록한다. 왜 그런지 <code>usage_count</code>의 변화로 설명한다.</li>
+<li><code>NBUFFERS</code>를 4로 늘리고 크래시 직후의 디스크, 재실행 건수, 건너뛴 건수를 기록한다.</li>
+<li><code>checkpoint()</code> 호출을 지우고(그 줄을 <code>pass</code>로 바꾼다) 재실행 건수와 건너뛴 건수를 기록한다. 복구 뒤 디스크가 같은지 확인하고, 체크포인트가 바꾸는 것이 무엇인지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>상한이 1이면 A를 두 번 써도 <code>usage_count</code>가 1에 머물러, lsn 5에서 바늘이 가장 먼저 0으로 만든 A가 희생된다(원래는 C). 자주 쓰는 버퍼를 보호하는 힘이 약해진다. 버퍼가 4칸이면 D까지 교체 없이 들어가고, 크래시 직후 디스크는 <code>A=13, B=20, C=30, D=40, E=0</code>이다. E의 변경이 디스크에 닿지 못했으므로 재실행 3건(E, C, D), 건너뜀 1건(A)이다. 체크포인트가 없으면 재실행 시작점이 lsn 1이어서 아홉 레코드를 모두 읽고 재실행 3건, 건너뜀 6건이 된다. 복구 뒤 디스크는 세 경우 모두 <code>A=13, B=20, C=33, D=44, E=50</code>으로 같다. 체크포인트는 결과가 아니라 복구 때 읽어야 하는 WAL의 양을 바꾼다.</p>
+<h2>제출물</h2>
+<p>세 과제의 추적 로그 일부와 재실행·건너뜀 건수 표, 과제 1·3의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

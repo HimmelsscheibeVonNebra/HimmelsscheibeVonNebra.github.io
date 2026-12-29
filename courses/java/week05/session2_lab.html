@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 클래스와 객체 I: 캡슐화 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 클래스와 객체 I: 캡슐화</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1과 4의 스택·힙 그림을 먼저 그리고, 회수될 객체에 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 시점의 힙과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 힙을 <code>@1</code>, <code>@2</code> 같은 이름의 dict로 그리고 회수 시점을 직접 정한다. 실제 JVM에서는 주소를 볼 수 없고, 가비지 컬렉터가 언제 도는지도 프로그램이 정하지 않는다. 별칭과 캡슐화는 JDK 25에서 직접 확인한다(<code>BankAccount</code> 클래스는 이론 교안의 코드를 같은 폴더에 <code>BankAccount.java</code>로 둔다).</p>
+<pre><code class="language-java">// Alias.java  —  javac Alias.java BankAccount.java &amp;&amp; java Alias
+public class Alias {
+    public static void main(String[] args) {
+        BankAccount a = new BankAccount(&quot;kim&quot;, 1000);
+        BankAccount b = a;                         // 참조 복사
+        b.deposit(500);
+        a.withdraw(300);
+        System.out.println(a + &quot; &quot; + (a == b));    // BankAccount[kim, 1200] true
+        // a.balance = -1;                         // 주석을 풀면 컴파일 오류: private
+        BankAccount c = new BankAccount(&quot;lee&quot;, 50);
+        c = null;
+        c.deposit(10);                             // NullPointerException
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>roots["c"] = None</code> 줄을 지우고 실행해 회수되는 객체 목록을 기록한다(맞지 않게 되는 <code>assert</code>는 예상값으로 고친다). 이어서 <code>roots["shelf"] = None</code>을 추가하면 무엇이 더 회수되는지 적는다.</li>
+<li><code>Node</code> 하나를 루트에 넣는다(<code>roots["p"] = p</code>). 서로 가리키는 두 <code>Node</code>가 모두 살아남는 이유를 mark 단계의 순서로 설명한다.</li>
+<li><code>Alias.java</code>에서 <code>withdraw(5000)</code>을 호출해 예외 메시지를 읽고, <code>BankAccount</code>에 잔액을 직접 바꾸는 <code>setBalance</code>를 추가하면 어떤 불변식이 깨질 수 있는지 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>c = null</code>을 지우면 lee의 계좌(<code>@2</code>)가 살아남아 <code>Node</code> 둘(<code>@3</code>, <code>@4</code>)만 회수된다. <code>shelf</code>까지 <code>null</code>로 만들면 배열 <code>@6</code>과, 배열을 통해서만 닿던 <code>Book</code> <code>@5</code>가 함께 회수된다. <code>p</code>를 루트에 넣으면 <code>@3</code>에서 <code>next</code>를 따라 <code>@4</code>까지 표시되므로 둘 다 남는다. 살아남는 기준은 "누가 나를 가리키는가"가 아니라 "루트에서 닿는가"다. <code>setBalance</code>를 열어 두면 검증을 거치지 않는 경로가 생겨 잔액이 음수가 될 수 있다.</p>
+<h2>제출물</h2>
+<p>시점별 스택·힙 그림, 과제 1~2의 회수 목록과 설명, 예외 메시지를 적은 <code>Alias.java</code> 실행 기록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

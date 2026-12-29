@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · containerd 1: 플러그인과 서비스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · containerd 1: 플러그인과 서비스</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>이미지 두 개(nginx, app)와 컨테이너 하나(web), lease 하나를 루트로 두고 참조 그래프를 그린다. 공유되는 <code>layer-base</code>와 <code>snap:base</code>에 들어오는 화살표 수를 센 뒤, 지울 순서를 정해 단계마다 수거될 객체를 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 참조를 딕셔너리로 둔 mark-and-sweep 모형이고, 참조 수는 이해를 돕기 위해 따로 세어 출력한다. 플러그인 이름은 줄여 쓴 것이며 실제 이름과 종류는 <code>ctr plugins ls</code>로 본다. 실제 containerd는 레이블로 참조를 표현하고 수거 시점도 정책에 따라 미룬다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>지우는 순서를 <code>container:web</code> → <code>image:nginx</code> → <code>image:app</code> → <code>lease:pull-42</code>로 바꿔 단계마다 수거되는 객체와 남은 객체 수를 기록한다.</li>
+<li><code>blob:layer-new</code>를 가리키는 두 번째 lease를 추가하고, 하나만 만료시켰을 때 blob이 남는지 확인한다.</li>
+<li><code>PLUGINS</code>에 <code>"CRI 플러그인": ["images 서비스", "tasks 서비스"]</code>를 추가하고 gRPC 서버가 그것에 의존하게 한 뒤 초기화 순서를 기록한다. 서로 의존하는 두 플러그인을 넣으면 어떤 예외가 나는지도 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>순서를 바꾸면 <code>container:web</code> 삭제에서 <code>snap:web-rw</code> 하나(남은 객체 14개), <code>image:nginx</code> 삭제에서 nginx의 config, layer, manifest와 <code>snap:nginx</code> 4개(남은 9개), <code>image:app</code> 삭제에서 <code>layer-base</code>와 <code>snap:base</code>를 포함한 6개(남은 2개), lease 만료에서 <code>layer-new</code>(남은 0개)가 수거된다. 공유 객체는 어느 순서로 지우든 마지막 참조가 사라지는 단계에서 수거된다. lease가 둘이면 하나가 만료돼도 blob은 남는다. CRI 플러그인은 두 서비스 뒤, gRPC 서버 앞에 초기화되고, 순환 의존은 <code>graphlib.CycleError</code>를 일으킨다.</p>
+<h2>제출물</h2>
+<p>참조 그래프, 두 가지 삭제 순서의 단계별 표, "내려받는 중인 layer가 수거되지 않는 이유"에 대한 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

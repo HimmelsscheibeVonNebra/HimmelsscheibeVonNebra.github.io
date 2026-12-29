@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 다항 특징, 과적합, 규제 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 다항 특징, 과적합, 규제</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1 의 <code>w1 = 21/(10 + λ)</code>, <code>w2 = 2/(14 + λ)</code> 에 <code>λ = 0, 1, 10</code> 을 넣어 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표의 <code>w1</code>, <code>w2</code> 열과 비교한다. 표에서 <code>λ</code> 가 커질 때 <code>w1² + w2²</code> 는 줄기만 하고 학습 MSE 는 늘기만 하는데, 검증 MSE 는 줄었다가 느는 것을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>LAMBDAS</code> 를 <code>[0.3, 0.5, 1.0, 2.0, 3.0, 5.0]</code> 으로 바꿔 검증 MSE 가 가장 작은 <code>λ</code> 를 더 좁게 찾는다. 그때의 <code>w1</code>, <code>w2</code>, 학습 MSE, 검증 MSE 를 기록한다.</li>
+<li>학습 자료의 마지막 점을 <code>(2.0, 9.0)</code> 으로 바꾼다(이상점). 원래의 <code>LAMBDAS</code> 로 실행해 <code>λ = 0</code> 일 때의 <code>w2</code> 와 검증 MSE, 가장 좋은 <code>λ</code> 를 기록하고 규제가 한 일을 설명한다.</li>
+<li>라쏘 부분의 <code>λ</code> 목록을 <code>(20.0, 21.0)</code> 으로 바꿔 가중치가 정확히 0 이 되는 경계를 확인한다. 같은 <code>λ = 21</code> 을 릿지 식 <code>21/(10 + λ)</code> 에 넣은 값과 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>좁힌 격자에서는 <code>λ = 2</code> 가 가장 좋다. <code>w1 = 1.75</code>, <code>w2 = 0.125</code>, 학습 MSE 0.6287, 검증 MSE 0.1809 다. <code>λ = 3</code> 은 0.2253, <code>λ = 1</code> 은 0.2812 다. 검증 자료가 5개뿐이므로 이 선택도 자료가 바뀌면 달라질 수 있다.</p>
+<p>이상점을 넣으면 <code>λ = 0</code> 에서 <code>w2 = 0.5857</code> 로 곡선이 크게 휘고 검증 MSE 는 11.4238 이 된다. <code>λ = 10</code> 에서 <code>w2 = 0.3417</code>, 검증 MSE 1.2560 으로 가장 좋다. 규제는 한 점에 끌려간 가중치를 눌러 준다. 학습 MSE 는 0.8682 에서 4.7342 로 늘었다.</p>
+<p>라쏘는 <code>λ = 20</code> 에서 <code>w = 0.1</code>, <code>λ = 21</code> 에서 정확히 0 이다. 경계는 <code>λ = |Σxy| = 21</code> 이다. 릿지는 <code>21/31 = 0.677</code> 로 작아질 뿐 0 이 되지 않는다.</p>
+<h2>제출물</h2>
+<p><code>λ</code> 별 표 두 개(원래 자료, 이상점 자료)와 라쏘·릿지의 차이를 설명한 문단을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

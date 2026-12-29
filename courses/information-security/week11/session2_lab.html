@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 접근 통제 · DAC와 RBAC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 접근 통제 · DAC와 RBAC</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>파일 네 개의 모드를 <code>rwx</code> 문자열로 바꿔 적고, 판정 표의 아홉 건을 손으로 먼저 판정한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "적용된 칸"과 결과를 대조한다. 이 평가기는 일반 파일의 소유자·그룹·기타 규칙만 흉내 내며 실제 파일을 건드리지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>odd.txt</code>의 모드를 <code>0o664</code>로 고치고 mina의 읽기 판정이 어떻게 바뀌는지 기록한다(<code>checks</code>의 기댓값도 고친다). <code>064</code>와 같은 모드가 실수로 생길 수 있는 상황을 하나 적는다.</li>
+<li>guest를 그룹 2000에 넣는다. <code>report.txt</code> 읽기와 <code>run.sh</code> 실행의 판정이 어떻게 바뀌는지 기록하고, 그룹에 사람을 넣는 일이 왜 검토 대상인지 설명한다.</li>
+<li>직무 분리 위반을 없앤다. 교수 역할에서 "성적:입력"을 빼고 위반 목록이 빈 목록이 되는지 확인한다. 그다음 성적 한 건이 입력에서 확정까지 가려면 최소 몇 사람이 필요한지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 판정 9건 가운데 허용 5건, 거부 4건이고 직무 분리 위반은 prof 한 명이다. 과제 1에서 모드 <code>664</code>(<code>rw-rw-r--</code>)가 되면 mina의 읽기는 소유자 칸의 r로 허용된다. 과제 2에서 guest는 그룹 칸을 적용받아 <code>report.txt</code> 읽기와 <code>run.sh</code> 실행이 모두 허용으로 바뀐다. 파일의 모드를 하나도 고치지 않았는데 접근 범위가 넓어졌다. 과제 3에서는 위반 목록이 비고, 입력하는 조교와 확정하는 교수 두 사람이 있어야 성적이 확정된다. 한 사람의 실수나 부정을 다른 사람이 볼 기회가 생긴다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 바뀐 판정 표, 과제 3의 역할 표와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

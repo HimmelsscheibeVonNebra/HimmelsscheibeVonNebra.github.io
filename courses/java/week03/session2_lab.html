@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 제어 흐름 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 제어 흐름</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>점수 85, 90, 59, 100, 70의 학점을 손으로 구하고, <code>break</code>가 빠진 전통 <code>switch</code>에서 70점이 무엇을 출력할지 예상한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. <code>switch</code>의 <code>case</code>를 목록으로 두고 "어디서 시작해 어디서 멈추는가"만 흉내 낸다. 숫자 맞히기도 사람 대신 항상 가운데 값을 부르는 전략으로 횟수만 센다. 실제 문법은 JDK 25에서 실행해 본다.</p>
+<pre><code class="language-java">// Grade.java  —  java Grade.java
+void main() {
+    int score = 70;
+    switch (score / 10) {              // 전통 형식: case 7 에 break 가 없다
+        case 10: case 9: IO.print(&quot;A&quot;); break;
+        case 8: IO.print(&quot;B&quot;); break;
+        case 7: IO.print(&quot;C&quot;);
+        case 6: IO.print(&quot;D&quot;); break;
+        default: IO.print(&quot;F&quot;);
+    }
+    IO.println();                      // CD
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>OLD_SWITCH</code>에서 C의 <code>break</code>를 <code>True</code>로 고쳐 70점의 출력이 <code>C</code>가 되는 것을 확인한다. 이번에는 B의 <code>break</code>를 <code>False</code>로 바꿔 85점의 출력을 기록한다.</li>
+<li><code>tries_needed</code>의 범위를 1~1000으로 바꿔(<code>hi=1000</code>, 정답 범위도 1~1000) 가장 오래 걸리는 횟수를 구한다. 2의 거듭제곱으로 설명한다.</li>
+<li><code>Grade.java</code>를 화살표 <code>switch</code> 식으로 다시 쓰고 85, 90, 59, 70의 결과를 <code>if-else</code> 버전과 나란히 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>B의 <code>break</code>를 빼고 C의 <code>break</code>를 넣으면 85점은 <code>BC</code>를 출력한다. B에서 시작해 C의 <code>break</code>에서 멈추기 때문이다. 1~1000은 최대 10번이다. 2의 9제곱은 512로 모자라고 2의 10제곱 1024가 1000보다 크다(마지막 <code>assert</code>의 <code>MAX_TRIES</code>도 10으로 바꿔야 통과한다). 화살표 형식은 가지 하나만 실행하므로 <code>break</code>를 빼먹는 실수가 생기지 않는다.</p>
+<h2>제출물</h2>
+<p>fall-through 실험 결과 두 줄, 1~1000의 최대 횟수와 설명, 화살표 <code>switch</code>로 고친 <code>Grade.java</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

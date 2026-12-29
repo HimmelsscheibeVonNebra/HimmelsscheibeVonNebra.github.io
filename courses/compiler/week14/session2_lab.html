@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · x86-64 백엔드 구현 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · x86-64 백엔드 구현</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>UNITS</code>의 처음 세 프로그램에 대해 IR 명령마다 실행 전 깊이를 적고, 이론 교안의 표로 어셈블리를 한 줄씩 쓴다. 쓴 어셈블리를 손으로 실행해 칸과 <code>%eax</code>의 값을 추적한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 줄 단위로 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>assembly</code>는 직선 코드(<code>const</code>, <code>load</code>, <code>store</code>, <code>add</code>, <code>sub</code>, <code>mul</code>, <code>ret</code>)만 번역하고 <code>.globl</code> 같은 지시문과 함수 이름표는 내지 않는다. 깊이는 검증기 대신 그 자리에서 센다. <code>execute</code>는 <code>movl</code>, <code>addl</code>, <code>subl</code>, <code>imull</code>만 아는 축소 CPU로, 프롤로그·<code>leave</code>·<code>ret</code>은 값을 바꾸지 않는다고 보고 넘어간다. 함수 본문의 줄은 실제 <code>python3 -m minicc … --stage asm</code>의 출력과 같다. 네이티브 실행에는 x86-64 Linux와 <code>cc</code>가 필요하다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>return 7 - 2 - 1;</code>의 IR <code>const 7; const 2; sub; const 1; sub; ret</code>을 <code>UNITS</code>에 추가한다. 어셈블리 줄 수와 <code>%eax</code>를 먼저 구한다.</li>
+<li><code>int a = 4; int b = a * a; return b - a;</code>(슬롯 2개)의 IR을 직접 쓰고 번역한다. 프레임 크기, 첫 임시 칸의 주소, 전체 줄 수, 결과를 기록한다.</li>
+<li>이항 연산 묶음에서 <code>left</code>와 <code>right</code>를 바꿔 <code>movl 오른쪽, %eax</code> · <code>연산 왼쪽, %eax</code>가 되게 고친다. 네 프로그램 중 어느 것의 결과가 달라지는지 예측하고 확인한 뒤 되돌린다. 이 결함을 잡는 데 덧셈·곱셈 테스트가 쓸모없는 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 15줄이고 <code>%eax</code>는 4다((7 − 2) − 1). 과제 2의 IR은 <code>const 4; store 0; load 0; load 0; mul; store 1; load 1; load 0; sub; ret</code>이다. 필요한 칸이 슬롯 2개와 임시 2개로 16바이트라 프레임은 16, 첫 임시 칸은 <code>-12(%rbp)</code>, 전체 25줄, 결과는 16 − 4 = 12다. 과제 3에서는 <code>return 10 - 4;</code>만 −6으로 틀린다. 덧셈과 곱셈은 피연산자를 바꿔도 값이 같기 때문이다. 기준 출력의 <code>%eax</code>는 5, 6, 6, −2147483648이고 줄 수는 11, 11, 15, 11이다.</p>
+<h2>제출물</h2>
+<p>구현한 <code>backend.py</code>와, 과제 2의 프레임 지도(칸 주소 네 개)·어셈블리·실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

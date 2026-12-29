@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 · 종합 — 공간 쿼리 한 줄의 전체 여정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>16주차 · 종합 — 공간 쿼리 한 줄의 전체 여정</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 2, 4~8, 13~15주차에서 읽은 파일 전체. PostgreSQL <code>src/tools/pgindent</code>, <code>src/test/regress/</code>; PostGIS <code>regress/</code>, <code>liblwgeom/cunit/</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="조인 — 필지 8개 × 도로 3개 = 24쌍 · 두 단계 — 인덱스 상자 → 정밀 거리 · 결과 — 후보 5쌍 → 확정 3쌍"><figcaption>공간 조인은 인덱스가 상자로 후보를 줄이고, 남은 후보에만 정확한 거리 계산을 적용합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>공간 조인 한 줄이 접속에서 결과까지 지나는 단계를 파일과 함수 이름으로 나열한다.</li>
+<li>두 단계 공간 질의에서 인덱스가 줄인 후보 수와 정밀 검사 결과를 계산한다.</li>
+<li>패치를 커뮤니티에 내기 전에 갖춰야 할 것을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 열 정거장</h2>
+<p>새 내용은 없다. 다음 한 줄을 처음부터 끝까지 따라간다.</p>
+<pre><code class="language-sql">SELECT a.name FROM parcels a JOIN roads b ON ST_DWithin(a.geom, b.geom, 50);
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>정거장</th>
+<th>일어나는 일</th>
+<th>함수·파일</th>
+<th>주차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 접속</td>
+<td>postmaster가 백엔드를 띄우고 메시지 루프가 <code>Q</code>를 받는다</td>
+<td><code>ServerLoop</code>, <code>PostgresMain</code>, <code>exec_simple_query</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>2 파싱</td>
+<td>문자열이 원시 트리가 된다. <code>ST_DWithin</code>은 아직 이름일 뿐이다</td>
+<td><code>raw_parser</code>, <code>gram.y</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>3 분석</td>
+<td>테이블과 열이 <code>Var</code>로, 함수 이름이 카탈로그의 함수로 바뀐다</td>
+<td><code>transformSelectStmt</code>, <code>func_get_detail</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>4 조건 재작성</td>
+<td>지원 함수가 <code>a.geom &amp;&amp; ST_Expand(b.geom, 50)</code>을 인덱스 조건으로 준다</td>
+<td><code>postgis_index_supportfn</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td>5 선택도·비용</td>
+<td>공간 히스토그램으로 행 수를, GiST 비용 추정으로 경로 비용을 구한다</td>
+<td><code>gserialized_gist_joinsel_2d</code>, <code>gistcostestimate</code>, <code>add_path</code></td>
+<td>5, 6, 15</td>
+</tr>
+<tr>
+<td>6 플랜</td>
+<td>바깥은 <code>roads</code> 순차 스캔, 안쪽은 <code>parcels</code> 인덱스 스캔인 중첩 루프</td>
+<td><code>create_plan</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>7 실행</td>
+<td>바깥 튜플마다 안쪽 인덱스 스캔을 다시 시작한다</td>
+<td><code>ExecNestLoop</code>, <code>ExecIndexScan</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>8 인덱스</td>
+<td>넓힌 상자와 겹치는 가지만 내려가 TID를 낸다</td>
+<td><code>gistgettuple</code>, <code>gserialized_gist_consistent_2d</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td>9 힙</td>
+<td>TID로 버퍼에서 페이지를 찾아 튜플을 읽고 가시성을 확인한다</td>
+<td><code>ReadBuffer</code>, <code>HeapTupleSatisfiesMVCC</code></td>
+<td>8, 9, 10</td>
+</tr>
+<tr>
+<td>10 정밀 검사</td>
+<td>도형을 풀어 실제 거리가 50 이하인지 계산하고 통과한 행을 보낸다</td>
+<td><code>LWGEOM_dwithin</code>, <code>lwgeom_from_gserialized</code></td>
+<td>11, 13</td>
+</tr>
+</tbody>
+</table></div>
+<p>6번의 플랜 모양은 데이터 크기와 통계에 따라 달라질 수 있다. 여기서는 공간 조인에서 가장 흔한 꼴을 가정했다. 어디가 느린지 짚는 순서도 이 표를 따른다. 예상 행 수가 실제와 크게 다르면 5번(통계가 낡았는가, <code>ANALYZE</code>를 했는가), 인덱스가 쓰이지 않으면 4번(지원 함수가 붙은 함수인가, 인덱스의 연산자 클래스가 맞는가), 인덱스는 쓰이는데 느리면 8번과 10번(후보가 너무 많은가, 도형이 너무 큰가)을 본다. 10번의 비용은 후보 수 × 도형 크기이므로 인덱스가 후보를 얼마나 줄이는지가 전체 시간을 정한다.</p>
+<h2>이론 2교시 · 패치를 내는 절차</h2>
+<p>읽을 수 있으면 고칠 수 있다. 설계 문서의 수정 시연(예: 13주차의 새 거리 함수)을 실제로 제출한다고 할 때 갖춰야 할 것은 코드만이 아니다.</p>
+<ul>
+<li><strong>범위가 좁은 변경.</strong> 한 패치는 한 가지 일만 한다. 관련 없는 들여쓰기 변경을 섞지 않는다. PostgreSQL은 <code>src/tools/pgindent</code>로 형식을 맞춘다.</li>
+<li><strong>테스트.</strong> PostgreSQL은 <code>src/test/regress/</code>의 SQL과 기대 출력을 비교하는 회귀 테스트(<code>make check</code>)를, PostGIS는 <code>regress/</code>의 SQL 테스트와 <code>liblwgeom/cunit/</code>의 C 단위 테스트를 쓴다. 새 함수에는 새 테스트가, 동작을 바꾸면 기대 출력의 수정이 따라와야 한다.</li>
+<li><strong>문서.</strong> 사용자에게 보이는 함수나 설정을 더하면 문서도 같은 패치에 넣는다.</li>
+<li><strong>형식.</strong> <code>git format-patch</code>로 만든 패치와, 무엇을 왜 바꿨는지 적은 설명. PostgreSQL은 pgsql-hackers 메일링 리스트와 커밋페스트로, PostGIS는 프로젝트의 이슈 트래커와 저장소로 검토가 진행된다.</li>
+</ul>
+<p>이 과목에서 다루지 못한 영역 가운데 다음에 혼자 읽어 볼 만한 곳은 논리 복제(<code>src/backend/replication/logical/</code>), JIT(<code>src/backend/jit/</code>), 파티셔닝(<code>src/backend/partitioning/</code>), 그리고 PostGIS의 <code>topology/</code>다. 읽는 방법은 같다. 디렉터리의 <code>README</code>를 먼저 읽고, 진입 함수를 찾고, 한 호출 경로를 끝까지 따라가고, 그 경로가 다루는 구조체를 그린다.</p>
+<p>이번 주 실습의 모형은 필지를 대표점 하나로, 도로를 선분 하나로 둔다. 인덱스는 x 순으로 4개씩 묶은 리프 두 장과 루트뿐이고 14주차의 트리 구축은 생략한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>필지 8개와 도로 3개를 전부 비교하면 24쌍이다.</li>
+<li>도로 R1 <code>(0 100)–(400 100)</code>을 50만큼 넓힌 상자는 <code>(-50, 50, 450, 150)</code>이다. 이 상자와 겹치는 필지는 P1 <code>(100, 120)</code>과 P7 <code>(440, 145)</code>다.</li>
+<li>P1은 도로까지 거리 20으로 통과한다. P7은 도로의 끝점 <code>(400, 100)</code>까지 <code>√(40² + 45²) ≈ 60.2</code>로 탈락한다. 상자의 모서리 근처에 있는 후보가 정밀 검사에서 떨어지는 전형이다.</li>
+<li>세 도로를 합치면 인덱스 후보는 5쌍, 정밀 검사를 통과하는 것은 <code>(P1, R1)</code>, <code>(P2, R2)</code>, <code>(P4, R3)</code> 3쌍이다. 인덱스 페이지는 루트 3번과 리프 4번으로 7장을 읽는다.</li>
+</ol>
+<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

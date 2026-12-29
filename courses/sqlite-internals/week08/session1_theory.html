@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 중간 정리와 첫 변경: SQL 함수 추가 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 중간 정리와 첫 변경: SQL 함수 추가</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 4~7주 복습; <code>src/func.c</code>의 <code>aBuiltinFunc[]</code>·<code>FUNCTION()</code> 매크로·<code>absFunc</code>, <code>src/callback.c</code>의 <code>sqlite3FindFunction</code>·<code>matchQuality</code>, <code>src/resolve.c</code>의 함수 해석, <code>src/main.c</code>의 <code>sqlite3_create_function_v2</code>, <code>src/vdbe.c</code>의 <code>OP_Function</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="호출 — max(3, abs(-9), length(s)) · 찾기 — 이름 + 인수 개수 → FuncDef · 실행 — OP_Function → 9"><figcaption>함수 호출은 해석 단계에서 이름과 인수 개수로 FuncDef를 고르고 실행 단계에서 OP_Function이 구현을 부릅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>텍스트 → 토큰 → 트리 → 명령어 → 실행의 네 번의 변환을 예시 쿼리로 다시 설명한다.</li>
+<li>함수 호출 하나가 파서, 이름 해석, 코드 생성, 실행의 네 계층에서 각각 무엇이 되는지 추적한다.</li>
+<li>이름과 인수 개수로 <code>FuncDef</code>가 골라지는 규칙을 적용한다.</li>
+</ul>
+<h2>이론 1교시 · 네 번의 변환 다시 보기</h2>
+<p>4~7주를 한 줄로 줄이면 이렇다. <code>tokenize.c</code>가 28글자를 토큰 9개로 자르고, <code>parse.y</code>의 규칙이 토큰을 <code>Select</code> 트리로 묶고, <code>resolve.c</code>와 <code>expr.c</code>가 이름에 번호를 붙여 명령어를 발행하고, <code>vdbe.c</code>가 그 명령어 9개를 실행한다. 계층마다 입력과 출력의 <strong>모양</strong>이 다르다. 문자열, (종류, 위치, 길이), 구조체의 트리, (opcode, P1, P2, P3)의 배열, 그리고 레지스터의 값이다.</p>
+<p>확인 문제를 세 개 풀어 본다. 첫째, <code>TK_SELECT</code>라는 번호는 어느 파일에서 정해지는가. 답은 <code>parse.y</code>에서 lemon이 만드는 <code>parse.h</code>다. 둘째, <code>SELECT nosuch FROM t</code>는 어느 단계에서 거절되는가. 파서가 아니라 이름 해석이다. 셋째, <code>EXPLAIN</code> 출력에서 <code>Integer</code>가 <code>Transaction</code> 뒤에 있는데 왜 먼저 실행된 것처럼 동작하는가. <code>Init</code>이 프로그램 끝의 초기화 구간으로 먼저 뛰고 <code>Goto</code>로 돌아오기 때문이다.</p>
+<p>중간고사 범위는 1~7주와 오늘의 함수 호출 경로다. 문제 형식은 경로 추적(함수 이름으로 호출 순서 적기)과 <code>EXPLAIN</code> 출력 읽기다.</p>
+<h2>이론 2교시 · 확장점: 함수 표</h2>
+<p>이 구조가 열어 둔 가장 쉬운 <strong>확장점</strong>이 SQL 함수다. 내장 함수는 <code>src/func.c</code>의 <code>aBuiltinFunc[]</code> 배열에 <code>FUNCTION(abs, 1, 0, 0, absFunc)</code> 같은 매크로 한 줄로 등록돼 있다. 한 줄이 <code>FuncDef</code> 구조체 하나가 된다. 핵심 필드는 이름, 인수 개수 <code>nArg</code>, 구현 함수 포인터다. 구현 함수는 <code>(sqlite3_context*, int argc, sqlite3_value **argv)</code>를 받고 <code>sqlite3_result_int64</code>나 <code>sqlite3_result_text</code> 같은 함수로 결과를 돌려준다.</p>
+<p><code>SELECT upper(b) FROM t WHERE a = 2</code>를 따라가면 네 계층을 다시 지난다. 파서는 함수 호출을 <code>TK_FUNCTION</code> 노드로 만든다. 이름 해석 단계에서 <code>sqlite3FindFunction</code>이 이름과 인수 개수로 <code>FuncDef</code>를 찾는다. 후보마다 <code>matchQuality</code>가 점수를 매긴다. <code>nArg</code>가 정확히 같으면 높은 점수, 개수 무관으로 등록된 함수면 낮은 점수, 맞지 않으면 0이다. 내장 표에서는 −3(1개 이상)과 −4(2개 이상)라는 특수한 <code>nArg</code>도 쓴다. 이름은 있는데 개수가 안 맞으면 <code>wrong number of arguments to function abs()</code>, 이름 자체가 없으면 <code>no such function</code> 오류다. 코드 생성 단계는 인수를 레지스터에 싣고 <code>OP_Function</code>을 낸다. <code>EXPLAIN</code>으로 보면 <code>Function 0 3 2 upper(1)</code>처럼 P4에 함수가 적혀 있다. 실행 단계에서 <code>OP_Function</code>이 구현을 부른다.</p>
+<p>사용자가 <code>sqlite3_create_function_v2</code>로 등록한 함수도 같은 <code>FuncDef</code>가 되어 같은 경로를 탄다. <code>sqlite3FindFunction</code>은 연결에 등록된 함수를 먼저 보고, 맞는 것이 없을 때 내장 표를 본다. 변경 3호는 <code>func.c</code>에 <code>helloFunc</code>와 <code>FUNCTION(hello, ...)</code> 한 줄을 더하는 것이다. 토크나이저와 문법은 건드리지 않는다. <code>max</code>는 인수가 하나면 집계 함수, 둘 이상이면 스칼라 함수인데, 이 구별도 <code>nArg</code>가 다른 두 등록으로 이루어진다. 4~8주가 위에서 아래로 내려온 길이었다면 9주부터는 방향을 바꿔 아래 계층의 사정을 본다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>abs</code>는 <code>nArg=1</code>로 등록돼 있다. <code>abs(x)</code>는 점수 4로 찾아지고, <code>abs(1, 2)</code>는 <code>wrong number of arguments to function abs()</code>가 된다.</li>
+<li><code>max(3, 9, 6)</code>은 <code>nArg=-3</code>인 스칼라 <code>max</code>가 점수 1로 골라진다. <code>max(x)</code>는 <code>nArg=1</code>인 집계 함수가 점수 4로 이긴다. <code>max()</code>는 맞는 것이 없다.</li>
+<li><code>upper(hello('world'))</code>는 안쪽부터 실행되어 <code>hello</code>가 <code>'world'</code>를, <code>upper</code>가 <code>'WORLD'</code>를 돌려준다.</li>
+<li><code>max(3, abs(-9), length('sqlite'))</code>는 인수가 9와 6으로 먼저 계산된 뒤 <code>max(3, 9, 6)</code> = 9가 된다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

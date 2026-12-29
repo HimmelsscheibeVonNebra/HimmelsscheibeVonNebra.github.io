@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · Set, Map, Queue · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · Set, Map, Queue</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>"to"</code>와 <code>"be"</code>의 해시 코드와 버킷 번호를 손으로 계산한다(<code>t</code>=116, <code>o</code>=111, <code>b</code>=98, <code>e</code>=101). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. <code>String.hashCode</code>와 버킷 번호 계산식은 Java와 같지만, 버킷은 파이썬 리스트이고 긴 버킷을 트리로 바꾸는 단계는 없다. 버킷 안의 순서는 <code>put</code>으로 넣었을 때를 기준으로 했다. JDK 25에서 실제 순회 순서를 확인한다.</p>
+<pre><code class="language-java">// WordCount.java  —  java WordCount.java
+import java.util.*;
+
+public class WordCount {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; hash = new HashMap&lt;&gt;(), tree = new TreeMap&lt;&gt;();
+        for (String w : &quot;to be or not to be&quot;.split(&quot;\\s+&quot;)) {
+            hash.put(w, hash.getOrDefault(w, 0) + 1);
+            tree.merge(w, 1, Integer::sum);
+        }
+        System.out.println(hash);   // {not=1, be=2, or=1, to=2}
+        System.out.println(tree);   // {be=2, not=1, or=1, to=2}
+        System.out.println(&quot;be&quot;.hashCode() + &quot; &quot; + &quot;or&quot;.hashCode());   // 3139 3555
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TEXT</code>를 <code>"the cat and the hat"</code>으로 바꿔 각 단어의 버킷 번호와 빈도를 기록한다(<code>assert</code>의 기대값도 고친다). 충돌하는 단어 쌍이 있는지 확인한다.</li>
+<li><code>KEY_COUNT</code>를 25로 늘려 크기 조정이 일어나는 시점을 모두 기록한다. 두 번째 조정이 몇 번째 원소에서 일어나는지 적재율로 설명한다.</li>
+<li><code>balanced</code>가 실패한 위치(몇 번째 글자)도 돌려주도록 고치고 <code>"{[(])}"</code>로 확인한다. 같은 검사를 <code>WordCount.java</code>에 <code>ArrayDeque&lt;Character&gt;</code>의 <code>push</code>와 <code>pop</code>으로 옮긴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>the</code>는 114801로 0번, <code>cat</code>은 98262로 7번, <code>and</code>는 96727로 6번, <code>hat</code>은 103067로 10번 버킷이다. 충돌하는 쌍은 없고 빈도는 <code>{and=1, cat=1, hat=1, the=2}</code>다. <code>HashMap</code>의 순회 순서는 버킷 순서인 <code>the, and, cat, hat</code>이다. 키 25개를 넣으면 13번째에서 32칸, 25번째에서 64칸이 된다. 32칸의 임계값이 <code>32 × 0.75 = 24</code>이기 때문이다. <code>"{[(])}"</code>는 네 번째 글자 <code>]</code>에서 실패한다. 스택 위에 있는 것은 <code>(</code>인데 <code>]</code>의 짝은 <code>[</code>이기 때문이다. <code>WordCount.java</code>의 <code>hash</code>를 <code>merge</code>로 채우면 같은 버킷의 <code>be</code>와 <code>or</code> 순서가 바뀌어 출력될 수 있다. 빈도는 같다. <code>HashMap</code>의 순서에 기대면 안 되는 이유다.</p>
+<h2>제출물</h2>
+<p>단어별 해시·버킷 표, 크기 조정 시점과 설명, 실패 위치를 돌려주는 괄호 검사 코드(파이썬과 Java)를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

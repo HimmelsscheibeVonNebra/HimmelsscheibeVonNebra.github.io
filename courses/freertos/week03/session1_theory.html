@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 태스크 관리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 태스크 관리</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 3장(태스크 관리) 3.1~3.10</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="태스크 — H(2), L(1), idle(0) · 조건 — H 가 블록하지 않는다 · 결과 — L·idle 은 12틱 중 0틱"><figcaption>높은 우선순위 태스크가 블록하지 않으면 그보다 낮은 태스크는 전혀 실행되지 못합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>태스크 함수를 올바른 꼴로 쓰고 <code>xTaskCreate()</code> 의 여섯 인자가 정하는 것을 설명한다.</li>
+<li>태스크의 네 가지 상태와 전이 조건을 그리고, 주어진 사건 순서를 따라간다.</li>
+<li>우선순위와 블록 여부로 기아가 생기는지 판단한다.</li>
+</ul>
+<h2>이론 1교시 · 태스크 함수와 생성</h2>
+<p>태스크는 자기 스택을 가진 C 함수다. 반환형이 <code>void</code> 이고 <code>void *</code> 인자 하나를 받으며, 무한 루프를 돌고 리턴하지 않는다. 끝내야 할 때는 <code>vTaskDelete(NULL)</code> 로 스스로를 삭제한다.</p>
+<pre><code class="language-c">typedef struct { int led; uint32_t period_ms; } BlinkConfig_t;
+
+static void vBlink(void *pvParameters)
+{
+    const BlinkConfig_t *cfg = pvParameters;
+    for (;;) {
+        bsp_led_set(cfg-&gt;led, true);
+        vTaskDelay(pdMS_TO_TICKS(cfg-&gt;period_ms / 2));
+        bsp_led_set(cfg-&gt;led, false);
+        vTaskDelay(pdMS_TO_TICKS(cfg-&gt;period_ms / 2));
+    }
+}
+
+static const BlinkConfig_t xFast = { 0, 200 }, xSlow = { 1, 1000 };   /* 정적 수명 */
+xTaskCreate(vBlink, &quot;fast&quot;, 256, (void *)&amp;xFast, 2, NULL);
+xTaskCreate(vBlink, &quot;slow&quot;, 256, (void *)&amp;xSlow, 1, &amp;xSlowHandle);
+</code></pre>
+<p><code>xTaskCreate()</code> 의 인자는 차례로 태스크 함수, 이름 문자열, 스택 깊이(워드), 태스크에 넘길 인자, 우선순위, 핸들을 받을 포인터다. 커널은 태스크마다 TCB(태스크 제어 블록)와 스택을 따로 만든다. 코드와 전역 변수는 모든 태스크가 함께 쓰므로, 함수 하나로 인스턴스 여러 개를 만들 수 있다. 인자로 넘기는 포인터는 태스크가 사는 동안 유효해야 한다. 생성 함수의 지역 변수 주소를 넘기면 그 함수가 끝난 뒤 쓰레기 값을 읽게 된다.</p>
+<p>우선순위는 0 부터 <code>configMAX_PRIORITIES - 1</code> 까지이고 숫자가 클수록 높다. <code>vTaskPrioritySet()</code> 으로 실행 중에 바꿀 수 있다. 우선순위는 중요도가 아니라 얼마나 급한가에 가깝다(15주차).</p>
+<h2>이론 2교시 · 상태와 기아</h2>
+<p>태스크는 네 상태 중 하나에 있다. 실행(Running)은 지금 CPU 를 쓰는 상태로, 단일 코어에서는 한 태스크뿐이다. 준비(Ready)는 실행할 수 있지만 더 높거나 같은 우선순위의 태스크가 실행 중이라 기다리는 상태다. 블록(Blocked)은 시간이나 사건을 기다리는 상태로, <code>vTaskDelay()</code> 를 부르거나 큐가 비어 기다릴 때 들어간다. 일시 중지(Suspended)는 <code>vTaskSuspend()</code> 로 들어가 <code>vTaskResume()</code> 으로만 나온다. 블록이나 일시 중지에서 곧바로 실행으로 가는 전이는 없다. 반드시 준비를 거치고, 준비에서 실행으로 가는 것은 스케줄러의 선택이다(4주차). 일시 중지와 재개는 태스크 사이의 동기화 수단이 아니다. 동기화는 6주차부터 배우는 도구로 한다.</p>
+<p>높은 우선순위 태스크가 블록하지 않고 계속 돌면 낮은 태스크는 영원히 준비 상태에 머문다. 이것이 기아다. idle 태스크(우선순위 0)도 굶는다. 스스로를 삭제한 태스크의 TCB 와 스택은 idle 태스크가 회수하므로, idle 이 굶으면 그 메모리가 돌아오지 않는다. 그래서 모든 태스크는 할 일이 없을 때 블록해야 한다.</p>
+<p>스택 크기는 지역 변수, 함수 호출 깊이, 문맥 저장에 필요한 양으로 정해진다. <code>uxTaskGetStackHighWaterMark()</code> 는 지금까지 한 번도 쓰이지 않은 스택의 최소량을 워드 단위로 돌려준다. 측정과 조정은 14주차에 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>사건 순서 "생성 → 선택 → <code>vTaskDelay</code> → 시간 만료 → 선택 → 선점당함 → <code>vTaskSuspend</code> → <code>vTaskResume</code> → 선택 → <code>vTaskDelete</code>"를 따라가면 상태는 준비, 실행, 블록, 준비, 실행, 준비, 일시 중지, 준비, 실행, 없음이다. 실행 상태에는 세 번 들어간다.</li>
+<li>"블록 → 실행", "일시 중지에서 시간 만료", "준비 상태에서 <code>vTaskDelay</code>"는 전이표에 없다. <code>vTaskDelay()</code> 는 실행 중인 태스크만 부를 수 있기 때문이다.</li>
+<li>H(우선순위 2)가 1틱 일하고 3틱 블록하고, L(우선순위 1)이 2틱 일한 뒤 스스로 삭제하면 12틱의 실행 순서는 <code>HLLiHiiiHiii</code> 다. idle 은 3번 틱에 처음 실행되어 L 의 메모리를 회수한다.</li>
+<li>H 가 블록하지 않으면 순서는 <code>HHHHHHHHHHHH</code> 이고, L 은 한 틱도 실행되지 못하며 회수도 일어나지 않는다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 중간 복습 · 프로세스에서 동기화까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 중간 복습 · 프로세스에서 동기화까지</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 1~7주 복습</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="프로세스 — A: CPU 3, 입출력 2, CPU 2 · RR 할당량 2 — 준비 큐와 대기 집합 갱신 · 결과 — A 는 시각 11 에 완료"><figcaption>상태 전이와 라운드 로빈을 한 시간표에 겹치면 완료 시각과 CPU 사용률이 나옵니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>시스템 콜, 상태 전이, 스케줄링, 동기화가 한 번의 실행 안에서 어떻게 이어지는지 설명한다.</li>
+<li>CPU 구간과 입출력 구간이 섞인 프로세스들의 시간표를 그려 완료 시각과 CPU 사용률을 계산한다.</li>
+<li>끼어들기 분석과 세마포어 해법에서 자주 하는 실수를 찾아 고친다.</li>
+</ul>
+<h2>이론 1교시 · 프로세스와 스케줄링 정리</h2>
+<p>지금까지의 내용은 한 장면으로 이어진다. 프로세스가 <code>read</code> 를 부르면 트랩으로 커널에 들어가고(1주), 자료가 아직 없으면 RUNNING 에서 BLOCKED 로 바뀐다(2주). 커널은 레지스터를 저장하고 준비 큐에서 다른 흐름을 골라 복원한다(3주). 무엇을 고를지가 스케줄링 정책이다(4~5주). 장치가 인터럽트로 완료를 알리면 기다리던 프로세스는 READY 로 돌아가 다시 차례를 기다린다.</p>
+<p>계산 문제에서 확인할 것은 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>정의</th>
+<th>흔한 실수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>반환 시간</td>
+<td>완료 − 도착</td>
+<td>실행 시간만 세고 대기를 빼먹는다</td>
+</tr>
+<tr>
+<td>응답 시간</td>
+<td>첫 실행 − 도착</td>
+<td>완료 시각을 기준으로 센다</td>
+</tr>
+<tr>
+<td>CPU 사용률</td>
+<td>CPU 가 일한 시간 / 전체 시간</td>
+<td>모두 대기 중인 빈 칸을 빼먹는다</td>
+</tr>
+<tr>
+<td>RR 의 큐 순서</td>
+<td>할당량을 다 쓴 작업은 맨 뒤로</td>
+<td>같은 시각의 도착·복귀 순서를 정하지 않는다</td>
+</tr>
+</tbody>
+</table></div>
+<p>입출력이 섞이면 시간표에 "실행, 준비, 대기" 세 칸이 필요하다. 프로세스가 입출력을 시작하면 그 시각에 CPU 가 비므로 할당량이 남았더라도 다음 프로세스가 바로 실행된다. 실습 모형에서는 입출력이 끝난 프로세스가 준비 큐의 맨 뒤로 들어가고, 같은 시각에 할당량을 다 쓴 프로세스는 그 뒤에 선다. 모든 프로세스가 대기 중이면 CPU 는 쉰다.</p>
+<h2>이론 2교시 · 동기화 정리</h2>
+<p>동기화 문제는 세 질문으로 점검한다. 공유 자료가 무엇인가, 어느 구간이 원자적이어야 하는가, 기다림은 무엇이 끝내 주는가.</p>
+<ul>
+<li>끼어들기의 수: 각각 m, n 단계인 두 스레드가 섞이는 순서는 (m+n) 개 자리에서 m 개를 고르는 수다. 3단계 둘이면 20가지다.</li>
+<li>갱신 손실: 한 스레드의 <code>load</code> 와 <code>store</code> 사이에 다른 스레드의 <code>store</code> 가 들어가면 뒤에 쓰는 쪽이 앞의 결과를 덮는다.</li>
+<li>락의 조건: 검사와 설정이 원자적이어야 상호 배제가 성립한다. 상호 배제만으로는 진행과 한정 대기가 보장되지 않는다.</li>
+<li>세마포어: 조건을 기다리는 <code>P</code> 를 락보다 먼저 한다. 락을 쥔 채 잠들면 깨워 줄 스레드가 들어오지 못한다.</li>
+<li>조건 변수: 깨어난 뒤 조건을 <code>while</code> 로 다시 검사한다.</li>
+</ul>
+<p>중간 평가는 이 표와 목록의 범위에서 낸다. 간트 차트 그리기, 상태 전이 판정, 끼어들기 순서에서 최종 값 구하기, 틀린 동기화 코드 고치기의 네 유형이다.</p>
+<h2>판서 예제</h2>
+<p>프로세스는 A(CPU 3, 입출력 2, CPU 2), B(CPU 2, 입출력 4, CPU 1), C(CPU 2) 이고 모두 시각 0에 준비 큐에 A, B, C 순으로 있다. RR 의 할당량은 2다.</p>
+<ol>
+<li>시각 0~1에 A, 2~3에 B 가 실행된다. B 는 CPU 구간을 마치고 시각 4부터 입출력을 시작해 8에 준비 상태로 돌아온다.</li>
+<li>시각 4~5에 C 가 실행되어 6에 끝난다. 시각 6에 A 가 남은 1단위를 실행하고 7부터 입출력에 들어가 9에 돌아온다.</li>
+<li>시각 7에는 A 와 B 가 모두 대기 중이어서 CPU 가 쉰다. 8에 B 가 실행되어 9에 끝나고, 9~10에 A 가 실행되어 11에 끝난다.</li>
+<li>전체 11단위 가운데 CPU 가 일한 시간은 10단위이므로 사용률은 10/11, dispatch 는 6회다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

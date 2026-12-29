@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 스토리지: 스냅샷, overlayfs, 볼륨 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 스토리지: 스냅샷, overlayfs, 볼륨</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>종이에 층을 아래에서 위로 쌓는다(layer 1, layer 2, 쓰기 층). 파일 수정, 생성, 삭제를 한 번씩 한 뒤 쓰기 층에 무엇이 남는지 먼저 적고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>diff</code> 출력과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>Overlay</code>는 층을 딕셔너리로 둔 모형이다. 디렉터리, 권한, 하드 링크는 없고 whiteout은 표식 문자열 하나로 나타냈다. 실제 overlayfs는 삭제를 문자 장치 파일로 표시한다. 볼륨은 "쓰기 층으로 가지 않는 경로"로만 흉내 냈다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>새 컨테이너에서 <code>/bin/sh</code>를 지운 직후의 <code>diff()</code>와, 같은 경로에 새 파일을 만든 뒤의 <code>diff()</code>를 기록한다.</li>
+<li><code>c1</code>에서 <code>/var/big.dat</code>를 한 번 더 고치고(<code>modify("/var/big.dat", 1, "Z")</code>) <code>copied_up</code>이 늘어나는지 확인한다.</li>
+<li>층의 순서를 <code>[LAYER2, LAYER1]</code>로 뒤집은 <code>Overlay</code>의 <code>listing()</code>을 기록하고, <code>/tmp/build.log</code>가 왜 다시 보이는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>지운 직후에는 <code>D /bin/sh</code>, 다시 만들면 <code>C /bin/sh</code>가 된다. 아래 층에 같은 이름이 있으므로 쓰기 층의 파일은 "변경"으로 분류된다. 두 번째 수정에서는 <code>copied_up</code>이 1000 그대로다. copy-up은 파일당 처음 한 번만 일어난다. 순서를 뒤집으면 뷰의 파일이 6개가 되고 <code>/tmp/build.log</code>가 <code>log</code>로 읽힌다. whiteout은 자기보다 아래 층만 가리는데, 뒤집힌 순서에서는 layer 1이 위에 있기 때문이다. <code>lowerdir</code> 목록의 순서가 곧 의미다.</p>
+<h2>제출물</h2>
+<p>층 그림, 과제별 출력, "볼륨에 쓴 데이터는 <code>docker commit</code>에 포함되는가"에 대한 답과 근거를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

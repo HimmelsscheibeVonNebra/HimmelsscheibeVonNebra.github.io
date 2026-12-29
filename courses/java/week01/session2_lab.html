@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · Java 플랫폼, 개발 환경, 첫 프로그램 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · Java 플랫폼, 개발 환경, 첫 프로그램</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>(a + b) * c</code>의 바이트코드와 스택 변화를 먼저 종이에 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 Java를 실행하지 않는다. 식 하나를 바이트코드 이름으로 옮기고 스택으로 계산하는 <strong>파이썬 모형</strong>이다. 메서드 호출, 객체, 타입 검사는 없다. 진짜 바이트코드는 자기 PC의 JDK 25에서 확인한다.</p>
+<pre><code class="language-java">// Calc.java
+void main() {
+    int a = 3, b = 4, c = 5;
+    int r = (a + b) * c;
+    IO.println(r);
+}
+</code></pre>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">javac Calc.java      # Calc.class 가 생긴다
+java Calc            # 35
+javap -c Calc        # main 의 바이트코드: iload_1, iload_2, iadd, iload_3, imul
+java Calc.java       # 컴파일과 실행을 한 번에
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SOURCE</code>를 <code>a + b * c</code>, <code>a - b - c</code>, <code>a * (b - c)</code>로 바꿔 실행하고 바이트코드와 결과를 표로 적는다. 같은 식을 <code>Calc.java</code>에 넣어 <code>javap -c</code> 출력과 대조한다.</li>
+<li><code>LOCALS</code>의 값을 바꿔도 바이트코드는 그대로이고 스택 값만 달라지는 것을 확인한다. 이유를 한 문장으로 쓴다.</li>
+<li><code>Hello.java</code>를 두 형식으로 각각 작성해 실행한다. 세미콜론 하나를 지웠을 때의 오류 메시지에서 파일 이름, 줄 번호, 가리키는 기호를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>a + b * c</code>는 <code>iload_1 iload_2 iload_3 imul iadd</code>, 결과 23이다. <code>a - b - c</code>는 <code>iload_1 iload_2 isub iload_3 isub</code>로 왼쪽부터 계산해 −6이다. <code>a * (b - c)</code>는 <code>iload_1 iload_2 iload_3 isub imul</code>, 결과 −3이다. 바이트코드는 컴파일할 때 정해지고 값은 실행할 때 지역 변수 칸에서 읽으므로, 값을 바꿔도 명령은 바뀌지 않는다. <code>javap</code> 출력에는 모형에 없는 <code>iconst_3</code>, <code>istore_1</code> 같은 대입 명령이 앞에 붙는다.</p>
+<h2>제출물</h2>
+<p>식 세 개의 바이트코드·스택 추적표, <code>javap -c</code> 출력 한 개, 컴파일 오류 메시지 한 개와 그 해석을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

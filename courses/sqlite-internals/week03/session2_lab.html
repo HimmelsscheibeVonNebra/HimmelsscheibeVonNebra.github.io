@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 쿼리 하나의 일생 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 쿼리 하나의 일생</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CELLS</code>의 첫 셀 <code>08 01 03 00 17 68 65 6c 6c 6f</code>를 종이에서 페이로드 길이, rowid, 헤더 길이, serial type, 본문으로 나눈다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 셀의 해독 표와 대조한다. 세 셀은 <code>data/sample.db</code>의 2번 페이지에서 읽어 온 실제 바이트다. <code>lab.py</code>는 serial type이 1바이트로 적히는 경우(127 이하)와 오버플로가 없는 셀만 다루는 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TARGET_ROWID</code>를 1과 3으로 바꿔 결과를 기록한다. 9로 바꾸면 무엇이 실패하는지 확인하고, 실제 VDBE에서는 이때 <code>SeekRowid</code>가 어디로 뛰는지 이론 교안의 프로그램에서 찾아 적는다.</li>
+<li><code>encode_record</code>로 <code>(NULL, 'sqlite', 127, 128, -129)</code>를 인코딩하고 헤더 길이, serial type 목록, 전체 바이트 수를 기록한다.</li>
+<li>정수 0, 1, 2, 70000, 2^40이 각각 어떤 serial type과 본문 길이로 적히는지 표로 만들고, type 8과 9가 왜 있는지 한 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>rowid 1의 b는 <code>hello</code>, 3은 <code>dbeaver</code>다. 9는 셀이 없어 <code>found</code>가 <code>None</code>이 되고 <code>assert found == "world"</code>에서 멈춘다. 실제 프로그램에서는 <code>SeekRowid</code>가 P2인 6번 <code>Halt</code>로 뛰어 행 없이 끝난다. 과제 2의 레코드는 헤더 길이 6, serial type <code>[0, 25, 1, 2, 2]</code>, 본문 6+1+2+2=11바이트로 모두 17바이트다. 127은 1바이트에 들어가지만 128과 −129는 2바이트가 필요하다. 0과 1은 type 8과 9로 본문 0바이트, 2는 type 1(1바이트), 70000은 type 3(3바이트), 2^40은 type 5(6바이트)다. 0과 1은 매우 자주 나오는 값이라 본문을 아예 쓰지 않도록 type을 따로 두었다.</p>
+<h2>제출물</h2>
+<p>첫 셀의 손 해독, 과제 2의 바이트열과 필드 구분, 과제 3의 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 코드 읽기 방법론, SQLite 개요, 빌드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 코드 읽기 방법론, SQLite 개요, 빌드</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>main.mk</code>에서 <code>parse.c:</code>, <code>parse.h:</code>, <code>keywordhash.h:</code>, <code>opcodes.h:</code> 규칙을 찾아 각 목표의 입력을 종이에 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 전체 빌드 순서와 "고친 파일 → 다시 만들어지는 목표" 표를 확인한다. <code>lab.py</code>는 make의 동작을 줄인 모형이다. 시간 도장 대신 "고친 파일에 기대는 목표는 모두 낡았다"는 규칙만 쓴다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>표를 찍는 목록에 <code>src/shell.c.in</code>, <code>tool/lempar.c</code>, <code>tool/mkopcodeh.tcl</code>을 추가해 실행하고, 다시 만들어지는 목표의 수와 순서를 기록한다. 실행 전에 손으로 먼저 예상한다.</li>
+<li><code>RULES</code>에 <code>opcodes.c</code>(입력: <code>opcodes.h</code>)를 추가하고 <code>sqlite3.c</code>의 입력에도 넣는다. <code>src/parse.y</code>를 고쳤을 때 목표가 몇 개로 늘어나는지 기록하고, 그에 맞게 둘째 <code>assert</code>의 기대 목록을 고친다.</li>
+<li><code>RULES</code>의 <code>sqlite3.c</code> 입력에서 <code>keywordhash.h</code>를 지우면 어떤 <code>assert</code>가 실패하는지, 그리고 실제 빌드에서 이런 누락이 어떤 문제를 일으킬지 두 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>src/shell.c.in</code>을 고치면 <code>sqlite3</code> 하나만, <code>tool/lempar.c</code>를 고치면 <code>parse.c</code>, <code>parse.h</code>, <code>opcodes.h</code>, <code>sqlite3.c</code>, <code>sqlite3</code>의 다섯 목표가, <code>tool/mkopcodeh.tcl</code>을 고치면 <code>opcodes.h</code>, <code>sqlite3.c</code>, <code>sqlite3</code>의 세 목표가 다시 만들어진다. 기본 출력의 <code>tool/lemon.c</code> 줄은 여섯 목표다. <code>opcodes.c</code>를 추가하면 <code>src/parse.y</code>의 결과는 여섯 목표가 된다. <code>keywordhash.h</code> 의존을 지우면 <code>tool/mkkeywordhash.c</code>를 고쳐도 <code>sqlite3.c</code>가 다시 만들어지지 않아 셋째 <code>assert</code>가 실패한다. 실제 빌드라면 키워드 표를 고쳤는데도 옛 표가 든 바이너리가 남는다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 예상과 실행 결과를 나란히 적은 표, 그리고 <code>main.mk</code>에서 찾은 규칙 네 줄을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

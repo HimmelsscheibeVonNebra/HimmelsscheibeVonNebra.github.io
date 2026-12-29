@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 메시지 인증 코드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 메시지 인증 코드</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>HMAC의 식을 보고 <code>my_hmac</code>의 각 줄이 식의 어느 부분인지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 태그, 변조된 메시지의 거부, 단순 비교가 본 바이트 수, 장난감 해시의 이어 계산 결과를 차례로 확인한다. 장난감 해시는 상태가 16비트뿐인 설명용 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>KEY</code>의 마지막 글자를 <code>z</code>로 바꿔 태그를 다시 계산하고, 원래 태그와 몇 비트가 다른지 센다. 4주차의 쇄도 효과와 연결해 설명한다.</li>
+<li><code>naive_equal</code>을 고쳐 <code>constant_equal</code>을 만든다. 모든 바이트의 XOR을 OR로 모아 끝까지 본 뒤 한 번에 판정하게 하고, 앞 0, 1, 8, 31바이트가 맞는 추측에서 단계 수가 모두 32임을 <code>assert</code>로 보인다.</li>
+<li>메시지에 일련번호를 넣는다(<code>seq=7&amp;amount=100&amp;to=alice</code>). 받는 쪽이 마지막으로 본 번호보다 큰 메시지만 받도록 검사 함수를 쓰고, 같은 메시지를 두 번 보냈을 때 두 번째가 거부되는 것을 보인다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 태그는 <code>59e5942172df4b9d…</code>, 단순 비교의 단계 수는 1, 2, 9, 32, 장난감 해시의 두 값은 <code>179d</code>와 <code>fec0</code>이다. 과제 1에서 키 한 글자를 바꾼 태그는 <code>b45683092f93a66a…</code>로 시작하고 256비트 중 137비트가 다르다. 키를 조금이라도 모르면 태그를 맞힐 실마리가 없다. 과제 2의 비교는 단계 수가 입력과 무관하게 32로 같다. 과제 3은 태그가 맞아도 번호가 새롭지 않으면 거부한다. 세 과제가 각각 위조, 시간 정보 누출, 재전송에 대한 대응이다.</p>
+<h2>제출물</h2>
+<p>과제 1의 비트 수, 과제 2·3의 함수와 검사 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

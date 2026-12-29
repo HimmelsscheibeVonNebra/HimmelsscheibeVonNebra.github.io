@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 결정적 유한 오토마타 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 결정적 유한 오토마타</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>M3의 전이표를 종이에 그리고 110과 1101의 상태열을 손으로 추적한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 전이표, 상태열, 곱 DFA의 상태 수를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>product_dfa</code>는 시작 상태에서 도달할 수 있는 쌍만 만든다. 마지막 <code>assert</code> 세 줄은 길이 8 이하의 문자열 511개에서 M3, 곱 DFA, 여집합 DFA를 산술 계산과 대조한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TRACE_INPUTS</code>에 <code>10101</code>과 <code>111111</code>을 넣어 상태열과 판정을 기록하고, 십진 값을 3으로 나눈 나머지와 마지막 상태가 같은지 확인한다.</li>
+<li><code>product_dfa(M3, EVEN, both=False)</code>로 합집합 DFA를 만들어 수락 상태가 몇 개인지 세고, 길이 3인 입력 중 수락되는 것을 모두 적는다.</li>
+<li>M3를 5의 배수를 인식하는 DFA로 바꾼다(상태 수와 전이식). <code>assert</code>의 기대식도 5의 배수와 10의 배수로 고쳐 검산하고, 상태가 5개보다 적으면 안 되는 이유를 한 문단으로 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>10101은 21이므로 상태열 0 → 1 → 2 → 2 → 1 → 0으로 수락, 111111은 63이므로 0 → 1 → 0 → 1 → 0 → 1 → 0으로 수락된다. 합집합 DFA의 수락 상태는 (0, e), (0, o), (1, e), (2, e)의 4개이고, 길이 3에서는 000, 010, 100, 110(짝수)과 011(3)이 수락된다(000과 110은 3의 배수이기도 하다). 5의 배수 DFA는 δ(r, b) = (2r + b) mod 5이다. 나머지가 서로 다른 두 접두사는 같은 접미사를 붙였을 때 한쪽만 5의 배수가 되게 할 수 있으므로 같은 상태에 있을 수 없다. 이 논증은 5주차의 Myhill–Nerode 정리에서 일반화한다.</p>
+<h2>제출물</h2>
+<p>과제 1의 상태열 표, 과제 2의 수락 상태와 문자열 목록, 과제 3의 DFA와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

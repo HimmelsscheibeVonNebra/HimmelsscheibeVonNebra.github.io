@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 촘스키 정규형과 CYK 알고리즘 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 촘스키 정규형과 CYK 알고리즘</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 촘스키 정규형(CNF)의 정의와 변환, CYK 알고리즘, 1~8주차 중간 정리</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="CNF 문법 — S → AB, S → AT 등 5규칙 · CYK 표 — aabb 의 부분 문자열 10칸 · 판정 — 맨 위 칸에 S 가 있다"><figcaption>촘스키 정규형 문법이 있으면 짧은 부분 문자열부터 표를 채워 소속 여부를 판정합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>CFG를 단계에 따라 촘스키 정규형으로 바꾼다.</li>
+<li>CYK 표를 손으로 채워 문자열이 문법에 속하는지 판정한다.</li>
+<li>CYK의 시간 복잡도를 표의 크기와 칸마다의 일로 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 촘스키 정규형</h2>
+<p>CFG가 <strong>촘스키 정규형(CNF)</strong> 이라는 것은 모든 규칙이 A → BC(B, C는 시작 변수가 아닌 변수) 또는 A → a(단말 하나) 꼴이라는 뜻이다. 예외로 시작 변수 S에 대해서만 S → ε을 허용한다.</p>
+<p><strong>정리.</strong> 모든 문맥 자유 언어는 CNF 문법으로 생성된다.</p>
+<p>변환 단계(구성). (1) 새 시작 변수 S0와 규칙 S0 → S를 추가한다(시작 변수가 우변에 나오지 않게 한다). (2) ε-규칙 A → ε을 없앤다: 우변에 A가 나오는 규칙마다 A를 지운 판본을 추가한다. (3) 단위 규칙 A → B를 없앤다: B → u마다 A → u를 추가한다. (4) 우변이 길이 3 이상이면 새 변수로 둘씩 끊고, 길이 2 이상인 우변 안의 단말 a는 새 변수 U_a와 규칙 U_a → a로 바꾼다. 단계의 순서를 지켜야 앞에서 없앤 꼴이 다시 생기지 않는다.</p>
+<p>CNF에서는 길이 n ≥ 1인 문자열의 유도가 항상 정확히 2n − 1걸음이다(A → BC 꼴을 n − 1번, A → a 꼴을 n번 쓴다). 유도의 길이에 상한이 생기므로 소속 여부를 유한한 탐색으로 판정할 수 있고, 아래의 CYK는 그보다 훨씬 빠르다.</p>
+<h2>이론 2교시 · CYK 알고리즘</h2>
+<p>입력 w = w1 … wn과 CNF 문법 G에 대해, 표의 칸 T[i][l]에 "w의 i번째 위치에서 시작하는 길이 l인 부분 문자열을 유도할 수 있는 변수의 집합"을 채운다.</p>
+<ul>
+<li>l = 1: A → wi인 A를 넣는다.</li>
+<li>l ≥ 2: 나누는 위치 k = 1 … l − 1마다, 규칙 A → BC 중 B ∈ T[i][k]이고 C ∈ T[i+k][l−k]인 것의 A를 넣는다.</li>
+</ul>
+<p>w ∈ L(G) ⇔ S ∈ T[1][n]이다(ε은 S → ε이 있는지로 따로 판정한다). 짧은 부분 문자열의 답을 표에 적어 두고 다시 쓰는 동적 계획법이다. 칸이 O(n²)개, 칸마다 나누는 위치가 O(n)개이므로 문법 크기를 상수로 보면 O(n³) 시간이다. 따라서 모든 CFL의 소속 문제는 다항 시간에 풀린다(14주차의 P에 속한다).</p>
+<p>칸에 변수 대신 "변수마다 파스 트리 수"를 적으면 같은 표로 모호성의 정도도 셀 수 있다. 실제 컴파일러는 문법에 제약을 두어 선형 시간 파서를 쓰며, CYK는 임의의 CFG에 쓸 수 있는 일반 알고리즘이다.</p>
+<p><strong>중간 정리.</strong> 정규 언어 ⊊ 문맥 자유 언어. 정규 언어는 DFA = NFA = 정규식으로 정의되고, 비정규성은 펌핑 보조정리·Myhill–Nerode 정리·닫힘 성질로 보인다. CFL은 CFG로 정의되며, 다음 주에 기계 모형(PDA)을 붙인다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>S → aSb | ab를 CNF로: 단말을 A → a, B → b로 바꾸면 S → ASB | AB. 길이 3인 우변을 끊어 S → AT, T → SB. 결과는 S → AB | AT, T → SB, A → a, B → b의 5규칙이다(ε-규칙과 단위 규칙이 없고 S가 우변에 나오지만 ε을 생성하지 않으므로 여기서는 S0를 생략했다. 정의를 엄격히 따르려면 S0 → AB | AT를 더한다).</li>
+<li>aabb의 CYK 표(10칸): 길이 1은 {A}, {A}, {B}, {B}. 길이 2는 ∅, {S}, ∅ (가운데 ab만 S). 길이 3은 ∅, {T} (abb = S·B). 길이 4는 {S} (a·abb = A·T). 맨 위 칸에 S가 있으므로 aabb ∈ L(G).</li>
+<li>대응하는 유도: S ⇒ AT ⇒ aT ⇒ aSB ⇒ aABB ⇒ aaBB ⇒ aabB ⇒ aabb, 2·4 − 1 = 7걸음.</li>
+<li>7주차의 G1을 CNF로 바꾼 문법(E → EP | EM | a, P → QE, M → RE, Q → +, R → *)에서 파스 트리 수를 세면 a, a+a, a+a*a, a+a*a+a, a+a*a+a*a에 대해 1, 1, 2, 5, 14이고, a+*a는 0(문법에 속하지 않음)이다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

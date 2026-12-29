@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 동시성 기초와 배포 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 동시성 기초와 배포</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>두 스레드의 <code>읽기 → 더하기 → 쓰기</code> 여섯 단계를 섞어 결과가 1이 되는 순서와 2가 되는 순서를 하나씩 손으로 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 전체 분포와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이며 진짜 스레드를 쓰지 않는다. 스레드를 단계의 목록으로 두고 가능한 실행 순서를 전부 나열해 결과를 센다. 실제 실행에서는 그중 한 순서만 일어나고 어느 것인지 고를 수 없으며, 순서마다 일어날 확률도 같지 않다. JDK 25에서는 다음 프로그램을 여러 번 실행해 본다.</p>
+<pre><code class="language-java">// Race.java  —  java Race.java
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Race {
+    static int plain = 0, guarded = 0;
+    static final Object lock = new Object();
+    static final AtomicInteger atomic = new AtomicInteger();
+
+    public static void main(String[] args) throws InterruptedException {
+        Runnable task = () -&gt; {
+            for (int i = 0; i &lt; 100_000; i++) {
+                plain++;
+                synchronized (lock) { guarded++; }
+                atomic.incrementAndGet();
+            }
+        };
+        Thread t1 = Thread.ofPlatform().start(task), t2 = Thread.ofPlatform().start(task);
+        t1.join();
+        t2.join();
+        System.out.println(plain + &quot; &quot; + guarded + &quot; &quot; + atomic.get());   // plain 은 200000 에 못 미칠 수 있다
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>THREADS</code>를 3으로, 증가 횟수는 1회로 두고 "count++ 1회씩" 줄의 실행 순서 수와 분포를 기록한다. 이때 <code>INCREMENTS</code>는 반드시 1로 바꾼다(3개 스레드가 2회씩이면 순서가 1,700만 가지를 넘어 브라우저에서 끝나지 않는다). 결과가 3인 순서가 몇 가지인지 이유와 함께 쓴다.</li>
+<li>잠금을 <code>read</code> 앞이 아니라 <code>write</code> 앞에만 건 프로그램을 탐색한다(<code>explore([[read, add, lock, write, unlock] * 2] * 2, {"count": 0, "owner": None}, "count")</code>). 결과 분포가 보호하지 않은 경우와 같은지 확인하고 이유를 설명한다.</li>
+<li><code>Race.java</code>를 다섯 번 실행해 <code>plain</code> 값을 기록한다. <code>join()</code> 두 줄을 지우면 출력이 어떻게 되는지도 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>스레드 셋이 한 번씩 증가시키면 실행 순서는 9! / (3!·3!·3!) = 1680가지이고, 결과가 3인 것은 세 스레드가 겹치지 않고 차례로 실행되는 3! = 6가지뿐이다. 잠금을 <code>write</code>에만 걸면 단계가 늘어 실행 순서는 8246가지가 되지만 결과는 2가 5608가지, 3이 2560가지, 4가 78가지로, 보호하지 않은 경우처럼 2, 3, 4가 모두 나온다. 읽기가 잠금 밖에 있어 두 스레드가 같은 값을 읽을 수 있기 때문이다. 읽고 고쳐 쓰는 전체를 한 임계 구역으로 묶어야 한다. <code>Race.java</code>의 <code>plain</code>은 실행마다 다르고 대개 200000보다 작으며, <code>guarded</code>와 <code>atomic</code>은 항상 200000이다. <code>join()</code>을 지우면 <code>main</code>이 두 스레드가 끝나기 전에 출력하므로 세 값이 모두 200000보다 작을 수 있다.</p>
+<h2>제출물</h2>
+<p>스레드 3개의 분포표, 잘못된 잠금 범위의 탐색 결과와 설명, <code>Race.java</code> 실행 기록 다섯 줄을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

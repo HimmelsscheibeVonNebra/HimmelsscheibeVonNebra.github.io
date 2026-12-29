@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · CLI: 명령이 HTTP 요청이 되기까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · CLI: 명령이 HTTP 요청이 되기까지</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 3장 · <code>cli/cmd/docker/docker.go</code>, <code>cli/cli/command/container/run.go</code>, <code>cli/cli/command/container/opts.go</code>, <code>moby/client/client.go</code>, <code>moby/client/request.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="플래그 — -d -p 8080:80 --memory 64m · 구조체 — Config, HostConfig · 요청 — ping, create, wait, start"><figcaption>CLI는 플래그를 세 구조체에 담아 몇 개의 HTTP 요청으로 보낼 뿐입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>cobra 명령 트리에서 <code>run</code> 명령이 실행되기까지의 호출 순서를 추적한다.</li>
+<li>플래그가 <code>Config</code>, <code>HostConfig</code>, <code>NetworkingConfig</code> 중 어디에 들어가는지 분류한다.</li>
+<li><code>-d</code>, <code>-it</code>, <code>--rm</code>, 이미지 유무에 따라 달라지는 API 호출 목록을 예측한다.</li>
+</ul>
+<h2>이론 1교시 · 명령 트리와 세 구조체</h2>
+<p><code>main()</code>이 <code>runDocker()</code>를 부르면 최상위 명령을 만들고 입력이 내장 명령인지 CLI 플러그인인지 가린다. <code>docker compose</code>, <code>docker buildx</code>는 데몬의 기능이 아니라 별도 실행 파일로 호출되는 플러그인이다(<code>cli/cli-plugins/manager/manager.go</code>). <code>DockerCli.Initialize()</code>가 설정 파일과 컨텍스트, API 클라이언트를 준비하고, <code>newRunCommand()</code>가 등록한 플래그를 <code>runRun()</code>이 해석한다.</p>
+<p>해석 결과는 세 구조체로 나뉜다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>구조체</th>
+<th>담는 것</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Config</code></td>
+<td>컨테이너 자체의 설정</td>
+<td>이미지, 명령, 환경 변수, TTY 여부</td>
+</tr>
+<tr>
+<td><code>HostConfig</code></td>
+<td>호스트와 관련된 설정</td>
+<td>포트 바인딩, 재시작 정책, 자원 제한</td>
+</tr>
+<tr>
+<td><code>NetworkingConfig</code></td>
+<td>연결할 네트워크와 엔드포인트</td>
+<td><code>--network</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>-p 8080:80</code>은 <code>HostConfig.PortBindings</code>에 "컨테이너 80/tcp → 호스트 8080"으로, <code>--memory 64m</code>은 바이트 수 67108864로 들어간다. CLI는 namespace를 만들지도, 방화벽 규칙을 넣지도 않는다. <code>-d</code>는 "클라이언트가 출력 스트림에 붙지 않는다"는 뜻일 뿐이다.</p>
+<h2>이론 2교시 · 요청의 순서와 HTTP 클라이언트</h2>
+<p><code>runContainer()</code>의 순서는 create → (필요하면) attach → wait → start다. attach가 start보다 먼저인 것은 프로그램이 시작하자마자 내는 출력을 놓치지 않기 위해서다. 이미지가 로컬에 없으면 데몬은 "찾을 수 없음"을 돌려주고, pull을 한 뒤 create를 다시 시도하는 것은 CLI 쪽이다. wait는 <code>--rm</code>이면 "삭제됨"을, 아니면 "다음 종료"를 조건으로 건다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>조건</th>
+<th>상태를 바꾸는 요청</th>
+<th>그 밖의 요청</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d</code>, 이미지 있음</td>
+<td>create, start</td>
+<td><code>_ping</code>, wait</td>
+</tr>
+<tr>
+<td><code>-d</code>, 이미지 없음</td>
+<td>create(실패), pull, create, start</td>
+<td><code>_ping</code>, wait</td>
+</tr>
+<tr>
+<td><code>-it</code></td>
+<td>create, start</td>
+<td><code>_ping</code>, attach, wait, resize</td>
+</tr>
+</tbody>
+</table></div>
+<p>각 메서드는 <code>moby/client/</code> 아래에 있고, <code>Client.ContainerCreate()</code>는 구조체를 JSON으로 만들어 <code>sendRequest()</code> → <code>doRequest()</code>로 보낸다. 접속 대상은 컨텍스트와 <code>DOCKER_HOST</code>로 정해지며, 클라이언트는 서버와 API 버전을 협상한다. <code>-it</code>에서는 attach 요청의 HTTP 연결을 하이재킹해 양방향 바이트 스트림으로 쓰고(<code>hijackedIOStreamer</code>), 터미널 크기 변경은 <code>MonitorTtySize()</code>가, 시그널은 <code>ForwardAllSignals()</code>가 전달한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>-d -p 8080:80 --memory 64m --name web nginx</code>를 해석하면 <code>Config.Image</code>는 <code>nginx</code>, <code>HostConfig.PortBindings</code>는 <code>{"80/tcp": [{"HostPort": "8080"}]}</code>, <code>HostConfig.Memory</code>는 67108864다.</li>
+<li><code>-d</code>이고 이미지가 있으면 요청은 4개다: <code>GET /_ping</code>, <code>POST /containers/create</code>, <code>POST /containers/{id}/wait</code>, <code>POST /containers/{id}/start</code>.</li>
+<li><code>-d</code>이고 이미지가 없으면 pull과 두 번째 create가 더해져 6개다.</li>
+<li><code>-it --rm busybox sh</code>는 6개이고, attach가 start보다 앞에 있으며 wait의 조건은 <code>removed</code>다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

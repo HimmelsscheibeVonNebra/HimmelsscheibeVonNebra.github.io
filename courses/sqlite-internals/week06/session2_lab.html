@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 코드 생성: 이름 해석과 표현식 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 코드 생성: 이름 해석과 표현식</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SELECT name FROM u WHERE tid = 2</code>의 프로그램 12줄을 이론 교안에서 보고, 각 명령어가 트리의 어느 노드에서 나왔는지 종이에 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌린다. <code>lab.py</code>는 테이블 하나의 전체 스캔과 <code>AND</code>로 이은 <code>=</code>·<code>&lt;&gt;</code> 비교만 다루는 모형이다. 발행한 명령어의 opcode와 P1~P3를 SQLite 3.54.1이 <code>sample.db</code>에서 낸 <code>EXPLAIN</code> 출력과 <code>assert</code>로 비교한다. P4(비교에 쓰는 정렬 규칙 등)와 P5는 다루지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>QUERY</code>의 <code>cols</code>를 <code>["name", "tid", "id"]</code>로 바꾸고 <code>ResultRow</code>의 P1·P2와 레지스터 수를 예상한 뒤 실행한다. 첫 <code>assert</code>는 지우고 출력으로 확인한다.</li>
+<li><code>where</code>에 세 번째 조건 <code>("EQ", ("ID", "id"), ("INTEGER", 100))</code>을 <code>AND</code>로 덧붙인다. 새로 생기는 명령어 두 줄과 초기화 구간의 변화를 기록한다.</li>
+<li><code>if_false</code>가 임시 레지스터를 돌려주지 않게 <code>self.free.append(left)</code> 줄을 지우고 원래 쿼리를 실행한다. 레지스터 수가 어떻게 달라지는지, 결과가 같은데도 왜 돌려주는 편이 나은지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 결과 컬럼은 r[4], r[5], r[6]에 실리고 <code>ResultRow 4 3 0</code>이 된다. 명령어는 17개, 레지스터는 6개다. 과제 2에서는 루프 안에 <code>Rowid 0 1 0</code>과 <code>Ne 4 12 1</code>이 생기고, 상수 100을 싣는 <code>Integer 100 4 0</code>이 초기화 구간에 더해진다. 결과 레지스터는 한 칸씩 밀려 r[5], r[6]이 되고 명령어는 19개다. 과제 3에서는 두 번째 조건의 왼쪽 값이 r[1] 대신 새 레지스터에 실려 레지스터가 6개로 는다. 레지스터는 문장마다 미리 할당되는 메모리이므로 재사용하면 준비된 문장이 작아진다. 실제 SQLite에서 인덱스가 있으면 프로그램 모양이 달라지는데, 그 선택은 9주에 다룬다.</p>
+<h2>제출물</h2>
+<p>명령어와 트리 노드의 대응 표시, 과제 1~3의 프로그램 출력과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

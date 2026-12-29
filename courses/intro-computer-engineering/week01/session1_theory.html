@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 컴퓨터의 언어: 비트, 2진수, 문자 인코딩 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 컴퓨터의 언어: 비트, 2진수, 문자 인코딩</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — The Secret Life of Programs(SLoP) 1장 · 강의 슬라이드 week01</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="문자 — 가 · 코드 포인트 — U+AC00 · UTF-8 바이트 — EA B0 80"><figcaption>문자는 먼저 번호(코드 포인트)로, 그 번호는 다시 바이트열로 바뀌어 저장됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>2진수·10진수·16진수를 자리값으로 서로 변환한다.</li>
+<li>문자, 코드 포인트, 인코딩된 바이트를 구별해 설명한다.</li>
+<li>주어진 문자열의 UTF-8 바이트를 계산하고 Python으로 확인한다.</li>
+</ul>
+<h2>이론 1교시 · 비트와 진법</h2>
+<p>비트는 두 상태 중 하나를 구별하는 단위다. 비트가 n개면 서로 다른 패턴은 2ⁿ개다. 4비트로는 16가지, 5비트로는 32가지를 구별하므로 24가지 글자를 구별하려면 최소 5비트가 필요하다. 패턴의 개수와 그 패턴을 어떤 값으로 읽을지는 별개의 문제다. 같은 비트열 <code>0010</code>도 수 2로 읽을 수도, 상태 번호로 읽을 수도 있다.</p>
+<p>2진수는 오른쪽부터 1, 2, 4, 8 … 의 자리값을 가진다. 2진수를 10진수로 바꿀 때는 1이 놓인 자리의 자리값을 더한다. 반대로 10진수를 2진수로 바꿀 때는 2로 나누기를 반복하고 나머지를 역순으로 읽는다. 2진수 네 자리는 16진수 한 자리와 정확히 대응하므로, 긴 비트열은 네 자리씩 끊어 16진수로 적는다. 8비트 한 바이트는 16진수 두 자리다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>2진</th>
+<th>16진</th>
+<th>2진</th>
+<th>16진</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000</td>
+<td>8</td>
+<td>1100</td>
+<td>C</td>
+</tr>
+<tr>
+<td>1001</td>
+<td>9</td>
+<td>1101</td>
+<td>D</td>
+</tr>
+<tr>
+<td>1010</td>
+<td>A</td>
+<td>1110</td>
+<td>E</td>
+</tr>
+<tr>
+<td>1011</td>
+<td>B</td>
+<td>1111</td>
+<td>F</td>
+</tr>
+</tbody>
+</table></div>
+<p>Python에서는 <code>0b101101</code>, <code>0x2D</code>처럼 접두어로 진법을 밝히고, <code>bin()</code>, <code>hex()</code>, <code>int("2D", 16)</code>으로 변환한다. 변환은 수 자체가 바뀌는 것이 아니라 같은 수를 적는 문자열이 바뀌는 것이다.</p>
+<h2>이론 2교시 · 문자를 숫자로</h2>
+<p>문자를 저장하려면 문자마다 번호를 정해야 한다. ASCII는 영문자·숫자·기호·제어 문자에 0~127의 번호를 붙인 7비트 코드다. <code>'A'</code>는 65(0x41), <code>'a'</code>는 97(0x61), 문자 <code>'7'</code>은 55(0x37)다. 문자 <code>'7'</code>과 정수 7은 다른 값이다.</p>
+<p>Unicode는 세계의 문자에 코드 포인트라는 번호를 붙인다. 한글 <code>가</code>는 U+AC00이다. 코드 포인트를 바이트로 적는 규칙이 인코딩이고, UTF-8은 코드 포인트의 크기에 따라 1~4바이트를 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>코드 포인트 범위</th>
+<th>바이트 수</th>
+<th>바이트 꼴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U+0000 ~ U+007F</td>
+<td>1</td>
+<td>0xxxxxxx</td>
+</tr>
+<tr>
+<td>U+0080 ~ U+07FF</td>
+<td>2</td>
+<td>110xxxxx 10xxxxxx</td>
+</tr>
+<tr>
+<td>U+0800 ~ U+FFFF</td>
+<td>3</td>
+<td>1110xxxx 10xxxxxx 10xxxxxx</td>
+</tr>
+<tr>
+<td>U+10000 ~ U+10FFFF</td>
+<td>4</td>
+<td>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</td>
+</tr>
+</tbody>
+</table></div>
+<p>ASCII 범위의 문자는 UTF-8에서도 같은 한 바이트다. 따라서 문자열의 글자 수(<code>len(s)</code>)와 바이트 수(<code>len(s.encode("utf-8"))</code>)는 다를 수 있다. 여러 바이트로 된 문자의 중간에서 바이트열을 자르면 올바른 UTF-8이 아니므로 디코딩 오류가 난다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>45를 2로 나누면 나머지가 차례로 1, 0, 1, 1, 0, 1이다. 역순으로 읽어 <code>101101</code>이고, 네 자리씩 끊으면 <code>0010 1101</code> = 0x2D다. 검산: 32 + 8 + 4 + 1 = 45.</li>
+<li><code>10110110</code>은 <code>1011 0110</code> = 0xB6이고 값은 128 + 32 + 16 + 4 + 2 = 182다. 19는 <code>10011</code> = 0x13이다.</li>
+<li><code>가</code>(U+AC00)의 비트는 <code>1010 1100 0000 0000</code>이다. 3바이트 꼴에 4·6·6비트로 나눠 넣으면 <code>1110</code><strong>1010</strong> <code>10</code><strong>110000</strong> <code>10</code><strong>000000</strong> = EA B0 80이다.</li>
+<li>문자열 <code>A가!</code>는 문자 3개, UTF-8 바이트 5개(41 EA B0 80 21)다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

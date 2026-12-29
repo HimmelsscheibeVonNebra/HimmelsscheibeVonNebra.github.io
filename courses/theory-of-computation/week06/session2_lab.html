@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 정규 언어의 펌핑 보조정리와 닫힘 성질 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 정규 언어의 펌핑 보조정리와 닫힘 성질</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>p = 3일 때 s = 000111의 분해 6가지를 손으로 모두 적고 각각을 깨는 i를 찾는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 p = 1..6에서 분해 수와 깨진 분해 수가 같은지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>splits(s, p)</code>는 상대가 고를 수 있는 분해 전부이고, <code>surviving_split</code>은 시도한 모든 i에서 언어에 남는 분해를 찾는다. 프로그램은 p를 6까지, i를 몇 개만 확인한다. 증명은 "모든 p"에 대한 논증이어야 하므로 이 출력은 증명의 반례 탐색과 검산에만 쓴다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>L5 = {0^n 1^m | n &gt; m}의 소속 함수를 추가한다. s = 0^(p+1) 1^p에서 어떤 i가 모든 분해를 깨는지 <code>PUMPS</code>를 <code>(2,)</code>와 <code>(0,)</code>으로 바꿔 가며 확인하고, 그 이유를 쓴다.</li>
+<li>L6 = {ww | w ∈ {0,1}*}에 대해 s = 0^p 0^p와 s = 0^p 1 0^p 1을 각각 시험한다. 어느 쪽이 살아남는 분해를 내는지 기록하고, 통하는 쪽으로 증명을 완성한다.</li>
+<li>L7 = {w | 0과 1의 개수가 다르다}가 정규가 아님을 펌핑 없이 닫힘 성질만으로 증명한다(여집합을 쓴다).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>L5에서는 i = 0만 통한다. y가 0으로만 이루어지므로 i = 2는 0을 늘려 n &gt; m을 그대로 만족하고, i = 0은 0을 k ≥ 1개 줄여 0이 p + 1 − k ≤ p개가 되므로 L5를 벗어난다. L6에서 s = 0^(2p)는 p ≥ 2이면 y = 00으로 살아남는다(길이가 짝수로 유지되고 전부 0이다). s = 0^p 1 0^p 1에서는 y가 앞쪽 0에만 걸치므로 i = 2에서 두 절반이 달라져 모든 분해가 깨진다. L7의 여집합은 L3이다. L7이 정규라면 여집합 L3도 정규이고, L3 ∩ L(<code>0*1*</code>) = {0^n 1^n}도 정규가 되어 모순이다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 실행 기록과 완성한 증명, 과제 3의 증명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

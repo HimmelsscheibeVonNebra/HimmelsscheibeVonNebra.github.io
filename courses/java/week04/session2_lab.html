@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 메서드와 배열 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 메서드와 배열</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1의 스택과 힙 그림을 먼저 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "swap 안", "bump 안", "replace 안"의 프레임과 힙을 그림과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 스택 프레임과 힙을 dict로 그려 보여 줄 뿐이며, <code>@100</code> 같은 주소는 설명을 위한 이름이다(Java에서는 참조의 주소를 볼 수 없다). 같은 결과를 JDK 25에서 확인한다.</p>
+<pre><code class="language-java">// PassByValue.java  —  java PassByValue.java
+void swap(int a, int b) { int t = a; a = b; b = t; }
+void bump(int[] arr)    { arr[0]++; }
+void replace(int[] arr) { arr = new int[] {0, 0}; }
+
+void main() {
+    int x = 1, y = 2;
+    int[] nums = {7, 8};
+    swap(x, y);
+    bump(nums);
+    replace(nums);
+    IO.println(x + &quot; &quot; + y + &quot; &quot; + Arrays.toString(nums));   // 1 2 [8, 8]
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>bump</code>를 두 번 부르도록 고치고 힙의 값을 기록한다. <code>main</code>에 <code>other = main["nums"]</code>(Java로는 <code>int[] other = nums;</code>)를 추가한 뒤 <code>other</code>로 본 값도 적는다.</li>
+<li><code>DATA</code>를 이미 정렬된 <code>[10, 20, 30, 40, 50]</code>과 거꾸로인 <code>[50, 40, 30, 20, 10]</code>으로 바꿔 비교 횟수와 교환 횟수를 표로 만든다.</li>
+<li><code>PassByValue.java</code>에 배열의 두 원소를 맞바꾸는 <code>swapFirstTwo(int[] arr)</code>를 추가한다. <code>swap(int, int)</code>와 달리 성공하는 이유를 스택·힙 그림으로 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>bump</code>를 두 번 부르면 배열은 <code>[9, 8]</code>이고, <code>other</code>도 같은 <code>@100</code>을 가리키므로 같은 값을 본다. 선택 정렬의 비교는 입력과 상관없이 10번이다. 교환은 정렬된 입력에서 0번, 거꾸로인 입력에서 2번이다(50과 10, 40과 20을 바꾸면 끝난다). <code>swapFirstTwo</code>는 복사된 참조로 <strong>같은 배열의 칸</strong>을 바꾸므로 호출한 쪽에서도 보인다. 매개변수 자체에 대입하는 것과 매개변수가 가리키는 대상을 고치는 것은 다르다.</p>
+<h2>제출물</h2>
+<p>스택·힙 그림 한 장, 선택 정렬의 비교·교환 표, <code>swapFirstTwo</code>를 넣은 <code>PassByValue.java</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

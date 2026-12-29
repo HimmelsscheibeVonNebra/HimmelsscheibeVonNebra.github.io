@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 레코드 형식과 레코드 식별자 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 레코드 형식과 레코드 식별자</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>세 학생 레코드의 NULL 비트맵과 바이트 수를 먼저 손으로 계산한다. 비트맵은 0번 필드가 가장 오른쪽 비트다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 길이 35, 16, 17 B와 맞는지 확인한다. <code>encode</code>가 만든 바이트 열을 <code>decode</code>가 원래 값으로 되돌리는지도 <code>assert</code>가 검사한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>파일 끝의 PASS 줄 앞에 <code>print(struct.calcsize("&lt;ihi"), struct.calcsize("ihi"))</code>를 넣어 두 값을 기록한다. <code>&lt;</code>가 없을 때 크기가 달라지는 이유를 적는다.</li>
+<li><code>ROWS</code>에 <code>(2024004, None, None, None)</code>을 추가하고 비트맵과 길이를 먼저 예측한 뒤 실행해 확인한다.</li>
+<li>이름이 한글 100자인 레코드를 추가하면 어떤 오류가 나는지 확인한다. 길이 접두어를 2바이트(<code>struct.pack("&lt;H", …)</code>)로 바꾸도록 <code>encode</code>와 <code>decode</code>를 고치고, 처음 세 레코드의 길이가 얼마씩 늘어나는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>"&lt;ihi"</code>는 10, <code>"ihi"</code>는 보통 12다. <code>&lt;</code>가 없으면 실행 환경의 정렬 규칙을 따라 2바이트 필드 뒤에 패딩 2바이트가 들어가 다음 4바이트 정수를 4의 배수 위치에 맞춘다. 학번만 있는 레코드는 비트맵 <code>1110</code>, 길이 1 + 4 = 5 B다. 한글 100자는 300바이트여서 1바이트 길이 접두어(최대 255)에 담을 수 없고 <code>bytes([300])</code>에서 <code>ValueError</code>가 난다. 접두어를 2바이트로 바꾸면 문자열 필드마다 1바이트씩 늘어 세 레코드는 37, 17, 19 B가 된다.</p>
+<h2>제출물</h2>
+<p>세 레코드의 바이트 구성 표, 과제 1–2의 예측과 결과, 고친 <code>encode</code>·<code>decode</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

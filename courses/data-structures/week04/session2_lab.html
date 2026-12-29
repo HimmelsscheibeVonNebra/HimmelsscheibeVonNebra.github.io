@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 스택 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 스택</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>8-(3-2)</code>를 후위식으로 바꾸는 과정을 종이에 먼저 적는다. 한 글자를 읽을 때마다 연산자 스택과 출력을 한 줄씩 쓴다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "읽음 … 스택 … 출력 …" 일곱 줄과 비교한다. 그다음 <code>Stack</code>의 <code>push</code>와 <code>pop</code>이 실패했을 때 무엇을 돌려주는지, <code>brackets</code>가 오류 위치를 어떻게 정하는지 읽는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>파일 끝에서 <code>brackets</code>를 <code>"a[i] = (b + c) * 2;"</code>, <code>"f(a[1)]"</code>, <code>")("</code>에 호출해 결과를 기록한다. 각 오류 위치의 글자가 무엇인지 적는다.</li>
+<li><code>2*(3+4)-5</code>와 <code>8/4/2</code>의 후위식과 값을 손으로 구한 뒤 <code>infix_to_postfix</code>와 <code>eval_postfix</code>로 확인한다. 파일 끝에 <code>infix_to_postfix("2*(3+4)-5", trace=True)</code>를 더해 변환 과정도 출력한다.</li>
+<li><code>CAPACITY</code>를 2로 바꾸면 <code>push</code> 네 번과 <code>pop</code> 네 번의 결과가 어떻게 되는지 예측하고, 실패하는 <code>assert</code>를 예측값으로 고쳐 통과시킨다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>괄호 검사 결과는 차례로 −1(정상), 5, 0이다. <code>f(a[1)]</code>은 5번 위치의 <code>)</code>가 꼭대기의 <code>[</code>와 짝이 맞지 않는다. <code>)(</code>는 0번 위치에서 꺼낼 것이 없다. <code>2*(3+4)-5</code>는 <code>2 3 4 + * 5 -</code>이고 값은 9, <code>8/4/2</code>는 <code>8 4 / 2 /</code>이고 값은 1이다. 뒤의 것은 왼쪽부터 계산해야 하므로 꼭대기의 우선순위가 "같을 때도" 먼저 내보낸다.</p>
+<p>2칸 스택에서는 <code>push</code> 결과가 성공, 성공, 실패, 실패이고 <code>pop</code>은 2, 1을 준 뒤 두 번 실패한다. 실패한 <code>push</code>는 스택을 바꾸지 않았으므로 3과 4는 어디에도 들어가지 않았다.</p>
+<h2>제출물</h2>
+<p>손으로 쓴 변환 과정, 괄호 검사 세 건의 결과, 두 수식의 후위식과 값, 고친 <code>assert</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

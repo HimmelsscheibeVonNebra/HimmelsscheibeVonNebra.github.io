@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 파서와 쿼리 트리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 파서와 쿼리 트리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SELECT name, area + 10 FROM parcels WHERE area &lt; 500</code>의 토큰을 손으로 세고, WHERE 절의 원시 트리와 쿼리 트리를 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 다섯 줄의 출력과 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형의 <code>lex</code>는 <code>scan.l</code>, <code>Parser</code>는 <code>gram.y</code>, <code>transform</code>은 <code>analyze.c</code>와 <code>parse_expr.c</code>의 역할을 한다. 실제 파서는 Bison이 만든 표 기반(LALR) 파서이고, 모형은 손으로 쓴 재귀 하강 파서다. 받아들이는 문법도 <code>SELECT 식, … FROM 테이블 WHERE 식</code> 하나뿐이다. 모형의 타입 규칙은 "양쪽이 모두 <code>int4</code>일 때만 연산자가 있다"로 줄였다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SQL</code>을 <code>SELECT id FROM parcels WHERE area + 10 &lt; 500</code>으로 바꾸고 토큰 수와 <code>qual</code> 트리를 기록한다. <code>+</code>가 <code>&lt;</code>보다 먼저 묶이는지 확인한다.</li>
+<li><code>SQL</code>에서 <code>FROM</code>을 지워 <code>SELECT name parcels WHERE area &lt; 500</code>으로 만들고, 오류가 어느 함수에서 어떤 메시지로 나는지 기록한다. 판서 예제 4의 오류와 단계가 어떻게 다른지 적는다.</li>
+<li><code>Parser.expr</code>의 연산자 등급에 <code>*</code>를 추가해 <code>+</code>보다 먼저 묶이게 하고(<code>lex</code>의 정규식도 고친다), <code>area + 2 * 3</code>의 원시 트리로 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 토큰은 10개이고 <code>qual</code>은 <code>OpExpr(&lt;, OpExpr(+, Var(1,3), Const(10)), Const(500))</code>이다. 안쪽 <code>OpExpr</code>의 타입은 <code>int4</code>, 바깥은 <code>bool</code>이다. 과제 2는 <code>Parser.take</code>에서 <code>syntax error at or near "parcels"</code>로 실패한다. 이것은 문법 단계의 오류이므로 카탈로그와 무관하다. 과제 3은 <code>expr</code>의 기본 인자를 <code>("&lt;&gt;=", "+", "*")</code>로 늘리면 되고, 트리는 <code>A_Expr(+, ColumnRef(area), A_Expr(*, A_Const(2), A_Const(3)))</code>이 된다.</p>
+<h2>제출물</h2>
+<p>과제 1의 트리, 과제 2의 오류 메시지와 설명, 과제 3에서 고친 코드와 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

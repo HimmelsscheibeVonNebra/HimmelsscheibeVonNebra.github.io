@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 · 스택 점검과 디버깅·트레이스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>14주차 · 스택 점검과 디버깅·트레이스</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 14장 14.7~14.9 · 15장(디버깅과 트레이스) 15.1~15.12</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="스택 — 64워드, 0xA5 로 채움 · 호출 경로 — 태스크 20 + 출력 24 + 16 · 최고 수위 — 남은 최소 4워드"><figcaption>최고 수위는 스택에서 한 번도 쓰이지 않은 부분의 크기이며, 가장 깊은 경로를 지나간 뒤에야 믿을 수 있습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>스택 최고 수위를 측정해 근거 있는 스택 크기를 정하고, 오버플로 검사 두 방식의 한계를 설명한다.</li>
+<li>RTOS 버그의 유형과 증상을 연결하고 <code>configASSERT()</code> 와 훅 함수로 오류를 일찍 잡는다.</li>
+<li>런타임 통계와 트레이스 기록으로 태스크별 CPU 점유율을 구한다.</li>
+</ul>
+<h2>이론 1교시 · 스택 사용량과 오버플로 검출</h2>
+<p>태스크의 스택은 지역 변수, 함수 호출의 깊이, 문맥 전환 때 저장하는 레지스터가 쓴다. 큰 지역 배열과 서식 출력 함수가 대표적인 소비자다. 커널은 태스크를 만들 때 스택을 정해진 값(<code>0xA5</code>)으로 채워 둔다. <code>uxTaskGetStackHighWaterMark()</code> 는 스택 끝에서부터 이 값이 그대로 남아 있는 양, 곧 지금까지 한 번도 쓰이지 않은 최소 여유를 워드 단위로 돌려준다. 이 값은 태스크가 가장 깊은 경로를 지나간 뒤에야 의미가 있다. 오류 처리나 드문 명령처럼 아직 실행되지 않은 경로가 있으면 여유를 크게 잘못 본다.</p>
+<p><code>configCHECK_FOR_STACK_OVERFLOW</code> 를 켜면 커널이 문맥 전환 때 스택을 검사하고, 넘쳤으면 <code>vApplicationStackOverflowHook()</code> 을 부른다. 방식 1 은 전환 시점의 스택 포인터가 스택 범위 안에 있는지 본다. 빠르지만, 전환과 전환 사이에 넘쳤다가 돌아온 경우는 놓친다. 방식 2 는 여기에 더해 스택 끝부분의 채움 값이 바뀌었는지 본다. 넘친 흔적이 남으므로 더 많이 잡지만, 넘친 부분에 값을 쓰지 않았다면 역시 놓친다. 어느 방식도 모든 오버플로를 잡지 못하고, 검출은 이미 다른 메모리가 망가진 뒤에 일어난다. 훅에서는 태스크 이름을 기록하고 멈추는 정도만 한다.</p>
+<h2>이론 2교시 · 디버깅 도구</h2>
+<p>멀티태스킹 프로그램의 버그는 중단점으로 잡기 어렵다. 멈추는 순간 타이밍이 바뀌기 때문이다. 증상에서 원인으로 가는 지도를 먼저 갖는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>의심할 원인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가끔 값이 틀리다</td>
+<td>경쟁 조건(9주차), 찢어진 읽기</td>
+</tr>
+<tr>
+<td>낮은 태스크가 전혀 돌지 않는다</td>
+<td>기아: 블록하지 않는 높은 태스크(3주차)</td>
+</tr>
+<tr>
+<td>여러 태스크가 함께 멈춘다</td>
+<td>데드락(9주차)</td>
+</tr>
+<tr>
+<td>높은 태스크가 가끔 오래 늦는다</td>
+<td>우선순위 역전, 긴 임계 구역</td>
+</tr>
+<tr>
+<td>엉뚱한 곳에서 멈추거나 변수가 망가진다</td>
+<td>스택 오버플로</td>
+</tr>
+<tr>
+<td>드물게 커널 내부에서 멈춘다</td>
+<td>ISR 규칙 위반(7주차)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>configASSERT()</code> 는 <code>FreeRTOSConfig.h</code> 에 정의하는 단정문 매크로다. 커널은 잘못된 인자나 잘못된 문맥에서의 호출을 이 매크로로 검사하므로, 정의해 두면 많은 실수가 원인 가까이에서 멈춘다.</p>
+<pre><code class="language-c">#define configASSERT(x)  if ((x) == 0) { taskDISABLE_INTERRUPTS(); for (;;) { } }
+</code></pre>
+<p><code>configGENERATE_RUN_TIME_STATS</code> 를 켜고 틱보다 해상도가 높은 시간 기준을 제공하면 커널이 태스크별 누적 실행 시간을 센다. <code>vTaskGetRunTimeStats()</code> 는 이를 표로 만들어 주고, <code>vTaskList()</code> 는 태스크의 상태·우선순위·스택 여유를 보여 준다. 둘 다 디버깅용이며 제품 코드에서 주기적으로 부르면 그동안 스케줄링을 방해한다. 트레이스 훅 매크로(<code>traceTASK_SWITCHED_IN()</code> 등)를 정의하면 문맥 전환 같은 커널 사건마다 응용의 코드가 실행된다. 여기서 시각과 태스크를 링 버퍼에 적어 두면 나중에 타임라인을 그릴 수 있다. 훅 안의 코드는 아주 짧아야 한다.</p>
+<p>블로킹 출력은 그 자체가 타이밍을 바꾼다. 출력을 넣었더니 버그가 사라졌다면 고쳐진 것이 아니라 가려진 것이다. 로그는 버퍼에 넣기만 하고 낮은 우선순위 태스크가 내보내는 비블로킹 구조로 만든다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>64워드 스택에서 태스크 함수가 20워드, 센서 읽기가 12워드를 쓰면 최고 수위는 64 − 32 = 32워드다. 그 뒤 출력 경로(24워드와 16워드)를 지나가면 20 + 24 + 16 = 60워드를 써서 최고 수위는 4워드가 된다.</li>
+<li>20 + 30 + 18 = 68워드를 쓰는 깊은 호출이 전환 전에 복귀하면 스택 밖 4워드를 덮어쓴다. 스택 포인터는 돌아와 있으므로 방식 1 은 놓치고, 끝부분의 채움 값이 바뀌었으므로 방식 2 는 잡는다.</li>
+<li>20워드 위에 48워드짜리 지역 배열을 잡고 쓰지 않은 채 복귀하면 범위를 4워드 넘었지만 흔적이 없다. 두 방식 모두 놓치고 최고 수위도 44워드로 남는다.</li>
+<li>10,000 us 의 기록에서 제어 태스크가 300 + 300 us, 표시 태스크가 900 us, idle 이 8,500 us 실행됐다면 점유율은 6%, 9%, 85% 다.</li>
+</ol>
+<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
+</main>
+</body>
+</html>

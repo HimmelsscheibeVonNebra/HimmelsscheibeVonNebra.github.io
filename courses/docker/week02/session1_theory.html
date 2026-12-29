@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · docker run 한 줄의 여정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · docker run 한 줄의 여정</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 2장, <code>ch02-docker-run-journey/notes.md</code> · <code>cli/cli/command/container/run.go</code>, <code>moby/daemon/create.go</code>, <code>moby/daemon/start.go</code>, <code>moby/daemon/start_linux.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — run -d -p 8080:80 nginx · 틈 — runc create와 start 사이 · 결과 — eth0을 가진 nginx"><figcaption>create와 start가 두 층에서 나뉘고, 그 틈에서 dockerd가 네트워크를 연결합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>docker run -d -p 8080:80 nginx</code>의 흐름을 20단계 호출 사슬로 요약한다.</li>
+<li>각 단계가 어느 프로세스에서 실행되고 어떤 프로토콜로 경계를 넘는지 추적한다.</li>
+<li>Docker의 create/start와 runc의 create/start를 구분하고, 네트워크가 연결되는 시점을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 위에서 아래로: 20단계</h2>
+<p>CLI는 값을 해석해 구조체에 담을 뿐이다. <code>runRun()</code>이 플래그를 설정으로 바꾸고 <code>runContainer()</code>가 API 호출을 조율한다. <code>Client.ContainerCreate()</code>가 <code>POST /containers/create</code>를 보내면 dockerd의 <code>postContainersCreate()</code>를 거쳐 <code>Daemon.create()</code>가 이미지를 확인하고 컨테이너 객체, ID, 쓰기 계층을 만든다. 이 시점에는 containerd 호출도, 프로세스도, 네트워크 인터페이스도 없다. 상태는 <code>created</code>, PID는 0이다.</p>
+<p><code>POST /containers/{id}/start</code>를 받은 <code>Daemon.containerStart()</code>가 나머지를 모두 조율한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>프로세스</th>
+<th>함수</th>
+<th>일어나는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>dockerd</td>
+<td><code>Daemon.initializeNetworking()</code></td>
+<td>논리적 네트워크 샌드박스 준비</td>
+</tr>
+<tr>
+<td>9</td>
+<td>dockerd</td>
+<td><code>Daemon.createSpec()</code></td>
+<td>OCI 런타임 스펙 조립</td>
+</tr>
+<tr>
+<td>10</td>
+<td>dockerd</td>
+<td><code>NewContainer()</code>, <code>NewTask()</code></td>
+<td>containerd에 gRPC 호출</td>
+</tr>
+<tr>
+<td>11~12</td>
+<td>containerd</td>
+<td><code>Create()</code>, <code>ShimManager.Start()</code></td>
+<td>번들과 <code>config.json</code>, shim 기동</td>
+</tr>
+<tr>
+<td>13~14</td>
+<td>shim</td>
+<td><code>Create()</code>, <code>Init.Create()</code></td>
+<td><code>runc create</code> 실행</td>
+</tr>
+<tr>
+<td>15~17</td>
+<td>runc, runc init</td>
+<td><code>Container.Start()</code>, <code>nsexec()</code>, <code>Init()</code></td>
+<td>namespace, rootfs, 권한 설정 뒤 exec FIFO에서 대기</td>
+</tr>
+<tr>
+<td>18</td>
+<td>dockerd</td>
+<td><code>Daemon.initializeCreatedTask()</code></td>
+<td>만들어진 네트워크 namespace에 인터페이스 연결</td>
+</tr>
+<tr>
+<td>19</td>
+<td>shim, runc</td>
+<td><code>Init.Start()</code>, <code>runc start</code></td>
+<td>대기 중인 init이 <code>execve</code>로 nginx가 됨</td>
+</tr>
+<tr>
+<td>20</td>
+<td>dockerd</td>
+<td><code>Daemon.ProcessEvent()</code></td>
+<td>containerd 이벤트 수신, 상태 갱신</td>
+</tr>
+</tbody>
+</table></div>
+<h2>이론 2교시 · 두 번 나뉘는 create와 start</h2>
+<p>create와 start는 Docker API에서 한 번, runc에서 또 한 번 나뉜다. runc의 create와 start는 둘 다 Docker start의 안쪽에서 일어난다. <code>runc create</code>가 끝나면 namespace와 rootfs와 PID를 가진 <code>runc init</code>이 exec FIFO 앞에서 기다리고, <code>runc start</code>가 그 FIFO를 열면 init이 <code>execve</code>로 사용자 프로그램이 된다. <code>execve</code>는 프로세스를 새로 만들지 않으므로 PID는 그대로다.</p>
+<p>이 틈이 필요한 이유는 네트워크다. <code>eth0</code>을 달려면 네트워크 namespace가 먼저 있어야 하는데 그것은 runc가 만든다. 그래서 <code>containerStart()</code> 안의 호출 순서가 <code>NewTask()</code> → <code>initializeCreatedTask()</code> → task의 <code>Start()</code>다. 가운데 함수가 task의 PID로 <code>/proc/&lt;pid&gt;/ns/net</code>을 찾아 인터페이스와 포트 매핑을 연결하고, 성공해야 다음 줄로 넘어간다. 따라서 nginx는 첫 명령을 실행하는 순간부터 <code>eth0</code>을 본다. <code>--network host</code>처럼 전용 namespace가 없는 경우는 이 설명의 예외다.</p>
+<p>사건은 반대 방향으로 올라온다. 컨테이너 프로세스가 끝나면 부모인 shim이 종료 상태를 수거해 이벤트를 발행하고, containerd의 이벤트 스트림을 구독하던 dockerd의 <code>Daemon.ProcessEvent()</code>가 상태를 바꾼다. runc는 일을 마치면 사라지므로 컨테이너가 실행되는 동안 <code>ps</code>에서 보이지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>모형의 13개 단계를 순서대로 실행하면 프로세스가 9번 바뀐다. docker → dockerd → docker → dockerd → containerd → shim → runc init → dockerd → shim → dockerd.</li>
+<li>Docker create(3, 5단계)까지만 실행하면 생기는 것은 컨테이너 ID와 쓰기 계층뿐이다. PID와 shim은 없다.</li>
+<li>19단계(<code>runc start</code>)를 18단계 앞으로 옮겨도 실행은 끝까지 가지만, <code>execve</code> 순간에 <code>eth0</code>이 없다. 순서는 코드의 호출 순서가 보장한다.</li>
+<li>18단계를 16단계(<code>nsexec()</code>) 앞으로 옮기면 <code>18단계에 필요한 것이 없다: ['PID', 'netns']</code>로 실패한다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

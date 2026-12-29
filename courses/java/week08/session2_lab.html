@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간고사 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간고사</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>실기 평가 전에 채점 방식을 확인한다. 판서 예제 3~4의 여덟 단계 시나리오에 대해 기대 결과를 먼저 적고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 채점표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 실기 과제의 <strong>파이썬 모형</strong>(기준 답안의 동작과 채점표)이다. 날짜를 정수로, 예외를 "거부: …" 문자열로 단순화했다. 실기 답안은 Java로 작성하며, 이론 교안의 <code>LibraryItem</code>에 세 하위 클래스를 더해 같은 시나리오를 실행한다.</p>
+<pre><code class="language-java">// Midterm.java  —  java Midterm.java
+public class Midterm {
+    public static void main(String[] args) {
+        LibraryItem[] items = { new Book(&quot;자바&quot;), new Dvd(&quot;영화&quot;) };
+        for (LibraryItem it : items) System.out.println(it.borrow(1));   // 15, 4
+        System.out.println(items[1].giveBack(40));                       // 3000
+        items[0].borrow(2);                                              // IllegalStateException
+    }
+}
+class Book extends LibraryItem {
+    Book(String title) { super(title); }
+    @Override int loanDays() { return 14; }
+}
+class Dvd extends LibraryItem {
+    Dvd(String title) { super(title); }
+    @Override int loanDays() { return 3; }
+}
+// 아래에 이론 교안의 abstract class LibraryItem { ... } 을 붙인다
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<p>실기 평가(70분)로 진행한다. 연습용 과제는 다음과 같다.</p>
+<ol>
+<li><code>Magazine</code>(7일)을 추가하고 <code>lab.py</code>의 <code>SCENARIO</code> 여덟 단계를 <code>Midterm.java</code>에서 그대로 실행한다. 거부되는 두 단계는 <code>try</code>-<code>catch</code>로 메시지를 출력한다(예외 문법은 10주에 자세히 배운다).</li>
+<li><code>lab.py</code>에서 <code>Dvd</code>의 대출 기간을 5일로 바꾸고 달라지는 줄의 기대 결과를 고쳐 다시 100점을 만든다.</li>
+<li>하루 연체료를 200원으로 바꾸면 여덟 단계 중 어느 결과가 달라지는지 예상하고 실행해 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기준 답안은 여덟 단계 모두 통과해 100점이고, 상한 <code>Math.min</code>을 빼먹은 답안은 <code>Dvd</code> 반납이 3,600원이 되어 그 단계의 15점을 잃고 85점이다. <code>Dvd</code> 기간을 5일로 바꾸면 반납 예정일이 6으로 바뀌고, 40일 반납은 34일 연체(3,400원)라 상한이 적용되어 3,000원 그대로다. 하루 200원이면 <code>Magazine</code> 반납만 1,000원으로 달라진다. <code>Dvd</code>는 7,200원이 되지만 여전히 상한 3,000원이고 <code>Book</code>은 연체가 없다.</p>
+<h2>제출물</h2>
+<p>실기 평가 답안(<code>LibraryItem</code> 계층과 시나리오 실행 코드), 실행 출력, 거부 사례 두 개의 예외 메시지를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

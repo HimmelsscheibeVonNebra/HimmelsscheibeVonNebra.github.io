@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 한 줄의 C가 실행되기까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 한 줄의 C가 실행되기까지</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>종이에 <code>return 2 + 3;</code>의 토큰, 트리(<code>+</code> 아래 2와 3), 명령열, 스택의 변화를 먼저 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 원문의 토큰 수, 트리, 명령별 스택, 종료 상태를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 다섯 단계를 줄인 모형이다. <code>+</code>와 <code>-</code>만 있는 식을 왼쪽부터 묶고, 이름 결속과 어셈블리 단계는 건너뛰며, 종료 상태는 반환값을 256으로 나눈 나머지로 계산한다. 실제 MiniC가 설치된 환경에서는 강의 폴더에서 <code>python3 -m minicc examples/first.c --stage ir</code>의 출력과 비교한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SOURCES</code>에 <code>int main(void) { return 9 - 4 - 3; }</code>을 추가한다. 실행 전에 트리의 루트와 명령열, 반환값을 예측해 적고 출력과 비교한다. (끝의 <code>assert</code> 세 줄은 처음 세 원문만 검사한다.)</li>
+<li>반환값 256, 255, 511의 종료 상태를 손으로 계산한 뒤 <code>SOURCES</code>에 넣어 확인한다. 종료 상태만 보고는 구별할 수 없는 반환값 두 개를 하나 더 찾는다.</li>
+<li><code>lower</code>에서 두 자식을 내리는 순서를 바꾸면 <code>return 2 - 3;</code>의 결과가 어떻게 되는지 예측하고 실행한다. 덧셈만으로는 이 실수를 찾을 수 없는 이유를 한 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>9 - 4 - 3</code>은 왼쪽부터 묶여 루트는 두 번째 <code>-</code>, 명령열은 <code>const 9; const 4; sub; const 3; sub; ret</code>, 반환값은 2다. 256의 종료 상태는 0, 255는 255, 511은 255이므로 255와 511(또는 0과 256)은 종료 상태로 구별되지 않는다. 자식 순서를 바꾸면 <code>2 - 3</code>이 <code>3 - 2 = 1</code>이 된다. 덧셈은 순서를 바꿔도 값이 같아서 결함이 드러나지 않는다. 기준 출력에서 <code>return 2 + 3;</code>은 토큰 12개와 종료 상태 5, <code>return 2 - 3;</code>은 반환값 −1과 종료 상태 255, <code>return 300;</code>은 토큰 10개와 종료 상태 44다.</p>
+<h2>제출물</h2>
+<p>원문·토큰·명령열·스택·종료 상태를 한 줄로 이은 추적표 한 장과 과제 3의 한 문장 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

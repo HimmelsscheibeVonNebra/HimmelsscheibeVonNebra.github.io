@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 시스템 콜과 vDSO · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 시스템 콜과 vDSO</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>15바이트 파일 <code>/etc/motd</code> 를 8바이트 버퍼로 읽어 표준 출력에 쓰는 <code>mycat</code> 의 시스템 콜을 번호와 반환값의 열로 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 모형은 번호 여섯 개만 아는 단순화한 커널이다. 실제 기록은 Assembly Lab 09장의 <code>mycat</code>·<code>write_read</code> 예제에서 <code>strace</code> 로 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>버퍼 <code>user[0x804B000]</code> 를 4바이트로 줄이고 <code>mycat</code> 의 시스템 콜 열을 예측한 뒤 실행한다. <code>read</code> 의 반환값 열과 전체 호출 수를 기록한다. <code>assert</code> 는 새 값에 맞게 고친다.</li>
+<li><code>user</code> 에 <code>0x804C000: bytearray(b"/nope\0")</code> 를 더해 없는 파일을 열 때와, 주소 1 을 경로로 줄 때의 <code>open</code> 반환값을 구하고 <code>libc_ret</code> 로 바꾼 결과를 적는다.</li>
+<li><code>close</code> 를 같은 fd 에 두 번 부를 때의 반환값을 예측한다. 이어서 <code>my_write(fd, addr, n)</code> 을 <code>int80</code> 과 <code>libc_ret</code> 로 써서 <code>(반환값, errno)</code> 를 돌려주게 하고 fd 1 과 fd 99 로 시험한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>read</code> 는 4, 4, 4, 3, 0 을 돌려주고 호출은 <code>open</code> 1번, <code>read</code> 5번, <code>write</code> 4번, <code>close</code> 1번으로 11번이다. 버퍼가 작을수록 시스템 콜이 늘어난다. 과제 2: 없는 파일은 −2(ENOENT), 주소 1 은 −14(EFAULT)이고 libc 로는 각각 (−1, 2), (−1, 14)다. 과제 3: 첫 <code>close</code> 는 0, 둘째는 −9 다. <code>my_write(1, 0x804B000, 4)</code> 는 (4, 0), <code>my_write(99, 0x804B000, 4)</code> 는 (−1, 9)다. 어셈블리에서는 <code>eax</code> 가 음수인지를 직접 검사해야 하고, 검사하지 않으면 오류가 조용히 지나간다.</p>
+<h2>제출물</h2>
+<p><code>mycat</code> 의 시스템 콜 열 두 가지(8바이트, 4바이트), 과제 2·3의 반환값 표와 <code>my_write</code> 코드를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

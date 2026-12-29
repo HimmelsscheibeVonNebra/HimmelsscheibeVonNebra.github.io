@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQLite 소스 분석 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>SQLite 소스 분석</h1>
+<h2>교재와 구성</h2>
+<p>교재는 SQLite 3.54.1(태그 <code>version-3.54.1</code>)의 소스 트리 자체다. <code>src/</code>의 C 파일과 머리 주석, <code>src/btreeInt.h</code>의 파일 포맷 설명, <code>src/wal.c</code>·<code>src/os_unix.c</code>의 설계 주석, 그리고 공식 문서(구조, 파일 포맷, 테스트)를 읽는다. 파일 이름과 함수 이름은 모두 이 버전 기준이며 줄 번호는 쓰지 않는다.</p>
+<p>15주는 하나의 이야기다. 예시 쿼리 <code>SELECT b FROM t WHERE a = 2</code> 한 줄이 여덟 계층을 지나 디스크의 바이트가 되고 돌아오는 길을 따라간다. 1~3주에 읽는 방법과 지도, 전체 경로를 잡고, 4~8주에 위에서 아래로(토크나이저 → 파서 → 코드 생성 → VDBE) 내려가며 SQL 텍스트가 바이트코드가 되는 과정을 본다. 9~12주에는 방향을 바꿔 플래너, B-Tree, Pager, VFS에서 디스크의 사정이 위 계층의 결정을 어떻게 만드는지 본다. 13~15주는 확장점과 테스트, 종합이다.</p>
+<p>실습은 브라우저에서 실행되는 파이썬 모형으로 한다. 토크나이저, 파서, 바이트코드 인터프리터, varint와 레코드, B-Tree 페이지, 저널과 WAL, 잠금, 페이지 캐시를 수십 줄의 모형으로 만들어 추적하고, 가능한 곳에서는 실제 SQLite 3.54.1의 <code>EXPLAIN</code> 출력이나 <code>data/sample.db</code>의 바이트와 대조한다. 포털의 컴파일러, 파일 구조, 데이터베이스체제 과목과 내용이 이어진다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — C 언어(포인터, 구조체, 함수 포인터), SQL 기초, 자료구조(트리, 해시)</li>
+<li>수업 구성 — 15주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — SQL 한 문장이 토큰, 트리, 바이트코드, 페이지, 파일 입출력으로 바뀌는 경로를 소스의 함수 이름으로 추적하고, 파일 포맷과 트랜잭션 동작을 바이트와 단계 수준에서 설명하며, 같은 읽기 방법을 다른 코드베이스에 적용한다.</li>
+<li>평가 초안 — 주차 실습 40%, 중간고사(8주, 1~7주와 함수 호출 경로) 25%, 기말 평가(전 주차, 경로 추적·EXPLAIN 읽기·확장점 설계) 35%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">코드 읽기 방법론, SQLite 개요, 빌드</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>저장소 전체, <code>main.mk</code>, <code>tool/</code></td>
+<td>읽기의 네 단계, 원본과 생성물, 빌드 파이프라인</td>
+<td>고친 파일에서 다시 만들어지는 목표를 의존 관계로 계산한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">코드베이스 지도: 공개 API와 8계층</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td><code>sqlite3.h</code>, <code>sqliteInt.h</code>, <code>main.c</code>, <code>util.c</code></td>
+<td>API 수명주기, 여덟 계층, 내부 헤더와 공용 유틸리티</td>
+<td>varint를 인코딩·해독하고 길이 경계를 확인한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">쿼리 하나의 일생</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td><code>shell.c.in</code>, <code>prepare.c</code>, <code>vdbeapi.c</code>, <code>vdbeaux.c</code></td>
+<td>prepare와 step의 호출 경로, 셀과 레코드 포맷</td>
+<td><code>sample.db</code>의 리프 셀 바이트에서 레코드를 해독한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">토크나이저</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td><code>tokenize.c</code>, <code>mkkeywordhash.c</code>, ★<code>keywordhash.h</code></td>
+<td>문자 분류표와 switch, 키워드 완전 해시</td>
+<td>SQL 한 문장을 토큰으로 자르고 종류를 판정한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">파서와 Lemon</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td><code>parse.y</code>, ★<code>parse.c</code>, <code>lemon.c</code>, <code>lempar.c</code></td>
+<td>LALR(1), 규칙과 동작, <code>Select</code>·<code>Expr</code> 트리</td>
+<td>재귀 하강 파서로 SELECT 문의 트리를 만든다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">코드 생성: 이름 해석과 표현식</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td><code>build.c</code>, <code>resolve.c</code>, <code>select.c</code>, <code>expr.c</code></td>
+<td>스키마 로드, 이름 해석, 식의 코드화와 레이블</td>
+<td>트리에서 명령어를 발행해 실제 EXPLAIN 출력과 비교한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">VDBE: 바이트코드 가상머신</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td><code>vdbe.c</code>, <code>vdbe.h</code>, <code>vdbeInt.h</code>, ★<code>opcodes.h</code></td>
+<td>레지스터 머신, 명령어와 커서, 실행 루프</td>
+<td>바이트코드 프로그램을 실행하며 명령어를 추적한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">중간 정리와 첫 변경: SQL 함수 추가</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>4~7주 복습, <code>func.c</code>, <code>callback.c</code></td>
+<td>네 번의 변환 복습, 함수 표와 호출 경로</td>
+<td>함수 등록·찾기 규칙을 모형으로 확인한다 · 중간고사</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">쿼리 플래너와 비용 모델</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td><code>where.c</code>, <code>whereInt.h</code>, <code>util.c</code>의 LogEst</td>
+<td>후보 루프, LogEst, 비용 식, EXPLAIN QUERY PLAN</td>
+<td>전체 스캔과 인덱스 탐색의 비용을 비교한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">B-Tree와 파일 포맷</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td><code>btree.c</code>, <code>btreeInt.h</code></td>
+<td>파일 헤더, 페이지 구조, 탐색과 분할</td>
+<td>리프 페이지에 셀을 넣고 분할을 추적한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">Pager, 저널, WAL, 트랜잭션</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td><code>pager.c</code>, <code>wal.c</code>, <code>pcache.c</code>, <code>pcache1.c</code></td>
+<td>읽기·쓰기·커밋 경로, 롤백 저널, WAL과 체크포인트</td>
+<td>크래시 시점별 복구 결과와 읽기 스냅샷을 확인한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">OS 인터페이스와 VFS</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td><code>os.c</code>, <code>os_unix.c</code>, <code>os.h</code>, <code>vfstrace.c</code></td>
+<td>함수 포인터 표 두 개, 다섯 잠금 상태, shim</td>
+<td>바이트 영역 잠금으로 다섯 상태의 전이를 추적한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">확장: 가상 테이블, FTS5, JSON</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td><code>vtab.c</code>, <code>series.c</code>, <code>ext/fts5/</code>, <code>json.c</code></td>
+<td><code>sqlite3_module</code>, xBestIndex 협상, OP_V* 실행</td>
+<td>generate_series를 메서드 표로 구현해 호출을 센다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">코드는 역사다: 테스트 전략과 커밋 읽기</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td><code>test/select1.test</code>, <code>sqliteInt.h</code>, <code>btree.c</code>, <code>vacuum.c</code></td>
+<td>테스트 하네스, 불변식, 프리리스트와 VACUUM, 역추적</td>
+<td>무작위 연산과 불변식 검사로 프리리스트 회계를 검증한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">종합: 세 번의 변경, 그리고 다른 코드베이스</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>전 주차 복습, <code>pcache.c</code>, <code>pcache1.c</code></td>
+<td>쿼리의 일생 완성판, 확장점의 공통 구조, 방법의 이식</td>
+<td>문장이 페이지 요청과 파일 입출력이 되는 수를 센다 · 기말 평가</td>
+</tr>
+</tbody>
+</table></div>
+<h2>기말 평가</h2>
+<p>전 주차를 범위로 한다. 예시 쿼리와 비슷한 문장 하나에 대해 계층별 함수 이름으로 경로를 적는 문제, 주어진 <code>EXPLAIN</code> 출력을 읽고 결과와 실행 명령어 수를 구하는 문제, 작은 기능을 어느 확장점(함수 표, VFS, 가상 테이블)에 어떻게 더할지 설계하는 문제로 이루어진다. 보고서형으로 치를 때는 15주 실습의 "다른 코드베이스 네 단계 계획"을 확장해 제출한다.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 제네릭과 List · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 제네릭과 List</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 「이것이 자바다」 3판 13장, 15.1~15.2, 21.7 · <em>Core Java</em> 14판 I권 8.1~8.5, 5.3, 9.1~9.3 · <em>Effective Java</em> 3판 아이템 26, 28, 31</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="컴파일 — Box&lt;String&gt; 타입 검사 · 타입 소거 — 실행 때는 Box 하나 · 실행 — 꺼낼 때 (String) 캐스트"><figcaption>제네릭의 타입 인자는 컴파일할 때만 검사되고, 실행할 때는 지워진 채 캐스트로 바뀌어 있습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>타입 매개변수가 있는 클래스와 메서드를 작성하고 한정 타입과 와일드카드를 읽는다.</li>
+<li>타입 소거가 무엇을 지우는지, 원시 타입이 왜 위험한지 설명한다.</li>
+<li><code>ArrayList</code>의 용량 증가와 순회 중 수정 오류를 추적한다.</li>
+</ul>
+<h2>이론 1교시 · 제네릭과 타입 소거</h2>
+<p><code>Object</code>를 담는 상자는 무엇이든 넣을 수 있지만, 꺼낼 때마다 캐스팅해야 하고 잘못 넣은 값은 실행 중 <code>ClassCastException</code>으로야 드러난다. <strong>제네릭</strong> 클래스 <code>Box&lt;T&gt;</code>는 타입을 매개변수로 받아, 잘못된 타입을 넣는 코드를 컴파일 단계에서 막는다. <code>new Box&lt;&gt;()</code>의 <code>&lt;&gt;</code>는 타입 인자를 변수 선언에서 추론하라는 뜻이다. 타입 인자에는 기본 타입을 쓸 수 없으므로 <code>int</code> 대신 <code>Integer</code>를 쓴다.</p>
+<pre><code class="language-java">class Box&lt;T&gt; {
+    private T value;
+    void set(T value) { this.value = value; }
+    T get() { return value; }
+}
+static &lt;T extends Comparable&lt;T&gt;&gt; T max(List&lt;T&gt; list) { … }     // compareTo 를 부를 수 있는 T 만
+static double sum(List&lt;? extends Number&gt; list) { … }           // Number 의 하위 타입 리스트를 읽는다
+</code></pre>
+<p><code>&lt;T extends Comparable&lt;T&gt;&gt;</code>는 <code>T</code>를 비교 가능한 타입으로 <strong>한정</strong>한다. <code>List&lt;Integer&gt;</code>는 <code>List&lt;Number&gt;</code>의 하위 타입이 아니다. 만약 그렇다면 그 리스트에 <code>Double</code>을 넣을 수 있게 되기 때문이다. 대신 읽기만 하는 매개변수에는 <code>List&lt;? extends Number&gt;</code>, 넣기만 하는 매개변수에는 <code>List&lt;? super Integer&gt;</code>를 쓴다.</p>
+<p>컴파일러는 타입 검사를 마친 뒤 타입 인자를 지운다(<strong>타입 소거</strong>). 실행할 때 <code>Box&lt;String&gt;</code>과 <code>Box&lt;Integer&gt;</code>는 같은 <code>Box</code> 클래스이고, 필드는 <code>Object</code>를 담으며, <code>String s = box.get()</code>에는 컴파일러가 <code>(String)</code> 캐스트를 넣어 둔다. 그래서 <code>new T()</code>, <code>obj instanceof Box&lt;String&gt;</code> 같은 코드는 쓸 수 없다. 타입 인자를 빼고 쓴 <strong>원시 타입</strong> <code>Box</code>는 이 검사를 건너뛰므로, 잘못된 값이 들어가도 컴파일되고 한참 뒤 꺼내는 자리의 캐스트에서 실패한다. 원시 타입은 쓰지 않는다.</p>
+<h2>이론 2교시 · List와 순회 중 수정</h2>
+<p>컬렉션 프레임워크는 인터페이스(<code>Collection</code>, <code>List</code>, <code>Set</code>, <code>Map</code>)와 구현 클래스로 나뉜다. <code>List</code>는 순서가 있고 인덱스로 접근한다. <code>ArrayList</code>는 내부 배열에 원소를 담고, 배열이 가득 차면 더 큰 배열을 만들어 옮긴다. OpenJDK의 구현은 처음 원소를 넣을 때 10칸을 잡고, 그 뒤로는 기존 용량의 절반만큼 늘린다. <code>LinkedList</code>는 노드를 연결한 구조다. <code>List.of(…)</code>는 수정할 수 없는 리스트를 만든다. Java 21부터 <code>getFirst()</code>, <code>getLast()</code>, <code>reversed()</code>를 쓸 수 있다. 변수는 <code>List&lt;String&gt; todo = new ArrayList&lt;&gt;();</code>처럼 인터페이스 타입으로 선언한다.</p>
+<p>향상된 <code>for</code>는 내부적으로 <code>Iterator</code>의 <code>hasNext()</code>와 <code>next()</code>를 부른다. <code>ArrayList</code>는 구조가 바뀔 때마다 수정 횟수(<code>modCount</code>)를 올리고, 반복자는 <code>next()</code>를 부를 때마다 자신이 시작할 때의 횟수와 비교해 다르면 <code>ConcurrentModificationException</code>을 던진다. 이름과 달리 스레드가 하나여도 난다. 순회 중 삭제는 <code>list.removeIf(조건)</code>이나 반복자의 <code>remove()</code>로 한다. 어느 자료구조가 어떤 연산에 빠른지는 자료구조 과목에서 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>Box&lt;String&gt;</code>에 <code>set(42)</code>는 컴파일 오류다. 같은 상자를 원시 타입 변수로 받아 <code>set(42)</code>를 하면 경고만 나고 통과하며, 나중에 <code>String s = box.get();</code>에서 <code>ClassCastException</code>이 난다.</li>
+<li>빈 <code>ArrayList</code>에 원소 34개를 넣는 동안 용량은 10 → 15 → 22 → 33 → 49로 늘어난다(15 + 7 = 22, 22 + 11 = 33, 33 + 16 = 49).</li>
+<li><code>[a, b, c]</code>를 향상된 <code>for</code>로 돌며 <code>a</code>를 지우면, 다음 <code>next()</code>에서 <code>ConcurrentModificationException</code>이 난다.</li>
+<li>같은 코드로 <code>b</code>(끝에서 두 번째)를 지우면 예외가 나지 않는다. 크기가 2로 줄어 <code>hasNext()</code>가 바로 <code>false</code>가 되기 때문이며, 그 결과 <code>c</code>는 방문되지 않는다. 예외가 없다고 올바른 코드는 아니다. <code>c</code>를 지우면 다시 예외가 난다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

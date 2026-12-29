@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 · 시스템 콜과 vDSO · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>9주차 · 시스템 콜과 vDSO</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 09장 「시스템 콜과 vDSO」 · 예제 <code>write_read</code>, <code>mycat</code>, <code>errno</code>, <code>strace_views</code>, <code>catch_syscall</code>, <code>vdso</code>, <code>sysenter_crash</code> · 읽기 <code>linux/arch/x86/entry/syscalls/syscall_32.tbl</code>, <code>linux/arch/x86/entry/entry_32.S</code>, <code>musl/src/internal/syscall_ret.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="레지스터 — eax=4 ebx=1 ecx=buf edx=n · 진입 — int 0x80 · 반환 — eax = 쓴 길이 또는 -errno"><figcaption>번호와 인자를 레지스터에 싣고 int 0x80 을 실행하면 커널이 일을 하고 결과를 eax 에 돌려줍니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>int 0x80</code> 의 레지스터 약속과 반환값의 규칙(−errno)을 설명한다.</li>
+<li><code>open</code>·<code>read</code>·<code>write</code>·<code>close</code> 로 된 프로그램의 시스템 콜 열을 예측한다.</li>
+<li>libc 함수의 반환값·<code>errno</code> 와 커널의 반환값의 관계를 말한다.</li>
+</ul>
+<h2>이론 1교시 · int 0x80 의 약속</h2>
+<p>사용자 프로그램은 파일, 터미널, 프로세스 같은 자원을 직접 만질 수 없고 커널에 부탁한다. 32비트 리눅스의 전통적인 통로는 소프트웨어 인터럽트 <code>int 0x80</code> 이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>레지스터</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eax</code></td>
+<td>시스템 콜 번호 (돌아올 때는 반환값)</td>
+</tr>
+<tr>
+<td><code>ebx</code>, <code>ecx</code>, <code>edx</code>, <code>esi</code>, <code>edi</code>, <code>ebp</code></td>
+<td>첫째~여섯째 인자</td>
+</tr>
+</tbody>
+</table></div>
+<p>번호는 커널 소스의 표 <code>syscall_32.tbl</code> 에 있다: <code>exit</code> 1, <code>read</code> 3, <code>write</code> 4, <code>open</code> 5, <code>close</code> 6, <code>getpid</code> 20. cdecl 과 달리 인자는 스택이 아니라 레지스터로 간다. 커널은 <code>eax</code> 만 반환값으로 바꾸고 나머지 범용 레지스터는 그대로 돌려준다.</p>
+<p>실패하면 커널은 <code>eax</code> 에 <strong>음수로 된 오류 번호</strong>를 넣는다. 열리지 않은 파일 기술자면 −9(EBADF), 읽을 수 없는 주소를 버퍼로 주면 −14(EFAULT), 없는 파일을 열면 −2(ENOENT), 없는 번호를 부르면 −38(ENOSYS)이다. 정상 반환값과 구별하기 위해 −4095 부터 −1 까지만 오류로 본다. libc 의 <code>write()</code> 는 이 범위의 값을 받으면 부호를 바꾸어 <code>errno</code> 에 넣고 −1 을 돌려준다(musl 의 <code>__syscall_ret</code>). C 에서 보는 "−1 과 errno"는 libc 가 만든 것이다.</p>
+<h2>이론 2교시 · cat 만들기, strace, vDSO</h2>
+<pre><code class="language-nasm">        mov     eax, 5          ; open(path, O_RDONLY)
+        mov     ebx, path
+        xor     ecx, ecx
+        int     0x80
+        mov     esi, eax        ; fd
+.next:  mov     eax, 3          ; read(fd, buf, 8)
+        mov     ebx, esi
+        mov     ecx, buf
+        mov     edx, 8
+        int     0x80
+        test    eax, eax
+        jle     .done           ; 0 = 파일의 끝, 음수 = 오류
+        mov     edx, eax        ; 읽은 만큼만
+        mov     eax, 4          ; write(1, buf, n)
+        mov     ebx, 1
+        int     0x80
+        jmp     .next
+.done:
+</code></pre>
+<p><code>read</code> 는 요청한 것보다 적게 읽을 수 있고 0 을 돌려주면 파일의 끝이다. 그래서 읽기는 항상 반복문이고 <code>write</code> 에는 실제로 읽은 길이를 넘긴다. <code>strace ./prog</code> 는 프로그램이 한 시스템 콜을 인자와 반환값과 함께 차례로 보여 준다. 어셈블리에서 실은 레지스터 값이 그대로 보이므로 가장 빠른 디버깅 도구다. <code>gdb</code> 의 <code>catch syscall</code> 은 시스템 콜에 들어가는 순간에 멈춘다.</p>
+<p><code>int 0x80</code> 보다 빠른 진입 명령 <code>sysenter</code> 가 있지만 프로그램이 직접 쓰면 안 된다. 커널이 <code>sysenter</code> 에서 돌아올 때는 정해진 자리, 곧 커널이 모든 프로세스에 올려 주는 작은 공유 객체 <strong>vDSO</strong> 안으로 돌아오기 때문이다(<code>sysenter_crash</code> 예제). 대신 vDSO 의 함수 <code>__kernel_vsyscall</code> 을 <code>call</code> 한다. 그 주소는 커널이 프로그램 시작 때 스택에 놓는 보조 벡터의 <code>AT_SYSINFO</code> 항목에 있고 musl 이 이를 읽어 쓴다. vDSO 에는 <code>clock_gettime</code> 처럼 커널에 들어가지 않고 끝나는 함수도 있어서 그런 호출은 <code>strace</code> 에 보이지 않는다. 시스템 콜을 쓰는 쪽의 프로그래밍은 포털의 시스템 프로그래밍 과목에서 이어진다.</p>
+<p>실습의 Python 모형은 번호 여섯 개만 아는 작은 커널이다. 파일은 사전에 든 바이트열 하나이고, 사용자 메모리는 주소 두 곳의 버퍼뿐이며, 파일 기술자 번호를 다시 쓰지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>write(99, buf, 1)</code> 은 <code>eax = −9</code>, 주소 1 을 버퍼로 준 <code>write</code> 는 −14, 번호 999 는 −38 을 돌려준다. libc 를 거치면 셋 다 반환값 −1 이고 <code>errno</code> 가 9, 14, 38 이다.</li>
+<li><code>getpid</code> 의 반환값 1234 는 −4095~−1 밖이므로 libc 가 그대로 돌려준다.</li>
+<li>15바이트 파일을 8바이트 버퍼로 읽는 <code>mycat</code> 의 (번호, 반환값) 열은 (5, 3), (3, 8), (4, 8), (3, 7), (4, 7), (3, 0), (6, 0)이다. 새 파일 기술자는 0·1·2 다음인 3 이고 <code>read</code> 는 8, 7, 0 을 돌려준다.</li>
+<li>닫은 뒤 같은 fd 로 <code>read</code> 하면 −9 다.</li>
+</ol>
+<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
+</main>
+</body>
+</html>

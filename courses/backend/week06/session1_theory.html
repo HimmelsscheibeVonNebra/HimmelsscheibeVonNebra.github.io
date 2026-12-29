@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 구조화: 계층과 의존성 주입 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 구조화: 계층과 의존성 주입</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 주교재 5장 5.3 (라우터 구조화), 7장 7.2 (의존성 주입). 부교재 6장, 8~10장. 『아키텍처 패턴』 2장·4장</p>
+<p>이번 주에 푸는 문제: 코드가 길어져도 어디를 고쳐야 할지 바로 알 수 있으려면 어떻게 나눠야 하는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="라우터 — 입력을 받고 응답을 만든다 · 서비스 — 예매 가능 여부 규칙 · 저장소 — 좌석 조회와 저장"><figcaption>요청은 라우터에서 서비스, 저장소로 내려가고, 각 계층이 쓸 것은 의존성 주입으로 밖에서 받습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>웹(라우터)·서비스·데이터(저장소) 계층의 책임을 구분하고 코드를 그에 맞게 나눈다.</li>
+<li>의존성 주입이 풀리는 순서와 요청이 끝날 때의 뒷정리를 추적한다.</li>
+<li>설정을 환경 변수에서 읽고, 서비스 계층의 예외를 한곳에서 HTTP 응답으로 바꾼다.</li>
+</ul>
+<h2>이론 1교시 · 몰린 코드의 문제와 3계층 구조</h2>
+<p><code>main.py</code> 하나에 경로 함수, 규칙, SQL이 섞여 있으면 "예매 가능 조건"을 바꾸려 해도 HTTP 코드와 쿼리 사이를 뒤져야 하고, 한 곳을 고치면 다른 곳이 깨진다. 규칙만 따로 테스트할 수도 없다. 서버를 띄우고 DB를 채워야 규칙 한 줄을 확인할 수 있기 때문이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>책임</th>
+<th>모르는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>웹(라우터)</td>
+<td>요청을 받아 입력을 꺼내고, 결과를 응답으로 만든다</td>
+<td>SQL, 규칙의 세부</td>
+</tr>
+<tr>
+<td>서비스</td>
+<td>업무 규칙을 실행한다 (예: 예매 가능한 좌석인가)</td>
+<td>HTTP 상태 코드, SQL</td>
+</tr>
+<tr>
+<td>데이터(저장소)</td>
+<td>조회와 저장만 한다</td>
+<td>규칙, HTTP</td>
+</tr>
+</tbody>
+</table></div>
+<p>의존 방향은 라우터 → 서비스 → 저장소 한쪽으로만 흐른다. 서비스는 "좌석 없음" 같은 자기 예외를 던질 뿐 409라는 숫자를 모른다. 폴더도 <code>routers/</code>, <code>services/</code>, <code>repositories/</code>, <code>models/</code>, <code>schemas/</code> 로 나누고, 앱은 <code>app.include_router(shows.router)</code> 로 라우터를 모은다.</p>
+<h2>이론 2교시 · 의존성 주입, 설정과 예외 처리</h2>
+<p>의존성 주입은 함수나 객체가 필요한 것을 안에서 직접 만들지 않고 밖에서 받는다는 생각이다. 서비스가 저장소를 직접 만들면 항상 진짜 DB가 필요하지만, 밖에서 받으면 테스트할 때 가짜 저장소를 넘길 수 있다(9주차). FastAPI는 <code>Depends</code> 로 이를 지원한다. 경로 함수의 인자에 <code>Depends(get_db)</code> 라고 적으면 요청마다 <code>get_db</code> 를 먼저 실행해 그 결과를 넣어 준다. 의존성이 다른 의존성을 가질 수 있고, FastAPI가 안쪽부터 차례로 푼다.</p>
+<pre><code class="language-python">from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db              # 경로 함수가 이 세션을 쓴다
+    finally:
+        db.close()            # 요청 처리가 끝나면 닫는다
+
+def get_seat_repository(db: Session = Depends(get_db)):
+    return SeatRepository(db)
+
+router = APIRouter(prefix=&quot;/reservations&quot;, tags=[&quot;reservations&quot;])
+
+@router.post(&quot;&quot;, status_code=201)
+def reserve_seat(body: ReservationCreate, repo: SeatRepository = Depends(get_seat_repository)):
+    return reservation_service.reserve(repo, body.seat_id)
+</code></pre>
+<p><code>yield</code> 를 쓰는 의존성은 <code>yield</code> 앞이 준비, 뒤가 뒷정리다. <code>try</code>/<code>finally</code> 로 감싸면 처리 중에 예외가 나도 세션이 닫힌다.</p>
+<p>설정은 환경마다 다르므로(개발용 DB와 운영용 DB) 코드에 쓰지 않고 환경 변수에서 읽는다. 예외는 계층마다 응답으로 바꾸지 않고 한곳에 처리기를 등록한다.</p>
+<pre><code class="language-python">from fastapi import Request
+from fastapi.responses import JSONResponse
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    database_url: str         # 환경 변수 DATABASE_URL 에서 읽는다
+    secret_key: str
+
+@app.exception_handler(SeatUnavailable)
+async def seat_unavailable_handler(request: Request, exc: SeatUnavailable):
+    return JSONResponse(status_code=409, content={&quot;detail&quot;: &quot;이미 예매된 좌석입니다&quot;})
+</code></pre>
+<p>lab.py는 <code>Depends</code> 를 푸는 해석기를 <code>inspect</code> 로 직접 만든 모형이다. 함수 인자의 기본값이 <code>Depends</code> 이면 그 함수를 먼저 실행해 넣고, 제너레이터면 <code>yield</code> 한 값을 넣은 뒤 요청 끝에 닫는다. FastAPI는 여기에 더해 타입 검증, 같은 요청 안에서의 결과 재사용, 비동기 처리까지 맡는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>reserve_seat(seat_id=1)</code> 을 요청하면 실행 순서는 세션 열림 → 저장소 생성 → 라우터 실행 → 서비스 규칙 → 세션 닫힘이고 결과는 201이다. 의존성은 안쪽(<code>get_session</code>)부터 풀린다.</li>
+<li>같은 좌석을 다시 요청하면 서비스가 <code>SeatUnavailable</code> 을 던지고 처리기가 409로 바꾼다. 이때에도 순서의 마지막은 세션 닫힘이다.</li>
+<li><code>OVERRIDES[get_repository]</code> 에 가짜 저장소를 등록하면 <code>get_session</code> 은 호출되지 않아 순서가 라우터 실행 → 서비스 규칙뿐이고 결과는 201이다. 라우터와 서비스 코드는 한 줄도 바꾸지 않았다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

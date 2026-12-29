@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 컴퓨터 해부: CPU, 메모리, 명령어 실행 주기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>직선 프로그램 <code>40 07 30 80 20 81 FF 00</code>을 종이에서 한 명령씩 실행해 PC, ACC, Z, M[81]의 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>[1]</code>의 네 줄과 대조한다. 이어서 <code>[2]</code>의 반복 프로그램 출력 24줄에서 JZ가 분기하지 않은 줄(PC=0E)과 분기한 줄(PC=10)을 찾아 표시한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>DATA</code>의 <code>0x80</code> 값을 5로 바꿔 실행하고, 실행한 명령 수와 M[81]을 실행 전에 예측한다. 바퀴마다 명령 수가 어떻게 정해지는지 식으로 쓴다.</li>
+<li>9 + 4를 계산해 M[81]에 저장하는 프로그램을 LDI, STA, ADD, HLT만으로 작성해 바이트로 조립하고, <code>run("…", {})</code>으로 실행해 추적 출력을 확인한다.</li>
+<li><code>DATA</code>의 <code>0x80</code>을 0으로 바꾸면 어떤 일이 일어나는지 관찰한다. <code>run</code>의 <code>limit</code> 기본값을 5000으로 올려 다시 실행하고, 최종 M[81]과 명령 수를 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>n=5이면 M[81]=15, 명령 40개다. 한 바퀴는 8개 명령이고 마지막 바퀴는 JMP 대신 HLT를 실행하므로 전체는 8n개다. 9 + 4의 한 가지 답은 <code>40 09 20 80 40 04 30 80 20 81 FF 00</code>이며 명령 6개를 실행한 뒤 M[81]=13, PC=0C다. n=0으로 시작하면 첫 바퀴에서 0 − 1이 255로 래핑되고 Z=0이어서 멈추지 않는다. 기본 한도 500에서는 "명령 수 한도를 넘었다" 오류가 나고, 한도를 올리면 256바퀴(명령 2048개) 뒤에 멈추며 M[81]=128이다(255부터 1까지의 합 32640을 256으로 나눈 나머지). 반복의 종료 조건은 입력의 범위와 함께 확인해야 한다.</p>
+<h2>제출물</h2>
+<p>직선 프로그램의 손 추적표, 과제 2의 프로그램 바이트와 실행 출력, n=5와 n=0의 결과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

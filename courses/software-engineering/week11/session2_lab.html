@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 리팩터링과 코드 스멜 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 리팩터링과 코드 스멜</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>charge_before</code>를 읽고 스멜에 밑줄을 긋고 이름을 적는다(중복, 중첩, 매직 넘버). 같은 계산이 몇 번 반복되는지 센다. 학생·주말·3시간의 요금을 손으로 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 불일치 건수를 확인한다. <code>pinned</code>가 명세가 아니라 <code>charge_before</code>의 출력으로 만들어진다는 점을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>시험 입력의 시간 범위를 <code>range(0, 8)</code>로 넓힌다. 전체 건수와 두 판의 불일치 건수를 기록한다. 입력을 늘려도 <code>charge_wrong</code>의 불일치가 늘지 않는 이유를 적는다.</li>
+<li>원래 범위로 되돌리고 <code>HOURLY_RATE</code>에 <code>"staff": 1200</code>을 추가한다. <code>charge_after</code>의 불일치 건수를 기록하고, 이 변경이 리팩터링인지 기능 변경인지, 시험을 어떻게 해야 하는지 적는다.</li>
+<li>과제 2를 되돌린 뒤 <code>charge_after</code>에 리팩터링을 한 단계 더 적용한다. 할증과 할인을 각각 <code>weekend_surcharge(price)</code>, <code>long_stay_discount(price)</code> 함수로 추출하고 12, 10, 9에 이름을 붙인다. 불일치 0건을 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 36건 가운데 <code>charge_after</code>는 불일치 0건, <code>charge_wrong</code>은 6건이다. 과제 1에서는 48건이 되고 불일치는 여전히 0건과 6건이다. 두 판이 달라지는 입력은 시간이 정확히 3인 경우뿐이라 0과 7을 더해도 늘지 않는다. 시험의 가치는 개수가 아니라 경계를 포함하는지에 있다. 과제 2에서는 staff인 12건이 달라진다(<code>charge_wrong</code>은 16건). 요금이 바뀌었으므로 기능 변경이며, 새 요구에 맞는 기대 결과를 명세에서 계산해 시험을 먼저 고친 뒤 코드를 바꾼다. 특성화 시험이 실패하는 것은 여기서는 의도한 결과다. 과제 3은 불일치 0건이어야 하며, 0이 아니면 방금 한 추출 한 단계만 되돌린다.</p>
+<h2>제출물</h2>
+<p>스멜 표시, 과제 1~2의 출력과 설명, 과제 3의 코드를 제출한다. 팀 프로젝트 팀은 스멜이 있는 함수 하나를 골라 특성화 시험을 붙이고 리팩터링 전후를 각각 다른 커밋으로 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

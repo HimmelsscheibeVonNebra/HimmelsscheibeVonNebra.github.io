@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 예외 처리와 테스트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 예외 처리와 테스트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1~3의 실행 순서를 먼저 한 줄씩 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 예외의 경로와 자원을 닫는 순서를 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 호출 스택을 "(이름, <code>catch</code> 타입들, <code>finally</code> 유무)"의 목록으로 두고, 예외 타입의 상속 관계는 표(<code>PARENT</code>)로 적었다. 실제 JVM은 예외 객체와 스택 트레이스를 만들지만 모형은 경로만 기록한다. 같은 순서를 JDK 25에서 확인한다.</p>
+<pre><code class="language-java">// Unwind.java  —  java Unwind.java
+public class Unwind {
+    static class Res implements AutoCloseable {
+        private final String name;
+        Res(String name) { this.name = name; System.out.println(&quot;open &quot; + name); }
+        @Override public void close() { System.out.println(&quot;close &quot; + name); }
+    }
+    static int parse(String s) {
+        try { return Integer.parseInt(s); }
+        catch (ArithmeticException e) { return -1; }
+        finally { System.out.println(&quot;parse: finally&quot;); }
+    }
+    static int readAge(String s) {
+        try { return parse(s); }
+        finally { System.out.println(&quot;readAge: finally&quot;); }
+    }
+    public static void main(String[] args) {
+        try { readAge(&quot;abc&quot;); }
+        catch (IllegalArgumentException e) { System.out.println(&quot;main: catch &quot; + e.getClass().getSimpleName()); }
+        catch (Exception e) { System.out.println(&quot;main: catch (Exception)&quot;); }
+        try (Res a = new Res(&quot;A&quot;); Res b = new Res(&quot;B&quot;)) { System.out.println(&quot;body&quot;); }
+    }
+}
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>FRAMES</code>에서 <code>main</code>의 <code>catch</code> 순서를 <code>["Exception", "IllegalArgumentException"]</code>으로 바꿔 <code>NumberFormatException</code>의 경로를 기록한다(맞지 않게 되는 <code>assert</code>는 예상값으로 고친다). <code>Unwind.java</code>에서도 두 <code>catch</code>의 순서를 바꿔 컴파일하고 오류 메시지를 적는다.</li>
+<li><code>readAge</code>에 <code>catch</code> 타입 <code>"RuntimeException"</code>을 추가한다. 세 예외 중 <code>main</code>까지 가는 것이 무엇인지 표로 정리한다(여기서도 <code>assert</code>를 예상값으로 고친다).</li>
+<li><code>try_with_resources(["A", "B", "C"], True, ["A", "C"])</code>의 로그, 전파되는 예외, 억제된 예외를 예상한 뒤 실행해 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>catch</code> 순서를 바꾸면 모형에서는 <code>NumberFormatException</code>이 <code>main: catch (Exception)</code>에서 잡힌다. 위에서부터 처음 맞는 것을 고르기 때문이다. Java에서는 이 순서가 아예 컴파일되지 않는다. 뒤의 <code>catch (IllegalArgumentException)</code>에 도달할 수 없기 때문이다. <code>readAge</code>가 <code>RuntimeException</code>을 잡으면 <code>NumberFormatException</code>은 <code>readAge</code>에서 멈추고(<code>parse: finally</code>, <code>readAge: catch</code>, <code>readAge: finally</code>), <code>ArithmeticException</code>은 전과 같이 <code>parse</code>에서 잡히며, 확인 예외인 <code>IOException</code>만 <code>main</code>까지 간다. 자원 셋의 로그는 <code>open A, open B, open C, body, close C, close B, close A</code>이고, 본문 예외가 전파되며 억제된 예외는 닫힌 순서대로 <code>close C 예외</code>, <code>close A 예외</code>다.</p>
+<h2>제출물</h2>
+<p>세 과제의 경로 기록과 표, <code>Unwind.java</code>의 실행 출력, <code>catch</code> 순서를 바꿨을 때의 컴파일 오류 메시지를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 선형 회귀와 경사하강법 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 선형 회귀와 경사하강법</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 평균제곱오차 비용, 기울기, 배치 경사하강법, 학습률, 닫힌 해. 회귀 계수의 추정과 검정은 통계학 17~19주에서 다루고, 여기서는 같은 직선을 최적화 문제로 본다.</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="기울기 — (-16.8, -5.0) · 갱신 — w ← w - 학습률·∂J/∂w · 수렴 — w = 0.9, b = 2.3"><figcaption>비용 함수의 기울기 반대 방향으로 조금씩 옮기면 최소제곱 해에 닿습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>선형 회귀의 비용 함수와 그 기울기를 식으로 쓴다.</li>
+<li>배치 경사하강법의 갱신을 손으로 두 걸음 계산한다.</li>
+<li>학습률이 수렴과 발산에 미치는 영향을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 비용 함수와 기울기</h2>
+<p>모형은 <code>ŷ = w·x + b</code> 이고, 비용은 오차 제곱의 평균에 1/2 을 곱한 것이다. 1/2 은 미분할 때 2 와 지워지라고 붙인 상수이며 최솟값의 위치를 바꾸지 않는다.</p>
+<pre><code>J(w, b) = (1/2n) · Σ (w·x_i + b − y_i)²
+
+∂J/∂w = (1/n) · Σ (ŷ_i − y_i)·x_i
+∂J/∂b = (1/n) · Σ (ŷ_i − y_i)
+</code></pre>
+<p>기울기는 비용이 가장 빨리 늘어나는 방향이므로 그 반대로 간다. 학습률 <code>η</code> 는 한 번에 옮기는 정도다. 두 매개변수는 같은 시점의 기울기로 동시에 갱신한다.</p>
+<pre><code>w ← w − η·∂J/∂w        b ← b − η·∂J/∂b
+</code></pre>
+<p>자료 전체로 기울기를 구하면 배치 경사하강법, 자료 하나 또는 일부로 구하면 확률적(미니배치) 경사하강법이다. 특징이 여러 개이면 자료를 행렬 <code>X</code>(1 로 채운 열 포함)로 쌓아 <code>∇J = (1/n)·Xᵀ(Xw − y)</code> 로 쓴다.</p>
+<h2>이론 2교시 · 닫힌 해와 학습률</h2>
+<p>이 비용은 그릇 모양(볼록)의 이차식이어서 기울기가 0 인 점이 하나뿐인 최솟값이다. 특징이 하나일 때 그 점은 바로 구해진다.</p>
+<pre><code>w* = Sxy / Sxx,   b* = ȳ − w*·x̄
+Sxy = Σ (x_i − x̄)(y_i − ȳ),   Sxx = Σ (x_i − x̄)²
+</code></pre>
+<p>특징이 여러 개이면 <code>XᵀX·w = Xᵀy</code>(정규방정식)를 푼다. 닫힌 해가 있는데도 경사하강법을 배우는 까닭은, 4주차의 로지스틱 회귀나 13주차의 신경망처럼 닫힌 해가 없는 모형도 같은 방법으로 학습하기 때문이다.</p>
+<p>학습률이 작으면 느리고, 너무 크면 최솟값을 넘어가 발산한다. 이차 비용에서는 <code>η</code> 가 <code>2/λ_max</code> 보다 작아야 수렴한다. <code>λ_max</code> 는 비용의 이차 미분 행렬(헤세 행렬)의 가장 큰 고윳값이다. 실습 자료에서는 이 행렬이 <code>[[11, 3], [3, 1]]</code> 이고 <code>λ_max = 6 + √34 ≈ 11.83</code> 이므로 한계는 약 0.169 다. 가장 작은 고윳값은 약 0.17 로 두 값의 차이가 크다. 그래서 <code>w</code> 는 금방 자리를 잡는데 <code>b</code> 는 천천히 따라온다. 입력에서 평균을 빼면(중심화) 이 차이가 줄어든다.</p>
+<h2>판서 예제</h2>
+<p>자료: <code>x = 1, 2, 3, 4, 5</code>, <code>y = 3, 5, 4, 6, 7</code>. 학습률 0.05, 시작점 <code>w = b = 0</code>.</p>
+<ol>
+<li>닫힌 해: <code>x̄ = 3</code>, <code>ȳ = 5</code>, <code>Sxy = 9</code>, <code>Sxx = 10</code> 이므로 <code>w* = 0.9</code>, <code>b* = 5 − 0.9·3 = 2.3</code>, 최소 비용 <code>J* = 0.19</code>.</li>
+<li>시작점에서 <code>ŷ = 0</code> 이므로 <code>J = (9 + 25 + 16 + 36 + 49)/10 = 13.5</code>, <code>∂J/∂w = −(3 + 10 + 12 + 24 + 35)/5 = −16.8</code>, <code>∂J/∂b = −25/5 = −5.0</code>.</li>
+<li>첫 걸음: <code>w = 0 + 0.05·16.8 = 0.84</code>, <code>b = 0 + 0.05·5 = 0.25</code>, 비용은 2.68005 로 준다. 여기서의 기울기는 <code>(−6.81, −2.23)</code> 이고 둘째 걸음 뒤 <code>w = 1.1805</code>, <code>b = 0.3615</code>, <code>J = 0.87038</code> 이다.</li>
+<li>10번 뒤 <code>w = 1.3844</code> 로 0.9 를 지나쳤다가, 100번 뒤 <code>(1.1257, 1.4850)</code>, 1000번 뒤 <code>(0.9001, 2.2996)</code> 으로 닫힌 해에 다가간다. 학습률을 0.2 로 하면 20번 만에 비용이 3417584.1 로 커진다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

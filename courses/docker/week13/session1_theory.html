@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 · containerd 2: shim과 task · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>13주차 · containerd 2: shim과 task</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 12장 · <code>containerd/core/runtime/v2/</code>, <code>containerd/pkg/shim/</code>, <code>containerd/cmd/containerd-shim-runc-v2/</code>, <code>containerd/plugins/services/tasks/local.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — ttrpc Create, Start · 실행 — runc create, runc start · 종료 — shim이 수거해 이벤트로"><figcaption>shim은 runc를 실행하고, runc가 사라진 뒤에도 컨테이너의 부모로 남아 종료를 수거합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>containerd와 runc 사이에 shim이 있어야 하는 이유 세 가지를 설명한다.</li>
+<li>task 생성 요청이 번들 생성, shim 기동, <code>runc create</code> 실행으로 이어지는 순서를 추적한다.</li>
+<li>프로세스의 재부모화와 종료 수거를 프로세스 표로 계산한다.</li>
+</ul>
+<h2>이론 1교시 · shim이 필요한 이유와 기동 절차</h2>
+<p>runc는 컨테이너를 만들고 나면 끝나는 명령이다. 그 뒤에 누군가 남아서 세 가지를 해야 한다. 데몬이 재시작되어도 컨테이너가 유지되게 하고, 컨테이너 프로세스의 종료 상태를 수거하고, 표준 입출력을 붙들고 있어야 한다. 이 일을 컨테이너마다 하나씩 뜨는 <code>containerd-shim-runc-v2</code>가 맡는다. containerd가 그 역할을 직접 하면 containerd를 재시작할 때 컨테이너도 함께 영향을 받는다.</p>
+<p>task 생성은 <code>containerd/plugins/services/tasks/local.go</code>의 <code>Create()</code>에서 <code>TaskManager.Create()</code>로 넘어간다. <code>NewBundle()</code>이 번들 디렉터리를 만들고 스펙을 <code>config.json</code>으로 기록한다. 번들은 런타임이 컨테이너 하나를 실행하는 데 필요한 것(<code>config.json</code>과 rootfs)을 모은 디렉터리다. 이어서 <code>ShimManager.Start()</code> → <code>ShimManager.startShim()</code> → <code>binary.Start()</code>가 shim 실행 파일을 <code>start</code> 동작으로 실행한다. 그 프로세스는 자신을 한 번 더 실행해 오래 살 본체를 분리해 띄우고, 접속할 소켓 주소를 표준 출력으로 내놓고 끝난다(<code>manager/manager_linux.go</code>). containerd는 그 주소에 ttrpc로 접속한다. ttrpc는 gRPC에서 HTTP/2를 걷어낸 가벼운 프로토콜이다. containerd가 재시작되면 저장해 둔 접속 정보로 기존 shim을 다시 찾는다(<code>shim_load.go</code>).</p>
+<h2>이론 2교시 · runc 호출과 종료 수거</h2>
+<p><code>shimTask.Create()</code>가 ttrpc로 보낸 요청은 shim의 <code>task/service.go</code>에 있는 <code>Create()</code>가 받는다. <code>runc/container.go</code>의 <code>NewContainer()</code>를 거쳐 <code>process/init.go</code>의 <code>Init.Create()</code>가 <code>runc create --bundle &lt;번들&gt; --pid-file &lt;파일&gt; &lt;ID&gt;</code>를 실행하고, 끝나면 pid 파일에서 init의 PID를 읽는다. 명령줄은 go-runc 라이브러리가 만든다. Start 요청은 같은 길로 <code>Init.Start()</code>에 닿아 <code>runc start</code>를 실행한다.</p>
+<p>여기서 프로세스 관계가 중요하다. 14주차에서 보듯 컨테이너 init은 <code>runc create</code>의 자식으로 태어난다. <code>runc create</code>가 끝나면 init은 고아가 되고, 커널은 고아를 가장 가까운 subreaper 조상에게, 없으면 PID 1에게 넘긴다. shim은 시작할 때 자신을 subreaper로 등록해 두므로(<code>containerd/pkg/shim/</code>) init은 shim의 자식이 된다. 그래서 통신 지도(containerd → shim)와 프로세스 트리(shim → 컨테이너 프로세스)는 다른 그림이다.</p>
+<p>종료한 프로세스는 부모가 <code>wait</code>로 상태를 가져갈 때까지 좀비로 남는다. 컨테이너 프로세스가 끝나면 shim이 <code>SIGCHLD</code>를 받아 종료 상태를 수거하고, 종료 코드를 기록해 이벤트를 발행하며, 이벤트는 containerd를 거쳐 dockerd의 <code>Daemon.ProcessEvent()</code>에 닿는다(5주차). 시그널로 죽은 프로세스의 종료 코드는 관례상 128에 시그널 번호를 더한 값으로 보고된다. <code>SIGKILL</code>이면 137이다. 프로세스와 시그널, <code>wait</code>의 기초는 운영체제, 시스템 프로그래밍 과목을 참고한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>shim(200)이 <code>runc create</code>(250)를 실행하고 runc가 init(300)을 남기고 끝나면, shim이 subreaper이므로 init의 부모는 250에서 200으로 바뀐다. shim은 <code>wait</code>로 <code>(250, 0)</code>을 수거한다.</li>
+<li>containerd(100)가 종료해도 nginx(300)의 부모는 200 그대로이고, 살아 있는 PID는 1, 200, 300이다.</li>
+<li>nginx가 <code>SIGKILL</code>로 끝나면 종료 상태 137의 좀비가 되고, shim이 수거해 <code>TaskExit</code> 이벤트(<code>pid</code> 300, <code>exit_status</code> 137)를 만든다.</li>
+<li>shim이 subreaper가 아니라면 init의 부모는 1이 되고, shim의 <code>wait</code>는 아무것도 돌려받지 못한다.</li>
+</ol>
+<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
+</main>
+</body>
+</html>

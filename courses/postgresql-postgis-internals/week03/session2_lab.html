@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 메모리 컨텍스트·공유 메모리·IPC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 메모리 컨텍스트·공유 메모리·IPC</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>REQUESTS</code>의 일곱 요청이 각각 몇 바이트 청크가 되고 어느 블록에 들어가는지 먼저 손으로 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 블록 목록의 변화를 확인한다. 이어서 락 충돌표에서 <code>X</code>의 위치가 대각선에 대해 대칭인지 눈으로 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 블록 헤더의 크기를 세지 않고, 블록이 모자랄 때 남은 자투리를 버린다. 실제 <code>AllocSetAlloc()</code>은 블록 헤더만큼 공간이 줄고, 남은 자투리도 작은 청크로 잘라 자유 목록에 넣는다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>요청 크기 1, 9, 33, 1025바이트의 청크 크기를 예측하고 <code>alloc</code>으로 확인한다.</li>
+<li>작은 컨텍스트용 설정(<code>ALLOCSET_SMALL_INITSIZE</code> 1KB, <code>ALLOCSET_SMALL_MAXSIZE</code> 8KB)을 흉내 내어 <code>INIT_BLOCK</code>을 1024, <code>MAX_BLOCK</code>을 8192, <code>CHUNK_LIMIT</code>를 1024로 바꾼다. <code>REQUESTS</code>를 <code>(1, 9, 33, 1025, 500, 500, 500)</code>으로 두고 블록 목록을 기록한다.</li>
+<li>다음 세 쌍이 같은 테이블에서 동시에 진행될 수 있는지 충돌표로 판정한다. (가) <code>CREATE INDEX</code>와 <code>INSERT</code> (나) <code>VACUUM</code>과 <code>INSERT</code> (다) <code>SELECT</code>와 <code>DROP TABLE</code>.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>청크 크기는 8, 16, 64, 2048이다. 작은 설정에서 1025바이트는 한도 1024를 넘어 1033바이트 전용 블록을 받고, 500바이트 요청 셋은 512바이트 청크가 되어 블록 목록이 1024, 1033, 1024, 2048로 끝난다. 첫 500은 처음 블록의 남은 자리에, 둘째는 새 1024 블록에, 셋째는 새 2048 블록에 들어간다. (가)는 <code>ShareLock</code>과 <code>RowExclusiveLock</code>이 충돌하므로 한쪽이 기다린다. (나)는 <code>ShareUpdateExclusiveLock</code>과 <code>RowExclusiveLock</code>이 충돌하지 않으므로 함께 진행된다. (다)는 <code>AccessExclusiveLock</code>이 모든 모드와 충돌하므로 기다린다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 청크·블록 표와 과제 3의 판정 근거(표의 어느 칸을 읽었는지)를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

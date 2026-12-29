@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간 복습 · 프로세스에서 동기화까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간 복습 · 프로세스에서 동기화까지</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제의 시간표를 "시각, 실행, 준비, 대기" 네 칸으로 손으로 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 줄마다 대조한다. 준비 칸은 큐의 순서대로, 대기 칸은 이름순으로 찍힌다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>QUANTUM</code> 을 1과 3으로 바꿔 완료 시각, 전체 시간, CPU 사용률, dispatch 횟수를 기록한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
+<li>과제 1의 세 결과에서 프로세스별 반환 시간의 평균을 계산해 비교한다. 할당량 3에서 CPU 가 쉬는 칸이 없어지는 이유를 시간표로 설명한다.</li>
+<li>복습 문제: 3단계 스레드와 2단계 스레드가 섞이는 순서의 수를 구하고, <code>comb</code> 로 확인하는 줄을 추가한다. 이어서 6주차의 <code>counter</code> 예제에서 결과가 2가 되는 순서가 왜 2가지뿐인지 서술한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 완료 시각은 C 6, B 9, A 11이고 사용률은 10/11, dispatch 는 6회다. 할당량 1이면 C 6, B 11, A 12에 사용률 10/12, dispatch 10회다. 할당량 3이면 C 7, A 9, B 10에 사용률 10/10, dispatch 5회다. 평균 반환 시간은 할당량 1, 2, 3에서 29/3, 26/3, 26/3이다. 할당량 3에서는 A 가 첫 CPU 구간을 한 번에 마치고 일찍 입출력에 들어가므로, 다른 프로세스가 CPU 를 쓰는 동안 A 의 입출력이 겹쳐서 끝난다. 입출력을 빨리 시작하게 해 주는 것이 사용률을 높인다는 점은 5주차 MLFQ 가 대화형 작업을 우대하는 이유와 같다. 3단계와 2단계 스레드의 순서는 5개 자리에서 2개를 고르는 10가지다.</p>
+<h2>제출물</h2>
+<p>손으로 채운 시간표, 할당량별 결과 표와 평균 반환 시간, 복습 문제의 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

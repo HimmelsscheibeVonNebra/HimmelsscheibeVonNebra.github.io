@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 위치를 보존하는 렉서 구현 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 위치를 보존하는 렉서 구현</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CASES</code>의 네 원문에 대해 <code>종류@행:열</code> 꼴의 토큰열을 종이에 쓴다. <code>a&lt;=b</code>는 <code>GOOD</code>과 <code>WRONG</code> 두 정규식으로 각각 읽어 본다. <code>REJECT</code>의 네 원문은 오류 좌표를 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>lex</code>는 <code>minicc/lex.py</code>와 같은 구조다. 다만 예약어는 여섯 개만 두고, 정규식에서 <code>++</code>, <code>--</code>, <code>&amp;&amp;</code>, <code>||</code>와 일부 공백 문자를 뺐으며, 토큰을 튜플로 적는다. 수업 폴더에서는 같은 일을 <code>student/minicc/lex.py</code>에 구현하고 <code>python3 lab.py check 09 --student student</code>로 검사한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>lex("x = 1;\n  y = x &lt;= 2; // end\n")</code>의 토큰열과 <code>eof</code>의 위치를 예측하고 <code>brief</code>로 확인한다. 줄바꿈으로 끝나는 원문에서 <code>eof</code>가 몇 행 몇 열인지 주목한다.</li>
+<li>예약어 판정을 <code>kind = next((k for k in KEYWORDS if text.startswith(k)), "id")</code>처럼 접두사 검사로 바꾸면 어떤 <code>assert</code>가 실패하는지 예측하고 확인한다. 원래대로 되돌린 뒤 <code>lex("else1 else")</code>의 종류 두 개를 기록한다.</li>
+<li>좌표 갱신에서 줄바꿈 분기를 지우고 항상 <code>col += len(text)</code>만 하도록 고친다. 과제 1의 원문에서 어느 토큰부터 좌표가 틀리는지 적고, 원래대로 되돌린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 <code>id@1:1 =@1:3 num@1:5 ;@1:6 id@2:3 =@2:5 id@2:7 &lt;=@2:9 num@2:12 ;@2:13 eof@3:1</code>이다. 마지막 줄바꿈까지 소비했으므로 <code>eof</code>는 3행 1열이다. 과제 2에서는 <code>if2</code>가 <code>if</code>로 분류되어 <code>assert brief(lex("if2 == 0")) == …</code>가 실패한다. 올바른 구현에서 <code>else1 else</code>는 <code>id</code>와 <code>else</code>다. 과제 3에서는 첫 줄바꿈 뒤의 첫 토큰 <code>y</code>부터 틀린다(행이 1에 머물고 열이 계속 늘어난다). 기준 출력에서 <code>if2 == 0</code>은 <code>id@1:1 ==@1:5 num@1:8 eof@1:9</code>, 오류 네 건의 위치는 <code>1:5</code>, <code>1:5</code>, <code>1:7</code>, <code>1:3</code>이다.</p>
+<h2>제출물</h2>
+<p>구현한 <code>lex</code> 함수와, 과제 1의 토큰 표, 대안 순서 실험(<code>a&lt;=b</code>)의 두 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

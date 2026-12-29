@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 군집화: k-평균과 계층적 군집화 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 군집화: k-평균과 계층적 군집화</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1 을 손으로 계산한다. 일곱 점에서 두 초기 중심까지의 거리를 비교해 배정하고, 묶음의 평균으로 새 중심 <code>(1.833, 2.333)</code> 과 <code>(4.125, 5.375)</code> 를 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 회마다의 중심, 배정, SSE 와 비교한다. 아래쪽 표에서 단일 연결과 완전 연결이 넷째 단계에서 서로 다른 묶음을 합치는 것을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>INIT</code> 를 <code>[(1.0, 1.0), (3.0, 4.0), (5.0, 7.0)]</code> 로 바꿔 <code>k = 3</code> 으로 실행한다. 최종 배정과 SSE 를 기록하고, SSE 가 <code>k = 2</code> 때보다 작다는 사실만으로 <code>k = 3</code> 이 더 낫다고 할 수 있는지 적는다. 값을 검사하는 <code>assert</code> 는 지운다.</li>
+<li>원래 설정에서 <code>POINTS</code> 에 <code>(20.0, 20.0)</code> 을 추가한다. 회마다의 중심과 배정을 기록하고 이상점 하나가 군집을 어떻게 바꾸는지 설명한다.</li>
+<li>계층적 군집화에 평균 연결을 추가한다. <code>agglomerate(LINE, lambda g: sum(g) / len(g))</code> 의 병합 거리를 기록하고 단일·완전 연결과 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>k = 3</code> 에서는 <code>(5, 7)</code> 이 혼자 한 묶음이 되고 배정은 <code>[0, 0, 1, 2, 1, 1, 1]</code>, 중심은 <code>(1.25, 1.5)</code>, <code>(3.625, 4.625)</code>, <code>(5, 7)</code>, SSE 는 2.5 다. 얻을 수 있는 가장 작은 SSE 는 k 를 늘릴수록 작아지고 <code>k = 7</code> 이면 0 이 된다. SSE 가 작다는 것만으로는 k 를 고를 수 없다.</p>
+<p><code>(20, 20)</code> 을 넣으면 둘째 중심이 <code>(7.3, 8.3)</code>, <code>(12.5, 13.5)</code>, <code>(20, 20)</code> 으로 끌려가 결국 이상점 혼자 한 묶음이 되고 나머지 일곱 점이 모두 한 묶음(중심 <code>(3.143, 4.071)</code>)이 된다. SSE 는 427.25 에서 37.0714 로 줄었지만 원래 보이던 두 무리의 구분은 사라졌다. 평균은 멀리 있는 점에 크게 끌린다.</p>
+<p>평균 연결의 병합 거리는 1, 1, 2.5, 5.5, 8 이다. 셋째 단계의 거리는 단일 2, 평균 2.5, 완전 3 으로 사이에 있다. 넷째 단계에서는 완전 연결처럼 <code>{7, 8}</code> 과 <code>{13}</code> 을 먼저 합친다.</p>
+<h2>제출물</h2>
+<p>k-평균의 손 계산표, <code>k = 3</code> 과 이상점 실험의 기록, 세 연결 기준의 병합 거리 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

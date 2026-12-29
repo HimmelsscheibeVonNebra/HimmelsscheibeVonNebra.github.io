@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 강제 접근 통제 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 강제 접근 통제 모델</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>주체 세 명과 객체 네 개의 레이블을 적고, 어느 쌍이 지배 관계에 있는지 화살표로 그린다. 병장에 대한 여덟 줄을 BLP와 비바로 먼저 판정한 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 24줄 표와 대조한다. 레이블과 이름은 설명용으로 지은 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>주체 "대위" (비밀, {작전})을 추가한다. 대위의 여덟 줄을 기록하고, 인사기록을 읽지 못하는 이유를 지배 관계로 설명한다. 건수를 세는 출력이 어떻게 바뀌는지도 적는다.</li>
+<li>객체 "공지" (공개, {작전})을 추가한다. 방문자 (공개, 범주 없음)가 BLP에서 공지를 읽을 수 있는지 판정하고 이유를 적는다.</li>
+<li><code>leaks</code> 검사가 비어 있음을 확인한 뒤, <code>blp</code>의 쓰기 규칙을 "항상 허용"으로 바꿔(DAC만 있는 경우를 흉내 낸다) <code>leaks</code>에 어떤 조합이 나타나는지 세 개 이상 기록한다. 원래 규칙으로 되돌린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 24건 가운데 BLP 허용 13건, 비바 허용 13건, 둘 다 허용 4건, 아래로 흐르는 경로 0건이다. 과제 1에서 대위는 BLP로 작전계획·훈련일정·게시판을 읽을 수 있고 쓰기는 작전계획에만 된다. 전체는 32건 가운데 BLP 허용 17건, 비바 허용 17건, 둘 다 허용 6건으로 바뀐다. 인사기록은 등급이 더 낮지만 대위의 범주에 "인사"가 없어 지배하지 못하므로 읽기가 거부된다. 과제 2에서 방문자는 공지를 읽을 수 없다. 등급은 같아도 범주 {작전}을 포함하지 못하기 때문이다. 과제 3에서 쓰기를 항상 허용하면 "소령이 작전계획을 읽고 게시판에 쓴다" 같은 조합이 <code>leaks</code>에 나타난다. *-속성이 바로 이 경로를 끊는 규칙이다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 판정 표와 설명, 과제 3에서 나타난 조합과 해석을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 한 줄의 C가 실행되기까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 한 줄의 C가 실행되기까지</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week01.pdf</code> 기초 이론(사람의 글에서 실행까지, 번역 일을 나누는 이유), 실험 01.01·01.04·01.07·01.08 · <code>examples/first.c</code>, <code>minicc/__init__.py</code>의 <code>compile_source</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — return 2 + 3; · 명령열 — const 2; const 3; add; ret · 종료 상태 — echo $? 로 읽는 5"><figcaption>C 한 줄이 토큰, 트리, 명령열을 거쳐 실행 파일의 종료 상태 5가 되는 길을 한 학기 동안 따라갑니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>값을 <strong>돌려주는 것</strong>과 화면에 <strong>인쇄하는 것</strong>의 차이를 종료 상태로 설명한다.</li>
+<li><code>return 2 + 3;</code>이 다섯 단계(<code>tokens</code>, <code>ast</code>, <code>bound</code>, <code>ir</code>, <code>asm</code>)에서 각각 어떤 모양인지 적는다.</li>
+<li>반환값과 셸이 보는 종료 상태가 달라지는 경우를 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 돌려주기와 인쇄하기</h2>
+<p>이 과목의 첫 프로그램은 <code>examples/first.c</code>다.</p>
+<pre><code class="language-c">int main(void) {
+    return 2 + 3;
+}
+</code></pre>
+<p>이 프로그램은 화면에 아무것도 쓰지 않는다. <code>main</code>이 돌려준 5는 프로세스의 <strong>종료 상태</strong>가 되고, 셸에서 프로그램을 실행한 직후 <code>echo $?</code>로 읽는다. 화면에 <code>5</code>라는 글자를 찍는 일은 출력 함수가 하는 다른 일이며, MiniC에는 헤더도 라이브러리 함수도 없으므로 한 학기 내내 결과는 종료 상태로 관찰한다.</p>
+<p>종료 상태에는 한계가 있다. Unix의 정상 종료 상태는 0~255이므로 32비트 <code>int</code> 반환값 중 아래 8비트만 남는다. 300을 돌려주면 44가, −1을 돌려주면 255가 보인다. 그래서 음수나 큰 값을 확인하려면 프로그램 안에서 기대값과 비교한 뒤 0 또는 1을 돌려준다. 이 한계는 8주차와 15주차에 다시 쓴다.</p>
+<h2>이론 2교시 · 번역을 다섯 단계로 나누기</h2>
+<p>MiniC는 C11의 작은 부분집합을 x86-64 어셈블리로 옮기는 교육용 컴파일러다. 번역은 한 번에 하지 않고 단계마다 다른 질문 하나에 답한다. <code>python3 -m minicc examples/first.c --stage 단계</code>로 각 단계의 출력을 볼 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th><code>--stage</code></th>
+<th>만드는 곳</th>
+<th>답하는 질문</th>
+<th><code>return 2 + 3;</code>에서 보이는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokens</code></td>
+<td><code>minicc/lex.py</code></td>
+<td>어디까지가 한 단어인가</td>
+<td><code>return</code>, <code>num 2</code>, <code>+</code>, <code>num 3</code>, <code>;</code> 와 시작 위치</td>
+</tr>
+<tr>
+<td><code>ast</code></td>
+<td><code>minicc/parse.py</code></td>
+<td>어느 연산이 어느 값을 묶는가</td>
+<td><code>binary +</code> 아래에 <code>num 2</code>, <code>num 3</code></td>
+</tr>
+<tr>
+<td><code>bound</code></td>
+<td><code>minicc/bind.py</code></td>
+<td>이 이름은 어느 저장 칸인가</td>
+<td>변수가 없으므로 <code>slots=0</code></td>
+</tr>
+<tr>
+<td><code>ir</code></td>
+<td><code>minicc/ir.py</code></td>
+<td>어떤 순서로 계산하는가</td>
+<td><code>const 2</code>, <code>const 3</code>, <code>add</code>, <code>ret</code></td>
+</tr>
+<tr>
+<td><code>asm</code></td>
+<td><code>minicc/backend.py</code></td>
+<td>기계의 어느 자리를 쓰는가</td>
+<td><code>movl $2, -4(%rbp)</code> … <code>addl</code> … <code>ret</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>어셈블리 뒤의 일, 곧 기계어로 조립하고 C 런타임과 링크해 실행 파일을 만드는 일은 시스템의 <code>cc</code>가 맡는다. 단계를 나누면 결과가 틀렸을 때 <strong>처음 틀린 단계</strong>를 찾을 수 있다. 오류 메시지도 <code>lex:행:열</code>, <code>parse:행:열</code>, <code>bind:행:열</code>처럼 단계 이름으로 시작한다.</p>
+<p>IR의 <code>const</code>는 임시 값 하나를 스택에 올리고, <code>add</code>는 위의 두 값을 꺼내 합 하나를 올린다. <code>ret</code> 앞에는 값이 정확히 하나 남아 있어야 한다. 트리에서 자식을 먼저 내리고 연산을 나중에 내리면 이 순서가 나온다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>int main(void) { return 2 + 3; }</code>의 토큰은 끝 표시 <code>eof</code>를 빼고 12개다: <code>int main ( void ) { return 2 + 3 ; }</code>.</li>
+<li>명령열 <code>const 2; const 3; add; ret</code>을 실행하면 스택이 <code>[2]</code> → <code>[2, 3]</code> → <code>[5]</code>로 바뀌고 5를 돌려준다. 종료 상태도 5다.</li>
+<li><code>return 2 - 3;</code>의 반환값은 −1이지만 종료 상태는 255다. <code>return 300;</code>은 토큰이 10개이고 종료 상태는 300 − 256 = 44다.</li>
+<li>화면 출력은 세 경우 모두 없다. 값을 "보려면" <code>echo $?</code>가 필요하다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

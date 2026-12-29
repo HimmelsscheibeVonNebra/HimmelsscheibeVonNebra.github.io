@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 공간 인덱스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 공간 인덱스</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>반경 15인 원의 넓이와 그 원을 감싸는 정사각형의 넓이의 비(π/4 ≈ 0.785)를 먼저 계산하고, 상자 후보 가운데 몇 %가 정제에서 살아남을지 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 잎을 몇 개 열었는지, 후보와 결과가 몇 개인지 읽는다. 실제 실습 DB에서는 같은 숫자를 <code>EXPLAIN (ANALYZE)</code>의 계획에서 읽는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>RADIUS</code>를 30으로 바꿔 연 잎의 수, 읽은 점, 후보, 결과를 기록한다. 결과 ÷ 후보를 π/4와 견준다.</li>
+<li><code>LEAF</code>를 4로 바꿔 같은 반경 15 질의를 다시 실행한다. 잎의 수, 연 잎의 수, 읽은 점의 수가 어떻게 달라지는지 기록하고 잎이 작을 때의 장단점을 적는다.</li>
+<li><code>K</code>를 10으로 바꿔 최근접 질의가 잎을 몇 개 여는지 기록한다. <code>CENTER</code>를 구석 (5.0, 5.0)으로 옮긴 반경 질의도 실행해 연 잎과 결과 수를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>반경 30이면 잎 10개를 열어 점 80개를 읽고, 후보 58개 가운데 47개가 답이다. 47/58 ≈ 0.81로 π/4에 가깝다. 반경 15에서 11개 중 10개였던 것은 점이 적어 생긴 우연이다. <code>LEAF</code>가 4이면 잎은 50개가 되고 3개만 열어 점 12개를 읽는다. 상자가 작아 헛읽는 점이 줄지만 잎의 수가 늘어 훑어볼 상자가 많아진다. 실제 R-tree가 여러 층을 두는 까닭이다. <code>K</code>가 10이면 잎 5개를 연다. 중심을 (5, 5)로 옮기면 잎 3개를 열어 24개를 읽고 후보 8개 가운데 6개가 답이다.</p>
+<h2>제출물</h2>
+<p>과제별 기록표(연 잎, 읽은 점, 후보, 결과)와 "<code>ST_Distance(a, b) &lt; r</code>이 인덱스를 쓰지 못하는 까닭"을 두 문장으로 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

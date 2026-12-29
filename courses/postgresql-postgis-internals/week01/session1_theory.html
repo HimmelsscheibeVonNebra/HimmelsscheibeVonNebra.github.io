@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 소스 트리 지도와 빌드 시스템 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 소스 트리 지도와 빌드 시스템</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/backend/</code>, <code>src/include/</code>, <code>configure.ac</code>와 <code>meson.build</code>, <code>src/backend/main/main.c</code>, <code>src/include/fmgr.h</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="SQL 한 줄 — SELECT name … area &gt; 300 · 네 단계 — 파서 → 분석 → 플래너 → 실행기 · 결과 — 열 번호 (2, 3) · 2행"><figcaption>SQL 문자열은 네 디렉터리를 차례로 지나며 트리, 계획, 튜플로 바뀝니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>src/backend</code> 아래 디렉터리를 쿼리가 지나가는 순서로 다시 배열해 설명한다.</li>
+<li>두 빌드 시스템이 같은 서버를 만든다는 점과 디버그 빌드 옵션을 설명한다.</li>
+<li>SQL 한 줄이 파서·분석·플래너·실행기에서 무엇으로 바뀌는지 작은 예로 추적한다.</li>
+</ul>
+<h2>이론 1교시 · 쿼리 흐름으로 읽는 디렉터리</h2>
+<p>PostgreSQL 서버의 코드는 <code>src/backend/</code> 아래에 있고, 대응하는 헤더는 <code>src/include/</code> 아래 같은 이름의 디렉터리에 있다. 알파벳 순서로 보면 길을 잃는다. 쿼리가 지나가는 순서로 다시 놓으면 이 과목의 차례가 된다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>디렉터리</th>
+<th>하는 일</th>
+<th>주차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>접속</td>
+<td><code>postmaster/</code>, <code>tcop/</code>, <code>libpq/</code></td>
+<td>프로세스를 띄우고 메시지를 받는다</td>
+<td>2</td>
+</tr>
+<tr>
+<td>바닥</td>
+<td><code>utils/mmgr/</code>, <code>storage/ipc/</code>, <code>storage/lmgr/</code></td>
+<td>메모리, 공유 메모리, 락</td>
+<td>3</td>
+</tr>
+<tr>
+<td>해석</td>
+<td><code>parser/</code>, <code>nodes/</code></td>
+<td>문자열을 트리로 만든다</td>
+<td>4</td>
+</tr>
+<tr>
+<td>계획</td>
+<td><code>rewrite/</code>, <code>optimizer/</code></td>
+<td>뷰를 펴고 가장 싼 계획을 고른다</td>
+<td>5, 6</td>
+</tr>
+<tr>
+<td>실행</td>
+<td><code>executor/</code></td>
+<td>계획 트리에서 튜플을 끌어낸다</td>
+<td>7</td>
+</tr>
+<tr>
+<td>저장</td>
+<td><code>access/</code>, <code>storage/buffer/</code>, <code>storage/smgr/</code></td>
+<td>힙·인덱스 페이지, 버퍼, 파일</td>
+<td>8, 9, 14</td>
+</tr>
+<tr>
+<td>내구성·동시성</td>
+<td><code>access/transam/</code>, <code>utils/time/</code></td>
+<td>WAL, 트랜잭션, 스냅샷</td>
+<td>9, 10</td>
+</tr>
+<tr>
+<td>등록</td>
+<td><code>catalog/</code>, <code>commands/</code>, <code>utils/fmgr/</code></td>
+<td>타입·함수·연산자를 카탈로그에 올린다</td>
+<td>10, 11</td>
+</tr>
+</tbody>
+</table></div>
+<p>진입점은 <code>src/backend/main/main.c</code>의 <code>main()</code>이다. 인자에 따라 <code>PostmasterMain()</code>(보통의 서버), <code>PostgresSingleUserMain()</code>(단일 사용자 모드), <code>BootstrapModeMain()</code>(initdb가 쓰는 부트스트랩) 가운데 하나로 갈라진다. 여러 디렉터리에는 설계를 설명한 <code>README</code>가 있다. <code>optimizer/README</code>, <code>executor/README</code>, <code>storage/buffer/README</code>, <code>access/nbtree/README</code>, <code>access/gist/README</code>는 해당 주차에 먼저 읽는다.</p>
+<h2>이론 2교시 · 빌드 시스템과 fmgr</h2>
+<p>같은 소스를 두 방법으로 빌드할 수 있다. 하나는 <code>configure.ac</code>에서 만든 <code>configure</code>와 make, 다른 하나는 <code>meson.build</code>다. 소스를 읽으려면 단정문과 디버그 정보를 켠다.</p>
+<pre><code class="language-sh">./configure --enable-cassert --enable-debug &amp;&amp; make
+meson setup build -Dcassert=true -Ddebug=true &amp;&amp; ninja -C build
+</code></pre>
+<p>빌드 중에 만들어지는 파일도 알아야 한다. 카탈로그의 초기 내용은 <code>src/include/catalog/</code>의 <code>.dat</code> 파일에 있고, <code>src/backend/catalog/genbki.pl</code>이 이것으로 <code>postgres.bki</code>를 만든다. <code>src/backend/utils/Gen_fmgrtab.pl</code>은 내장 함수의 OID 표와 <code>fmgroids.h</code>를 만든다. 소스에서 정의를 찾지 못한 이름은 이렇게 생성된 파일에 있을 때가 많다.</p>
+<p>SQL에서 부를 수 있는 C 함수는 모두 같은 꼴이다. 값은 <code>Datum</code> 하나로 주고받고, 인자는 <code>PG_FUNCTION_ARGS</code>로 받아 <code>PG_GETARG_*</code> 매크로로 꺼낸다. 확장 모듈의 함수는 <code>PG_FUNCTION_INFO_V1(함수이름)</code>으로 등록한다. 이 규약은 10주차의 확장과 11주차 이후 PostGIS의 모든 함수에 그대로 나온다.</p>
+<pre><code class="language-c">PG_FUNCTION_INFO_V1(add_one);
+Datum add_one(PG_FUNCTION_ARGS)
+{
+    int32 arg = PG_GETARG_INT32(0);
+    PG_RETURN_INT32(arg + 1);
+}
+</code></pre>
+<h2>판서 예제</h2>
+<ol>
+<li><code>SELECT name FROM parcels WHERE area &gt; 300</code>에서 파서는 이름만 담은 트리 <code>{target: name, rel: parcels, where: (area, &gt;, 300)}</code>을 만든다. 이 단계에서는 <code>parcels</code>라는 테이블이 있는지 모른다.</li>
+<li>분석 단계는 카탈로그를 보고 이름을 열 번호로 바꾼다. 열이 <code>(id, name, area)</code> 순서이면 <code>name</code>은 2번, <code>area</code>는 3번이다. 조건은 <code>(3, &gt;, 300)</code>이 된다.</li>
+<li>플래너의 경로가 순차 스캔 하나뿐이고 테이블이 1쪽 4행이면 비용은 <code>1×1.0 + 4×(0.01+0.0025) = 1.05</code>다. 이 식은 6주차에 자세히 다룬다.</li>
+<li>실행기는 네 행 가운데 <code>area</code>가 450, 980인 두 행에서 2번 열을 꺼내 <code>나</code>, <code>라</code>를 돌려준다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

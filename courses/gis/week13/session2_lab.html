@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 지도 제작과 웹 지도 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 지도 제작과 웹 지도</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>VALUES</code>의 값 12개를 수직선에 찍고 4계급으로 나눌 경계를 등간격과 분위수로 각각 손으로 구한다. 줌 1에서 서울이 네 타일 가운데 어느 것에 드는지도 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 견준다. <code>lab.py</code>는 계급 나누기와 타일 번호 계산, <code>ST_TileEnvelope</code>의 범위 계산을 수식으로 하고, 점의 3857 좌표가 그 타일 범위 안에 있는지 <code>assert</code>로 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>CLASSES</code>를 3으로 바꿔 두 방법의 경계와 계급별 개수를 기록한다(<code>assert</code>는 값에 맞게 고친다). 값 40인 구역이 지도의 인상에 주는 영향을 두 방법에서 견준다.</li>
+<li><code>ZOOMS</code>를 <code>[10, 14, 18]</code>로 바꿔 타일 번호와 픽셀의 지상 거리를 기록한다. 건물 한 채(폭 20 m)가 몇 픽셀로 보이는지 줌마다 계산한다.</li>
+<li><code>POINT</code>를 강남점 (127.0276, 37.4979)으로 바꿔 줌 12와 16의 타일을 기록한다. 줌 12에서 광화문점과 강남점의 타일이 x, y로 몇 칸 떨어져 있는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>줌 1에서 서울은 동쪽 위 타일 1/0에 든다. 3계급이면 등간격의 경계는 약 14.67, 27.33이고 개수는 9, 2, 1이다. 분위수의 경계는 4.5, 10.5이고 개수는 4, 4, 4다. 등간격에서는 값 40 하나가 범위를 늘려 나머지 대부분이 가장 옅은 색이 되고, 분위수에서는 40이 12, 15, 21과 같은 색이 되어 두드러지지 않는다. 광화문점의 타일은 줌 10에서 873/396(지상 121.168 m/픽셀), 줌 14에서 13970/6344(7.573 m), 줌 18에서 223533/101511(0.473 m)이다. 폭 20 m인 건물은 각각 약 0.17, 2.6, 42픽셀이다. 강남점은 줌 12에서 3493/1587, 줌 16에서 55892/25394이며, 줌 12에서 광화문점의 타일보다 동쪽으로 1칸, 남쪽으로 1칸이다.</p>
+<h2>제출물</h2>
+<p>계급 나누기 비교표(3계급과 4계급), 줌별 타일·픽셀 표, 과제 3의 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

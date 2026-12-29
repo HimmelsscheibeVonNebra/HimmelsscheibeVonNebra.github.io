@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 데이터 교환 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 데이터 교환</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CSV_TEXT</code>를 눈으로 읽고 문제가 있는 행을 먼저 표시한다. 쉼표가 든 주소와 따옴표가 든 이름이 어떻게 적혀 있는지도 본다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 진단과 GeoJSON 왕복 결과를 확인한다. <code>lab.py</code>는 <code>COPY</code>로 가져온 뒤의 검사 질의와 <code>ST_AsGeoJSON</code>·<code>ST_GeomFromGeoJSON</code>의 왕복을 표준 라이브러리의 <code>csv</code>, <code>json</code> 모듈로 흉내 낸다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>DIGITS</code>를 2와 1로 바꿔 가장 많이 움직인 거리를 기록한다(마지막 <code>assert</code>의 상한은 자릿수에 맞게 고친다). 지점 위치를 내보낼 때 몇 자리가 알맞은지 근거와 함께 적는다.</li>
+<li><code>SEOUL</code>의 경도 최솟값을 126.9로 좁혀 실행한다. 7번 행의 진단이 어떻게 바뀌는지 기록하고, 범위 검사로 "뒤바뀜"을 판정하는 방법의 한계를 적는다.</li>
+<li><code>CSV_TEXT</code>에 행 <code>12,후보 L 용산,서울 용산구 한강대로 95,126.9648,37.5299,480</code>을 더해 피처 수와 <code>assert</code>를 맞춘다. 모든 피처의 범위(bbox)를 <code>[경도 최소, 위도 최소, 경도 최대, 위도 최대]</code>로 계산해 문서에 <code>"bbox"</code> 멤버로 더한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>소수 2자리이면 최대 674.1 m, 1자리이면 5408.3 m 움직인다. 지점 위치라면 5~6자리(약 1 m~0.1 m)가 알맞다. 경도 최솟값을 126.9로 좁히면 7번 행(바로잡으면 경도 126.8254)은 "범위 밖"이 되어 버려진다. 범위를 너무 좁게 잡으면 맞는 자료를 버리고, 경도와 위도가 비슷한 지역(예: 경도 40, 위도 40 부근)에서는 범위만으로 뒤바뀜을 알 수 없다. 용산 행을 더하면 피처는 5개이고 bbox는 <code>[126.8254, 37.4766, 127.037, 37.5612]</code>다.</p>
+<h2>제출물</h2>
+<p>자릿수별 이동 거리 표, 과제 2의 설명, bbox를 더한 최종 GeoJSON 문서를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

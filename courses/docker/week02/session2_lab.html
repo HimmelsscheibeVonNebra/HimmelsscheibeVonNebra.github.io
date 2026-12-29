@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · docker run 한 줄의 여정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · docker run 한 줄의 여정</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>20단계 표를 보지 않고 "create 요청 → 컨테이너 ID → start 요청 → 스펙 → task → shim → runc create → 대기 중인 init → eth0 → nginx" 순서를 종이에 적는다. 각 줄 옆에 프로세스 이름을 쓴 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 단계마다 "필요한 것"과 "만드는 것"을 적어 두고 순서대로 실행하는 모형이다. 20단계 중 13개만 담았고, 함수 내부나 실패 시의 정리(<code>defer</code>)는 다루지 않는다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>run(STEPS[:10])</code>으로 17단계까지만 실행하고 그때 존재하는 것을 기록한다. <code>eth0</code>과 <code>nginx</code>가 있는지 확인한다.</li>
+<li><code>run(reorder(9, 10))</code>으로 <code>NewTask()</code>를 <code>createSpec()</code> 앞으로 옮겼을 때의 오류 메시지를 기록한다.</li>
+<li>13개 단계를 프로세스별로 세어 표로 만들고, <code>dockerd</code>가 맡은 단계의 번호를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>17단계까지 실행하면 PID, netns, 대기 중인 init, config.json, shim, OCI 스펙, 샌드박스 등 13가지가 있지만 <code>eth0</code>과 <code>nginx</code>는 없다. <code>runc create</code>가 끝난 직후의 상태가 이것이다. <code>reorder(9, 10)</code>은 <code>10단계에 필요한 것이 없다: ['OCI 스펙']</code>으로 실패한다. 스펙은 dockerd가 조립해 containerd에 넘기기 때문이다. 프로세스별 단계 수는 dockerd 6(5, 8, 9, 10, 18, 20), docker 2, shim 2, runc init 2, containerd 1이다.</p>
+<h2>제출물</h2>
+<p>직접 그린 시퀀스 다이어그램(실선은 요청, 점선은 응답과 이벤트)과 과제 세 개의 출력을 제출한다. 이 그림은 9주차와 18주차에 다시 그린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

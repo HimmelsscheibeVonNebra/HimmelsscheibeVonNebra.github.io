@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 · runc 2: cgroup과 보안 경계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>15주차 · runc 2: cgroup과 보안 경계</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 14장 · <code>runc/vendor/github.com/opencontainers/cgroups/</code>(<code>fs2/</code>, <code>systemd/</code>), <code>runc/libcontainer/process_linux.go</code>, <code>moby/daemon/oci_linux.go</code>, <code>moby/daemon/seccomp_linux.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="플래그 — --memory 64m --cpus 0.5 · 파일 — memory.max, cpu.max · 결과 — 한도 안에서만 실행"><figcaption>자원 한도는 스펙의 숫자가 cgroup 파일에 쓰이면서 집행됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>cgroup v2에서 메모리, CPU, 프로세스 수 제한이 파일 쓰기로 적용되는 과정을 추적한다.</li>
+<li><code>cpu.max</code>와 <code>memory.max</code>의 값에서 실행 결과를 계산한다.</li>
+<li>namespace, cgroup, capability, seccomp, LSM이 각각 무엇을 막는지 구분한다.</li>
+</ul>
+<h2>이론 1교시 · cgroup v2: 숫자가 파일이 되기까지</h2>
+<p>namespace는 무엇이 보이는지를 나누고, cgroup은 얼마나 쓸 수 있는지를 제한한다. <code>--memory 64m</code>은 <code>withCgroups()</code>와 <code>WithResources()</code>를 거쳐 스펙의 <code>linux.resources</code>에 67108864로 들어가고, runc가 이를 내부 설정으로 바꾼 뒤 cgroup 관리자의 <code>Manager.Apply()</code>로 프로세스를 cgroup에 넣고 <code>Manager.Set()</code>으로 파일에 쓴다. cgroup v2 구현은 <code>fs2/</code> 아래에 컨트롤러별 파일(<code>memory.go</code>, <code>cpu.go</code>, <code>pids.go</code>)로 나뉘어 있다. 부모가 자식을 cgroup에 넣는 것은 자식이 namespace를 만들기 전이므로, 사용자 프로그램이 제한 밖에서 실행되는 순간은 없다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>내용</th>
+<th>한도를 넘으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory.max</code></td>
+<td>메모리 상한(바이트)</td>
+<td>회수를 시도하고, 안 되면 OOM kill. <code>memory.events</code>의 <code>oom_kill</code>이 오른다</td>
+</tr>
+<tr>
+<td><code>cpu.max</code></td>
+<td><code>할당량 주기</code>(마이크로초)</td>
+<td>주기 안의 할당량을 다 쓰면 다음 주기까지 멈춘다. <code>cpu.stat</code>의 <code>nr_throttled</code>가 오른다</td>
+</tr>
+<tr>
+<td><code>pids.max</code></td>
+<td>프로세스 수 상한</td>
+<td>새 프로세스 생성이 실패한다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--cpus 0.5</code>는 주기 100000마이크로초에 할당량 50000이라는 뜻으로 <code>cpu.max</code>에 <code>50000 100000</code>이 쓰인다. cgroup은 계층이어서 한도는 자신과 모든 조상에서 함께 검사된다. 드라이버는 두 가지다. cgroupfs 드라이버는 파일시스템에 직접 쓰고, systemd 드라이버는 systemd에 단위를 만들어 달라고 요청하며 cgroup 경로의 모양이 달라진다. cgroup v1은 다루지 않는다. CPU 스케줄링과 메모리 관리의 기초는 운영체제 과목을 참고한다.</p>
+<h2>이론 2교시 · 한 계층이 다른 계층을 대신하지 않는다</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>막는 것</th>
+<th>기본값 정의 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>namespace</td>
+<td>다른 프로세스, 네트워크, 마운트를 보는 것</td>
+<td><code>moby/daemon/oci_linux.go</code></td>
+</tr>
+<tr>
+<td>cgroup</td>
+<td>자원 독점</td>
+<td>사용자 지정</td>
+</tr>
+<tr>
+<td>capabilities</td>
+<td>root 권한의 세부 항목</td>
+<td><code>moby/daemon/internal/capabilities/</code>, <code>moby/daemon/pkg/oci/</code></td>
+</tr>
+<tr>
+<td>seccomp</td>
+<td>위험한 시스템 콜</td>
+<td><code>moby/vendor/github.com/moby/profiles/seccomp/</code></td>
+</tr>
+<tr>
+<td>AppArmor/SELinux</td>
+<td>파일과 자원 접근</td>
+<td><code>moby/daemon/apparmor_default.go</code></td>
+</tr>
+<tr>
+<td>masked/readonly 경로</td>
+<td><code>/proc</code>, <code>/sys</code>의 민감한 파일</td>
+<td><code>moby/daemon/pkg/oci/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>컨테이너 안의 root는 user namespace를 쓰지 않는 한 호스트의 root와 같은 uid 0이다. 그래서 root 권한을 capability 단위로 쪼개 기본 목록만 남기고, 남은 권한으로 부를 수 있는 시스템 콜도 seccomp 필터로 다시 거른다. 메모리 한도를 건다고 <code>mount</code>가 막히지 않고, seccomp을 건다고 메모리 독점이 막히지 않는다. <code>--privileged</code>는 이 계층 여러 개를 한꺼번에 푼다(모든 capability, seccomp과 LSM 프로파일 해제, 장치 접근). 무엇이 풀리는지는 <code>oci_linux.go</code>의 옵션 함수에서 <code>Privileged</code> 분기를 찾아 확인한다. capability와 seccomp의 평가는 16주차 실습에서 다룬다.</p>
+<p>OCI 런타임 규약과 shim 규약 덕분에 runc 자리에 다른 구현을 넣을 수 있다. crun, youki는 runc와 같은 방식의 구현이고, gVisor와 Kata Containers는 호스트 커널을 그대로 공유하지 않는 방식이다. 런타임이 선택되는 지점은 <code>moby/daemon/runtime_unix.go</code>다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>--cpus 0.5</code>는 <code>cpu.max</code>가 <code>50000 100000</code>이다. 쉬지 않고 CPU를 쓰려는 작업은 1초(10주기) 동안 500000마이크로초만 쓰고 10주기 모두 throttled된다.</li>
+<li><code>--cpus 1.5</code>에서 주기마다 200000마이크로초를 쓰려는 작업은 1초에 1500000을 쓴다. 주기마다 30000만 쓰는 작업은 <code>--cpus 0.5</code>에서도 throttled가 0이다.</li>
+<li><code>--memory 64m</code>의 <code>memory.max</code>는 67108864다. 16MiB씩 요구하면 네 번째까지 성공해 <code>memory.current</code>가 67108864가 되고, 다섯 번째에서 한도에 걸린다.</li>
+<li><code>pids.max</code>가 5이면 여섯 번째 프로세스 생성이 실패한다. 부모 cgroup의 한도가 96MiB이고 형제가 이미 64MiB를 쓰고 있으면, 자기 한도가 64MiB여도 세 번째 16MiB에서 부모의 한도에 걸린다.</li>
+</ol>
+<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
+</main>
+</body>
+</html>

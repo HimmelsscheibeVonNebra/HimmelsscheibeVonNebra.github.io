@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 파서와 Lemon · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 파서와 Lemon</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/parse.y</code>의 선언부와 <code>cmd</code>·<code>select</code>·<code>expr</code> 규칙, ★<code>parse.c</code>, <code>tool/lemon.c</code>, <code>tool/lempar.c</code>, <code>doc/lemon.html</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="토큰 — ID a, EQ, INTEGER 2 · 규칙 — expr → expr EQ expr · 트리 — EQ(ID a, INTEGER 2)"><figcaption>파서는 토큰 열이 문법 규칙에 맞는지 확인하면서 규칙마다 붙은 동작으로 트리 노드를 만듭니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>parse.y</code>의 규칙 하나를 "문법 + 그 규칙에서 실행할 C 코드"로 읽는다.</li>
+<li>예시 쿼리의 <code>Select</code> 트리를 그리고 연산자 우선순위가 트리 모양을 어떻게 정하는지 설명한다.</li>
+<li>문법 오류와 의미 오류가 서로 다른 단계에서 나온다는 것을 예로 구별한다.</li>
+</ul>
+<h2>이론 1교시 · <code>parse.y</code>는 문법과 동작의 묶음이다</h2>
+<p>파서는 토큰 열이 문법에 맞는지 확인하고 구조를 만든다. SQLite는 파서를 손으로 쓰지 않고 <code>parse.y</code>에서 생성한다. 생성기는 SQLite가 직접 유지하는 <strong>Lemon</strong>이고, LALR(1) 방식의 표 구동 파서를 만든다. LALR(1) 파서는 토큰을 스택에 쌓다가(shift) 스택 윗부분이 어떤 규칙의 오른쪽과 맞으면 그 규칙의 왼쪽 기호로 바꾼다(reduce). 무엇을 할지는 현재 상태와 다음 토큰 하나로 표에서 찾는다. 원리는 컴파일러 과목에서 다루는 LR 구문 분석과 같다.</p>
+<p><code>parse.y</code>의 앞부분은 선언이다. <code>%token_prefix TK_</code>는 토큰 이름 앞에 <code>TK_</code>를 붙이게 하고, <code>%extra_context {Parse *pParse}</code>는 모든 동작에서 <code>pParse</code>를 쓸 수 있게 한다. <code>%name sqlite3Parser</code>가 생성되는 함수들의 이름 머리를 정한다. 우선순위는 낮은 것부터 적는다.</p>
+<pre><code>%left OR.
+%left AND.
+%right NOT.
+%left IS MATCH LIKE_KW BETWEEN IN ISNULL NOTNULL NE EQ.
+%left GT LE LT GE.
+...
+%left PLUS MINUS.
+%left STAR SLASH REM.
+</code></pre>
+<p>규칙에는 중괄호로 C 코드가 붙는다. <code>expr(A) ::= expr(A) EQ|NE(OP) expr(Y). {A=sqlite3PExpr(pParse,@OP,A,Y);}</code>는 "식 = 식 이면 <code>sqlite3PExpr</code>로 이항 노드를 만든다"는 뜻이다. reduce가 일어날 때 이 코드가 실행된다. 생성된 <code>parse.c</code>의 뼈대는 <code>tool/lempar.c</code>에서 오고, 그 안의 <code>yy_shift</code>와 <code>yy_reduce</code>가 위의 두 동작이다.</p>
+<h2>이론 2교시 · 트리와 그 한계</h2>
+<p>파서가 만드는 자료구조는 <code>sqliteInt.h</code>의 <code>Expr</code>, <code>ExprList</code>, <code>SrcList</code>, <code>Select</code>다. <code>Expr</code>은 연산 종류 <code>op</code>와 자식 <code>pLeft</code>·<code>pRight</code>를 가진다. <code>Select</code>는 결과 컬럼 목록 <code>pEList</code>, FROM 절 <code>pSrc</code>, WHERE 식 <code>pWhere</code>를 가진다. 예시 쿼리의 트리는 다음과 같다.</p>
+<pre><code>Select
+├─ pEList: [ ID b ]
+├─ pSrc:   [ t ]
+└─ pWhere: EQ ─┬─ ID a
+               └─ INTEGER 2
+</code></pre>
+<p>이 트리의 <code>a</code>와 <code>b</code>는 아직 글자일 뿐이다. 파서는 <code>t</code>라는 테이블이 있는지, <code>b</code>가 그 컬럼인지 모른다. 그래서 <code>SELECT nosuch FROM t</code>는 문법으로는 통과하고 <code>no such column</code> 오류는 6주의 이름 해석 단계에서 난다. 반대로 <code>SELECT b FROM t WHERE a = 2 2</code>는 파서가 <code>near "2": syntax error</code>로 거절한다.</p>
+<p>SQLite는 프로그램 전체의 트리를 다 만든 뒤 코드 생성을 시작하지 않는다. <code>cmd ::= select(X).</code> 규칙의 동작이 <code>sqlite3Select</code>를 불러 그 자리에서 명령어를 발행한다. 문장 하나의 트리는 완성되지만 파싱과 코드 생성이 같은 호출 흐름 안에서 이어진다. 변경 2호는 <code>parse.y</code>에 규칙 한 줄을 더해 4주에 추가한 키워드를 문법이 받게 하는 일이고, 빌드하면 <code>parse.c</code>가 다시 생성된다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>SELECT b FROM t WHERE a = 2</code>의 <code>pWhere</code>는 <code>EQ(ID a, INTEGER 2)</code>, 노드 3개다.</li>
+<li><code>a = 2 OR b = 'x' AND a + 1 &gt; 3</code>의 루트는 <code>OR</code>다. <code>AND</code>가 <code>OR</code>보다 우선순위가 높아 오른쪽 가지 <code>AND(EQ(b,'x'), GT(PLUS(a,1), 3))</code>가 먼저 묶인다. 노드는 모두 13개다.</li>
+<li>같은 식에 괄호를 쳐 <code>(a = 2 OR b = 'x') AND a &gt; 3</code>으로 쓰면 루트가 <code>AND</code>로 바뀐다. 괄호는 트리에 노드로 남지 않고 모양만 바꾼다.</li>
+<li>실습 모형에 <code>SELECT b t WHERE a = 2</code>를 넣으면 <code>near "t": syntax error</code>가 난다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

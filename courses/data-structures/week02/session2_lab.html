@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 성능 분석과 순환 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 성능 분석과 순환</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>n = 8, 16, 32일 때 순차 탐색, 이진 탐색, 쌍의 횟수를 먼저 손으로 계산해 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 대조한다. <code>probe_linear</code>에서 카운터를 올리는 줄이 비교 바로 앞에 있는 이유, <code>probe_pairs</code>의 안쪽 범위가 <code>range(i)</code>인 이유를 코드에서 확인한다. <code>depth_binary</code>는 같은 이진 탐색을 순환으로 쓴 것이고, 돌려주는 값이 호출 깊이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>파일 끝에 줄을 더해, n = 128인 배열에서 있는 키 0, 63, 64, 127의 이진 탐색 비교 횟수를 출력하고 기록한다. 한 번 만에 찾는 키와 가장 오래 걸리는 키를 표시한다.</li>
+<li><code>DISKS</code>를 3, 4, 6, 10으로 바꿔 이동 횟수를 기록하고, 원판이 하나 늘 때 횟수가 어떻게 변하는지 점화식으로 설명한다.</li>
+<li>서로 다른 세 원소의 조합을 세는 삼중 반복문 함수(<code>k &lt; j &lt; i</code>)를 추가하고 n = 8, 16에서 횟수를 구한다. 식 n(n−1)(n−2)/6과 맞는지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>키 0은 8번, 63은 7번, 64는 1번, 127은 7번이다. 처음 보는 가운데 위치가 64이기 때문에 64는 한 번에 찾는다. 하노이 탑은 원판 3, 4, 6, 10개에서 7, 15, 63, 1,023번이다. 하나 늘 때마다 "두 배 더하기 1"이 되므로 T(n) = 2T(n−1) + 1이다. 삼중 반복문은 n = 8에서 56번, n = 16에서 560번이다. n이 두 배가 되자 10배가 되었고, n이 커질수록 이 비는 8배에 가까워진다. Θ(n³)이기 때문이다.</p>
+<p>정리하면 n = 128에서 순차 128번, 이진 8번, 쌍 8,128개다. 성장률이 다른 알고리즘은 n이 커질수록 차이가 벌어진다.</p>
+<h2>제출물</h2>
+<p>손으로 계산한 표와 실행 결과, 세 과제의 기록, 삼중 반복문 함수를 더한 <code>lab.py</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

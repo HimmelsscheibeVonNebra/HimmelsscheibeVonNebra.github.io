@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 균형 트리와 B+ 트리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 균형 트리와 B+ 트리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>30, 20, 40, 10, 25, 5를 넣는 AVL 트리를 종이에 그리고, 어느 삽입에서 어느 노드의 균형이 깨지는지 표시한다. 판서 예제 3의 B-트리도 한 단계씩 손으로 그린다(이 부분은 코드 없이 종이로만 한다). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 회전 기록과 B+ 트리의 단계별 출력을 그림과 비교한다. <code>rotate</code>는 방향 이름 두 개를 받아 왼쪽·오른쪽 회전을 한 함수로 처리한다. <code>bpt_insert</code>에서 부모에 올리는 키가 "복사"인 줄을 찾는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>AVL_KEYS</code>를 <code>[10, 20, 30]</code>, <code>[30, 10, 20]</code>, <code>[10, 30, 20]</code>으로 차례로 바꿔 회전 기록과 전위 순회를 적는다. 한 번 회전과 두 번 회전이 각각 어떤 모양에서 나오는지 정리한다. 실패하는 <code>assert</code>는 새 전위 순회로 고친다.</li>
+<li><code>AVL_KEYS</code>를 원래대로 돌리고 <code>BPT_KEYS</code> 끝에 25, 35, 45를 더한다. 어느 삽입에서 잎이 나뉘는지, 마지막 루트와 잎, 범위 조회 결과를 기록하고 <code>assert</code>를 고친다.</li>
+<li><code>BPT_KEYS</code>를 원래대로 돌리고 <code>LEAF_MAX</code>를 4로 바꾼다. 잎이 처음 나뉘는 시점과 마지막 모양을 기록하고 <code>assert</code>를 고친다. 잎에 키를 더 많이 담으면 무엇이 줄어드는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>세 입력 모두 결과는 루트 20, 전위 순회 20, 10, 30이다. <code>[10, 20, 30]</code>은 10의 균형 인수가 −2이고 곧게 치우쳐(RR) 한 번 회전한다. <code>[30, 10, 20]</code>은 30이 +2이고 꺾여 있어(LR) 두 번, <code>[10, 30, 20]</code>은 10이 −2이고 꺾여 있어(RL) 두 번 회전한다.</p>
+<p>25와 35는 잎에 자리가 있어 그대로 들어간다. 45를 넣으면 <code>[30, 35, 40, 45]</code>가 넘쳐 <code>[30, 35]</code>와 <code>[40, 45]</code>로 나뉘고 40이 루트에 복사된다. 마지막 모양은 루트 <code>[30, 40, 50]</code>, 잎 <code>[10, 20, 25] → [30, 35] → [40, 45] → [50, 60]</code>이고, 범위 조회 결과는 20, 25, 30, 35, 40, 45, 50이다.</p>
+<p><code>LEAF_MAX</code>가 4이면 50을 넣을 때 처음 나뉘어 <code>[10, 20]</code>과 <code>[30, 40, 50]</code>이 되고, 마지막은 루트 <code>[30]</code>, 잎 <code>[10, 20] → [30, 40, 50, 60]</code>이다. 잎이 클수록 잎의 수와 루트의 키가 줄고, 큰 트리에서는 높이가 낮아져 읽는 블록 수가 줄어든다.</p>
+<h2>제출물</h2>
+<p>AVL 트리와 B-트리의 손 그림, 세 과제의 실행 결과와 고친 <code>assert</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

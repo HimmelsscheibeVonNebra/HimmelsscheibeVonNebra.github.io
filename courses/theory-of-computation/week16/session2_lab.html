@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 종합 복습과 공간 복잡도 개관 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 종합 복습과 공간 복잡도 개관</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>∀x1 ∃x2 (x1 ≠ x2)와 ∃x2 ∀x1 (x1 ≠ x2)의 평가 트리를 종이에 그려 잎 4개의 값과 뿌리의 값을 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 두 식의 값과, k에 따른 행렬 평가 횟수·재귀 깊이 표를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>evaluate</code>는 배정 사전 하나를 덮어쓰며 재귀한다. 행렬 평가 횟수가 시간의 척도, 최대 재귀 깊이가 공간의 척도다. 이 평가기는 ∀에서 거짓을, ∃에서 참을 만나도 멈추지 않고 두 값을 모두 계산하므로 횟수가 정확히 2^(변수 수)이다. 튜링 기계의 테이프 칸 수를 직접 세는 것은 아니다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>go</code>에 단락 평가를 넣는다(∀는 거짓을 만나면, ∃는 참을 만나면 즉시 반환). <code>pairs(k)</code>에서 행렬 평가 횟수가 어떻게 줄어드는지 k = 1..6으로 기록하고(<code>leaves == 4 ** k</code> 검사는 고친다), 여전히 지수적인지 판단한다.</li>
+<li><code>pairs(k)</code>의 접두부 순서를 ∃y1 ∀x1 … 로 바꾼 식을 만들어 값을 구하고, 판서 예제 1과 연결해 설명한다.</li>
+<li>종합 복습: 다음 각 언어가 정규 / 문맥 자유이지만 정규 아님 / 결정 가능하지만 문맥 자유 아님 / 인식 가능하지만 결정 불가능 중 어디에 속하는지 근거 한 줄과 함께 분류한다. (가) {w | w에 01이 짝수 번 나온다} (나) {a^i b^j c^k | i &lt; j &lt; k} (다) {⟨M⟩ | M이 빈 입력에서 멈춘다} (라) {w c w^R | w ∈ {a,b}*}.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>단락 평가를 넣으면 <code>pairs(k)</code>의 행렬 평가는 3, 8, 20, 48, 112, 256번으로 줄어든다((k + 2)·2^(k−1)번). 그래도 참인 ∀ 식은 x의 두 값을 모두 확인해야 하므로 2^k번 아래로는 내려가지 않고, 여전히 지수적이다. 재귀 깊이는 그대로 2k다. 접두부를 ∃y ∀x 순서로 바꾸면 k = 1부터 거짓이다. (가) 정규(01의 출현 횟수의 홀짝과 직전 기호만 기억하면 된다). (나) 결정 가능하지만 문맥 자유 아님(a^p b^(p+1) c^(p+2)로 CFL 펌핑). (다) 인식 가능하지만 결정 불가능(흉내 내다 멈추면 수락, A_TM에서 환원). (라) 문맥 자유이지만 정규 아님(S → aSa | bSb | c, 그리고 a^p c a^p로 펌핑).</p>
+<h2>제출물</h2>
+<p>과제 1의 고친 평가기와 표, 과제 2의 식과 설명, 과제 3의 분류표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

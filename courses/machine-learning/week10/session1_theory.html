@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 서포트 벡터 머신과 마진 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 서포트 벡터 머신과 마진</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 최대 마진 분류기, 서포트 벡터, 소프트 마진과 힌지 손실, 커널의 개념</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="서포트 벡터 — (1,1) 과 (3,3) · 초평면 — 0.5·x1 + 0.5·x2 - 2 = 0 · 마진 폭 — 2/‖w‖ = 2.828"><figcaption>두 클래스에서 가장 가까운 점까지의 거리가 가장 넓은 경계를 고릅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>초평면까지의 거리와 마진 폭을 <code>w</code>, <code>b</code> 로 계산하고 서포트 벡터를 찾는다.</li>
+<li>소프트 마진의 목적함수와 그 부분경사를 쓴다.</li>
+<li>커널이 고차원 특징의 내적을 대신 계산한다는 것을 예로 확인한다.</li>
+</ul>
+<h2>이론 1교시 · 최대 마진</h2>
+<p>두 클래스를 가르는 직선은 보통 여러 개다. 4주차의 로지스틱 회귀는 모든 점의 확률을 고려해 하나를 골랐다. 서포트 벡터 머신(SVM)은 경계에서 가장 가까운 점까지의 거리(마진)가 가장 큰 것을 고른다. 정답을 <code>y = ±1</code> 로 쓰고 경계를 <code>w·x + b = 0</code> 이라 하면, 점 <code>x</code> 에서 경계까지의 거리는 <code>|w·x + b| / ‖w‖</code> 다.</p>
+<p><code>w</code> 와 <code>b</code> 에 같은 수를 곱해도 경계는 같으므로, 가장 가까운 점에서 <code>y·(w·x + b) = 1</code> 이 되도록 크기를 정한다. 그러면 가장 가까운 점까지의 거리는 <code>1/‖w‖</code>, 양쪽을 합친 마진 폭은 <code>2/‖w‖</code> 이고, 마진을 넓히는 일은 <code>‖w‖</code> 를 줄이는 일이 된다.</p>
+<pre><code>최소화  (1/2)·‖w‖²      조건  모든 i 에 대해  y_i·(w·x_i + b) ≥ 1
+</code></pre>
+<p>조건을 등호로 만족하는 점, 곧 마진 위에 놓인 점이 서포트 벡터다. 해는 서포트 벡터만으로 정해지고, 그보다 멀리 있는 점은 옮기거나 지워도 경계가 바뀌지 않는다.</p>
+<h2>이론 2교시 · 소프트 마진과 커널</h2>
+<p>자료가 직선으로 완전히 갈리지 않으면 위 조건을 만족하는 해가 없다. 조건을 어긴 만큼 벌점을 주는 것으로 바꾼다. 힌지 손실 <code>max(0, 1 − y·(w·x + b))</code> 는 점이 마진 바깥의 옳은 쪽에 있으면 0 이고, 마진 안으로 들어오거나 틀린 쪽에 있으면 그 깊이에 비례해 커진다.</p>
+<pre><code>J(w, b) = (λ/2)·‖w‖² + (1/n)·Σ max(0, 1 − y_i·(w·x_i + b))
+</code></pre>
+<p><code>λ</code> 가 크면 마진을 넓히는 쪽을, 작으면 위반을 줄이는 쪽을 중시한다. 힌지 손실은 꺾인 곳에서 미분할 수 없지만 부분경사를 쓸 수 있다. <code>y_i·(w·x_i + b) &lt; 1</code> 인 점만 <code>w</code> 쪽에 <code>−y_i·x_i</code>, <code>b</code> 쪽에 <code>−y_i</code> 를 보태고, 나머지 점은 0 을 보탠다. 여기에 <code>λ·w</code> 를 더해 경사하강을 한다.</p>
+<p>직선으로 가를 수 없는 자료는 특징을 늘려 고차원으로 보내면 갈릴 수 있다. ±1 로 쓴 XOR 은 평면에서는 못 가르지만 특징 <code>x1·x2</code> 를 더하면 그 부호 하나로 갈린다. SVM 의 해는 자료끼리의 내적으로만 표현되는데, 커널 <code>K(x, z) = φ(x)·φ(z)</code> 는 특징 <code>φ</code> 를 실제로 만들지 않고 그 내적을 바로 계산한다. 2차 다항 커널 <code>(1 + x·z)²</code> 은 2차원 입력에서 6차원 특징 <code>(1, √2·x1, √2·x2, x1², x2², √2·x1·x2)</code> 의 내적과 같다. 가우스(RBF) 커널 <code>exp(−γ·‖x − z‖²)</code> 은 두 점이 가까울수록 1 에 가까운 값을 준다. 커널을 쓰는 SVM 의 학습 알고리즘은 이 과목의 범위 밖이고, 실습에서는 선형 SVM 을 부분경사 하강으로 푼다.</p>
+<h2>판서 예제</h2>
+<p>양성 <code>(3,3), (4,3), (3,5), (5,2)</code>, 음성 <code>(1,1), (0,1), (1,0), (0,0), (−1,2)</code>.</p>
+<ol>
+<li>두 클래스에서 가장 가까운 쌍은 <code>(1,1)</code> 과 <code>(3,3)</code> 이고 거리는 <code>2√2 = 2.828</code> 이다. 경계는 두 점의 중점 <code>(2,2)</code> 를 지나고 방향 <code>(1,1)</code> 에 수직이다. <code>w = (0.5, 0.5)</code>, <code>b = −2</code> 로 두면 <code>(3,3)</code> 에서 <code>+1</code>, <code>(1,1)</code> 에서 <code>−1</code> 이 된다.</li>
+<li>모든 점에서 <code>y·(w·x + b) ≥ 1</code> 인지 확인한다. <code>(4,3)</code> 은 1.5, <code>(3,5)</code> 는 2.0, <code>(0,0)</code> 은 <code>−(−2) = 2.0</code>, <code>(−1,2)</code> 는 1.5. 등호인 점은 <code>(3,3)</code> 과 <code>(1,1)</code> 뿐이다.</li>
+<li><code>‖w‖ = 0.7071</code>, 마진 폭 <code>2/‖w‖ = 2.8284</code>. 서포트 벡터에서 경계까지는 1.414, <code>(3,5)</code> 와 <code>(0,0)</code> 에서는 2.828.</li>
+<li>커널: <code>x = (3,5)</code>, <code>z = (−1,2)</code> 이면 <code>x·z = 7</code>, <code>(1 + 7)² = 64</code>. 6차원 특징의 내적도 64 다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

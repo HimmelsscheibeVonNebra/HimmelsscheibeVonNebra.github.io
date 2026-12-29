@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · Pager, 저널, WAL, 트랜잭션 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · Pager, 저널, WAL, 트랜잭션</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>저널 커밋 다섯 단계 각각에 대해 "여기서 전원이 꺼지면 복구 뒤 DB는?"을 종이 표로 채운다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다. <code>lab.py</code>는 페이지를 문자열 하나로, 파일을 딕셔너리로 줄인 모형이다. 저널과 WAL의 헤더, salt, 체크섬은 없고 "sync 여부"와 "커밋 표시"만 남겼다. WAL 프레임의 셋째 값은 프레임 헤더의 "커밋 뒤 DB 크기" 칸을 흉내 낸 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>journal_commit</code>에서 <code>synced = True</code> 줄을 지워 "저널을 sync하지 않고 DB를 쓰는" 결함을 만든다. 몇 단계 뒤의 크래시에서 <code>assert</code>가 실패하는지, 그때 복구 뒤 DB가 무엇인지 기록한다.</li>
+<li>둘째 커밋 뒤에 시작한 읽는 쪽을 하나 더 만든다(<code>reader2 = wal.mx_frame</code>). <code>wal.checkpoint([reader, reader2])</code>와, 첫 읽는 쪽이 끝난 뒤의 <code>wal.checkpoint([reader2])</code>가 각각 몇 프레임까지 옮기는지 기록한다. 뒤따르는 <code>assert</code>와 겹치지 않게 스크립트 끝에 덧붙인다.</li>
+<li>저널과 WAL에서 "커밋 시점"이 각각 어떤 동작인지, 커밋 한 번에 데이터베이스 파일 자체를 쓰는지 여부를 표로 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: 3단계 뒤의 크래시에서 실패한다. 저널이 디스크에 있다고 믿을 수 없어 되돌리지 못하므로 <code>{1: 'A0', 2: 'B1', 3: 'C?'}</code>처럼 일부만 바뀐 DB가 남는다. 저널 sync가 DB 쓰기보다 앞서야 하는 이유다. 과제 2: 스크립트 끝에서는 이미 3프레임까지 옮겨졌으므로 두 호출 모두 3을 돌려준다. 같은 실험을 첫 체크포인트 자리에서 하면 <code>[2, 3]</code>의 최솟값인 2에서 멈추고, 첫 읽는 쪽이 끝난 뒤 3까지 간다. 과제 3: 저널 모드의 커밋 시점은 저널을 무효로 만드는 동작(기본 모드에서는 삭제)이고 커밋마다 데이터베이스 파일을 쓴다. WAL의 커밋 시점은 커밋 프레임을 쓰는 동작이고 데이터베이스 파일은 체크포인트 때에만 쓴다.</p>
+<h2>제출물</h2>
+<p>손으로 채운 크래시 표, 과제 1·2의 출력, 과제 3의 비교표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

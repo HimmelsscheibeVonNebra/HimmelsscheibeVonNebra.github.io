@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 프로젝트: 신규 지점 입지 선정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 프로젝트: 신규 지점 입지 선정</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>조별로 목적·제약·기준을 한 줄씩 적고, 후보 열 곳 가운데 어디가 뽑힐지 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 제약 탈락, 정규화한 점수, 가중치 세 벌의 상위 3곳을 읽는다. <code>lab.py</code>는 프로젝트의 뼈대(기준 재기 → 제약 → 정규화 → 가중 합 → 민감도)를 기준 두 개로 줄인 모형이다. 실제 프로젝트는 실습 DB에서 SQL로 하고 역 자료를 써서 기준을 더한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>MIN_SEP</code>를 4000으로 바꿔 탈락하는 후보와 가중치별 1위를 기록한다(<code>assert</code>는 값에 맞게 고친다). 후보가 줄면 임대료 점수가 왜 달라지는지 설명한다.</li>
+<li><code>WEIGHTS</code>에 (0.4, 0.6)과 (0.35, 0.65)를 더해 1위가 바뀌는 경계가 어디쯤인지 찾는다. G 마곡과 I 상봉의 점수가 같아지는 거리 가중치를 식으로 구해 확인한다.</li>
+<li>기준을 하나 더한다. 후보마다 "2 km 안에 있는 기존 지점의 수"를 세어 적을수록 좋은 기준으로 정규화하고, 가중치 세 개로 점수를 다시 매긴다. 결과와 함께 이 기준이 거리 기준과 어떻게 겹치는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>MIN_SEP</code>가 4000이면 A 왕십리, B 노원, D 목동, F 터미널, L 용산 다섯 곳이 탈락한다. 남은 다섯 곳에서 가장 비싼 임대료가 480에서 380(C 사당)으로 바뀌어 임대료 점수의 분모가 달라지고, 기본 가중치의 1위가 I 상봉(0.842, G 마곡은 0.826)으로 바뀐다. 거리 중시에서는 여전히 G 마곡, 임대료 중시에서는 I 상봉이다. 최소·최대 정규화는 후보 집합에 따라 점수가 달라진다는 점을 기억한다. 원래 설정에서 (0.4, 0.6)의 1위는 G 마곡(0.884 대 0.874), (0.35, 0.65)의 1위는 I 상봉(0.889 대 0.881)이다. 거리 가중치를 w라 하면 0.925w + 0.857(1 − w) = 0.684w + (1 − w)에서 w ≈ 0.37이다. 과제 3은 답이 하나가 아니다. 3 km 제약을 통과한 후보는 2 km 안에 기존 지점이 없어 모두 같은 점수가 되므로, 반경을 넓히지 않으면 이 기준은 순위를 바꾸지 못한다.</p>
+<h2>제출물</h2>
+<p>조별 보고서 초안: 목적·제약·기준, 데이터 목록과 한계, 순위표, 민감도 표, 결론이 성립하는 조건. 발표는 5분이다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

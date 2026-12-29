@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 값 스택 IR 구현 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 값 스택 IR 구현</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>EXPRS</code>의 일곱 식을 종이에서 후위 순서로 내려 명령열을 쓰고, 명령마다 실행 전 깊이를 적어 <code>peak</code>와 값을 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 명령열과 <code>d=</code> 목록을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 식만 다루고 변수가 없다(<code>load</code>가 없다). 이항 연산은 <code>+</code>, <code>-</code>, <code>*</code> 셋뿐이다. <code>run</code>은 명령열을 실제로 실행하며 깊이를 기록하고, 호출 대상 <code>f</code>와 <code>seven</code>은 파이썬 함수로 대신한다. 수업 폴더에서는 <code>student/minicc/ir.py</code>의 <code>Lower.expression</code>과 <code>effect</code>를 채우고 <code>python3 lab.py check 12 --student student</code>로 검사한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>6 - 2 - 1</code>과 <code>6 - (2 - 1)</code>의 트리를 <code>EXPRS</code>에 추가한다. 명령열, <code>peak</code>, 값을 먼저 적고 확인한다.</li>
+<li><code>lower</code>의 <code>binary</code> 분기에서 두 자식을 내리는 순서를 바꾼 뒤 실행한다. 어느 식의 값이 틀려지고 어느 식은 그대로인지, <code>peak</code>는 어떻게 바뀌는지 기록하고 원래대로 되돌린다.</li>
+<li><code>FUNCS</code>에 <code>"g": lambda a, b, c: a + b + c</code>를 넣고 <code>g(1, 2, 3) * 2</code>와 <code>2 * g(1, 2, 3)</code>을 내린다. 두 식의 <code>call</code> 직전 깊이와 <code>peak</code>를 비교하고 차이의 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>6 - 2 - 1</code>은 <code>const 6; const 2; sub; const 1; sub; ret</code>, <code>peak=2</code>, 값 3이다. <code>6 - (2 - 1)</code>은 <code>const 6; const 2; const 1; sub; sub; ret</code>, <code>peak=3</code>, 값 5다. 과제 2에서 첫 식은 <code>const 3; const 1; add; const 2; const 6; sub; mul; ret</code>이 되어 값이 −16으로 틀린다(첫 <code>assert</code>가 실패한다). 뺄셈이 없는 나머지 식은 값이 그대로다. 다만 두 덧셈 식의 <code>peak</code> 2와 4는 서로 뒤바뀐다. 과제 3은 둘 다 값 12다. <code>g(1, 2, 3) * 2</code>는 <code>call</code> 직전 깊이 3에 <code>peak=3</code>, <code>2 * g(1, 2, 3)</code>은 왼쪽의 2가 기다리는 동안 인자 셋이 쌓여 <code>call</code> 직전 깊이 4에 <code>peak=4</code>다. 기준 출력의 (명령 수, <code>peak</code>, 값)은 차례로 (8, 3, 16), (6, 3, 16), (8, 2, 10), (8, 4, 10), (6, 3, 14), (4, 2, 8), (3, 1, −5)다.</p>
+<h2>제출물</h2>
+<p>구현한 <code>expression</code>·<code>effect</code>와, 과제 1·3의 명령열에 실행 전 깊이를 적은 검산표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

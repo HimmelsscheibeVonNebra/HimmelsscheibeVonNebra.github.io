@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 코드베이스 지도: 공개 API와 8계층 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 코드베이스 지도: 공개 API와 8계층</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>sqlite3.h</code>(공개 API 선언), <code>src/sqliteInt.h</code>(내부 선언), <code>src/main.c</code>의 <code>sqlite3_open_v2</code>·<code>openDatabase</code>, <code>src/util.c</code>의 varint 함수</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="정수 값 — 300 · 7비트씩 끊기 — 0000010 0101100 · varint — 0x82 0x2C (2바이트)"><figcaption>값을 7비트씩 끊고 마지막 바이트만 최상위 비트를 0으로 두면 여러 계층이 함께 쓰는 varint가 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>공개 API의 수명주기(open → prepare → step → column → finalize → close)를 호출 순서로 설명한다.</li>
+<li>여덟 계층과 각 계층의 대표 파일을 짝짓는다.</li>
+<li>여러 계층이 공유하는 내부 유틸리티의 예로 varint를 인코딩하고 해독한다.</li>
+</ul>
+<h2>이론 1교시 · 바깥의 계약 <code>sqlite3.h</code></h2>
+<p><code>sqlite3.h</code> 한 파일이 SQLite와 바깥세상 사이의 계약이다. 사용 코드는 <code>sqlite3</code>(연결), <code>sqlite3_stmt</code>(준비된 문장), <code>sqlite3_value</code>, <code>sqlite3_context</code> 같은 타입을 포인터로만 다루고 내부를 보지 못한다. 구조체 정의를 숨겨 두었기 때문에 내부 구조가 바뀌어도 사용 코드는 그대로 돈다.</p>
+<p>핵심 흐름은 여섯 단계다. <code>sqlite3_open_v2</code>로 연결을 열고, <code>sqlite3_prepare_v2</code>로 SQL 텍스트를 준비된 문장으로 컴파일하고, <code>sqlite3_step</code>을 반복해 한 행씩 받는다. <code>sqlite3_step</code>은 행이 있으면 <code>SQLITE_ROW</code>(100), 끝나면 <code>SQLITE_DONE</code>(101)을 돌려준다. 행이 있는 동안 <code>sqlite3_column_text</code> 같은 함수로 값을 읽고, <code>sqlite3_finalize</code>로 문장을 없애고 <code>sqlite3_close</code>로 연결을 닫는다. <code>sqlite3_exec</code>는 이 과정을 한 번에 감싼 편의 함수다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>대표 파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Interface</td>
+<td><code>main.c</code>, <code>legacy.c</code>, <code>vdbeapi.c</code></td>
+</tr>
+<tr>
+<td>② Tokenizer</td>
+<td><code>tokenize.c</code>, ★<code>keywordhash.h</code></td>
+</tr>
+<tr>
+<td>③ Parser</td>
+<td><code>parse.y</code>, ★<code>parse.c</code></td>
+</tr>
+<tr>
+<td>④ Code Generator</td>
+<td><code>build.c</code>, <code>resolve.c</code>, <code>expr.c</code>, <code>select.c</code>, <code>where.c</code></td>
+</tr>
+<tr>
+<td>⑤ VDBE</td>
+<td><code>vdbe.c</code>, <code>vdbeaux.c</code>, <code>vdbemem.c</code></td>
+</tr>
+<tr>
+<td>⑥ B-Tree</td>
+<td><code>btree.c</code>, <code>btreeInt.h</code></td>
+</tr>
+<tr>
+<td>⑦ Pager</td>
+<td><code>pager.c</code>, <code>wal.c</code>, <code>pcache.c</code>, <code>pcache1.c</code></td>
+</tr>
+<tr>
+<td>⑧ OS Interface</td>
+<td><code>os.c</code>, <code>os_unix.c</code>, <code>os_win.c</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>위 계층은 아래 계층을 부르지만 아래 계층은 위를 모른다. <code>sqlite3_open_v2</code>가 부르는 <code>openDatabase</code>만 따라가도 연결 객체 할당, VFS 선택, B-Tree 열기, 내장 함수 등록이 차례로 나온다. 열기만 해도 여러 계층을 지난다.</p>
+<h2>이론 2교시 · 안쪽의 계약 <code>sqliteInt.h</code>와 공용 유틸리티</h2>
+<p><code>sqliteInt.h</code>는 모든 계층이 포함하는 내부 헤더다. 연결을 나타내는 <code>struct sqlite3</code>, 컴파일 중 상태를 담는 <code>Parse</code>, 스키마를 담는 <code>Table</code>과 <code>Index</code>, 구문 트리를 이루는 <code>Expr</code>과 <code>Select</code>가 여기에 선언돼 있다. <code>Vdbe</code>의 정의는 <code>vdbeInt.h</code>에 있다. 읽을 때는 필드를 모두 외우지 말고 "이 구조체를 누가 만들고 누가 읽는가"를 먼저 본다. <code>ALWAYS()</code>·<code>NEVER()</code>·<code>testcase()</code> 같은 매크로도 여기에 있으며 14주에 다시 다룬다.</p>
+<p>공용 유틸리티의 예가 varint다. <code>src/util.c</code>의 <code>sqlite3PutVarint</code>와 <code>sqlite3GetVarint</code>는 64비트 정수를 1~9바이트로 적는다. <code>btreeInt.h</code> 머리 주석의 규칙은 이렇다. 앞의 8바이트까지는 바이트마다 하위 7비트만 값으로 쓰고, 최상위 비트가 1이면 다음 바이트가 이어진다. 높은 자리가 먼저 온다. 9번째 바이트에 이르면 8비트를 모두 값으로 쓴다. 그래서 9바이트로 64비트 전체를 담는다. 작은 수는 1바이트로 끝나므로 rowid나 길이처럼 대개 작은 값을 싸게 적을 수 있다. varint는 B-Tree 셀의 머리(⑥)와 레코드의 머리(⑤)에서 함께 쓰이며 3주와 10주에 다시 나온다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>127은 7비트에 들어가므로 <code>7f</code> 한 바이트다. 128은 <code>81 00</code> 두 바이트다. 첫 바이트의 하위 7비트 1과 둘째 바이트의 7비트 0을 이으면 1×128+0=128이다.</li>
+<li>300은 이진수로 <code>10 0101100</code>이다. 7비트씩 끊으면 <code>0000010</code>과 <code>0101100</code>이고, 앞 바이트에 계속 비트를 붙여 <code>82 2c</code>가 된다.</li>
+<li><code>81 91 d1 ac 78</code>은 <code>0x12345678</code>(305419896)이다. <code>btreeInt.h</code> 주석의 예와 같다.</li>
+<li>2^56−1은 8바이트 <code>ff ff ff ff ff ff ff 7f</code>이고, 2^56은 9바이트 <code>80 c0 80 80 80 80 80 80 00</code>이다. 2^64−1은 <code>ff</code>가 아홉 개다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

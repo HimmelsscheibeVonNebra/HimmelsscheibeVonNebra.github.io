@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · LLM: 토큰화, 사전학습, 생성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · LLM: 토큰화, 사전학습, 생성</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>말뭉치 네 단어의 이웃 쌍을 빈도와 함께 세어 첫 병합을 손으로 정하고, 병합 뒤 다시 세어 둘째 병합을 정한다. logit 2, 1, 0의 T=1 확률을 계산한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 병합 순서, <code>lowest</code>의 토큰, temperature별 확률과 추첨 결과를 대조한다. 실제 LLM을 호출하는 생성 비교는 별도 환경에서 하고, 여기서는 같은 계산을 작은 수로 따라간다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>MERGES</code>를 7로 늘리고 <code>NEW_WORD</code>를 <code>"newer"</code>로 바꿔 추가된 병합 세 개와 토큰화 결과를 기록한다. 말뭉치에 있는 <code>newest</code>와 없는 <code>newer</code>의 토큰 수를 비교한다.</li>
+<li><code>U</code>를 0.5와 0.95로 바꿔 temperature별 추첨 결과를 표로 만든다. 같은 난수에서 T에 따라 결과가 달라지는 이유를 누적확률로 설명한다.</li>
+<li>파일 끝에 <code>print(softmax_t(LOGITS, 0.1), softmax_t(LOGITS, 10))</code>을 추가해 T가 아주 작을 때와 아주 클 때의 확률을 확인하고, 각각 어떤 선택 방식에 가까워지는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>추가된 병합은 <code>w+est</code>, <code>n+e</code>, <code>ne+west</code>(각 빈도 6)이고 <code>newest</code>는 한 토큰이 된다. <code>newer</code>는 <code>ne</code>, <code>w</code>, <code>e</code>, <code>r</code> 네 토큰으로 나뉜다. 자주 본 문자열은 짧게, 처음 보는 조합은 길게 표현된다. u=0.5에서는 세 temperature 모두 첫째 후보(고양이)가 뽑힌다. 첫째의 확률이 어느 경우든 0.5보다 크기 때문이다. u=0.95에서는 T=0.5에서 둘째(강아지), T=1과 T=2에서 셋째(자동차)가 뽑힌다. T가 클수록 뒤쪽 후보가 차지하는 누적확률 구간이 넓어진다. T=0.1의 확률은 [1.0, 0.0, 0.0]에 가까워 탐욕 선택과 같아지고, T=10에서는 [0.367, 0.332, 0.301]로 거의 균등한 추첨이 된다.</p>
+<h2>제출물</h2>
+<p>쌍 빈도 손 계산, 병합 기록과 토큰화 결과, temperature·난수별 추첨 표와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

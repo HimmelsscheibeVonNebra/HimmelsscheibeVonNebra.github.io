@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 소프트웨어 메트릭, 유지보수와 기술 부채 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 소프트웨어 메트릭, 유지보수와 기술 부채</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SOURCE</code>의 세 함수에서 결정 지점(<code>if</code>, <code>for</code>, 조건식)에 동그라미를 치고 함수별 순환 복잡도를 센다. <code>and</code>를 따로 셀 때의 값도 적는다. <code>MODULES</code>의 결함 밀도를 손으로 나눗셈한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 두 표와 비교한다. <code>complexity</code>가 소스를 실행하지 않고 <code>ast</code> 노드의 종류만 센다는 점을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SOURCE</code>에 아래 <code>retry</code> 함수를 추가하고 순환 복잡도를 예측한 뒤 실행한다.</li>
+<li><code>find_slot</code>의 안쪽 반복을 <code>clashes(bookings, room, start, end)</code> 함수로 추출한다. 본문은 <code>return any(r == room and s &lt; end and start &lt; e for r, s, e in bookings)</code> 한 줄이다. <code>find_slot</code>은 <code>if not clashes(...)</code>로 고친다. 두 함수의 복잡도를 기록하고, 합이 줄었는지와 무엇이 나아졌는지 적는다.</li>
+<li>reservation 모듈에 결함 3건이 추가로 보고되었다. <code>MODULES</code>를 고쳐 모듈과 전체의 결함 밀도를 다시 구하고, 복잡도·밀도·변경 횟수를 함께 볼 때 먼저 정리할 모듈을 골라 이유를 쓴다.</li>
+</ol>
+<pre><code class="language-python">def retry(send, times):
+    while times &gt; 0:
+        try:
+            return send()
+        except ConnectionError:
+            times -= 1
+    return None
+</code></pre>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 순환 복잡도는 is_open 1, fee 4(조건 포함 5), find_slot 6(조건 포함 8)이다. 과제 1의 <code>retry</code>는 <code>while</code> 1개와 <code>except</code> 1개로 3이다. 과제 2에서 <code>find_slot</code>은 <code>for</code> 1개와 <code>if</code> 2개로 4(조건 포함 4), <code>clashes</code>는 <code>any</code> 안의 반복 1개로 2(조건 포함 4)가 된다. 합은 6에서 6으로 그대로지만 함수 하나의 최댓값이 6에서 4로 내려가고, 겹침 판정에 이름이 생겨 따로 시험할 수 있다. 복잡도는 없어지지 않고 옮겨질 뿐이라는 점을 확인한다. 과제 3에서 reservation의 밀도는 12 / 1.2 = 10.0, 전체는 23 / 3.9 ≈ 5.90건/KLOC이다. 밀도는 여전히 fee(12.5)가 가장 높지만 reservation은 변경이 31회로 fee(12회)보다 훨씬 잦다. 어느 쪽을 고르든 지표 하나가 아니라 두 개 이상을 근거로 들어야 한다.</p>
+<h2>제출물</h2>
+<p>결정 지점을 표시한 소스, 과제 1~3의 출력과 설명을 제출한다. 팀 프로젝트 팀은 순환 복잡도가 가장 높은 함수 세 개와 알고 있는 기술 부채 목록을 적어 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

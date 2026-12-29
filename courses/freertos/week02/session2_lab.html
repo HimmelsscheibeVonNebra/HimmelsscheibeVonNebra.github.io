@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 개발 환경과 첫 태스크 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 개발 환경과 첫 태스크</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>틱 주파수 1000, 100, 10 Hz 에서 1, 5, 10, 250, 1000 ms 가 몇 틱인지 표를 먼저 손으로 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 함수 이름 해석, 태스크 생성 결과를 확인한다. 모형의 TCB 크기 96바이트는 가정한 값이다. 실제 크기는 포트와 설정에 따라 다르고, 실제 힙은 블록마다 관리 정보를 더 쓴다(13주차).</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ms_to_ticks()</code> 를 올림 방식으로 바꾼 <code>ms_to_ticks_ceil()</code> 을 추가하고, 100 Hz 에서 1, 5, 15 ms 의 결과를 두 방식으로 비교한다. 지연이 요청보다 짧아지는 쪽과 길어지는 쪽 중 어느 것이 안전한지 사례를 들어 쓴다.</li>
+<li><code>CONFIG</code> 의 힙을 2048바이트로 줄였을 때와 스택을 256워드로 늘렸을 때 만들 수 있는 태스크 수를 예측하고 실행해 확인한다.</li>
+<li><code>xSemaphoreTake</code>, <code>vTimerSetTimerID</code>, <code>eTaskGetState</code>, <code>prvAddTaskToReadyList</code> 를 <code>read_name()</code> 으로 해석할 수 있게 목록에 넣고, 결과를 표로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>100 Hz 에서 내림 방식은 1 ms 와 5 ms 를 0틱으로, 15 ms 를 1틱으로 만든다. 0틱 지연은 블록하지 않으므로 "잠깐 쉰다"는 의도가 사라진다. 올림 방식은 각각 1, 1, 2틱이 된다. 기본 설정에서 태스크 하나는 608바이트라 4096바이트 힙에 여섯 개가 들어가고 448바이트가 남는다. 힙이 2048바이트이면 세 개(224바이트 남음), 스택이 256워드이면 한 개에 1120바이트라 세 개(736바이트 남음)다. 반환값을 검사하지 않으면 만들어지지 않은 태스크를 있는 것으로 여기게 된다.</p>
+<h2>제출물</h2>
+<p>틱 변환 비교표, 태스크 수 예측과 실행 결과, 함수 이름 해석표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

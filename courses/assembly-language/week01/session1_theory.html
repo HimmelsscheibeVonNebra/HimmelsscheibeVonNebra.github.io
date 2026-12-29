@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 어셈블리와 도구 사슬 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 어셈블리와 도구 사슬</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 01장 「어셈블리와 도구 사슬」 · 예제 <code>hello</code>, <code>machine_code</code>, <code>exit_code</code>, <code>no_exit</code>, <code>gas_hello</code> · 읽기 <code>linux/arch/x86/entry/syscalls/syscall_32.tbl</code>, <code>musl/crt/crt1.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="어셈블리 — mov ecx, 0x12345678 · 기계어 — b9 78 56 34 12 · 다시 읽기 — 5바이트 명령 하나"><figcaption>어셈블리 한 줄은 정해진 규칙에 따라 기계어 바이트가 되고, 같은 규칙으로 다시 읽을 수 있습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>어셈블리 한 줄과 기계어 바이트의 대응을 <code>mov</code>·<code>push</code>·<code>inc</code>·<code>int</code> 에 대해 설명한다.</li>
+<li><code>nasm</code> 과 <code>ld</code> 로 실행 파일이 만들어지는 단계를 말하고 각 단계의 산출물을 구별한다.</li>
+<li><code>int 0x80</code> 으로 <code>write</code> 와 <code>exit</code> 를 부르는 첫 프로그램을 읽는다.</li>
+</ul>
+<h2>이론 1교시 · 기계어와 어셈블리</h2>
+<p>CPU 가 실행하는 것은 메모리에 놓인 바이트 열(기계어)이다. 어셈블리는 그 바이트 열을 사람이 읽을 수 있게 적은 글이고, 어셈블러는 글을 바이트로 바꾸는 번역기다. 이 과목의 기계는 IA-32(32비트 x86)이고 어셈블러는 NASM 이다. IA-32 명령은 길이가 제각각이다. 아래는 <code>machine.asm</code> 을 조립한 결과의 일부다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>어셈블리</th>
+<th>기계어</th>
+<th>읽는 법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mov eax, 1</code></td>
+<td><code>b8 01 00 00 00</code></td>
+<td><code>b8</code> + 레지스터 번호, 뒤에 즉치값 4바이트</td>
+</tr>
+<tr>
+<td><code>mov ecx, 0x12345678</code></td>
+<td><code>b9 78 56 34 12</code></td>
+<td>즉치값은 낮은 바이트부터(리틀 엔디언)</td>
+</tr>
+<tr>
+<td><code>push eax</code></td>
+<td><code>50</code></td>
+<td><code>50</code> + 레지스터 번호</td>
+</tr>
+<tr>
+<td><code>inc eax</code></td>
+<td><code>40</code></td>
+<td><code>40</code> + 레지스터 번호 (32비트 모드)</td>
+</tr>
+<tr>
+<td><code>xor ebx, ebx</code></td>
+<td><code>31 db</code></td>
+<td>둘째 바이트(ModRM)에 두 레지스터가 든다</td>
+</tr>
+<tr>
+<td><code>int 0x80</code></td>
+<td><code>cd 80</code></td>
+<td><code>cd</code> 뒤에 번호 1바이트</td>
+</tr>
+</tbody>
+</table></div>
+<p>레지스터 번호는 <code>eax</code> 0, <code>ecx</code> 1, <code>edx</code> 2, <code>ebx</code> 3, <code>esp</code> 4, <code>ebp</code> 5, <code>esi</code> 6, <code>edi</code> 7 이다. <code>xor ebx, ebx</code> 의 <code>db</code> 는 2진수 <code>11 011 011</code> 로, 앞의 <code>11</code> 은 "두 피연산자가 모두 레지스터", 뒤의 두 <code>011</code> 이 <code>ebx</code> 다.</p>
+<p>같은 기계어를 적는 문법이 둘 있다. NASM 이 쓰는 <strong>Intel 문법</strong>은 <code>mov eax, 4</code> 처럼 목적지를 먼저 쓴다. <code>objdump</code> 와 <code>gdb</code> 의 기본값이고 gcc 가 내놓는 <strong>AT&amp;T 문법</strong>은 <code>mov $0x4,%eax</code> 처럼 원본을 먼저 쓰고 레지스터에 <code>%</code>, 즉치값에 <code>$</code> 를 붙인다. 이 과목은 Intel 문법으로 쓰고 두 문법을 모두 읽는다.</p>
+<h2>이론 2교시 · 도구 사슬과 첫 프로그램</h2>
+<pre><code class="language-nasm">        global  _start
+        section .rodata
+msg:    db      &quot;hello, assembly&quot;, 10
+msglen: equ     $ - msg
+        section .text
+_start:
+        mov     eax, 4          ; write
+        mov     ebx, 1          ; 표준 출력
+        mov     ecx, msg        ; 문자열의 주소
+        mov     edx, msglen     ; 길이 16
+        int     0x80
+        mov     eax, 1          ; exit
+        xor     ebx, ebx        ; 종료 코드 0
+        int     0x80
+</code></pre>
+<p><code>nasm -f elf32 hello.asm -o hello.o</code> 는 글을 <strong>목적 파일</strong>(기계어와 심볼 표)로 바꾸고, <code>ld -m elf_i386 hello.o -o hello</code> 는 목적 파일을 주소가 정해진 <strong>실행 파일</strong>로 묶는다. 링커는 <code>_start</code> 라는 심볼을 진입점으로 삼는다. <code>mov ecx, msg</code> 의 주소 4바이트는 조립할 때는 비어 있고 링커가 채운다. <code>objdump -d -M intel</code> 로 기계어를, <code>readelf -h</code> 로 진입점을, <code>strace</code> 로 커널에 한 요청을, <code>gdb</code> 로 레지스터를 본다.</p>
+<p>운영체제의 일을 부탁하는 통로가 시스템 콜이다. 32비트 리눅스에서는 <code>eax</code> 에 번호(<code>write</code> 4, <code>exit</code> 1), <code>ebx</code>·<code>ecx</code>·<code>edx</code> 에 인자를 넣고 <code>int 0x80</code> 을 실행한다. <code>exit</code> 를 부르지 않으면 CPU 는 그다음 바이트를 계속 명령으로 읽어 실행하므로 프로그램이 비정상 종료한다(<code>no_exit</code> 예제). C 의 <code>main</code> 이 <code>return</code> 만으로 끝날 수 있는 까닭은 7주차에 본다.</p>
+<p>실습의 Python 모형은 위 표의 일곱 가지 명령만 아는 조립기·역어셈블러다. 실제 IA-32 의 인코딩에는 훨씬 많은 형태가 있다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>mov ecx, 0x12345678</code> 은 <code>b8 + 1 = b9</code> 뒤에 <code>78 56 34 12</code> 가 붙어 <code>b9 78 56 34 12</code> 다.</li>
+<li><code>machine.asm</code> 의 명령 10개의 길이는 5, 5, 5, 1, 1, 3, 5, 2, 2, 1 이고 합은 30바이트다. 시작 주소가 <code>0x8049000</code> 이면 <code>add eax, 100</code>(<code>83 c0 64</code>)은 <code>0x8049011</code>, <code>int 0x80</code> 은 <code>0x804901b</code> 에 놓인다.</li>
+<li><code>hello.asm</code> 의 <code>.text</code> 는 5바이트 <code>mov</code> 다섯 개, 2바이트 <code>xor</code> 하나, 2바이트 <code>int</code> 두 개로 31바이트다. <code>msg</code> 가 <code>0x804a000</code> 에 놓이면 셋째 명령은 <code>b9 00 a0 04 08</code> 이다.</li>
+<li><code>xor ebx, ebx</code> 는 <code>31 db</code> 2바이트이고 <code>mov ebx, 0</code> 은 <code>bb 00 00 00 00</code> 5바이트다. 결과 값은 같지만 <code>xor</code> 는 플래그를 바꾼다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

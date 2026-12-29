@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 정적 해싱과 확장·선형 해싱 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 정적 해싱과 확장·선형 해싱</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>키 10개를 2진수로 적어 둔다. 확장 해싱의 디렉터리와 버킷을 삽입마다 다시 그리고 전역 깊이와 각 버킷의 지역 깊이를 표시한다. 같은 키로 선형 해싱의 버킷과 next를 따라 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 삽입별 상태와 대조한다. 확장 해싱의 출력에서 같은 내용이 여러 칸에 보이면 그 칸들이 한 버킷을 함께 가리키는 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<p>값을 바꾸면 <code>assert</code>가 실패할 수 있다. 예상 값을 새로 계산해 고친다.</p>
+<ol>
+<li><code>CAP</code>을 3으로 바꿔 두 구조의 마지막 버킷 수, 전역 깊이 또는 수준, 부하율을 기록한다.</li>
+<li><code>CAP</code>을 2로 되돌리고 <code>KEYS</code>를 <code>[4, 12, 16, 1, 5, 7, 13, 20, 9, 24]</code>로 바꾼다. 확장 해싱의 전역 깊이와 디렉터리 칸 수, 선형 해싱의 버킷 수를 기록하고, 디렉터리가 커진 이유를 키의 2진수로 설명한다.</li>
+<li>원래 <code>KEYS</code> 끝에 11과 19를 추가해 마지막 두 삽입 뒤의 상태를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>용량이 3이면 확장 해싱은 전역 깊이 2, 버킷 4개에서 멈추고 선형 해싱도 수준 1, next 0, 버킷 4개, 오버플로 0개다. 부하율은 둘 다 <code>10 / 12 = 83%</code>다. 과제 2의 키는 4의 배수가 다섯 개여서 그 키들의 아래쪽 두 비트가 모두 <code>00</code>이다. 4와 12와 20은 아래 세 비트(<code>100</code>)까지 같아 넷째 비트로 가려야 하므로 확장 해싱은 전역 깊이 4, 디렉터리 16칸, 버킷 7개(부하율 71%)가 된다. 선형 해싱은 버킷 6개에 오버플로 항목 1개다. 과제 3에서 3, 11, 19는 아래 세 비트가 모두 <code>011</code>이다. 확장 해싱은 19를 넣을 때 전역 깊이가 4가 되고 버킷은 7개다. 선형 해싱은 11에서 next 3, 19에서 한 바퀴를 마쳐 수준 2, next 0, 버킷 8개가 되며 버킷 3 <code>[3, 11, 19]</code>에 오버플로 항목 1개가 남는다.</p>
+<h2>제출물</h2>
+<p>삽입별 디렉터리·버킷 그림, 세 과제의 기록과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

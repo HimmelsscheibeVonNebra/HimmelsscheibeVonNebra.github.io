@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 소프트웨어 보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 소프트웨어 보안</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>프레임 모형에 5글자와 10글자를 복사한 결과를 먼저 그린다. 이어서 질의 모형의 네 가지 입력에 대해 이어 붙인 조건식을 손으로 써 보고 어디서 문자열이 끝나는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "조건식의 모양" 열을 대조한다. 질의 모형은 <code>name = '…' AND pw = '…'</code> 꼴만 이해하는 순수 Python 해석기이고 사용자 목록도 프로그램 안의 가짜 자료다. 실제 데이터베이스나 서비스에는 시험하지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>copy_into_frame</code>에 8글자와 9글자를 넣어 프레임을 출력한다. 9글자에서 무엇이 바뀌고 무엇이 그대로인지 기록하고, 카나리가 복귀 주소보다 버퍼 쪽에 놓이는 이유를 설명한다.</li>
+<li>이름을 검사하는 <code>valid_name</code>을 작성한다(영문 소문자와 <code>'</code>만, 1~16자). <code>o'neil</code>이 검증을 통과하는데도 이어 붙이기에서는 오류가 나는 것을 보이고, 입력 검증만으로는 부족한 이유를 적는다.</li>
+<li><code>run</code>이 자리 표시자의 수와 넘겨받은 값의 수가 다르면 <code>ValueError</code>를 내도록 고친다. 값 하나만 넘긴 경우와 셋을 넘긴 경우를 시험한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 이어 붙이기는 조작된 입력에 세 사용자를 모두 돌려주고 <code>o'neil</code>에서 문법 오류를 내며, 바인딩은 두 경우 모두 "OR 묶음 1개, 비교 2개"를 유지해 각각 빈 결과와 <code>o'neil</code> 한 명을 돌려준다. 과제 1에서 8글자는 버퍼를 꼭 채우고 두 칸은 그대로다. 9글자는 카나리만 바뀌고 복귀 주소는 그대로다. 넘침은 버퍼에서 시작해 차례로 번지므로 카나리가 먼저 덮이고, 복귀 주소를 쓰기 전에 검사해 중단할 수 있다. 과제 2는 정당한 값에도 따옴표가 들어갈 수 있어, 검증을 통과한 값도 반드시 바인딩으로 넘겨야 함을 보인다. 과제 3은 구조와 값의 개수가 맞지 않는 실수를 조용히 넘기지 않게 한다. 정리하면 메모리 오류는 경계 검사와 메모리 안전 언어로, 주입은 자료와 코드의 분리로 막는다.</p>
+<h2>제출물</h2>
+<p>과제 1의 프레임 출력과 설명, 과제 2·3의 함수와 시험 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

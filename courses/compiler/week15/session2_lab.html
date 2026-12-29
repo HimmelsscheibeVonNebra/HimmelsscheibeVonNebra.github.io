@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 진단·회귀·차등 실행 시험 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 진단·회귀·차등 실행 시험</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>WEAK</code>과 <code>STRONG</code>의 테스트마다 기대값을 손으로 다시 계산한다. 그다음 변형 셋 각각에 대해 어느 테스트가 실패할지 표로 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 실패 건수와 실패한 테스트 이름을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>에서 "컴파일러"는 IR 명령열을 실행하는 작은 기계이고, 변형은 연산 하나의 동작만 바꾼 것이다. 기대값은 코드가 계산하지 않고 표에 손으로 적어 두었다. 실제 수업에서는 같은 생각을 학생 폴더의 <code>test_quality.py</code>에 <code>unittest</code>로 쓰고, 시스템 C와의 비교에는 <code>python3 lab.py check 15 --student student</code>를 쓴다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>WEAK</code>에 <code>13 &lt;= 13</code> 하나를 옮겨 넣고 다시 실행한다. 어느 변형이 새로 잡히고 어느 변형이 여전히 통과하는지 기록한다. (약한 묶음이 모두 통과한다는 <code>assert</code>는 이 실험 동안 주석으로 막는다.)</li>
+<li><code>MUTANTS</code>에 <code>"내림 나머지": {**CORRECT, "mod": lambda a, b: a % b}</code>를 추가한다. <code>STRONG</code>의 어느 테스트가 이를 잡는지 예측하고 확인한다. <code>7 % 4 == 3</code>은 왜 이 결함을 잡지 못하는지 적는다.</li>
+<li><code>"eq 가 항상 1": {**CORRECT, "eq": lambda a, b: 1}</code>을 추가한다. <code>STRONG</code>이 이를 잡는지 확인하고, 잡는 테스트를 하나 만들어 <code>STRONG</code>에 넣는다. 그 테스트의 기대값과 IR을 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서는 "<code>le</code>를 <code>lt</code>로"만 새로 잡히고 내림 나눗셈과 뺄셈 순서는 여전히 통과한다. 결함마다 그것을 가르는 입력이 따로 필요하다. 과제 2는 넷째 테스트 하나가 잡는다. 파이썬의 <code>-13 % 4</code>는 3이어서 둘째 비교가 0이 되고 합이 1이 된다. <code>7 % 4</code>는 두 수가 모두 양수라 두 방식의 나머지가 같다. 과제 3의 변형은 <code>STRONG</code>을 모두 통과한다. 비교가 들어간 테스트의 기대값이 전부 "참"이기 때문이다. <code>256 == 0</code>(기대 0, IR <code>const 256; const 0; eq; ret</code>)을 넣으면 잡힌다. 기준 출력은 약한 묶음에서 네 구현 모두 실패 0건, 강한 묶음에서 0·2·1·1건이다.</p>
+<h2>제출물</h2>
+<p>직접 쓴 회귀 테스트(정의된 양성 입력 3개, 단계·위치를 검사하는 음성 입력 3개, IR 조각 검사)와, 각 테스트가 어떤 결함을 잡기 위한 것인지 한 줄씩 적은 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

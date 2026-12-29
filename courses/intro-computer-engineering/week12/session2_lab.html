@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · RNN: 순차 데이터, LSTM/GRU, 기울기 소실 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · RNN: 순차 데이터, LSTM/GRU, 기울기 소실</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>h ← 0.5·h + x에 [1, 0, 0]과 [0, 0, 1]을 넣어 시점별 상태를 손으로 구한다. <code>hello hello hello</code>에서 글자마다 "그 다음에 온 글자"를 세어 표로 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 상태, 기울기 배율 표, 문맥 길이별 정답 수를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>W</code>를 0.9로 바꿔 입력 [1, 0, 0]의 상태를 기록하고, 0.5일 때와 비교해 첫 입력의 흔적이 얼마나 남는지 적는다. <code>[2]</code>의 표에서 같은 배율 0.9의 10단계·50단계 값을 찾아 연결해 설명한다.</li>
+<li><code>FACTORS</code>에 0.99와 1.01을 추가해 50단계의 값을 읽는다. 1에서 조금만 벗어나도 긴 경로에서는 어떻게 되는지 기록한다.</li>
+<li><code>TEXT</code>를 <code>"abcabd abcabd"</code>로 바꿔 문맥 1글자, 2글자의 정답 수를 확인하고, 파일 끝에 <code>print(accuracy(TEXT, 3))</code>을 추가해 3글자일 때와 비교한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>W=0.9이면 상태는 1.0, 0.9, 0.81로 두 시점 뒤에도 81%가 남는다(0.5일 때는 25%). 배율 0.9는 10단계에 0.349, 50단계에 0.0052로 줄어든다. 상태에 남는 흔적과 기울기가 전달되는 정도는 같은 반복 곱의 결과다. 0.99는 50단계에 약 0.605, 1.01은 약 1.645다. <code>abcabd abcabd</code>에서는 <code>ab</code> 다음에 <code>c</code>와 <code>d</code>가 두 번씩 와서 문맥 1글자는 12번 중 10번, 2글자도 11번 중 9번만 맞고, 3글자를 보아야 10번 모두 맞는다. 필요한 문맥의 길이는 데이터가 정하며, 상태는 그만큼의 과거를 보존할 수 있어야 한다.</p>
+<h2>제출물</h2>
+<p>상태 손 계산, 배율 표의 해석, 문맥 길이별 정답 수와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

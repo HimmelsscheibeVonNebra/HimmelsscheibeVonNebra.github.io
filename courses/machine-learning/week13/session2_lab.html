@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1 의 퍼셉트론 학습을 첫 두 에포크까지 손으로 따라간다. 이어서 이론 교안의 역전파 식을 <code>lab.py</code> 의 <code>backprop</code> 함수와 한 줄씩 맞대어 본다. <code>d_out</code> 이 <code>δ</code>, <code>d1</code> 과 <code>d2</code> 가 <code>δ_1</code>, <code>δ_2</code> 다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 "역전파 기울기"와 "수치 미분" 두 줄이 같은지, 손실이 500 에포크 근처까지 거의 줄지 않다가 그 뒤에 빠르게 떨어지는지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>perceptron</code> 함수로 OR <code>[0, 1, 1, 1]</code>, NAND <code>[1, 1, 1, 0]</code>, XNOR <code>[1, 0, 0, 1]</code> 을 학습해 수렴한 에포크와 가중치를 기록한다. 수렴하지 않는 것이 있으면 그 이유를 쓴다.</li>
+<li><code>backprop</code> 의 <code>d1</code> 식에서 <code>h1 * (1 - h1)</code> 을 지우고 실행한다. "가장 큰 차이"가 얼마로 바뀌는지 기록하고, 수치 미분 검산이 어떤 종류의 실수를 잡아 주는지 설명한다.</li>
+<li><code>SEED</code> 를 2 부터 8 까지 바꿔 3000 에포크 뒤의 손실과 출력을 기록한다. 학습에 실패한 시드에서 출력이 어떤 모양인지 적는다. 이어서 <code>SEED = 1</code> 로 되돌리고 <code>ETA</code> 를 0.1 로 낮춰 같은 에포크 수에서 어떻게 되는지 본다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>OR 은 4번째 에포크에 <code>w = (1, 1)</code>, <code>b = 0</code>, NAND 는 6번째 에포크에 <code>w = (−2, −1)</code>, <code>b = 3</code> 으로 수렴한다. XNOR 은 XOR 의 정답을 뒤집은 것이라 역시 직선으로 갈리지 않고 20 에포크 안에 수렴하지 않는다.</p>
+<p><code>h1 * (1 - h1)</code> 을 빼면 가장 큰 차이가 <code>6.6e-11</code> 에서 <code>2.4e-02</code> 로 커져 <code>assert</code> 가 실패한다. 코드는 오류 없이 돌아가고 학습도 어느 정도 진행될 수 있어서, 이런 실수는 검산 없이는 찾기 어렵다.</p>
+<p>시드 3, 4, 6, 8 은 손실이 0.0040, 0.0039, 0.0073, 0.0037 로 학습에 성공한다. 시드 2, 5, 7 은 손실 0.3487 근처에 머문다. 이때 출력은 <code>0.002, 0.499, 0.998, 0.501</code> 처럼 두 입력을 맞히고 나머지 둘에는 0.5 를 낸다. 은닉 뉴런 두 개로는 빠져나오기 어려운 자리에 멈춘 것이다. <code>ETA = 0.1</code> 이면 3000 에포크 뒤에도 손실이 0.6928 로 출발점 근처다. 틀린 것이 아니라 아직 느리게 가는 중이다.</p>
+<h2>제출물</h2>
+<p>퍼셉트론 세 문제의 결과표, 기울기 검산 전후의 출력, 시드별 손실 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

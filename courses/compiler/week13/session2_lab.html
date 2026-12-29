@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 분기와 반복 연결 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 분기와 반복 연결</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SUM_TO</code>와 <code>FEE</code>의 원문(주석에 있다)을 종이에서 명령열로 내린다. 레이블을 발급하는 순서에 주의해 <code>B0</code>, <code>B1</code>을 붙이고, <code>sum_to(5)</code>가 머리와 출구를 몇 번 지나는지 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 명령열과 방문 횟수를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>lower</code>는 바인더를 지난 트리(이름 대신 슬롯 번호)를 튜플로 받는다. 선언과 대입은 둘 다 <code>store</code>로 적었다. <code>run</code>은 명령열을 실제로 실행하며 레이블 방문 횟수를 센다. <code>sum_to</code>의 출력은 <code>python3 -m minicc examples/sum.c --stage ir</code>의 명령열과 같다. 수업 폴더에서는 <code>student/minicc/ir.py</code>의 <code>Lower.statement</code>를 채우고 <code>python3 lab.py check 13 --student student</code>로 검사한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>else</code>가 없는 <code>fee</code>를 만든다: <code>int unit = 5; if (age &lt; 13) unit = 3; return unit;</code>. 명령열과 레이블 수를 예측하고, <code>fee(12)</code>와 <code>fee(13)</code>의 값을 확인한다.</li>
+<li><code>sum_to(3)</code>의 머리·출구 방문 횟수와 반환값을 먼저 계산한다. 이어서 종이에서, 머리 레이블을 <code>jz</code> 바로 앞으로 옮긴 명령열에 6주차의 <code>verify</code>를 적용하면 어느 PC에서 어떤 진단이 나는지 깊이를 적어 설명한다.</li>
+<li>중첩 반복 <code>int i = 0; int c = 0; while (i &lt; 3) { int j = 0; while (j &lt; 2) { c = c + 1; j = j + 1; } i = i + 1; } return c;</code>의 트리를 만든다(<code>i</code>=s0, <code>c</code>=s1, <code>j</code>=s2). 레이블 네 개가 놓이는 순서와 각 레이블의 방문 횟수를 예측하고 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 <code>const 5; store 1; load 0; const 13; lt; jz B0; const 3; store 1; label B0; load 1; ret</code>으로 레이블은 하나이고, 값은 3과 5다. 과제 2의 <code>sum_to(3)</code>은 6을 돌려주고 머리 4번, 출구 1번이다. 머리를 <code>jz</code> 앞으로 옮기면 그 레이블에 위에서는 깊이 1로, <code>jmp</code>에서는 깊이 0으로 도착해 <code>inconsistent join depth</code>다. 과제 3의 명령은 34개이고 제어 명령은 <code>label B0</code>, <code>jz B1</code>, <code>label B2</code>, <code>jz B3</code>, <code>jmp B2</code>, <code>label B3</code>, <code>jmp B0</code>, <code>label B1</code> 순이다. 방문 횟수는 <code>B0</code> 4번, <code>B2</code> 9번(바깥 한 바퀴마다 3번), <code>B3</code> 3번, <code>B1</code> 1번이고 반환값은 6이다. 기준 출력은 <code>sum_to(5)</code>=15(머리 6회), <code>sum_to(0)</code>=0(머리 1회), <code>fee</code>는 3과 5다.</p>
+<h2>제출물</h2>
+<p>구현한 <code>statement</code>의 <code>if</code>·<code>while</code> 분기와, 정상 종료(<code>sum_to</code>)·중첩 반복의 IR에 레이블별 방문 횟수를 적은 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

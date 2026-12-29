@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 문장 파서: 경계와 분기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 문장 파서: 경계와 분기</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>PROGRAMS</code>의 A, B, C를 종이에 트리로 그리고 각 <code>if</code>·<code>while</code> 노드의 자식 수를 적는다. <code>x</code>가 3에서 시작할 때 끝난 뒤의 값을 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 트리와 값을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 문장 구조에 집중한 모형이다. 문장은 블록·대입·<code>if</code>·<code>while</code>만 받고, 식은 "항 하나" 또는 "항 연산자 항"(<code>&lt;</code>, <code>+</code>, <code>-</code>)까지만 받는다. 선언과 <code>return</code>은 빼고, 변수 <code>x</code>는 이미 선언되어 <code>X0</code>으로 초기화되었다고 본다. 파서가 만든 트리를 <code>run</code>이 그대로 따라가며 실행한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PROGRAMS</code>에 <code>"D": "{ if (0) x = 8; x = x + 1; }"</code>을 추가한다. <code>if</code> 노드의 자식 수와 끝난 뒤의 <code>x</code>를 예측하고 확인한다. (끝의 <code>assert got == …</code>에 D의 기대값도 넣는다.)</li>
+<li>C에서 두 대입을 중괄호로 묶은 <code>"{ while (x &lt; 10) { x = x + 4; x = x + 1; } }"</code>의 결과를 예측한다. 반복이 몇 바퀴 도는지 <code>x</code>의 변화로 적는다.</li>
+<li><code>"{ if (0) if (1) x = 1; else x = 2; }"</code>에서 <code>else</code>가 누구의 것인지 트리로 답하고 <code>x</code>를 확인한다. 이어서 <code>"{ x = 1 }"</code>을 넣어 어떤 메시지로 실패하는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>D에서 <code>if</code>의 자식은 2개이고 조건이 거짓이라 <code>x = 8</code>은 건너뛴다. 뒤의 대입은 <code>if</code> 밖이므로 <code>x</code>는 4다. 과제 2는 <code>x</code>가 3 → 8 → 13으로 두 바퀴 돌아 13이다(기준 C는 12였다). 과제 3의 <code>else</code>는 안쪽 <code>if</code>의 것이고, 바깥 조건이 거짓이라 안쪽 <code>if</code> 전체가 실행되지 않아 <code>x</code>는 3 그대로다. <code>{ x = 1 }</code>은 <code>; 자리에 }</code>로 실패한다. 대입이 세미콜론을 요구하는데 블록의 끝이 먼저 왔기 때문이다. 기준 출력은 A가 2, B가 3, C가 12다.</p>
+<h2>제출물</h2>
+<p>A와 B의 트리(각 <code>if</code> 노드의 자식 범위 표시)와, C·과제 2의 <code>x</code> 변화표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

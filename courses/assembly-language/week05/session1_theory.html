@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 분기와 반복 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 분기와 반복</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 05장 「분기와 반복」 · 예제 <code>cmp_jcc</code>, <code>ifelse</code>, <code>loops</code>, <code>jump_table</code>, <code>compiler</code> · 읽기 <code>musl/src/string/strlen.c</code>, <code>musl/src/string/strcmp.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="비교 — cmp eax, ebx (-1, 1) · 플래그 — CF=0 ZF=0 SF=1 OF=0 · 점프 — jl 은 가고 jb 는 안 간다"><figcaption>같은 비교 결과를 부호 있는 수로 읽는 점프와 부호 없는 수로 읽는 점프가 따로 있습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>cmp</code> 뒤의 플래그에서 각 조건 점프가 가는지 판정한다.</li>
+<li>if/else 와 반복문을 레이블과 점프로 옮기고 한 명령씩 추적한다.</li>
+<li><code>gcc -S</code> 가 내놓은 AT&amp;T 문법의 분기를 읽는다.</li>
+</ul>
+<h2>이론 1교시 · cmp 와 조건 점프</h2>
+<p><code>jmp 레이블</code> 은 무조건 그 자리로 간다. 조건 점프는 플래그를 보고 갈지 말지를 정한다. 보통 <code>cmp a, b</code>(<code>a − b</code> 의 플래그만 남김)나 <code>test a, a</code>(<code>a and a</code> 의 플래그만 남김) 바로 뒤에 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>점프</th>
+<th>뜻 (<code>cmp a, b</code> 뒤)</th>
+<th>조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>je</code> / <code>jne</code></td>
+<td>같다 / 다르다</td>
+<td>ZF=1 / ZF=0</td>
+</tr>
+<tr>
+<td><code>jl</code> / <code>jge</code></td>
+<td>부호 있는 수로 a &lt; b / a ≥ b</td>
+<td>SF≠OF / SF=OF</td>
+</tr>
+<tr>
+<td><code>jg</code> / <code>jle</code></td>
+<td>부호 있는 수로 a &gt; b / a ≤ b</td>
+<td>ZF=0 이고 SF=OF / ZF=1 이거나 SF≠OF</td>
+</tr>
+<tr>
+<td><code>jb</code> / <code>jae</code></td>
+<td>부호 없는 수로 a &lt; b / a ≥ b</td>
+<td>CF=1 / CF=0</td>
+</tr>
+<tr>
+<td><code>ja</code> / <code>jbe</code></td>
+<td>부호 없는 수로 a &gt; b / a ≤ b</td>
+<td>CF=0 이고 ZF=0 / CF=1 이거나 ZF=1</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>je</code> 는 <code>jz</code>, <code>jne</code> 는 <code>jnz</code> 와 같은 명령이다. 비트가 같아도 부호 있는 수로 읽느냐 없는 수로 읽느냐에 따라 대소가 달라지므로 점프를 고르는 일이 곧 타입을 정하는 일이다. C 컴파일러는 <code>int</code> 비교에 <code>jl</code>·<code>jg</code> 계열을, <code>unsigned</code> 와 포인터 비교에 <code>jb</code>·<code>ja</code> 계열을 쓴다.</p>
+<h2>이론 2교시 · 반복문의 모양과 점프 표</h2>
+<pre><code class="language-nasm">        mov     ecx, 0          ; i = 0
+        mov     eax, 0          ; 합 = 0
+top:    cmp     ecx, 6
+        jge     done            ; i &gt;= 6 이면 나간다
+        add     eax, [arr+ecx*4]
+        inc     ecx
+        jmp     top
+done:
+</code></pre>
+<p><code>while</code> 은 조건을 위에서 검사하고, <code>do-while</code> 은 몸통 뒤에서 검사해 조건 점프 하나로 돈다. 횟수가 정해진 반복은 <code>dec ecx</code> / <code>jnz top</code> 으로 거꾸로 세는 모양이 흔하다. <code>loop 레이블</code> 은 <code>ecx</code> 를 1 줄이고 0 이 아니면 점프하는 한 명령이다. if/else 는 조건을 뒤집어 else 쪽으로 건너뛰는 점프와, then 쪽 끝에서 else 를 건너뛰는 <code>jmp</code> 로 만든다.</p>
+<p><code>switch</code> 처럼 값에 따라 여러 갈래로 갈 때는 레이블의 주소를 <code>dd case0, case1, …</code> 로 늘어놓은 <strong>점프 표</strong>를 두고 <code>jmp [table+eax*4]</code> 로 간접 점프한다. 표의 범위를 벗어난 값으로 점프하지 않도록 먼저 <code>cmp</code> / <code>ja</code> 로 범위를 검사한다.</p>
+<p><code>gcc -O0 -S</code> 의 출력은 AT&amp;T 문법이다. <code>cmpl $6, %ecx</code> 다음의 <code>jge .L3</code> 은 Intel 문법의 <code>cmp ecx, 6</code> / <code>jge</code> 와 같다. 피연산자의 순서만 거꾸로이고 조건의 뜻은 Intel 문법으로 읽은 것과 같다. 컴파일러가 C 의 문장을 분기로 옮기는 일반적인 방법은 포털의 컴파일러 과목에서 다룬다.</p>
+<p>실습의 Python 모형은 <code>mov</code>·<code>add</code>·<code>inc</code>·<code>cmp</code>·<code>jmp</code> 와 조건 점프 열 가지만 아는 레지스터 기계다. 플래그는 <code>cmp</code> 만 바꾸는 것으로 단순화했다(실제로는 <code>add</code> 와 <code>inc</code> 도 플래그를 바꾼다).</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>eax = −1</code>, <code>ebx = 1</code> 에서 <code>cmp eax, ebx</code> 는 <code>0xffffffff − 1 = 0xfffffffe</code>, CF=0 ZF=0 SF=1 OF=0. 가는 점프는 <code>jne</code>, <code>jl</code>, <code>jle</code>, <code>jae</code>, <code>ja</code> 다. 부호 있는 수로는 작고 부호 없는 수로는 크다.</li>
+<li>위 반복문에서 <code>arr</code> 가 3, −1, 4, 1, −5, 9 이면 <code>cmp</code> 를 만날 때의 <code>eax</code> 는 0, 3, 2, 6, 7, 2, 11 이고 마지막 <code>cmp ecx, 6</code> 에서 ZF=1 이 되어 <code>jge</code> 가 간다. 합은 11 이다.</li>
+<li>같은 실행에서 명령의 수는 초기화 2개, 몸통 5개씩 6번, 마지막 <code>cmp</code> 와 <code>jge</code> 2개로 34개다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

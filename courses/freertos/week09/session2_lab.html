@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 뮤텍스와 자원 관리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 뮤텍스와 자원 관리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>L, H, M 세 태스크의 대본(<code>.</code> 은 1틱 실행, <code>L</code> 은 take, <code>U</code> 는 give)을 보고 상속이 없는 경우와 있는 경우의 타임라인을 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 두 추적 결과와 H 의 대기 시간을 확인한다. 모형은 take 와 give 에 시간이 들지 않는다고 보고, 잠금 하나만 다룬다. 한 태스크가 뮤텍스를 여러 개 쥔 경우의 상속 처리는 다루지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>L 의 임계 구역을 8틱(<code>"L........U."</code>)으로 늘리고 두 경우의 순서와 H 의 대기 시간을 기록한다. 상속이 있을 때의 대기 시간이 무엇으로 정해지는지 쓴다.</li>
+<li>3틱에 도착해 4틱을 실행하는 두 번째 중간 태스크 N(우선순위 2)을 추가하고, 상속이 없을 때 H 의 대기가 얼마나 늘어나는지 확인한다.</li>
+<li><code>deadlock()</code> 에 세 번째 태스크와 세 번째 뮤텍스를 넣을 수 있게 고치고, A → B, B → C, C → A 순서가 데드락이 되는지 확인한다. 전체 순서 규칙으로 고친 순서를 제시한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 H 의 대기는 상속이 없을 때 8틱, 있을 때 3틱이다. 임계 구역을 8틱으로 늘리면 순서는 <code>LHMMMMMLLLLLLLHHL</code>(대기 12틱)과 <code>LHLLLLLLLHHMMMMML</code>(대기 7틱)이다. 상속이 있을 때의 대기는 H 가 요청한 시점에 L 에게 남은 임계 구역 길이와 같다. 그래서 뮤텍스를 쥔 구간은 짧아야 한다. N 을 추가하면 상속이 없을 때 <code>LHMMMMMNNNNLLLHHL</code> 로 대기가 12틱이 되고, 상속이 있으면 <code>LHLLLHHMMMMMNNNNL</code> 로 3틱 그대로다. 세 태스크가 고리 모양으로 기다리는 순서도 데드락이다. 모든 태스크가 A, B, C 의 정해진 순서로만 take 하면 고리가 생기지 않는다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 타임라인과 대기 시간 표, 과제 3의 코드와 고친 잠금 순서를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

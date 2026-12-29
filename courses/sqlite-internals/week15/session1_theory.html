@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 · 종합: 세 번의 변경, 그리고 다른 코드베이스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>15주차 · 종합: 세 번의 변경, 그리고 다른 코드베이스</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 1~14주 전체 복습; <code>src/pcache.c</code>의 <code>sqlite3PcacheFetch</code>·<code>sqlite3PcacheMakeDirty</code>, <code>src/pcache1.c</code>의 LRU 목록, <code>src/pager.c</code>의 <code>pagerStress</code>; 4·8·12주의 변경 시연</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="문장 — SELECT 4건, UPDATE 2건 · 페이지 캐시 — 요청 18건, 4쪽 LRU · 파일 — xRead 10번, xWrite 2번"><figcaption>SQL 문장은 계층을 내려가며 페이지 요청이 되고, 캐시가 걸러 낸 나머지만 파일 읽기와 쓰기가 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>예시 쿼리의 일생을 여덟 계층의 함수 이름으로 처음부터 끝까지 적는다.</li>
+<li>키워드, 함수, VFS 세 확장점의 공통 구조를 설명한다.</li>
+<li>지도 → 진입점 → 계층 → 변경의 네 단계를 다른 코드베이스에 적용할 계획을 세운다.</li>
+</ul>
+<h2>이론 1교시 · 쿼리 하나의 일생, 완성판</h2>
+<p>3주에 이름만 적어 둔 그림의 모든 칸을 이제 채울 수 있다. <code>SELECT b FROM t WHERE a = 2</code>는 다음 길을 간다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>모양</th>
+<th>맡는 코드</th>
+<th>주차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>텍스트 → 토큰</td>
+<td>28글자 → 토큰 9개</td>
+<td><code>sqlite3GetToken</code>, <code>keywordCode</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>토큰 → 트리</td>
+<td><code>Select</code>와 <code>EQ(ID a, INTEGER 2)</code></td>
+<td><code>parse.y</code>의 규칙, <code>sqlite3Parser</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>이름 해석</td>
+<td><code>a</code> → rowid, <code>b</code> → 컬럼 1</td>
+<td><code>sqlite3ResolveExprNames</code>, <code>lookupName</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>계획</td>
+<td>rowid 등치 → <code>SeekRowid</code></td>
+<td><code>sqlite3WhereBegin</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>트리 → 명령어</td>
+<td>명령어 9개</td>
+<td><code>sqlite3ExprCode</code>, <code>sqlite3VdbeAddOp3</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>실행</td>
+<td><code>r[2]='world'</code>, <code>SQLITE_ROW</code></td>
+<td><code>sqlite3VdbeExec</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>커서 이동</td>
+<td>루트 2번 → 셀</td>
+<td><code>sqlite3BtreeTableMoveto</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td>페이지</td>
+<td>캐시 적중 또는 파일 읽기</td>
+<td><code>sqlite3PagerGet</code>, <code>getPageNormal</code></td>
+<td>11</td>
+</tr>
+<tr>
+<td>파일</td>
+<td>오프셋과 길이의 읽기</td>
+<td><code>sqlite3OsRead</code> → <code>unixRead</code></td>
+<td>12</td>
+</tr>
+</tbody>
+</table></div>
+<p>위쪽 절반은 컴파일, 아래쪽 절반은 실행이다. 9주의 플래너는 아래 계층의 비용을 아는 위 계층으로서 둘을 잇는다. 오늘 실습은 이 길의 아래쪽을 수로 센다. 문장 하나가 B-Tree 높이만큼의 페이지 요청이 되고, 페이지 캐시가 그중 일부를 메모리에서 답하고, 나머지만 <code>xRead</code>가 된다. 캐시가 가득 차면 가장 오래 쓰지 않은 페이지부터 내보낸다. 고친(더티) 페이지는 커밋 때 써야 하므로 그냥 버릴 수 없다. 깨끗한 페이지가 없어 자리를 못 만들면 Pager의 <code>pagerStress</code>가 더티 페이지를 먼저 써서 깨끗하게 만든다.</p>
+<h2>이론 2교시 · 세 확장점과 다른 코드베이스</h2>
+<p>학기 중에 한 변경 가운데 셋(시연 번호로는 1호, 3호, 4호)을 나란히 놓는다. 변경 1은 <code>tool/mkkeywordhash.c</code>의 표에 키워드 한 줄(4주), 변경 2는 <code>src/func.c</code>의 표에 함수 한 줄과 구현 함수(8주), 변경 3은 VFS 표를 감싸는 shim 등록(12주)이다. 셋의 공통점은 세 가지다. 첫째, <strong>표에 항목을 더한다.</strong> 흐름을 고치지 않는다. 둘째, 본체는 그 표를 <strong>이름이나 번호로 찾아</strong> 간접 호출한다. 셋째, 새 항목은 기존 항목과 <strong>같은 자격</strong>이다. 사용자 함수와 내장 함수는 같은 <code>FuncDef</code>이고 shim과 기본 VFS는 같은 <code>sqlite3_vfs</code>다. 13주의 가상 테이블도 같은 틀이다. 좋은 확장점은 고칠 곳이 한 군데이고, 고친 뒤에도 나머지 계층이 그 사실을 몰라도 된다.</p>
+<p>SQLite에서 가져갈 교훈을 정리한다. 계층은 파일 경계와 일치할 때 읽기 쉽다. 생성된 코드는 원본과 구별해서 다룬다. 컴파일과 실행을 나누면 중간 표현(<code>EXPLAIN</code>)이 관찰 창이 된다. 테스트는 사양서이고 커밋은 이유의 기록이다. 주석을 설계 문서 수준으로 쓰면 코드가 교재가 된다.</p>
+<p>이 과목에서 배운 것은 SQLite 자체보다 읽는 방법이다. 같은 네 단계를 다른 프로젝트에 적용한다. 지도 단계에서 디렉터리와 빌드 규칙, 생성물을 확인한다. 진입점 단계에서 <code>main()</code>이나 공개 API 하나를 골라 호출 스택을 끝까지 따라간다. 계층 단계에서 그 스택을 층으로 나누고 층마다 자료의 모양을 적는다. 변경 단계에서 가장 쉬운 확장점(표에 한 줄)부터 고친다. 수업 계획에서 사례로 드는 프로젝트는 Lua, Redis, 리눅스 커널의 한 서브시스템이다. 기말 평가는 전 주차를 범위로 경로 추적, <code>EXPLAIN</code> 읽기, 확장점 설계를 묻는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>rowid 하나를 찾는 문장은 루트 → 내부 → 리프의 세 페이지를 요청한다. 문장 6개(SELECT 4건, UPDATE 2건)는 요청 18건이다.</li>
+<li>캐시 4쪽에서 첫 <code>SELECT 1</code>은 2, 3, 5번을 모두 파일에서 읽는다(읽기 3). 이어지는 <code>SELECT 2</code>는 2, 3번이 적중하고 6번만 읽는다(적중 2, 읽기 1).</li>
+<li>전체 결과는 캐시 4쪽에서 적중 8, <code>xRead</code> 10이다. 캐시 3쪽이면 <code>xRead</code> 13, 6쪽 이상이면 서로 다른 페이지 수와 같은 7이다. 그 이상 키워도 줄지 않는다.</li>
+<li><code>UPDATE</code>가 고친 리프 7번과 8번은 더티로 남아 깨끗한 페이지보다 나중에 밀려나고, <code>COMMIT</code>에서 <code>xWrite</code> 2번으로 쓰인다. 캐시 2쪽이 모두 더티인 채로 다른 페이지를 요청하면 더티 한 쪽을 먼저 쓰고(밀어내기 쓰기 1) 자리를 만든다.</li>
+</ol>
+<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

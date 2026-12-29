@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · NP-완전성과 다항 시간 환원 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · NP-완전성과 다항 시간 환원</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>φ의 앞 두 절로 그래프(정점 6개, 간선 8개)를 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 식의 정점·간선 수, 만족 가능 여부와 독립 집합 존재 여부가 일치하는지, 독립 집합에서 복원한 배정을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>정점은 (절 번호, 절 안의 위치)다. <code>reduce_to_graph</code>가 환원 함수 f이고 다항 시간에 돈다. <code>independent_set</code>과 <code>satisfiable</code>은 양쪽 문제를 각각 지수 시간 탐색으로 풀어 "⇔"를 확인하는 검산 도구일 뿐, 환원의 일부가 아니다. 환원은 문제를 풀지 않고 옮기기만 한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PHI_SAT</code>의 마지막 절을 <code>(-1, -2, -3)</code>으로 바꿔 간선 수와 복원된 배정을 기록한다. 모순 간선 수를 변수별 (양의 출현 수 × 음의 출현 수)의 합으로 계산해 출력과 맞춘다.</li>
+<li><code>reduce_to_graph</code>에서 삼각형 간선(<code>u[0] == v[0]</code>)을 빼면 "⇔" 중 어느 방향이 깨지는지 예측하고, <code>PHI_UNSAT</code>에서 실행해 확인한다(<code>assert</code>가 실패하는 지점을 기록).</li>
+<li>독립 집합 → 클릭 환원 <code>to_clique(nodes, edges, k)</code>(여그래프를 만든다)를 작성하고, 클릭을 찾는 함수는 <code>independent_set</code>을 여그래프의 여그래프에 적용하는 대신 직접 "모든 쌍이 간선"인지 검사하도록 만들어 세 식에서 결과가 같은지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>마지막 절을 (¬x1 ∨ ¬x2 ∨ ¬x3)으로 바꾸면 모순 간선은 x1: 2 × 2 = 4, x2: 1 × 3 = 3, x3: 2 × 2 = 4로 11개, 전체 간선은 23개다. 삼각형 간선을 빼면 한 절에서 리터럴을 여러 개 고를 수 있게 되어, 식이 만족 불가능해도 크기 k인 독립 집합이 생긴다. 즉 "독립 집합이 있으면 만족 가능"(⇐) 방향이 깨진다. <code>PHI_UNSAT</code>에서는 예를 들어 x1의 양의 출현들과 x2의 양의 출현들만으로 8개를 채울 수 있다. 여그래프에서는 간선의 유무가 뒤집히므로 독립 집합의 조건 "모든 쌍이 간선이 아니다"가 클릭의 조건 "모든 쌍이 간선이다"로 바뀐다.</p>
+<h2>제출물</h2>
+<p>과제 1의 계산, 과제 2의 예측과 실패 기록, 과제 3의 함수와 확인 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

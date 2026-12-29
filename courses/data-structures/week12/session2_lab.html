@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 해싱 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 해싱</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>표 크기 7에서 10, 17, 24의 위치를 손으로 계산하고, 체이닝의 3번 칸과 선형 조사의 표를 종이에 그린다. 17을 지운 뒤 24를 찾는 과정을 "빈칸으로 지운 경우"와 "지워짐 표시를 남긴 경우"로 나누어 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다. <code>linear_find</code>가 돌려주는 세 값과, 지워진 칸을 기억만 하고 계속 가는 줄을 코드에서 찾는다. 이 모형의 체이닝은 연결 리스트 대신 Python 목록을 쓴다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>파일 끝에서 크기 11인 선형 조사 표를 새로 만들어 10, 21, 32를 넣고 표를 출력한다. 세 키의 해시 값과 실제로 들어간 칸을 기록한다.</li>
+<li><code>LOADS</code>에 0.95를 더해 실행하고 평균 조사 횟수를 기록한다. 선형 조사의 값이 근사식과 얼마나 다른지도 적는다.</li>
+<li><code>BIG_M</code>을 1024로 바꿔 실행한다. 평균 조사 횟수가 어떻게 달라지는지 기록하고, 이 실험의 키가 만들어지는 방식과 연결해 이유를 추측한다. 마지막 <code>assert</code>는 실패하므로 주석으로 막는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>10, 21, 32는 표 크기 11에서 모두 10번 위치다. 10은 10번 칸에, 21은 끝에서 처음으로 돌아가 0번 칸에, 32는 1번 칸에 들어간다. 원형 큐와 같은 나머지 연산이다.</p>
+<p>적재율 0.95에서는 체이닝 1.47, 선형 조사 7.63이다. 0.9에서 5.13이던 선형 조사가 크게 늘었다. 근사식의 값 10.5보다는 작다. 근사식은 고르게 퍼진 키와 큰 표를 가정한 것이어서 한 번의 실험과 정확히 같지는 않지만, 적재율이 높아질수록 급격히 늘어난다는 경향은 같다.</p>
+<p><code>BIG_M</code>이 1024이면 모든 적재율에서 두 방식 모두 평균 1.00이다. 충돌이 한 번도 없었다는 뜻이다. 이 실험의 키는 2³¹로 나눈 나머지를 쓰는 선형 합동식으로 만드는데, 이런 수열의 아래 10비트는 1,024개마다 한 바퀴 돌며 겹치지 않는다. <code>키 % 1024</code>는 바로 그 아래 10비트다. 키에 규칙이 있을 때 표 크기와 맞물리면 결과가 극단적으로 달라질 수 있고, 반대 방향으로 맞물리면 한 칸에 몰린다. 표 크기로 소수를 쓰거나 키를 먼저 뒤섞는 해시 함수를 쓰는 이유다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 두 표, 적재율별 평균 조사 횟수 표, 세 과제의 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

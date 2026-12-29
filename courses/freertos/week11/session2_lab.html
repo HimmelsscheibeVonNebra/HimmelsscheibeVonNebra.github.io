@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 이벤트 그룹과 태스크 알림·버퍼 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 이벤트 그룹과 태스크 알림·버퍼</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>비트 값과 대기 조건(마스크, AND/OR, 종료 시 지우기)을 표로 만들고 각 경우에 태스크가 깨어나는지, 반환값과 남는 비트가 무엇인지 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 확인한다. 모형의 <code>wait()</code> 는 블록하는 대신 <code>None</code> 을 돌려주고, <code>set()</code> 이 깨어난 태스크와 그 반환값을 알려 준다. 스케줄링과 틱은 넣지 않았다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>T1 은 <code>START</code> 를 OR·종료 시 지우기로, T2 는 <code>START | BTN_A</code> 를 AND·종료 시 지우기로 기다리게 한다. <code>START</code> 를 설정한 뒤 <code>BTN_A</code> 를 설정했을 때 T2 가 깨어나는지 확인하고, 그 이유와 고치는 방법을 쓴다.</li>
+<li><code>notify()</code> 로 <code>eIncrement</code> 알림을 세 번 보낸 뒤, <code>ulTaskNotifyTake()</code> 의 두 방식(0 으로 지우기, 1 줄이기)을 흉내 내는 <code>take()</code> 함수를 만들어 각각 몇 번의 take 가 성공하는지 비교한다.</li>
+<li>다음 요구에 수단을 하나씩 고르고 근거를 쓴다. (가) UART 수신 바이트를 명령 해석 태스크로, (나) 부저 태스크에 패턴 번호 전달, (다) "인증 성공"과 "문 닫힘"이 모두일 때 잠금쇠 열기, (라) 로그 출력 줄이 섞이지 않게 하기.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 값은 AND 대기 반환 <code>0x03</code>, OR 대기 반환 <code>0x20</code>, 브로드캐스트로 깨어난 태스크 3개, 타임아웃 반환 <code>0x01</code> 이다. 과제 1에서 <code>START</code> 를 설정하면 T1 이 반환값 <code>0x80</code> 으로 깨어나면서 비트를 지우고, 뒤이어 <code>BTN_A</code> 를 설정해도 남은 비트가 <code>0x10</code> 뿐이라 T2 는 깨어나지 않는다. 한 태스크가 지운 비트를 다른 태스크가 기다리고 있었기 때문이다. 비트를 지우는 주체를 하나로 정하거나 조건별로 비트를 따로 둔다. 과제 2에서 세 번 보낸 뒤 알림 값은 3 이다. 0 으로 지우면 take 는 한 번만 성공하고(값 3 을 돌려받는다), 1 씩 줄이면 세 번 성공한다. 과제 3은 (가) 스트림 버퍼, (나) 태스크 알림, (다) 이벤트 그룹의 AND 대기, (라) 뮤텍스나 게이트키퍼 태스크가 설계서의 예시 답이다. 근거가 타당하면 다른 선택도 된다.</p>
+<h2>제출물</h2>
+<p>과제 1의 실행 결과와 수정안, 과제 2의 <code>take()</code> 코드와 비교표, 과제 3의 선택과 근거를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

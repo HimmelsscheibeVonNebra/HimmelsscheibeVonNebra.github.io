@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 세마포어 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 세마포어</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 8장(세마포어) 8.1~8.9</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="사건 — 버튼 7번, 처리 50 ms · 바이너리 세마포어 — 계수는 0 또는 1 · 결과 — 5건 처리, 2건 유실"><figcaption>바이너리 세마포어는 사건이 있었다는 사실 하나만 기억하므로 처리 중에 겹친 사건은 사라집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>세마포어의 두 용도(신호 전달, 자원 계수)를 구분한다.</li>
+<li>바이너리 세마포어에서 사건이 유실되는 조건을 설명하고 유실 건수를 계산한다.</li>
+<li>카운팅 세마포어의 최대 계수를 근거를 들어 정하고, 타임아웃으로 신호의 끊김을 감지한다.</li>
+</ul>
+<h2>이론 1교시 · 바이너리 세마포어와 사건 유실</h2>
+<p>7주차에는 ISR 이 큐로 키 값을 보냈다. 넘길 데이터가 없고 "사건이 일어났다"는 사실만 알리면 될 때는 세마포어가 더 가볍다. 세마포어는 계수 하나를 가진 객체로, give 는 계수를 올리고 take 는 계수를 내린다. 계수가 0 일 때 take 한 태스크는 블록한다. 내부적으로는 항목 크기가 0 인 큐와 같아서 블로킹과 타임아웃의 규칙이 6주차와 같다.</p>
+<p>바이너리 세마포어는 계수가 0 또는 1 이다. <code>xSemaphoreCreateBinary()</code> 로 만든 직후에는 비어 있다(계수 0). 신호 용도에서는 주는 쪽과 받는 쪽이 다르다. ISR 이 give 하고 핸들러 태스크가 take 한다.</p>
+<pre><code class="language-c">static SemaphoreHandle_t xButtonSem;          /* xButtonSem = xSemaphoreCreateBinary(); */
+
+static void vButtonISR(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    xSemaphoreGiveFromISR(xButtonSem, &amp;xHigherPriorityTaskWoken);
+    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+}
+
+static void vHandler(void *pvParameters)
+{
+    for (;;) {
+        if (xSemaphoreTake(xButtonSem, pdMS_TO_TICKS(1000)) == pdTRUE) {
+            handle_event();
+        } else {
+            report_no_signal();               /* 1초 동안 사건이 없었다 */
+        }
+    }
+}
+</code></pre>
+<p>핸들러가 사건 하나를 처리하는 동안 인터럽트가 여러 번 걸리면 문제가 생긴다. 첫 번째 give 는 계수를 1 로 만들지만, 이미 1 인 상태에서의 give 는 실패하고 사건은 하나로 합쳐진다. 핸들러가 깨어났을 때는 "한 번 이상 일어났다"는 것만 알 수 있다.</p>
+<h2>이론 2교시 · 카운팅 세마포어, 타임아웃, 쓰지 말아야 할 곳</h2>
+<p>카운팅 세마포어는 계수가 0 부터 최대 계수까지 올라간다. <code>xSemaphoreCreateCounting(최대 계수, 초기 계수)</code> 로 만든다(<code>configUSE_COUNTING_SEMAPHORES</code> 가 1 이어야 한다). 쓰임은 둘이다. 사건 계수에서는 초기 계수를 0 으로 두고 사건마다 give 한다. 핸들러가 바쁜 동안의 사건이 계수에 쌓였다가 하나씩 처리된다. 최대 계수는 핸들러가 밀려 있는 동안 쌓일 수 있는 사건 수의 최댓값으로 정한다. 근거 없이 정하면 모자라서 사건을 잃거나, 왜 그 값인지 설명할 수 없게 된다. 자원 풀에서는 초기 계수를 자원 개수로 두고, 자원을 쓰려는 태스크가 take, 다 쓴 태스크가 give 한다.</p>
+<p>take 의 타임아웃은 "와야 할 사건이 오지 않음"을 감지하는 도구다. 주기적으로 와야 하는 신호를 주기보다 조금 긴 타임아웃으로 기다리다가 실패하면 신호가 끊긴 것이다. 한 태스크가 다른 태스크의 작업 완료를 기다릴 때도 세마포어를 쓸 수 있다.</p>
+<p>바이너리 세마포어로 공유 자원을 보호하면 안 된다. 세마포어에는 소유자 개념과 우선순위 상속이 없어 우선순위 역전에 그대로 노출된다. 상호 배제에는 9주차의 뮤텍스를 쓴다. 신호에는 세마포어, 보호에는 뮤텍스로 용도를 섞지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>버튼 인터럽트가 0, 10, 20, 30, 200, 210, 400 ms 에 걸리고 핸들러가 사건마다 50 ms 를 쓴다. 바이너리 세마포어에서는 0 ms 사건을 처리하는 동안 10 ms 의 give 가 계수를 1 로 만들고, 20 ms 와 30 ms 의 give 는 실패한다. 7건 중 5건이 처리되고 2건이 유실된다.</li>
+<li>최대 계수 2 인 카운팅 세마포어에서는 6건 처리에 1건 유실, 최대 계수 3 에서는 7건이 모두 처리된다. 0~30 ms 의 사건 넷 가운데 하나는 바로 take 되고 나머지 셋이 쌓이므로 필요한 최대 계수는 3 이다.</li>
+<li>최대 계수를 4 로 올려도 실제로 도달하는 계수는 3 이다.</li>
+<li>통신 채널 3개를 초기 계수 3 인 카운팅 세마포어로 관리할 때 태스크 다섯이 블로킹 시간 0 으로 take 하면 셋은 성공하고 둘은 실패하며, 남은 계수는 0 이다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

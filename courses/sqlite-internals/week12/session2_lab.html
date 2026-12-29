@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · OS 인터페이스와 VFS · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · OS 인터페이스와 VFS</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>src/os_unix.c</code>에서 <code>unixLock</code>의 머리 주석을 읽고 SHARED, RESERVED, EXCLUSIVE를 얻을 때 어느 영역에 어떤 잠금을 거는지 표로 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 요청 11건의 결과와 상태 변화를 확인한다. <code>lab.py</code>는 <code>xLock</code> 메서드의 모형이다. 영역 세 곳에 대한 읽기·쓰기 잠금만 흉내 내고, 연결은 서로 다른 프로세스라고 가정한다. 같은 프로세스 안의 연결들을 <code>unixInodeInfo</code>로 조정하는 부분과 잠금을 한 단계만 낮추는 <code>xUnlock</code>은 생략했다. <code>unlock</code>은 항상 UNLOCKED로 간다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>빈 상태에서 <code>A SHARED</code>, <code>B SHARED</code>, <code>A EXCLUSIVE</code>(RESERVED를 거치지 않음)를 차례로 요청한다. 결과와 A의 상태를 기록하고, RESERVED에서 요청했을 때와 무엇이 다른지 적는다.</li>
+<li><code>A SHARED</code>, <code>B SHARED</code>, <code>A RESERVED</code>, <code>A EXCLUSIVE</code>, <code>B RESERVED</code>, <code>B EXCLUSIVE</code>를 요청한다. BUSY가 몇 번 나오는지, 이 상황이 풀리려면 누가 무엇을 해야 하는지 적는다.</li>
+<li><code>sqlite3.h</code>의 <code>sqlite3_io_methods</code>에서 메서드 이름을 모두 옮겨 적고, 11주의 읽기·쓰기·커밋 경로에서 불리는 메서드에 표시한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>SQLITE_BUSY</code>이고 A는 SHARED에 머문다. <code>unixLock</code>은 RESERVED에서 올 때만 pending 바이트를 잠그므로 PENDING이 되지 않고, 새 읽는 쪽도 막히지 않는다. 과제 2: BUSY가 세 번이다. A는 PENDING에서 B가 나가기를 기다리고, B는 reserved 바이트와 shared 범위 어느 쪽도 얻지 못한다. B가 잠금을 풀어야 A가 EXCLUSIVE를 얻는다. 둘 다 무작정 기다리면 교착이므로 SQLite는 기다리는 대신 BUSY를 돌려주고, B 쪽은 읽기 트랜잭션을 끝내고 다시 시작해야 한다. 과제 3: 읽기는 <code>xRead</code>, 쓰기는 <code>xWrite</code>, 커밋은 <code>xSync</code>가 중심이고, 그 앞뒤로 <code>xLock</code>·<code>xUnlock</code>·<code>xFileSize</code>가 불린다.</p>
+<h2>제출물</h2>
+<p>영역별 잠금 표, 과제 1·2의 실행 기록, 과제 3의 메서드 목록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

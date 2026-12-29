@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 교착 상태 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 교착 상태</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제의 표에서 Need 를 직접 계산하고 안전 순서를 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 Work 가 변하는 과정과 요청 세 건의 판정을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>REQUESTS</code> 의 순서를 바꿔 P0 의 (0, 2, 0) 을 가장 먼저 넣는다. 판정이 달라지는지 예측하고 확인한다. 같은 요청이 시점에 따라 허용되기도 거부되기도 하는 이유를 적는다.</li>
+<li><code>REQUESTS</code> 의 마지막 요청을 P0 의 (0, 1, 0) 으로 바꿔 판정과 Available 을 기록하고, 이때의 안전 순서를 손으로 구한다.</li>
+<li><code>WAIT_FOR</code> 에서 간선 하나를 지워 순환을 없앤다. 어느 간선을 지워도 되는지 모두 찾고, 그것이 복구에서 "어느 프로세스를 희생시킬 것인가"와 어떻게 대응하는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 안전 순서는 P1, P3, P4, P0, P2 이고 요청 판정은 허용, 자원 부족, 불안전 상태이며 마지막 Available 은 (2, 3, 0) 이다. 과제 1처럼 P0 의 (0, 2, 0) 을 처음 상태에서 요청하면 Available (3, 1, 2) 로 P3, P1 등을 차례로 끝낼 수 있어 허용된다. 판정은 요청 자체가 아니라 그 시점의 전체 상태로 정해진다. 과제 2의 (0, 1, 0) 은 허용되고 Available 은 (2, 2, 0) 이 된다. P1 의 Need 가 (0, 2, 0) 이어서 먼저 끝낼 수 있기 때문이다. 과제 3에서 순환을 이루는 세 간선 P1 → P2, P2 → P3, P3 → P1 중 어느 것을 지워도 순환이 사라지고, P4 → P1 을 지우는 것으로는 사라지지 않는다.</p>
+<h2>제출물</h2>
+<p>Need 표와 안전 순서의 계산 과정, 과제 1·2의 판정과 근거, 과제 3의 간선 분석을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

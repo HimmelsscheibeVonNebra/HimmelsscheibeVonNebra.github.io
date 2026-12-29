@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>머신러닝 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>머신러닝</h1>
+<h2>교재와 구성</h2>
+<p>특정 교재의 장·절을 따르지 않고, 학부 머신러닝 과목에서 공통으로 다루는 주제를 주차별 교안으로 정리했다. 포털의 인공지능 개론이 머신러닝과 딥러닝을 넓게 한 번 훑었다면, 이 과목은 같은 알고리즘을 하나씩 식으로 쓰고 작은 자료에서 손으로 계산한 뒤 코드로 검산한다. 인공지능 개론에서 라이브러리로 실행해 본 선형 회귀, 로지스틱 회귀, k-최근접 이웃, 결정 트리, k-평균, 주성분 분석, 역전파를 여기서는 처음부터 직접 만든다.</p>
+<p>순서는 지도학습의 기본 틀(일반화, 손실, 경사하강법, 규제, 평가) → 여러 분류기(k-최근접 이웃, 나이브 베이즈, 결정 트리, 앙상블, 서포트 벡터 머신) → 비지도학습(군집화, 주성분 분석) → 신경망 → 모형을 만드는 절차와 책임 있는 사용이다. 회귀의 추정과 검정, 베이즈 정리의 확률 계산은 포털의 통계학(회귀 17~19주, 베이즈 20주)에서, 고윳값과 고유벡터는 선형대수에서 다루므로 여기서는 결과를 가져다 쓴다.</p>
+<p>실습은 주마다 <code>lab.py</code> 하나를 브라우저에서 실행한다. 코드는 파이썬 표준 라이브러리만 쓰고, 점 수십 개짜리 자료에 알고리즘을 처음부터 구현해 중간 계산을 표로 찍는다. 실제 프로젝트에서 쓰는 수치 계산 라이브러리와는 규모와 속도가 다르지만 계산하는 식은 같다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — 파이썬 기초(리스트, 함수, 반복문), 미분과 편미분, 벡터의 내적, 확률과 평균·분산. 인공지능 개론을 들었으면 충분하다.</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 대표적인 학습 알고리즘의 손실 함수와 갱신 규칙을 식으로 쓰고 작은 자료에서 손으로 계산한다. 학습·검증·시험 자료를 나누어 모형을 고르고, 지표와 한계를 근거로 결과를 설명한다.</li>
+<li>평가 초안 — 주차 실습 50%, 퀴즈 15%, 기말 프로젝트 35%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">학습이란 무엇인가: 분할과 일반화</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>지도학습의 틀, 손실, 학습·검증·시험 분할</td>
+<td>가설·손실·일반화 오차, 세 집합의 역할</td>
+<td>평균·외우기·직선 모형의 학습 오차와 검증 오차를 비교한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">선형 회귀와 경사하강법</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>평균제곱오차, 기울기, 학습률, 닫힌 해</td>
+<td>비용 함수의 기울기와 갱신 규칙, 학습률의 한계</td>
+<td>배치 경사하강법을 손으로 두 걸음 추적하고 닫힌 해와 맞춘다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">다항 특징, 과적합, 규제</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>다항 특징, 편향과 분산, 릿지, 라쏘의 생각</td>
+<td>모형의 복잡도와 벌점 항, 연한 임계값</td>
+<td>특징 두 개의 릿지 회귀를 닫힌 해로 풀고 λ 를 고른다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">로지스틱 회귀와 교차 엔트로피</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>시그모이드, 로그 승산, 교차 엔트로피</td>
+<td>확률을 내는 선형 분류기와 그 기울기</td>
+<td>경사하강법으로 결정 경계를 구하고 기울기를 수치 미분으로 검산한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">평가 지표와 교차검증</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>혼동 행렬, 정밀도·재현율, ROC·AUC, k-겹</td>
+<td>임계값에 따른 지표의 변화, 교차검증</td>
+<td>점수 10개로 ROC 곡선과 AUC 를 구하고 5-겹 교차검증을 돌린다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">k-최근접 이웃과 차원의 저주</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>거리, k 의 선택, 고차원에서의 거리</td>
+<td>게으른 학습, 하나 빼기 검증, 거리의 집중</td>
+<td>k 를 바꿔 예측과 검증 정확도를 비교하고 차원별 거리 비율을 잰다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">나이브 베이즈</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>조건부 독립, 다항·가우스 모형, 라플라스 평활</td>
+<td>사전확률과 가능도의 곱, 로그 계산</td>
+<td>단어 개수로 스팸 사후확률을 계산한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">결정 트리</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>엔트로피, 정보 이득, 지니 불순도, 가지치기</td>
+<td>불순도를 가장 많이 줄이는 질문 고르기</td>
+<td>14행 표에서 ID3 트리를 만든다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">앙상블: 배깅, 랜덤 포레스트, 부스팅</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>부트스트랩, 랜덤 포레스트, AdaBoost</td>
+<td>분산을 줄이는 평균과 편향을 줄이는 순차 학습</td>
+<td>결정 그루터기로 AdaBoost 3회를 추적한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">서포트 벡터 머신과 마진</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>최대 마진, 힌지 손실, 커널의 개념</td>
+<td>마진 폭 2/‖w‖, 소프트 마진, 커널 계산</td>
+<td>서포트 벡터를 찾고 부분경사 하강의 결과와 비교한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">군집화: k-평균과 계층적 군집화</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>k-평균, 초기값, 단일·완전 연결</td>
+<td>배정과 갱신의 반복, 병합 순서</td>
+<td>고정한 초기 중심에서 k-평균을 추적하고 병합 거리를 구한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">차원 축소: 주성분 분석</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>공분산 행렬, 고윳값 분해, 설명된 분산</td>
+<td>분산이 가장 큰 방향과 사영</td>
+<td>2×2 공분산의 고윳값·고유벡터를 공식으로 구한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>퍼셉트론 규칙, XOR, 연쇄 법칙</td>
+<td>은닉층이 필요한 이유와 역전파 식</td>
+<td>2-2-1 신경망의 기울기를 손으로 구해 수치 미분과 맞추고 XOR 을 학습한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">깊은 신경망의 학습과 CNN·순차 모형</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>초기화, 모멘텀·Adam, 드롭아웃, 합성곱, 순환 신경망 개요</td>
+<td>신호의 크기를 지키는 초기화, 옵티마이저의 갱신 식</td>
+<td>초기화·옵티마이저·드롭아웃·합성곱을 작은 수치 실험으로 확인한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">모형 구축 절차와 책임 있는 사용</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>작업 순서, 데이터 누수, 편향, 문서화</td>
+<td>누수가 생기는 자리와 집단별 지표</td>
+<td>누수가 있는 교차검증과 없는 교차검증을 비교한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">종합 복습과 프로젝트</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>1~15주 복습, 프로젝트 발표</td>
+<td>알고리즘 선택 기준과 전체 절차</td>
+<td>분할·표준화·모형 선택·시험 평가를 한 흐름으로 실행한다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>기말 프로젝트</h2>
+<p>표 형태의 작은 자료 하나를 골라 16주차 실습의 절차(분할 → 전처리 → 교차검증으로 모형 선택 → 시험 집합 한 번 평가)를 끝까지 수행한다. 기준선 모형과 두 가지 이상의 알고리즘을 비교하고, 자료의 출처와 한계, 집단별 지표를 함께 보고한다.</p>
+<p>제출물은 보고서, 실행 가능한 코드, 실행 기록이다. 절차의 올바름(누수 없음) 40%, 결과 해석의 타당성 35%, 재현 가능성 25%로 평가한다.</p>
+</main>
+</body>
+</html>

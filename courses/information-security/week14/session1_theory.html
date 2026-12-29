@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 · 웹 보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>14주차 · 웹 보안</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 출처와 동일 출처 정책(RFC 6454), 교차 사이트 스크립팅(XSS)과 출력 인코딩, 교차 사이트 요청 위조(CSRF)와 토큰·SameSite 쿠키(OWASP Cheat Sheet Series)</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="사용자 입력 — &lt;script&gt;…&lt;/script&gt; · 출력 인코딩 — &amp;lt;script&amp;gt;… · 브라우저 — 태그가 아닌 글자로 표시"><figcaption>페이지에 넣기 전에 문맥에 맞게 인코딩하면 입력이 마크업이 아니라 글자로만 보입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>두 URL이 같은 출처인지 판정하고 동일 출처 정책이 막는 것과 막지 않는 것을 구분한다.</li>
+<li>XSS가 생기는 구조를 13주차의 주입과 연결해 설명하고 문맥에 맞는 출력 인코딩을 적용한다.</li>
+<li>CSRF가 생기는 조건과 토큰, SameSite 쿠키가 그것을 막는 원리를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 동일 출처 정책과 XSS</h2>
+<p>브라우저는 여러 사이트의 페이지를 동시에 연다. 한 사이트의 스크립트가 다른 사이트의 내용을 마음대로 읽을 수 있으면 로그인된 메일이나 은행 화면이 모두 노출된다. <strong>출처</strong>는 (스킴, 호스트, 포트)의 세 값이고, <strong>동일 출처 정책</strong>은 스크립트가 자기와 출처가 다른 문서의 내용과 응답을 읽지 못하게 한다. <code>https://shop.example.kr</code>과 <code>http://shop.example.kr</code>은 스킴이 달라 다른 출처다. 12주차의 "정보가 어디로 흐를 수 있는가"를 브라우저에 적용한 규칙이다.</p>
+<p>이 정책은 출처를 단위로 믿는다. 그래서 공격자의 스크립트가 <strong>피해 사이트의 출처에서</strong> 실행되면 정책은 아무것도 막지 못한다. <strong>교차 사이트 스크립팅</strong>(XSS)이 그 경우다. 사이트가 사용자 입력을 HTML에 그대로 넣어 내보내면, 입력에 든 마크업이 그 사이트의 페이지 일부로 해석된다. 입력이 저장되었다가 다른 사용자에게 보이는 저장형, 요청에 실린 값이 응답에 바로 되돌아오는 반사형, 페이지의 스크립트가 값을 문서에 써넣는 DOM 기반으로 나눈다. 구조는 13주차의 주입과 같다. 자료가 코드로 해석된다.</p>
+<p>방어의 중심은 <strong>출력 인코딩</strong>이다. 값을 페이지에 넣는 시점에, 넣는 자리의 문법에 맞게 특수 문자를 바꾼다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>넣는 자리</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>요소 내용</td>
+<td><code>&amp;</code> <code>&lt;</code> <code>&gt;</code> 를 <code>&amp;amp;</code> <code>&amp;lt;</code> <code>&amp;gt;</code> 로</td>
+</tr>
+<tr>
+<td>따옴표로 감싼 속성값</td>
+<td>위에 더해 <code>"</code> <code>'</code> 를 <code>&amp;quot;</code> <code>&amp;#x27;</code> 로. 속성은 반드시 따옴표로 감싼다</td>
+</tr>
+<tr>
+<td>링크 주소(<code>href</code>)</td>
+<td>인코딩에 더해 스킴을 <code>http</code>, <code>https</code> 허용 목록으로 검사</td>
+</tr>
+<tr>
+<td>스크립트 안</td>
+<td>입력을 넣지 않는다. 자료는 별도의 속성이나 JSON 응답으로 전달한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>인코딩은 저장할 때가 아니라 출력할 때, 한 번만 한다. 두 번 하면 화면에 <code>&amp;lt;</code>가 글자로 보인다. 직접 문자열을 잇지 말고 자동으로 인코딩하는 템플릿 엔진을 쓰고, 예외적으로 끄는 기능은 검토 대상으로 삼는다. 여기에 <strong>콘텐츠 보안 정책</strong>(CSP)으로 실행할 수 있는 스크립트의 출처를 제한하고, 세션 쿠키에 <code>HttpOnly</code>를 붙여 스크립트가 읽지 못하게 하는 것을 겹친다.</p>
+<h2>이론 2교시 · CSRF와 쿠키</h2>
+<p>브라우저는 요청을 보낼 때 그 사이트의 쿠키를 자동으로 붙인다. 요청을 일으킨 페이지가 어느 사이트의 것이든 그렇다. 그래서 사용자가 A 사이트에 로그인한 상태로 다른 사이트의 페이지를 열면, 그 페이지가 A로 보내도록 만든 요청에도 세션 쿠키가 붙는다. 서버가 쿠키만 보고 요청을 처리하면 사용자가 의도하지 않은 송금이나 설정 변경이 일어날 수 있다. 이것이 <strong>교차 사이트 요청 위조</strong>(CSRF)다. 동일 출처 정책은 응답을 읽는 것을 막을 뿐 요청을 보내는 것은 막지 않는다.</p>
+<p>방어는 "이 요청이 우리 페이지에서 나왔는가"를 확인하는 것이다.</p>
+<ul>
+<li><strong>CSRF 토큰</strong> — 서버가 세션마다 예측할 수 없는 값을 만들어 자기 페이지의 폼에 심고, 상태를 바꾸는 요청에 그 값이 함께 왔는지 상수 시간 비교로 확인한다. 다른 사이트의 페이지는 동일 출처 정책 때문에 이 값을 읽을 수 없다.</li>
+<li><strong>SameSite 쿠키</strong> — 쿠키에 <code>SameSite=Lax</code> 또는 <code>Strict</code>를 지정해, 다른 사이트에서 일으킨 요청에는 브라우저가 쿠키를 붙이지 않게 한다.</li>
+<li><strong>요청의 출처 확인</strong> — <code>Origin</code> 헤더가 자기 출처인지 본다.</li>
+<li>상태를 바꾸는 동작은 GET으로 처리하지 않고, 중요한 동작은 다시 인증받는다.</li>
+</ul>
+<p>XSS가 있으면 공격자의 스크립트가 같은 출처에서 토큰을 읽을 수 있으므로 CSRF 방어도 무너진다. 두 방어는 함께 있어야 한다. 그리고 모든 통신은 9주차의 TLS 위에서 하고 쿠키에 <code>Secure</code>를 붙인다.</p>
+<p>실습에서는 Python의 <code>html.parser</code>로 "브라우저가 보게 될 태그와 속성"을 흉내 낸다. 실제 브라우저의 HTML 해석은 훨씬 복잡하므로 이 모형이 통과했다고 안전이 증명되는 것은 아니다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>Tom &amp; Jerry</code> → <code>Tom &amp;amp; Jerry</code>, <code>1 &lt; 2 &gt; 0</code> → <code>1 &amp;lt; 2 &amp;gt; 0</code>, <code>it's</code> → <code>it&amp;#x27;s</code> 다. <code>&amp;</code>를 가장 먼저 바꿔야 뒤에서 만든 <code>&amp;lt;</code>의 <code>&amp;</code>가 다시 바뀌지 않는다.</li>
+<li><code>&lt;p&gt;</code> 안에 <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>를 그대로 넣으면 해석기가 보는 태그는 p, script 두 개다. 인코딩해 넣으면 p 하나이고 글자로만 표시된다.</li>
+<li><code>&lt;input value="…"&gt;</code>에 <code>" autofocus x="</code>를 그대로 넣으면 속성이 value, autofocus, x 세 개가 된다. 인코딩하면 value 하나이고 그 값은 입력한 글자 그대로다.</li>
+<li>기준 <code>https://shop.example.kr/cart</code>와 견주면 <code>https://shop.example.kr:443/pay</code>는 같은 출처(기본 포트 443)이고, <code>http://…</code>(스킴), <code>https://api.example.kr/…</code>(호스트), <code>https://shop.example.kr:8443/</code>(포트)은 다른 출처다. CSRF 토큰 검사는 올바른 토큰만 통과시키고 토큰이 없거나 추측한 값은 거부한다.</li>
+</ol>
+<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
+</main>
+</body>
+</html>

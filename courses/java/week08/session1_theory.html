@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 · 중간고사 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>8주차 · 중간고사</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 1~7주 복습 · 「이것이 자바다」 3판 1~7장 · <em>Core Java</em> 14판 I권 1~5장 · 실기는 MiniLib ⑦(자료 유형 계층)까지</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="대출 — Dvd, 1일에 빌림 (3일) · 반납 — 40일 → 36일 연체 · 연체료 — min(3600, 3000) = 3000원"><figcaption>대출 기간은 자료 유형이 정하고, 연체료는 하루 100원에 3,000원 상한을 적용합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>1~7주의 실행 규칙(바이트코드와 스택, 정수 연산, 제어 흐름, 값 전달, 참조, 동등성, 동적 바인딩)으로 코드의 출력을 예측한다.</li>
+<li>대출·반납·연체료 규칙을 클래스 계층과 상태 검증으로 구현한다.</li>
+</ul>
+<h2>이론 1교시 · 총정리 R1~R3: 실행 모델, 타입과 제어, 메서드와 배열</h2>
+<p><strong>R1 실행 모델</strong> — 소스는 <code>javac</code>가 바이트코드로 바꾸고 JVM이 실행한다. 컴파일 오류, 런타임 오류, 논리 오류를 구분하고, 오류 메시지의 파일·줄·기호를 읽는다(1주).</p>
+<p><strong>R2 타입, 연산, 제어</strong> — <code>int</code>는 32비트에서 감기고, <code>/</code>는 0 쪽으로 버리며 <code>%</code>의 부호는 나누어지는 수를 따른다. 문자열 내용은 <code>equals</code>로 비교한다(2주). 전통 <code>switch</code>는 <code>break</code>까지 떨어지고 화살표 <code>switch</code>는 가지 하나만 실행한다. 반복문은 첫 회차, 마지막 회차, 0회차를 따져 경계 오류를 잡는다(3주).</p>
+<p><strong>R3 메서드와 배열</strong> — 인자는 항상 값이 복사된다. 배열 변수의 값은 참조이므로 메서드 안에서 원소를 고치면 호출한 쪽에서도 보이지만, 매개변수에 새 배열을 대입하는 것은 보이지 않는다(4주).</p>
+<h2>이론 2교시 · 총정리 R4~R5: 클래스와 객체, 상속과 다형성</h2>
+<p><strong>R4 클래스와 객체</strong> — 객체 변수는 참조를 담는다. 대입은 별칭을 만들고, 루트에서 닿지 않는 객체는 회수된다. <code>private</code> 필드와 검증 메서드가 불변식을 지킨다(5주). 값이 같은 객체를 같게 보려면 <code>equals</code>와 <code>hashCode</code>를 함께 재정의한다. 값 타입은 <code>record</code>, 상수 집합은 <code>enum</code>으로 쓴다(6주).</p>
+<p><strong>R5 상속과 다형성</strong> — 생성자는 상위 클래스부터 실행된다. 인스턴스 메서드는 실제 객체의 클래스로, 오버로딩과 <code>static</code> 메서드는 선언 타입으로 결정된다. 추상 메서드는 하위 클래스가 반드시 구현한다(7주).</p>
+<p>실기 평가의 기준 설계는 다음과 같다. 유형마다 달라지는 것은 <code>loanDays()</code> 하나뿐이고, 상태 검증과 연체료 계산은 상위 클래스에 한 번만 쓴다.</p>
+<pre><code class="language-java">abstract class LibraryItem {
+    private final String title;
+    private boolean onLoan;
+    private int dueDay;
+    LibraryItem(String title) { this.title = title; }
+    abstract int loanDays();                       // Book 14, Dvd 3, Magazine 7
+
+    int borrow(int today) {
+        if (onLoan) throw new IllegalStateException(&quot;이미 대출 중&quot;);
+        onLoan = true;
+        dueDay = today + loanDays();
+        return dueDay;
+    }
+    int giveBack(int today) {                      // 연체료를 돌려준다
+        if (!onLoan) throw new IllegalStateException(&quot;대출 중이 아님&quot;);
+        onLoan = false;
+        return Math.min(Math.max(0, today - dueDay) * 100, 3000);
+    }
+}
+</code></pre>
+<h2>판서 예제</h2>
+<ol>
+<li>(R2) <code>Integer.MAX_VALUE + 1</code>은 −2147483648, <code>-7 / 2</code>는 −3, <code>-7 % 2</code>는 −1이다. <code>"java" == new String("java")</code>는 <code>false</code>, <code>equals</code>는 <code>true</code>다.</li>
+<li>(R3·R4) <code>swap(x, y)</code> 뒤에도 <code>x</code>, <code>y</code>는 그대로이고, <code>b = a; b.deposit(500);</code> 뒤에는 <code>a</code>의 잔액도 바뀐다. 둘 다 "값(참조 값 포함)을 복사한다"는 한 규칙의 결과다.</li>
+<li>(R5) <code>Book</code>을 1일에 빌리면 반납 예정일은 15일, <code>Dvd</code>는 4일이다. 같은 <code>borrow</code> 코드가 <code>loanDays()</code>의 구현에 따라 다른 값을 낸다. 이미 빌린 책을 2일에 다시 빌리면 거부된다.</li>
+<li>(R5) 20일에 빌린 <code>Magazine</code>(예정일 27일)을 32일에 반납하면 5일 연체로 500원이다. 4일이 예정일인 <code>Dvd</code>를 40일에 반납하면 36일 연체로 3,600원이지만 상한 때문에 3,000원이다. 예정일인 15일에 반납한 <code>Book</code>은 0원이다.</li>
+</ol>
+<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
+</main>
+</body>
+</html>

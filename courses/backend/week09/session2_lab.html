@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 테스트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 테스트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>지금까지 손으로 확인하던 항목을 테스트 목록으로 옮겨 적는다. 그다음 lab.py의 테스트 함수 5개와 입력 표를 읽고, 경계를 <code>&gt;</code> 로 잘못 쓴 <code>buggy_price</code> 에서 어느 경우가 실패할지 예상한다. 위의 실행 버튼으로 돌려 두 번의 실행 결과(<code>.</code> 과 <code>F</code> 의 줄)를 예상과 비교한다. <code>run</code> 이 인자 이름으로 픽스처를 찾아 넣는 줄, 입력 표를 반복하는 줄을 표시한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 <code>tests/</code> 폴더에 좌석 등급별 가격 계산의 단위 테스트, 가짜 저장소를 쓴 예매 서비스 테스트, <code>TestClient</code> 로 회원가입 → 로그인 → 예매를 잇는 통합 테스트를 쓴다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>test_price</code> 의 입력 표에 <code>("S", 10, 720000)</code> 과 <code>("VIP", 1, 150000)</code> 을 추가하고 두 구현의 결과 줄을 기록한다.</li>
+<li><code>test_unknown_grade_rejected</code> 가 <code>ticket_price</code> 를 직접 부르고 있어 버그 판을 검사하지 못한다. <code>IMPL["price"]</code> 를 부르도록 고치고 실행하면 무슨 일이 일어나는지 기록한다. 그다음 <code>run</code> 이 <code>AssertionError</code> 가 아닌 예외를 <code>E</code> 로 기록하고 계속 진행하도록 고친다.</li>
+<li>과제 2까지 마친 상태에서 <code>service</code> 픽스처가 매번 새 저장소를 만들지 않고 하나를 공유하도록 바꾼다. 정상 구현의 결과 줄이 어떻게 달라지는지 기록하고 이유를 설명한 뒤 되돌린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 정상 구현 <code>.........</code>(9 passed), 버그 구현 <code>...F....F</code>(7 passed, 2 failed)다. 과제 1 뒤에는 경우가 11개가 되어 정상 구현은 모두 통과하고, 버그 구현은 <code>...F.F....F</code> 로 3개가 실패한다(10장인 경우 셋). 과제 2에서 <code>buggy_price("A", 1)</code> 은 입력을 검사하지 않아 <code>ValueError</code> 가 아닌 <code>KeyError</code> 를 일으키고, 실행기가 이를 잡지 못해 전체가 멈춘다. <code>E</code> 로 기록하게 고치면 버그 구현의 결과는 <code>...F.E..F</code> 다. 실패(기대와 다른 값)와 오류(예상하지 못한 예외)는 원인을 찾는 길이 다르므로 구분해 보여 준다. 과제 3에서는 앞 테스트가 예매한 1·2번 좌석이 남아 있어 마지막 단체 예매 테스트가 "이미 예매된 좌석" 예외로 <code>E</code> 가 되고 결과가 <code>........E</code> 로 바뀐다. 테스트 자체는 틀리지 않았는데 순서 때문에 깨진 것이며, 테스트마다 준비물을 새로 만드는 이유가 여기에 있다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 코드와 결과 줄, 설명을 제출한다. 프로젝트 저장소에는 단위 테스트와 API 테스트 묶음을 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

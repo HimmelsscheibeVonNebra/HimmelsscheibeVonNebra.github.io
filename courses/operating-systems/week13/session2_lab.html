@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 입출력 장치와 디스크 스케줄링 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 입출력 장치와 디스크 스케줄링</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>실린더 축을 가로로 그리고 FCFS 와 SSTF 의 헤드 경로를 꺾은선으로 그린 뒤 구간 거리를 더한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 다섯 정책의 경로와 거리, 입출력 시간 계산을 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>HEAD</code> 를 100으로 바꿔 다섯 정책의 이동 거리를 기록한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다. 헤드 위치에 따라 정책의 순위가 바뀌는지 본다.</li>
+<li><code>scan</code> 을 위쪽으로 먼저 움직이도록 고친 <code>scan_up</code> 을 만들어 헤드 53에서의 거리를 손 계산과 맞춘다.</li>
+<li><code>RPM</code> 을 15000, <code>SEEK_MS</code> 를 2로 바꿔 요청 1건의 시간과 초당 건수를 계산한다. 이어서 같은 4 KB 를 탐색 없이 순차로 읽을 때의 시간을 전송 시간만으로 어림하고, 임의 접근과 몇 배 차이인지 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>헤드 53에서의 거리는 FCFS 640, SSTF 236, SCAN 236, LOOK 208, C-SCAN 382 다. 헤드 100에서는 FCFS 597, SSTF 307, SCAN 283, LOOK 255, C-SCAN 396 으로, SSTF 가 SCAN 보다 나빠진다. SSTF 는 매 순간 가까운 것만 고를 뿐 전체 최적이 아니다. 위쪽 먼저 SCAN 은 53 → 199 → 14 로 146 + 185 = 331 이다. 분당 15000회전이면 한 바퀴 4 ms, 평균 회전 지연 2 ms 이므로 2 + 2 + 0.04 = 4.04 ms, 초당 약 248건이다. 순차 읽기는 전송 시간 0.04 ms 만 들어 임의 접근(8.21 ms)의 약 200분의 1이다. 디스크에서 순차 접근과 임의 접근의 차이가 이렇게 크기 때문에 파일 시스템은 관련된 블록을 가까이 두려고 한다.</p>
+<h2>제출물</h2>
+<p>헤드 경로 그림 두 개, 헤드 위치별 거리 표, <code>scan_up</code> 코드와 결과, 과제 3의 계산을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

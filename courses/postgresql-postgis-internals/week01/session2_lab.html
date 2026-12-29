@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 소스 트리 지도와 빌드 시스템 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 소스 트리 지도와 빌드 시스템</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>먼저 종이에 <code>SELECT name FROM parcels WHERE area &gt; 300</code>이 파서, 분석, 플래너, 실행기를 지나며 무엇으로 바뀌는지 네 줄로 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 단계별 산출물과 비교한다. 출력의 둘째 열은 그 단계의 코드가 있는 디렉터리다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>이 모형은 문법 하나(<code>SELECT 열 FROM 테이블 WHERE 열 연산자 정수</code>)만 받아들이고, 플래너는 순차 스캔 하나만 만든다. 실제 서버의 각 단계는 4~7주차에 따로 다룬다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SQL</code>의 조건을 <code>area &lt; 300</code>, <code>area = 300</code>으로 바꿔 실행하고 결과 행을 기록한다. <code>assert</code>는 새 결과에 맞게 고친다.</li>
+<li><code>parcels</code>에 <code>(5, "마", 700)</code>을 추가하고 비용과 결과가 어떻게 달라지는지 손으로 먼저 계산한 뒤 확인한다.</li>
+<li><code>SQL</code>의 열 이름을 <code>owner</code>로 바꾸면 어느 함수에서 오류가 나는지 확인하고, 그 단계가 실제 소스의 어느 디렉터리에 해당하는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>area &lt; 300</code>의 결과는 <code>가</code> 한 행, <code>area = 300</code>의 결과는 <code>다</code> 한 행이다. 행을 하나 늘리면 비용은 <code>1.0 + 5×0.0125 = 1.0625</code>가 되고 결과는 <code>나</code>, <code>라</code>, <code>마</code> 세 행이다. <code>owner</code>는 문법에는 맞으므로 <code>parse</code>를 통과하고, 열 번호를 찾는 <code>analyze</code>에서 실패한다. 실제 서버에서도 없는 열 이름은 문법 오류가 아니라 분석 단계(<code>src/backend/parser/</code>의 <code>analyze.c</code>와 <code>parse_*.c</code>)의 오류다.</p>
+<h2>제출물</h2>
+<p>네 단계의 산출물을 적은 표와 과제 1~3의 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

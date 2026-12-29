@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 데이터베이스 연결 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 데이터베이스 연결</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>공연·좌석·예매의 ERD를 그리고, 판서 예제의 데이터로 <code>LEFT JOIN</code> 결과 6행과 공연별 집계를 손으로 만든다. 위의 실행 버튼으로 lab.py를 돌려 거부된 삽입 3건, 조인 결과, 남은 좌석 표를 손으로 만든 것과 비교한다. <code>Table.insert</code> 에서 기본 키·유일 제약·외래 키를 검사하는 줄이 이론 교안 <code>CREATE TABLE</code> 의 어느 줄에 해당하는지 짝짓는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 3주차 서버를 재시작해 데이터가 사라지는 것을 확인한 뒤 MySQL을 실행하고, 세 테이블을 만들고, 남은 좌석 수 쿼리를 실행하고, <code>GET /shows</code> 가 DB에서 읽도록 바꾼다. 접속 정보는 환경 변수로 둔다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>choi가 좌석 3번(A3)을 예매하는 행을 추가하고 남은 좌석 표를 다시 출력한다. 조인 결과의 행 수는 몇인가?</li>
+<li>조인에서 <code>or [None]</code> 을 지워 내부 조인으로 바꾸고 결과 행 수와 집계 표를 기록한다. 어느 값이 왜 틀렸는지 설명한다.</li>
+<li>이론 교안의 <code>UNIQUE (show_id, label)</code> 처럼 여러 컬럼을 묶은 유일 제약을 <code>Table</code> 이 지원하도록 고치고, 레미제라블에 <code>A1</code> 좌석을 또 넣으면 거부되고 햄릿에 <code>A1</code> 을 넣으면 허용되는지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 거부는 3건, 조인 결과는 6행, 남은 좌석은 레미제라블 2, 햄릿 1이다. 과제 1에서 레미제라블은 전체 4, 예매 3, 남음 1이 되고 조인 결과는 여전히 6행이다(좌석마다 한 행이고 NULL이던 칸이 채워질 뿐이다). 과제 2의 내부 조인은 3행만 남아 레미제라블 전체 2·남음 0, 햄릿 전체 1·남음 0이 된다. 예매가 없는 좌석이 조인에서 사라져 전체 좌석 수부터 틀린다. 과제 3은 여러 컬럼의 값을 튜플로 묶어 비교하면 된다. 좌석 이름은 공연 안에서만 유일하면 되므로 단일 컬럼 유일 제약으로는 표현할 수 없다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 코드와 출력, ERD를 제출한다. 프로젝트 저장소에는 테이블 생성문, 남은 좌석 수 쿼리, DB에서 읽는 조회 API를 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

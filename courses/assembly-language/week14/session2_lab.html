@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 부동소수점과 SIMD · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 부동소수점과 SIMD</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>1.0</code> 과 <code>-2.5</code> 의 32비트를 손으로 만든다: 2진수로 쓰고, <code>1.xxx × 2^e</code> 꼴로 고치고, 세 필드를 채워 16진수로 옮긴다. 이어서 (1.5 + 2.25) × 4 의 x87 스택을 명령마다 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 모형은 단정밀도 비트와 스택·묶음 덧셈의 의미만 흉내 낸 단순화한 것이다. 실제 실행은 Assembly Lab 14장의 <code>float_bits</code>·<code>x87</code>·<code>conversion</code>·<code>simd</code> 예제에서 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>bits32()</code> 로 0.5, −0.0, 2.0 의 비트를 예측하고 확인한다. 이어서 <code>as_float(16777217.0)</code> 의 결과를 보고 그 까닭을 가수의 비트 수로 설명한다.</li>
+<li><code>fld</code>·<code>faddp</code>·<code>fmulp</code> 로 (2.0 × 3.0) + (4.0 × 5.0) 을 계산하는 명령 열을 쓰고, 명령마다의 스택과 가장 깊었을 때의 칸 수를 기록한다.</li>
+<li>0.5, 1.5, −0.5, −1.5 를 두 방식으로 정수로 바꾼 표를 만들고, "가까운 짝수로"가 <code>2.5 → 2</code>, <code>3.5 → 4</code> 가 되는 규칙을 한 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: 0.5 는 <code>0x3f000000</code>, −0.0 은 <code>0x80000000</code>(부호 비트만 1), 2.0 은 <code>0x40000000</code> 이다. 16777217(= 2²⁴ + 1)은 유효 숫자 25비트가 필요한데 단정밀도는 24비트(숨은 1 과 가수 23비트)뿐이어서 16777216.0(<code>0x4b800000</code>)으로 저장된다. 과제 2: <code>fld 2.0</code>, <code>fld 3.0</code>, <code>fmulp</code> → [6.0], <code>fld 4.0</code>, <code>fld 5.0</code> → [5.0, 4.0, 6.0] (가장 깊을 때 3칸), <code>fmulp</code> → [20.0, 6.0], <code>faddp</code> → [26.0]. 과제 3: 가까운 짝수로는 0, 2, 0, −2 이고 버림으로는 0, 1, 0, −1 이다. 정확히 중간인 값은 두 이웃 정수 가운데 짝수 쪽으로 간다.</p>
+<h2>제출물</h2>
+<p>두 실수의 비트 계산 과정, x87 스택 추적 두 개, 변환 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

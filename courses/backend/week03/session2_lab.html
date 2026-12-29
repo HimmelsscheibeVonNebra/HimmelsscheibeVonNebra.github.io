@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · REST API 설계와 CRUD · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · REST API 설계와 CRUD</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>공연 리소스의 명세표(메서드, 주소, 성공 코드, 실패 코드)를 먼저 종이에 쓴다. 위의 실행 버튼으로 lab.py를 돌려 <code>create</code>·<code>read</code>·<code>patch</code>·<code>put</code> 의 출력이 명세표와 맞는지 확인하고, 아래쪽 멱등성 표에서 "1회 후"와 "2회 후" 공연 수를 비교한다. 표의 "멱등" 열은 두 번 실행한 뒤의 저장소 전체를 한 번 실행한 뒤와 비교한 결과다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 <code>APIRouter(prefix="/shows")</code> 아래에 다섯 동작을 구현하고, <code>ShowCreate</code>·<code>ShowUpdate</code>·<code>ShowResponse</code> 를 나누고, <code>/docs</code> 화면에 요약·태그·예시 값을 채운다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>patch(1, {"price": 45000, "memo": "공개 금지"})</code> 를 실행한 뒤 <code>store[1]["memo"]</code> 를 확인한다. 값이 바뀌지 않는 이유를 코드의 어느 줄 때문인지 적는다.</li>
+<li>"가격을 1000 올린다"는 동작 <code>raise_price(show_id)</code> 를 추가하고 <code>CALLS</code> 에 <code>"PATCH(+1000)"</code> 으로 넣어 멱등성 표를 다시 출력한다. 1회 후와 2회 후의 가격을 기록한다.</li>
+<li>좌석 리소스(<code>/shows/{show_id}/seats</code>)의 명세표를 쓰고, 좌석 목록 조회와 좌석 추가 두 동작을 같은 방식의 함수로 구현한다. 없는 공연에 좌석을 추가하면 어떤 코드를 돌려줄지 정하고 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 멱등성 표는 POST만 <code>False</code> 이고 PUT·PATCH·DELETE는 <code>True</code> 다. 과제 1에서 <code>memo</code> 는 "관리자 메모"로 남는다. <code>patch</code> 가 <code>CREATE_FIELDS</code> 에 있는 필드만 반영하기 때문이며, 클라이언트가 보낸 필드를 그대로 저장소에 쓰면 내부 필드가 덮어써진다. 과제 2의 가격은 45000에서 시작해 1회 후 46000, 2회 후 47000이므로 멱등이 아니다. 같은 PATCH라도 "값 지정"은 멱등이고 "증감"은 아니다. 과제 3에서 없는 공연의 좌석은 상위 리소스가 없으므로 404가 자연스럽다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 코드, 멱등성 표 출력, 좌석 명세표를 제출한다. 프로젝트 저장소에는 공연 등록·조회·수정·삭제 API와 API 명세표를 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

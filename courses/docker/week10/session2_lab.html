@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 네트워킹 1: libnetwork와 bridge · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 네트워킹 1: libnetwork와 bridge</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>호스트 namespace에 <code>docker0</code>을, 그 아래에 컨테이너 namespace 두 개를 그린다. veth 쌍 두 개를 그려 한쪽 끝은 브리지에, 다른 쪽 끝은 컨테이너의 <code>eth0</code>에 잇는다. 주소를 직접 할당해 본 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 경로를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 namespace를 딕셔너리로, 브리지를 "veth → 컨테이너" 표로 둔 모형이다. MAC 주소 학습, ARP, 실제 라우팅 표는 없다. IPAM은 비어 있는 가장 낮은 주소를 주는 것으로 단순화했고, 서로 다른 브리지 사이의 격리는 "차단"이라는 결과로만 나타냈다. 리눅스 VM이 있으면 <code>ip netns</code>, <code>ip link add type veth</code>, <code>ip link add type bridge</code>로 같은 구성을 손으로 만든다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>docker0</code>에 세 번째 컨테이너 <code>cache</code>를 추가하고 받은 주소와 <code>send("web", "172.17.0.4")</code>의 경로를 기록한다.</li>
+<li><code>Bridge("br-small", "192.168.50.0/24")</code>를 만들어 컨테이너 하나를 붙이고 게이트웨이, 컨테이너 주소, 남은 주소 수를 기록한다.</li>
+<li><code>send("api", "172.17.0.2")</code>의 결과를 기록하고, 두 브리지 사이에 통신이 필요하다면 어떤 방법이 있는지 한 줄로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>cache</code>는 <code>172.17.0.4</code>를 받고 경로는 <code>web:eth0</code>, <code>veth1</code>, <code>docker0</code>, <code>veth4</code>, <code>cache:eth0</code>이다. veth 번호가 4인 것은 api가 이미 <code>veth3</code>을 쓰고 있기 때문이다. <code>/24</code> 브리지는 게이트웨이 <code>192.168.50.1</code>, 컨테이너 <code>192.168.50.2</code>, 남은 주소 252개다(호스트 주소 254개에서 2개 사용). <code>send("api", "172.17.0.2")</code>는 <code>api:eth0</code>, <code>veth3</code>, <code>br-app</code>, <code>차단(다른 브리지)</code>다. 컨테이너를 두 네트워크에 모두 연결하거나(<code>docker network connect</code>) 공개한 포트를 거쳐 통신한다.</p>
+<h2>제출물</h2>
+<p>네트워크 그림, 과제별 출력, "veth 쌍의 호스트 쪽 끝은 어디에 붙어 있는가"에 대한 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

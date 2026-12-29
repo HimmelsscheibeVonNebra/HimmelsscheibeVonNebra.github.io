@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 프로젝트 2 · 디지털 도어락 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 프로젝트 2 · 디지털 도어락</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SCENARIO</code> 의 사건을 시간축에 놓고 상태 전이와 타이머의 시작·리셋·만료를 손으로 표시한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 전이 기록과 비교한다. 모형은 인증 태스크 하나의 동작만 다루고 시간 단위는 초다. 문이 열려 있을 때 인증에 성공하면 그 인증을 버리도록 단순화했다. 설계서의 구조에서는 이벤트 그룹의 두 비트를 AND 로 기다리므로, 그 뒤 문이 닫히면 열리도록 만들 수도 있다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>"두 번 틀린 뒤 맞히고, 다시 두 번 틀리는" 시나리오를 만들어 차단되지 않는 것을 확인한다. 실패 횟수가 언제 0 으로 돌아가는지 전이 기록으로 보인다.</li>
+<li><code>T_INPUT</code> 을 3 으로 바꿨을 때 달라지는 전이를 찾는다. 키 사이 간격이 4초인 느린 입력을 시나리오에 추가해 결과를 기록한다.</li>
+<li>부저 패턴(키, 성공, 실패, 차단)을 전이마다 기록하도록 <code>run()</code> 을 고치고, 기본 시나리오에서 패턴별 횟수를 센다. 프로젝트 보고서에 쓸 상태 전이표와 시험 시나리오 표의 초안을 만든다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 전이는 17건이다. 0초 입력 중, 4초 열림, 14초 잠김, 20초 입력 중, 26초 잠김(무입력), 31·33초 실패, 35초 차단, 65초 해제, 71초 인증 성공이지만 잠금쇠 유지, 77초 열림, 87초 잠김이다. 과제 1의 시나리오(0~3초에 두 번 실패, 4~8초에 인증, 30~33초에 두 번 실패)에서는 8초에 열리고 18초에 잠기며, 뒤의 두 실패는 "실패 1번", "실패 2번"으로 기록되어 차단되지 않는다. 인증 성공이 실패 횟수를 0 으로 만들기 때문이다. <code>T_INPUT</code> 이 3 이면 20초에 시작한 입력의 초기화가 26초에서 24초로 당겨지고, 4초 간격으로 누른 키는 매번 버퍼가 지워진 뒤 첫 키로 처리된다. 기본 시나리오의 부저는 성공 3번(4, 71, 77초), 실패 2번, 차단 1번이다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 시나리오와 전이 기록, 과제 3의 코드와 상태 전이표·시험 시나리오 표 초안을 제출한다. 프로젝트 2 의 구현과 보고서는 14주차까지 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 이진 탐색 트리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 이진 탐색 트리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>빈 트리에 8, 3, 10, 1, 6을 넣은 모양을 종이에 그린다. 이어서 1 삭제, 3 삭제, 11 삽입, 8 삭제를 차례로 적용한 트리를 한 장씩 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 단계별 루트와 중위 순회를 그림과 비교한다. <code>bst_erase</code>의 세 갈래가 이론의 세 경우와 어떻게 대응하는지, <code>root.left = bst_erase(root.left, key)</code>가 왜 결과를 다시 받아 넣는지 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>KEYS</code>를 <code>[1, 3, 6, 8, 10]</code>으로 바꿔 트리의 높이와 10을 찾는 비교 횟수를 구한다. 어느 <code>assert</code>가 실패하는지 확인한 뒤 두 <code>assert</code>를 주석으로 막고 삭제 단계의 출력을 기록한다. 같은 키인데 결과가 다른 이유를 적는다.</li>
+<li><code>KEYS</code>를 원래대로 돌린 뒤, 파일 끝에서 새 트리를 만들어 다른 삭제 없이 루트 8을 바로 지운다. 새 루트와 중위 순회를 출력하고, 후속자가 어느 경우로 지워졌는지 적는다.</li>
+<li><code>COUNT</code>를 511로 바꿔 두 높이와 가능한 최소 높이를 기록한다. 1,023개일 때와 비교해 정렬된 순서의 높이와 섞은 순서의 높이가 각각 어떻게 변했는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>정렬된 순서 <code>[1, 3, 6, 8, 10]</code>으로 넣으면 오른쪽으로만 이어져 높이 4가 되고, 10을 찾는 데 5번 비교한다. 원래 순서에서는 높이 2였다. 7을 찾는 비교도 4번으로 늘어 첫 <code>assert</code>부터 실패한다. <code>assert</code>를 막고 보면 삭제 단계의 루트는 3, 6, 6, 6으로, 원래의 8, 8, 8, 10과 다르다.</p>
+<p>원래 트리에서 루트 8을 바로 지우면 후속자는 오른쪽 부분 트리의 최솟값 10이다. 10은 자식이 없으므로 첫째 경우로 지워지고, 루트 10, 중위 순회 1 3 6 10이 된다. 오른쪽 부분 트리는 비게 된다.</p>
+<p>키 511개에서는 정렬된 순서의 높이가 510, 섞은 순서가 17, 최소가 8이다. 1,023개에서는 1,022, 15, 9였다. 정렬된 순서의 높이는 키 수에 비례하고, 섞은 순서의 높이는 키 수가 두 배가 되어도 거의 변하지 않는다. 섞은 순서의 높이는 순서에 따라 조금씩 달라서 키가 적은 쪽이 더 높게 나올 수도 있다.</p>
+<h2>제출물</h2>
+<p>단계별 트리 그림, 세 과제의 실행 결과와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

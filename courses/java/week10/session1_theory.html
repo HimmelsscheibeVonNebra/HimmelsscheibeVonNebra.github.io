@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 예외 처리와 테스트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 예외 처리와 테스트</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 「이것이 자바다」 3판 11장 · <em>Core Java</em> 14판 I권 7.1~7.3, 7.6 · <em>Effective Java</em> 3판 아이템 9, 69~77 · JUnit·Gradle 사용자 가이드</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="발생 — parse 에서 예외 발생 · 스택 풀기 — finally 2번 실행 후 전파 · 도착 — main 의 catch 에서 처리"><figcaption>예외는 맞는 catch를 만날 때까지 호출 스택을 거슬러 올라가며, 지나가는 프레임의 finally는 모두 실행됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>예외가 호출 스택을 따라 전파되는 경로와 <code>catch</code>, <code>finally</code>의 실행 순서를 추적한다.</li>
+<li><code>try-with-resources</code>에서 자원이 닫히는 순서를 설명한다.</li>
+<li>규칙 위반을 사용자 정의 예외로 알리고, 그 규칙을 단위 테스트로 고정한다.</li>
+</ul>
+<h2>이론 1교시 · 예외의 전파와 처리</h2>
+<p>반환값으로 실패를 알리면 호출하는 쪽이 검사를 잊기 쉽다. <strong>예외</strong>는 실패 지점에서 던져져, 처리할 수 있는 곳까지 호출 스택을 거슬러 올라간다. 모든 예외는 <code>Throwable</code>의 하위 타입이다. <code>RuntimeException</code>과 그 하위 타입(<code>NullPointerException</code>, <code>IllegalArgumentException</code>, <code>ArithmeticException</code> 등)은 <strong>비확인 예외</strong>이고, 그 밖의 <code>Exception</code>(<code>IOException</code> 등)은 <strong>확인 예외</strong>여서 잡거나 메서드에 <code>throws</code>로 선언해야 컴파일된다. 스택 트레이스는 첫 줄에 예외의 종류와 메시지를, 그 아래에 던진 곳부터 <code>main</code>까지의 호출 경로를 보여 준다.</p>
+<p><code>try</code> 블록에서 예외가 나면 <code>catch</code>를 위에서부터 검사해 <strong>처음 맞는 하나</strong>만 실행한다. 예외의 타입이 <code>catch</code>의 타입이거나 그 하위 타입이면 맞는다. 그래서 하위 타입의 <code>catch</code>를 먼저 쓴다. 상위 타입을 먼저 쓰면 뒤의 <code>catch</code>에 도달할 수 없어 컴파일 오류가 된다. <code>finally</code>는 정상 종료, 예외 처리, 예외 전파 어느 경우에도 실행된다. 맞는 <code>catch</code>가 없으면 그 메서드는 <code>finally</code>를 실행하고 끝나며, 예외는 호출한 메서드로 넘어간다. <code>main</code>까지 아무도 잡지 않으면 스택 트레이스를 출력하고 그 스레드가 끝난다.</p>
+<pre><code class="language-java">static int parse(String s) {
+    try { return Integer.parseInt(s); }            // NumberFormatException 이 날 수 있다
+    catch (ArithmeticException e) { return -1; }   // 맞지 않는 catch
+    finally { System.out.println(&quot;parse: finally&quot;); }
+}
+</code></pre>
+<h2>이론 2교시 · 자원 관리, 예외 설계, 테스트</h2>
+<p>파일처럼 닫아야 하는 자원은 <code>try (자원 선언) { … }</code>으로 연다. <code>AutoCloseable</code>을 구현한 자원은 블록이 끝날 때 <strong>연 순서의 반대로</strong> 자동으로 닫히고, 본문에서 예외가 나도 닫힌다. 닫기는 <code>catch</code>와 <code>finally</code>보다 먼저 실행된다. 본문의 예외와 <code>close</code>의 예외가 함께 나면 본문의 예외가 전파되고 <code>close</code>의 예외는 억제된 예외로 붙는다(<code>getSuppressed()</code>).</p>
+<p>인자가 잘못되면 <code>IllegalArgumentException</code>, 객체의 상태가 맞지 않으면 <code>IllegalStateException</code>처럼 표준 예외를 먼저 쓴다. 호출한 쪽이 복구에 쓸 정보가 있으면 그 값을 필드로 담은 사용자 정의 예외를 만든다. 빈 <code>catch</code> 블록으로 예외를 삼키지 않는다. "없을 수 있는 결과"는 예외나 <code>null</code> 대신 <code>Optional</code>로 돌려주고 <code>orElse</code>, <code>orElseThrow</code>로 꺼낸다.</p>
+<pre><code class="language-java">class InsufficientFundsException extends Exception {     // 확인 예외
+    private final int shortfall;
+    InsufficientFundsException(int shortfall) {
+        super(&quot;잔액이 &quot; + shortfall + &quot;원 부족합니다&quot;);
+        this.shortfall = shortfall;
+    }
+    int shortfall() { return shortfall; }
+}
+</code></pre>
+<p><strong>단위 테스트</strong>는 규칙을 코드로 적어 두고 반복해서 확인하는 방법이다. JUnit에서는 <code>@Test</code>가 붙은 메서드 안에서 <code>assertEquals(기댓값, 실제값)</code>과 <code>assertThrows(예외.class, () -&gt; 호출)</code>로 검사하며, 준비-실행-확인 순서로 쓴다. Gradle 프로젝트는 제품 코드를 <code>src/main/java</code>에, 테스트를 <code>src/test/java</code>에 둔다. 테스트 설계는 소프트웨어공학 과목에서 더 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>main → readAge → parse</code>로 호출된 상태에서 <code>parse</code>가 <code>NumberFormatException</code>을 던진다. <code>parse</code>의 <code>catch (ArithmeticException)</code>은 맞지 않으므로 <code>parse: finally</code> → <code>readAge: finally</code> 순으로 실행되고, <code>main</code>의 <code>catch (IllegalArgumentException)</code>에서 잡힌다. <code>NumberFormatException</code>이 <code>IllegalArgumentException</code>의 하위 타입이기 때문이다.</li>
+<li>같은 자리에서 <code>ArithmeticException</code>이 나면 <code>parse</code>의 <code>catch</code>가 잡고 <code>parse: finally</code> 뒤에 <code>parse</code>가 계속 실행된다. <code>IOException</code>이면 <code>main</code>의 두 번째 <code>catch (Exception)</code>까지 간다.</li>
+<li>자원 A, B를 차례로 열면 출력은 <code>open A, open B, body, close B, close A</code>다. 본문과 <code>close B</code>가 모두 예외를 내면 본문의 예외가 전파되고 <code>close B</code>의 예외는 억제된 예외가 된다.</li>
+<li>잔액 1,000원에서 1,500원을 출금하면 부족액 500원을 담은 <code>InsufficientFundsException</code>이 난다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

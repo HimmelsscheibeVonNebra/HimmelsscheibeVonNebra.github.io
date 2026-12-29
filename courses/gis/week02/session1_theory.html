@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 지오메트리 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 지오메트리 모델</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — OGC Simple Features의 도형 타입, WKT·EWKT·WKB, 유효성 · PostGIS 함수 <code>ST_GeomFromText</code>, <code>ST_GeometryType</code>, <code>ST_NPoints</code>, <code>ST_IsValid</code>, <code>ST_IsValidReason</code>, <code>ST_MakeValid</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="WKT — 나비넥타이 꼴의 POLYGON · 검사 — 변이 (1 1) 에서 엇갈림 · 결과 — 유효하지 않음, 넓이 0"><figcaption>문법에 맞는 WKT라도 고리의 변이 서로 엇갈리면 유효하지 않은 도형이며 넓이 같은 계산이 틀어집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>Simple Features의 일곱 가지 도형 타입을 구분하고 대상에 맞는 타입을 고른다.</li>
+<li>WKT를 읽어 꼭짓점 수, 고리의 방향, 넓이를 계산한다.</li>
+<li>유효하지 않은 다각형을 찾아 이유를 말하고 고친 결과를 넓이로 검증한다.</li>
+</ul>
+<h2>이론 1교시 · 도형 타입과 표기</h2>
+<p>Simple Features는 도형을 적는 공통 규격이다. 기본 타입은 Point, LineString, Polygon이고, 같은 종류를 여러 개 묶은 MultiPoint, MultiLineString, MultiPolygon과 종류를 섞어 담는 GeometryCollection이 있다. 섬이 있는 나라처럼 한 대상이 여러 조각이면 Multi 타입을 쓴다. 예제의 <code>country</code>는 MultiPolygon, <code>river</code>는 MultiLineString이다.</p>
+<p>WKT는 도형을 글로 적는 표기다. 좌표는 <code>x y</code> 순서로 빈칸으로 띄우고, 점과 점 사이는 쉼표로 나눈다. Polygon은 고리(ring)의 목록이며 첫 고리가 바깥 테두리, 나머지는 구멍이다. 고리는 첫 점과 끝 점이 같아야 한다. EWKT는 앞에 <code>SRID=4326;</code>을 붙인 PostGIS의 확장 표기이고, WKB는 같은 내용을 이진으로 적은 것이다.</p>
+<pre><code class="language-sql">SELECT ST_GeomFromText('POLYGON((0 0, 4 0, 4 3, 0 3, 0 0), (1 1, 1 2, 2 2, 2 1, 1 1))', 4326) AS g;
+SELECT ST_GeometryType(geom), ST_NPoints(geom), ST_Area(geom) FROM ...;
+</code></pre>
+<p>고리의 넓이는 신발끈 공식으로 구한다. 이웃한 꼭짓점마다 <code>x1*y2 - x2*y1</code>을 더해 2로 나눈 값이며, 부호가 양수이면 반시계 방향, 음수이면 시계 방향이다. 구멍이 있는 면의 넓이는 바깥 고리의 넓이에서 구멍의 넓이를 뺀다.</p>
+<h2>이론 2교시 · 유효성</h2>
+<p>문법에 맞는 WKT가 모두 올바른 도형은 아니다. 유효한 Polygon은 고리가 스스로 엇갈리지 않고, 구멍이 바깥 고리 안에 있으며, 고리끼리는 겹치지 않고 점에서만 닿을 수 있다. 닫히지 않은 고리는 아예 도형으로 만들어지지 않고 오류가 난다.</p>
+<pre><code class="language-sql">SELECT ST_IsValid(g), ST_IsValidReason(g)
+FROM (SELECT ST_GeomFromText('POLYGON((0 0, 2 2, 2 0, 0 2, 0 0))') AS g) t;
+-- f | Self-intersection[1 1]
+SELECT ST_AsText(ST_MakeValid(g)) ...   -- (1 1) 에서 만나는 삼각형 두 개의 MULTIPOLYGON
+</code></pre>
+<p>유효하지 않은 도형에 넓이나 공간 관계를 물으면 틀린 답이나 오류가 나올 수 있다. 그래서 자료를 받으면 먼저 <code>ST_IsValid</code>로 검사하고, 고칠 때는 원본을 두고 사본에 <code>ST_MakeValid</code>를 적용한 뒤 넓이와 조각 수가 말이 되는지 확인한다. 예제의 <code>country</code>에도 유효하지 않은 행이 두 개(SDN, USA) 있다. <code>lab.py</code>의 검사는 "닫혔는가"와 "이웃하지 않은 두 변이 엇갈리는가"만 본다. 구멍의 위치나 고리끼리의 겹침까지 보는 PostGIS의 검사보다 좁다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>LINESTRING(0 0, 3 4, 6 4)</code>는 점 3개로 된 선이다. <code>POLYGON((0 0, 4 0, 4 3, 0 3, 0 0))</code>은 점 5개(첫 점을 한 번 더 적는다), 반시계 방향, 넓이 12다.</li>
+<li>여기에 구멍 <code>(1 1, 1 2, 2 2, 2 1, 1 1)</code>을 넣으면 고리 2개, 점 10개이고 구멍은 시계 방향이며 넓이는 12 − 1 = 11이다.</li>
+<li>나비넥타이 <code>POLYGON((0 0, 2 2, 2 0, 0 2, 0 0))</code>은 첫 변과 셋째 변이 (1, 1)에서 엇갈린다. 신발끈 공식의 값은 양쪽 삼각형이 서로 지워져 0이다.</li>
+<li>이를 (1, 1)에서 만나는 삼각형 두 개로 나누면 넓이는 1 + 1 = 2다. 고친 뒤의 넓이가 눈으로 본 넓이와 맞는지 확인한다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

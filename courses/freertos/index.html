@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeRTOS · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>FreeRTOS</h1>
+<h2>교재와 구성</h2>
+<p>이 과목은 과목 폴더의 FreeRTOS 교재 설계서(<code>README.md</code> 와 <code>chapters/</code> 의 장별 설계서 23개)를 바탕으로 한다. 설계서는 4부 22장과 번외 1장으로 되어 있고, 한 학기 수업에는 I~III부(1~18장)를 쓰며 IV부와 번외는 선택 심화로 둔다. 기준 커널은 순정 FreeRTOS 커널 V11 계열이고, 본문 코드는 보드에 묶이지 않도록 <code>bsp.h</code> 의 함수만 부른다. 인터럽트 우선순위처럼 아키텍처에 따라 달라지는 내용은 Cortex-M 을 예로 든다.</p>
+<p>16주에 맞추려고 장을 다음과 같이 배치했다. 1~3장은 한 주씩 그대로 둔다. 4장(스케줄러와 시간 관리)은 분량이 커서 4주차(스케줄링 규칙)와 5주차(지연 함수와 정확한 주기)로 나누고, 5주차에 5장 시계 프로젝트를 함께 둔다. 6~10장은 한 주씩이다. 11장(이벤트 그룹)과 12장(태스크 알림·버퍼)은 11주차로, 13장 도어락 프로젝트는 12주차로 둔다. 14장과 15장은 13·14주차이고, 스택 측정과 오버플로 검출은 진단 도구와 함께 14주차로 옮겼다. 16~18장(스케줄링 분석, 설계 패턴, 모터 프로젝트)은 15주차로 묶고, IV부와 번외(19~23장)는 16주차에 개관한다. 프로젝트 장의 구현은 해당 주의 과제로 내고 다음 주들에 걸쳐 제출한다.</p>
+<p>실습은 브라우저에서 실행하는 Python 모형으로 한다. 실제 스레드나 보드를 쓰지 않고, 스케줄러·큐·뮤텍스·타이머·힙의 동작을 틱 단위로 흉내 내는 작은 시뮬레이터를 고쳐 가며 결과를 예측하고 검산한다. 교안 본문에는 C 코드를 싣고, 모형이 실제 커널과 다른 점은 주차마다 밝힌다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — C 언어(포인터, 구조체, 함수 포인터)와 MCU 기초(GPIO, UART, 인터럽트 개념). 포털의 C Lab, 시스템 프로그래밍 과목 수준이면 충분하다. 운영체제 과목의 프로세스·스케줄링·동기화 단원을 들었다면 3~4주차와 9주차가 수월하다.</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 태스크와 우선순위로 응용을 나누고, 큐·세마포어·뮤텍스·타이머·이벤트 그룹·태스크 알림 중 알맞은 수단을 골라 쓰며, 메모리 예산과 응답 시간 분석으로 설계의 근거를 숫자로 제시한다.</li>
+<li>평가 초안 — 주차 실습 30%, 프로젝트 1(시계) 10%, 프로젝트 2(도어락) 25%, 학기말 프로젝트(모터 제어기 개선 또는 데이터 로거 v1·v2) 35%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">임베디드 시스템과 RTOS 개요</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>1장</td>
+<td>슈퍼루프의 한계, 실시간의 뜻, RTOS 가 제공하는 것</td>
+<td>슈퍼루프의 버튼 최악 응답 시간과 LED 주기 오차를 계산한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">개발 환경과 첫 태스크</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>2장</td>
+<td>소스 구조, 포트와 BSP, <code>FreeRTOSConfig.h</code>, 명명 규칙</td>
+<td>틱 변환과 함수 이름 읽기, 힙이 모자랄 때의 <code>xTaskCreate()</code> 를 검산한다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">태스크 관리</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>3장</td>
+<td>태스크 함수, 생성 인자, 네 가지 상태, 우선순위와 기아</td>
+<td>상태 전이표를 따라가고 기아와 idle 의 메모리 회수를 틱으로 추적한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">스케줄러: 틱, 선점, 타임 슬라이싱</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>4장 4.1~4.5, 4.9~4.11</td>
+<td>틱 인터럽트, 고정 우선순위 선점, 협조형, idle 태스크</td>
+<td>스케줄러 모형으로 16틱의 실행 순서를 예측한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">정확한 주기와 프로젝트 1 · 디지털 시계</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>4장 4.6~4.8, 4.12 · 5장</td>
+<td>상대 지연과 절대 주기, 틱 넘침, 시계의 태스크 설계</td>
+<td>두 지연 함수의 누적 오차와 10분 뒤 시계 오차를 비교한다 · 프로젝트 1 시작</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">큐</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>6장</td>
+<td>복사 전달, 블로킹과 타임아웃, 깨어나는 순서, 메일박스</td>
+<td>길이 3 큐에서 송신·수신 블로킹과 점유율을 추적한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">인터럽트 관리</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>7장</td>
+<td>ISR 규칙, <code>FromISR</code> API, 지연 처리, 인터럽트 우선순위</td>
+<td>문맥 전환 요청 여부에 따른 응답 지연을 계산한다 · 프로젝트 1 제출</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">세마포어</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>8장</td>
+<td>바이너리와 카운팅, 사건 유실, 자원 풀, 타임아웃</td>
+<td>사건 7건의 유실 수와 필요한 최대 계수를 구한다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">뮤텍스와 자원 관리</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>9장</td>
+<td>경쟁 조건, 임계 구역, 우선순위 역전과 상속, 데드락</td>
+<td>세 태스크의 타임라인을 상속 유무로 비교한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">소프트웨어 타이머</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>10장</td>
+<td>데몬 태스크와 명령 큐, 원샷·자동 재적재, 리셋 패턴</td>
+<td>타이머 리스트 모형으로 만료 시각과 지터를 추적한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">이벤트 그룹과 태스크 알림·버퍼</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>11~12장</td>
+<td>AND/OR 대기, 브로드캐스트, 알림 값, 스트림·메시지 버퍼, 선택표</td>
+<td>비트 대기 조건과 알림 갱신 방식 다섯 가지를 검산한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">프로젝트 2 · 디지털 도어락</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>13장</td>
+<td>요구사항, 수단 선택, 상태와 타임아웃 세 가지</td>
+<td>상태 전이와 타이머를 시험 시나리오로 검증한다 · 프로젝트 2 시작</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">메모리 관리</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>14장 14.1~14.6, 14.10~14.12</td>
+<td>힙 구현 다섯 가지, 단편화, 정적 할당, 예산표</td>
+<td><code>heap_4</code> 방식 할당기에서 병합과 단편화를 관찰한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">스택 점검과 디버깅·트레이스</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>14장 14.7~14.9 · 15장</td>
+<td>최고 수위, 오버플로 검출, 단정문, 런타임 통계, 트레이스 훅</td>
+<td>스택 모형으로 두 검사 방식을 비교하고 CPU 점유율을 구한다 · 프로젝트 2 제출</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">실시간 분석과 설계 패턴 · 모터 제어기</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>16~18장</td>
+<td>이용률 한계, 응답 시간 분석, 블로킹 항, 설계 패턴</td>
+<td>모터 제어기 태스크 집합의 스케줄 가능성을 판정한다 · 학기말 프로젝트 시작</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">심화 개관: 커널 내부, 저전력, 멀티코어</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>19~23장</td>
+<td>준비·지연 리스트, tickless idle, SMP, 종합 프로젝트</td>
+<td>슬립 시간과 배터리 수명을 계산한다 · 학기말 프로젝트 발표</td>
+</tr>
+</tbody>
+</table></div>
+<h2>프로젝트</h2>
+<ul>
+<li>프로젝트 1 · 디지털 시계·스톱워치(5장) — 태스크와 시간 관리만으로 만든다. 10분 동안의 시간 오차가 틱 한 개 이내여야 한다.</li>
+<li>프로젝트 2 · 디지털 도어락(13장) — II부의 통신·동기화 수단을 고르고, 고른 이유를 보고서에 쓴다.</li>
+<li>학기말 프로젝트 — DC 모터 속도 제어기의 나쁜 초기 버전을 측정·분석·수정하거나(18장), 환경 모니터링 데이터 로거의 v1 과 v2 를 만든다(22장). 보드가 없으면 가짜 BSP 와 시뮬레이터 포트로 진행한다.</li>
+</ul>
+</main>
+</body>
+</html>

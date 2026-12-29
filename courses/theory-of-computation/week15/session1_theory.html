@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 · NP-완전성과 다항 시간 환원 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>15주차 · NP-완전성과 다항 시간 환원</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 다항 시간 환원, NP-완전의 정의, Cook–Levin 정리(진술과 증명 개요), SAT → 3SAT → 독립 집합 → 정점 덮개·클릭</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="3CNF — 절 4개, 변수 3개 · 환원 — 절마다 삼각형, 모순 간선 · 그래프 — 크기 4 독립 집합이 있다"><figcaption>식이 만족 가능한 것과 변환한 그래프에 크기 k인 독립 집합이 있는 것이 같도록 다항 시간에 바꿉니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>다항 시간 환원과 NP-완전을 정의하고, 환원의 방향이 뜻하는 바를 설명한다.</li>
+<li>3SAT를 독립 집합 문제로 환원하고 양방향의 옳음을 증명한다.</li>
+<li>새 문제가 NP-완전임을 보이는 증명의 두 부분을 빠짐없이 쓴다.</li>
+</ul>
+<h2>이론 1교시 · NP-완전성</h2>
+<p>A가 B로 <strong>다항 시간 환원</strong>된다(A ≤p B)는 것은 다항 시간에 계산되는 함수 f가 있어서 모든 w에 대해 w ∈ A ⇔ f(w) ∈ B라는 뜻이다. 13주차의 사상 환원에 "f가 다항 시간"이라는 조건을 더한 것이다. <strong>정리:</strong> A ≤p B이고 B ∈ P이면 A ∈ P이다. 또 ≤p는 추이적이다(다항식의 합성은 다항식).</p>
+<p>B가 <strong>NP-난해</strong>하다는 것은 NP의 모든 A에 대해 A ≤p B라는 뜻이다. B가 <strong>NP-완전</strong>하다는 것은 (1) B ∈ NP이고 (2) B가 NP-난해하다는 뜻이다. <strong>정리:</strong> NP-완전 문제 하나가 P에 속하면 P = NP이다. 따라서 P ≠ NP라면 NP-완전 문제에는 다항 시간 알고리즘이 없다.</p>
+<p><strong>정리(Cook–Levin).</strong> SAT는 NP-완전이다.</p>
+<p>증명 개요(스케치). SAT ∈ NP는 지난주에 보았다. NP-난해성: A ∈ NP를 n^k 시간에 판정하는 비결정적 TM N과 입력 w에 대해, N의 수락 계산을 n^k × n^k 칸의 표(행마다 형상 하나)로 보고 "칸 (i, j)에 기호 s가 있다"는 변수를 둔다. 각 칸에 기호가 정확히 하나, 첫 행이 시작 형상, 이웃한 두 행의 모든 2 × 3 창이 N의 전이와 맞음, 어딘가에 수락 상태가 있음을 식으로 쓰면, 그 식은 N이 w를 수락할 때에만 만족 가능하고 크기는 n의 다항식이다. 세부는 이 과목에서 생략한다.</p>
+<p>이 정리 덕분에 그다음부터는 쉬워진다. <strong>B가 NP-완전임을 보이려면 (1) B ∈ NP와 (2) 이미 NP-완전인 어떤 A에 대해 A ≤p B를 보이면 된다.</strong> 방향은 13주차와 같다. 어렵다고 아는 문제 <strong>에서</strong> 새 문제 <strong>로</strong> 환원한다. 반대 방향 B ≤p SAT는 B ∈ NP이면 항상 성립하므로 B가 어렵다는 것을 알려 주지 않는다.</p>
+<h2>이론 2교시 · 환원의 사슬</h2>
+<p><strong>SAT ≤p 3SAT.</strong> 3SAT는 모든 절의 리터럴이 정확히 3개인 CNF 식의 만족 가능성 문제다. (임의의 식을 CNF로 바꾸는 부분은 새 변수를 도입해 다항 크기로 할 수 있으며 여기서는 생략한다.) 긴 절은 새 변수로 쪼갠다: (l1 ∨ l2 ∨ l3 ∨ l4)를 (l1 ∨ l2 ∨ z) ∧ (¬z ∨ l3 ∨ l4)로. 짧은 절은 리터럴을 되풀이해 3개로 맞춘다. 바뀐 식은 원래 식과 논리적으로 동치는 아니지만 <strong>만족 가능성이 같다</strong>. 환원에 필요한 것은 그것뿐이다.</p>
+<p><strong>3SAT ≤p INDEPENDENT-SET.</strong> INDEPENDENT-SET = {⟨G, k⟩ | G에 서로 이웃하지 않는 정점 k개가 있다}. 절이 m개인 φ에서 G를 만든다: 절마다 리터럴 3개를 정점으로 하는 삼각형을 만들고, 서로 모순인 리터럴(x와 ¬x) 사이에 간선을 긋고, k = m으로 둔다. 정점 3m개이므로 다항 시간이다.</p>
+<p>(⇒) φ를 만족하는 배정이 있으면 절마다 참인 리터럴을 하나씩 고른다. 서로 다른 삼각형에서 하나씩이고, 둘 다 참인 리터럴은 모순일 수 없으므로 독립 집합이다. (⇐) 크기 m인 독립 집합은 삼각형마다 많아야 하나를 가지므로 정확히 하나씩 가진다. 고른 리터럴 사이에 모순이 없으므로 그것들을 참으로 하는 배정이 있고(남은 변수는 아무 값), 모든 절에 참인 리터럴이 있다.</p>
+<p><strong>INDEPENDENT-SET ≤p VERTEX-COVER, CLIQUE.</strong> S가 독립 집합 ⇔ V − S가 정점 덮개(모든 간선의 한 끝 이상을 포함)이므로 ⟨G, k⟩ ↦ ⟨G, |V| − k⟩. 또 S가 G의 독립 집합 ⇔ S가 여그래프의 클릭이다. 세 문제 모두 NP에 속하므로 NP-완전이다. Algorithm Lab의 NP-완전성 주차가 여기서 이어진다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>φ = (x1 ∨ x2 ∨ x3) ∧ (¬x1 ∨ ¬x2 ∨ x3) ∧ (x1 ∨ ¬x2 ∨ ¬x3) ∧ (¬x1 ∨ x2 ∨ ¬x3). 그래프는 정점 12개, 간선 24개(삼각형 간선 12개 + 모순 간선 12개), k = 4다.</li>
+<li>크기 4인 독립 집합의 예: 1절의 x1, 2절의 ¬x2, 3절의 x1, 4절의 ¬x3. 여기서 배정 x1 = 참, x2 = 거짓, x3 = 거짓을 얻고 네 절을 모두 만족한다. 나머지 정점 8개는 정점 덮개다(12 − 4).</li>
+<li>세 변수의 부호 조합 8가지를 모두 절로 넣은 식은 만족 불가능하다(어떤 배정이든 그 배정을 정확히 거짓으로 만드는 절이 있다). 그래프는 정점 24개, 간선 72개(삼각형 24개 + 모순 48개), k = 8이고 크기 8인 독립 집합은 없다.</li>
+<li>φ의 앞 두 절만 쓰면 정점 6개, 간선 8개, k = 2이고 독립 집합 {1절의 x1, 2절의 ¬x2}가 있다.</li>
+</ol>
+<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
+</main>
+</body>
+</html>

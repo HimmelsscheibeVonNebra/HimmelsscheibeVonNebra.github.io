@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 코드베이스 지도: 공개 API와 8계층 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 코드베이스 지도: 공개 API와 8계층</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>src/util.c</code>에서 <code>sqlite3PutVarint</code>와 <code>sqlite3GetVarint</code>를 찾아 읽는다. 0, 127, 128, 300을 종이에서 varint로 바꾼 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 대조한다. <code>lab.py</code>는 C 코드의 빠른 경로(1·2바이트 특수 처리)를 생략하고 규칙만 옮긴 모형이다. 결과 바이트는 같다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>VALUES</code>에 16383, 16384, 2097151, 2097152를 넣어 길이가 바뀌는 경계를 확인하고, n바이트 varint가 담을 수 있는 가장 큰 값을 n=1~8에 대해 표로 적는다.</li>
+<li><code>80 7f</code>처럼 가장 짧지 않은 꼴을 세 개 더 만들어 <code>get_varint</code>가 어떤 값을 돌려주는지 기록한다. <code>put_varint</code>가 이런 꼴을 만들지 않는 이유를 한 문장으로 적는다.</li>
+<li><code>put_varint(300) + put_varint(2)</code>처럼 varint 세 개(페이로드 길이 1000, rowid 70000, 헤더 길이 3)를 이어 붙이고, <code>get_varint</code>를 세 번 불러 값과 읽은 길이를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>n바이트(n≤8)의 최댓값은 2^(7n)−1이다. 1바이트 127, 2바이트 16383, 3바이트 2097151이고 8바이트는 2^56−1이다. 9바이트는 앞의 56비트에 마지막 8비트를 더해 64비트 전체를 담는다. <code>81 80 00</code>은 16384다. <code>80 7f</code>는 127로 읽히지만 <code>put_varint</code>는 값이 0인 윗자리 묶음을 적지 않으므로 항상 가장 짧은 꼴만 만든다. 과제 3의 세 varint는 <code>87 68</code>, <code>84 a2 70</code>, <code>03</code>이고 읽은 길이는 2, 3, 1이다.</p>
+<h2>제출물</h2>
+<p>길이 경계 표, 짧지 않은 꼴 세 개의 해독 결과, 과제 3의 바이트열과 해독 기록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

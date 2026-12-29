@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 레지스터와 데이터 이동 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 레지스터와 데이터 이동</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>PROGRAM</code> 의 열한 줄을 읽고 줄마다 <code>eax</code>·<code>ebx</code>·<code>ecx</code>·<code>edx</code> 의 값을 종이에 16진수 8자리로 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 한 줄씩 대조한다. 모형은 네 레지스터와 다섯 명령만 다루는 단순화한 것이다. 실제 기계에서의 확인은 Assembly Lab 02장의 <code>subregs</code>·<code>lea</code> 예제에서 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PROGRAM</code> 을 <code>mov eax, 0xffffffff</code> / <code>mov al, 0</code> / <code>mov ah, 0x12</code> / <code>mov ax, 0x5678</code> 로 바꾸고 줄마다의 <code>eax</code> 를 예측한 뒤 실행한다. 아래쪽의 <code>assert</code> 는 새 값에 맞게 고치거나 지운다.</li>
+<li><code>mov ebx, 0</code> / <code>mov bx, 0x8000</code> 뒤에 <code>movzx ecx, bx</code> 와 <code>movsx ecx, bx</code> 의 결과를 견주고, <code>mov bl, 0x7f</code> 뒤에 <code>movzx ecx, bl</code> 과 <code>movsx ecx, bl</code> 이 같은 까닭을 적는다.</li>
+<li><code>eax = 7</code> 에서 <code>lea</code> 한 번으로 3배, 5배, 9배를 만드는 명령을 쓰고 결과를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 <code>eax</code> 는 차례로 <code>0xffffffff</code>, <code>0xffffff00</code>, <code>0xffff1200</code>, <code>0xffff5678</code> 이다. 과제 2에서 <code>bx = 0x8000</code> 이면 <code>movzx</code> 는 <code>0x00008000</code>, <code>movsx</code> 는 <code>0xffff8000</code> 이다. <code>bl = 0x7f</code> 는 부호 비트가 0 이므로 둘 다 <code>0x0000007f</code> 다. 과제 3은 <code>lea eax, [eax+eax*2]</code> 로 21, <code>[eax+eax*4]</code> 로 35, <code>[eax+eax*8]</code> 로 63 이다. 배율이 1·2·4·8 뿐이므로 <code>lea</code> 한 번으로 만들 수 있는 배수는 2, 3, 4, 5, 8, 9 다.</p>
+<h2>제출물</h2>
+<p>따라 하기의 예측표와 실행 결과, 과제 1~3의 명령 열과 결과 값을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 식 파서: 우선순위와 결합 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 식 파서: 우선순위와 결합</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week03.pdf</code> 기초 이론(식에 가족관계를 그리기, 어떤 계산을 먼저 묶을까), 실험 03.02·03.04·03.07 · <code>SPEC.md</code>의 <code>expr</code> 문법, <code>minicc/parse.py</code>의 <code>expr</code>·<code>prefix</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — 20-8-3 · 트리 — ((20-8)-3), 루트는 둘째 - · 값 — 9 (오른쪽부터 묶으면 15)"><figcaption>파서는 우선순위와 결합 방향에 따라 연산자의 부모와 자식을 정하고, 그 구조가 계산 순서가 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>식을 완전 괄호식과 트리로 바꿔 쓰고 루트 연산자를 가려낸다.</li>
+<li>우선순위와 왼쪽 결합이 문법 규칙의 어느 부분에서 나오는지 설명한다.</li>
+<li>트리를 자식부터 계산해 값을 구한다.</li>
+</ul>
+<h2>이론 1교시 · 식에 부모와 자식을 정하기</h2>
+<p><strong>AST(추상 구문 트리)</strong>는 글자의 위치가 아니라 연산의 부모와 자식을 적는다. <code>2+3*4</code>의 루트는 <code>+</code>이고 <code>*</code>는 그 오른쪽 자식이다. 계산은 자식부터 하므로 트리의 모양이 곧 계산 순서다. 괄호는 묶는 범위를 정하고 나면 할 일이 끝나므로 트리에 남지 않는다.</p>
+<p>MiniC의 식 문법은 층으로 되어 있다.</p>
+<pre><code class="language-ebnf">eq     = rel  { ('==' | '!=') rel } ;
+rel    = sum  { ('&lt;' | '&lt;=' | '&gt;' | '&gt;=') sum } ;
+sum    = prod { ('+' | '-') prod } ;
+prod   = prefix { ('*' | '/' | '%') prefix } ;
+prefix = ('+' | '-' | '!') prefix | atom ;
+atom   = number | id | id '(' [expr {',' expr}] ')' | '(' expr ')' ;
+</code></pre>
+<p><strong>우선순위</strong>는 층의 깊이다. <code>sum</code>은 <code>prod</code>를 재료로 삼으므로 곱셈이 먼저 묶여 덧셈의 자식이 된다. 같음(<code>==</code>)이 가장 바깥, 그 안에 관계(<code>&lt;</code>), 덧셈, 곱셈, 단항 연산 순이다. 그래서 <code>1+2&lt;4==1</code>은 <code>((1+2)&lt;4)==1</code>이다.</p>
+<h2>이론 2교시 · 같은 순위는 왼쪽부터</h2>
+<p><strong>결합 방향</strong>은 규칙의 반복 <code>{ … }</code>에서 나온다. <code>sum</code>은 <code>prod</code> 하나를 읽은 뒤, 다음 토큰이 <code>+</code>나 <code>-</code>인 동안 <code>prod</code>를 하나씩 더 읽어 지금까지의 결과를 왼쪽 자식으로 삼는다. 따라서 <code>20-8-3</code>은 <code>(20-8)-3</code>이고 값은 9다. 오른쪽부터 묶은 <code>20-(8-3)</code>은 15다. 덧셈과 곱셈은 어느 쪽으로 묶어도 값이 같아 차이가 드러나지 않으므로, 결합 방향을 시험할 때는 뺄셈이나 나눗셈을 쓴다.</p>
+<p>단항 연산은 <code>prefix</code>가 자기 자신을 다시 불러 처리한다. <code>-2*3</code>은 <code>(-2)*3</code>이고, <code>- -5</code>처럼 여러 개가 이어질 수 있다. <code>atom</code>의 괄호는 가장 낮은 층 <code>expr</code>로 되돌아가므로 괄호 안에서는 순위가 처음부터 다시 시작한다.</p>
+<p>값을 구하는 규칙도 <code>SPEC.md</code>를 따른다. 비교와 <code>!</code>의 결과는 0 또는 1이다. 나눗셈은 0 쪽으로 버리고 나머지는 <code>a - (a/b)*b</code>다. 따라서 <code>-13/4</code>는 −3이고 <code>-13%4</code>는 −1이다.</p>
+<p>각 층의 함수는 자기 연산자가 아닌 토큰을 만나면 소비하지 않고 돌아간다. <code>)</code>, <code>,</code>, <code>;</code>는 식의 어느 층에도 속하지 않으므로 식은 그 앞에서 끝나고, 그 토큰은 식을 부른 쪽이 처리한다. 이 약속은 10주차에 파서를 직접 구현할 때 다시 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>20-8-3</code> → <code>((20-8)-3)</code> = 9. <code>20-(8-3)</code> → <code>(20-(8-3))</code> = 15. 두 트리 모두 루트는 <code>-</code>지만 자식이 다르다.</li>
+<li><code>8-3*2</code> → <code>(8-(3*2))</code> = 2. 루트는 <code>-</code>다. <code>18/3*2</code> → <code>((18/3)*2)</code> = 12. 루트는 <code>*</code>다.</li>
+<li><code>1+2&lt;4==1</code> → <code>(((1+2)&lt;4)==1)</code> = 1. 루트는 <code>==</code>다.</li>
+<li><code>-2*3</code> → <code>((-2)*3)</code> = −6. <code>7%4-(-13/4)</code> → <code>((7%4)-((-13)/4))</code> = 3 − (−3) = 6.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

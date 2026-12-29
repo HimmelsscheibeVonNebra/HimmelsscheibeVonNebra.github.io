@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · PostGIS 구조와 지오메트리 타입 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · PostGIS 구조와 지오메트리 타입</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 2의 머리 8바이트를 손으로 조립한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 두 도형의 바이트 수, 머리 16진수, <code>gflags</code>, SRID, 상자를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>serialize</code>가 <code>gserialized2_from_lwgeom</code>의 뼈대이고, <code>dump_header</code>는 설계 문서의 시연 함수 <code>ST_DumpHeader</code>가 하려는 일(머리를 읽어 버전·플래그·SRID를 보여 주기)이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>점의 SRID를 3857로 바꾸고 머리 8바이트를 먼저 손으로 구한 뒤 확인한다.</li>
+<li>선을 두 점짜리 <code>[(0, 0), (127.1, 5)]</code>로 바꾸고 바이트 수와 <code>gflags</code>를 기록한다. 상자가 왜 없는지 적는다.</li>
+<li><code>typmod(LINETYPE, 5186)</code>을 계산하고, 그 정수에서 SRID와 타입을 다시 꺼내는 식을 써서 확인한다. Z가 있는 점(<code>has_z=1</code>)의 typmod는 얼마가 달라지는지도 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>3857은 <code>0x000F11</code>이므로 머리는 <code>80 00 00 00 00 0f 11 40</code>이다. 두 점짜리 선은 8 + 8 + 32 = 48바이트이고 <code>gflags</code>는 <code>0x40</code>, 머리는 <code>c0 00 00 00 00 14 42 40</code>이다. 두 점이면 좌표가 곧 상자이므로 따로 저장해 얻는 것이 없다. <code>typmod(LINETYPE, 5186)</code>은 <code>(5186 &lt;&lt; 8) | (2 &lt;&lt; 2) = 1327624</code>이고, SRID는 <code>(typmod &amp; 0x0FFFFF00) &gt;&gt; 8</code>, 타입은 <code>(typmod &amp; 0xFC) &gt;&gt; 2</code>로 꺼낸다. Z가 있으면 비트 1이 켜져 값이 2 커진다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 머리 바이트와 계산 과정, 과제 3의 식과 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

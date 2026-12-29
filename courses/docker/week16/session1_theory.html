@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 · 미니 런타임 발표: 권한 축소 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>16주차 · 미니 런타임 발표: 권한 축소</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 6.2절(미니 런타임 발표), 13·14장 실습 · <code>ch13-runc-namespaces/labs/minirun/main.go</code>, <code>runc/libcontainer/standard_init_linux.go</code>, <code>runc/libcontainer/init_linux.go</code>, <code>runc/libcontainer/seccomp/</code>, <code>runc/libcontainer/capabilities/</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="스펙 — capability와 seccomp · 순서 — 축소한 뒤 execve · 판정 — 허용 또는 거부"><figcaption>미니 런타임은 격리를 만든 뒤 권한을 내려놓고 나서야 사용자 프로그램을 실행합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>자기 재실행 방식의 미니 런타임이 하는 일을 시스템 콜 순서로 설명한다.</li>
+<li>capability 집합과 seccomp 프로파일에서 시스템 콜 하나의 허용 여부를 판정한다.</li>
+<li>init이 <code>execve</code> 직전에 권한을 내려놓는 순서와 그 이유를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 미니 런타임이 하는 일</h2>
+<p>과목 폴더의 <code>minirun</code>은 Go 100줄 남짓의 교육용 런타임이다. 부모(<code>run</code>)는 자기 자신(<code>/proc/self/exe</code>)을 <code>child</code> 모드로 다시 실행하면서 <code>clone(2)</code>에 <code>CLONE_NEWUTS | CLONE_NEWPID | CLONE_NEWNS</code>를 준다. 자식은 태어날 때부터 새 namespace 안에 있으므로 <code>unshare</code>나 <code>setns</code>가 필요 없고, 그래서 C 코드 없이도 된다. runc가 그렇게 하지 않는 이유는 14주차에서 봤다. user namespace의 매핑 시점과 기존 namespace에 들어가는 경우까지 다뤄야 하기 때문이다.</p>
+<p>자식은 새 PID namespace의 1번으로서 다음을 차례로 한다.</p>
+<pre><code class="language-go">syscall.Sethostname([]byte(&quot;minirun&quot;))
+syscall.Mount(&quot;&quot;, &quot;/&quot;, &quot;&quot;, syscall.MS_SLAVE|syscall.MS_REC, &quot;&quot;)      // 전파 차단
+syscall.Mount(rootfs, rootfs, &quot;&quot;, syscall.MS_BIND|syscall.MS_REC, &quot;&quot;) // 새 루트를 마운트 지점으로
+syscall.PivotRoot(&quot;.&quot;, &quot;.&quot;)
+syscall.Unmount(&quot;.&quot;, syscall.MNT_DETACH)                              // 옛 루트 분리
+syscall.Mount(&quot;proc&quot;, &quot;/proc&quot;, &quot;proc&quot;, 0, &quot;&quot;)
+syscall.Exec(path, os.Args[3:], env)                                  // 같은 PID가 사용자 프로그램이 된다
+</code></pre>
+<p>이것은 runc의 create와 start를 한 번에 하는 셈이다. exec FIFO가 없으므로 바깥에서 끼어들 틈이 없고, cgroup과 권한 축소도 없다. 발표 과제는 여기에 cgroup v2 메모리 제한(15주차)과 capability 축소를 더하는 것이다.</p>
+<h2>이론 2교시 · 권한을 내려놓는 순서</h2>
+<p>capability는 root 권한을 항목으로 쪼갠 것이다. Docker는 기본으로 14개만 남긴다(<code>CHOWN</code>, <code>DAC_OVERRIDE</code>, <code>FSETID</code>, <code>FOWNER</code>, <code>MKNOD</code>, <code>NET_RAW</code>, <code>SETGID</code>, <code>SETUID</code>, <code>SETFCAP</code>, <code>SETPCAP</code>, <code>NET_BIND_SERVICE</code>, <code>SYS_CHROOT</code>, <code>KILL</code>, <code>AUDIT_WRITE</code>). 이 목록은 Docker 문서의 기본값이며, 대상 버전의 정의는 <code>moby/daemon/pkg/oci/</code>와 <code>moby/daemon/internal/capabilities/</code>에서 확인한다. <code>--cap-drop</code>은 빼고 <code>--cap-add</code>는 더한다. <code>mount</code>나 <code>sethostname</code>에 필요한 <code>SYS_ADMIN</code>은 기본 목록에 없다.</p>
+<p>seccomp 프로파일은 JSON이다. 기본 동작(<code>defaultAction</code>)이 거부이고, 허용할 시스템 콜 이름을 규칙으로 나열한다. 규칙에는 조건을 달 수 있어서, 특정 capability를 가진 컨테이너에만 허용되는 시스템 콜이 있다. 필터는 시스템 콜에 진입하는 순간 먼저 평가되고, 통과한 뒤에 커널이 capability를 검사한다. 두 층은 독립이어서 하나를 풀어도 다른 하나가 막는다.</p>
+<p><code>linuxStandardInit.Init()</code>의 후반부 순서는 가려진 경로와 읽기 전용 경로 → <code>no_new_privs</code> → 부모에 준비 완료 통지 → capability 축소와 uid/gid 변경(<code>finalizeNamespace()</code>) → exec FIFO 대기 → <code>execve</code>다. seccomp 적재 시점은 두 가지다. <code>no_new_privs</code>가 꺼져 있으면 권한 축소 <strong>전에</strong> 적재한다. 필터를 적재하려면 <code>no_new_privs</code>가 켜져 있거나 <code>CAP_SYS_ADMIN</code>이 있어야 하기 때문이다. <code>no_new_privs</code>가 켜져 있으면 가능한 한 늦게, <code>execve</code> 직전에 적재한다. 필터가 runc 자신의 준비 작업에 쓰이는 시스템 콜까지 막지 않게 하려는 것이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>기본 컨테이너(capability 14개, 기본 필터)에서 <code>read</code>와 <code>chown</code>은 허용, <code>mount</code>와 <code>reboot</code>는 seccomp에서 거부된다.</li>
+<li><code>--cap-drop ALL</code>이면 capability가 0개이고 <code>chown</code>이 capability 검사에서 거부된다. <code>--cap-drop ALL --cap-add NET_BIND_SERVICE</code>의 집합은 <code>{NET_BIND_SERVICE}</code> 하나다.</li>
+<li><code>--cap-add SYS_ADMIN</code>(15개)이면 조건부 규칙이 켜져 <code>mount</code>가 허용된다. <code>seccomp=unconfined</code>만 주면 <code>mount</code>는 필터를 지나지만 capability에서 거부된다.</li>
+<li><code>--privileged</code>는 모형의 capability 20개를 모두 갖고 필터가 없어 네 시스템 콜이 모두 허용된다. "capability 축소 → seccomp 적재"는 <code>no_new_privs</code> 없이 불가능한 순서로 판정된다.</li>
+</ol>
+<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a> · <a href="../week17/session1_theory.html">17주차 →</a></p>
+</main>
+</body>
+</html>

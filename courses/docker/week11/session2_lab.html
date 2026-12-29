@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 네트워킹 2: 포트 매핑, 방화벽, DNS · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 네트워킹 2: 포트 매핑, 방화벽, DNS</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>패킷 하나를 (프로토콜, 출발지 주소, 출발지 포트, 목적지 주소, 목적지 포트)로 적는다. 외부 요청, 그 응답, 컨테이너가 외부로 보내는 패킷의 세 경우에 어느 칸이 어디서 바뀌는지 먼저 채우고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>Nat</code>는 DNAT 표와 conntrack 표를 딕셔너리로 둔 모형이다. 체인의 실제 이름과 규칙 문법, FORWARD의 허용 규칙, <code>docker-proxy</code>와 hairpin, 포트 재작성이 필요한 경우는 다루지 않는다. 주소는 문서용 예시 대역을 썼다. 리눅스 VM이 있으면 컨테이너를 띄우기 전후의 <code>iptables-save</code> 또는 <code>nft list ruleset</code>을 비교한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>nat.publish("udp", 8080, "172.17.0.2", 53)</code>을 추가해 TCP 8080과 함께 등록되는지 확인하고 DNAT 표의 항목 수를 기록한다.</li>
+<li>서로 다른 클라이언트 <code>198.51.100.7:51000</code>과 <code>198.51.100.8:51000</code>이 같은 8080번으로 접속할 때 conntrack 항목 수를 기록하고, 두 응답이 섞이지 않는 이유를 적는다.</li>
+<li><code>172.18.0.2</code>에서 외부로 나가는 패킷을 <code>outbound</code>에 넣어 결과를 확인하고, 사용자 정의 브리지도 MASQUERADE되도록 <code>BRIDGE_PREFIX</code>를 여러 대역의 목록으로 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>포트 예약의 열쇠는 (프로토콜, 포트)이므로 UDP 8080은 TCP 8080과 충돌하지 않고, 실습 코드 끝에 추가하면 DNAT 표는 TCP 8080, TCP 8081, UDP 8080의 3개 항목이 된다. 두 클라이언트는 출발지 주소가 달라 conntrack 항목이 2개로 따로 생기고, 응답은 자기 항목으로만 복원된다. 수정 전에는 <code>172.18.0.2</code>의 패킷이 출발지 그대로 나간다. 모형이 <code>172.17.</code> 대역만 알기 때문이다. 목록으로 고치면 <code>203.0.113.10</code>으로 바뀐다. 실제로는 브리지 네트워크마다 그 서브넷에 대한 규칙이 따로 만들어진다.</p>
+<h2>제출물</h2>
+<p>세 경우의 패킷 표, 과제별 출력, "기본 bridge에서 이름 조회가 안 되는 이유"를 코드에서 찾는 계획 두세 문장을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 백엔드란 무엇인가 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 백엔드란 무엇인가</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>먼저 판서 예제의 주소 네 개를 종이에 스킴·호스트·포트·경로·쿼리로 나누고, 각 요청의 상태 코드를 예상한다. 그다음 위의 실행 버튼으로 lab.py를 돌려 분해 표와 응답 줄을 예상과 비교한다. lab.py의 <code>@get("/")</code> 는 FastAPI의 <code>@app.get("/")</code> 가 하는 등록을 딕셔너리 <code>ROUTES</code> 로 줄인 모형이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 컴퓨터에서는 <code>curl -v https://example.com</code> 으로 요청 줄(<code>&gt;</code> 로 시작)과 응답 줄(<code>&lt;</code> 로 시작)을 구분해 읽고, 가상 환경에 FastAPI를 설치한 뒤 이론 교안의 <code>main.py</code> 를 <code>uvicorn main:app --reload</code> 로 실행해 <code>/</code>, <code>/health</code>, <code>/docs</code> 를 연다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>lab.py에 <code>/about</code> 경로를 추가해 서비스 이름과 본인 학번을 돌려주게 하고, <code>URLS</code> 에 그 주소를 넣어 상태 코드와 <code>content-length</code> 를 기록한다. 같은 경로를 FastAPI <code>main.py</code> 에도 추가한다.</li>
+<li><code>split_url("https://example.com:8443/a/b?x=1&amp;y=2")</code> 와 <code>split_url("http://localhost")</code> 의 결과를 먼저 예상한 뒤 실행해 비교한다.</li>
+<li><code>handle("POST", ".../health")</code> 의 결과를 기록한다. 같은 요청을 실제 FastAPI 서버에 <code>curl -i -X POST http://127.0.0.1:8000/health</code> 로 보내 상태 코드를 비교하고, 차이가 나는 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 등록된 <code>/</code> 와 <code>/health</code> 는 200, <code>/shows</code> 와 <code>/nope</code> 는 404다. <code>https://example.com:8443/a/b?x=1&amp;y=2</code> 는 포트 8443, 경로 <code>/a/b</code>, 쿼리 <code>{'x': '1', 'y': '2'}</code> 이고, <code>http://localhost</code> 는 포트 80, 경로 <code>/</code> 다. 모형은 <code>(메서드, 경로)</code> 쌍이 표에 없으면 모두 404로 답하지만, FastAPI는 경로는 있는데 메서드만 다를 때 405 Method Not Allowed를 돌려준다. 프레임워크가 "주소가 없다"와 "그 주소에 그 동작이 없다"를 구분해 준다는 뜻이다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 실행 결과와 설명을 제출한다. 프로젝트 저장소에는 <code>README.md</code>(기능 목록 표, 실행 방법), <code>requirements.txt</code>, <code>.gitignore</code>, <code>/</code>·<code>/health</code>·<code>/about</code> 에 응답하는 <code>main.py</code> 를 첫 커밋으로 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

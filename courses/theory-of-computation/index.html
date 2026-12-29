@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계산 이론·오토마타 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>계산 이론·오토마타</h1>
+<h2>교재와 구성</h2>
+<p>특정 교재의 판본에 묶지 않고, 학부 계산 이론 과목의 표준 순서를 따른다: 정규 언어(유한 오토마타, 정규 표현식) → 문맥 자유 언어(문법, 푸시다운 오토마타) → 계산 가능성(튜링 기계, 결정 불가능성, 환원) → 계산 복잡도(P, NP, NP-완전성, 공간 복잡도 개관). 각 주차의 "범위"에는 읽을 주제의 이름만 적는다. 같은 주제를 다루는 계산 이론 교재라면 어느 것으로든 따라올 수 있다.</p>
+<p>정리는 조건과 양화사(모든·어떤)를 빠짐없이 적고, 증명을 줄여서 보일 때는 "스케치"라고 밝힌다. 포털의 이산수학(집합·함수·귀납법·그래프)을 선수 지식으로 쓰고, 컴파일러 과목(DFA로 하는 어휘 분석, 문법과 파싱)과 Algorithm Lab의 NP-완전성 주차로 이어진다.</p>
+<p>실습은 매주 Python 표준 라이브러리만 쓰는 작은 시뮬레이터나 검사기(<code>lab.py</code>)를 브라우저에서 실행하고, 입력을 바꿔 가며 이론 시간의 정의와 구성을 확인한다. 길이가 제한된 문자열로 하는 검산은 증명이 아니므로, 증명은 따로 서술한다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — 이산수학(집합, 함수, 관계, 귀납법, 그래프), Python 기초</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — 유한 오토마타·문맥 자유 문법·튜링 기계로 언어를 정의하고 서로 변환한다. 어떤 언어가 정규가 아님, 문맥 자유가 아님, 결정 불가능함을 증명하는 기법을 쓴다. P·NP·NP-완전성을 정의하고 다항 시간 환원을 구성한다.</li>
+<li>평가 초안 — 주차 실습 30%, 증명 과제 20%, 중간 평가 20%, 기말 평가 30%</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">알파벳·문자열·언어와 증명 기법</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>문자열과 언어의 연산, 귀납법·귀류법</td>
+<td>알파벳, 문자열, 언어, 접합과 스타, 증명 기법</td>
+<td>길이 4 이하 문자열을 열거하고 언어 연산의 결과를 센다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">결정적 유한 오토마타</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>DFA의 정의, 정규 언어, 곱 구성</td>
+<td>5-튜플, 확장 전이 함수, 합집합·교집합·여집합</td>
+<td>3의 배수 DFA를 추적하고 곱 구성으로 6의 배수 DFA를 만든다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">비결정적 유한 오토마타와 부분집합 구성</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>NFA, ε-전이, NFA와 DFA의 동치</td>
+<td>비결정성, ε-폐포, 부분집합 구성</td>
+<td>NFA를 시뮬레이션하고 DFA로 바꿔 상태 수를 비교한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">정규 표현식과 유한 오토마타의 동치</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td>정규 표현식, 톰프슨 구성, 상태 제거</td>
+<td>정규식의 정의, 정규식 → NFA, DFA → 정규식</td>
+<td>정규식 → NFA → DFA 파이프라인을 만들어 <code>re</code> 모듈과 대조한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">DFA 최소화와 Myhill–Nerode 정리</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>구별 가능성, 표 채우기, 동치류</td>
+<td>상태의 동치, 최소 DFA의 유일성, Myhill–Nerode 정리</td>
+<td>표 채우기로 6상태 DFA를 3상태로 줄이고 구별 문자열을 찾는다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">정규 언어의 펌핑 보조정리와 닫힘 성질</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>펌핑 보조정리, 닫힘 성질을 쓴 비정규성 증명</td>
+<td>보조정리의 양화사 구조, 증명 게임, 닫힘 성질</td>
+<td>펌핑 게임 검사기로 모든 분해가 깨지는지 확인한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">문맥 자유 문법·유도·모호성</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>CFG, 최좌단 유도, 파스 트리, 모호성</td>
+<td>문법의 4-튜플, 유도, 모호한 문법과 고친 문법</td>
+<td>최좌단 유도를 모두 열거해 모호성을 확인한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">촘스키 정규형과 CYK 알고리즘</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>CNF 변환, CYK 소속 판정</td>
+<td>CNF의 꼴과 변환 단계, 동적 계획법 표</td>
+<td>CYK 표를 채우고 파스 트리 수를 센다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">푸시다운 오토마타와 CFG의 동치</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td>PDA, CFG → PDA, PDA → CFG</td>
+<td>PDA의 6-튜플, 형상, 두 방향의 구성</td>
+<td>PDA 시뮬레이터로 회문과 균형 괄호를 판정한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td>CFL 펌핑 보조정리, 닫힘 성질, 결정 문제</td>
+<td>uvxyz 분해, 교집합·여집합에 닫혀 있지 않음, 공집합 판정</td>
+<td>CFL 펌핑 게임과 문법의 공집합 판정을 실행한다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">튜링 기계와 변형</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>튜링 기계, 형상, 다중 테이프·비결정적 기계</td>
+<td>7-튜플, 인식과 판정, 변형 기계의 동치</td>
+<td>단일 테이프 튜링 기계의 형상을 걸음마다 추적한다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">처치–튜링 논제와 결정 가능·인식 가능 언어</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>알고리즘의 정의, 결정 가능 언어, 인식 가능 언어</td>
+<td>논제의 지위, 기계의 부호화, 판정기와 인식기</td>
+<td>인식기 둘을 번갈아 실행해 판정기를 만든다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">결정 불가능성과 환원</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>대각선 논법, 수락 문제·정지 문제, 사상 환원</td>
+<td>셀 수 없음, A_TM의 결정 불가능성, 환원의 방향</td>
+<td>만능 해석기와 유한 표 위의 대각선 언어를 만든다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">시간 복잡도와 P, NP</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>시간 복잡도, P, NP, 검증기</td>
+<td>점근 표기, 다항 시간, 증명서와 검증</td>
+<td>SAT의 전수 탐색과 검증의 비용을 비교한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">NP-완전성과 다항 시간 환원</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>다항 시간 환원, Cook–Levin 정리, 3SAT에서 그래프 문제로</td>
+<td>NP-완전의 정의, SAT → 3SAT → 독립 집합 → 정점 덮개</td>
+<td>3SAT → 독립 집합 환원을 작은 식에서 양방향으로 확인한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">종합 복습과 공간 복잡도 개관</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>언어 계층 복습, PSPACE, 양화 불 식</td>
+<td>전체 지도, 공간 복잡도, Savitch 정리(진술)</td>
+<td>양화 불 식 평가기의 시간과 공간을 따로 센다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>평가</h2>
+<p>중간 평가는 1~8주차(정규 언어와 문맥 자유 문법), 기말 평가는 전 범위에서 낸다. 증명 과제는 "정규가 아님", "문맥 자유가 아님", "결정 불가능함", "NP-완전함"을 각각 한 번씩 직접 증명하는 네 문제로 구성하고, 가정·양화사·환원의 방향을 정확히 썼는지를 본다.</p>
+</main>
+</body>
+</html>

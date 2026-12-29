@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · ELF, 재배치와 PIC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · ELF, 재배치와 PIC</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>text</code> 의 11바이트와 재배치 항목 둘을 종이에 적고 S, A, P 를 넣어 두 칸의 값을 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 "앞"과 "뒤"의 바이트를 대조한다. 모형은 헤더 하나와 재배치 두 종류만 다루는 단순화한 링커다. 실제 파일은 Assembly Lab 12장의 <code>ehdr</code>·<code>relocs</code> 예제에서 <code>readelf -h</code>, <code>objdump -dr</code>, <code>readelf -r</code> 로 읽는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>header</code> 를 16바이트씩 16진수로 찍고 <code>e_type</code>, <code>e_machine</code>, <code>e_entry</code>, <code>e_phoff</code>, <code>e_ehsize</code> 가 놓인 오프셋과 바이트를 표로 만든다. <code>e_type</code> 을 3 으로 바꾸면 어느 바이트가 달라지는지 확인한다.</li>
+<li><code>bump</code> 의 주소를 <code>0x8048ff0</code>(호출하는 곳보다 앞)으로 바꾸고 <code>call</code> 의 4바이트를 예측한 뒤 실행한다. <code>assert</code> 는 새 값에 맞게 고친다.</li>
+<li><code>text</code> 끝에 <code>c7 05 00 00 00 00 01 00 00 00</code>(<code>mov dword [counter], 1</code>)을 붙이고 알맞은 재배치 항목을 더해 링크한다. 3번 실험(주소를 옮김)에서 달라지는 바이트의 위치가 어떻게 늘어나는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>e_type</code> 은 오프셋 16 의 <code>02 00</code>, <code>e_machine</code> 은 18 의 <code>03 00</code>, <code>e_entry</code> 는 24 의 <code>00 90 04 08</code>, <code>e_phoff</code> 는 28 의 <code>34 00 00 00</code>, <code>e_ehsize</code> 는 40 의 <code>34 00</code> 이다. <code>e_type</code> 을 3 으로 하면 오프셋 16 의 한 바이트만 <code>03</code> 으로 바뀐다. 과제 2: <code>0x8048ff0 − 4 − 0x8049006 = −0x1a</code> 이므로 칸은 <code>e6 ff ff ff</code> 다. 뒤로 가는 호출은 음수 거리다. 과제 3: 붙인 명령은 텍스트의 오프셋 11 에서 시작하고 주소 칸은 오프셋 13 이므로 항목은 <code>(13, "R_386_32", "counter")</code> 이며 결과는 <code>c7 05 10 a0 04 08 01 00 00 00</code> 이다. 주소를 옮기면 달라지는 위치는 2, 3, 4 에 14, 15, 16 이 더해진다. 절대 주소를 쓰는 명령마다 고칠 자리가 하나씩 생긴다.</p>
+<h2>제출물</h2>
+<p>ELF 헤더의 필드 표, 재배치 계산 두 가지(앞으로·뒤로 가는 <code>call</code>), 과제 3의 바이트 열을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18주차 실습 · Docker 밖에서 본 Docker와 종합 과제 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>18주차 실습 · Docker 밖에서 본 Docker와 종합 과제</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>docker run</code>의 경로와 kubelet의 경로를 나란히 세로로 적고, 아래에서부터 같은 칸을 묶는다. 이어서 파드 하나에 컨테이너 둘을 그려 네트워크 namespace를 하나만 두고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 합류 지점과 포트 충돌을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 경로는 프로세스와 플러그인 이름을 줄여 적은 목록이고, 파드는 "포트 표 하나를 나눠 쓰는 딕셔너리"로만 나타냈다. 샌드박스의 namespace가 실제로 어떻게 준비되어 경로로 전달되는지는 <code>containerd/internal/cri/server/</code>에서 확인한다. 파드 주소 <code>10.244.0.5</code>는 예시다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PATHS</code>에 <code>"podman": ["podman", "conmon", "crun"]</code>을 추가하고 <code>docker run</code> 경로와의 <code>common_suffix</code>를 구한다. 프로세스를 하나도 공유하지 않는데도 같은 이미지가 실행되는 이유를 <code>SPEC_OF</code>로 설명한다.</li>
+<li><code>docker run</code> 경로와 dockershim 경로의 공유 구간을 구하고, CRI 경로와의 공유 구간보다 긴 이유를 적는다.</li>
+<li>종합 과제: 1주차의 구조도와 2주차의 시퀀스 다이어그램을 다시 그리고 화살표마다 해당하는 함수 이름을 적는다. 9주차에 낸 그림에서 달라진 곳을 표시한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>Podman 경로와의 공유 구간은 빈 목록이다. 공유하는 것은 프로세스가 아니라 규약이다. 이미지는 image-spec, 내려받기는 distribution-spec, 런타임에 넘기는 번들은 runtime-spec을 따르므로 구현이 달라도 호환된다. dockershim 경로와는 dockerd, containerd tasks 서비스, shim, runc의 4단계를 공유한다. 그 경로에서는 kubelet이 결국 Docker를 통해 실행했기 때문이며, 지금의 CRI 경로는 dockerd를 거치지 않아 공유 구간이 3단계다. 종합 그림에서는 프로세스 경계마다 프로토콜(HTTP, gRPC, ttrpc, 명령 실행)이, 틈마다 그 틈에서 일어나는 일(네트워크 연결)이 적혀 있어야 한다.</p>
+<h2>제출물</h2>
+<p>종합 과제의 구조도와 시퀀스 다이어그램, 과제 1·2의 출력과 설명을 제출한다. 기말 평가로 채점한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

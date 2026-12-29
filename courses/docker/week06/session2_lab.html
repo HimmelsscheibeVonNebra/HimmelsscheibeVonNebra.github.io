@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · exec, attach, logs와 I/O 스트림 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · exec, attach, logs와 I/O 스트림</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>stdout <code>hello\n</code>, stderr <code>oops\n</code>, stdout <code>bye\n</code>을 차례로 보낼 때의 바이트열을 16진수로 직접 적는다. 헤더 세 개의 위치(오프셋 0, 14, 27)를 표시한 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>demux</code>가 설계서 실습의 "20줄짜리 프레임 해석기"다. <code>ring_log</code>는 가득 차면 새로 온 줄을 버리는 것으로 단순화한 모형이다. 실제 버퍼의 정책과 단위는 <code>moby/daemon/logger/ring.go</code>에서 확인한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>stderr로 <code>x</code> 300개를 보내는 프레임의 헤더 8바이트를 손으로 계산하고 <code>frame(STDERR, b"x" * 300)[:8].hex(" ")</code>로 확인한다.</li>
+<li><code>wire</code>를 1바이트씩 끊어 <code>demux</code>에 넣고 조각 수와 복원된 프레임을 기록한다.</li>
+<li><code>ring_log</code>의 <code>max_bytes</code>를 2000으로, 그다음 <code>drain_every</code>를 2와 1로 바꿔 비차단 모드의 기록·유실 줄 수를 표로 만든다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>300은 16진수로 <code>0x012c</code>이므로 헤더는 <code>02 00 00 00 00 00 01 2c</code>다. 1바이트씩 끊으면 조각은 39개이고 결과는 같은 프레임 3개다. 버퍼를 2000바이트로 늘리면 28줄 기록에 2줄 유실, 1000바이트에서 2줄마다 1줄을 쓰면 23줄 기록에 7줄 유실, 줄마다 쓰면 30줄 모두 기록된다. 유실은 버퍼 크기와 드라이버 속도의 함수이며, 차단 모드는 유실 대신 컨테이너의 지연을 택한 것이다.</p>
+<h2>제출물</h2>
+<p>손으로 적은 바이트열, 과제 세 개의 출력, <code>docker logs</code>와 <code>docker attach</code>의 차이를 설명하는 세 문장을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

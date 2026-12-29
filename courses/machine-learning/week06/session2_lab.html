@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · k-최근접 이웃과 차원의 저주 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · k-최근접 이웃과 차원의 저주</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>12개의 점과 질의점 <code>(4.5, 3.8)</code> 을 모눈종이에 찍고, 가까운 다섯 점까지의 거리를 계산해 <code>k = 1, 3, 5</code> 의 예측을 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 거리 표와 예측을 비교한다. 아래쪽의 차원 표에서 비율이 1 에 가까워지는 것을 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>QUERY</code> 를 <code>(3.0, 3.0)</code>(두 무리의 중간)으로 바꿔 가까운 다섯 점과 <code>k = 1, 3, 5, 7</code> 의 예측을 기록한다. k 에 따라 답이 어떻게 바뀌는지 적는다.</li>
+<li>모든 점의 첫째 좌표에 20 을 곱한 자료로 하나 빼기 정확도를 다시 구한다(<code>POINTS</code> 를 만든 뒤 <code>POINTS = [((20 * x, y), c) for (x, y), c in POINTS]</code> 를 넣고, 질의점에 대한 <code>assert</code> 는 지운다). 원래 결과와 비교하고 표준화가 필요한 이유를 설명한다.</li>
+<li>차원 실험의 점 수를 100 에서 1000 으로 늘려 d 별 비율을 기록한다. 점을 10배 늘린 것이 고차원에서 얼마나 도움이 되는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>(3.0, 3.0)</code> 에서 가까운 순서는 <code>(2.5, 2.5)</code> A 0.707, <code>(2.0, 2.5)</code> B 1.118, <code>(4.0, 4.0)</code> B 1.414, <code>(4.5, 3.5)</code> A 1.581, <code>(3.5, 4.5)</code> B 1.581 이다. 예측은 <code>k = 1</code> A, <code>k = 3</code> B, <code>k = 5</code> B, <code>k = 7</code> A 로 오락가락한다. 경계 근처의 점은 k 에 민감하다.</p>
+<p>첫째 좌표에 20 을 곱하면 하나 빼기에서 맞히는 개수가 <code>k = 1, 3, 5, 7</code> 순서로 6, 10, 8, 10 이 된다(원래는 7, 10, 10, 10). 거리가 거의 첫째 좌표만으로 정해져 둘째 좌표의 정보가 버려진다.</p>
+<p>점을 1000개로 늘리면 비율은 d = 1 에서 0.000, d = 2 에서 0.015 로 크게 줄지만 d = 100 에서 0.732, d = 1000 에서 0.891 로 거의 그대로다. 고차원에서는 자료를 10배 늘려도 가까운 이웃이 생기지 않는다.</p>
+<h2>제출물</h2>
+<p>질의점 두 개의 거리 표와 예측, 좌표를 늘리기 전후의 하나 빼기 결과, 차원별 비율 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

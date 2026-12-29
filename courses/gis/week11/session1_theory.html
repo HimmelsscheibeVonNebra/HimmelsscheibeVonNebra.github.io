@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 데이터 교환 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 데이터 교환</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — GeoJSON(RFC 7946), 셰이프파일, 좌표가 든 CSV, 메타데이터와 인코딩 · <code>ST_AsGeoJSON</code>, <code>ST_GeomFromGeoJSON</code>, <code>COPY</code>, <code>shp2pgsql</code>, <code>pgsql2shp</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="받은 CSV — 후보 6행 (lon, lat 열) · 검사 — 빈칸·(0, 0)·순서 뒤바뀜 · 내보내기 — GeoJSON 피처 4개"><figcaption>형식을 바꿀 때마다 좌표 순서, 좌표계, 글자 인코딩, 열 이름이 달라질 수 있으므로 가져온 뒤와 내보낸 뒤에 검사합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>GeoJSON의 구조와 좌표 규칙을 알고 FeatureCollection을 만들고 읽는다.</li>
+<li>셰이프파일의 구성 파일과 제한을 설명한다.</li>
+<li>좌표가 든 CSV에서 SRID·좌표 순서·빈 값의 실수를 검사로 잡아낸다.</li>
+</ul>
+<h2>이론 1교시 · GeoJSON</h2>
+<p>GeoJSON은 도형과 속성을 JSON으로 적는 형식이다. 도형은 <code>{"type": "Point", "coordinates": [경도, 위도]}</code>처럼 적고, 도형에 속성을 붙인 것이 Feature, Feature의 목록이 FeatureCollection이다. RFC 7946의 규칙은 세 가지를 기억한다. 좌표계는 WGS 84 경위도 하나뿐이다. 좌표의 순서는 경도 먼저, 위도 나중이다. 다각형의 바깥 고리는 반시계 방향, 구멍은 시계 방향으로 적는다.</p>
+<pre><code class="language-sql">SELECT json_build_object(
+         'type', 'FeatureCollection',
+         'features', json_agg(json_build_object(
+             'type', 'Feature',
+             'geometry', ST_AsGeoJSON(geom, 6)::json,
+             'properties', json_build_object('id', branchid, 'name', branchname))))
+FROM branch;
+</code></pre>
+<p><code>ST_AsGeoJSON(geom, n)</code>의 n은 소수 자릿수다. 줄이면 파일이 작아지지만 점이 움직인다. 위도 0.001도가 약 111 m이므로 소수 3자리는 수십 미터, 6자리는 약 0.1 m 수준이다. 4326이 아닌 도형은 내보내기 전에 <code>ST_Transform(geom, 4326)</code>을 한다. 읽을 때는 <code>ST_GeomFromGeoJSON</code>을 쓴다. 내보낸 것을 다시 읽어 원본과 견주는 왕복 검사가 가장 확실하다.</p>
+<h2>이론 2교시 · 셰이프파일과 CSV</h2>
+<p>셰이프파일은 파일 여러 개가 한 벌이다. <code>.shp</code>(도형), <code>.shx</code>(색인), <code>.dbf</code>(속성 표)가 반드시 있어야 하고, <code>.prj</code>(좌표계 정의)와 <code>.cpg</code>(글자 인코딩)가 따라온다. 오래된 형식이라 제한이 많다. 한 파일에는 한 종류의 도형만 담고, 열 이름은 10바이트까지이며, <code>.prj</code>가 빠지면 좌표계를 알 수 없고, 인코딩 표시가 없거나 틀리면 한글 속성이 깨진다. PostGIS에는 <code>shp2pgsql</code>(가져오기, <code>-s</code>로 SRID, <code>-W</code>로 인코딩 지정)과 <code>pgsql2shp</code>(내보내기)가 함께 온다. 긴 열 이름은 내보낼 때 잘리므로 왕복한 뒤 열 이름을 견준다.</p>
+<p>CSV는 도형 형식이 아니라 좌표가 숫자 열로 들어 있을 뿐이다. <code>COPY</code>(psql에서는 <code>\copy</code>)로 보통의 테이블에 넣은 뒤 도형 열을 만든다.</p>
+<pre><code class="language-sql">ALTER TABLE candidate ADD COLUMN geom geometry(Point, 4326);
+UPDATE candidate SET geom = ST_SetSRID(ST_MakePoint(lon, lat), 4326)
+WHERE lon IS NOT NULL AND lat IS NOT NULL;
+</code></pre>
+<p>CSV에는 좌표계도, 어느 열이 경도인지도 적혀 있지 않다. 그래서 흔한 잘못 세 가지를 검사한다. 빈칸(NULL), 빈칸을 0으로 채운 (0, 0) — 아프리카 서쪽 바다의 한 점이 된다 —, 경도와 위도가 뒤바뀐 행이다. 한국의 좌표는 경도가 124~132, 위도가 33~39 근처이므로 범위 검사로 뒤바뀐 행을 찾을 수 있다. 값에 쉼표나 따옴표가 든 주소는 따옴표로 감싸고 안쪽 따옴표는 두 번 적는 것이 CSV의 관례다.</p>
+<p><code>lab.py</code>는 과목 실습의 가상 후보지 CSV에서 여섯 행을 뽑아 쓴다. 셰이프파일은 다루지 않고 열 이름의 바이트 수만 센다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>CSV 여섯 행의 진단: 정상 3행, 경도·위도가 뒤바뀐 행 1개(lon 열에 37.5603, lat 열에 126.8254 → 바로잡음), (0, 0) 1행, 좌표 없음 1행. GeoJSON으로 나가는 피처는 4개다.</li>
+<li>첫 피처의 도형은 <code>{"type": "Point", "coordinates": [127.037, 37.5612]}</code>다. 경도가 먼저다. 문서는 699자이고 UTF-8로 811바이트다. 한글 한 글자가 3바이트이기 때문이다.</li>
+<li>좌표를 소수 3자리로 줄이면 네 점 가운데 가장 많이 움직인 점이 56.8 m 움직인다.</li>
+<li>시계 방향 고리 (0 0), (0 2), (3 2), (3 0), (0 0)의 부호 있는 넓이는 −6이다. 뒤집어 반시계로 적는다. 열 이름 <code>branchname</code>은 10바이트로 DBF 제한에 맞고, <code>지점이름</code>은 12바이트, <code>monthly_rent_manwon</code>은 19바이트로 걸린다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

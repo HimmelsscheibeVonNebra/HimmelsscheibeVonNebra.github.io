@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 선형 회귀와 경사하강법 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 선형 회귀와 경사하강법</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 2, 3 을 종이에 다시 계산한다. 시작점의 비용 13.5, 기울기 <code>(−16.8, −5.0)</code>, 첫 걸음 뒤의 <code>(w, b) = (0.84, 0.25)</code> 를 얻었으면 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 0번, 1번, 2번 줄과 비교한다. 출력의 "수치 미분" 줄은 <code>(J(w + h) − J(w − h))/2h</code> 로 구한 값이 기울기 공식과 같은지 보여 준다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>STEPS</code> 를 100 으로 두고 <code>ETA</code> 를 0.01, 0.1, 0.16, 0.17 로 바꿔 100번 뒤의 <code>w</code>, <code>b</code>, <code>J</code> 를 기록한다. 어느 값부터 발산하는지와 이론의 한계 0.169 를 비교한다.</li>
+<li><code>X</code> 를 <code>[-2, -1, 0, 1, 2]</code> 로 바꿔(평균을 뺀 것) <code>ETA = 0.5</code>, <code>STEPS = 30</code> 으로 실행한다. 몇 번 만에 수렴하는지, <code>b*</code> 가 왜 5 가 되는지 적는다.</li>
+<li>원래 자료에 <code>(6, 20)</code> 을 추가하고 <code>STEPS</code> 를 6000 으로 늘린다. 새 <code>w*</code>, <code>b*</code>, <code>J*</code> 를 기록하고 점 하나가 직선을 얼마나 끌어당겼는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>100번 뒤의 값은 <code>ETA = 0.01</code> 에서 <code>(1.3454, 0.6919)</code>, <code>J = 0.42536</code>, 0.1 에서 <code>(0.9959, 1.9538)</code>, <code>J = 0.20091</code>, 0.16 에서 <code>(0.9340, 2.1773)</code>, <code>J = 0.19137</code> 이다. 0.17 에서는 <code>J = 122.08786</code> 으로 발산한다. 한계 0.169 의 바로 양쪽이다.</p>
+<p>평균을 뺀 입력에서는 헤세 행렬이 <code>[[2, 0], [0, 1]]</code> 이 되어 <code>ETA = 0.5</code> 로 <code>w</code> 는 한 걸음에 0.9 에 닿고 <code>b</code> 는 매번 남은 거리가 절반이 된다(2.5, 3.75, …, 10번 뒤 4.9951). <code>x̄ = 0</code> 이므로 <code>b* = ȳ = 5</code> 다. 같은 직선을 <code>x</code> 축만 옮겨 쓴 것이라 <code>w*</code> 와 <code>J*</code> 는 그대로다.</p>
+<p><code>(6, 20)</code> 을 넣으면 <code>Sxy = 46.5</code>, <code>Sxx = 17.5</code>, <code>w* = 2.657</code>, <code>b* = −1.8</code>, <code>J* = 6.1619</code> 가 된다. 제곱 오차는 멀리 떨어진 점 하나에 크게 반응한다.</p>
+<h2>제출물</h2>
+<p>학습률별 기록표, 중심화 전후의 수렴 횟수 비교, 이상점을 넣기 전후의 직선 두 개를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 이벤트 그룹과 태스크 알림·버퍼 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 이벤트 그룹과 태스크 알림·버퍼</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 11장(이벤트 그룹) 11.1~11.9 · 12장(태스크 알림과 스트림·메시지 버퍼) 12.1~12.11</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="대기 조건 — 센서 준비 AND 링크 연결 · 비트 설정 — 0x01 다음에 0x02 · 깨어남 — 두 번째 설정에서, 값 0x03"><figcaption>이벤트 그룹은 여러 사건의 조합을 기다리게 하고, 비트 하나로 여러 태스크를 한꺼번에 깨웁니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>AND 대기와 OR 대기, 종료 시 지우기 옵션에 따라 태스크가 깨어나는지와 반환값을 판정한다.</li>
+<li>태스크 알림으로 세마포어를 대체하고 알림 값의 갱신 방식 다섯 가지를 구분한다.</li>
+<li>큐, 세마포어, 뮤텍스, 이벤트 그룹, 알림, 버퍼 가운데 상황에 맞는 수단을 고른다.</li>
+</ul>
+<h2>이론 1교시 · 이벤트 그룹</h2>
+<p>세마포어와 큐로는 두 가지가 어색하다. "A 와 B 가 모두 일어날 때까지 기다림"과 "한 사건으로 기다리던 태스크 모두를 깨움"이다. 이벤트 그룹은 비트의 묶음(<code>EventBits_t</code>)으로, 비트 하나가 사건 하나를 뜻한다. 쓸 수 있는 비트 수는 틱 타입의 폭에 따라 달라서 16비트 틱이면 8개, 32비트 틱이면 24개다.</p>
+<pre><code class="language-c">#define BIT_SENSOR_READY  (1U &lt;&lt; 0)
+#define BIT_LINK_UP       (1U &lt;&lt; 1)
+
+EventBits_t bits = xEventGroupWaitBits(xEvents,
+                       BIT_SENSOR_READY | BIT_LINK_UP,
+                       pdTRUE,                 /* 돌아올 때 기다린 비트를 지운다 */
+                       pdTRUE,                 /* 모두 설정될 때까지(AND). pdFALSE 면 하나라도(OR) */
+                       pdMS_TO_TICKS(5000));
+if ((bits &amp; (BIT_SENSOR_READY | BIT_LINK_UP)) == (BIT_SENSOR_READY | BIT_LINK_UP)) {
+    start_sending();
+}                                              /* 아니면 타임아웃이다 */
+</code></pre>
+<p>반환값은 조건이 충족되었을 때(또는 시간이 다 되었을 때)의 비트 값이다. 타임아웃으로 돌아와도 값이 오므로 조건을 직접 검사해야 한다. <code>xEventGroupSetBits()</code> 는 조건이 맞은 대기 태스크를 모두 깨운다. 종료 시 지우기를 켜지 않으면 비트가 남아 다음 대기가 곧바로 돌아온다. 여러 태스크가 같은 비트를 기다리면서 각자 지우면 서로의 사건을 없앨 수 있으므로 비트마다 지우는 주체를 정해 둔다. <code>xEventGroupSync()</code> 는 여러 태스크가 각자 준비를 마치고 한 지점에서 함께 출발하게 한다.</p>
+<p>이벤트 그룹은 횟수를 세지 못하고 데이터를 싣지 못한다. ISR 에서 쓰는 <code>xEventGroupSetBitsFromISR()</code> 는 비트를 바로 설정하지 않고 타이머 데몬 태스크에 설정을 맡긴다. 그래서 <code>configUSE_TIMERS</code> 와 <code>INCLUDE_xTimerPendFunctionCall</code> 이 필요하고, 반영은 데몬 태스크가 실행될 때 이루어진다.</p>
+<h2>이론 2교시 · 태스크 알림, 버퍼, 선택표</h2>
+<p>태스크 알림은 중간 객체 없이 태스크에 직접 신호를 보낸다. 태스크마다 32비트 알림 값과 알림 상태(대기 중인 알림이 있는가)가 TCB 에 들어 있다. 객체를 만들 필요가 없어 세마포어보다 빠르고 메모리를 덜 쓴다. <code>xTaskNotifyGive()</code> 는 알림 값을 1 올리고 <code>ulTaskNotifyTake()</code> 는 값이 0 이 아닐 때까지 기다린 뒤, 인자에 따라 값을 0 으로 지우거나(바이너리 세마포어처럼) 1 줄인다(카운팅 세마포어처럼).</p>
+<pre><code class="language-c">vTaskNotifyGiveFromISR(xHandlerTask, &amp;xHigherPriorityTaskWoken);    /* ISR */
+uint32_t ulCount = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);         /* 핸들러 태스크 */
+</code></pre>
+<p><code>xTaskNotify()</code> 는 갱신 방식을 고른다. <code>eSetBits</code> 는 비트를 OR 하고, <code>eIncrement</code> 는 1 올리고, <code>eSetValueWithOverwrite</code> 는 덮어쓰고, <code>eSetValueWithoutOverwrite</code> 는 아직 읽지 않은 알림이 있으면 실패하며, <code>eNoAction</code> 은 값을 바꾸지 않고 깨우기만 한다. 제약도 분명하다. 받는 태스크는 정해진 하나뿐이고, 보내는 쪽은 기다릴 수 없으며, 알림은 큐처럼 쌓이지 않는다.</p>
+<p>스트림 버퍼는 바이트열을, 메시지 버퍼는 길이가 붙은 가변 길이 메시지를 전달한다. UART 수신 ISR 이 바이트를 스트림 버퍼에 쓰고 태스크가 읽는 구조에 맞다. 트리거 레벨은 수신 태스크를 깨우는 데 필요한 바이트 수다. 둘 다 송신자 하나, 수신자 하나를 전제로 만들어졌으므로 여럿이 쓰면 직접 보호해야 한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>필요</th>
+<th>수단</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터를 순서대로 전달, 송신자 여럿</td>
+<td>큐</td>
+</tr>
+<tr>
+<td>최신 값 하나 공유</td>
+<td>길이 1 큐(메일박스)</td>
+</tr>
+<tr>
+<td>사건 발생만 통지, 횟수가 중요</td>
+<td>카운팅 세마포어 또는 알림</td>
+</tr>
+<tr>
+<td>공유 자원 보호</td>
+<td>뮤텍스</td>
+</tr>
+<tr>
+<td>사건의 조합 대기, 여러 태스크에 통지</td>
+<td>이벤트 그룹</td>
+</tr>
+<tr>
+<td>한 태스크에 가장 가볍게 통지</td>
+<td>태스크 알림</td>
+</tr>
+<tr>
+<td>ISR 에서 태스크로 바이트열</td>
+<td>스트림 버퍼</td>
+</tr>
+</tbody>
+</table></div>
+<h2>판서 예제</h2>
+<ol>
+<li>송신 태스크가 <code>0x01 | 0x02</code> 를 AND 로 기다린다. <code>0x01</code> 만 설정되면 깨어나지 않고, <code>0x02</code> 까지 설정되면 반환값 <code>0x03</code> 으로 깨어난다. 종료 시 지우기를 켰으므로 남는 비트는 <code>0x00</code> 이다.</li>
+<li>키 태스크가 <code>0x10 | 0x20 | 0x40</code> 을 OR 로 기다릴 때 <code>0x20</code> 이 설정되면 반환값 <code>0x20</code> 으로 어느 버튼인지 안다.</li>
+<li>세 태스크가 <code>0x80</code> 을 기다릴 때 한 번의 설정으로 셋 다 깨어난다. 종료 시 지우기를 켜면 비트가 <code>0x00</code> 이 되어 늦게 온 네 번째 태스크는 블록하고, 끄면 <code>0x80</code> 이 남아 곧바로 돌아온다.</li>
+<li>AND 대기 중 <code>0x01</code> 만 설정된 채 타임아웃이 나면 반환값은 <code>0x01</code> 이고 조건은 충족되지 않았다.</li>
+<li>알림 값 0 에 <code>0x01</code>, <code>0x04</code> 를 차례로 보내면 <code>eSetBits</code> 는 5, <code>eIncrement</code> 는 2, <code>eSetValueWithOverwrite</code> 는 4, <code>eSetValueWithoutOverwrite</code> 는 1(두 번째는 <code>pdFAIL</code>), <code>eNoAction</code> 은 0 이 된다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

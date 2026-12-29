@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 좌표계와 투영 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 좌표계와 투영</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>계산기로 광화문점의 x = R·λ를 먼저 구한다(λ는 라디안). 3857에서 잰 거리가 실제보다 길지 짧을지, 몇 %쯤일지도 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 견준다. <code>lab.py</code>는 <code>ST_Transform(geom, 3857)</code>과 그 역변환을 수식으로 계산하는 모형이며, 결과를 실습 DB의 값(14135003.85, 4518970.42)과 <code>assert</code>로 맞춰 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>강남점의 3857 좌표를 구해 소수 2자리까지 기록한다. <code>forward(*GANGNAM)</code>을 출력하면 된다.</li>
+<li><code>LATS</code>에 70을 더해 길이 배율과 면적 배율을 기록한다. 위도 90을 넣으면 어떻게 되는지 실행해 보고 까닭을 식으로 설명한다.</li>
+<li><code>inverse(0, math.pi * R)</code>을 출력한다. 이 위도가 웹 지도에서 무엇을 뜻하는지 적는다(y가 x의 최댓값과 같아지는 위도다).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>강남점은 (14140647.75, 4508736.74)이다. 위도 70도의 길이 배율은 2.9238, 면적 배율은 8.5486이다. 위도 90도에서는 tan(π/4 + φ/2)가 tan(π/2)가 되어 y가 끝없이 커진다. <code>lab.py</code>에서는 칸의 위쪽 변이 90도를 넘어 로그에 음수가 들어가므로 <code>math domain error</code>로 멈춘다. 그래서 웹 메르카토르 지도에는 극이 없다. <code>inverse(0, πR)</code>은 위도 약 85.0511도다. 이 위도에서 지도를 자르면 세계가 한 변이 2πR ≈ 40075017 m인 정사각형이 되고, 웹 지도는 이 정사각형을 타일로 나눈다(13주).</p>
+<h2>제출물</h2>
+<p>과제 1~3의 값과, "3857에서 잰 넓이를 서울에서 그대로 쓰면 몇 % 틀리는가"에 대한 한 문단을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

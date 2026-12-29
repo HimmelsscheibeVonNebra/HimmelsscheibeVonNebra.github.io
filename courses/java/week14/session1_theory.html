@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 · 파일 입출력과 날짜 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>14주차 · 파일 입출력과 날짜</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 「이것이 자바다」 3판 18장, 12.8~12.9, 21.8 · <em>Core Java</em> 14판 II권 2장, 6장</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="줄 — &quot;park, 75&quot; · fromCsv — split, strip, parseInt · 레코드 — Score[park, 75]"><figcaption>파일의 한 줄을 레코드 하나로 바꾸는 메서드와 그 반대 메서드를 쌍으로 만들어 저장과 불러오기를 맞춥니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>Path</code>와 <code>Files</code>로 텍스트 파일을 읽고 쓰며 열기 옵션의 차이를 설명한다.</li>
+<li>CSV 한 줄과 레코드를 서로 바꾸고 잘못된 줄을 처리한다.</li>
+<li>날짜를 <code>LocalDate</code>로 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 입출력 모델과 Files</h2>
+<p>파일은 바이트의 나열이고, 문자열은 <strong>인코딩</strong>을 거쳐 바이트가 된다. UTF-8에서 영문자는 1바이트, 한글 한 글자는 3바이트다. Java 18부터 표준 API의 기본 인코딩은 UTF-8이다. 13주의 스트림 API와 입출력 스트림(<code>InputStream</code>, <code>Reader</code>)은 이름만 같은 다른 것이다.</p>
+<p>경로는 <code>Path.of("data", "items.csv")</code>로 만든다. 상대 경로는 프로그램을 실행한 작업 디렉터리를 기준으로 한다. 작은 텍스트 파일은 <code>Files.readString</code>, <code>Files.readAllLines</code>, <code>Files.writeString</code>으로 한 번에 다룬다. <code>writeString</code>은 옵션을 주지 않으면 파일을 새로 만들거나 <strong>기존 내용을 지우고</strong> 쓴다. 끝에 이어 쓰려면 <code>StandardOpenOption.CREATE, APPEND</code>를 준다. 없는 파일을 읽으면 <code>NoSuchFileException</code>이 나는데, 이것은 <code>IOException</code>의 하위 타입인 확인 예외다.</p>
+<pre><code class="language-java">Path path = Path.of(&quot;memo.txt&quot;);
+Files.writeString(path, line + &quot;\n&quot;, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+try (Stream&lt;String&gt; lines = Files.lines(path)) {       // 큰 파일은 줄 단위로, 반드시 닫는다
+    lines.filter(s -&gt; !s.isBlank()).forEach(System.out::println);
+}
+</code></pre>
+<p>큰 파일은 <code>Files.lines</code>나 <code>BufferedReader</code>로 한 줄씩 처리하고, 연 자원은 10주의 <code>try-with-resources</code>로 닫는다.</p>
+<h2>이론 2교시 · 텍스트 데이터 형식과 날짜</h2>
+<p>CSV는 한 줄이 레코드 하나이고 값을 쉼표로 구분한다. 줄을 객체로 바꾸는 <code>fromCsv</code>와 객체를 줄로 바꾸는 <code>toCsv</code>를 쌍으로 만들고, <code>fromCsv(toCsv(x))</code>가 <code>x</code>와 같은지 테스트한다. 파일은 프로그램 밖에서 고쳐질 수 있으므로 칸 수가 모자라거나 숫자가 아닌 줄을 만났을 때의 정책(건너뛰고 경고, 또는 전체 중단)을 정해 둔다. 값 안에 쉼표가 들어가는 경우는 이 과목에서 다루지 않는다. 자바의 객체 직렬화는 형식이 클래스 구현에 묶이고 보안 문제가 있어 쓰지 않는다.</p>
+<pre><code class="language-java">record Score(String name, int value) {
+    static Score fromCsv(String line) {
+        String[] p = line.split(&quot;,&quot;);
+        return new Score(p[0].strip(), Integer.parseInt(p[1].strip()));
+    }
+    String toCsv() { return name + &quot;,&quot; + value; }
+}
+</code></pre>
+<p>날짜는 문자열이 아니라 <code>java.time</code>의 타입으로 계산한다. <code>LocalDate</code>는 날짜, <code>LocalDateTime</code>은 날짜와 시각이며 둘 다 불변이다(<code>plusDays</code>는 새 객체를 돌려준다). 두 날짜의 차이는 <code>ChronoUnit.DAYS.between(due, today)</code>로 구하고, 문자열과의 변환은 <code>DateTimeFormatter.ofPattern("yyyy-MM-dd")</code>로 한다. <code>LocalDate</code>는 내부적으로 1970년 1월 1일부터의 날수(<code>toEpochDay()</code>)로 바꿀 수 있어서, 날짜 차이는 두 날수의 뺄셈이다. 윤년은 4의 배수이되 100의 배수는 제외하고 400의 배수는 포함한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>"자바\n"</code>은 문자 3개, UTF-8로 7바이트다(한글 3바이트 × 2 + 줄바꿈 1). 여기에 <code>"입출력\n"</code>을 <code>APPEND</code>로 쓰면 파일은 <code>[자바, 입출력]</code> 두 줄이고, 옵션 없이 <code>"새 내용\n"</code>을 쓰면 <code>[새 내용]</code> 한 줄만 남는다.</li>
+<li><code>kim,90</code> / <code>lee,abc</code> / <code>park, 75</code> / <code>choi,82</code> 네 줄에서 2번째 줄은 숫자가 아니어서 건너뛴다. 남은 3명의 평균은 (90 + 75 + 82) / 3 = 82.3이다. <code>park, 75</code>는 <code>strip()</code> 덕분에 통과한다.</li>
+<li>2026년 3월 2일의 <code>toEpochDay()</code>는 20514, 3월 9일은 20521이다. 차이 7일이 연체 일수이고 연체료는 700원이다(2주의 계산식).</li>
+<li>2024년은 윤년이므로 2024-02-28의 2일 뒤는 3월 1일이다. 2026년이라면 2월 28일 다음 날이 3월 1일이다.</li>
+</ol>
+<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
+</main>
+</body>
+</html>

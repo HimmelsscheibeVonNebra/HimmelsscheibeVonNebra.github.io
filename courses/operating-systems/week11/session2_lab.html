@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · TLB와 다단계 페이지 테이블 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · TLB와 다단계 페이지 테이블</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>세 주소 <code>0x00403F00</code>, <code>0xBFFFF010</code>, <code>0x00800000</code> 을 이진수로 써서 10·10·12비트로 자르고 디렉터리 번호와 테이블 번호를 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 변환 결과, 표의 크기, 두 접근열의 적중·미스를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TLB_ENTRIES</code> 를 8로 바꿔 5쪽 순환 접근의 적중·미스를 기록한다. 이어서 TLB 는 4항목으로 되돌리고 접근열을 4쪽 순환(<code>i % 4</code>)으로 바꿔 비교한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
+<li><code>0x00400000</code> 에서 시작해 정수 8192개를 차례로 읽는 접근열을 만들고 미스 횟수를 예측한다. 페이지 하나에 정수가 몇 개 들어가는지로 설명한다.</li>
+<li><code>MAPPED</code> 에 힙 영역 <code>0x10000</code> 번 페이지부터 4쪽을 추가한다. 2단계 표가 몇 개가 되고 전체 크기가 몇 바이트가 되는지 계산한 뒤 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 2단계 표는 12288바이트, 순차 접근은 미스 4회, 5쪽 순환은 3000회 모두 미스다. TLB 를 8항목으로 늘리면 5쪽 순환은 처음 5회만 미스이고 2995회 적중이다. 4항목 TLB 에서 4쪽 순환은 미스 4회, 적중 2996회다. 항목 수가 한 쪽만 모자라도 적중률이 0이 되는 것은 가장 오래된 항목을 내보내는 정책과 순환 접근이 맞물려서다. 페이지 하나에 4바이트 정수가 1024개 들어가므로 8192개는 8쪽이고 미스는 8회다. 과제 3에서 VPN <code>0x10000</code> 의 디렉터리 번호는 64로 새 2단계 표가 하나 더 필요하므로 표는 3개, 전체는 4 × 4096 = 16384바이트다.</p>
+<h2>제출물</h2>
+<p>세 주소의 비트 분해, 과제 1의 적중·미스 표, 과제 2·3의 계산과 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

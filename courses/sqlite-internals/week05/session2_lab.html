@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 파서와 Lemon · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 파서와 Lemon</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>a = 2 OR b = 'x' AND a + 1 &gt; 3</code>의 트리를 종이에 그린 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 출력과 대조한다. <code>lab.py</code>는 Lemon이 만드는 LALR(1) 파서가 아니라 손으로 쓴 재귀 하강 파서다. 우선순위 단계마다 함수가 하나씩 있다. 다른 점이 둘 더 있다. <code>parse.y</code>에서는 <code>=</code>·<code>&lt;&gt;</code>가 <code>&lt;</code>·<code>&gt;</code>보다 느슨하게 묶이지만 모형은 비교 연산자를 한 단계로 다룬다. 또 실제 SQLite는 <code>SELECT b t</code>를 "b에 별칭 t"로 읽으므로 판서 예제 4의 문장에서 구문 오류가 아니라 <code>no such column: b</code>를 낸다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SQL</code>의 WHERE 절을 <code>a = 2 AND b = 'x' OR a &gt; 5</code>로 바꿔 루트 연산자와 노드 수를 기록한다. <code>w</code>에 대한 <code>assert</code>는 새 트리에 맞게 고친다.</li>
+<li><code>term</code>과 <code>primary</code> 사이에 곱셈·나눗셈 단계(<code>*</code>, <code>/</code>)를 넣는다. 토큰 정규식에 <code>/</code>도 더한다. <code>a + 2 * 3</code>이 <code>PLUS(a, STAR(2, 3))</code>이 되는지 <code>assert</code>로 확인한다.</li>
+<li><code>compare</code>를 <code>parse.y</code>처럼 두 단계로 나눈다. 바깥은 <code>=</code>·<code>&lt;&gt;</code>, 안쪽은 <code>&lt;</code>·<code>&lt;=</code>·<code>&gt;</code>·<code>&gt;=</code>다. <code>a = b &lt; 3</code>의 트리가 나누기 전과 후에 어떻게 달라지는지 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 루트는 <code>OR</code>이고 왼쪽 가지가 <code>AND(EQ(a,2), EQ(b,'x'))</code>, 오른쪽이 <code>GT(a,5)</code>이며 노드는 11개다. 과제 2에서 새 단계 함수는 <code>self.binary({"*": "STAR", "/": "SLASH"}, self.primary)</code>를 돌려주고 <code>term</code>은 <code>primary</code> 대신 그 함수를 부른다. 과제 3에서 나누기 전에는 왼쪽 결합으로 <code>LT(EQ(a, b), 3)</code>이, 나눈 뒤에는 <code>EQ(a, LT(b, 3))</code>이 된다. 우선순위 선언 한 줄이 트리 모양을 바꾼다. Lemon에서는 같은 일을 <code>%left</code> 줄의 순서가 한다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 트리, 과제 1의 출력, 과제 2·3에서 고친 함수와 <code>assert</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

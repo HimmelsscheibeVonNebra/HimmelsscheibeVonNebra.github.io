@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 주소 공간 · 세그먼테이션과 페이징 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 주소 공간 · 세그먼테이션과 페이징</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CASES</code> 의 가상 주소 12개를 이진수로 풀어 세그먼트 번호·오프셋 또는 VPN·오프셋으로 나누고, 물리 주소나 폴트를 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>코드 세그먼트에서 변환되는 가장 큰 가상 주소와 그 물리 주소, 스택 세그먼트에서 변환되는 가장 작은 가상 주소와 그 물리 주소를 구해 <code>CASES</code> 에 추가한다. 경계 바로 바깥 주소가 폴트인지도 확인한다.</li>
+<li><code>PAGE_TABLE</code> 에 VPN 2의 주소 <code>0x2ABC</code> 를 넣어 변환하고, VPN 3 → PFN 9 항목을 추가해 <code>0x3000</code> 의 결과가 바뀌는 것을 확인한다.</li>
+<li>세그먼트 세 개가 차지하는 물리 메모리의 합과, 같은 내용을 4KB 페이지로 담을 때 필요한 프레임 수를 계산한다. 페이징에서 쓰지 못하고 남는 바이트(내부 단편화)를 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 핵심 값은 <code>0x1068 → 0x8868</code>, <code>0x3c00 → 0x6c00</code>, <code>0x1234 → 0x7234</code> 다. 코드 세그먼트의 마지막 주소 <code>0x07FF</code> 는 물리 <code>0x87FF</code>(십진 34815)이고 <code>0x0800</code> 은 폴트다. 스택의 가장 낮은 주소 <code>0x3800</code> 은 물리 <code>0x6800</code> 이고 <code>0x37FF</code> 는 폴트다. <code>0x2ABC</code> 는 VPN 2 → PFN 5 이므로 <code>0x5ABC</code> 다. 세그먼트의 합은 <code>0x800 + 0xC00 + 0x800 = 0x1C00</code>, 7168바이트다. 4KB 페이지로는 코드 1쪽, 힙 1쪽, 스택 1쪽으로 3프레임 12288바이트가 들고, 5120바이트가 내부 단편화다. 페이지 크기를 키우면 표는 작아지지만 이 낭비가 커진다.</p>
+<h2>제출물</h2>
+<p>12개 주소의 비트 분해와 변환표, 과제 1의 경계 주소 네 개, 과제 3의 계산을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

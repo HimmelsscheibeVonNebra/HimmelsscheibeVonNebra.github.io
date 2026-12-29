@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 중간 복습 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 중간 복습</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>담당자가 손으로 적어 보낸 영업 구역 네 개(<code>ZONES</code>)를 눈으로 읽고 어느 것이 수상한지 먼저 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 진단, 넓이, 구역별 지점을 확인한다. <code>lab.py</code>는 2주의 WKT 읽기와 교차 검사, 3주의 좌표 범위 검사, 4주의 미터 환산, 5주의 포함 판정, 7주의 구역별 집계를 한 번에 잇는다. 자기 교차는 꼭짓점 순서를 바로잡아 고친다. <code>ST_MakeValid</code>라면 삼각형 두 개로 나눌 것이고, 그것은 담당자가 뜻한 사각형이 아니다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>"서부" 구역의 원래 고리로 <code>area_km2</code>를 호출해 넓이를 기록하고, 고친 뒤의 값과 견준다. 유효성 검사 없이 넓이부터 쟀다면 어떤 일이 생겼을지 적는다.</li>
+<li>"도심" 구역을 (126.96 37.55)–(127.03 37.60)으로 넓힌 WKT를 써서 넓이와 포함된 지점을 기록한다. 다른 구역과 겹치는 지점이 생기는지 확인한다.</li>
+<li>어느 구역에도 들지 않은 두 지점을 담는 다섯째 구역을 WKT로 써서 더하고, <code>assert</code>의 기댓값을 고쳐 12곳이 모두 배정되게 한다. 풀이의 예는 (127.05 37.52)–(127.14 37.56) 사각형이다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>"서부"의 원래 고리는 넓이가 0.0으로 나온다. 엇갈린 두 삼각형의 부호가 반대라 서로 지워지기 때문이며, 검사 없이 쓰면 0 km²인 구역이 조용히 집계에 들어간다. 넓힌 "도심"은 약 34.3 km²이고 광화문점, 명동점, 성신여대점이 든다. 성신여대점은 "동북"에도 들므로 한 지점이 두 구역에 세어진다. 예로 든 다섯째 구역은 약 35.3 km²이고 건대입구점과 천호점만 든다. 잠실점은 위도가 37.52보다 낮아 들지 않는다.</p>
+<h2>제출물</h2>
+<p>구역별 진단·넓이·지점 표(다섯 구역), 고친 WKT, 이론 2교시 모의문제 다섯 개의 풀이를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 종합 복습과 프로젝트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 종합 복습과 프로젝트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>lab.py</code> 를 위에서부터 읽으며 이론 교안의 점검 목록과 맞대어 본다. <code>scaler</code> 가 넘겨받은 자료에서만 평균과 표준편차를 구하는지, <code>cross_validate</code> 가 겹마다 <code>evaluate</code> 를 불러 표준화를 다시 하는지, 시험 집합 <code>test</code> 가 몇 번 쓰이는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 판서 예제의 표와 비교한다. 이 파일이 프로젝트의 뼈대다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SEED</code> 를 1, 2, 3 으로 바꿔 모형별 교차검증 정확도, 선택된 모형, 시험 정확도를 기록한다. 선택이 시드마다 같은지, 실패하는 <code>assert</code> 가 있으면 무엇인지 적는다.</li>
+<li><code>SEED = 6</code> 에서 <code>N</code> 을 600 으로 바꾼다(학습은 그대로 45개, 시험이 555개가 된다). 시험 정확도를 기록하고 15개로 잰 0.933 과 비교해 어느 쪽을 믿을지 설명한다.</li>
+<li>후보에 <code>"kNN k=9": fit_knn(9)</code> 를 추가해 교차검증 정확도를 기록한다. 이어서 자기 프로젝트 자료에 대해 점검 목록 여섯 항목을 어떻게 지킬지 한 줄씩 계획을 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>시드 1 은 로지스틱 회귀(교차검증 0.778)를 골라 시험 0.667, 시드 2 는 kNN <code>k = 5</code>(0.756, 로지스틱 회귀와 동점이며 먼저 나온 쪽이 선택된다)로 시험 0.933, 시드 3 은 kNN <code>k = 1</code>(0.733, 역시 동점)로 시험 0.867 이다. 시드 1 에서는 "시험 정확도 0.7 이상" <code>assert</code> 가 실패한다. 자료가 60개뿐이면 어느 모형이 뽑히는지도, 시험 점수도 시드에 따라 달라진다. 표준화 없는 kNN 은 세 시드에서 0.489, 0.533, 0.333 으로 늘 낮다.</p>
+<p><code>N = 600</code> 에서는 같은 45개로 학습한 로지스틱 회귀(교차검증 0.822)의 시험 정확도가 555개에서 0.832 다. 15개로 잰 0.933 은 운이 좋았던 값이고, 표준오차가 <code>√(0.83·0.17/555) ≈ 0.016</code> 인 0.832 쪽이 훨씬 믿을 만하다. 교차검증 점수가 시험 점수와 비슷한 크기라는 점도 확인된다.</p>
+<p>kNN <code>k = 9</code> 의 교차검증 정확도는 0.756 으로 <code>k = 1</code> 의 0.778 과 <code>k = 5</code> 의 0.711 사이이고 선택은 바뀌지 않는다. 다수결 기준선이 0.5 보다 낮은 0.400 인 것은 오류가 아니다. 두 클래스가 거의 반반일 때 검증 겹에 한 클래스가 많이 들어가면 학습 쪽에서는 그 클래스가 소수가 되어, 학습 쪽의 다수 클래스가 검증 겹에서는 자주 틀린다.</p>
+<h2>제출물</h2>
+<p>시드별 결과표, 시험 집합 크기에 따른 비교, 프로젝트 계획서(자료의 출처, 지표, 기준선, 후보 모형, 점검 목록 여섯 항목의 계획)를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

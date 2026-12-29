@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · 파서와 쿼리 트리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · 파서와 쿼리 트리</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/backend/parser/</code>(<code>scan.l</code>, <code>gram.y</code>, <code>parser.c</code>, <code>analyze.c</code>, <code>parse_expr.c</code>, <code>parse_relation.c</code>), <code>src/include/nodes/parsenodes.h</code>, <code>primnodes.h</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="토큰 — SELECT name , area + 10 … · 원시 트리 — ColumnRef(area), A_Expr(+) · 쿼리 트리 — Var(varno 1, varattno 3)"><figcaption>문법 단계는 이름을 그대로 두고, 분석 단계가 카탈로그를 보고 이름을 번호와 타입으로 바꿉니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>원시 파스 트리와 쿼리 트리의 차이를 카탈로그 접근 여부로 설명한다.</li>
+<li><code>exec_simple_query</code>에서 <code>transformSelectStmt</code>까지의 호출 경로를 적는다.</li>
+<li>작은 SELECT 문을 토큰, 원시 트리, 쿼리 트리로 차례로 바꾼다.</li>
+</ul>
+<h2>이론 1교시 · 문자열에서 원시 파스 트리까지</h2>
+<p><code>exec_simple_query()</code>는 먼저 <code>pg_parse_query()</code>를 부르고, 이것은 <code>parser.c</code>의 <code>raw_parser()</code>를 거쳐 Bison이 만든 <code>base_yyparse()</code>에 이른다. 어휘 분석 규칙은 <code>scan.l</code>(Flex)에, 문법 규칙은 <code>gram.y</code>(Bison)에 있다. 키워드 목록은 <code>src/include/parser/kwlist.h</code>에 있다.</p>
+<p>이 단계의 산출물을 원시 파스 트리라 한다. <code>SELECT</code> 문은 <code>SelectStmt</code> 노드가 되고, 열 이름은 <code>ColumnRef</code>, 상수는 <code>A_Const</code>, 연산식은 <code>A_Expr</code>가 된다. 중요한 성질은 이 단계가 카탈로그를 읽지 않는다는 점이다. <code>parcels</code>라는 테이블이 있는지, <code>+</code>가 어떤 타입의 연산자인지 모른다. 문법에 맞는지만 본다. 그래서 문법 오류(<code>syntax error at or near …</code>)와 "없는 열" 오류는 서로 다른 단계에서 난다.</p>
+<p>모든 트리의 마디는 <code>Node</code>다. 첫 필드가 <code>NodeTag</code>인 구조체들이고, <code>makeNode()</code>로 만들고 <code>IsA()</code>와 <code>castNode()</code>로 종류를 확인한다. 노드를 복사·비교·출력하는 함수는 <code>src/backend/nodes/</code>에서 스크립트(<code>gen_node_support.pl</code>)가 헤더의 구조체 정의를 읽어 생성한다.</p>
+<h2>이론 2교시 · 분석: 이름을 번호로</h2>
+<p>다음은 <code>parse_analyze_fixedparams()</code> → <code>transformStmt()</code> → <code>transformSelectStmt()</code>(<code>analyze.c</code>)다. 여기서 원시 트리가 <code>Query</code> 노드로 바뀐다. 이 단계는 카탈로그를 읽는다.</p>
+<ul>
+<li><code>transformFromClause()</code>는 FROM의 테이블을 열어 <code>RangeTblEntry</code>를 만들고 <code>Query.rtable</code>에 넣는다.</li>
+<li><code>transformTargetList()</code>는 SELECT 목록을 <code>TargetEntry</code>의 리스트로 만든다.</li>
+<li><code>transformWhereClause()</code>는 조건식을 변환한다. 식의 변환은 <code>parse_expr.c</code>의 <code>transformExprRecurse()</code>가 노드 종류별로 갈라 처리한다.</li>
+</ul>
+<p>변환의 핵심은 두 가지다. 첫째, <code>ColumnRef</code>가 <code>Var</code>가 된다. <code>Var</code>의 <code>varno</code>는 <code>rtable</code>에서 몇 번째 테이블인지, <code>varattno</code>는 그 테이블의 몇 번째 열인지를 뜻한다. 둘 다 1부터 센다. 둘째, <code>A_Expr</code>가 <code>OpExpr</code>가 된다. 연산자 이름과 양쪽 인자의 타입으로 <code>pg_operator</code>에서 연산자를 찾고, 결과 타입이 정해진다. 함수 호출도 같은 방식으로 <code>parse_func.c</code>의 <code>func_get_detail()</code>이 인자 타입에 맞는 함수를 고른다. PostGIS의 <code>&amp;&amp;</code>나 <code>ST_Intersects</code>가 붙는 자리가 바로 여기이며, 13~14주차에 다시 본다. <code>debug_print_parse</code>를 켜면 분석이 끝난 쿼리 트리가 서버 로그에 찍힌다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>SELECT name, area + 10 FROM parcels WHERE area &lt; 500</code>은 토큰 12개다. 쉼표와 연산자도 토큰 하나씩이다.</li>
+<li>둘째 SELECT 항목의 원시 트리는 <code>A_Expr(+, ColumnRef(area), A_Const(10))</code>이다. WHERE는 <code>A_Expr(&lt;, ColumnRef(area), A_Const(500))</code>이다.</li>
+<li><code>parcels</code>의 열이 <code>(id int4, name text, area int4)</code>이면 <code>name</code>은 <code>Var(varno=1, varattno=2, text)</code>, <code>area</code>는 <code>Var(varno=1, varattno=3, int4)</code>가 된다. WHERE는 <code>OpExpr(&lt;, Var(1,3), Const(500))</code>이고 결과 타입은 <code>bool</code>이다.</li>
+<li><code>owner</code>처럼 없는 열은 문법에는 맞으므로 원시 트리까지는 만들어지고, 분석 단계에서 <code>column "owner" does not exist</code>로 거부된다. <code>name + 1</code>은 <code>text + int4</code> 연산자를 찾지 못해 역시 분석 단계에서 거부된다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · gdb 와 스택 보호 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · gdb 와 스택 보호</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>13바이트 코드의 명령 경계를 나누고 주소를 붙인다. <code>0x8049006</code> 에 중단점을 걸었을 때 바뀌는 바이트, 멈춘 순간의 <code>eip</code>·<code>eax</code>·<code>ebx</code>, 디버거가 되돌려야 하는 두 가지를 종이에 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 모형은 명령 네 가지만 실행하는 단순화한 기계와 프레임이다. 실제 <code>gdb</code> 는 Assembly Lab 13장의 <code>breakpoints</code>·<code>int3</code>·<code>canary</code> 예제에서 쓴다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>중단점을 <code>0x8049005</code>(첫 <code>inc</code>)로 옮겼을 때 멈춘 순간의 <code>eip</code> 와 <code>eax</code> 를 예측하고 실행한다. <code>assert</code> 는 새 값에 맞게 고친다.</li>
+<li><code>0x8049005</code> 와 <code>0x8049007</code> 두 곳에 중단점을 걸고, 첫 중단점에서 멈춘 뒤 그 중단점만 지우고 계속한다. 두 번째로 멈춘 순간의 <code>eip</code>·<code>eax</code>·<code>ebx</code> 와 그때 코드에 남아 있는 <code>cc</code> 의 위치를 기록한다.</li>
+<li><code>call_with_input(n)</code> 에서 반환 주소 칸이 처음 달라지는 <code>n</code> 과 카나리아가 처음 달라지는 <code>n</code> 을 구한다. 카나리아 4바이트를 프레임에서 뺀 모형(보호기 없음)이라면 반환 주소가 처음 달라지는 <code>n</code> 은 얼마인가.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>eip = 0x8049006</code>, <code>eax = 5</code> 다. 중단점이 걸린 명령은 아직 실행되지 않았다. 과제 2: 두 번째로 멈출 때 <code>eip = 0x8049008</code>, <code>eax = 7</code>, <code>ebx = 0</code> 이고 <code>cc</code> 는 <code>0x8049007</code>(<code>mov ebx, 7</code> 의 첫 바이트)에 남아 있다. 과제 3: 카나리아는 <code>n = 17</code> 부터, 반환 주소는 <code>n = 25</code> 부터 달라진다(버퍼 16 + 카나리아 4 + <code>ebp</code> 4 를 지나야 한다). 카나리아가 없으면 <code>n = 21</code> 부터다. 카나리아는 넘침 자체를 막지 못하고, 훼손된 반환 주소로 <code>ret</code> 하기 전에 알아챌 뿐이다.</p>
+<h2>제출물</h2>
+<p>코드의 주소·명령 표, 과제 1·2의 중단점 추적, 과제 3의 프레임 그림과 답을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

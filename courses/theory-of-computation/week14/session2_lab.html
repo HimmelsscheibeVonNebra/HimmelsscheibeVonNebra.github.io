@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 시간 복잡도와 P, NP · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 시간 복잡도와 P, NP</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1의 식에 0000, 0001, 0010, 0011을 차례로 넣어 어느 절이 거짓이 되는지 손으로 확인한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "몇 번째 배정에서 만족하는지"와 n에 따른 탐색·검증 비용 표를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>CNF는 정수 리스트의 리스트다. <code>[1, -2, 3]</code>은 (x1 ∨ ¬x2 ∨ x3)이다. <code>verify</code>가 다항 시간 검증기 V이고 <code>assignment</code>가 증명서 c다. <code>brute_force</code>는 가능한 증명서를 모두 만들어 V에 넣는 결정적 알고리즘으로, NP ⊆ EXPTIME의 증명과 같은 구조다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>EXAMPLE</code>에 절 <code>[-3, -4]</code>를 추가하면 몇 번째 배정에서 만족하는지, 다시 <code>[-1, -2]</code>를 추가하면 어떻게 되는지 기록한다(첫 번째 <code>assert</code>의 기대값을 고친다).</li>
+<li>사슬 식의 변수 순서를 뒤집은 <code>chain_rev(n)</code>(xn ∧ (¬xn ∨ x(n−1)) ∧ …)을 만들어 같은 표를 출력한다. 탐색 횟수와 검증 비용이 달라지는지, 달라지지 않는다면 왜인지 설명한다.</li>
+<li>CLIQUE의 검증기 <code>verify_clique(edges, k, nodes)</code>를 작성한다. 정점 5개짜리 그래프 하나를 정해 크기 3인 클릭의 증명서와 틀린 증명서를 각각 넣어 보고, 검증에 필요한 간선 확인 횟수를 k로 나타낸다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>[-3, -4]</code>를 추가하면 13번째 배정 1100에서 처음 만족한다. (¬x3 ∨ x4)와 (¬x3 ∨ ¬x4)가 x3 = 0을, (x2 ∨ x3)이 x2 = 1을, (x1 ∨ ¬x2 ∨ x3)이 x1 = 1을, (¬x1 ∨ ¬x4)가 x4 = 0을 강제하므로 만족하는 배정은 이것 하나뿐이다. 이어서 <code>[-1, -2]</code>를 추가하면 그 하나마저 탈락해 식은 만족 불가능해지고, 16개를 모두 시도한 뒤 <code>None</code>을 얻는다. 사슬 식을 뒤집어도 만족하는 배정은 모두 참인 것 하나뿐이고 그것은 열거의 마지막이므로 탐색 횟수는 그대로 2^n, 검증 비용도 2n − 1이다. CLIQUE 검증기는 nodes가 서로 다른 k개인지와 모든 쌍 k(k − 1)/2개가 간선인지를 확인한다. 세 문제 모두 "증명서가 주어지면 다항 시간에 확인된다"는 것만 보였을 뿐, 증명서를 다항 시간에 찾을 수 있는지는 말하지 않았다.</p>
+<h2>제출물</h2>
+<p>과제 1의 기록, 과제 2의 표와 설명, 과제 3의 검증기와 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

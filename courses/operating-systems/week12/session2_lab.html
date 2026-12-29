@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · 요구 페이징과 페이지 교체 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · 요구 페이징과 페이지 교체</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>참조열 앞 10개를 FIFO 와 LRU 로 손으로 추적해 프레임 내용과 폴트 여부를 표로 만든다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 LRU 추적 20줄과 정책별 폴트 횟수를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>FRAMES</code> 를 4로 바꿔 네 정책의 폴트 횟수를 기록한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다. 3개일 때와 비교해 어느 정책이 가장 많이 좋아졌는지 본다.</li>
+<li><code>simulate("Clock", REFERENCES, 3, verbose=True)</code> 로 Clock 의 추적을 찍고, FIFO 와 처음으로 다른 희생 페이지를 고르는 시점을 찾아 참조 비트로 설명한다.</li>
+<li>벨레이디 참조열에서 FIFO 의 프레임 3개와 4개 추적을 나란히 놓고, 프레임 4개 쪽에서 폴트가 더 나는 참조를 표시한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>프레임 3개의 폴트 횟수는 FIFO 15, LRU 12, Clock 14, OPT 9 다. 프레임 4개에서는 FIFO 10, LRU 8, Clock 9, OPT 8 로 모두 줄고, LRU 가 OPT 와 같아진다. Clock 은 참조 비트 한 개만으로 FIFO 와 LRU 사이의 결과를 낸다. 벨레이디 참조열의 FIFO 는 3프레임 9회, 4프레임 10회다. 4프레임에서는 다섯 번째와 여섯 번째 참조(1, 2)가 적중하지만, 그 뒤 5가 들어오면서 1부터 차례로 밀려나 1, 2, 3, 4, 5를 연달아 다시 읽어야 한다. FIFO 가 "언제 들어왔는가"만 보고 "최근에 썼는가"를 보지 않기 때문이다.</p>
+<h2>제출물</h2>
+<p>FIFO·LRU 의 손 추적표, 프레임 수별 폴트 횟수 표, 과제 2·3의 분석을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

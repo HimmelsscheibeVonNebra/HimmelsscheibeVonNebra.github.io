@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 · 요구 페이징과 페이지 교체 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>12주차 · 요구 페이징과 페이지 교체</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 요구 페이징, 페이지 폴트 처리, FIFO·LRU·Clock·OPT, 스래싱</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="참조열 — 7 0 1 2 0 3 0 4 2 3 … · 프레임 3개 — 꽉 차면 희생 페이지 선택 · 폴트 수 — FIFO 15, LRU 12, OPT 9"><figcaption>같은 참조열과 프레임 수에서도 무엇을 내보내느냐에 따라 페이지 폴트 횟수가 달라집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>페이지 폴트가 났을 때 커널이 하는 일을 순서대로 설명한다.</li>
+<li>참조열에 FIFO, LRU, Clock, OPT 를 적용해 폴트 횟수를 센다.</li>
+<li>벨레이디의 이상과 스래싱이 무엇인지 예를 들어 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 요구 페이징</h2>
+<p><strong>요구 페이징</strong>은 페이지를 실제로 접근할 때에야 물리 메모리에 올린다. 프로그램 전체를 미리 올릴 필요가 없고, 물리 메모리보다 큰 주소 공간도 쓸 수 있다. 메모리에 없는 페이지의 PTE 는 유효 비트가 꺼져 있어 접근하면 <strong>페이지 폴트</strong>가 난다. 커널의 처리 순서는 다음과 같다.</p>
+<ol>
+<li>접근한 주소가 그 프로세스의 정당한 영역인지 본다. 아니면 프로세스에 오류를 알린다(보통 종료).</li>
+<li>빈 프레임을 구한다. 없으면 교체 정책으로 희생 페이지를 고르고, 그 내용이 바뀌었으면(변경 비트) 디스크에 쓴다.</li>
+<li>필요한 페이지를 디스크에서 읽어 프레임에 채운다. 이 동안 프로세스는 대기 상태다.</li>
+<li>PTE 를 고치고 폴트를 일으킨 명령을 다시 실행한다.</li>
+</ol>
+<p>디스크 접근은 메모리 접근보다 몇 자릿수 느리므로 폴트 횟수가 성능을 좌우한다. 프로세스들이 실제로 쓰는 페이지 집합의 합이 물리 메모리보다 크면, 서로의 페이지를 내보내고 다시 읽느라 대부분의 시간을 쓰는 <strong>스래싱</strong>에 빠진다. <code>fork</code> 때 페이지를 바로 복사하지 않고 쓰기가 일어날 때 복사하는 Copy-on-Write 도 폴트 처리기를 이용한다. Linux 0.11 소스 분석의 "페이지 폴트와 Copy-on-Write" 회차가 이를 다룬다.</p>
+<h2>이론 2교시 · 교체 정책</h2>
+<ul>
+<li><strong>OPT</strong>: 앞으로 가장 오랫동안 쓰이지 않을 페이지를 내보낸다. 폴트가 가장 적지만 미래를 알아야 하므로 비교 기준으로만 쓴다.</li>
+<li><strong>FIFO</strong>: 가장 먼저 들어온 페이지를 내보낸다. 단순하지만 자주 쓰는 페이지도 오래됐다는 이유로 내보낸다.</li>
+<li><strong>LRU</strong>: 가장 오랫동안 쓰이지 않은 페이지를 내보낸다. 과거가 미래를 닮는다는 지역성에 기댄다. 접근마다 시각을 기록해야 해서 그대로 구현하기는 비싸다.</li>
+<li><strong>Clock</strong>: LRU 의 근사다. 하드웨어가 접근 때 켜 주는 참조 비트를 쓴다. 프레임을 원형으로 놓고 바늘이 가리키는 페이지의 참조 비트가 1이면 0으로 내리고 넘어가고, 0이면 그 페이지를 내보낸다.</li>
+</ul>
+<p>프레임을 늘리면 폴트가 줄어들 것 같지만 FIFO 에서는 오히려 늘어나는 참조열이 있다. 이를 <strong>벨레이디의 이상</strong>이라고 한다. LRU 와 OPT 는 프레임 n 개일 때 메모리에 있는 페이지 집합이 n+1 개일 때의 부분 집합이 되는 성질이 있어 이런 일이 없다.</p>
+<p>실습 모형의 Clock 은 페이지가 처음 올라올 때 참조 비트를 1로 두고, 빈 프레임을 채우는 동안에는 바늘을 움직이지 않는다. 이 세부 규칙은 구현마다 다르고 폴트 횟수도 조금 달라질 수 있다.</p>
+<h2>판서 예제</h2>
+<p>참조열은 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1 (20회), 프레임은 3개다.</p>
+<ol>
+<li>FIFO 는 15회, LRU 는 12회, OPT 는 9회 폴트가 난다. 모형의 Clock 은 14회다.</li>
+<li>LRU 에서 네 번째 참조 2는 가장 오래 쓰이지 않은 7을 내보내 프레임이 [2, 0, 1] 이 된다. 여섯 번째 참조 3은 방금 쓴 0을 두고 1을 내보낸다.</li>
+<li>참조열 1 2 3 4 1 2 5 1 2 3 4 5 에 FIFO 를 쓰면 프레임 3개에서 9회, 4개에서 10회 폴트가 난다. 같은 참조열에 LRU 를 쓰면 10회와 8회다.</li>
+</ol>
+<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
+</main>
+</body>
+</html>

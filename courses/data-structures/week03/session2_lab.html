@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 배열 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 배열</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>[1, 2, 4]</code>의 2번 자리에 3을 넣을 때와 0번을 지울 때 옮기는 원소 수를 먼저 종이에 적는다. 용량 1에서 시작해 8번 추가할 때 두 방식의 복사 횟수도 손으로 구해 둔다(한 칸씩 28개, 두 배 7개). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 확인한다. <code>Vec</code>의 <code>data</code>, <code>n</code>, <code>cap</code>이 무엇인지, <code>reserve_one</code>이 언제 복사를 세는지 읽는다. 이 모형은 재할당할 때마다 전체를 새 자리로 복사한다고 가정한다. 실제 <code>realloc</code>은 자리를 옮기지 않고 늘릴 때도 있다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PUSHES</code>를 2000으로 바꿔 두 방식의 재할당 횟수와 복사한 원소 수를 기록한다. 추가 횟수가 두 배가 될 때 각각 몇 배가 되는지 계산한다.</li>
+<li>확장 방식에 <code>("1.5배", lambda cap: cap + max(1, cap // 2))</code>를 더해 1,000번 추가의 결과를 두 배 방식과 비교한다.</li>
+<li>파일 끝에서 <code>poly_add(P, [(-3, 2), (5, 0)])</code>을 출력한다. 계수가 0이 된 항이 결과에 남지 않는 이유를 코드에서 찾는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>2,000번 추가하면 한 칸씩은 재할당 1,999번·복사 1,999,000개, 두 배는 재할당 11번·복사 2,047개다. 추가 횟수가 두 배가 되자 한 칸씩 방식의 복사는 약 4배, 두 배 방식은 약 2배가 되었다. 1.5배 방식은 1,000번 추가에 재할당 17번·복사 2,137개다. 두 배 방식(10번, 1,023개)보다 복사가 많지만 추가 한 번당 약 2.1개로 여전히 상수다. 그 대신 남겨 두는 빈 칸이 적다.</p>
+<p>3x² + 2x + 1 에 −3x² + 5 를 더하면 2x + 6, 즉 <code>[(2, 1), (6, 0)]</code>이다. 지수가 같은 갈래에서 계수의 합이 0이 아닐 때만 결과에 넣기 때문이다.</p>
+<h2>제출물</h2>
+<p>손으로 구한 복사 횟수, 세 방식의 비교 표, 다항식 덧셈 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

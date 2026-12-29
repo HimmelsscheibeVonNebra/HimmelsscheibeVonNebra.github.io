@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 조합 논리와 순차 논리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 조합 논리와 순차 논리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>전가산기의 진리표 여덟 행을 종이에 먼저 채우고, <code>0111 + 0001</code>의 자리올림을 오른쪽부터 따라간다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 진리표, 자리별 추적, SR 래치의 Q 변화를 대조한다. <code>lab.py</code>의 모든 게이트는 <code>NAND</code> 함수 하나에서 출발한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>A_BITS, B_BITS</code>를 <code>"1111", "0001"</code>로 바꿔 실행하고 자리별 S와 Cout, 마지막 자리올림을 기록한다. 4비트 결과만 보면 어떤 값으로 보이는지 2주차의 래핑과 연결해 설명한다.</li>
+<li>게이트 함수만 써서 2:1 멀티플렉서 <code>mux(a, b, s)</code>를 작성한다(s=0이면 a, s=1이면 b). 여덟 입력 조합의 출력을 표로 만든다.</li>
+<li><code>LATCH_INPUTS</code>의 셋째 입력을 <code>(1, 1)</code>로 바꿔 Q와 Q'를 관찰한다. 이어서 D 플립플롭 두 개로 된 2비트 카운터를 함수로 흉내 내어 상승 에지 네 번 동안의 상태를 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>1111 + 0001</code>은 네 자리 모두 S=0, Cout=1이어서 결과 <code>0000</code>, 마지막 자리올림 1이다. 4비트만 보면 15 + 1이 0으로 래핑된다. 멀티플렉서는 <code>OR(AND(a, NOT(s)), AND(b, s))</code>이고 (s, a, b)를 000부터 111까지 넣으면 출력은 0, 0, 1, 1, 0, 1, 0, 1이다. S=R=1에서는 Q=0, Q'=0으로 두 출력이 서로의 반대라는 약속이 깨진다. 그 뒤 (0, 0)을 넣으면 이 모형은 계산 순서 때문에 Q=1을 내지만 실제 회로에서는 어느 쪽으로 정해질지 보장되지 않는다. 2비트 카운터는 에지마다 00 → 01 → 10 → 11 → 00으로 바뀐다.</p>
+<h2>제출물</h2>
+<p>4비트 덧셈 추적표, 멀티플렉서 함수와 진리표, 래치·카운터의 상태 기록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

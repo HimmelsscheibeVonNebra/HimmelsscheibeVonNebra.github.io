@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 대칭 암호와 운용 모드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 대칭 암호와 운용 모드</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>비트맵의 블록 세 종류를 먼저 16진수로 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 평문, ECB, CBC 세 그림을 나란히 보고, 서로 같은 줄이 어디인지 표시한다. 그림은 암호 블록의 비트를 <code>#</code>과 <code>.</code>으로 찍은 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>BITMAP</code>의 그림을 다른 모양(예: 글자 하나)으로 바꾸고 평문·ECB·CBC의 "서로 다른 블록" 수를 기록한다. ECB 그림에서 원래 모양의 무엇을 알아낼 수 있는지 적는다.</li>
+<li>CBC 암호문의 6번째 블록(<code>c_cbc[5]</code>)에서 비트 하나를 뒤집고(<code>^= 1 &lt;&lt; 3</code>) 복호화한다. 평문과 달라진 블록의 번호와 값을 기록하고 복호화 식으로 설명한다.</li>
+<li>CTR 모드를 추가한다. 키 스트림은 <code>E[(IV + i) % N]</code> 으로 하고, 서로 다른 블록 수를 확인한다. 같은 논스로 두 메시지를 암호화했을 때 두 암호문의 XOR이 무엇과 같은지 <code>assert</code>로 보인다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 평문과 ECB는 블록 3종류, CBC는 20종류다. 과제 2에서는 블록 5가 <code>ffff</code>에서 <code>b16f</code>로 통째로 망가지고, 블록 6은 <code>0ff0</code>에서 <code>0ff8</code>로 뒤집은 비트 하나만 달라진다. P_i = D(C_i) ⊕ C_{i−1} 에서 C_5가 두 번 쓰이기 때문이다. 나머지 블록은 그대로다. 공격자가 평문의 특정 비트를 원하는 대로 뒤집을 수 있다는 뜻이므로 암호화만으로는 무결성이 없다. 과제 3의 CTR도 20종류로 흩어지며, 논스를 재사용하면 C ⊕ C′ = P ⊕ P′ 이 된다. 대응은 ECB를 쓰지 않는 것, IV·논스를 메시지마다 새로 정하는 것, 인증 암호화를 쓰는 것이다.</p>
+<h2>제출물</h2>
+<p>과제 1의 세 그림과 블록 수, 과제 2의 달라진 블록 표, 과제 3의 코드와 <code>assert</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 공간 인덱스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 공간 인덱스</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — R-tree와 GiST, 바운딩 박스, 걸러내기와 정제, 최근접 탐색 · <code>CREATE INDEX … USING GIST</code>, <code>&amp;&amp;</code>, <code>ST_DWithin</code>, <code>&lt;-&gt;</code>, <code>EXPLAIN</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="질의 — ST_DWithin(geom, 중심, 15) · 걸러내기 — 잎 25개 중 5개, 후보 11개 · 정제 — 거리 계산 → 10개"><figcaption>공간 인덱스는 바운딩 박스로 후보를 빨리 추리고, 남은 후보만 정확한 계산으로 확인합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>B-tree가 2차원 질의에 맞지 않는 까닭과 R-tree가 상자로 묶는 원리를 설명한다.</li>
+<li>걸러내기와 정제 두 단계를 구분해 후보 수와 결과 수를 센다.</li>
+<li>인덱스를 쓰는 반경 질의와 최근접 질의를 쓴다.</li>
+</ul>
+<h2>이론 1교시 · 바운딩 박스와 R-tree</h2>
+<p>B-tree는 값을 한 줄로 세울 수 있을 때 쓴다. 평면의 점은 x로 정렬하면 y가 흩어지고 y로 정렬하면 x가 흩어져, "이 근처"라는 조건을 한 줄 위의 구간으로 바꿀 수 없다. R-tree는 가까운 도형들을 최소 경계 사각형(MBR, 바운딩 박스)으로 묶고, 그 상자들을 다시 더 큰 상자로 묶어 나무를 만든다. 검색할 때는 질의 상자와 겹치는 가지만 따라 내려간다. 겹치지 않는 가지는 통째로 건너뛴다.</p>
+<p>PostgreSQL에서는 GiST 인덱스가 이 일을 한다. 인덱스에는 도형 자체가 아니라 도형의 바운딩 박스가 들어간다.</p>
+<pre><code class="language-sql">CREATE INDEX station_geom_idx ON station USING GIST (geom);
+</code></pre>
+<p>그래서 인덱스가 답하는 것은 "상자가 겹치는가"(<code>&amp;&amp;</code> 연산자)뿐이다. 상자가 겹쳐도 도형은 만나지 않을 수 있으므로 질의는 두 단계로 실행된다. 걸러내기(filter)에서 인덱스로 상자가 겹치는 후보를 추리고, 정제(refine)에서 후보마다 실제 도형으로 정확히 계산한다. <code>ST_Intersects</code>, <code>ST_Contains</code>, <code>ST_DWithin</code> 같은 함수는 이 두 단계를 알아서 한다. <code>EXPLAIN</code>의 계획에서 <code>Index Cond</code>가 걸러내기, <code>Filter</code>가 정제다.</p>
+<h2>이론 2교시 · 반경 질의와 최근접 질의</h2>
+<p>"반경 r 안"은 <code>ST_DWithin(a, b, r)</code>로 쓴다. 중심을 r만큼 넓힌 상자와 겹치는 후보를 인덱스로 찾은 뒤 거리를 계산한다. 뜻이 같아 보이는 <code>ST_Distance(a, b) &lt; r</code>은 모든 행의 거리를 계산해야 하므로 인덱스를 쓰지 못한다. <code>ST_Buffer</code>로 원을 만들어 <code>ST_Intersects</code>를 묻는 것도 답은 비슷하지만 도형을 새로 만드는 만큼 느리다.</p>
+<pre><code class="language-sql">SELECT name FROM station
+WHERE ST_DWithin(geom::geography, ST_Point(126.9769, 37.5708, 4326)::geography, 1000);
+
+SELECT name FROM station
+ORDER BY geom &lt;-&gt; ST_Point(126.9769, 37.5708, 4326)    -- 가까운 순서
+LIMIT 3;
+</code></pre>
+<p><code>&lt;-&gt;</code>는 거리 연산자다. <code>ORDER BY … &lt;-&gt; … LIMIT k</code> 꼴이면 인덱스가 가까운 상자부터 열어 k개를 찾으면 멈춘다. 인덱스는 만든 식과 같은 식에만 쓰인다. <code>geom</code> 열에 만든 인덱스는 <code>geom::geography</code>로 바꿔 쓴 조건에는 쓰이지 않으므로, geography로 질의하려면 <code>USING GIST ((geom::geography))</code>처럼 그 식에 인덱스를 만든다. 4326 geometry에 <code>&lt;-&gt;</code>를 쓰면 가까움을 도 단위로 잰다는 점도 기억한다.</p>
+<p><code>lab.py</code>는 점 200개를 8개씩 묶은 잎 25개만 가진 한 층짜리 모형이다. 실제 R-tree는 잎 위에 여러 층이 있고 삽입과 분할로 자란다. 걸러내기와 정제, 가까운 상자부터 여는 순서는 같다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>점 200개를 x로 정렬해 40개씩 세로 띠 5개로 자르고, 띠 안에서 y로 정렬해 8개씩 묶으면 잎 25개가 된다. 첫 잎의 MBR은 (2.8, 0.3)–(15.0, 36.1)이다.</li>
+<li>중심 (50, 50), 반경 15인 질의의 상자는 (35, 35)–(65, 65)다. 이 상자와 겹치는 잎은 25개 가운데 5개이고 그 안의 점 40개만 읽는다.</li>
+<li>40개 가운데 상자 안의 후보는 11개, 원 안의 답은 10개다. 탈락한 1개는 상자의 귀퉁이에 있던 점이다. 전수 검사라면 거리를 200번 계산한다.</li>
+<li>최근접 3개는 거리 3.2, 5.92, 9.66인 점이고, 중심에 가장 가까운 잎 1개만 열고 끝난다. 다른 잎의 상자까지의 최소 거리가 셋째 점의 거리보다 멀기 때문이다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

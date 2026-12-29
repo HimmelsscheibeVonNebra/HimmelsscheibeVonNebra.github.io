@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 실시간 분석과 설계 패턴 · 모터 제어기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 실시간 분석과 설계 패턴 · 모터 제어기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>모터 제어기 태스크 셋의 이용률과 응답 시간을 반복식으로 손계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 반복 과정과 시뮬레이션 측정값을 대조한다. 태스크의 C 와 T 는 실습용으로 정한 값이다. 모형은 문맥 전환 시간과 틱 해상도를 0 으로 보고, 시뮬레이션에는 블로킹을 넣지 않았다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>텔레메트리의 C 를 20 과 30 으로 바꿔 이용률, 한계 판정, 응답 시간을 기록한다. 한계를 넘는데도 스케줄 가능한 경우가 있는지 확인한다.</li>
+<li>제어 태스크가 데드라인을 지키려면 텔레메트리가 뮤텍스를 쥐는 시간이 최대 몇 ms 여야 하는지 <code>BLOCKING</code> 을 바꿔 가며 찾는다. 블로킹 출력을 비블로킹 로거로 바꾸면 이 항이 어떻게 되는지 쓴다.</li>
+<li>엔코더 ISR 을 C = 1, T = 4 인 최고 우선순위 태스크로 맨 앞에 넣고 네 태스크의 응답 시간을 구한다. <code>measure()</code> 의 결과와 일치하는지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 이용률은 0.590, 응답 시간은 1, 4, 19 ms 다. 블로킹 5 ms 를 넣으면 제어가 6 ms 로 놓치고, 우선순위를 거꾸로 주면 제어가 16 ms 로 놓친다. 텔레메트리의 C 가 20 이면 U = 0.75 로 한계 안이고 응답은 20 → 27 → 32 → 33 ms 다. C 가 30 이면 U = 0.95 로 판정 보류지만 응답이 30 → 42 → 48 → 49 ms 로 데드라인 50 ms 를 지킨다. 한계를 넘는다고 불가능한 것은 아니다. 제어의 블로킹은 4 ms 까지 허용된다(1 + 4 = 5). 5 ms 면 놓친다. 비블로킹 로거는 뮤텍스를 쥐는 시간을 버퍼에 복사하는 시간으로 줄인다. ISR 을 넣으면 U = 0.840(한계 0.757, 보류)이고 응답은 ISR 1, 제어 1 → 2, 감시 3 → 5 → 6 → 7, 텔레메트리 12 → 21 → 29 → 32 → 33 → 34 ms 로 모두 지키며, 시뮬레이션 값 1, 2, 7, 34 와 일치한다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 분석표를 제출한다. 학기말 프로젝트(모터 제어기 개선 또는 데이터 로거 v1·v2)의 계획서를 함께 낸다. 계획서에는 태스크 모델 표와 측정 방법을 넣는다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

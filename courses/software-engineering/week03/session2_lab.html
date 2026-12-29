@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 요구사항 도출과 사용자 스토리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 요구사항 도출과 사용자 스토리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CRITERIA</code>의 여섯 줄을 Given/When/Then 문장으로 풀어 쓰고 각 줄의 결과를 먼저 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "기대 → 실제" 열과 추적표를 확인한다. <code>reserve</code>는 규칙을 위에서부터 차례로 검사하므로, 두 규칙을 동시에 어기는 요청은 먼저 걸린 사유만 돌려준다는 점도 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>운영 종료 시각의 경계를 검사하는 인수 기준 두 개를 US1에 추가한다. A실 20~22시와 A실 21~23시의 기대 결과를 먼저 적고 실행한다.</li>
+<li>US4를 위해 <code>cancel(bookings, user, room, start)</code> 함수를 만들고 인수 기준을 두 개 이상 쓴다(본인 예약 취소, 남의 예약 취소 시도). 추적률이 어떻게 바뀌는지 기록한다.</li>
+<li>새 스토리 US5 "관리자로서 한 사람이 같은 시간에 두 방을 잡지 못하게 하고 싶다"를 추가한다. 인수 기준(김이 B실 10~12시 요청 → 거절)을 <strong>먼저</strong> 넣고 실행해 실패를 확인한 뒤 <code>reserve</code>를 고쳐 통과시킨다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 기준 6개가 통과하고 추적률은 75%다. 과제 1의 기대 결과는 20~22시 "확정", 21~23시 "거절: 운영 시간 밖"이다. 과제 2에서 US4에 기준이 생기면 추적률은 4/4 = 100%가 된다. 과제 3에서 규칙을 넣기 전의 <code>reserve</code>는 김의 B실 10~12시 요청에 "확정"을 돌려주므로 새 기준은 <code>assert</code>에서 실패한다. 기준을 먼저 쓰면 규칙이 아직 없다는 사실이 실행으로 드러난다. 통과시킬 때는 사용자가 같고 시간이 겹치는 기존 예약이 있는지 검사하는 줄을 추가한다.</p>
+<h2>제출물</h2>
+<p>추가한 인수 기준과 실행 결과, 고친 <code>reserve</code>·<code>cancel</code> 코드를 제출한다. 팀 프로젝트 팀은 첫 스프린트의 스토리마다 인수 기준을 두 개 이상 적어 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

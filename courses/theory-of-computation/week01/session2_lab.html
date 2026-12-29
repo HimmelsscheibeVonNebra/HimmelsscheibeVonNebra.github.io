@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 알파벳·문자열·언어와 증명 기법 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 알파벳·문자열·언어와 증명 기법</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>Σ = {0, 1}에서 길이 2 이하인 문자열을 길이 우선 사전순으로 종이에 적고, B·C와 A*의 짧은 원소를 손으로 구한다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 길이별 개수 표, B·C, A*의 목록을 손으로 구한 것과 맞춘다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>star(X, n)</code>은 X*를 통째로 만들 수 없으므로 길이 n 이하만 만든다. 유한한 범위에서 <code>assert</code>가 통과한 것은 검산이지 증명이 아니다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>N</code>을 6으로 바꾸고 A*의 길이별 개수를 기록한다. 길이 k인 원소의 수 f(k)가 만족하는 점화식을 세우고, A의 원소로 나누는 방법으로 그 이유를 설명한다.</li>
+<li><code>B</code>와 <code>C</code>를 바꿔 |B·C| = |B|·|C|가 되는 예와 그렇지 않은 예를 하나씩 만든다. 어떤 문자열이 두 가지 방법으로 만들어졌는지 적는다.</li>
+<li><code>SIGMA = "012"</code>로 바꾸면 누적 개수 검사식이 실패한다. 알파벳 크기가 k일 때 길이 n 이하 문자열의 수를 구하는 식으로 고치고, 귀납법으로 증명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>N = 6</code>이면 길이별 개수는 1, 1, 2, 3, 5, 8, 13이다. 길이 k인 원소는 1로 끝나거나(앞부분 길이 k−1) 01로 끝나므로(앞부분 길이 k−2) f(k) = f(k−1) + f(k−2)이다. 기본값에서 |B·C| = 3인 까닭은 01 = 0·1 = 01·ε이기 때문이다. 알파벳 크기가 k ≥ 2이면 길이 n 이하 문자열은 (k^(n+1) − 1)/(k − 1)개이고, k = 3, n = 4이면 121개다.</p>
+<h2>제출물</h2>
+<p>과제 1의 점화식과 설명, 과제 2의 두 예, 과제 3의 고친 검사식과 귀납법 증명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

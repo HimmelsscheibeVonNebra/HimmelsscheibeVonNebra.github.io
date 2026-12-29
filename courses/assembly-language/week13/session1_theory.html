@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 · gdb 와 스택 보호 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>13주차 · gdb 와 스택 보호</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 13장 「gdb 와 스택 보호」 · 예제 <code>breakpoints</code>, <code>int3</code>, <code>trap_flag</code>, <code>crashes</code>, <code>canary</code>, <code>nx</code>, <code>aslr</code> · 읽기 <code>linux/arch/x86/kernel/traps.c</code>, <code>linux/arch/x86/mm/fault.c</code>, <code>musl/src/env/__stack_chk_fail.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="중단점 — 0x8049006 에 0xcc 쓰기 · 실행 — int3 → SIGTRAP, eip + 1 · 복원 — 원래 바이트, eip − 1"><figcaption>디버거의 중단점은 명령의 첫 바이트를 int3 으로 바꿔 두는 것입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>소프트웨어 중단점이 <code>int3</code>(<code>0xcc</code>) 패치로 동작하는 과정을 바이트와 <code>eip</code> 로 설명한다.</li>
+<li>프로그램이 죽었을 때 시그널의 종류, 잘못된 주소, <code>eip</code> 로 원인을 좁힌다.</li>
+<li>스택 카나리아가 반환 주소의 훼손을 알아채는 원리를 프레임 그림으로 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 디버거가 하는 일</h2>
+<p><code>gdb</code> 의 <code>break *주소</code> 는 그 주소의 첫 바이트를 적어 두고 그 자리에 1바이트 명령 <code>int3</code>(<code>0xcc</code>)을 쓴다. CPU 가 그것을 실행하면 함정 예외가 나고 커널은 프로세스를 멈춘 뒤 디버거에게 알린다(SIGTRAP). 이때 <code>eip</code> 는 <code>0xcc</code> 다음 바이트를 가리킨다. 디버거는 원래 바이트를 되돌리고 <code>eip</code> 를 1 줄여 그 명령의 처음으로 돌려놓은 다음 사용자에게 레지스터와 메모리를 보여 준다. 중단점에 걸린 동안 다른 주소의 중단점 자리를 덤프해 보면 <code>0xcc</code> 가 보인다(<code>int3</code> 예제).</p>
+<p>중단점은 반드시 <strong>명령의 첫 바이트</strong>에 걸어야 한다. 명령의 중간에 걸면 그 명령의 즉치값이나 주소의 한 바이트가 <code>0xcc</code> 로 바뀐 채 실행된다. <code>x/8i 주소</code> 로 명령의 경계를 먼저 확인한다.</p>
+<p>자주 쓰는 명령은 <code>info registers</code>, <code>x/8wx $esp</code>(메모리 덤프), <code>x/s</code>, <code>disassemble</code>, <code>bt</code>, <code>info frame</code>, <code>info proc mappings</code> 다. Assembly Lab 의 에뮬레이터는 한 명령씩 실행하게 하는 트랩 플래그를 흉내 내지 않아서 <code>si</code>·<code>ni</code>·<code>step</code>·<code>next</code> 가 동작하지 않는다(<code>trap_flag</code> 예제). 그래서 그곳에서는 보고 싶은 주소에 중단점을 걸고 <code>gdb -batch</code> 로 한 번에 한 곳씩 관찰하며, 더 진행하려면 중단점을 <code>delete</code> 한 뒤 <code>continue</code> 한다. 실제 PC 에서는 한 명령씩 실행이 정상 동작한다.</p>
+<h2>이론 2교시 · 죽는 방식과 스택 보호</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>시그널</th>
+<th>흔한 원인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Segmentation fault</code></td>
+<td>SIGSEGV</td>
+<td>널 포인터 역참조, 읽기 전용 영역에 쓰기, 엉뚱한 주소로 점프, 끝없는 재귀</td>
+</tr>
+<tr>
+<td><code>Arithmetic exception</code></td>
+<td>SIGFPE</td>
+<td>0 으로 나누기, 몫 넘침</td>
+</tr>
+<tr>
+<td><code>Illegal instruction</code></td>
+<td>SIGILL</td>
+<td>명령이 아닌 바이트 실행, <code>ud2</code></td>
+</tr>
+<tr>
+<td><code>Trace/breakpoint trap</code></td>
+<td>SIGTRAP</td>
+<td>디버거 없이 <code>int3</code> 실행</td>
+</tr>
+</tbody>
+</table></div>
+<p>죽은 자리의 <code>eip</code> 가 코드 안이면 그 명령이 건드린 주소가 문제이고, <code>eip</code> 자체가 이상한 값이면 그 전에 반환 주소나 함수 포인터가 망가진 것이다. <code>strace</code> 는 시그널과 함께 잘못된 주소(<code>si_addr</code>)를 보여 준다.</p>
+<p>10주차의 버퍼 넘침은 반환 주소까지 닿을 수 있다. gcc 의 <strong>스택 보호기</strong>는 함수에 들어올 때 스레드마다 있는 비밀 값(카나리아, i386 에서는 <code>%gs:20</code>)을 지역 버퍼와 보관한 <code>ebp</code>·반환 주소 사이에 놓고, <code>ret</code> 전에 그 값이 그대로인지 검사한다. 버퍼에서 시작한 넘침이 반환 주소에 닿으려면 카나리아를 먼저 지나야 하므로 값이 달라지고, 함수는 <code>ret</code> 대신 <code>__stack_chk_fail</code> 을 불러 프로그램을 끝낸다(<code>canary</code> 예제).</p>
+<p>그 밖의 방어로, 데이터 영역의 바이트를 명령으로 실행하지 못하게 하는 NX 와 스택·라이브러리의 주소를 실행마다 바꾸는 ASLR 이 있다. Assembly Lab 의 게스트는 커널 구성 때문에 NX 가 강제되지 않으며 <code>nx</code> 예제는 그 사실을 그대로 보여 준다. 비-PIE 실행 파일의 코드 주소는 ASLR 이 켜져 있어도 바뀌지 않는다(<code>aslr</code> 예제).</p>
+<p>실습의 Python 모형은 <code>mov r32, imm32</code>, <code>inc r32</code>, <code>int3</code>, <code>ret</code> 만 실행하는 기계와, 버퍼·카나리아·보관한 <code>ebp</code>·반환 주소 순서로 놓인 28바이트 프레임이다. 실제 프레임의 배치는 컴파일러가 정한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>코드 <code>b8 05 00 00 00 40 40 bb 07 00 00 00 c3</code> 에서 <code>0x8049006</code>(둘째 <code>inc</code>)에 중단점을 걸면 그 바이트가 <code>cc</code> 로 바뀐다. 실행하면 <code>eax = 6</code>, <code>ebx = 0</code> 에서 멈추고 <code>eip = 0x8049007</code> 이다.</li>
+<li>원래 바이트 <code>40</code> 을 되돌리고 <code>eip</code> 를 <code>0x8049006</code> 으로 돌린 뒤 계속하면 <code>eax = 7</code>, <code>ebx = 7</code> 로 끝난다.</li>
+<li><code>0x8049001</code>(<code>mov eax, 5</code> 의 즉치값 첫 바이트)에 걸면 멈추지 않고 <code>mov eax, 0xcc</code> 가 실행되어 끝에서 <code>eax = 0xce</code> 다.</li>
+<li>16바이트 버퍼에 17바이트를 복사하면 카나리아의 첫 바이트가 바뀌어 검사에 걸린다. 이때 반환 주소는 아직 그대로다. 28바이트를 복사하면 반환 주소 칸이 <code>0x41414141</code> 이 되지만 그 전에 카나리아 검사에서 걸린다.</li>
+</ol>
+<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
+</main>
+</body>
+</html>

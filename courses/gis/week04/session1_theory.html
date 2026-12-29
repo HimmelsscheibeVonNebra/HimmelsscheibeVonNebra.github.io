@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · 측정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · 측정</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 길이·면적·거리, 평면 계산과 구면·타원체 계산, geometry와 geography · <code>ST_Distance</code>, <code>ST_DistanceSphere</code>, <code>ST_Length</code>, <code>ST_Area</code>, <code>ST_Perimeter</code>, <code>ST_Azimuth</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 점 — 광화문점, 강남점 (4326) · 계산 — ST_Distance(geography) · 거리 — 약 9.25 km (도 단위 0.0888)"><figcaption>경위도 좌표를 평면처럼 재면 단위가 도인 값이 나오므로, 미터가 필요하면 구면·타원체 계산이나 미터 좌표계를 써야 합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>geometry와 geography의 계산 결과가 어떤 단위로 나오는지 설명한다.</li>
+<li>평면·구면·타원체 계산의 차이를 예로 견준다.</li>
+<li>두 점의 거리, 꺾은선의 길이, 방위각을 계산한다.</li>
+</ul>
+<h2>이론 1교시 · geometry와 geography</h2>
+<p><code>geometry</code>는 좌표를 평면 위의 숫자로 다룬다. <code>ST_Distance</code>는 피타고라스 식으로 계산하고 결과의 단위는 좌표의 단위다. SRID가 4326이면 단위가 '도'여서 거리라고 부를 수 없다. 경도 1도의 길이가 위도에 따라 달라지기 때문이다. 광화문점에서 경도 0.01도는 약 0.88 km, 위도 0.01도는 약 1.11 km다.</p>
+<p><code>geography</code>는 좌표를 타원체 위의 경위도로 다룬다. <code>ST_Distance</code>, <code>ST_Length</code>, <code>ST_Area</code>가 미터와 제곱미터로 답한다. 계산이 평면보다 느리고 쓸 수 있는 함수가 적다. <code>ST_DistanceSphere</code>는 지구를 구로 보고 계산하는 빠른 근사다.</p>
+<pre><code class="language-sql">SELECT ST_Distance(a.geom, b.geom)                                   AS deg,      -- 단위: 도
+       ST_Distance(a.geom::geography, b.geom::geography)             AS geog_m,   -- 타원체, m
+       ST_DistanceSphere(a.geom, b.geom)                             AS sphere_m, -- 구, m
+       ST_Distance(ST_Transform(a.geom, 5179), ST_Transform(b.geom, 5179)) AS p5179_m  -- 평면, m
+FROM branch a, branch b WHERE a.branchid = 1 AND b.branchid = 2;
+</code></pre>
+<p>미터를 얻는 길은 둘이다. geography로 바꾸거나, 그 지역에 맞는 미터 좌표계로 <code>ST_Transform</code>한 뒤 평면에서 잰다. 서울 안에서는 두 방법의 차이가 작다. 실습 DB에서 광화문점과 가장 가까운 역(광화문역)까지는 geography 91.3 m, 구면 91.5 m, 5179 평면 91.3 m다.</p>
+<h2>이론 2교시 · 구면 거리와 길이·방위각</h2>
+<p>구 위의 두 점 사이 거리는 haversine 공식으로 구한다. 위도 φ, 경도 λ(라디안), 반지름 R일 때</p>
+<pre><code>h = sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2)        d = 2R · asin(√h)
+</code></pre>
+<p>구면 계산과 타원체 계산은 방향과 위치에 따라 0.3% 안팎까지 차이가 난다. 3857에서 잰 값은 서울에서 약 26% 길다(3주). 좁은 범위에서는 가운데 위도에서 편 평면(동서 방향에 cos φ를 곱한다)으로도 충분히 맞는다.</p>
+<p>꺾은선의 길이(<code>ST_Length</code>)는 선분 길이의 합이다. 꼭짓점이 듬성한 자료일수록 굽은 곳을 질러가므로 실제보다 짧게 나온다. <code>ST_Azimuth(a, b)</code>는 a에서 b를 보는 방향을 북쪽에서 시계 방향으로 잰 각(라디안)으로 돌려준다. <code>degrees()</code>로 도로 바꾼다. <code>ST_Area</code>와 <code>ST_Perimeter</code>도 같은 규칙을 따른다. geometry이면 좌표 단위의 제곱, geography이면 제곱미터다.</p>
+<p><code>lab.py</code>의 구면 거리는 <code>ST_DistanceSphere</code>의 모형이다. geography의 타원체 계산은 구현하지 않았으므로 geography의 값과는 조금 다르다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>광화문점에서 강남점까지: 도 단위 0.088797, 구면 9257.2 m, 3857 평면 11686.8 m(배율 1.262). 실습 DB의 5179 값은 9245.6 m다.</li>
+<li>광화문점에서 광화문역(126.976583333, 37.571583333)까지 구면 거리는 91.5 m, 방위각은 342.2도(북북서)다.</li>
+<li>광화문점에서 경도 0.01도는 881.3 m, 위도 0.01도는 1112.0 m다(구면).</li>
+<li>꺾은선 광화문점→명동점→강남점의 길이는 9271.6 m로, 직선 9257.2 m보다 길다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

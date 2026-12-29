@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 실습 · 기말 발표 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>16주차 실습 · 기말 발표</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>발표 전 점검 시간이다. lab.py의 <code>DEMO</code> 13단계를 읽고 단계마다 기대 상태 코드를 가린 채 먼저 적는다. 위의 실행 버튼으로 돌려 기대·실제 열과 비교하고, 마지막 줄의 예매 내역과 DB 조회 횟수를 확인한다. 그다음 자기 프로젝트의 시연 순서를 같은 모양의 표(단계, 호출, 기대 결과)로 적고, 실제 서버에서 한 번 끝까지 실행해 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>발표는 시연 10분, 질의 5분이다. 발표하지 않는 동안에는 다른 발표의 시연에서 실패 경우가 어떻게 처리되는지 기록한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>reserve</code> 에서 캐시를 지우는 줄(<code>self.cache = None</code>)을 없애고 실행한다. 어느 값이 달라지고 어느 단언이 실패하는지 기록한 뒤 되돌린다. 시연의 상태 코드는 모두 통과하는데도 틀린 이유를 설명한다.</li>
+<li>예매 취소 <code>cancel(token, seat)</code> 를 <code>TicketApp</code> 에 추가한다. 토큰이 없으면 401, 예매가 없으면 404, 본인 예매가 아니면 403, 성공하면 204이고 캐시를 지운다. <code>DEMO</code> 에 단계를 3개 이상 추가해 통과시킨다.</li>
+<li><code>RUBRIC</code> 의 자기 평가 점수를 자기 프로젝트 기준으로 바꿔 총점을 계산하고, 가장 낮은 기준에 대해 무엇을 고치면 한 단계 오르는지 구체적으로 쓴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 13단계 모두 통과, 예매 2건(A1 kim, A2 lee), DB 조회 2회, 예시 평가 83점이다. 과제 1에서 캐시를 지우지 않으면 마지막 조회가 낡은 값 <code>{"reserved": 1}</code> 을 돌려주고 DB 조회는 1회가 된다. 상태 코드는 200으로 같아서 표의 13단계는 모두 통과하지만 본문이 틀렸다. 상태 코드만 확인하는 점검으로는 잡히지 않는 버그이며, 그래서 시연과 테스트에서는 본문의 값까지 확인한다. 과제 2의 검사 순서는 8주차와 같이 인증 → 존재 → 권한이다. 취소 뒤에 같은 좌석을 다른 사용자가 예매할 수 있는지, 예매 수가 줄어드는지까지 단계로 넣으면 캐시 무효화도 함께 점검된다. 과제 3에는 정답이 없다. "테스트가 부족하다"가 아니라 "예매 실패 경우의 통합 테스트가 없다"처럼 고칠 수 있는 단위로 적는다.</p>
+<h2>제출물</h2>
+<p>자기 프로젝트의 시연 순서표, 과제 1~3의 기록, 최종 저장소 주소를 제출한다. 저장소의 <code>README.md</code> 에는 실행 방법, 기능 목록, 알려진 한계를 적는다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

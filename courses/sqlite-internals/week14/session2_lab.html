@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 코드는 역사다: 테스트 전략과 커밋 읽기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 코드는 역사다: 테스트 전략과 커밋 읽기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1·2의 해제 다섯 번과 할당 여섯 번을 종이에서 따라가며 트렁크와 리프의 변화를 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 무작위 연산 중간의 헤더 값과 VACUUM 전후를 확인한다. <code>lab.py</code>는 페이지 내용 없이 번호만 다루는 회계 모형이다. 트렁크당 리프 수를 3으로 줄였고(실제는 페이지 크기로 정해져 훨씬 크다), 할당 때 가까운 페이지를 고르는 최적화와 자동 VACUUM은 없다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SEED</code>를 1과 7로 바꿔 실행하고 300회 뒤의 헤더와 VACUUM 뒤의 페이지 수를 기록한다. 세 시드에서 공통으로 성립한 것을 한 문장으로 적는다.</li>
+<li><code>free</code>에 결함을 넣는다. <code>self.used.discard(pgno)</code> 줄을 지운다. 몇 번째 연산에서 어떤 메시지로 잡히는지 기록한다. 이 결함을 손으로 고른 예 두세 개로 잡을 수 있었을지 생각을 적는다.</li>
+<li><code>integrity_check</code>에 "프리 페이지 수가 헤더의 값과 같다"는 검사를 추가하고, <code>header()</code>가 일부러 1 큰 값을 돌려주게 만들어 검사가 동작하는지 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: 시드 1은 (27쪽, 첫 트렁크 18, 프리 12)에 쓰는 페이지 15쪽이라 VACUUM 뒤 15쪽, 시드 7은 (36, 32, 1)에 35쪽이라 VACUUM 뒤 35쪽이다. 어느 시드에서나 전체 = 사용 + 프리가 유지되고, 파일은 해제만으로는 줄지 않으며 VACUUM 뒤에야 쓰는 페이지 수와 같아진다. 과제 2: 해제한 페이지가 쓰는 집합에 남으므로 첫 해제인 2번째 연산에서 바로 <code>Page 2: 참조 2회</code>로 잡힌다. 이렇게 뚜렷한 결함은 손으로 고른 예로도 잡히지만, "트렁크가 꽉 찼을 때만" 같은 조건이 붙은 결함은 연산을 길게 섞어야 드러난다. 무작위 테스트와 불변식 검사를 함께 쓰는 이유다. 과제 3: 검사 한 줄은 트렁크와 리프를 센 값과 헤더의 셋째 값을 비교한다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 프리리스트 변화, 과제 1의 표, 과제 2·3에서 고친 코드와 잡힌 메시지를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

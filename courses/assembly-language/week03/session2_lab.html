@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 실습 · 메모리와 주소 지정 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>3주차 실습 · 메모리와 주소 지정</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>lab.py</code> 위쪽의 <code>.data</code> 배치(<code>var</code>, <code>buf</code>, <code>ptr</code>, <code>arr</code>)를 종이에 16바이트씩 두 줄로 그리고 각 바이트의 값을 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 네 부분의 출력과 대조한다. 모형은 바이트 배열 하나와 <code>store</code>·<code>load</code>·<code>ea</code> 세 함수로 된 단순화한 메모리다. 실제 확인은 Assembly Lab 03장의 <code>endian</code>·<code>addressing</code>·<code>pointers</code> 예제에서 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>var</code> 에 <code>0xdeadbeef</code> 를 <code>dword</code> 로 저장하고 4바이트의 순서, <code>word [var+2]</code>, <code>byte [var+3]</code> 을 예측한 뒤 <code>dump</code>·<code>load</code> 로 확인한다.</li>
+<li><code>ea()</code> 로 <code>[arr+ebx*4]</code>(<code>ebx = 3</code>), <code>[arr+ebx*2]</code>(<code>ebx = 2</code>)의 주소와 그 자리의 <code>dword</code> 를 구한다. 이어서 <code>dword [arr+2]</code> 처럼 요소의 경계와 어긋난 주소에서 읽으면 어떤 값이 나오는지 바이트로 설명한다.</li>
+<li><code>BASE + 12</code> 에 <code>pp: dd ptr</code> 을 더 놓고, <code>pp</code> 에서 시작해 <code>load</code> 를 세 번 거쳐 <code>0x11223344</code> 에 이르는 과정을 주소와 함께 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>0xdeadbeef</code> 는 <code>ef be ad de</code> 로 놓이고 <code>word [var+2]</code> 는 <code>0xdead</code>, <code>byte [var+3]</code> 은 <code>0xde</code> 다. <code>[arr+ebx*4]</code>(<code>ebx = 3</code>)는 <code>0x804a01c</code> 의 40, <code>[arr+ebx*2]</code>(<code>ebx = 2</code>)는 <code>0x804a014</code> 의 20 이다. <code>dword [arr+2]</code> 는 <code>00 00 14 00</code> 을 읽어 <code>0x00140000</code>(1310720)이 된다. 첫 요소의 위 두 바이트와 둘째 요소의 아래 두 바이트가 이어진 것이다. 과제 3은 <code>[pp]</code> = <code>0x804a008</code>, <code>[0x804a008]</code> = <code>0x804a000</code>, <code>[0x804a000]</code> = <code>0x11223344</code> 다.</p>
+<h2>제출물</h2>
+<p><code>.data</code> 의 바이트 그림, 과제 1~3의 주소·값 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

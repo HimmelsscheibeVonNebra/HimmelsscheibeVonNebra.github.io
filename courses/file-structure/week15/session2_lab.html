@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 장애와 로그, 선행 기록 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 장애와 로그, 선행 기록</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>디스크, 버퍼, 로그(안정 저장소에 쓴 부분과 메모리의 꼬리)를 세 칸으로 그린다. <code>scenario</code>의 다섯 단계를 따라가며 각 칸의 내용을 적고, 장애에서 무엇이 지워지는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 선행 기록을 지킨 경우와 어긴 경우의 남은 로그를 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<p>시나리오를 바꾸면 끝부분의 <code>assert</code>가 실패한다. 결과를 기록한 뒤 <code>assert</code>를 새 상태에 맞게 고친다.</p>
+<ol>
+<li><code>scenario</code>에서 <code>s.flush_page("B")</code> 줄을 지우고 실행한다. 두 경우의 디스크와 로그를 기록하고, T2의 로그 레코드가 사라졌는데도 문제가 없는 이유를 적는다.</li>
+<li>원래 코드에서 <code>s.commit("T1")</code>을 <code>s.flush_page("A")</code>로 바꾼다(T1이 확정하지 않은 채 A 페이지가 디스크로 나간다). 두 경우의 디스크, 남은 로그, 미완료 트랜잭션을 기록한다.</li>
+<li>확정할 때 로그만 쓰고 데이터 페이지는 쓰지 않는 방식의 장점을 1주차의 순차·임의 접근 비용과 연결해 서너 문장으로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서는 두 경우 모두 디스크가 A = 10, B = 5이고 로그는 T1의 레코드 2개다. T2의 변경은 버퍼와 로그 꼬리에만 있다가 함께 사라졌고 디스크에는 T2의 흔적이 없으므로 되돌릴 것이 없다. 과제 2에서 선행 기록을 지키면 디스크는 A = 20, B = 7, 로그는 <code>(1, T1, A, 10, 20)</code>과 <code>(2, T2, B, 5, 7)</code>이고 T1과 T2가 모두 미완료다. 두 변경 모두 이전 값이 로그에 있어 되돌릴 수 있다. 어기면 디스크는 같지만 로그가 비어 있어 어느 값도 설명할 수 없다. 과제 3: 로그는 끝에 덧붙이는 순차 쓰기여서 확정 한 번의 비용이 작다. 바뀐 데이터 페이지는 파일 곳곳에 흩어져 있어 확정 때마다 쓰면 임의 쓰기가 된다. 데이터 페이지는 나중에 모아서 쓰고, 그 사이의 장애는 로그로 메운다.</p>
+<h2>제출물</h2>
+<p>단계별 세 칸 그림, 과제 1–2의 출력과 설명, 과제 3의 서술을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

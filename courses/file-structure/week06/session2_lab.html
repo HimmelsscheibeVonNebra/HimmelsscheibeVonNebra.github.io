@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 삽입·갱신·삭제와 작업 부하 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 삽입·갱신·삭제와 작업 부하</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>100 B 페이지 3개를 그리고 레코드 다섯 개의 삽입, 갱신 두 번, 삭제 한 번을 손으로 따라가며 단계마다 여유 공간을 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 여유 공간 목록과 식별자를 대조한다. 이어서 선택도 표와 작업 부하별 평균 I/O를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>선택도 부분 앞에 <code>print(update(rids[0], 90))</code>을 넣어 이미 옮겨진 레코드를 다시 갱신해 본다. 어떤 오류가 나는지 기록하고, 포워딩을 따라가 새 위치에서 갱신하도록 <code>update</code>를 고친다. 다시 옮겨야 할 때 포워딩이 두 단계로 늘지 않게 하는 방법을 적는다.</li>
+<li>선택도 표에 "클러스터된 인덱스" 열을 추가한다. 일치하는 레코드가 키 순서로 모여 있어 페이지당 10건씩 읽는다고 보고 <code>ceil(일치 건수 / 10)</code>으로 계산한다.</li>
+<li>조회 비율을 50%로 바꿔 두 파일의 평균 I/O를 구하고, 두 값이 같아지는 조회 비율을 식으로 구한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서는 슬롯에 길이 대신 포워딩 정보가 들어 있어 <code>size - pages[p][slot]</code>에서 <code>TypeError</code>가 난다. 포워딩된 위치의 레코드를 갱신하고, 그곳에도 들어가지 않으면 새 위치로 옮긴 뒤 처음 슬롯의 포워딩 주소를 새 위치로 고친다. 그러면 어떤 레코드든 최대 2페이지로 읽는다. 과제 2의 클러스터된 인덱스 비용은 일치 1, 20, 100, 300건에서 1, 2, 10, 30페이지로, 표의 모든 경우에 스캔 100페이지보다 작다. 과제 3은 조회 50%에서 힙 26.25, 정렬 58.00이다. <code>50.5p + 2(1 − p) = 8p + 108(1 − p)</code>를 풀면 <code>p = 106 / 148.5 ≈ 0.714</code>이므로 조회가 약 71%를 넘어야 정렬 파일이 유리하다.</p>
+<h2>제출물</h2>
+<p>단계별 여유 공간 표, 고친 <code>update</code> 함수, 확장한 선택도 표, 과제 3의 식과 값을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

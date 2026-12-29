@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 식·문장 AST 파서 구현 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 식·문장 AST 파서 구현</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week10.pdf</code> 기초 이론(파서가 다음 조각을 남기는 법, 규칙을 서로 부르는 함수로), 실험 10.02·10.05·10.07 · <code>STUDENT.md</code>의 10주 항목, <code>minicc/parse.py</code>의 <code>prefix</code>·<code>expr</code>·<code>statement</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="토큰 — a - b - c ; · expr(문턱) — - 소비, 오른쪽은 문턱 4 로 · 트리 — ((a - b) - c), ; 는 남김"><figcaption>식 파서는 문턱보다 강한 연산자만 소비하고, 자기 것이 아닌 토큰은 호출한 쪽에 남겨 둡니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>우선순위 문턱(<code>floor</code>)으로 이항식의 범위를 정하는 루프를 한 단계씩 추적한다.</li>
+<li>오른쪽 피연산자에 <code>rank + 1</code>을 넘기는 이유를 반례로 설명한다.</li>
+<li>각 파서 메서드가 어떤 토큰을 소비하고 어떤 토큰을 호출자에게 남기는지 말한다.</li>
+</ul>
+<h2>이론 1교시 · 토큰 인터페이스와 우선순위 문턱</h2>
+<p>파서는 토큰열과 현재 위치 <code>i</code>를 갖고, 세 가지 동작만으로 토큰을 다룬다. <code>peek()</code>은 다음 토큰을 보기만 한다. <code>accept(kind)</code>는 종류가 맞으면 소비하고 그 토큰을, 아니면 아무것도 소비하지 않고 <code>None</code>을 돌려준다. <code>need(kind)</code>는 맞지 않으면 <code>parse:행:열: expected …, got …</code> 오류를 낸다. 이 셋과 <code>program</code>·<code>block</code>은 주어지고, 이번 주에 채우는 것은 <code>prefix</code>, <code>expr</code>, <code>statement</code>다.</p>
+<p>3주차에는 문법의 층마다 함수를 하나씩 두었다. <code>minicc/parse.py</code>는 같은 문법을 표 하나와 함수 하나로 줄인다. 연산자마다 순위를 적어 두고(<code>==</code>·<code>!=</code>는 1, 비교는 2, <code>+</code>·<code>-</code>는 3, <code>*</code>·<code>/</code>·<code>%</code>는 4), <code>expr(floor)</code>가 <strong>순위가 <code>floor</code> 이상인 연산자만</strong> 소비한다.</p>
+<pre><code class="language-python">def expr(self, floor=1):
+    left = self.prefix()
+    while PRECEDENCE.get(self.peek().kind, 0) &gt;= floor:
+        op = self.peek(); self.i += 1
+        right = self.expr(PRECEDENCE[op.kind] + 1)
+        left = Node(&quot;binary&quot;, op, op.text, [left, right])
+    return left
+</code></pre>
+<p>오른쪽을 읽을 때 문턱을 <strong>한 단계 높여</strong> 넘기는 것이 핵심이다. <code>a - b - c</code>에서 첫 <code>-</code>(순위 3)를 소비한 뒤 오른쪽을 문턱 4로 읽으면, 둘째 <code>-</code>는 문턱에 못 미쳐 오른쪽 호출이 <code>b</code>만 갖고 돌아온다. 둘째 <code>-</code>는 바깥 루프가 소비하고 <code>(a - b)</code>가 그 왼쪽 자식이 된다. <code>+ 1</code> 없이 문턱 3을 그대로 넘기면 오른쪽 호출이 <code>b - c</code>를 다 가져가 <code>a - (b - c)</code>가 된다. <code>a - b * c</code>처럼 순위가 다른 식에서는 두 구현의 결과가 같으므로, 이 실수는 같은 순위의 뺄셈·나눗셈이 이어진 입력으로만 잡힌다.</p>
+<h2>이론 2교시 · 남기는 토큰과 문장의 조립</h2>
+<p>순위 표에 없는 토큰의 순위는 0으로 치므로 <code>)</code>, <code>,</code>, <code>;</code>, <code>eof</code>에서 루프가 끝난다. <code>expr</code>은 그 토큰을 <strong>소비하지 않는다</strong>. 누가 소비하는지는 식을 부른 쪽이 안다.</p>
+<ul>
+<li><code>prefix</code>가 <code>(</code>를 소비했다면 안쪽 <code>expr()</code> 뒤의 <code>)</code>는 <code>prefix</code>가 <code>need(")")</code>로 소비한다.</li>
+<li>이름 뒤에 <code>(</code>가 오면 호출이다. 인자 사이의 <code>,</code>와 마지막 <code>)</code>는 호출을 읽는 <code>prefix</code>가 소비한다. <code>call</code> 노드의 자식 수가 인자 수다. 수가 맞는지는 파서가 아니라 바인더가 검사한다.</li>
+<li>단항 <code>+</code>, <code>-</code>, <code>!</code>는 <code>prefix</code>가 자기 자신을 다시 불러 읽는다. 그래서 단항 연산은 모든 이항 연산보다 먼저 묶인다.</li>
+<li><code>statement</code>에서 <code>return 식</code>과 <code>이름 = 식</code> 뒤의 <code>;</code>는 <code>statement</code>가 소비한다. <code>if</code>와 <code>while</code>은 <code>(</code>, 조건, <code>)</code>, 본문 문장 하나를 차례로 읽고, 본문이 자기 끝(세미콜론이나 <code>}</code>)을 이미 소비했으므로 <code>;</code>를 다시 요구하지 않는다. <code>if</code>는 본문 뒤에 <code>accept("else")</code>가 성공할 때만 셋째 자식을 읽는다.</li>
+</ul>
+<p>이 약속이 한 곳이라도 어긋나면 증상은 다른 곳에서 나타난다. 식이 <code>;</code>를 먹어 버리면 <code>statement</code>의 <code>need(";")</code>가 그다음 토큰에서 실패한다. 그래서 오류 위치가 가리키는 토큰과 실제로 고칠 함수가 다를 수 있다.</p>
+<h2>판서 예제</h2>
+<p><code>a</code>=20, <code>b</code>=8, <code>c</code>=3으로 둔다.</p>
+<ol>
+<li><code>a - b - c</code>를 <code>rank + 1</code>로 읽으면 "문턱 1에서 <code>-</code> 소비, 오른쪽 문턱 4"가 두 번 기록되고 트리는 <code>((a - b) - c)</code>, 값은 9다.</li>
+<li>같은 식을 <code>rank</code> 그대로 읽으면 "문턱 1에서 <code>-</code> 소비, 오른쪽 문턱 3", "문턱 3에서 <code>-</code> 소비"가 기록되고 트리는 <code>(a - (b - c))</code>, 값은 15다.</li>
+<li><code>16 / (2 + 2) - 1 ; x</code>에서 <code>expr</code>은 <code>((16 / (2 + 2)) - 1)</code>을 만들고 값은 3이다. 루트는 <code>-</code>, 그 왼쪽은 <code>/</code>, 다시 왼쪽은 16이다. 돌아왔을 때 다음 토큰은 <code>;</code>다.</li>
+<li><code>f(1, 2 + 3 * 4)</code>는 자식(인자)이 2개인 <code>call</code> 노드이고 둘째 인자는 <code>(2 + (3 * 4))</code>다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

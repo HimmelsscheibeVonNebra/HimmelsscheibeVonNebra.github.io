@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS와 공간 데이터베이스 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
+<main>
+<h1>GIS와 공간 데이터베이스</h1>
+<h2>교재와 구성</h2>
+<p>정해진 교재 없이 과목의 수업 계획서, 주차별 슬라이드와 SQL 실습, PostGIS 공식 문서의 함수 설명을 바탕으로 한다. 점·선·면으로 대상을 적는 법(지오메트리 모델)에서 시작해 좌표계와 측정, 공간 관계, 공간 인덱스, 공간 조인으로 나아가고, 중간 복습 뒤에는 도형 가공, 네트워크, 데이터 교환, 래스터, 지도 제작, 공간 분석을 거쳐 신규 지점 입지 선정 프로젝트로 마친다.</p>
+<p>예제 데이터는 세 묶음이다. 마당서점 지점 12곳과 재고(<code>branch</code>, <code>stock</code>, 가상의 데이터), 서울 지하철 1~9호선 역 350행(<code>station</code>, 위키데이터 CC0), 나라 177개·도시 243곳·강 13개(<code>country</code>, <code>city</code>, <code>river</code>, Natural Earth 1:110m)이며 좌표는 모두 EPSG:4326이다. 서울 데이터는 포털의 데이터베이스 과목(DB 마당·PostgreSQL)에서 쓰는 마당서점 예제와 이어진다. PostGIS의 내부 구현은 PostgreSQL·PostGIS 소스 분석 과목에서, 래스터의 화소 연산은 이미지 처리 과목에서 더 깊이 다룬다.</p>
+<p>수업의 원래 실습은 Docker로 띄운 PostgreSQL 18 + PostGIS 3.6에서 SQL로 한다. 이 페이지의 실습 코드는 데이터베이스 없이 브라우저에서 실행되므로, 교안에는 그 주의 PostGIS SQL을 싣고 <code>lab.py</code>는 그 함수가 하는 계산(좌표 변환, 거리, 포함 판정, 인덱스의 걸러내기와 정제 등)을 작게 줄인 파이썬 모형으로 추적하고 검산한다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — SQL의 SELECT, JOIN, GROUP BY, 부속질의(데이터베이스 과목 수준). 지리학 지식은 필요 없다.</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간. 8주는 중간 복습, 16주는 기말 복습이다.</li>
+<li>학습 목표 — 점·선·면으로 대상을 모델링하고 유효성을 검사한다. 목적에 맞는 좌표계를 골라 미터로 잰다. 공간 관계와 거리 조건으로 질의하고 공간 인덱스의 원리를 설명한다. 버퍼·중첩·군집을 조합해 입지 문제를 분석하고 결과를 표준 형식과 웹 지도로 전달한다.</li>
+<li>평가 초안 — 정해 두지 않았다. 시험과 과제의 비율은 개설할 때 정한다.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
+<thead>
+<tr>
+<th>주차</th>
+<th>주제</th>
+<th>범위</th>
+<th>이론</th>
+<th>실습·평가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="week01/session1_theory.html">GIS와 공간 데이터</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
+<td>벡터와 래스터, 레이어, <code>ST_AsText</code>·<code>ST_X</code>·<code>ST_Y</code></td>
+<td>GIS의 정의, 레이어, 공간 데이터베이스가 더하는 것</td>
+<td>지점 12곳의 좌표에서 끝 지점, 범위, 격자 개수를 구한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="week02/session1_theory.html">지오메트리 모델</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
+<td>Simple Features, WKT·WKB, <code>ST_IsValid</code>·<code>ST_MakeValid</code></td>
+<td>일곱 가지 도형 타입, 고리와 방향, 유효성 규칙</td>
+<td>WKT를 읽어 넓이를 구하고 자기 교차를 찾는다</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="week03/session1_theory.html">좌표계와 투영</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
+<td>타원체·데이텀·투영, EPSG 코드, <code>ST_SetSRID</code>·<code>ST_Transform</code></td>
+<td>경위도와 투영 좌표, 한국의 5179·5186, 투영의 왜곡</td>
+<td>웹 메르카토르 변환을 직접 계산하고 위도별 배율을 견준다</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="week04/session1_theory.html">측정</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
+<td><code>ST_Distance</code>·<code>ST_Length</code>·<code>ST_Area</code>, geometry와 geography</td>
+<td>평면 계산과 구면·타원체 계산, 단위</td>
+<td>같은 두 점의 거리를 네 가지 방법으로 잰다</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="week05/session1_theory.html">공간 관계</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
+<td>내부·경계·외부, DE-9IM, <code>ST_Intersects</code>·<code>ST_Contains</code>·<code>ST_Covers</code>·<code>ST_Touches</code></td>
+<td>9글자 행렬과 이름 붙은 술어, 경계 사례</td>
+<td>광선 투사로 점의 위치를 가르고 술어의 답을 만든다</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="week06/session1_theory.html">공간 인덱스</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
+<td>R-tree와 GiST, <code>&amp;&amp;</code>, <code>ST_DWithin</code>, <code>&lt;-&gt;</code></td>
+<td>바운딩 박스, 걸러내기와 정제, 최근접 탐색</td>
+<td>잎 노드 모형으로 반경 질의와 최근접 질의를 추적한다</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="week07/session1_theory.html">공간 조인과 집계</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
+<td>공간 술어 조인, <code>GROUP BY</code>, <code>ST_Union</code>, <code>LATERAL</code></td>
+<td>구역별 집계, 중복 집계, 최근접 조인</td>
+<td>지점 주변 역을 세고 역마다 가장 가까운 지점을 배정한다</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="week08/session1_theory.html">중간 복습</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
+<td>1~7주</td>
+<td>개념 연결과 모의문제</td>
+<td>영업 구역 WKT를 검사해 구역별 지점 수와 넓이를 구한다</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="week09/session1_theory.html">지오메트리 가공</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
+<td><code>ST_Buffer</code>, <code>ST_Intersection</code>·<code>ST_Difference</code>·<code>ST_Union</code>, <code>ST_ConvexHull</code>, <code>ST_Simplify</code>, 보로노이</td>
+<td>새 도형을 만드는 연산과 넓이 검산</td>
+<td>버퍼 넓이, 겹친 넓이, 볼록 껍질, 단순화를 계산한다</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="week10/session1_theory.html">선과 네트워크</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
+<td><code>ST_LineLocatePoint</code>·<code>ST_LineInterpolatePoint</code>·<code>ST_LineSubstring</code>, 그래프, 최단경로</td>
+<td>선형 참조, 노드와 간선, 데이크스트라</td>
+<td>선 위의 비율을 구하고 역 그래프에서 최단경로를 찾는다</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="week11/session1_theory.html">데이터 교환</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
+<td>GeoJSON(RFC 7946), 셰이프파일, 좌표가 든 CSV</td>
+<td>형식마다 잃는 것, 좌표 순서와 인코딩</td>
+<td>CSV를 진단해 GeoJSON으로 내보내고 다시 읽는다</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="week12/session1_theory.html">래스터와 격자 분석</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
+<td>래스터 모델, 해상도, 지도 대수, 격자 집계</td>
+<td>칸과 좌표의 대응, 칸끼리의 계산, 구역 통계</td>
+<td>점을 격자로 세고 지도 대수와 재표본을 검산한다</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="week13/session1_theory.html">지도 제작과 웹 지도</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
+<td>축척과 기호, 단계구분도, 타일과 벡터 타일</td>
+<td>계급 나누기, 타일 좌표 z/x/y</td>
+<td>등간격·분위수 계급과 타일 번호를 계산한다</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="week14/session1_theory.html">공간 분석</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
+<td>공간 자기상관, <code>ST_ClusterDBSCAN</code>·<code>ST_ClusterKMeans</code>, 접근성</td>
+<td>모런 I, 군집, 서비스 공백</td>
+<td>격자의 모런 I와 DBSCAN 군집을 계산한다</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="week15/session1_theory.html">프로젝트: 신규 지점 입지 선정</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
+<td>문제 정의에서 보고까지</td>
+<td>목적·제약·기준, 정규화, 민감도</td>
+<td>후보에 점수를 매기고 가중치를 바꿔 결론을 시험한다</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="week16/session1_theory.html">기말 복습</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
+<td>9~15주</td>
+<td>개념 연결과 모의문제</td>
+<td>모의문제 일곱 개를 손으로 풀고 채점기로 검산한다</td>
+</tr>
+</tbody>
+</table></div>
+<h2>프로젝트</h2>
+<p>15주에 마당서점의 13번째 지점 자리를 고른다. 의사결정 질문을 목적·제약·기준으로 나누고, 후보마다 기준을 미터 좌표계에서 잰 뒤 점수와 순위를 매기고, 가중치와 매개변수를 바꿔 결론이 유지되는지 확인한다. 제출물은 질의(SQL), 순위표, 지도, 한계를 적은 보고서이다.</p>
+</main>
+</body>
+</html>

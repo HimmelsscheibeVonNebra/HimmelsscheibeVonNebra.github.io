@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 인라인 어셈블리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 인라인 어셈블리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>my_write(1, buf, 16)</code> 을 인라인 어셈블리로 쓴다고 할 때 <code>int $0x80</code> 직전의 네 레지스터를 종이에 적는다. 이어서 <code>cmpxchg</code> 재시도 반복문을 카운터 10 에서 손으로 따라간다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 네 부분의 출력과 대조한다. 모형은 제약과 명령의 의미만 흉내 낸 단순화한 것이다. 실제 컴파일 결과는 Assembly Lab 08장의 <code>syscall_c</code>·<code>clobbers</code>·<code>atomic</code> 예제에서 <code>gcc -S</code> 로 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>place()</code> 로 <code>my_exit(3)</code>(번호 1)과 <code>my_getpid()</code>(번호 20)의 레지스터 배치를 만들고, 인자가 다섯 개인 시스템 콜이라면 어떤 제약 글자가 더 필요한지 적는다.</li>
+<li><code>run_with_clobbers</code> 에서 본문이 망가뜨리는 레지스터를 <code>edx</code> 로 바꾸고, clobber 목록이 <code>[]</code>, <code>["ecx"]</code>, <code>["ecx", "edx"]</code> 일 때의 결과를 표로 만든다. 틀린 결과가 나오는 경우를 설명한다.</li>
+<li>카운터 20 에서 <code>xadd(counter, 4)</code> 를 세 번 부를 때의 반환값과 마지막 카운터를 예측한다. 이어서 <code>cmpxchg</code> 반복문에서 방해가 두 번 일어나도록 고쳐 시도 횟수를 센다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>my_exit(3)</code> 은 <code>eax = 1</code>, <code>ebx = 3</code>, <code>my_getpid()</code> 는 <code>eax = 20</code> 뿐이다. 넷째·다섯째 인자는 <code>esi</code>·<code>edi</code> 이므로 <code>"S"</code>, <code>"D"</code> 가 필요하다. 과제 2: <code>[]</code> 이면 <code>x</code> 가 <code>ecx</code> 에 놓여 본문의 <code>edx</code> 변경과 무관하게 42, <code>["ecx"]</code> 이면 <code>x</code> 가 <code>edx</code> 에 놓여 <code>0xdeae</code>, <code>["ecx", "edx"]</code> 이면 <code>ebx</code> 에 놓여 42 다. 틀린 clobber 는 아예 없는 것보다 나을 것이 없다. 실제로 바뀌는 레지스터를 정확히 적어야 한다. 과제 3: 반환값은 20, 24, 28 이고 카운터는 32 다. 방해가 두 번이면 시도는 세 번이다.</p>
+<h2>제출물</h2>
+<p>레지스터 배치 표, clobber 실험 표, <code>xadd</code>·<code>cmpxchg</code> 추적 결과를 제출한다. 중간 과제의 안내는 강의계획서의 "과제"를 따른다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

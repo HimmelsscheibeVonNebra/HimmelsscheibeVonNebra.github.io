@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 컨테이너 생명주기와 상태 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 컨테이너 생명주기와 상태</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>상태 판정표를 보며 <code>Running</code>, <code>Paused</code>, <code>Restarting</code>, <code>StartedAt</code>의 조합 네 가지를 골라 문자열을 손으로 판정한다. <code>on-failure:3</code>의 실행 횟수와 대기 간격도 먼저 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>Container</code>는 <code>State</code>의 필드 일부만 옮긴 모형이다. 락, 디스크 체크포인트, 헬스체크, 재시작 대기 중의 취소는 없고, 시간은 숫자 인자로 준다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>재시작 정책을 <code>on-failure:5</code>로 바꾸고 실행 횟수와 대기 목록을 기록한다.</li>
+<li>실행 지속 시간이 차례로 0초, 0초, 15초, 0초일 때 <code>next_wait</code>를 이어서 호출해 대기 목록을 구한다.</li>
+<li><code>restarting</code> 상태의 컨테이너에 <code>start(now, pid)</code>를 그냥 호출하면(<code>from_restart</code> 없이) 어떻게 되는지 확인하고, 상태 판정표의 어느 줄 때문인지 적는다. <code>unless-stopped</code>에서 <code>manually_stopped=True</code>일 때와 <code>always</code>에서 종료 코드 0일 때의 <code>should_restart</code> 값도 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>on-failure:5</code>는 최초 1회와 재시작 5회로 6번 실행되고 대기는 100, 200, 400, 800, 1600ms다. 2번의 대기는 100, 200, 100, 200ms다. 세 번째 호출에서 지속 시간이 10초를 넘어 처음 값으로 돌아간다. <code>restarting</code>인 컨테이너는 <code>Running</code>이 참이므로 <code>start</code>가 "이미 실행 중이다"로 거부된다. <code>unless-stopped</code>는 수동 중지 뒤 재시작하지 않고(<code>False</code>), <code>always</code>는 종료 코드가 0이어도 재시작한다(<code>True</code>). 실제 데몬에서는 <code>docker stop</code>이 재시작 관리자를 취소하므로 <code>always</code>인 컨테이너도 사용자가 멈추면 되살아나지 않는다.</p>
+<h2>제출물</h2>
+<p>상태 전이도, 과제별 출력, 백오프 계산 과정을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

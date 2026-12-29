@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 · 분기와 반복 연결 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>13주차 · 분기와 반복 연결</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week13.pdf</code> 기초 이론(명령 목록에 갈림길 넣기, 반복을 길 그림에서 명령으로, 실행 전 경로 검산), 실험 13.02·13.05·13.07 · <code>STUDENT.md</code>의 13주 항목, <code>minicc/ir.py</code>의 <code>Lower.statement</code>·<code>label</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="문장 — while (n &gt; 0) { … } · 명령 — label B0 … jz B1 … jmp B0 · 실행 — sum_to(5)=15, 머리 6회 방문"><figcaption>반복은 머리 레이블, 조건을 소비하는 jz, 머리로 돌아가는 jmp, 출구 레이블로 연결합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>if</code>, <code>if/else</code>, <code>while</code>을 <code>label</code>·<code>jz</code>·<code>jmp</code>로 내린 명령열을 쓰고 레이블 번호를 예측한다.</li>
+<li>조건값이 어디서 소비되는지 짚어 모든 합류점의 깊이가 같음을 보인다.</li>
+<li>반복의 머리와 출구를 몇 번 방문하는지 입력값에서 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 갈라지고 합쳐지기</h2>
+<p>명령열은 한 줄이지만 실행은 갈라져야 한다. 도구는 셋이다. <code>label L</code>은 자리에 이름을 붙이고, <code>jz L</code>은 맨 위 값을 꺼내 0이면 <code>L</code>로 뛰며, <code>jmp L</code>은 무조건 뛴다. 이번 주에는 <code>Lower.statement</code>의 <code>if</code>와 <code>while</code> 분기를 구현하고 <code>python3 lab.py check 13 --student student</code>로 검사한다. 검증기 <code>verify</code>는 주어지므로, 내가 만든 명령열의 합류점 깊이가 맞지 않으면 바로 <code>inconsistent join depth</code>가 난다.</p>
+<p><code>if (c) S</code>는 다음과 같이 내린다. 레이블 하나를 <strong>먼저</strong> 발급하고, 조건식, <code>jz</code>, 본문, 레이블 순이다.</p>
+<pre><code class="language-text">(c 의 명령들)    jz B0    (S 의 명령들)    label B0
+</code></pre>
+<p><code>jz</code>가 조건값을 꺼내므로 참인 길도 거짓인 길도 깊이는 조건을 계산하기 전과 같다. <code>else</code>가 있으면 참 본문 끝에서 <code>else</code> 부분을 건너뛰어야 한다. 그래서 끝 레이블을 하나 더 발급하고 <code>jmp</code>를 넣는다.</p>
+<pre><code class="language-text">(c)    jz B0    (S1)    jmp B1    label B0    (S2)    label B1
+</code></pre>
+<p>레이블 이름은 함수 안에서 <code>B0</code>, <code>B1</code>, …로 <strong>발급한 순서대로</strong> 번호가 붙고 다시 쓰지 않는다. 한 이름이 두 자리를 가리키면 점프의 목적지가 정해지지 않으므로 <code>verify</code>가 <code>duplicate label</code>로 거절한다. 9~13주의 채점은 IR의 텍스트를 그대로 비교하므로 발급 순서도 기준과 같아야 한다. <code>if</code>는 거짓 쪽 레이블을 조건식보다 먼저, 끝 레이블을 참 본문 뒤에 발급한다. 중첩된 문장은 안쪽을 내리는 동안 번호를 이어서 쓴다.</p>
+<h2>이론 2교시 · 되돌아가기</h2>
+<p><code>while (c) S</code>는 레이블 둘(머리, 출구)을 먼저 발급한다.</p>
+<pre><code class="language-text">label B0    (c)    jz B1    (S)    jmp B0    label B1
+</code></pre>
+<p>머리 레이블은 <strong>조건식의 앞</strong>에 둔다. 본문 끝의 <code>jmp</code>가 머리로 돌아가면 조건식의 명령들이 다시 실행되어, 그사이 바뀐 변수로 새 조건값을 만든다. 레이블은 실행 중에 늘어나는 것이 아니다. 명령열에 한 번 놓인 자리를 실행이 여러 번 지나갈 뿐이다. 본문을 k번 실행하는 반복은 머리를 k + 1번 지나고(마지막 방문에서 조건이 거짓이 된다) 출구는 한 번 지난다. 처음부터 조건이 거짓이면 머리 1번, 본문 0번이다.</p>
+<p>머리를 조건식 뒤, <code>jz</code> 바로 앞에 잘못 두면 어떻게 될까. 위에서 내려온 길은 조건값을 올린 채 깊이 1로, 본문 끝에서 돌아온 길은 깊이 0으로 같은 자리에 도착한다. <code>verify</code>가 실행 전에 이 불일치를 잡는다.</p>
+<p>본문 안의 <code>return</code>은 <code>ret</code>으로 내려가고 그 길은 거기서 끝난다. 뒤에 따라오는 <code>jmp</code>는 도달 불가가 되지만 지우지 않고 그대로 둔다(6주차의 <code>d=-</code>). 중첩 반복에서는 안쪽 반복의 출구 레이블이 바깥 본문의 한가운데에 놓이고, 안쪽 머리는 바깥 반복이 돌 때마다 다시 처음부터 방문된다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>sum_to</code>(슬롯: <code>n</code>=s0, <code>acc</code>=s1)는 명령 19개다. <code>02 label B0</code>, <code>06 jz B1</code>, <code>15 jmp B0</code>, <code>16 label B1</code>이고 나머지는 식과 <code>store</code>다.</li>
+<li><code>sum_to(5)</code>는 15를 돌려주며 머리 <code>B0</code>을 6번, 출구 <code>B1</code>을 1번 지난다. <code>sum_to(0)</code>은 0을 돌려주고 머리 1번, 본문 0번이다. 두 경우 모두 반환 뒤 스택은 비어 있다.</li>
+<li><code>if (age &lt; 13) unit = 3; else unit = 5;</code>의 제어 명령은 차례로 <code>jz B0</code>, <code>jmp B1</code>, <code>label B0</code>, <code>label B1</code>이다. <code>fee(12)</code>는 3, <code>fee(13)</code>은 5다.</li>
+</ol>
+<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
+</main>
+</body>
+</html>

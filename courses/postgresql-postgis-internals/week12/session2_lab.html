@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 실습 · liblwgeom — 지오메트리 모델과 직렬화 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>12주차 실습 · liblwgeom — 지오메트리 모델과 직렬화</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>POINT(1 2)</code>의 WKB 21바이트를 손으로 적는다(1.0의 <code>double</code>은 <code>000000000000F03F</code>, 2.0은 <code>0000000000000040</code>). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 도형의 점의 수, WKB 길이, 상자를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형의 도형은 <code>{"type", "points"}</code> 또는 <code>{"type", "rings"}</code> 사전이고, 좌표는 <code>flat</code> 리스트 하나에 x, y가 번갈아 들어 있다. <code>POINTARRAY</code>의 <code>serialized_pointlist</code>와 같은 생각이다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>INPUTS</code>의 선을 다섯 점짜리 <code>LINESTRING(0 0, 1 1, 2 0, 3 1, 4 0)</code>으로, 폴리곤을 구멍 없는 <code>POLYGON((0 0, 4 0, 4 3, 0 3, 0 0))</code>으로 바꾸고 WKB 길이를 먼저 계산한 뒤 확인한다.</li>
+<li>폴리곤 외곽의 마지막 점을 <code>0 1</code>로 바꿔 닫히지 않게 만들고 어느 함수가 어떤 메시지로 거부하는지 기록한다.</li>
+<li><code>to_wkb</code>에 <code>big_endian</code> 인자를 추가해 빅 엔디언 WKB를 만들고(<code>struct</code> 형식의 <code>&lt;</code>를 <code>&gt;</code>로, 첫 바이트를 0으로), <code>from_wkb</code>가 첫 바이트를 보고 두 순서를 모두 읽게 고친다. <code>POINT(1 2)</code>의 빅 엔디언 16진수를 기록한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>다섯 점짜리 선은 1 + 4 + 4 + 5×16 = 89바이트, 구멍 없는 폴리곤은 1 + 4 + 4 + 4 + 5×16 = 93바이트다. 닫히지 않은 고리는 <code>from_wkt</code>의 단정문에서 "닫히지 않은 고리"로 거부된다. 파싱 단계에서 형식의 규칙을 검사하는 것이다. <code>POINT(1 2)</code>의 빅 엔디언 WKB는 <code>00 00000001 3FF0000000000000 4000000000000000</code>이다. 내용은 같고 정수와 실수의 바이트 순서만 뒤집힌다. 첫 바이트가 있어서 읽는 쪽이 어느 순서인지 알 수 있다.</p>
+<h2>제출물</h2>
+<p>과제 1의 계산과 결과, 과제 2의 오류 메시지, 과제 3의 코드와 16진수 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

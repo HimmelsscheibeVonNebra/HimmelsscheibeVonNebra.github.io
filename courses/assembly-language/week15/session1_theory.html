@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 · 시그널과 비지역 분기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>15주차 · 시그널과 비지역 분기</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 15장 「시그널과 비지역 분기」 · 예제 <code>handler_c</code>, <code>handler_asm</code>, <code>frame</code>, <code>sigaction_asm</code>, <code>setjmp</code>, <code>my_setjmp</code>, <code>kill_raise</code> · 읽기 <code>musl/src/setjmp/i386/setjmp.s</code>, <code>longjmp.s</code>, <code>musl/src/signal/i386/restore.s</code>, <code>linux/arch/x86/kernel/signal.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="끊김 — div ebx 에서 SIGFPE · 커널 — 레지스터를 스택에 저장 · 복귀 — sigreturn 이 모두 되돌림"><figcaption>커널은 끊긴 순간의 레지스터를 사용자 스택의 프레임에 담아 두고 처리기를 부르며, 처리기가 끝나면 그 프레임으로 되돌립니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>시그널 처리기가 불리고 돌아가는 과정을 시그널 프레임과 <code>sigreturn</code> 으로 설명한다.</li>
+<li>처리기가 저장된 문맥의 <code>eip</code> 를 고쳤을 때 프로그램이 어디서 이어지는지 추적한다.</li>
+<li><code>jmp_buf</code> 의 여섯 단어와 <code>longjmp</code> 뒤의 레지스터 상태를 적는다.</li>
+</ul>
+<h2>이론 1교시 · 처리기와 시그널 프레임</h2>
+<p>시그널은 커널이 프로그램의 실행을 끊고 알리는 사건이다. 0 으로 나누면 SIGFPE(8), 잘못된 주소를 건드리면 SIGSEGV(11), 다른 프로세스나 자기 자신이 <code>kill</code> 로 보내면 SIGUSR1(10) 같은 것이 온다. 처리기(handler)를 등록하지 않은 시그널은 정해진 기본 동작(대개 종료)을 한다.</p>
+<p>처리기는 프로그램이 부른 함수가 아니다. 어느 명령 사이에서든 끼어들 수 있으므로, 처리기가 끝난 뒤 프로그램이 아무 일도 없었던 것처럼 이어지려면 <strong>모든 레지스터</strong>가 원래대로 돌아가야 한다. cdecl 의 "<code>eax</code>·<code>ecx</code>·<code>edx</code> 는 바뀌어도 된다"는 약속은 여기에 통하지 않는다. 그래서 커널은 처리기를 부르기 전에 끊긴 순간의 레지스터 전부(<code>eip</code>, <code>esp</code>, <code>eflags</code> 포함)를 사용자 스택에 <strong>시그널 프레임</strong>으로 쌓고, 처리기의 반환 주소 자리에 작은 복귀 코드의 주소를 넣는다. 처리기가 <code>ret</code> 하면 그 복귀 코드가 시스템 콜 <code>rt_sigreturn</code>(173)을 부르고, 커널은 프레임에 든 값으로 레지스터를 되돌린다.</p>
+<pre><code class="language-nasm">ksa:    dd      handler                  ; 처리기의 주소
+        dd      SA_SIGINFO | SA_RESTORER ; 깃발
+        dd      restorer                 ; 복귀 코드의 주소
+        dd      0, 0                     ; 처리기가 도는 동안 막을 시그널
+restorer:
+        mov     eax, 173                 ; rt_sigreturn
+        int     0x80
+</code></pre>
+<p>libc 없이 등록할 때는 <code>rt_sigaction</code>(174)에 위 구조를 넘긴다(<code>sigaction_asm</code> 예제). <code>SA_SIGINFO</code> 로 등록한 처리기는 cdecl 로 인자 셋 <code>(시그널 번호, siginfo 포인터, 문맥 포인터)</code> 을 받는다. 셋째 인자가 가리키는 곳에 저장된 레지스터가 있고, <strong>처리기가 그 값을 고치면 돌아갈 때의 레지스터가 달라진다.</strong> 나눗셈 오류처럼 명령이 일으킨 시그널에서 저장된 <code>eip</code> 는 그 명령을 가리키므로, 아무것도 고치지 않고 돌아가면 같은 명령이 다시 실행되어 같은 시그널이 또 난다.</p>
+<h2>이론 2교시 · setjmp 와 longjmp</h2>
+<p><code>setjmp(env)</code> 는 "지금 이 자리"를 <code>env</code> 에 적어 두고 0 을 돌려준다. 나중에 <code>longjmp(env, val)</code> 을 부르면 실행이 그 <code>setjmp</code> 가 <strong>다시 돌아오는 것처럼</strong> 이어지고 이번에는 반환값이 <code>val</code> 이다. 여러 단계 깊이 들어간 함수에서 한 번에 빠져나오는 비지역 분기다.</p>
+<p>musl 의 i386 <code>jmp_buf</code> 는 여섯 단어다: <code>ebx</code>, <code>esi</code>, <code>edi</code>, <code>ebp</code>, <code>esp</code>, <code>eip</code>. 앞의 넷은 cdecl 에서 호출자가 보존되리라 믿는 레지스터이고, <code>esp</code> 와 <code>eip</code> 는 <code>setjmp</code> 가 돌아간 직후의 스택 꼭대기와 반환 주소다. <code>eax</code>·<code>ecx</code>·<code>edx</code> 는 어차피 함수 호출 뒤에 믿을 수 없는 값이므로 저장하지 않는다. <code>longjmp</code> 는 여섯 값을 되돌린 뒤 <code>ret</code> 대신 저장된 <code>eip</code> 로 <code>jmp</code> 한다. <code>val</code> 이 0 이면 1 로 바꾸어 "처음 돌아온 것"과 구별되게 한다.</p>
+<p><code>longjmp</code> 는 스택을 되감지 않고 <code>esp</code> 만 옮긴다. 그 사이의 함수들이 하던 일은 그대로 버려지며, <code>setjmp</code> 를 부른 함수가 이미 반환했다면 저장된 <code>esp</code> 가 가리키는 프레임은 더는 유효하지 않다. 시그널 처리기에서 <code>longjmp</code> 로 빠져나오는 것(<code>handler_c</code> 예제)은 <code>sigreturn</code> 을 거치지 않는 탈출이다.</p>
+<p>실습의 Python 모형은 레지스터를 사전 하나로, 시그널 프레임을 그 사본으로 흉내 낸다. 실제 프레임의 크기와 필드 배치(<code>sigcontext</code>)는 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>eip = 0x8049010</code> 의 <code>div ebx</code>(<code>f7 f3</code>, 2바이트)에서 SIGFPE 가 나면 프레임에 <code>eip = 0x8049010</code>, <code>esp = 0xbffff0a0</code>, <code>eax = 100</code> 등이 저장된다. 처리기가 <code>eax</code>·<code>ecx</code>·<code>edx</code> 를 바꾸어도 <code>sigreturn</code> 뒤에는 <code>eax = 100</code>, <code>ecx = 3</code> 으로 돌아오고 <code>eip</code> 는 다시 <code>0x8049010</code> 이다.</li>
+<li>처리기가 저장된 <code>eip</code> 를 2 올리고 저장된 <code>eax</code> 를 −1 로 고치면 <code>eip = 0x8049012</code>, <code>eax = −1</code> 로 이어진다. 고치지 않은 <code>ecx</code> 는 3 그대로다.</li>
+<li><code>ebx = 0x1234</code>, <code>esi = 5</code>, <code>edi = 6</code>, <code>ebp = 0xbffff0c8</code>, <code>esp = 0xbffff0a0</code> 에서 반환 주소가 <code>0x8049035</code> 인 <code>setjmp</code> 를 부르면 <code>jmp_buf</code> 는 그 여섯 값이고 반환값은 0 이다.</li>
+<li>깊은 곳에서 <code>longjmp(env, 0)</code> 을 부르면 <code>eip = 0x8049035</code>, <code>esp = 0xbffff0a0</code>, <code>ebx = 0x1234</code>, <code>eax = 1</code> 이 된다. <code>jmp_buf</code> 에 없는 <code>ecx</code> 는 <code>longjmp</code> 직전의 값 77 그대로다.</li>
+</ol>
+<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
+</main>
+</body>
+</html>

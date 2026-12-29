@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 실습 · 이름 결속과 의미 검사 구현 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>11주차 실습 · 이름 결속과 의미 검사 구현</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CASES</code>의 여덟 프로그램(트리 옆의 이름이 내용을 요약한다)에 대해 통과인지, 아니면 어떤 진단으로 거절되는지 종이에 적는다. 거절되는 경우 어느 노드를 방문하다가 멈추는지도 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>의 <code>bind</code>는 <code>minicc/bind.py</code>의 검사를 같은 순서로 하지만, 트리를 튜플로 받고 진단에 행·열이 없으며 슬롯 번호를 출력하지 않는다. <code>main</code> 검사, 함수 이름 중복, 매개변수 여섯 개 제한, "지역 변수는 호출할 수 없다" 검사는 뺐다. 수업 폴더에서는 <code>student/minicc/bind.py</code>를 채우고 <code>python3 lab.py check 11 --student student</code>로 검사한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>재귀 함수 <code>int f(int n) { if (n &lt; 1) return 0; return f(n - 1); }</code>와 <code>main</code>의 <code>return f(3);</code>을 튜플 트리로 만들어 <code>CASES</code>에 넣는다. 통과하는 이유를 "보이는 함수" 집합이 바뀌는 시점으로 설명한다.</li>
+<li><code>int x = 1; { int x = x + 1; } return x;</code>를 넣어 진단을 확인한다. 이어서 <code>visit</code>의 <code>decl</code> 분기에서 초기값 방문을 등록보다 <strong>먼저</strong> 하도록 순서를 바꾸면 같은 입력과 <code>자기 초기화</code> 사례가 각각 어떻게 판정되는지 기록하고 원래대로 되돌린다.</li>
+<li>본문이 <code>while (1) return 1;</code>뿐인 <code>main</code>과, <code>if (1) return 1; return 2;</code>인 <code>main</code>을 넣어 <code>returns</code>의 판정을 확인한다. 첫째가 거절되는 이유와, 그런 거절을 피하도록 프로그램을 고치는 방법을 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1은 통과한다. <code>f</code>를 방문하기 직전에 <code>visible</code>에 <code>f</code>가 들어가므로 본문 안의 <code>f(n - 1)</code>은 "정의가 나온 함수"다. 과제 2는 <code>self initialization of x</code>다. 순서를 바꾸면 초기값의 <code>x</code>가 바깥 칸에 묶여 이 입력이 통과하고, <code>int x = x;</code>는 <code>unknown local x</code>로 진단이 바뀐다. MiniC는 선언한 자리부터 이름이 보인다는 규칙을 택했으므로 원래 순서가 맞다. 과제 3의 첫째는 <code>function may fall through</code>다. <code>returns</code>가 <code>while</code>을 항상 거짓으로 보기 때문이며, 반복 뒤에 <code>return</code> 문장을 하나 두면 통과한다. 둘째는 블록의 마지막 항목이 <code>return</code>이라 통과한다. 기준 출력은 정상 2건 통과, 오류 6건 거절이다.</p>
+<h2>제출물</h2>
+<p>구현한 <code>Binder</code>의 네 함수(<code>alloc</code>, <code>lookup</code>, <code>visit</code>, <code>returns</code>)와, 진단 여섯 종류 각각을 일으키는 최소 입력을 정리한 대조표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

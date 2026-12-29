@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 · ELF, 재배치와 PIC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>12주차 · ELF, 재배치와 PIC</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 12장 「ELF, 재배치와 PIC」 · 예제 <code>ehdr</code>, <code>sections_segments</code>, <code>symbols</code>, <code>relocs</code>, <code>link_map</code>, <code>pic</code>, <code>shared_lib</code> · 읽기 <code>linux/include/uapi/linux/elf.h</code>, <code>musl/arch/i386/reloc.h</code>, <code>musl/ldso/dynlink.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="목적 파일 — e8 fc ff ff ff + 재배치 · 링커의 계산 — S + A - P · 실행 파일 — e8 36 00 00 00"><figcaption>조립할 때 비워 둔 주소 칸을 링커가 재배치 항목의 식대로 채웁니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>ELF32 헤더의 주요 필드를 16진수 덤프에서 찾아 읽는다.</li>
+<li><code>R_386_32</code> 와 <code>R_386_PC32</code> 재배치를 손으로 적용해 기계어의 주소 칸을 채운다.</li>
+<li>절대 주소를 쓰는 코드와 위치 독립 코드가 다른 주소에 올려질 때의 차이를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · ELF 파일의 구조</h2>
+<p>리눅스의 목적 파일, 실행 파일, 공유 라이브러리는 모두 ELF 형식이다. 파일은 52바이트의 <strong>ELF 헤더</strong>(<code>Elf32_Ehdr</code>)로 시작한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>오프셋</th>
+<th>필드</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>e_ident</code> 16바이트</td>
+<td><code>7f 45 4c 46</code>(<code>\x7fELF</code>), 클래스 1 = 32비트, 데이터 1 = 리틀 엔디언</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>e_type</code></td>
+<td>1 REL(목적 파일), 2 EXEC(실행 파일), 3 DYN(공유 객체·PIE)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>e_machine</code></td>
+<td>3 = Intel 80386</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>e_entry</code></td>
+<td>진입점의 주소</td>
+</tr>
+<tr>
+<td>28 / 32</td>
+<td><code>e_phoff</code> / <code>e_shoff</code></td>
+<td>프로그램 헤더 표 / 섹션 헤더 표의 파일 안 위치</td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>e_ehsize</code></td>
+<td>이 헤더의 크기 52</td>
+</tr>
+</tbody>
+</table></div>
+<p>같은 파일을 보는 눈이 둘 있다. <strong>섹션</strong>(<code>.text</code>, <code>.data</code>, <code>.symtab</code>, …)은 링커가 쓰는 단위이고 <code>readelf -S</code> 로 본다. <strong>세그먼트</strong>(프로그램 헤더의 <code>LOAD</code> 항목)는 커널이 메모리에 올리는 단위이고 <code>readelf -l</code> 로 본다. 세그먼트 하나에 권한이 같은 섹션 여러 개가 들어간다. Assembly Lab 의 <code>ld</code> 는 기본 배치에서 ELF 헤더를 <code>0x8048000</code>, <code>.text</code> 를 <code>0x8049000</code> 에 놓는다.</p>
+<p>심볼 표(<code>nm</code>, <code>readelf -s</code>)의 글자는 대문자가 전역, 소문자가 지역이다: <code>T</code>/<code>t</code> 는 <code>.text</code>, <code>D</code>/<code>d</code> 는 <code>.data</code>, <code>U</code> 는 정의되지 않음, <code>W</code> 는 약한 심볼이다. <code>strip</code> 은 실행에 필요 없는 심볼 표를 지운다.</p>
+<h2>이론 2교시 · 재배치와 위치 독립 코드</h2>
+<p>어셈블러는 다른 파일의 심볼은 물론 자기 섹션이 최종적으로 놓일 주소도 모른다. 그래서 주소가 들어갈 4바이트를 비워 두고 <strong>재배치 항목</strong>(고칠 자리의 오프셋, 종류, 심볼)을 남긴다(<code>objdump -dr</code>, <code>readelf -r</code>). i386 에서는 더할 값 A 가 그 자리에 미리 적혀 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>종류</th>
+<th>식</th>
+<th>쓰임</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R_386_32</code></td>
+<td>S + A</td>
+<td>절대 주소: <code>mov eax, [counter]</code></td>
+</tr>
+<tr>
+<td><code>R_386_PC32</code></td>
+<td>S + A − P</td>
+<td>상대 거리: <code>call bump</code>, <code>jmp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>S 는 심볼의 주소, P 는 고칠 자리의 주소다. <code>call</code> 의 4바이트는 "다음 명령의 주소부터 목적지까지의 거리"인데 고칠 자리는 다음 명령보다 4바이트 앞이므로 A 로 −4(<code>fc ff ff ff</code>)가 적혀 있다.</p>
+<p>절대 주소가 든 코드는 올려진 주소가 달라지면 그 칸을 모두 다시 고쳐야 하지만, 상대 거리는 코드와 목적지가 함께 옮겨 가면 그대로다. 공유 라이브러리와 PIE 는 프로세스마다 다른 주소에 올려지므로 코드에 절대 주소를 두지 않는 <strong>위치 독립 코드</strong>(PIC)로 만든다. i386 에는 <code>eip</code> 를 기준으로 데이터를 가리키는 주소 지정이 없어서, <code>call</code> 로 자기 주소를 얻은 뒤 거기서 <strong>GOT</strong>(주소들을 모아 둔 표)까지의 거리를 더해 GOT 를 찾고, 바깥 심볼의 주소는 GOT 에서 읽는다. 바깥 함수는 <strong>PLT</strong> 의 작은 코드를 거쳐 GOT 에 적힌 주소로 간다. 실행할 때 동적 로더가 GOT 를 채운다(musl <code>dynlink.c</code> 의 <code>do_relocs</code>). NASM 에서 이를 쓰는 관용구(<code>wrt ..gotpc</code>, <code>wrt ..plt</code>)는 <code>pic</code> 예제에 있다. 링커와 로더의 전체 그림은 포털의 시스템 프로그래밍 과목에서 이어진다.</p>
+<p>실습의 Python 모형은 ELF 헤더 하나와 <code>.text</code> 한 조각, 재배치 두 종류만 다룬다. 헤더의 값은 모형이 채운 것이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>ELF 헤더의 앞 16바이트는 <code>7f 45 4c 46 01 01 01 00 …</code> 이고, 오프셋 24 의 4바이트가 <code>00 90 04 08</code> 이면 진입점은 <code>0x8049000</code> 이다.</li>
+<li><code>.text</code> 가 <code>0x8049000</code> 에 놓이고 <code>counter = 0x804a010</code> 이면 <code>a1 00 00 00 00</code> 의 주소 칸(오프셋 1)은 <code>R_386_32</code> 로 <code>0x804a010 + 0</code> 이 되어 <code>a1 10 a0 04 08</code> 이다.</li>
+<li><code>bump = 0x8049040</code> 이면 <code>e8 fc ff ff ff</code> 의 칸(오프셋 6, P = <code>0x8049006</code>)은 <code>0x8049040 − 4 − 0x8049006 = 0x36</code> 이 되어 <code>e8 36 00 00 00</code> 이다. 검산: 다음 명령의 주소 <code>0x804900a + 0x36 = 0x8049040</code>.</li>
+<li>같은 코드와 심볼을 모두 <code>0x56555000</code> 기준으로 옮기면 절대 주소 칸은 <code>0x56556010</code> 으로 달라지고 <code>call</code> 의 <code>0x36</code> 은 그대로다.</li>
+</ol>
+<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
+</main>
+</body>
+</html>

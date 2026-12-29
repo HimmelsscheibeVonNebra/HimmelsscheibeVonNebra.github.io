@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 아키텍처 스타일과 품질 속성 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 아키텍처 스타일과 품질 속성</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 소프트웨어 아키텍처의 정의, 계층·클라이언트-서버·파이프-필터·이벤트 기반 스타일, 품질 속성 시나리오, 의존 방향</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="의존 그래프 — domain ↔ repository 순환 · 지표 — I = Ce / (Ca + Ce) · 의존 역전 — domain 의 I 0.33 → 0.00"><figcaption>모듈 사이의 의존을 그래프로 적어 순환을 찾고, 자주 바뀌는 쪽이 잘 바뀌지 않는 쪽에 의존하도록 방향을 바로잡습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>대표적인 아키텍처 스타일의 구성 요소와 제약을 설명하고 품질 속성에 미치는 영향을 비교한다.</li>
+<li>품질 속성을 자극–응답–측정의 시나리오로 적는다.</li>
+<li>모듈 의존 그래프에서 순환을 찾고 불안정도를 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 구조 결정과 품질 속성</h2>
+<p>아키텍처는 시스템을 어떤 구성 요소로 나누고 그 사이에 어떤 관계를 허용할지에 대한, 나중에 바꾸기 비싼 결정들이다. 기능은 어떤 구조로도 구현할 수 있지만 <strong>품질 속성</strong>(성능, 가용성, 변경 용이성, 보안, 시험 용이성 등)은 구조에 좌우된다. ISO/IEC 25010 같은 품질 모델이 이런 속성의 목록을 제공한다.</p>
+<p>품질 속성은 <strong>시나리오</strong>로 적어야 설계의 근거가 된다. "변경하기 쉬워야 한다" 대신 "알림 수단을 메일에서 문자로 바꿀 때(자극) 알림 모듈만 고치고(응답) 하루 안에 끝난다(측정)"로 적는다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>스타일</th>
+<th>구성과 제약</th>
+<th>얻는 것</th>
+<th>치르는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계층</td>
+<td>위 계층만 아래 계층을 부른다</td>
+<td>변경의 영향이 한 계층에 머문다</td>
+<td>계층을 거치는 호출 비용</td>
+</tr>
+<tr>
+<td>클라이언트-서버</td>
+<td>요청하는 쪽과 처리하는 쪽을 분리</td>
+<td>데이터와 규칙을 한곳에서 관리</td>
+<td>서버가 병목·단일 장애점</td>
+</tr>
+<tr>
+<td>파이프-필터</td>
+<td>데이터가 독립된 처리 단계를 차례로 통과</td>
+<td>단계의 재사용과 교체</td>
+<td>대화형 처리에 부적합</td>
+</tr>
+<tr>
+<td>이벤트 기반</td>
+<td>발행자가 사건을 알리고 구독자가 반응</td>
+<td>발행자가 구독자를 몰라도 된다</td>
+<td>흐름을 따라가기 어렵다</td>
+</tr>
+</tbody>
+</table></div>
+<p>한 속성을 얻으면 다른 속성을 잃는 경우가 많다. 아키텍처 결정은 이 트레이드오프를 기록으로 남기는 일이다.</p>
+<h2>이론 2교시 · 의존 방향과 불안정도</h2>
+<p>모듈 A가 모듈 B를 import 하면 A는 B에 <strong>의존</strong>한다. B가 바뀌면 A도 영향을 받는다. 의존을 방향 그래프로 그렸을 때 <strong>순환</strong>이 있으면 그 안의 모듈들은 따로 이해하거나 시험하거나 배포할 수 없다. 사실상 한 덩어리다.</p>
+<p>모듈마다 두 수를 센다. Ca(들어오는 결합)는 그 모듈에 의존하는 모듈 수, Ce(나가는 결합)는 그 모듈이 의존하는 모듈 수다. <strong>불안정도</strong>는 I = Ce / (Ca + Ce)로 0에서 1 사이다. I가 0이면 아무것에도 의존하지 않고 남들이 의존하는 모듈이라 바꾸기 어렵고(안정), I가 1이면 남에게 의존하기만 해서 바꿔도 영향받는 곳이 없다(불안정). <strong>안정 의존 원칙</strong>은 의존이 I가 작아지는 방향을 향해야 한다는 것이다. 잘 바뀌는 모듈에 여러 모듈이 의존하면 변경이 퍼진다.</p>
+<p>업무 규칙(domain)은 가장 안정적이어야 하는데, 규칙이 저장소 구현을 직접 부르면 domain → repository 의존이 생긴다. <strong>의존 역전</strong>은 domain 안에 저장소 인터페이스를 정의하고 repository가 그것을 구현하게 해 화살표를 뒤집는다. 실습의 그래프는 모듈 수준만 세며, 실제 도구는 클래스나 패키지 단위로 센다.</p>
+<h2>판서 예제</h2>
+<p>모듈은 ui, service, domain, repository, notifier, db 여섯 개다. ui → service, service → domain·repository·notifier, domain → repository, repository → domain·db.</p>
+<ol>
+<li>domain은 service와 repository가 의존하므로 Ca = 2, repository 하나에 의존하므로 Ce = 1, I = 1/3 ≈ 0.33이다. repository는 Ca = 2, Ce = 2로 I = 0.50, service는 Ca = 1, Ce = 3으로 I = 0.75다.</li>
+<li>깊이 우선 탐색은 domain → repository → domain 순환 하나를 찾는다.</li>
+<li>domain(0.33) → repository(0.50)는 I가 커지는 방향의 의존이다. 나머지 의존은 모두 I가 같거나 작아지는 방향이다.</li>
+<li>domain의 의존을 없애면(의존 역전) domain은 Ca = 2, Ce = 0, I = 0.00이 되고 repository는 Ca = 1, Ce = 2, I ≈ 0.67이 된다. 순환과 방향 위반이 모두 사라진다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

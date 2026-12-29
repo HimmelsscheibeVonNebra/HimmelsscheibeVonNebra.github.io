@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12주차 · 빌드 자동화와 CI/CD · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>12주차 · 빌드 자동화와 CI/CD</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 빌드 자동화와 의존 그래프, 지속적 통합, 지속적 전달과 지속적 배포, 파이프라인 구성, 배포 전략</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="파이프라인 — 작업 7개의 DAG · 일정 — 직렬 21분 → 병렬 14분 · 실패 전파 — unit 실패 시 2개 건너뜀"><figcaption>작업 사이의 선행 관계를 그래프로 두면 실행 순서와 동시에 돌릴 수 있는 작업, 그리고 실패했을 때 멈춰야 할 작업이 정해집니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>지속적 통합, 지속적 전달, 지속적 배포의 차이를 설명한다.</li>
+<li>파이프라인의 작업 의존 그래프에서 위상 순서와 병렬 소요 시간을 계산한다.</li>
+<li>한 작업이 실패했을 때 건너뛰는 작업과 계속 실행되는 작업을 판정한다.</li>
+</ul>
+<h2>이론 1교시 · 빌드와 지속적 통합</h2>
+<p><strong>빌드 자동화</strong>는 소스에서 실행·배포 가능한 결과물을 만드는 절차(의존 패키지 설치, 컴파일, 시험, 묶기)를 명령 하나로 되풀이할 수 있게 하는 것이다. 사람의 기억에 의존하는 절차는 사람마다, 날마다 달라진다. 빌드 도구는 대상 사이의 의존을 그래프로 두고, 선행 대상이 먼저 만들어지도록 순서를 정하며, 입력이 바뀌지 않은 대상은 다시 만들지 않는다.</p>
+<p><strong>지속적 통합(CI)</strong>은 모든 개발자가 변경을 자주(적어도 매일) 주 브랜치에 합치고, 합칠 때마다 자동으로 빌드와 시험을 돌리는 실천이다. 7주차에서 본 것처럼 브랜치가 오래 떨어져 있을수록 병합이 어려워지므로, 작게 자주 합쳐 문제를 일찍 드러낸다. 규칙은 단순하다. 빌드가 빨간색이면 고치는 것이 가장 먼저다. 그리고 피드백은 빨라야 한다. 결과가 한 시간 뒤에 나오면 개발자는 이미 다른 일을 하고 있다.</p>
+<p><strong>지속적 전달</strong>은 CI를 통과한 결과물을 언제든 배포할 수 있는 상태로 유지하고, 실제 배포는 사람이 승인하는 것이다. <strong>지속적 배포</strong>는 그 승인까지 자동화해 파이프라인을 통과한 변경이 곧바로 운영에 나가는 것이다.</p>
+<h2>이론 2교시 · 파이프라인과 배포</h2>
+<p>파이프라인은 작업들의 DAG다. 실습의 파이프라인은 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>작업</th>
+<th>소요(분)</th>
+<th>선행 작업</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>checkout</td>
+<td>1</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>lint</td>
+<td>2</td>
+<td>checkout</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>4</td>
+<td>checkout</td>
+</tr>
+<tr>
+<td>build</td>
+<td>3</td>
+<td>checkout</td>
+</tr>
+<tr>
+<td>integration</td>
+<td>6</td>
+<td>build, unit</td>
+</tr>
+<tr>
+<td>package</td>
+<td>2</td>
+<td>lint, build</td>
+</tr>
+<tr>
+<td>deploy-staging</td>
+<td>3</td>
+<td>integration, package</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>위상 순서</strong>는 모든 작업이 자기 선행 작업 뒤에 오도록 늘어놓은 순서다. 순환이 있으면 위상 순서가 없고 파이프라인은 실행할 수 없다. 작업을 실행할 러너가 충분하면 각 작업은 선행 작업이 모두 끝나는 즉시 시작한다. 시작 시각 = 선행 작업 종료 시각의 최댓값, 종료 시각 = 시작 + 소요다. 마지막 작업의 종료 시각이 전체 소요 시간이며, 이는 그래프에서 가장 긴 경로의 길이와 같다. 그 경로 위의 작업을 줄여야 전체가 빨라진다. 13주차의 임계 경로와 같은 계산이다.</p>
+<p>작업이 실패하면 그 작업에 의존하는 작업은 실행하지 않는다. 의존하지 않는 작업은 계속 돌 수 있다. 빠르고 싼 검사(lint, 단위 시험)를 앞에 두면 실패를 일찍 알 수 있다. 실습 모형은 러너 수 제한, 캐시, 재시도를 다루지 않는다.</p>
+<p>배포에서는 문제가 생겼을 때 영향을 줄이는 전략을 쓴다. <strong>블루-그린</strong>은 새 버전을 별도 환경에 올리고 트래픽을 한 번에 넘기며, 문제가 있으면 되돌린다. <strong>카나리</strong>는 일부 사용자에게만 새 버전을 먼저 보내고 지표를 본 뒤 넓힌다. <strong>기능 플래그</strong>는 코드를 배포하되 기능을 꺼 둔 채로 두어 배포와 출시를 분리한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>checkout은 0~1분. lint 1~3, unit 1~5, build 1~4분이 동시에 돈다.</li>
+<li>integration은 build(4분)와 unit(5분)이 모두 끝난 5분에 시작해 11분에 끝난다. package는 lint(3분)와 build(4분) 뒤인 4분에 시작해 6분에 끝난다.</li>
+<li>deploy-staging은 11분에 시작해 14분에 끝난다. 직렬 합은 1 + 2 + 4 + 3 + 6 + 2 + 3 = 21분, 병렬은 14분이다. 가장 긴 사슬은 checkout → unit → integration → deploy-staging이다.</li>
+<li>unit이 5분에 실패하면 integration과 deploy-staging은 건너뛴다. package는 lint와 build에만 의존하므로 실행되어 성공한다. 파이프라인 전체는 실패다.</li>
+</ol>
+<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
+</main>
+</body>
+</html>

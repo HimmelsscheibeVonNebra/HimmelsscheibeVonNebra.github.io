@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 함수와 호출 규약 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 함수와 호출 규약</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 06장 「함수와 호출 규약」 · 예제 <code>call_ret</code>, <code>cdecl</code>, <code>frame</code>, <code>recursion</code>, <code>start_stack</code>, <code>two_files</code> · 읽기 <code>linux/fs/binfmt_elf.c</code> 의 <code>create_elf_tables</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="호출자 — push 30, 20, 10; call · 진입 때 스택 — 반환 주소, 10, 20, 30 · 복귀 — eax = 60; add esp, 12"><figcaption>cdecl 에서는 인자를 오른쪽부터 스택에 쌓고, 반환값은 eax 로 받고, 쌓은 인자는 호출자가 치웁니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>push</code>, <code>pop</code>, <code>call</code>, <code>ret</code> 이 <code>esp</code> 와 스택의 내용을 어떻게 바꾸는지 추적한다.</li>
+<li>cdecl 의 네 가지 약속을 말하고 함수 진입 시점의 스택을 그린다.</li>
+<li>프레임 포인터를 쓰는 함수에서 인자와 지역 변수의 위치를 <code>ebp</code> 기준으로 적는다.</li>
+</ul>
+<h2>이론 1교시 · 스택과 call/ret</h2>
+<p>스택은 높은 주소에서 낮은 주소로 자란다. <code>push x</code> 는 <code>esp</code> 를 4 내리고 그 자리에 <code>x</code> 를 쓴다. <code>pop r</code> 은 <code>[esp]</code> 를 읽고 <code>esp</code> 를 4 올린다. <code>call f</code> 는 <strong>다음 명령의 주소</strong>(반환 주소)를 push 하고 <code>f</code> 로 점프한다. <code>ret</code> 은 스택 꼭대기의 값을 pop 해서 그 주소로 점프한다. 그러므로 함수가 <code>ret</code> 을 실행할 때 <code>esp</code> 는 진입 때와 같은 곳을 가리켜야 한다.</p>
+<p>32비트 리눅스에서 어셈블리, C, libc 가 서로를 부를 수 있는 것은 모두 같은 약속 <strong>cdecl</strong> 을 지키기 때문이다.</p>
+<ol>
+<li>인자는 오른쪽에서 왼쪽으로 push 한다. 함수 진입에서 <code>[esp]</code> 는 반환 주소, <code>[esp+4]</code> 가 첫 인자다.</li>
+<li>반환값은 <code>eax</code> 에 둔다.</li>
+<li>push 한 인자는 호출자가 치운다(<code>add esp, 4 × 인자 수</code>).</li>
+<li>함수는 <code>eax</code>·<code>ecx</code>·<code>edx</code> 를 마음대로 바꿀 수 있다. <code>ebx</code>·<code>esi</code>·<code>edi</code>·<code>ebp</code> 는 바꾸려면 저장했다가 되돌린다.</li>
+</ol>
+<p>규칙 4 를 어긴 함수는 혼자서는 잘 동작하지만 호출자가 아끼던 값을 망가뜨린다(<code>cdecl</code> 예제의 <code>sum3</code> 과 <code>sum3_safe</code>). 포털의 컴퓨터구조·디지털 논리 과목에서 본 RISC-V 는 반환 주소를 레지스터 <code>ra</code> 에 두고 인자를 <code>a0</code> 부터의 레지스터로 넘긴다. IA-32 의 cdecl 은 둘 다 스택에 둔다는 점이 다르다.</p>
+<h2>이론 2교시 · 프레임, 재귀, 프로그램의 첫 스택</h2>
+<pre><code class="language-nasm">sum3:   push    ebp             ; 호출자의 ebp 를 보관
+        mov     ebp, esp        ; 이 함수의 기준점
+        sub     esp, 4          ; 지역 변수 하나: [ebp-4]
+        mov     eax, [ebp+8]    ; a
+        add     eax, [ebp+12]   ; b
+        mov     [ebp-4], eax
+        mov     eax, [ebp-4]
+        add     eax, [ebp+16]   ; c
+        leave                   ; mov esp, ebp / pop ebp
+        ret
+</code></pre>
+<p><code>push ebp</code> / <code>mov ebp, esp</code> 뒤에는 <code>[ebp]</code> 가 보관한 <code>ebp</code>, <code>[ebp+4]</code> 가 반환 주소, <code>[ebp+8]</code> 부터가 인자, <code>[ebp-4]</code> 부터 아래가 지역 변수다. <code>esp</code> 가 움직여도 <code>ebp</code> 기준의 위치는 변하지 않는다. 보관한 <code>ebp</code> 들이 사슬처럼 이어지므로 <code>gdb</code> 의 <code>bt</code> 가 호출 경로를 거슬러 올라갈 수 있다.</p>
+<p>재귀 호출은 호출마다 인자, 반환 주소, 보관한 <code>ebp</code> 를 새로 쌓는다. 깊이에 비례해 스택이 내려가고, 끝없이 재귀하면 스택 영역을 벗어나 <code>Segmentation fault</code> 가 난다. 스택의 실제 주소는 실행할 때마다 달라진다.</p>
+<p><code>_start</code> 는 함수처럼 불리는 것이 아니어서 반환 주소가 없다. 커널은 스택 꼭대기에 <code>argc</code>, <code>argv</code> 포인터들, 0, 환경 변수 포인터들, 0, 보조 벡터(auxv)를 차례로 놓고 프로그램을 시작한다(<code>start_stack</code> 예제).</p>
+<p>실습의 Python 모형은 스택을 주소 → 값 표로 흉내 내고 <code>esp</code>·<code>ebp</code>·<code>eax</code> 만 추적한다. 시작 주소 <code>0xbffff000</code> 과 반환 주소는 모형이 정한 값이다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>esp = 0xbffff000</code> 에서 30, 20, 10 을 push 하고 <code>call</code> 하면 진입 때 <code>esp = 0xbfffeff0</code> 이고 <code>[esp]</code> = 반환 주소, <code>[esp+4]</code> = 10, <code>[esp+8]</code> = 20, <code>[esp+12]</code> = 30 이다.</li>
+<li><code>sum3</code> 안에서 <code>ebp = 0xbfffefec</code>, <code>esp = 0xbfffefe8</code> 이고 <code>[ebp-4]</code> = 30(= 10 + 20), <code>[ebp]</code> = 보관한 <code>ebp</code>, <code>[ebp+8]</code> = 10 이다. 반환값은 <code>eax = 60</code>, <code>add esp, 12</code> 뒤 <code>esp</code> 는 <code>0xbffff000</code> 으로 돌아온다.</li>
+<li>인자 하나, 반환 주소, 보관한 <code>ebp</code> 를 쌓는 <code>fact(n)</code> 은 한 단계에 12바이트를 쓴다. <code>fact(5)</code> 에서 프레임을 잡은 직후의 <code>esp</code> 는 <code>0xbfffeff4</code>, <code>0xbfffefe8</code>, <code>0xbfffefdc</code>, <code>0xbfffefd0</code>, <code>0xbfffefc4</code> 이고 결과는 120 이다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

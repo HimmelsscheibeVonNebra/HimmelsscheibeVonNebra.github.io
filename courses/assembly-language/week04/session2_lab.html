@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 산술 연산과 플래그 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 산술 연산과 플래그</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>CASES</code> 의 여섯 줄에 대해 결과와 CF·ZF·SF·OF 를 먼저 손으로 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조하고, 틀린 칸은 부호 없는 해석과 부호 있는 해석을 각각 다시 계산한다. 모형은 32비트 덧셈·뺄셈과 <code>edx:eax</code> 나눗셈만 흉내 낸 단순화한 것이다. 실제 플래그는 Assembly Lab 04장의 <code>flags</code> 예제가 <code>pushfd</code> 로 꺼내 보여 준다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>CASES</code> 에 <code>("add", 0x80000000, 0x80000000)</code>, <code>("sub", 5, 7)</code>, <code>("add", 0x7FFFFFFF, 0x7FFFFFFF)</code> 를 더하고 예측과 실행 결과를 표로 기록한다.</li>
+<li><code>neg x</code> 를 <code>sub32(0, x)</code> 로 계산해 <code>x</code> 가 1, 0, <code>0x80000000</code> 일 때의 결과와 CF·OF 를 구한다.</li>
+<li><code>div32</code> 를 써서 4294967295 를 10 으로 거듭 나누어 10진 자릿수를 뒤에서부터 구하고 나눗셈 횟수를 센다. 이어서 <code>idiv32(-7, -2)</code> 와 <code>idiv32(7, -2)</code> 를 예측한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: <code>0x80000000 + 0x80000000 = 0</code>, CF=1 ZF=1 SF=0 OF=1. <code>5 − 7 = 0xfffffffe</code>, CF=1 ZF=0 SF=1 OF=0. <code>0x7fffffff + 0x7fffffff = 0xfffffffe</code>, CF=0 ZF=0 SF=1 OF=1. 과제 2: <code>neg 1 = 0xffffffff</code>(CF=1, OF=0), <code>neg 0 = 0</code>(CF=0), <code>neg 0x80000000 = 0x80000000</code>(CF=1, OF=1). 과제 3: 나눗셈 10번으로 자릿수 4, 2, 9, 4, 9, 6, 7, 2, 9, 5 를 얻는다. <code>idiv32(-7, -2)</code> 는 (3, −1), <code>idiv32(7, -2)</code> 는 (−3, 1)이다. CF 는 부호 없는 계산, OF 는 부호 있는 계산이 틀렸다는 표시이고 어느 쪽을 볼지는 프로그램이 정한다.</p>
+<h2>제출물</h2>
+<p>따라 하기의 플래그 표, 과제 1~3의 예측과 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

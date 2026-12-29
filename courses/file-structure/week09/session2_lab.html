@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 이진 탐색에서 B+ 트리 구조까지 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 이진 탐색에서 B+ 트리 구조까지</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>키 24개를 리프 6개에 나누어 적고, 그 위에 분기 키를 직접 계산해 3수준 트리를 그린다. 키 70을 찾는 경로를 루트부터 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 수준별 분기 키와 높이를 그림과 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>binary_search(SORTED, 10)</code>과 <code>binary_search(SORTED, 25)</code>의 결과를 먼저 예측하고 출력해 확인한다.</li>
+<li><code>N_ENTRIES</code>를 10억(<code>1_000_000_000</code>)으로 바꿔 분기 2, 100, 200의 수준 수를 기록한다. 실패하는 <code>assert</code>는 새 값으로 고친다.</li>
+<li><code>FANOUT</code>을 6으로 바꿔 트리의 높이와 루트의 분기 키를 기록한다. 그다음 <code>FANOUT</code>을 4로 바꾸면 둘째 수준의 두 노드가 자식을 몇 개씩 갖는지 확인하고, 한쪽으로 치우친 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>10을 찾으면 30, 10을 비교하고, 25는 30, 10, 20과 비교한 뒤 없다고 판단한다. 항목 10억 개에는 분기 2에서 30수준, 분기 100에서 5수준, 분기 200에서 4수준이 필요하다. 분기 수가 2에서 100으로 늘면 수준 수는 6분의 1이 된다. <code>FANOUT = 6</code>이면 리프 6개가 루트 하나에 모두 달려 높이는 2이고 루트의 분기 키는 <code>[25, 45, 65, 85, 105]</code>다. <code>FANOUT = 4</code>이면 둘째 수준의 노드는 자식을 4개와 2개 가진다. 왼쪽부터 가득 채우는 방식이라 마지막 노드에 남은 것만 들어가기 때문이다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 트리, 수준 수 표, 과제 3의 출력과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

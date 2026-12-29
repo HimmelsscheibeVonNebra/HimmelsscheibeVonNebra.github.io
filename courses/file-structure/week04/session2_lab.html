@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 슬롯 페이지와 직렬화 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 슬롯 페이지와 직렬화</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>64 B 페이지를 모눈종이에 그리고 헤더 8 B, 슬롯, 레코드 영역을 표시한다. A, B, C 삽입 → B 삭제 → 압축 → D 삽입의 각 단계에서 슬롯 내용과 연속 빈 공간을 먼저 적은 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다. 슬롯은 (오프셋, 길이)로 출력되며 (0, 0)이 삭제 표시다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>PAGE_SIZE</code>를 128로 바꿔 실행한다. B를 삭제한 뒤의 연속 빈 공간과 20 B 레코드의 삽입 결과를 기록하고, 압축이 필요 없었던 이유를 적는다. 이때 마지막 <code>assert</code>가 실패하는 까닭도 설명한다.</li>
+<li><code>PAGE_SIZE</code>를 64로 되돌리고 PASS 줄 앞에 <code>delete(page, a); compact(page); show(page, "A 삭제+압축")</code>을 넣어 슬롯과 연속 빈 공간을 기록한다.</li>
+<li>4,096 B 페이지, 헤더 96 B, 슬롯 4 B일 때 200 B 레코드와 50 B 레코드가 각각 몇 개 들어가는지 계산한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>128 B 페이지에서는 B를 삭제한 뒤에도 연속 빈 공간이 78 B여서 20 B 레코드가 압축 없이 슬롯 1에 들어간다. 그 뒤의 <code>insert</code>가 D를 한 번 더 넣어 슬롯 3을 새로 만들므로 <code>d == 1</code>을 기대한 <code>assert</code>가 실패한다. 과제 2의 결과는 슬롯 <code>[(0, 0), (44, 20), (36, 8)]</code>, 연속 빈 공간 16 B다. 슬롯 0은 삭제 표시로 남고 슬롯 디렉터리는 줄어들지 않는다. 과제 3은 <code>floor(4000/204) = 19</code>개와 <code>floor(4000/54) = 74</code>개다.</p>
+<h2>제출물</h2>
+<p>단계별 페이지 그림, 과제 1–2의 출력과 설명, 과제 3의 계산을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

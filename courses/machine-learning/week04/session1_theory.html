@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · 로지스틱 회귀와 교차 엔트로피 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · 로지스틱 회귀와 교차 엔트로피</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 시그모이드, 로그 승산, 교차 엔트로피 손실과 그 기울기, 결정 경계</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="점수 — z = w·x + b · 확률 — p = 1/(1 + e^(-z)) · 기울기 — (p - y)·x 의 평균"><figcaption>선형 점수를 시그모이드로 확률로 바꾸고 교차 엔트로피의 기울기로 가중치를 고칩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>로지스틱 회귀가 내는 확률과 결정 경계를 식으로 쓴다.</li>
+<li>교차 엔트로피 손실의 기울기를 유도하고 수치 미분으로 검산한다.</li>
+<li>선형 분리되는 자료에서 가중치가 끝없이 커지는 까닭을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 확률을 내는 선형 모형</h2>
+<p>정답이 0 또는 1 인 분류에서 직선의 값 <code>z = w·x + b</code> 를 그대로 쓰면 0 과 1 사이를 벗어난다. 시그모이드 함수로 눌러 확률로 읽는다.</p>
+<pre><code>p = σ(z) = 1 / (1 + e^(−z)),      σ'(z) = σ(z)·(1 − σ(z))
+</code></pre>
+<p><code>p</code> 를 <code>y = 1</code> 일 확률로 해석하면 <code>ln(p/(1 − p)) = w·x + b</code> 다. 왼쪽을 로그 승산이라 하고, 로지스틱 회귀는 로그 승산이 입력의 1차식이라고 가정하는 모형이다. <code>x</code> 가 1 늘면 승산 <code>p/(1 − p)</code> 는 <code>e^w</code> 배가 된다. <code>p ≥ 0.5</code> 이면 1 로 분류한다고 하면 결정 경계는 <code>w·x + b = 0</code> 인 곳이다. 특징이 여러 개이면 경계는 직선이나 평면이 된다.</p>
+<h2>이론 2교시 · 교차 엔트로피와 기울기</h2>
+<p>제곱 오차 대신 정답에 준 확률의 로그를 손실로 쓴다. 정답이 1 인데 <code>p</code> 가 0 에 가까우면 <code>−ln p</code> 가 매우 커진다.</p>
+<pre><code>J(w, b) = −(1/n) · Σ [ y_i·ln p_i + (1 − y_i)·ln(1 − p_i) ]
+</code></pre>
+<p>이 손실을 줄이는 것은 자료의 가능도를 가장 크게 하는 것(최대가능도 추정)과 같다. 한 예제의 손실을 <code>z</code> 로 미분하면 시그모이드의 미분과 로그의 미분이 지워져 <code>p − y</code> 만 남는다. 연쇄 법칙으로 <code>∂z/∂w = x</code>, <code>∂z/∂b = 1</code> 을 곱한다.</p>
+<pre><code>∂J/∂w = (1/n) · Σ (p_i − y_i)·x_i
+∂J/∂b = (1/n) · Σ (p_i − y_i)
+</code></pre>
+<p>선형 회귀의 기울기와 모양이 같고 <code>ŷ</code> 자리에 <code>p</code> 가 들어갔다. 닫힌 해는 없지만 손실이 볼록하므로 경사하강법이 최솟값으로 간다. 단, 자료가 직선 하나로 완전히 갈리면 <code>w</code> 를 키울수록 손실이 0 에 가까워져 유한한 최솟값이 없다. 이때는 3주차의 규제를 더하거나 일찍 멈춘다.</p>
+<h2>판서 예제</h2>
+<p>자료: 공부 시간 <code>x = 0.5, 1.0, …, 5.0</code>(10개), 합격 <code>y = 0, 0, 0, 0, 1, 0, 1, 1, 1, 1</code>. 학습률 0.5.</p>
+<ol>
+<li><code>w = b = 0</code> 이면 모든 <code>p = 0.5</code> 이고 손실은 <code>ln 2 = 0.69315</code> 다. <code>Σ(p − y) = 5 − 5 = 0</code>, <code>Σ(p − y)·x = 0.5·27.5 − 19.5 = −5.75</code> 이므로 기울기는 <code>(−0.575, 0)</code>, 첫 걸음 뒤 <code>w = 0.2875</code>, <code>b = 0</code>, 손실 0.62218.</li>
+<li><code>(w, b) = (1, −2)</code> 에서 공식으로 구한 기울기 <code>(0.148200, 0.125751)</code> 은 수치 미분과 소수 여섯째 자리까지 같다.</li>
+<li>8000번 뒤 <code>w = 2.6033</code>, <code>b = −7.1590</code>, 손실 0.25090. 결정 경계는 <code>x = 7.1590/2.6033 = 2.750</code> 이다. <code>p(2.0) = 0.124</code>, <code>p(4.0) = 0.963</code>.</li>
+<li>경계 2.75 로 나누면 <code>x = 2.5</code>(합격)와 <code>x = 3.0</code>(불합격) 두 개를 틀려 학습 정확도는 0.8 이다. 승산은 한 시간마다 <code>e^2.6033 ≈ 13.51</code> 배가 된다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

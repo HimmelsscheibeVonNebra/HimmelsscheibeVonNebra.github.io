@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 운영체제의 역할과 시스템 콜 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 운영체제의 역할과 시스템 콜</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>PROGRAM</code> 의 여섯 줄을 보고, 줄마다 실행 뒤의 모드와 반환값을 먼저 종이에 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 추적 로그와 대조한다. 로그의 대괄호 안은 그 줄을 처리하는 동안의 모드다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>write</code> 한 번을 한 글자씩 세 번의 <code>write</code> 로 나눈다. 반환값 목록과 모드 전환 횟수가 어떻게 바뀌는지 예측하고, <code>assert</code> 를 고쳐 확인한다.</li>
+<li>두 수를 더해 돌려주는 3번 시스템 콜 <code>sys_add(a, b)</code> 를 표에 추가하고 <code>PROGRAM</code> 에서 부른다. 표를 고치지 않고 사용자 프로그램만 고쳐서는 같은 일을 할 수 없는 이유를 한 문장으로 적는다.</li>
+<li><code>("privileged", "hlt")</code> 줄을 지우고 다시 실행한다. 멈춘 위치와 모드 전환 횟수를 기록하고, 원래 결과와 다른 이유를 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 반환값은 <code>[3, 7, -38]</code>, 모드 전환은 7회, 멈춘 위치는 <code>pc = 4</code> 다. 과제 1에서는 시스템 콜이 두 번 늘어 반환값이 <code>[1, 1, 1, 7, -38]</code> 이 되고 모드 전환은 4회 늘어 11회다. 같은 양의 출력이라도 잘게 나눠 부르면 전환 비용이 늘어난다는 점이 버퍼링을 쓰는 이유다. 과제 3에서는 예외가 없어져 전환이 6회가 되고 프로그램이 끝(<code>pc = 5</code>)까지 간다. 시스템 콜 표는 커널 쪽 자료이므로 사용자 프로그램이 고칠 수 없다는 것이 과제 2의 요점이다.</p>
+<h2>제출물</h2>
+<p>줄별 모드·반환값 표, 과제 1~3의 변경 내용과 실행 결과, 과제 2의 한 문장 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

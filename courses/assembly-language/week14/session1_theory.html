@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 · 부동소수점과 SIMD · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>14주차 · 부동소수점과 SIMD</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Assembly Lab 14장 「부동소수점과 SIMD」 · 예제 <code>float_bits</code>, <code>x87</code>, <code>conversion</code>, <code>sse_scalar</code>, <code>simd</code>, <code>compiler</code> · 읽기 <code>musl/src/math/i386/floor.s</code>, <code>musl/src/math/i386/sqrt.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="값 — -2.5 = -1.25 × 2¹ · 필드 — 부호 1, 지수 128, 가수 .25 · 비트 — 0xc0200000"><figcaption>단정밀도 실수는 부호 1비트, 지수 8비트, 가수 23비트로 나뉘어 32비트에 담깁니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>단정밀도 실수의 32비트를 부호·지수·가수로 나누어 값을 읽는다.</li>
+<li>x87 레지스터 스택의 상태를 <code>fld</code>·<code>faddp</code>·<code>fmulp</code>·<code>fstp</code> 명령마다 추적한다.</li>
+<li>실수를 정수로 바꿀 때의 두 가지 방식(가까운 짝수로, 0 쪽으로 버림)을 구별한다.</li>
+</ul>
+<h2>이론 1교시 · IEEE 754 와 x87 스택</h2>
+<p>NASM 의 <code>dd 1.0</code> 은 IEEE 754 단정밀도 4바이트를, <code>dq 1.0</code> 은 배정밀도 8바이트를 놓는다. 단정밀도는 최상위부터 부호 1비트, 지수 8비트, 가수 23비트다. 지수 필드에는 실제 지수에 127 을 더한 값이 들어가고, 가수 필드는 <code>1.xxxx</code> 의 소수 부분만 적는다. 값은 (−1)^부호 × 1.가수 × 2^(지수−127) 이다. 지수 필드가 255 이고 가수가 0 이면 무한대, 0 이 아니면 NaN 이다. 0.1 처럼 2진수로 끝나지 않는 수는 가장 가까운 값으로 저장된다.</p>
+<p>x86 의 오래된 실수 연산 장치 x87 은 80비트 레지스터 여덟 개를 <strong>스택</strong>으로 쓴다. 꼭대기가 <code>st0</code>, 그 아래가 <code>st1</code> 이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fld dword [x]</code></td>
+<td>메모리의 실수를 push (이전 <code>st0</code> 은 <code>st1</code> 이 된다)</td>
+</tr>
+<tr>
+<td><code>fild dword [n]</code></td>
+<td>메모리의 정수를 실수로 바꿔 push</td>
+</tr>
+<tr>
+<td><code>faddp</code> / <code>fmulp</code></td>
+<td><code>st1</code> ← <code>st1</code> (+, ×) <code>st0</code> 을 하고 pop</td>
+</tr>
+<tr>
+<td><code>fstp dword [x]</code></td>
+<td><code>st0</code> 을 메모리에 저장하고 pop</td>
+</tr>
+<tr>
+<td><code>fistp dword [n]</code></td>
+<td><code>st0</code> 을 정수로 바꿔 저장하고 pop</td>
+</tr>
+</tbody>
+</table></div>
+<p>계산은 후위 표기법처럼 진행된다. i386 의 cdecl 에서 <code>float</code> 와 <code>double</code> 반환값은 <code>st0</code> 에 둔다. 함수가 끝날 때 반환값 말고는 x87 스택에 남겨 두면 안 된다.</p>
+<h2>이론 2교시 · 반올림, SSE, 묶음 연산</h2>
+<p>실수를 정수로 바꾸는 방식은 명령마다 다르다. <code>fistp</code> 와 <code>cvtss2si</code> 는 현재의 반올림 방식을 따르는데 기본값은 "가장 가까운 정수로, 정확히 중간이면 짝수로"다. <code>fisttp</code> 와 <code>cvttss2si</code> 는 항상 0 쪽으로 버리며 C 의 <code>(int)x</code> 가 이것이다. musl 의 <code>floor.s</code> 는 x87 제어어를 잠시 바꾸어 내림을 만든다.</p>
+<p>SSE 는 128비트 레지스터 <code>xmm0</code>~<code>xmm7</code> 을 쓴다. 스칼라 명령 <code>movss</code>·<code>addss</code>·<code>mulss</code>·<code>sqrtss</code> 는 맨 아래 <code>float</code> 하나만 계산하고, <code>cvtsi2ss</code> 는 정수를 실수로 바꾼다. 묶음 명령 <code>addps</code> 는 레지스터에 든 <code>float</code> 네 개를 같은 자리끼리 한 번에 더한다. 메모리에서 네 개를 읽을 때 <code>movaps</code> 는 주소가 16의 배수여야 하고 어긋나면 프로그램이 죽는다. <code>movups</code> 는 정렬을 요구하지 않는다(<code>simd</code> 예제).</p>
+<p>Assembly Lab 의 gcc 는 <code>float</code>·<code>double</code> 계산에 SSE·SSE2 를 쓰지만 반환값은 cdecl 에 따라 <code>st0</code> 으로 옮겨 돌려준다. 그래서 어셈블리 함수가 결과를 <code>xmm0</code> 에만 두고 돌아오면 C 호출자는 엉뚱한 값을 읽는다(<code>sse_scalar</code> 예제). 포털의 컴퓨터구조·디지털 논리 과목의 부동소수점 주차가 같은 비트 표현을 다룬다.</p>
+<p>실습의 Python 모형은 <code>struct</code> 로 단정밀도 비트를 얻고, x87 스택을 리스트로, <code>addps</code> 를 길이 4 의 리스트 덧셈으로 흉내 낸다. 80비트 확장 정밀도와 예외 플래그는 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>1.0</code> 은 <code>0x3f800000</code>(지수 필드 127, 가수 0)이고 메모리에는 <code>00 00 80 3f</code> 로 놓인다. <code>-2.5 = −1.25 × 2¹</code> 은 부호 1, 지수 필드 128, 가수 <code>0x200000</code> 으로 <code>0xc0200000</code> 이다.</li>
+<li><code>0.1</code> 은 <code>0x3dcccccd</code> 이고 이것을 다시 읽으면 0.10000000149011612 다. 무한대는 <code>0x7f800000</code> 이다.</li>
+<li>(1.5 + 2.25) × 4: <code>fld 1.5</code> → [1.5], <code>fld 2.25</code> → [2.25, 1.5], <code>faddp</code> → [3.75], <code>fld 4.0</code> → [4.0, 3.75], <code>fmulp</code> → [15.0].</li>
+<li>2.5, 3.5, −2.5, 2.7, −2.7 을 정수로: 가까운 짝수로는 2, 4, −2, 3, −3, 버림으로는 2, 3, −2, 2, −2.</li>
+<li><code>[0.0, 0.5, 1.0, 1.5]</code> 와 <code>[2.0, 2.5, 3.0, 3.5]</code> 의 <code>addps</code> 는 <code>[2.0, 3.0, 4.0, 5.0]</code> 이고 네 칸의 합은 14.0 이다.</li>
+</ol>
+<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
+</main>
+</body>
+</html>

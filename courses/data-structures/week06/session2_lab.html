@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 연결 리스트 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 연결 리스트</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>A → B → C를 뒤집는 과정을 종이에 그린다. 반복 한 번마다 <code>prev</code>, <code>cur</code>, <code>nxt</code>가 어느 노드를 가리키는지 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "뒤집힌 쪽 … 남은 쪽 …" 세 줄과 비교한다. 이어서 <code>insert_after</code>의 두 줄을 읽고, 순서를 바꾸면 어떻게 되는지 그림으로 그린다. 순서를 바꾼 코드는 새 노드가 자기 자신을 가리켜 <code>to_list</code>가 끝나지 않으므로 실행하지 말고 종이로만 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>VALUES</code>를 다섯 글자 <code>["A", "B", "C", "D", "E"]</code>로 바꿔 뒤집기의 단계별 출력을 기록한다. 반복 횟수와 노드 수의 관계를 적는다.</li>
+<li>맨 앞 노드를 떼어 (값, 새 머리)를 돌려주는 <code>pop_front(head)</code>를 만든다. <code>push_front</code>로 1, 2, 3을 넣고 세 번 꺼낸 순서를 기록하고, 4주차의 스택과 비교한다.</li>
+<li>원형 리스트에서 B에 이어 A와 C도 <code>ring_unlink</code>로 뗀다. 그 뒤 <code>ring_walk(dummy)</code>의 결과와 <code>dummy.next is dummy</code>의 값을 출력한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>다섯 노드를 뒤집으면 반복은 5번이고 마지막 줄은 뒤집힌 쪽 <code>['E', 'D', 'C', 'B', 'A']</code>, 남은 쪽 <code>[]</code>다. 노드마다 포인터 하나만 바꾸므로 O(n)이고 새 노드는 만들지 않는다. <code>pop_front</code>는 <code>return head.value, head.next</code> 한 줄이면 된다. 1, 2, 3을 넣고 꺼내면 3, 2, 1이 나온다. 맨 앞에서만 넣고 빼는 리스트는 스택이다.</p>
+<p>세 노드를 모두 떼면 <code>ring_walk(dummy)</code>는 <code>[]</code>이고 <code>dummy.next is dummy</code>는 <code>True</code>다. 더미 노드가 자기 자신을 가리키는 것이 빈 원형 리스트다. 마지막 노드를 뗄 때도 같은 두 줄을 썼다는 점이 더미 노드의 이점이다.</p>
+<h2>제출물</h2>
+<p>뒤집기 손 추적 그림, <code>pop_front</code>를 더한 <code>lab.py</code>, 세 과제의 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 서포트 벡터 머신과 마진 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 서포트 벡터 머신과 마진</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>9개의 점을 모눈종이에 찍고 직선 <code>x1 + x2 = 4</code> 와 양쪽 마진선 <code>x1 + x2 = 2</code>, <code>x1 + x2 = 6</code> 을 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 점마다의 <code>y·(w·x + b)</code> 와 거리를 비교한다. 이어지는 표는 <code>w = 0</code>, <code>b = 0</code> 에서 시작한 부분경사 하강이 손으로 구한 해에 가까워지는 과정이다. 20000번 뒤 <code>w = (0.502, 0.500)</code>, <code>b = −2.006</code> 이고 목적함수 0.00251 은 손으로 구한 해의 0.00250 과 거의 같다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>양성에 <code>(2, 2)</code> 를 추가한다. 새 서포트 벡터와 최대 마진 해를 손으로 구해 <code>w_star</code>, <code>b_star</code> 를 고치고, 부분경사 하강의 결과와 맞는지 확인한다.</li>
+<li>원래 자료에서 <code>LAM</code> 을 0.1 과 1.0 으로 바꿔 20000번 뒤의 <code>w</code>, <code>b</code> 와 마진 폭 <code>2/‖w‖</code> 를 기록한다. <code>λ</code> 가 커지면 무엇이 달라지는지 적는다. 수렴값을 검사하는 <code>assert</code> 는 지운다.</li>
+<li>음성에 <code>(3.5, 3.5)</code> 를 추가한다(양성 무리 안의 잡음). 직선으로 갈리지 않는 자료에서 부분경사 하강이 내놓는 <code>w</code>, <code>b</code> 를 기록하고, 마진을 어긴 점이 어느 것인지 <code>y·(w·x + b)</code> 로 찾는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>(2, 2)</code> 를 넣으면 가장 가까운 쌍이 <code>(1,1)</code> 과 <code>(2,2)</code> 가 된다. <code>w = (1, 1)</code>, <code>b = −3</code>, 마진 폭 <code>2/√2 = 1.4142</code> 이고, 부분경사 하강은 <code>w = (1.002, 1.000)</code>, <code>b = −3.004</code> 로 간다. 점 하나가 경계 근처에 들어오자 마진이 절반이 되었다.</p>
+<p><code>λ = 0.1</code> 에서는 <code>w = (0.501, 0.501)</code>, <code>b = −2.004</code> 로 거의 같다. <code>λ = 1.0</code> 에서는 <code>w = (0.335, 0.332)</code>, <code>b = −1.337</code>, 마진 폭 약 4.24 다. <code>‖w‖</code> 를 줄이는 쪽이 더 중요해져서, 서포트 벡터였던 두 점이 마진 안으로 들어오는 것(힌지 손실이 0 이 아닌 것)을 감수하고 마진을 넓힌다. 목적함수는 0.18530 으로, 손으로 구한 해를 같은 식에 넣은 0.25 보다 작다.</p>
+<p>잡음 점을 넣으면 <code>w = (0.502, 0.252)</code>, <code>b = −1.754</code> 가 된다. <code>(3.5, 3.5)</code> 는 <code>y·(w·x + b) = −0.885</code> 로 경계의 틀린 쪽에 있고, <code>(3,3)</code> 은 0.508 로 옳은 쪽이지만 마진 안에 있다. <code>(3.5, 3.5)</code> 는 양성 세 점 <code>(3,3)</code>, <code>(4,3)</code>, <code>(3,5)</code> 가 만드는 삼각형 안에 있어서 어떤 직선으로도 갈리지 않는다. 소프트 마진은 이 두 점의 벌점을 받아들이고 경계를 정한다.</p>
+<h2>제출물</h2>
+<p>마진선을 그린 그림, <code>(2, 2)</code> 를 넣은 뒤의 손 계산, <code>λ</code> 별 결과표, 잡음 점을 넣은 실행 기록을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

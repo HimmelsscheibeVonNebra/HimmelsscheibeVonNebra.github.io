@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 실습 · 큐 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>6주차 실습 · 큐</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>길이 3 인 큐에서 생산자가 더 높을 때의 송신·수신·블록 순서를 종이에 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 추적 로그와 비교한다. 모형에서 태스크는 연산 목록을 가지고, 준비 상태 중 우선순위가 가장 높은 태스크가 블록할 때까지 실행된다. 블로킹 시간은 0 과 무기한 두 가지만 다루고 틱의 흐름은 넣지 않았다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>QUEUE_LEN</code> 을 1 과 5 로 바꿔 두 우선순위 배치에서 최대 점유 개수를 기록한다. 수신자가 높을 때 큐 길이가 결과에 영향을 주지 않는 이유를 쓴다.</li>
+<li>생산자 둘(우선순위 3 과 2)이 <code>("a", 1)</code> 처럼 출처가 붙은 메시지를 세 개씩 보내고 소비자(우선순위 1)가 여섯 개를 받게 한다. 받는 순서를 예측하고 확인한다.</li>
+<li>생산자(우선순위 2)가 블로킹 시간 0 으로 1~6 을 보내고 소비자(우선순위 1)가 세 개를 받을 때, 실패 횟수와 소비자가 받은 값을 기록한다. 버리기 정책과 기다리기 정책이 각각 알맞은 데이터의 예를 든다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 최대 점유는 생산자가 높을 때 3, 소비자가 높을 때 1 이다. 길이 1 에서는 둘 다 1, 길이 5 에서는 5 와 1 이다. 수신자가 높으면 항목이 들어오자마자 꺼내 가므로 길이가 얼마든 하나를 넘지 않는다. 과제 2에서 높은 생산자가 a1~a3 으로 큐를 채우고 끝나며, 낮은 생산자는 소비자가 하나 꺼낼 때마다 하나씩 넣는다. 받는 순서는 a1, a2, a3, b1, b2, b3 이다. 과제 3에서는 4, 5, 6 이 실패해 실패 3번, 소비자는 1, 2, 3 을 받는다. 오래된 값이 쓸모없는 센서 최신 값에는 버리기나 덮어쓰기가, 하나도 빠지면 안 되는 명령에는 기다리기가 맞다.</p>
+<h2>제출물</h2>
+<p>점유 개수 표, 과제 2의 예측과 결과, 과제 3의 기록과 정책 선택 근거를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · CPU 스케줄링 1 · 기본 정책 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · CPU 스케줄링 1 · 기본 정책</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>네 작업의 간트 차트를 FCFS 와 SRTF 로 먼저 손으로 그리고 완료 시각을 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 차트(한 글자가 1단위)와 평균값 표를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>QUANTUM</code> 을 1, 4, 8로 바꿔 RR 의 평균 반환 시간과 평균 응답 시간을 기록한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다. 할당량이 커질 때 두 지표가 어느 쪽으로 움직이는지 설명한다.</li>
+<li>네 작업의 도착 시각을 모두 0으로 바꿔 FCFS 와 SJF 를 비교한다. SJF 의 실행 순서와 평균 반환 시간을 손으로 먼저 구한다.</li>
+<li>문맥 교환 한 번에 1단위가 든다고 가정하고, 기본 설정의 RR 간트 차트에서 교환 횟수를 세어 전체 완료 시각이 얼마나 늦어지는지 계산한다(코드를 고치지 않고 차트로 센다).</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 (평균 반환, 평균 응답) 은 FCFS (15.25, 8.75), SJF (14.25, 7.75), SRTF (13.00, 4.25), RR (19.25, 2.00) 이다. RR 의 할당량을 1, 4, 8로 바꾸면 (19.00, 0.75), (18.25, 4.50), (16.25, 8.50) 이 된다. 할당량이 커질수록 응답 시간이 나빠지고 FCFS 에 가까워진다. 모두 0에 도착하면 SJF 의 순서는 B, D, A, C 이고 평균 반환 시간은 (4 + 9 + 17 + 26) / 4 = 14.00, FCFS 는 16.75 다. 기본 RR 차트에서 실행 작업이 바뀌는 곳은 12군데이므로 교환 비용을 넣으면 마지막 완료 시각이 26에서 38로 늦어진다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 간트 차트 두 개, 할당량별 지표 표, 과제 2의 계산 과정, 과제 3의 교환 횟수와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

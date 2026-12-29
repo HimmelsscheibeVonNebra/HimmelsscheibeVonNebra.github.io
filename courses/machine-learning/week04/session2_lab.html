@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 로지스틱 회귀와 교차 엔트로피 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 로지스틱 회귀와 교차 엔트로피</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>판서 예제 1 을 손으로 계산해 첫 걸음 뒤의 <code>w = 0.2875</code> 를 얻는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 0번, 1번 줄과 비교하고, 손실이 0.69315 에서 0.25090 까지 줄어드는 과정을 본다. 마지막에 출력되는 결정 경계 2.750 이 자료의 어느 두 점 사이에 있는지 표시한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>Y</code> 를 <code>[0, 0, 0, 0, 0, 1, 1, 1, 1, 1]</code> 로 바꾼다(완전히 갈리는 자료). 첫 기울기를 검사하는 <code>assert</code> 의 −0.575 는 새 자료의 값 −0.625 로 고친다. 100, 1000, 8000번째의 <code>w</code> 와 손실을 기록하고, 그래도 실패하는 <code>assert</code> 가 무엇인지, 왜 그런지 설명한다.</li>
+<li>원래 자료에서 합격으로 판정하는 기준을 <code>p ≥ 0.3</code> 으로 낮추면 경계가 어디로 옮겨 가는지 <code>x = (ln(0.3/0.7) − b)/w</code> 로 계산하고, 틀리는 자료가 무엇으로 바뀌는지 적는다.</li>
+<li><code>ETA</code> 를 0.1, 2.0, 5.0 으로 바꿔 1000번째와 8000번째의 손실을 기록한다. 5.0 에서 무슨 일이 일어나는지 오류 메시지와 함께 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>갈리는 자료에서는 <code>w</code> 가 1.5366, 3.8572, 8.1506 으로 계속 커지고 손실은 0.21234, 0.07785, 0.02505 로 계속 준다. 경계는 2.738 근처에 머물고 기울기만 가팔라진다. 첫 기울기는 <code>(13.75 − 20)/10 = −0.625</code> 다. 8000번 뒤에도 기울기가 0 에 닿지 않으므로 마지막 <code>assert</code>(기울기의 크기가 <code>1e-6</code> 보다 작고 정확도가 0.8)가 실패한다. 정확도는 1.0 이고, 최솟값이 유한한 곳에 없어 기울기는 줄어들 뿐 0 이 되지 않는다.</p>
+<p>기준을 0.3 으로 낮추면 경계는 <code>x = 2.425</code> 로 내려간다. <code>x = 2.5</code> 는 이제 맞히고 <code>x = 3.0</code> 하나만 틀려 10개 중 9개가 맞는다. 임계값을 옮기면 어떤 종류의 오류가 줄고 느는지는 5주차에서 다룬다.</p>
+<p><code>ETA = 0.1</code> 은 8000번 뒤에도 <code>w = 2.5672</code>, 손실 0.25093 으로 아직 덜 왔다. 2.0 은 1000번째에 이미 <code>w = 2.6030</code> 이다. 5.0 은 걸음이 너무 커서 <code>p</code> 가 정확히 0 또는 1 이 되고 <code>math.log(0)</code> 에서 <code>ValueError: math domain error</code> 가 난다.</p>
+<h2>제출물</h2>
+<p>과제 1 의 기록표와 설명, 임계값 0.5 와 0.3 의 오분류 비교, 학습률별 손실 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 메모리 컨텍스트·공유 메모리·IPC · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 메모리 컨텍스트·공유 메모리·IPC</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/backend/utils/mmgr/</code>(<code>mcxt.c</code>, <code>aset.c</code>), <code>src/backend/storage/ipc/</code>(<code>shmem.c</code>, <code>ipci.c</code>, <code>latch.c</code>), <code>src/backend/storage/lmgr/</code>(<code>lwlock.c</code>, <code>lock.c</code>)</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — palloc(20), palloc(3000) · AllocSet — 2의 거듭제곱 청크 · 블록 배증 · 결과 — 청크 32·4096, 블록 8K·8K·16K"><figcaption>작은 요청은 2의 거듭제곱 청크로 올려 블록에서 잘라 주고, 블록이 모자라면 두 배 크기로 새로 받습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>메모리 컨텍스트 트리가 <code>free</code>를 하나씩 부르는 방식보다 안전한 이유를 오류 처리와 연결해 설명한다.</li>
+<li><code>AllocSet</code>에서 요청 크기가 청크 크기와 블록 크기로 바뀌는 과정을 계산한다.</li>
+<li>스핀락, LWLock, 일반 락의 쓰임을 구분하고 일반 락 여덟 모드의 충돌 여부를 표에서 읽는다.</li>
+</ul>
+<h2>이론 1교시 · palloc과 컨텍스트 트리</h2>
+<p>백엔드 코드는 <code>malloc</code> 대신 <code>palloc</code>을 쓴다. <code>palloc(size)</code>는 전역 변수 <code>CurrentMemoryContext</code>가 가리키는 컨텍스트에서 메모리를 받는다. 컨텍스트는 트리를 이룬다. 뿌리는 <code>TopMemoryContext</code>이고, 그 아래에 메시지 하나 동안 사는 <code>MessageContext</code>, 트랜잭션 동안 사는 컨텍스트, 실행기가 질의 하나 동안 쓰는 컨텍스트 등이 달린다. <code>MemoryContextReset()</code>이나 <code>MemoryContextDelete()</code>를 부르면 그 컨텍스트와 자식들이 가진 메모리가 한꺼번에 사라진다.</p>
+<p>이 설계는 오류 처리와 짝을 이룬다. PostgreSQL에서 오류는 <code>ereport(ERROR, …)</code>가 <code>longjmp</code>로 바깥의 처리 지점까지 뛰는 방식이다. 중간 함수들이 각자 <code>free</code>를 부를 기회가 없다. 수명이 같은 할당을 한 컨텍스트에 모아 두면, 오류가 나도 컨텍스트만 비우면 새는 메모리가 없다. 반대로 주의할 점도 생긴다. 오래 살아야 하는 값을 수명이 짧은 컨텍스트에서 할당하면, 컨텍스트가 비워진 뒤 그 포인터는 쓰레기를 가리킨다. 그래서 <code>MemoryContextSwitchTo()</code>로 컨텍스트를 바꿔 할당하고 되돌리는 관용구가 소스 곳곳에 나온다.</p>
+<p>컨텍스트의 구현은 여러 가지이고(<code>aset.c</code>, <code>generation.c</code>, <code>slab.c</code>, <code>bump.c</code>), <code>MemoryContextMethods</code> 함수 포인터 표로 갈아 끼운다. 기본은 <code>aset.c</code>의 <code>AllocSet</code>이다. <code>AllocSetAlloc()</code>은 요청을 8바이트 이상의 2의 거듭제곱 크기 청크로 올리고(<code>ALLOC_MINBITS</code>가 3), 크기 등급별 자유 목록에 반납된 청크가 있으면 그것을 준다. 없으면 현재 블록에서 잘라 준다. 블록이 모자라면 새 블록을 받는데, 크기는 처음 값(<code>ALLOCSET_DEFAULT_INITSIZE</code>, 8KB)에서 시작해 받을 때마다 두 배가 되고 상한(<code>ALLOCSET_DEFAULT_MAXSIZE</code>, 8MB)에서 멈춘다. 청크 한도(기본 크기에서는 8KB)를 넘는 요청은 그 요청만을 위한 블록을 따로 받는다. <code>pfree</code>된 청크는 운영체제로 돌아가지 않고 자유 목록에 들어간다.</p>
+<h2>이론 2교시 · 공유 메모리와 락의 세 층</h2>
+<p>백엔드는 서로 다른 프로세스이므로 함께 봐야 하는 자료는 공유 메모리에 둔다. postmaster가 시작할 때 <code>CreateSharedMemoryAndSemaphores()</code>(<code>ipci.c</code>)가 필요한 크기를 모두 더해 한 덩어리를 만들고, 각 서브시스템이 <code>ShmemInitStruct()</code>(<code>shmem.c</code>)로 자기 몫을 이름으로 찾아 받는다. 버퍼 풀(9주차), 락 테이블, <code>PGPROC</code> 배열이 여기에 산다.</p>
+<p>공유 자료를 지키는 장치는 세 층이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>층</th>
+<th>구현</th>
+<th>쓰임</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스핀락</td>
+<td><code>s_lock.h</code></td>
+<td>명령어 몇 개 길이의 아주 짧은 구간. 기다리는 쪽은 돌면서 기다린다</td>
+</tr>
+<tr>
+<td>LWLock</td>
+<td><code>lwlock.c</code>의 <code>LWLockAcquire()</code></td>
+<td>공유 메모리 자료구조 보호. 공유·배타 두 모드, 교착 검출 없음</td>
+</tr>
+<tr>
+<td>일반 락</td>
+<td><code>lock.c</code>의 <code>LockAcquire()</code></td>
+<td>테이블 같은 데이터베이스 객체. 여덟 모드, 교착 검출, 트랜잭션 끝에 해제</td>
+</tr>
+</tbody>
+</table></div>
+<p>프로세스가 잠들었다가 깨어나는 일에는 래치를 쓴다. <code>WaitLatch()</code>로 잠들고 다른 프로세스나 시그널 처리기가 <code>SetLatch()</code>로 깨운다. 일반 락의 여덟 모드는 <code>lock.c</code>의 <code>LockConflicts[]</code> 표로 정의된다. <code>SELECT</code>는 <code>AccessShareLock</code>, <code>INSERT</code>·<code>UPDATE</code>·<code>DELETE</code>는 <code>RowExclusiveLock</code>, 보통의 <code>VACUUM</code>은 <code>ShareUpdateExclusiveLock</code>, <code>CREATE INDEX</code>는 <code>ShareLock</code>, <code>DROP TABLE</code>은 <code>AccessExclusiveLock</code>을 테이블에 잡는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>palloc(20)</code>은 32바이트 청크, <code>palloc(100)</code>은 128바이트 청크, <code>palloc(3000)</code>은 4096바이트 청크가 된다. 청크마다 헤더가 붙는다(단정문을 끈 빌드에서 8바이트).</li>
+<li>처음 블록이 8192바이트일 때 3000바이트를 네 번 요청하면, 첫 번째는 처음 블록에, 두 번째는 새 8192바이트 블록에, 세 번째와 네 번째는 새 16384바이트 블록에 들어간다. 블록 목록은 8192, 8192, 16384다.</li>
+<li>9000바이트 요청은 청크 한도 8192를 넘으므로 9008바이트(요청 + 헤더 8) 전용 블록을 받는다.</li>
+<li><code>RowExclusiveLock</code>은 <code>ShareLock</code>, <code>ShareRowExclusiveLock</code>, <code>ExclusiveLock</code>, <code>AccessExclusiveLock</code> 네 모드와 충돌한다. <code>AccessShareLock</code>과는 충돌하지 않으므로 <code>SELECT</code>와 <code>INSERT</code>는 같은 테이블에서 함께 진행된다. 모드별 충돌 수는 차례로 1, 2, 4, 5, 5, 6, 7, 8이다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

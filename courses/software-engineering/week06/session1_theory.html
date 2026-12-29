@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 · 설계 원칙과 디자인 패턴 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>6주차 · 설계 원칙과 디자인 패턴</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 응집도와 결합도, SOLID 원칙, 전략·옵서버·어댑터 패턴, 응집도 지표 LCOM</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="클래스 — 메서드 6개, 필드 3개 · 응집도 — 쌍 15, 공유 3 → LCOM 9 · 분리 — 세 클래스, LCOM4 각각 1"><figcaption>메서드들이 어떤 필드를 함께 쓰는지 표로 만들면 한 클래스 안에 섞여 있는 책임의 수가 보이고, 그 경계가 클래스를 나눌 자리입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>응집도와 결합도의 뜻을 설명하고 주어진 클래스의 LCOM을 계산한다.</li>
+<li>SOLID 다섯 원칙을 각각 위반 사례와 함께 설명한다.</li>
+<li>전략, 옵서버, 어댑터 패턴이 푸는 문제와 구조를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 응집도, 결합도, SOLID</h2>
+<p><strong>응집도</strong>는 한 모듈 안의 요소들이 얼마나 한 가지 일에 모여 있는가, <strong>결합도</strong>는 모듈들이 서로를 얼마나 알아야 하는가다. 좋은 설계는 응집도가 높고 결합도가 낮다. 5주차에서 본 의존 그래프는 결합도를, 이번 주의 LCOM은 응집도를 잰다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>원칙</th>
+<th>내용</th>
+<th>위반의 신호</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단일 책임(SRP)</td>
+<td>클래스를 바꿀 이유는 하나여야 한다</td>
+<td>요금 규칙이 바뀌어도, 메일 형식이 바뀌어도 같은 클래스를 고친다</td>
+</tr>
+<tr>
+<td>개방-폐쇄(OCP)</td>
+<td>확장에는 열려 있고 수정에는 닫혀 있다</td>
+<td>회원 종류가 늘 때마다 <code>if</code> 가지를 추가한다</td>
+</tr>
+<tr>
+<td>리스코프 치환(LSP)</td>
+<td>하위 타입은 상위 타입 자리에 그대로 쓸 수 있어야 한다</td>
+<td>하위 클래스가 상위의 약속(사전·사후 조건)을 깬다</td>
+</tr>
+<tr>
+<td>인터페이스 분리(ISP)</td>
+<td>쓰지 않는 메서드에 의존하게 하지 않는다</td>
+<td>구현할 수 없는 메서드를 빈 채로 둔다</td>
+</tr>
+<tr>
+<td>의존 역전(DIP)</td>
+<td>구체 구현이 아니라 추상에 의존한다</td>
+<td>업무 규칙이 특정 DB·메일 라이브러리를 직접 부른다</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>LCOM</strong>(메서드 응집 결여도)은 클래스의 메서드 쌍을 조사한다. 두 메서드가 같은 필드를 하나도 쓰지 않는 쌍의 수를 P, 하나라도 함께 쓰는 쌍의 수를 Q라 할 때 치담버와 케머러가 정의한 LCOM은 max(P − Q, 0)이다. LCOM4는 "필드를 공유하는 메서드끼리 이은 그래프"의 연결 요소 수다. LCOM4가 1이면 메서드들이 한 덩어리이고, 2 이상이면 그 수만큼 따로 노는 묶음이 있다. LCOM 계열 지표의 번호는 문헌마다 다르게 붙는다. 실습의 LCOM4는 필드 공유만 보며, 메서드가 다른 메서드를 부르는 관계까지 잇는 원래 정의보다 단순하다. 생성자는 모든 필드를 건드리므로 계산에서 뺀다.</p>
+<h2>이론 2교시 · 세 가지 패턴</h2>
+<p>디자인 패턴은 되풀이되는 설계 문제와 그 해법에 붙인 이름이다. 이름이 있으면 팀이 설계를 짧게 말할 수 있다.</p>
+<p><strong>전략</strong>: 바뀌는 알고리즘을 인터페이스 뒤로 빼고 객체로 주입한다. 요금 계산이 회원 종류마다 다르면 <code>if</code>를 늘리는 대신 요금 정책 객체를 바꿔 끼운다. OCP를 지키는 대표적인 방법이다.</p>
+<pre><code class="language-python">class StudentFee:
+    def price(self, hours): return hours * 1000
+class GuestFee:
+    def price(self, hours): return hours * 1500
+def charge(policy, hours):      # policy 가 무엇인지 몰라도 된다
+    return policy.price(hours)
+</code></pre>
+<p><strong>옵서버</strong>: 주체가 구독자 목록을 갖고, 상태가 바뀌면 모두에게 알린다. 예약이 확정될 때 메일, 통계, 화면 갱신을 예약 서비스가 직접 부르지 않고 구독자로 등록해 둔다. 주체는 구독자의 구체 타입을 모른다.</p>
+<p><strong>어댑터</strong>: 이미 있는 클래스의 인터페이스를 우리 코드가 기대하는 인터페이스로 바꿔 주는 얇은 클래스다. 외부 문자 발송 라이브러리의 <code>push(number, body)</code>를 우리 <code>Notifier.send(user, text)</code>에 맞춘다. 외부 라이브러리가 바뀌어도 어댑터만 고친다.</p>
+<p>패턴은 간접 계층을 하나 더하는 것이므로 비용이 있다. 변하는 지점이 실제로 있을 때만 쓴다.</p>
+<h2>판서 예제</h2>
+<p><code>ReservationManager</code>의 메서드와 사용하는 필드: add·overlaps는 bookings, fee·set_rate는 rate, queue_mail·flush_mail은 outbox.</p>
+<ol>
+<li>메서드 6개의 쌍은 6 × 5 / 2 = 15개다. 필드를 공유하는 쌍은 (add, overlaps), (fee, set_rate), (queue_mail, flush_mail) 3개이므로 Q = 3, P = 12, LCOM = 12 − 3 = 9다.</li>
+<li>필드를 공유하는 메서드끼리 이으면 묶음이 세 개 생기므로 LCOM4 = 3이다. 예약 장부, 요금, 메일 발송이라는 세 책임이 한 클래스에 있다.</li>
+<li>BookingBook, FeePolicy, Mailer로 나누면 클래스마다 쌍 1개, 공유 쌍 1개로 P = 0, Q = 1, LCOM = 0, LCOM4 = 1이다.</li>
+<li>요금 규칙이 바뀌면 FeePolicy만, 메일 형식이 바뀌면 Mailer만 고친다. 바꿀 이유가 클래스마다 하나가 되었다.</li>
+</ol>
+<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
+</main>
+</body>
+</html>

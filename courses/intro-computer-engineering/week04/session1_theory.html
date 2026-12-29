@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 · 컴퓨터 해부: CPU, 메모리, 명령어 실행 주기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>4주차 · 컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — SLoP 4장, Write Great Code Vol.1(교수자용 심화) · 강의 슬라이드 week04</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="인출 — PC=02 → 바이트 30 80 · 해독 — ADD 80 · 실행 — ACC ← 7 + 5 = 12"><figcaption>CPU는 PC가 가리키는 명령을 읽고, 뜻을 풀고, 실행하는 일을 되풀이합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>레지스터, 메모리, 프로그램 카운터의 역할을 구별한다.</li>
+<li>수업용 가상 CPU의 기계어 바이트를 명령으로 해독한다.</li>
+<li>인출-해독-실행 주기를 따라 PC, ACC, Z, 메모리의 변화를 추적한다.</li>
+</ul>
+<h2>이론 1교시 · CPU와 수업용 명령어 집합</h2>
+<p>CPU는 메모리에 놓인 명령을 하나씩 읽어 실행한다. 메모리는 주소가 붙은 바이트의 나열이고, 8비트 주소로는 256개의 칸을 고를 수 있다. CPU 안에는 소수의 레지스터가 있다. 프로그램 카운터(PC)는 다음에 읽을 명령의 주소를, 누산기(ACC)는 계산 중인 값을 담는다. 명령과 데이터는 같은 메모리에 같은 바이트로 들어 있고, PC가 가리켜서 읽으면 명령으로, 명령의 주소 칸이 가리켜서 읽으면 데이터로 쓰인다.</p>
+<p>이 과목에서는 강의용으로 정의한 작은 명령어 집합을 쓴다. 실제 x86이나 ARM의 명령어가 아니다. 모든 명령은 2바이트(opcode, operand)이고 ACC와 메모리 칸은 8비트다. Z 플래그는 ACC를 바꾸는 명령의 결과가 0이면 1이 된다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>opcode(16진)</th>
+<th>동작</th>
+<th>Z 갱신</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LDI k</td>
+<td>40</td>
+<td>ACC ← k</td>
+<td>예</td>
+</tr>
+<tr>
+<td>LDA a</td>
+<td>10</td>
+<td>ACC ← M[a]</td>
+<td>예</td>
+</tr>
+<tr>
+<td>STA a</td>
+<td>20</td>
+<td>M[a] ← ACC</td>
+<td>아니요</td>
+</tr>
+<tr>
+<td>ADD a</td>
+<td>30</td>
+<td>ACC ← (ACC + M[a]) mod 256</td>
+<td>예</td>
+</tr>
+<tr>
+<td>SUB a</td>
+<td>31</td>
+<td>ACC ← (ACC − M[a]) mod 256</td>
+<td>예</td>
+</tr>
+<tr>
+<td>JMP a</td>
+<td>50</td>
+<td>PC ← a</td>
+<td>아니요</td>
+</tr>
+<tr>
+<td>JZ a</td>
+<td>51</td>
+<td>Z=1이면 PC ← a</td>
+<td>아니요</td>
+</tr>
+<tr>
+<td>HLT</td>
+<td>FF</td>
+<td>실행 정지</td>
+<td>아니요</td>
+</tr>
+</tbody>
+</table></div>
+<p>같은 operand <code>80</code>이라도 <code>40 80</code>(LDI)에서는 값 128이고 <code>10 80</code>(LDA)에서는 읽을 주소다. 뜻은 opcode가 정한다.</p>
+<h2>이론 2교시 · 인출-해독-실행과 분기</h2>
+<p>명령 하나의 실행은 세 단계다. 인출: PC가 가리키는 두 바이트를 읽고 PC를 2 늘린다. 해독: opcode로 동작을, operand로 값이나 주소를 정한다. 실행: 레지스터나 메모리를 바꾼다. 인출에서 PC를 먼저 늘려 두므로, 실행 직후의 PC는 다음에 읽을 명령의 주소다.</p>
+<p>분기 명령은 실행 단계에서 PC를 덮어쓴다. JMP는 항상, JZ는 Z=1일 때만 덮어쓴다. JZ가 분기하지 않으면 인출 때 늘려 둔 PC를 그대로 쓴다. 분기 주소는 명령 번호가 아니라 바이트 주소다. 뒤쪽 주소에서 앞쪽으로 분기하면 반복이 된다.</p>
+<p>STA는 Z를 바꾸지 않는다. 그래서 <code>SUB</code> → <code>STA</code> → <code>JZ</code> 순서로 두면 JZ는 SUB의 결과가 0이었는지를 검사한다. 반복 프로그램은 이 성질에 기대어 "n을 1 줄여 저장하고, 0이 되었으면 정지"를 만든다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>바이트 <code>40 07 30 80 20 81 FF 00</code>은 LDI 07 / ADD 80 / STA 81 / HLT다. M[80]=5일 때 실행 직후 상태는 차례로 (PC=02, ACC=7), (PC=04, ACC=12), (PC=06, M[81]=12), (PC=08)이다. Z는 계속 0이다.</li>
+<li>주소 0C에서 <code>51 10</code>(JZ 10)을 인출하면 PC=0E가 된다. Z=0이면 그대로 0E, Z=1이면 PC=10으로 바뀐다.</li>
+<li>반복 프로그램 <code>10 81 30 80 20 81 10 80 31 82 20 80 51 10 50 00 FF 00</code>을 M[80]=3, M[81]=0, M[82]=1로 실행하면 M[81]이 3 → 5 → 6으로 바뀌고 n이 0이 되는 세 번째 바퀴에서 JZ가 주소 10의 HLT로 간다. 실행한 명령은 24개, 최종 M[81]=6, ACC=0, PC=12다.</li>
+</ol>
+<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
+</main>
+</body>
+</html>

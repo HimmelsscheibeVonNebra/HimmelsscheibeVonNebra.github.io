@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · CPU 스케줄링 2 · 피드백 큐와 비례 배분 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · CPU 스케줄링 2 · 피드백 큐와 비례 배분</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>세 작업의 MLFQ 간트 차트를 손으로 그리되, 칸마다 그 작업이 속한 큐 번호를 아래에 적는다. stride 는 pass 표를 8회까지 직접 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 두 줄(간트, 큐 번호)과 실행 순서를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>JOBS</code> 를 긴 작업 A(0, 6) 하나와, 시각 3부터 10까지 1단위마다 도착하는 길이 2의 작업 여덟 개(B~I)로 바꾼다. <code>BOOST = 0</code> 일 때 A 가 실행되지 못하는 가장 긴 구간을 간트 차트에서 찾는다. 실패하는 <code>assert</code> 는 지우거나 고친다.</li>
+<li>같은 작업에 <code>BOOST = 5</code> 를 주고 다시 실행한다. A 가 실행되는 시각과 완료 시각을 과제 1과 비교한다.</li>
+<li><code>TICKETS</code> 를 <code>{"A": 100, "B": 100}</code> 으로 바꿔 6회의 순서를 예측하고 확인한다. 이어서 원래 표에서 C 의 표를 두 배로 늘리면 16회 중 C 가 몇 번 실행되는지 계산한 뒤 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 B 는 5, C 는 7, A 는 13에 끝난다. 과제 1의 간트 차트는 <code>AAABCDEFGHIBCDEFGHIAAA</code> 로, A 는 시각 3부터 18까지 16단위 동안 한 번도 실행되지 못한다. <code>BOOST = 5</code> 이면 <code>AAABCDBCAEFGHIDAEFGHIA</code> 가 되어 A 가 시각 8과 15에도 실행된다. 전체 일의 양이 같으므로 A 의 완료 시각 22는 그대로다. 올려 주기는 굶주림을 없애 주지만 일을 빨리 끝내 주지는 않는다. 표가 같으면 순서는 <code>ABABAB</code> 이다. C 의 표를 500으로 늘리면 보폭이 20이 되고 표의 비는 2 : 1 : 10 이다. 처음 13회(<code>ABCCCCCACCCCC</code>)에서는 A 2회, B 1회, C 10회로 비가 정확히 맞고, 16회에서는 A 3회, B 2회, C 11회다. 구간이 13의 배수가 아니면 횟수가 정수여야 하므로 비가 조금 어긋난다.</p>
+<h2>제출물</h2>
+<p>손으로 그린 간트 차트와 큐 번호, 과제 1·2의 차트와 A 의 대기 구간 비교, stride 의 pass 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

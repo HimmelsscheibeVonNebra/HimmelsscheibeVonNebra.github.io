@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 정렬과 총정리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 정렬과 총정리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>[5, 2, 4, 7, 1, 3]</code>을 마지막 원소를 기준값으로 한 번 분할한 결과를 종이에 구한다. 같은 배열을 합병 정렬할 때 합쳐지는 순서도 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 분할 결과와 비교 횟수 표를 본다. 레코드는 (키, 번호) 쌍이고 <code>less</code>가 키만 비교하면서 횟수를 센다. "안정" 열은 세 입력 모두에서 같은 키끼리 번호 순서가 유지되었는지를 나타낸다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>선택 정렬 함수 <code>selection(a, stat)</code>를 만들어 표에 더한다. 세 입력의 비교 횟수와 안정 여부를 기록하고, 안정성을 검사하는 마지막 <code>assert</code>의 기대값을 고친다. (3, a), (3, c), (1, b)를 따로 정렬해 판서 예제 1도 확인한다.</li>
+<li><code>KEY_RANGE</code>를 64로 바꿔 키가 모두 다르게 한다. 퀵 정렬의 정렬된 입력 비교 횟수와 "안정" 열이 어떻게 달라지는지 기록하고 이유를 적는다. 안정성 <code>assert</code>는 실패하므로 표를 본 뒤 원래 값으로 돌린다.</li>
+<li><code>KEY_RANGE</code>를 16으로 돌리고, 삽입 정렬의 조건을 <code>not less(a[j - 1], x, stat)</code>로 바꾼다("작거나 같으면 민다"). 비교 횟수와 안정 여부의 변화를 기록한 뒤 원래대로 돌린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>선택 정렬은 세 입력 모두 2,016번(64 × 63 / 2)이고 안정하지 않다. 표에 한 줄이 늘어나므로 안정성 기대값은 <code>[False, True, True, False, True]</code>가 된다. (3, a), (3, c), (1, b)는 (1, b), (3, c), (3, a)가 된다.</p>
+<p>키가 모두 다르면 퀵 정렬은 정렬된 입력과 역순 입력에서 2,016번을 비교한다. 매번 한쪽이 비는 최악의 경우다. 섞인 입력에서는 431번이다. 키가 16종류일 때 576번에 그쳤던 것은 분할 한 번에 같은 키 네 개가 함께 떨어져 나가 분할 단계가 줄었기 때문이다. "안정" 열은 모두 "예"가 된다. 같은 키가 없으면 순서가 뒤바뀔 대상이 없어서 안정성 문제가 드러나지 않는다.</p>
+<p>삽입 정렬을 "작거나 같으면 민다"로 바꾸면 비교 횟수가 1098 · 156 · 2016으로 늘고 안정하지 않게 된다. 같은 키를 넘어가느라 일도 더 하고 순서도 뒤집는다.</p>
+<h2>제출물</h2>
+<p>분할과 합병의 손 추적, 선택 정렬을 더한 <code>lab.py</code>, 세 과제의 표와 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

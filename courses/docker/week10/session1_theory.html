@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 · 네트워킹 1: libnetwork와 bridge · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>10주차 · 네트워킹 1: libnetwork와 bridge</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 9장 · <code>moby/daemon/libnetwork/controller.go</code>, <code>moby/daemon/libnetwork/endpoint.go</code>, <code>moby/daemon/libnetwork/drivers/bridge/bridge_linux.go</code>, <code>moby/daemon/libnetwork/osl/</code>, <code>moby/daemon/container_operations.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="컨테이너 — eth0 172.17.0.2 · 연결 — veth 쌍과 docker0 · 상대 — eth0 172.17.0.3"><figcaption>veth 쌍의 한쪽은 컨테이너의 eth0이 되고 다른 쪽은 호스트의 브리지에 꽂힙니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>libnetwork의 Network, Endpoint, Sandbox와 드라이버 인터페이스의 관계를 설명한다.</li>
+<li><code>docker0</code> 브리지, veth 쌍, IPAM이 컨테이너의 <code>eth0</code>과 주소를 만드는 순서를 추적한다.</li>
+<li>네트워크 namespace를 누가 만들고 언제 인터페이스가 그 안으로 옮겨지는지 설명한다.</li>
+</ul>
+<h2>이론 1교시 · CNM의 세 객체와 기본 네트워크</h2>
+<p>libnetwork는 Container Network Model(CNM)을 구현한다. Network는 서로 통신할 수 있는 범위, Endpoint는 컨테이너가 네트워크에 붙는 접점, Sandbox는 컨테이너 하나의 네트워크 환경(인터페이스, 경로, DNS 설정)이다. 실제 장치를 만드는 일은 드라이버가 하고, 드라이버가 구현할 인터페이스는 <code>moby/daemon/libnetwork/driverapi/</code>에 있다.</p>
+<p>데몬이 시작할 때 <code>Daemon.initNetworkController()</code>가 <code>libnetwork.New()</code>로 컨트롤러를 만들고 <code>none</code>, <code>host</code>, <code>bridge</code> 세 네트워크를 만든다. <code>bridge</code> 네트워크의 실체가 리눅스 브리지 <code>docker0</code>이다. bridge 드라이버의 <code>CreateNetwork()</code>가 브리지 장치를 만들고 주소를 설정하고 IP 포워딩을 켠다. 주소는 IPAM(<code>moby/daemon/libnetwork/ipams/defaultipam/</code>)이 서브넷에서 할당한다. 기본 설정에서 흔히 보는 값은 서브넷 <code>172.17.0.0/16</code>, 브리지 주소 <code>172.17.0.1</code>이다. 브리지와 IP 서브넷의 원리는 컴퓨터 네트워크 과목을 참고한다.</p>
+<h2>이론 2교시 · veth 쌍이 연결되는 순서</h2>
+<p>veth는 항상 쌍으로 만들어지는 가상 인터페이스로, 한쪽에 들어간 패킷이 다른 쪽에서 나온다. 컨테이너 하나가 붙는 순서는 다음과 같다.</p>
+<ol>
+<li>시작 전반부에 <code>Daemon.initializeNetworking()</code>이 <code>Controller.NewSandbox()</code>로 샌드박스를 만든다. 아직 논리적인 객체다.</li>
+<li>runc가 새 네트워크 namespace를 만든다(2주차의 16단계). namespace를 만드는 것은 dockerd가 아니다.</li>
+<li><code>Daemon.initializeCreatedTask()</code>가 <code>/proc/&lt;pid&gt;/ns/net</code>을 샌드박스에 연결하고 <code>Daemon.allocateNetwork()</code>를 부른다.</li>
+<li><code>Daemon.connectToNetwork()</code>가 엔드포인트를 만든다. 드라이버의 <code>CreateEndpoint()</code>가 veth 쌍을 만들고 한쪽을 브리지에 연결한다.</li>
+<li><code>Endpoint.Join()</code>이 다른 쪽을 컨테이너 namespace로 옮겨 <code>eth0</code>으로 이름을 바꾸고 주소와 기본 경로를 설정한다(<code>moby/daemon/libnetwork/osl/</code>).</li>
+</ol>
+<p>같은 브리지의 두 컨테이너는 브리지를 통해 2계층에서 직접 통신한다. 서브넷 밖으로 가는 패킷은 기본 경로를 따라 브리지 주소(게이트웨이)로 가고 호스트가 라우팅한다(11주차). 네트워크 모드에 따라 스펙이 달라진다. <code>--network none</code>은 namespace는 새로 만들지만 엔드포인트가 없어 <code>lo</code>만 있고, <code>--network host</code>는 namespace를 새로 만들지 않으며, <code>--network container:&lt;id&gt;</code>는 다른 컨테이너의 namespace에 들어간다. IPv6, macvlan, ipvlan은 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>172.17.0.0/16</code>에서 브리지가 <code>172.17.0.1</code>, 첫 컨테이너 web이 <code>172.17.0.2</code>, 둘째 db가 <code>172.17.0.3</code>을 받는다. 남은 주소는 65531개다.</li>
+<li>web에서 <code>172.17.0.3</code>으로 가는 패킷은 <code>web:eth0</code> → <code>veth1</code> → <code>docker0</code> → <code>veth2</code> → <code>db:eth0</code>의 다섯 장치를 지난다.</li>
+<li>web에서 <code>192.0.2.50</code>으로 가는 패킷은 <code>web:eth0</code> → <code>veth1</code> → <code>docker0</code>까지 간 뒤 호스트 라우팅으로 넘어간다.</li>
+<li>네트워크 없이 만든 job은 인터페이스가 <code>lo</code>뿐이라 <code>172.17.0.2</code>로 갈 길이 없다. 다른 브리지(<code>172.18.0.0/16</code>)의 api로 가는 패킷은 모형에서 차단된다.</li>
+</ol>
+<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 실습 · 나이브 베이즈 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>7주차 실습 · 나이브 베이즈</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>lab.py</code> 위쪽의 학습 문서 7개에서 "무료", "일정", "클릭"이 클래스별로 몇 번 나오는지 직접 세고, 판서 예제 2~4 를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 가능도 표, 로그 값, 사후확률 0.7113 과 비교한다. 학습 때 한 번도 나오지 않은 단어는 <code>known</code> 함수가 건너뛴다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>TEST</code> 를 <code>"무료 강의 자료"</code> 로 바꿔 두 클래스의 로그 값과 사후확률을 기록한다. "무료"가 들어 있는데도 정상으로 판정되는 까닭을 가능도로 설명한다.</li>
+<li>원래 문서에서 <code>ALPHA</code> 를 0.1 과 10 으로 바꿔 스팸의 사후확률을 기록한다. <code>α</code> 가 클수록 사후확률이 어디로 가까워지는지, 왜 그런지 적는다.</li>
+<li><code>TEST</code> 를 <code>"무료 할인 클릭"</code> 으로 바꾼다("할인"은 어휘에 없다). 사후확률과 "평활 없이" 줄의 값을 기록하고, 모르는 단어를 건너뛰지 않고 평활한 확률을 그대로 곱했다면 결과가 어땠을지 계산한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>"무료 강의 자료"는 로그 값이 스팸 −8.3714, 정상 −7.4812 이고 정상의 사후확률이 0.7089 다. "강의"와 "자료"가 스팸에는 한 번도 없고 정상에는 있어서 "무료" 하나의 차이를 뒤집는다. 평활이 없으면 스팸 쪽은 0, 정상 쪽은 0.0007 이다.</p>
+<p>스팸의 사후확률은 <code>α = 0.1</code> 에서 0.8213, <code>α = 1</code> 에서 0.7113, <code>α = 10</code> 에서 0.5008 이다. <code>α</code> 가 커지면 모든 단어의 확률이 <code>1/V</code> 쪽으로 고르게 눌려 단어가 주는 증거가 약해진다. <code>α</code> 를 한없이 키우면 사후확률은 사전확률 3/7 = 0.4286 으로 간다. <code>α = 10</code> 에서는 증거가 아직 조금 남아 0.5008 이다.</p>
+<p>"무료 할인 클릭"은 "무료 클릭"으로 계산되어 스팸의 사후확률이 0.8709 다. 평활 없이도 스팸 쪽은 0.0343 으로 0 이 아니다. "할인"에 평활한 확률을 곱하면 스팸에 1/21, 정상에 1/23 이 곱해져 스팸 쪽이 <code>23/21</code> 배 유리해질 뿐이다. 판정은 같고 사후확률은 0.8808 이 된다.</p>
+<h2>제출물</h2>
+<p>세 문서의 계산 과정(가능도 표, 로그 값, 사후확률)과 <code>α</code> 별 사후확률 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

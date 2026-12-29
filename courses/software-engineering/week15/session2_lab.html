@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 신뢰성, 안전, 윤리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 신뢰성, 안전, 윤리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>OUTAGES</code>의 세 구간을 0~720시간의 시간 축 위에 그린다. 가동 시간과 정지 시간을 더해 MTBF, MTTR, 가용도를 손으로 구한다. 직렬 구성의 가용도와 연간 정지 시간을 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다. <code>parallel</code> 함수의 주석에 적힌 독립 가정이 무엇을 뜻하는지 말로 설명해 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>수리 시간을 절반으로 줄인다. <code>OUTAGES</code>를 <code>[(100, 101), (350, 350.5), (600, 601.5)]</code>로 바꾸고 MTBF, MTTR, 서버 가용도, 직렬 구성의 가용도와 연간 정지 시간을 기록한다.</li>
+<li>원래 값으로 되돌리고 DB도 2대 병렬로 둔 구성 <code>series(WEB, parallel(app, app), parallel(DB, DB))</code>를 표에 추가한다. 가용도와 연간 정지 시간을 기록하고 이제 가장 약한 요소가 무엇인지 적는다.</li>
+<li>서버 한 대의 가용도 목표가 0.999이고 MTBF가 238시간일 때 허용되는 MTTR을 분 단위로 계산하는 줄을 추가한다. 이 목표를 수리 시간 단축으로 달성하려면 무엇이 자동화되어야 하는지 두 가지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 MTBF 238시간, MTTR 2시간, 서버 가용도 0.99167, 직렬 0.98572(연간 약 125.1시간 정지), 서버 이중화 0.99394(약 53.1시간)다. 과제 1에서는 정지 3시간, 가동 717시간으로 MTBF 239시간, MTTR 1시간, 서버 가용도 약 0.99583이 되고 직렬 구성은 약 0.98986, 연간 정지 약 88.8시간이다. 고장 횟수는 그대로인데 복구만 빨라져도 정지 시간이 줄어든다. 과제 2의 가용도는 약 0.99891, 연간 정지 약 9.6시간이며 남은 가장 약한 요소는 이중화하지 않은 웹(0.999)이다. 과제 3은 A = MTBF / (MTBF + MTTR)에서 MTTR = MTBF × (1 − A) / A = 238 × 0.001 / 0.999 ≈ 0.238시간, 약 14.3분이다. 사람이 경보를 받고 접속해 고치는 시간으로는 맞추기 어려우므로 장애 감지와 재시작(또는 예비 서버로의 전환)이 자동이어야 한다.</p>
+<h2>제출물</h2>
+<p>시간 축 그림과 손계산, 과제 1~3의 출력과 설명을 제출한다. 팀 프로젝트 팀은 자기 서비스의 구성 요소와 단일 장애점, 고장 유형 세 가지의 심각도·발생 가능성·검출 난이도 표를 적어 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

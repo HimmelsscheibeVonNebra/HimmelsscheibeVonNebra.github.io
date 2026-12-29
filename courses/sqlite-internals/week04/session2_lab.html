@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 토크나이저 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 토크나이저</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SELECT b FROM t WHERE a = 2;</code>를 종이에서 토큰으로 자르고 위치와 길이를 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 대조한다. <code>lab.py</code>는 <code>sqlite3GetToken</code>을 줄인 모형이다. 키워드는 8개만 알고, 실수·16진수·BLOB 리터럴·바인드 변수·<code>"</code>·<code>`</code>·<code>[ ]</code> 인용은 다루지 않는다. 키워드 판정도 해시 대신 파이썬 집합을 쓴다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SQL</code>을 <code>select b from t where a&lt;=10 and b&lt;&gt;'x'</code>로 바꾸고 토큰 수(공백 포함, 제외)를 기록한다. 마지막 <code>assert</code> 두 줄과 PASS 줄의 숫자는 새 문장에 맞게 고친다.</li>
+<li><code>KEYWORDS</code>에 <code>LIMIT</code>를 추가한 뒤 <code>tokenize("select b from t limit 1")</code>의 종류 목록을 기록한다. 추가 전후에 <code>limit</code> 토큰의 종류가 어떻게 달라지는지 적는다. 이것이 변경 1호의 모형이다.</li>
+<li><code>get_token</code>에 <code>CC_DOT</code>과 실수 갈래를 넣어 <code>3.14</code>가 <code>TK_FLOAT</code> 한 토큰이 되게 고치고, <code>3.</code>과 <code>.5</code>를 어떻게 처리할지 정해 <code>assert</code>로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1의 문장은 38글자이고 공백 포함 19개, 공백을 빼면 12개 토큰이다(<code>TK_SELECT TK_ID TK_FROM TK_ID TK_WHERE TK_ID TK_LE TK_INTEGER TK_AND TK_ID TK_NE TK_STRING</code>). <code>LIMIT</code>를 추가하기 전에는 <code>limit</code>가 <code>TK_ID</code>이고 추가한 뒤에는 <code>TK_LIMIT</code>다. 토크나이저는 어느 쪽이든 오류를 내지 않는다. 그 토큰을 받는 문법 규칙이 있는지는 파서가 판단한다. 실제 SQLite는 <code>3.</code>과 <code>.5</code>를 모두 실수로 읽는다.</p>
+<h2>제출물</h2>
+<p>손으로 자른 토큰 표, 과제 1·2의 실행 결과, 과제 3에서 고친 <code>get_token</code> 갈래와 <code>assert</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

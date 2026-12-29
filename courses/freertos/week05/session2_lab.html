@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 정확한 주기와 프로젝트 1 · 디지털 시계 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 정확한 주기와 프로젝트 1 · 디지털 시계</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>주기 10틱, 작업 무늬 0·1·0·2틱에서 두 지연 함수의 시작 시각을 여섯 주기까지 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 1,000주기 뒤의 누적 오차와 10분 뒤 시계 값을 확인한다. 모형은 작업 시간을 정수 틱으로만 다룬다. 실제로는 작업이 틱 경계를 넘겼는지에 따라 0틱이나 1틱이 더해지므로 오차가 불규칙하게 쌓인다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>WORK</code> 를 <code>[3]</code>(늘 3틱)으로 바꾸고 상대 지연의 시작 시각과 1,000주기 오차를 기록한다. 주기가 일정한데도 시계가 틀리는 이유를 쓴다.</li>
+<li><code>OVERRUN</code> 의 25를 55로, 주기 수를 10으로 바꿔 <code>xTaskDelayUntil()</code> 이 몇 번 연속 블록 없이 돌아오는지, 몇 틱부터 시간표가 회복되는지 기록한다.</li>
+<li>프로젝트 1 의 태스크 네 개에 대해 우선순위와 주기를 정한 근거를 한 줄씩 쓰고, 표시 태스크가 읽는 도중 시간 값이 바뀌는 상황을 타임라인으로 그린다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 상대 지연은 1,000주기에 750틱 밀리고 10분 뒤 558.14초를 가리킨다. 절대 주기는 오차가 0 이다. 작업이 늘 3틱이면 상대 지연의 시작 시각은 0, 13, 26, 39 … 로 주기가 13틱으로 일정하지만 1,000주기에 3,000틱이 밀린다. 지터가 없다고 주기가 맞는 것은 아니다. 55틱이 걸린 경우 시작 시각은 0, 10, 20, 75, 75, 75, 75, 75, 80, 90, 100 이고 반환값은 다섯 번 연속 0 이다. 80틱부터 원래 시간표로 돌아간다. 밀린 주기를 몰아서 실행하는 동작이 응용에 맞지 않으면 반환값을 보고 기준 시각을 다시 잡아야 한다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 실행 결과와 해석, 프로젝트 1 의 태스크 설계 표와 타임라인을 제출한다. 프로젝트 1 의 구현과 보고서는 7주차까지 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

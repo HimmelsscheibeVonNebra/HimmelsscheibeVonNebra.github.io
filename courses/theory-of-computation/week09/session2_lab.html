@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 푸시다운 오토마타와 CFG의 동치 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 푸시다운 오토마타와 CFG의 동치</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>회문 PDA가 abba를 읽는 수락 경로를 종이에 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 단계별 형상 목록에서 그 경로를 찾고, 막히는 가지가 어디서 끝나는지 표시한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>스택은 문자열로 나타내고 맨 앞 글자가 꼭대기다. <code>run</code>은 비결정성을 "가능한 형상 전부를 너비 우선으로 탐색"하는 것으로 흉내 낸다. 실제 PDA의 정의에는 탐색이라는 개념이 없고 "수락하는 계산이 존재한다"는 조건만 있다. 또 일반 PDA는 입력을 읽지 않고 스택을 끝없이 키울 수 있어 이 탐색이 끝나지 않을 수 있는데, 여기서 쓰는 두 기계는 그런 일이 없다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>run(PAL, "abab")</code>의 단계별 형상을 출력해, 거부될 때까지 만든 형상 수와 마지막 단계의 형상을 기록한다. 모든 가지가 막히는 이유를 설명한다.</li>
+<li><code>PAL</code>을 홀수 길이 회문도 수락하도록 고친다(가운데 글자 하나를 스택과 무관하게 읽고 pop으로 넘어가는 전이를 추가). 검사식의 <code>len(w) % 2 == 0</code> 조건을 지우고 길이 8 이하에서 검산한다.</li>
+<li><code>GRAMMAR</code>를 <code>{"S": ["aSb", ""]}</code>로 바꿔 {a^n b^n}의 PDA를 만들고 <code>balanced</code> 대신 맞는 명세로 검산한다. 다시 <code>{"S": ["SS", "aSb", ""]}</code>로 바꾸면 <code>run</code>이 끝나지 않는데(실행하지 말고) 그 이유를 스택의 변화로 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>abab는 형상 12개를 만든 뒤 거부된다. 가운데를 어디로 추측해도 꺼내는 단계에서 입력과 꼭대기가 어긋나거나, 입력이 남았는데 $에 닿거나, 입력이 끝났는데 스택에 기호가 남는다(마지막 형상은 (pop, 4, baba$)다). 홀수 길이는 <code>PAL[("push", c, "")]</code>에 <code>("pop", "")</code>를 추가하면 된다(c를 읽되 쌓지 않고 넘어간다). {a^n b^n}의 PDA는 길이 8 이하에서 ε, ab, aabb, aaabbb, aaaabbbb의 5개를 수락한다. S → SS가 있으면 입력을 읽지 않고 S를 SS, SSS, …로 계속 늘리는 가지가 있어 서로 다른 형상이 무한히 생긴다. 이 좌재귀는 7주차에서 본 것과 같은 문제이고, 문법을 S → aSbS | ε으로 고쳐 쓴 이유다.</p>
+<h2>제출물</h2>
+<p>과제 1의 형상 기록, 과제 2·3의 고친 전이와 검산 결과, 과제 3의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

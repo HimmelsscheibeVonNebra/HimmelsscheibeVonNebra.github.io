@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 큐 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 큐</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Horowitz 3장(큐, 원형 큐) · 천인국 5장</p>
+<p><strong>이번 주의 질문</strong> — 줄 서기를 배열로 표현하면 어떤 문제가 생기는가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="배열 — 4칸, front와 rear · 넣고 빼기 — (위치 + 1) % 4 · 결과 — 3 다음에 0으로 돌아온다"><figcaption>나머지 연산으로 배열의 끝과 처음을 이으면 앞쪽 빈칸을 다시 쓸 수 있습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>원형 큐를 구현하고 <code>front</code>와 <code>rear</code>의 변화를 추적한다.</li>
+<li>빈 큐와 가득 찬 큐를 구별하는 조건을 설명한다.</li>
+<li>큐로 대기 줄을 모의실험해 대기 시간을 계산한다.</li>
+</ul>
+<h2>이론 1교시 · 큐와 원형 큐</h2>
+<p>큐는 먼저 넣은 것이 먼저 나오는(FIFO) 자료구조다. 뒤에 넣는 연산이 <code>enqueue</code>, 앞에서 꺼내는 연산이 <code>dequeue</code>다. 1, 2, 3을 넣고 세 번 꺼내면 1, 2, 3이 나온다. 스택과 순서가 반대다. 인쇄 대기열, 키보드 입력 버퍼처럼 온 순서대로 처리해야 하는 곳에 쓴다.</p>
+<p>배열로 만들 때 <code>front</code>를 다음에 꺼낼 곳, <code>rear</code>를 다음에 넣을 곳으로 둔다. 두 위치를 앞으로만 움직이면 꺼낸 자리가 배열 앞쪽에 빈 채로 남고, <code>rear</code>가 끝에 닿으면 빈칸이 있어도 더 넣을 수 없다. 꺼낼 때마다 전체를 앞으로 당기면 O(n)이 든다. 해법은 배열을 원처럼 쓰는 것이다. 끝 다음 칸을 처음 칸으로 본다.</p>
+<pre><code class="language-c">q-&gt;data[q-&gt;rear] = x;
+q-&gt;rear = (q-&gt;rear + 1) % q-&gt;m;     /* 끝에서 처음으로 돌아간다 */
+</code></pre>
+<p>칸 수가 m이면 위치는 <code>(위치 + 1) % m</code>으로 움직인다. 4칸에서는 3 다음이 0이다. 넣기와 꺼내기 모두 O(1)이다.</p>
+<h2>이론 2교시 · 빈 큐와 가득 찬 큐, 덱과 모의실험</h2>
+<p>원형 큐에서 비어 있을 때 <code>front == rear</code>다. 그런데 m칸을 모두 채워도 <code>rear</code>가 한 바퀴 돌아 <code>front == rear</code>가 된다. 한 조건이 두 상태를 뜻하면 구별할 수 없다. 흔한 해법은 한 칸을 비워 두는 것이다. 다음에 넣을 칸의 다음이 <code>front</code>이면 가득 찼다고 본다. 그래서 m칸 배열에는 m − 1개까지만 들어간다.</p>
+<pre><code class="language-c">bool queue_empty(const Queue *q) { return q-&gt;front == q-&gt;rear; }
+bool queue_full(const Queue *q)  { return (q-&gt;rear + 1) % q-&gt;m == q-&gt;front; }
+int  queue_size(const Queue *q)  { return (q-&gt;rear - q-&gt;front + q-&gt;m) % q-&gt;m; }
+</code></pre>
+<p><code>queue_size</code>에서 m을 더하는 것은 <code>rear</code>가 <code>front</code>보다 작을 때 음수가 되지 않게 하려는 것이다.</p>
+<p>덱(deque)은 양쪽 끝 모두에서 넣고 뺄 수 있는 큐다. 원형 배열에서 위치를 <code>(위치 − 1 + m) % m</code>으로 뒤로 움직이면 앞쪽 삽입도 O(1)이다.</p>
+<p>큐는 대기 줄의 모의실험에 쓴다. 은행 창구를 생각하자. 고객은 도착 시각과 업무 시간을 가진다. 도착한 고객은 큐 뒤에 서고, 창구가 비면 큐 앞에서 한 명이 나온다. 대기 시간은 업무를 시작한 시각에서 도착 시각을 뺀 값이다. 창구마다 "언제 비는가"를 배열에 적어 두면 된다. 실습의 모형은 시각을 1씩 올리면서 그 시각에 도착한 고객과 빈 창구를 처리한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>4칸 원형 큐에 1, 2, 3, 4를 넣으면 세 번째까지 성공하고 네 번째는 실패한다. 이때 크기는 3이고 가득 찬 상태다. 세 번 꺼내면 1, 2, 3이 나오고 <code>front</code>와 <code>rear</code>는 둘 다 3이다.</li>
+<li>빈 4칸 큐에서 "하나 넣고 하나 꺼내기"를 여섯 번 반복하면 <code>front</code>와 <code>rear</code>는 1, 2, 3, 0, 1, 2로 움직인다. 네 번째에 0으로 돌아온다.</li>
+<li>고객 네 명의 (도착 시각, 업무 시간)이 (0, 3), (1, 3), (2, 2), (3, 2)이고 창구가 2개다. 고객 0은 시각 0에 창구 0에서, 고객 1은 시각 1에 창구 1에서 바로 시작한다. 고객 2는 시각 3에, 고객 3은 시각 4에 시작한다. 대기 시간은 0, 0, 1, 1이고 평균은 0.5다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

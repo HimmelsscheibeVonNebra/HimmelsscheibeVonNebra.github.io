@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 · 기말 실기: 발권기로 인수 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>16주차 · 기말 실기: 발권기로 인수</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 9~15주 종합 · <code>weeks/week16.pdf</code> 기초 이론(발권기를 종이로 먼저 실행하기, 중간값을 잃지 않는 호출, 맞았다는 판단은 어디서 오는가), 실험 16.01·16.06·16.07·16.08 · <code>examples/ticket.c</code>, <code>SYLLABUS.md</code>의 기말 실기 안내</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="주문 — price(12,4) + price(20,2) · 요금표 — 3×4=12, 5×2=10 · 인수 판정 — 종료 상태 22, 13세 2장은 10"><figcaption>기말 실기에서는 발권 프로그램을 자기 컴파일러로 번역해 요금표, 경계값, 거절 진단을 근거와 함께 시연합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>요금 명세에서 손으로 요금표를 만들고 정상·경계·거절 입력을 고른다.</li>
+<li><code>examples/ticket.c</code>가 다섯 단계에서 어떤 모양인지, 첫 호출의 결과가 둘째 호출 동안 어디에 남는지 설명한다.</li>
+<li>결함이 있는 컴파일러를 가르는 입력을 근거와 함께 제시하고 다른 사람이 같은 명령으로 재현하게 한다.</li>
+</ul>
+<h2>이론 1교시 · 명세에서 요금표로</h2>
+<p><strong>인수</strong>는 만든 것을 넘겨받는 쪽이 미리 정한 기준으로 확인하는 일이다. 기말 실기의 기준 입력은 <code>examples/ticket.c</code>다.</p>
+<pre><code class="language-c">int price(int age, int seats) {
+    int unit = 5;
+    if (age &lt; 13) unit = 3;
+    return unit * seats;
+}
+
+int main(void) {
+    return price(12, 4) + price(20, 2);
+}
+</code></pre>
+<p>명세는 한 줄이다. 13세 미만은 한 장에 3, 그 밖에는 5이고 요금은 단가 × 장수다. 컴퓨터를 켜기 전에 이 명세만 보고 요금표를 만든다. 기준 주문은 3 × 4 + 5 × 2 = 22다. 여기에 경계와 0을 더한다. 12세와 13세(경계의 양쪽), 14세, 장수 0과 1이다. 요금표는 손으로 쓴다. 컴파일러의 출력을 베껴 요금표를 만들면 컴파일러가 틀렸을 때 요금표도 같이 틀린다.</p>
+<p>실기에서 시연하는 것은 네 가지다. 기준 프로그램의 결과(22), 13세 경계, 수량 0, 그리고 인자를 빠뜨린 호출이 <strong>실행 전에</strong> 거절되는 것이다. <code>return price(12);</code>는 문법에는 맞으므로 <code>ast</code>까지 나오고 바인더가 <code>wrong arity for price</code>로 거절한다. 실행 파일은 만들어지지 않는다.</p>
+<h2>이론 2교시 · 중간 근거와 결함 가르기</h2>
+<p>결과 22만으로는 점수의 일부만 받는다. 중간 단계의 근거를 함께 낸다.</p>
+<ul>
+<li><code>bound</code>: <code>price(age:s0, seats:s1) slots=3</code>. <code>unit</code>은 <code>s2</code>이고 대입 <code>unit = 3</code>과 읽기 <code>unit</code>이 같은 <code>s2</code>에 묶인다.</li>
+<li><code>ir</code>: <code>price</code>는 <code>locals=3 peak=2</code>, <code>main</code>은 <code>locals=0 peak=3</code>이다. <code>main</code>의 명령열은 <code>const 12; const 4; call price 2; const 20; const 2; call price 2; add; ret</code>이다.</li>
+<li>둘째 <code>call</code> 직전의 깊이는 3이고 스택은 <code>[12, 20, 2]</code>다. 맨 아래의 12가 첫 호출의 결과다. <code>base = 3 - 2 = 1</code>이므로 20과 2만 <code>%edi</code>, <code>%esi</code>로 가고, 12는 <code>main</code> 프레임의 임시 칸 0(<code>-4(%rbp)</code>)에 남는다. 돌아온 결과 10이 임시 칸 1에 들어가 <code>add</code>가 22를 만든다.</li>
+<li><code>asm</code>: 프레임은 <code>price</code>가 4 × (3 + 2) = 20 → 32바이트, <code>main</code>이 4 × (0 + 3) = 12 → 16바이트다.</li>
+</ul>
+<p>동료 평가에서는 <code>age &lt; 13</code>을 <code>age &lt;= 13</code>으로 잘못 바꾼 팀의 코드를 받는다. IR에서는 <code>lt</code>가 <code>le</code>로 바뀐 것 하나가 차이다. 이 결함은 <code>age</code>가 정확히 13일 때만 다른 단가를 고른다. 그리고 장수가 0이면 단가가 달라도 요금이 0으로 같아 드러나지 않는다. 따라서 가르는 입력은 "13세, 1장 이상"이고, 13세 2장이면 정상은 10, 결함은 6이다. 기준 주문(12세와 20세)은 이 결함을 통과시킨다.</p>
+<p>마지막으로 재현이다. 시연은 동료가 빈 작업 폴더에서 같은 명령을 입력해 같은 숫자를 얻을 때 끝난다. 그래서 제출물에는 결과만이 아니라 원문, 실행한 명령, 기대값을 정한 근거를 함께 적는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>main</code>을 실행하면 첫 <code>call price</code> 직전 스택은 <code>[12, 4]</code>(깊이 2), 직후는 <code>[12]</code>다. 둘째 <code>call price</code> 직전은 <code>[12, 20, 2]</code>(깊이 3), 직후는 <code>[12, 10]</code>이고 반환값은 22다.</li>
+<li>요금표: (12세, 4장) 12, (20세, 2장) 10, (13세, 2장) 10, (12세, 1장) 3, (13세, 0장) 0, (14세, 1장) 5.</li>
+<li><code>lt</code>를 <code>le</code>로 바꾼 결함 구현은 여섯 주문 중 (13세, 2장)에서만 6을 내어 요금표와 어긋난다. (13세, 0장)은 0으로 같아 구별하지 못한다.</li>
+<li><code>return price(12);</code>는 <code>bind: wrong arity for price</code>로 실행 전에 거절된다.</li>
+</ol>
+<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

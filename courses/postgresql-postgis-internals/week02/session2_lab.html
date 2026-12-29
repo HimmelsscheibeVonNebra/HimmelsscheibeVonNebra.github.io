@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 프로세스 모델과 postmaster · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 프로세스 모델과 postmaster</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>EVENTS</code>의 아홉 사건을 보고, 각 사건 뒤에 살아 있는 백엔드의 pid 목록을 먼저 손으로 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 추적 로그와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형의 <code>Postmaster.connect</code>는 <code>BackendStartup</code>에, <code>Backend.handle</code>은 <code>PostgresMain</code>의 메시지 분기에 해당한다. 실제 서버는 진짜 프로세스를 fork하고 인증과 초기화를 거치지만, 모형은 객체 하나를 만드는 것으로 대신한다. 접속 한도를 넘었을 때 실제 서버가 어느 단계에서 오류를 돌려주는지는 모형에 담지 않았다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>MAX_CONNECTIONS</code>를 2로 바꾸고 거절 건수, fork 횟수, 마지막에 남는 백엔드를 기록한다.</li>
+<li><code>Backend.handle</code>에 취소 요청 메시지 <code>"C"</code>를 추가한다. 플래그만 세워 두었다가 다음 <code>"Q"</code>를 처리하기 전에 확인해 "취소됨"을 돌려주게 만들고, 이것이 <code>CHECK_FOR_INTERRUPTS()</code>의 어떤 성질을 흉내 낸 것인지 한 문장으로 적는다.</li>
+<li>백엔드 하나가 비정상 종료하는 사건 <code>("crash", "c3")</code>를 추가한다. 실제 postmaster는 이때 나머지 백엔드도 모두 끝내고 복구를 거쳐 다시 시작한다. 모형에서 같은 동작을 구현하고 로그를 남긴다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>슬롯이 2개면 c3과 첫 번째 c4 접속이 모두 거절되어 거절은 2건이다. fork는 3번(pid 1001~1003)이고, 마지막에 남는 것은 c4(pid 1003, 질의 1번) 하나다. 취소는 시그널이 온 순간이 아니라 코드가 스스로 확인하는 지점에서 처리된다는 점이 핵심이다. 비정상 종료 때 모두를 끝내는 까닭은 죽은 프로세스가 공유 메모리를 어떤 상태로 남겼는지 믿을 수 없기 때문이다.</p>
+<h2>제출물</h2>
+<p>과제 1의 추적 로그와 과제 2·3에서 고친 코드, 그리고 접속 하나의 호출 경로(<code>ServerLoop</code>에서 <code>exec_simple_query</code>까지)를 함수 이름으로 적은 한 줄을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

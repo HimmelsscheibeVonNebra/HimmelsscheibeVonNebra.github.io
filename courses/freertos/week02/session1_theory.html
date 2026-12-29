@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 개발 환경과 첫 태스크 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 개발 환경과 첫 태스크</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 교재 설계서 2장(개발 환경과 첫 프로젝트) 2.1~2.10</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="설정 — configTICK_RATE_HZ 100 · 변환 — pdMS_TO_TICKS(250) · 결과 — 25틱 (1틱 = 10 ms)"><figcaption>FreeRTOS 의 시간 단위는 틱이고, 밀리초는 틱 주파수에 따라 정수 틱으로 바뀝니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>커널 소스의 파일 구성과 포트 계층·BSP 계층의 역할을 구분한다.</li>
+<li><code>FreeRTOSConfig.h</code> 의 핵심 항목에서 틱 주기와 우선순위 범위를 읽고, 밀리초를 틱으로 변환한다.</li>
+<li>명명 규칙으로 함수의 반환 타입과 소속 파일을 읽는다.</li>
+</ul>
+<h2>이론 1교시 · 소스 구조와 설정</h2>
+<p>커널의 공통 코드는 <code>tasks.c</code>, <code>queue.c</code>, <code>list.c</code> 가 중심이고, 필요에 따라 <code>timers.c</code>, <code>event_groups.c</code>, <code>stream_buffer.c</code> 를 더한다. 헤더는 <code>include/</code> 에 있다. 아키텍처와 컴파일러에 따라 달라지는 부분은 <code>portable/[컴파일러]/[아키텍처]</code> 의 <code>port.c</code> 와 <code>portmacro.h</code> 가 맡는다. 이것이 포트 계층이다. 힙은 <code>portable/MemMang</code> 의 <code>heap_1.c</code> ~ <code>heap_5.c</code> 중 하나를 골라 넣는다(13주차). 포트 계층이 CPU 와 커널 사이를 잇는다면, 이 과목의 BSP 계층(<code>bsp.h</code>)은 보드의 LED·버튼·UART 를 응용 코드로부터 가린다.</p>
+<p><code>FreeRTOSConfig.h</code> 는 커널을 응용에 맞게 조정하는 헤더다. 처음 볼 항목은 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configTICK_RATE_HZ</code></td>
+<td>틱 인터럽트의 주파수. 100 이면 1틱이 10 ms</td>
+</tr>
+<tr>
+<td><code>configMAX_PRIORITIES</code></td>
+<td>우선순위 개수. 5 이면 0~4 를 쓸 수 있다</td>
+</tr>
+<tr>
+<td><code>configMINIMAL_STACK_SIZE</code></td>
+<td>idle 태스크의 스택 깊이. 워드 단위</td>
+</tr>
+<tr>
+<td><code>configTOTAL_HEAP_SIZE</code></td>
+<td>커널 힙의 크기. 바이트 단위</td>
+</tr>
+<tr>
+<td><code>configUSE_PREEMPTION</code></td>
+<td>1 이면 선점형, 0 이면 협조형</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pdMS_TO_TICKS(ms)</code> 는 밀리초를 틱으로 바꾸는 매크로로, <code>ms × configTICK_RATE_HZ / 1000</code> 을 정수 나눗셈으로 계산한다. 틱 주기보다 짧은 시간은 0 이 된다.</p>
+<h2>이론 2교시 · 첫 태스크와 명명 규칙</h2>
+<pre><code class="language-c">static void vBlinkTask(void *pvParameters)
+{
+    for (;;) {
+        bsp_led_set(0, true);
+        vTaskDelay(pdMS_TO_TICKS(250));
+        bsp_led_set(0, false);
+        vTaskDelay(pdMS_TO_TICKS(250));
+    }
+}
+
+int main(void)
+{
+    bsp_init();
+    if (xTaskCreate(vBlinkTask, &quot;blink&quot;, configMINIMAL_STACK_SIZE, NULL, 1, NULL) != pdPASS) {
+        for (;;) { }            /* 힙이 모자라 태스크를 만들지 못했다 */
+    }
+    vTaskStartScheduler();      /* 정상이라면 돌아오지 않는다 */
+    for (;;) { }
+}
+</code></pre>
+<p><code>xTaskCreate()</code> 는 TCB 와 스택을 힙에서 할당하고, 실패하면 <code>pdPASS</code> 가 아닌 값을 돌려준다. 순정 커널에서 스택 깊이 인자는 바이트가 아니라 워드 수다. <code>vTaskStartScheduler()</code> 는 idle 태스크를 만들고 첫 태스크로 넘어가므로, 정상이라면 그 아래 줄은 실행되지 않는다.</p>
+<p>이름의 접두사는 타입을 알려 준다. 함수는 반환 타입 접두사 뒤에 정의된 파일 이름이 온다. <code>vTaskDelay()</code> 는 <code>void</code> 를 돌려주고 <code>tasks.c</code> 에 있다. <code>v</code> 는 <code>void</code>, <code>x</code> 는 <code>BaseType_t</code> 나 핸들 같은 비표준 타입, <code>ux</code> 는 <code>UBaseType_t</code>, <code>ul</code> 은 <code>uint32_t</code>, <code>pv</code> 는 <code>void *</code>, <code>pc</code> 는 <code>char *</code>, <code>e</code> 는 열거형이다. <code>prv</code> 로 시작하는 함수는 파일 안에서만 쓰는 내부 함수다. <code>BaseType_t</code> 는 그 아키텍처에서 가장 효율적인 정수 타입이고, <code>TickType_t</code> 는 틱 수를 담는 타입이다. <code>pdTRUE</code>/<code>pdFALSE</code>, <code>pdPASS</code>/<code>pdFAIL</code> 은 반환값 검사에 쓴다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>configTICK_RATE_HZ</code> 가 100 이면 1틱은 10 ms 이고 <code>pdMS_TO_TICKS(250)</code> 은 25, <code>pdMS_TO_TICKS(10)</code> 은 1, <code>pdMS_TO_TICKS(1)</code> 과 <code>pdMS_TO_TICKS(5)</code> 는 0 이다. 1000 Hz 에서는 각각 250, 10, 1, 5 다.</li>
+<li><code>configMAX_PRIORITIES</code> 가 5 이면 태스크 우선순위는 0~4 이고, 숫자가 클수록 높다.</li>
+<li><code>uxTaskPriorityGet</code> 은 <code>UBaseType_t</code> 를 돌려주는 <code>tasks.c</code> 의 함수, <code>pvPortMalloc</code> 은 <code>void *</code> 를 돌려주는 포트 계층의 함수, <code>ulTaskNotifyTake</code> 는 <code>uint32_t</code> 를 돌려주는 함수다.</li>
+<li>힙이 4096바이트이고 태스크 하나가 스택 128워드(32비트 MCU 에서 512바이트)와 TCB 96바이트(모형의 가정)를 쓴다면 한 개에 608바이트다. 여섯 개를 만들면 448바이트가 남고 일곱 번째 <code>xTaskCreate()</code> 는 실패한다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

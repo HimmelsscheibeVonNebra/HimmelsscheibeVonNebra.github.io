@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 다항 특징, 과적합, 규제 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 다항 특징, 과적합, 규제</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 다항 특징, 과적합과 과소적합, 편향과 분산, 릿지 회귀의 닫힌 해, 라쏘의 생각(연한 임계값)</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="특징 — x 를 (x, x²) 으로 늘린다 · 벌점 — 오차 + 세기·(w1² + w2²) · 선택 — 검증 오차로 세기 1"><figcaption>특징을 늘리면 잘 맞지만 과적합하기 쉬우므로 가중치 크기에 벌점을 주고 검증 오차로 세기를 고릅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>다항 특징을 넣은 모형이 가중치에 대해서는 여전히 선형임을 설명한다.</li>
+<li>릿지 회귀의 해를 특징 두 개에서 손으로 계산한다.</li>
+<li>λ 에 따른 학습 오차와 검증 오차의 변화를 표로 읽고 λ 를 고른다.</li>
+</ul>
+<h2>이론 1교시 · 특징을 늘리면 생기는 일</h2>
+<p>입력 <code>x</code> 하나에서 <code>x², x³, …</code> 을 만들어 특징으로 넣으면 곡선도 맞출 수 있다. <code>ŷ = w1·x + w2·x² + b</code> 는 <code>x</code> 에 대해서는 곡선이지만 <code>w1, w2, b</code> 에 대해서는 1차식이므로 2주차의 방법이 그대로 통한다. 특징 벡터가 <code>(x)</code> 에서 <code>(x, x²)</code> 으로 바뀌었을 뿐이다.</p>
+<p>차수를 올리면 학습 오차는 줄거나 그대로이고, 늘지는 않는다. 낮은 차수의 모형은 높은 차수 모형에서 일부 가중치를 0 으로 둔 특수한 경우이기 때문이다. 그러나 자료가 적고 잡음이 있으면 늘어난 자유도가 잡음을 맞추는 데 쓰이고, 새 자료에서는 오히려 나빠진다. 이것이 과적합이다.</p>
+<p>오차를 두 갈래로 나눠 생각한다. 모형이 너무 단순해 참 관계를 담지 못해서 생기는 몫이 편향이고, 학습 자료가 바뀔 때마다 결과가 크게 달라져서 생기는 몫이 분산이다. 모형을 복잡하게 하면 편향은 줄고 분산은 는다. 검증 오차가 가장 작은 곳이 둘의 균형점이다.</p>
+<h2>이론 2교시 · 릿지와 라쏘</h2>
+<p>차수를 줄이는 대신 가중치가 커지지 못하게 벌점을 주는 방법이 규제다. 릿지 회귀는 가중치의 제곱합에 벌점을 준다. 절편에는 벌점을 주지 않는다.</p>
+<pre><code>J(w) = Σ (y_i − ŷ_i)² + λ·Σ_j w_j²
+</code></pre>
+<p>특징과 정답에서 각각 평균을 뺀 뒤 미분해 0 으로 놓으면 <code>(XᵀX + λI)·w = Xᵀy</code> 가 되고, 절편은 <code>b = ȳ − Σ w_j·x̄_j</code> 다. <code>λ = 0</code> 이면 보통의 최소제곱이고, <code>λ</code> 가 커질수록 가중치의 크기는 줄고 학습 오차는 는다. 벌점은 특징의 단위에 따라 달라지므로 실제로는 특징을 표준화(평균 0, 표준편차 1)한 뒤 적용한다.</p>
+<p>라쏘는 제곱 대신 절댓값 <code>λ·Σ|w_j|</code> 에 벌점을 준다. 특징이 하나이고 절편이 없는 경우 <code>(1/2)·Σ(y_i − w·x_i)² + λ·|w|</code> 의 해는 다음과 같다.</p>
+<pre><code>w = S(Σ x_i·y_i, λ) / Σ x_i²,    S(z, λ) = z − λ (z &gt; λ),  0 (|z| ≤ λ),  z + λ (z &lt; −λ)
+</code></pre>
+<p><code>S</code> 를 연한 임계값 함수라 한다. 릿지는 가중치를 0 쪽으로 줄이기만 하지만 라쏘는 <code>λ</code> 가 충분히 크면 정확히 0 으로 만든다. 그래서 라쏘는 특징을 골라내는 효과가 있다. <code>λ</code> 는 자료가 정해 주지 않는 값(초매개변수)이므로 검증 오차로 고른다.</p>
+<h2>판서 예제</h2>
+<p>학습 자료: <code>x = −2, −1, 0, 1, 2</code>, <code>y = −2.6, −1.6, 1.9, 2.4, 5.9</code>. 특징은 <code>(x, x²)</code>.</p>
+<ol>
+<li>평균을 뺀 특징으로 <code>XᵀX</code> 를 만든다. <code>Σx² = 10</code>, <code>Σ(x² − 2)² = 14</code> 이고 <code>x</code> 가 0 을 중심으로 대칭이어서 두 특징의 교차항은 0 이다. <code>Σ x·y = 21</code>, <code>Σ (x² − 2)·y = 2</code> 이므로 <code>w1 = 21/(10 + λ)</code>, <code>w2 = 2/(14 + λ)</code> 다.</li>
+<li><code>λ = 0</code>: <code>w1 = 2.1</code>, <code>w2 = 0.1429</code>, <code>b = 1.2 − 2·0.1429 = 0.9143</code>. 학습 MSE 0.3829, 검증 MSE 0.6178.</li>
+<li><code>λ = 1</code>: <code>w1 = 21/11 = 1.9091</code>, <code>w2 = 2/15 = 0.1333</code>. 학습 MSE 는 0.4560 으로 늘지만 검증 MSE 는 0.2812 로 준다. <code>λ = 10</code> 이면 <code>w1 = 1.05</code> 까지 줄어 검증 MSE 가 1.7322 로 다시 커진다(과소적합).</li>
+<li>특징 하나의 라쏘: <code>Σxy = 21</code>, <code>Σx² = 10</code>. <code>λ = 5</code> 이면 <code>w = (21 − 5)/10 = 1.6</code>, <code>λ = 25</code> 이면 <code>|21| ≤ 25</code> 이므로 <code>w = 0</code>.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

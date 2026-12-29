@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 실습 · 버전 관리 워크플로와 코드 리뷰 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>7주차 실습 · 버전 관리 워크플로와 코드 리뷰</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>PARENTS</code>를 보고 커밋 그래프를 종이에 그린다. C4와 C5의 조상 집합을 각각 적고 병합 기준을 찾는다. <code>SNAPSHOT</code>의 세 판을 파일별로 나란히 놓고 3-way 규칙으로 결과를 예측한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다. 이 모형은 Git을 쓰지 않으며 파일 하나를 한 값으로 단순화한 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>C5의 스냅숏에서 README를 <code>"v2"</code>로, fee.py를 <code>"rate=1200"</code>으로 바꾼다(양쪽이 같은 내용으로 고친 상황). 충돌 목록과 병합 결과를 기록한다.</li>
+<li>원래대로 되돌린 뒤 C4에서 ui.py를 지우고 C5에 <code>"ui.py": "grid"</code>를 넣는다(한쪽은 삭제, 다른 쪽은 수정). 어떤 판정이 나오는지 기록하고 사람이 무엇을 결정해야 하는지 적는다.</li>
+<li><code>PARENTS</code>에 병합 커밋 <code>"C6": ["C4", "C5"]</code>와 feature의 다음 커밋 <code>"C7": ["C5"]</code>를 추가하고 <code>merge_base("C6", "C7")</code>을 출력한다. 한 번 병합한 뒤 다시 병합할 때 기준이 왜 C1이 아닌지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 병합 기준은 C1, 충돌은 fee.py 하나다. 과제 1에서는 README와 fee.py가 "양쪽 같음"이 되어 충돌이 없고 결과는 README v2, fee.py rate=1200, log.py on, room.py max=3 네 파일이다. 과제 2에서는 ui.py가 base list, ours 없음, theirs grid로 셋이 모두 달라 충돌이 되고 충돌 목록은 fee.py, ui.py다. 삭제를 유지할지 수정본을 살릴지는 도구가 정할 수 없다. 과제 3의 답은 C5다. C6이 C5를 부모로 가지므로 C5 자신이 공통 조상이고, C0·C1은 C5의 조상이라 제외된다. 병합 커밋이 "여기까지는 이미 합쳤다"는 기록 역할을 하므로 같은 충돌을 다시 풀지 않아도 된다.</p>
+<h2>제출물</h2>
+<p>커밋 그래프 그림, 과제 1~3의 출력과 설명을 제출한다. 팀 프로젝트 팀은 브랜치 전략과 리뷰 규칙(누가 승인하는지, 병합 조건)을 한 쪽으로 적어 낸다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

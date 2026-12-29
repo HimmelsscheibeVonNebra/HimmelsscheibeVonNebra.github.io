@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 공간 인덱스 — GiST·SP-GiST·BRIN · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 공간 인덱스 — GiST·SP-GiST·BRIN</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>모눈종이에 <code>BOXES</code>의 상자 14개와 <code>QUERY</code>를 그리고 겹치는 상자를 눈으로 찾는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 트리의 모양(들여쓰기가 깊이)과 방문 노드 수, 후보를 확인한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>penalty</code>, <code>picksplit</code>, <code>union</code>, <code>search</code> 안의 <code>overlaps</code> 검사가 각각 GiST 지원 함수 penalty, picksplit, union, consistent의 자리다. 틀에 해당하는 <code>insert</code>와 <code>search</code>는 상자가 무엇인지 모르고도 쓸 수 있게 되어 있다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>MAX_ENTRIES</code>를 3으로 바꾸고 노드 수, 같은 질의의 방문 노드 수, 후보를 기록한다.</li>
+<li><code>QUERY</code>를 <code>(0, 0, 10, 10)</code>과 <code>(5.5, 1.5, 5.5, 1.5)</code>(점)로 바꿔 각각 방문 노드 수와 후보를 기록한다. 인덱스가 도움이 되지 않는 질의가 어떤 것인지 적는다.</li>
+<li><code>penalty</code>를 넓이 증가량 대신 둘레(가로 + 세로) 증가량으로 바꾸고, 원래 질의에서 트리 모양과 방문 노드 수가 달라지는지 기록한다. 후보가 여전히 전수 검사와 같은지 확인하고, penalty가 바꾸는 것이 정확성인지 성능인지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p><code>MAX_ENTRIES = 3</code>이면 노드는 10개(루트 1, 내부 3, 리프 6)이고 같은 질의의 방문 노드는 4개, 후보는 그대로 <code>b, d, f, h</code>다. 전체를 덮는 질의는 8개 노드를 모두 방문하고 14개가 모두 후보가 된다. 결과가 테이블의 대부분인 질의에서는 인덱스가 일을 줄여 주지 못하고, 6주차의 비용 모델이 순차 스캔을 고르게 된다. 점 질의는 노드 4개를 방문하고 후보는 <code>m</code> 하나다. 과제 3에서 트리의 모양은 달라질 수 있지만 후보는 항상 전수 검사와 같다. 어느 가지에 넣든 부모의 상자가 자식을 덮는다는 성질은 union이 지키기 때문이다. penalty와 picksplit은 정확성이 아니라 상자들이 얼마나 겹치는지, 곧 성능을 바꾼다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 기록, 과제 3에서 고친 <code>penalty</code>와 트리 출력, 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

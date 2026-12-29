@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 실습 · 프레임과 함수 호출 규약 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>7주차 실습 · 프레임과 함수 호출 규약</h1>
+<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SHAPES</code>의 여섯 경우에 대해 필요한 바이트와 프레임 크기, <code>s0</code>과 첫 임시 칸의 주소를 종이에 계산한다. 이어서 <code>return 10 - dec(4);</code>의 <code>call</code> 직전·직후에 임시 칸과 <code>%edi</code>, <code>%eax</code>에 무엇이 있는지 표로 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>lab.py</code>는 <code>main</code>의 프레임만 흉내 낸다. 호출되는 <code>dec</code>와 <code>diff</code>는 파이썬 함수로 대신하고, 그 함수들이 <code>%eax</code>에 결과를 남긴다는 점만 반영한다. 또 쓸모가 끝난 임시 칸을 사전에서 지워 "살아 있는 값"만 보여 준다. 실제 메모리에서는 옛 값이 덮어쓸 때까지 그대로 남는다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SHAPES</code>에 (4, 3)과 (5, 4)를 추가한다. 프레임 크기와 <code>s4</code>의 주소, 슬롯이 5개일 때 <code>t0</code>의 주소를 먼저 계산하고 확인한다.</li>
+<li>피연산자 순서를 바꾼 <code>return dec(4) - 10;</code>의 IR <code>const 4; call dec 1; const 10; sub; ret</code>을 <code>run</code>에 넣는다. <code>call</code> 직전의 깊이와 <code>base</code>가 A와 어떻게 다른지, 반환값과 셸이 보여 줄 종료 상태는 얼마인지 기록한다.</li>
+<li>중첩 호출 <code>return diff(dec(9), 2);</code>의 IR을 직접 쓰고 실행한다. 두 번째 <code>call</code> 직전에 <code>%edi</code>로 가는 값이 어디서 왔는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>(4, 3)은 28 → 32바이트, (5, 4)는 36 → 48바이트다. <code>s4</code>는 <code>-20(%rbp)</code>, 슬롯 5개일 때 <code>t0</code>은 <code>-24(%rbp)</code>다. 과제 2는 <code>call</code> 직전 깊이 1, <code>base</code> 0이고 남아 있는 칸이 없다. 결과 3이 임시 칸 0에 들어간 뒤 10이 올라가 3 − 10 = −7을 돌려준다. 종료 상태는 256 − 7 = 249다. 과제 3의 IR은 <code>const 9; call dec 1; const 2; call diff 2; ret</code>이다. 첫 호출의 결과 8이 임시 칸 0에 놓이고, 둘째 호출에서 그 칸이 첫 인자로 <code>%edi</code>에 간다. 반환값은 6이다. 기준 출력은 A가 7, B가 10이다.</p>
+<h2>제출물</h2>
+<p>프레임 지도 한 장(슬롯 3개·<code>peak</code> 2인 함수의 칸 주소)과 A·과제 3의 호출 직전·직후 값 표를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

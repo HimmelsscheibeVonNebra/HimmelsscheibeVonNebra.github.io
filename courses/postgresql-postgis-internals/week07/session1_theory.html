@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 · 실행기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>7주차 · 실행기</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>src/backend/executor/</code>(<code>README</code>, <code>execMain.c</code>, <code>execProcnode.c</code>, <code>execScan.c</code>, <code>nodeSeqscan.c</code>, <code>nodeNestloop.c</code>, <code>nodeHashjoin.c</code>, <code>nodeHash.c</code>, <code>execExpr.c</code>, <code>execExprInterp.c</code>)</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="플랜 트리 — 조인(orders, customers) · next() 호출 — 위에서 아래로 한 행씩 · 횟수 — 중첩 24번 대 해시 6번"><figcaption>실행기는 루트 노드에 다음 행을 달라고 하고, 그 요청이 자식 노드로 내려가며 튜플이 하나씩 올라옵니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>볼케이노(반복자) 모형과 <code>ExecProcNode</code>의 역할을 설명한다.</li>
+<li>순차 스캔 한 번이 실행기에서 테이블 접근 계층에 이르는 호출 경로를 적는다.</li>
+<li>중첩 루프 조인과 해시 조인에서 자식 노드가 불리는 횟수를 추적해 비교한다.</li>
+</ul>
+<h2>이론 1교시 · 볼케이노 모형</h2>
+<p>실행기는 <code>Plan</code> 트리와 같은 모양의 <code>PlanState</code> 트리를 만든다. <code>Plan</code>은 읽기 전용 설계도이고 <code>PlanState</code>는 실행 중의 상태(지금 어디까지 읽었는지 등)를 가진다. 실행기의 바깥 인터페이스는 세 함수다. <code>ExecutorStart()</code>가 <code>InitPlan()</code>을 거쳐 <code>ExecInitNode()</code>로 상태 트리를 만들고, <code>ExecutorRun()</code>이 <code>ExecutePlan()</code>에서 루트 노드에 행을 반복해 요청하고, <code>ExecutorEnd()</code>가 정리한다.</p>
+<p>행을 요청하는 함수가 <code>ExecProcNode()</code>다. 어떤 노드든 이 함수 하나로 "다음 튜플 하나"를 받는다. 더 없으면 빈 슬롯이 돌아온다. 노드는 자기 자식에게 같은 함수를 불러 튜플을 받고, 걸러 내거나 합쳐서 위로 올린다. 종류별 구현은 <code>PlanState</code>의 함수 포인터에 들어 있고 <code>node*.c</code> 파일마다 하나씩 있다. 이 방식에서는 중간 결과를 통째로 쌓아 두지 않아도 되고, <code>LIMIT</code>처럼 일찍 멈추는 일이 자연스럽다.</p>
+<p>순차 스캔의 경로는 <code>ExecSeqScan()</code> → 모든 스캔 노드가 함께 쓰는 스캔 루프(<code>ExecScan()</code>, <code>execScan.c</code>와 <code>execScan.h</code>) → <code>SeqNext()</code> → <code>table_scan_getnextslot()</code>이다. 마지막 함수가 실행기와 테이블 접근 계층의 경계이며, 그 아래가 8주차의 힙이다. 튜플은 <code>TupleTableSlot</code>에 담겨 오간다. 조건식은 실행 시작 때 <code>ExecInitExpr()</code>이 단계의 배열로 미리 풀어 두고, 튜플마다 <code>ExecInterpExpr()</code>이 그 단계를 차례로 수행한다.</p>
+<h2>이론 2교시 · 조인 노드</h2>
+<p>중첩 루프 조인(<code>ExecNestLoop()</code>)은 바깥 자식에서 튜플 하나를 받고, 안쪽 자식을 처음부터 다시 읽게 한 뒤(<code>ExecReScan()</code>), 안쪽 튜플을 하나씩 받아 조인 조건을 검사한다. 안쪽이 끝나면 바깥의 다음 튜플로 넘어간다. 비교 횟수는 바깥 행 수 × 안쪽 행 수다. 안쪽이 인덱스 스캔이면 바깥 튜플의 값이 인덱스 조건의 매개변수로 들어가 훑는 양이 줄어든다. 16주차의 공간 조인이 이 꼴이다.</p>
+<p>해시 조인(<code>ExecHashJoin()</code>)은 두 국면이다. 먼저 안쪽 자식(해시 노드)을 끝까지 읽어 조인 키로 해시 테이블을 만든다(<code>MultiExecHash()</code>). 그다음 바깥 튜플을 하나씩 받아 해시 테이블을 탐침한다. 안쪽은 한 번만 읽는다. 대신 등호 조건이어야 하고 해시 테이블이 메모리에 들어가야 한다. 어느 쪽을 쓸지는 실행기가 아니라 5~6주차의 플래너가 비용으로 정한다.</p>
+<p>이번 주 실습의 모형은 노드를 <code>next()</code> 메서드를 가진 클래스로 만든다. <code>next()</code>가 <code>ExecProcNode()</code>에, <code>rescan()</code>이 <code>ExecReScan()</code>에 해당한다. 실제 실행기의 슬롯, 식 평가 단계, 메모리에 다 들어가지 않는 해시 테이블의 분할은 다루지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>orders</code> 6행(바깥)과 <code>customers</code> 4행(안쪽)을 고객 id로 조인한다. 주문 105의 고객 9는 없으므로 결과는 5행이다.</li>
+<li>중첩 루프: 바깥 <code>next()</code>는 7번(6행 + 끝 확인 1번), 안쪽 재시작 6번, 안쪽 <code>next()</code>는 6×(4+1) = 30번, 조건 비교는 6×4 = 24번이다.</li>
+<li>해시 조인: 안쪽 <code>next()</code>는 5번(4행 + 끝 1번)으로 해시 테이블에 4행을 넣고, 바깥 <code>next()</code> 7번에 탐침은 6번이다. 안쪽 재시작은 없다.</li>
+<li>두 노드의 결과는 같은 5행이다. 바깥 행이 100배가 되면 중첩 루프의 비교는 100배가 되지만, 해시 조인에서 늘어나는 것은 탐침 횟수뿐이고 안쪽은 여전히 한 번만 읽는다.</li>
+</ol>
+<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
+</main>
+</body>
+</html>

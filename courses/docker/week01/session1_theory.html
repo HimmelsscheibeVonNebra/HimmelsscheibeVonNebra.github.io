@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 · 저장소 지도와 읽기 환경 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>1주차 · 저장소 지도와 읽기 환경</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 1장 · <code>moby/go.mod</code>, <code>moby/Dockerfile</code>, <code>moby/cmd/dockerd/main.go</code>, <code>cli/cmd/docker/docker.go</code>, <code>containerd/cmd/</code>, <code>runc/main.go</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — docker run nginx · 경계 — HTTP, gRPC, ttrpc, exec · 결과 — shim의 자식 nginx"><figcaption>명령 한 줄은 다섯 실행 파일을 차례로 거쳐 shim이 지키는 프로세스 하나가 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li><code>docker</code>, <code>dockerd</code>, <code>containerd</code>, <code>containerd-shim-runc-v2</code>, <code>runc</code> 다섯 실행 파일의 역할과 서로의 통신 방식을 그림으로 그린다.</li>
+<li>각 실행 파일이 어느 저장소의 어느 태그에서 빌드되는지 말하고, 경로 표기에서 저장소를 읽어 낸다.</li>
+<li>컨테이너가 실행 중일 때 살아 있는 프로세스와 그 부모 관계를 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 다섯 실행 파일과 네 저장소</h2>
+<p>Docker는 프로그램 하나가 아니다. 사용자가 입력하는 <code>docker</code>는 명령을 해석해 요청을 보내는 클라이언트이고, 컨테이너를 관리하는 것은 상주 데몬 <code>dockerd</code>다. <code>dockerd</code>는 실행을 <code>containerd</code>에 맡기고, <code>containerd</code>는 컨테이너마다 <code>containerd-shim-runc-v2</code>를 하나씩 띄우며, shim이 <code>runc</code>를 실행한다. <code>runc</code>는 격리된 환경을 만들고 사용자 프로그램을 실행한 뒤 사라진다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>실행 파일</th>
+<th>저장소</th>
+<th>태그</th>
+<th>진입점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker</code></td>
+<td>docker/cli</td>
+<td><code>v29.10.0</code></td>
+<td><code>cli/cmd/docker/docker.go</code></td>
+</tr>
+<tr>
+<td><code>dockerd</code></td>
+<td>moby/moby</td>
+<td><code>docker-v29.10.0</code></td>
+<td><code>moby/cmd/dockerd/main.go</code></td>
+</tr>
+<tr>
+<td><code>containerd</code>, <code>containerd-shim-runc-v2</code>, <code>ctr</code></td>
+<td>containerd/containerd</td>
+<td><code>v2.4.2</code></td>
+<td><code>containerd/cmd/</code></td>
+</tr>
+<tr>
+<td><code>runc</code></td>
+<td>opencontainers/runc</td>
+<td><code>v1.5.3</code></td>
+<td><code>runc/main.go</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>빌드 엔진 BuildKit(moby/buildkit <code>v0.35.0</code>)은 17주차에 읽는다. 프로세스 경계마다 넘는 방식이 다르다. <code>docker</code>와 <code>dockerd</code> 사이는 Unix 소켓 위의 HTTP, <code>dockerd</code>와 <code>containerd</code> 사이는 gRPC, <code>containerd</code>와 shim 사이는 ttrpc, shim과 <code>runc</code> 사이는 프로세스 실행(fork/exec)이다. 마지막으로 <code>runc</code>가 다시 실행한 <code>runc init</code>이 <code>execve</code>로 사용자 프로그램이 된다.</p>
+<h2>이론 2교시 · 버전 고정과 경로 읽는 법</h2>
+<p>이 과목의 모든 경로와 함수 이름은 위 표의 태그를 기준으로 한다. 설계서에 따르면 moby <code>docker-v29.10.0</code>의 <code>go.mod</code>와 <code>Dockerfile</code>이 containerd, runc, buildkit의 위 버전을 그대로 지정하므로 이 조합이 실제 배포 조합과 같다. 경로는 로컬 디렉터리 이름으로 시작해 적는다(<code>moby/daemon/start.go</code>). 함수는 <code>Daemon.containerStart()</code>처럼 수신자 타입을 붙이고, 줄 번호는 적지 않고 함수 이름으로 검색한다.</p>
+<p>옛 자료와 경로가 맞지 않는 이유도 미리 알아 둔다. moby는 데몬(<code>moby/daemon/</code>), API 타입(<code>moby/api/</code>), Go 클라이언트(<code>moby/client/</code>)의 세 Go 모듈로 나뉘어 있고 CLI는 뒤의 둘만 가져다 쓴다. 예전에 최상위에 있던 <code>libnetwork/</code>, <code>container/</code>, <code>image/</code> 등은 <code>moby/daemon/</code> 아래로 모였다. containerd 2.x는 <code>core/</code>, <code>plugins/</code>, <code>internal/</code>, <code>client/</code>로 재배치되었고, runc의 cgroup 코드는 별도 저장소가 되어 <code>runc/vendor/github.com/opencontainers/cgroups/</code>에서 읽는다.</p>
+<p>읽은 것은 실행해서 확인한다. 실습 환경은 리눅스 가상 머신 하나로 통일하고, <code>dockerd --debug</code>, <code>dlv attach</code>, <code>strace -f</code>, <code>ctr</code>, <code>runc</code>를 주차마다 쓴다. 이 포털의 실습은 그 동작을 파이썬 모형으로 줄여 브라우저에서 검산한다. 프로세스와 파일 디스크립터의 기초는 운영체제, 시스템 프로그래밍 과목을 참고한다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>docker</code>에서 nginx까지 요청이 넘는 경계는 5개다: HTTP, gRPC, ttrpc, fork/exec, execve. 마지막 execve는 새 프로세스를 만들지 않으므로 프로세스 사이의 경계는 4개다.</li>
+<li>다섯 실행 파일은 저장소 4개에서 나온다. <code>docker</code>와 <code>dockerd</code>는 서로 다른 저장소이고, <code>containerd</code>와 shim은 같은 저장소다.</li>
+<li>컨테이너가 실행 중일 때 살아 있는 것은 <code>dockerd</code>, <code>containerd</code>, shim, nginx다. <code>runc</code>는 목록에 없다.</li>
+<li>nginx의 조상은 shim과 init뿐이다. <code>dockerd</code>와 <code>containerd</code>는 조상이 아니므로 이들이 재시작되어도 nginx는 살아 있을 수 있다.</li>
+</ol>
+<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
+</main>
+</body>
+</html>

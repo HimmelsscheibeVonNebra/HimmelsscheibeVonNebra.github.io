@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 메시지 인증 코드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 메시지 인증 코드</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 메시지 인증 코드(MAC), HMAC(RFC 2104), 길이 확장의 원리, 상수 시간 비교, 재전송 방지</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="메시지와 키 — amount=100&amp;to=alice · HMAC-SHA256 — 태그 59e59421… · 검증 — 다시 계산해 상수 시간 비교"><figcaption>키를 아는 쪽만 만들 수 있는 태그를 붙이고, 받은 쪽은 다시 계산해 시간이 일정한 비교로 확인합니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>해시와 MAC의 차이를 "키가 있는가"와 "무엇을 보장하는가"로 설명한다.</li>
+<li>HMAC의 구조를 식으로 쓰고 태그를 검증하는 절차를 추적한다.</li>
+<li>H(키‖메시지)가 약한 이유와 상수 시간 비교가 필요한 이유를 장난감 모형으로 설명한다.</li>
+</ul>
+<h2>이론 1교시 · MAC과 HMAC</h2>
+<p>3주차에서 암호문은 변조될 수 있었고, 4주차에서 키 없는 해시는 변조한 사람도 다시 계산할 수 있었다. <strong>메시지 인증 코드</strong>는 비밀 키 K와 메시지 m으로 짧은 <strong>태그</strong> t = MAC(K, m) 을 만든다. 받는 쪽은 같은 키로 태그를 다시 계산해 비교한다. 키를 모르는 사람이 새 메시지에 맞는 태그를 만들 수 없다면, 태그가 맞는 메시지는 키를 가진 쪽이 만든 그대로다. 이것이 <strong>무결성</strong>과 <strong>출처 인증</strong>이다. 두 쪽이 같은 키를 가지므로 제3자에게 "상대가 만들었다"고 증명하지는 못한다. 그것은 전자서명의 일이다(9주차).</p>
+<p><strong>HMAC</strong>은 해시 함수로 MAC을 만드는 표준 구조다.</p>
+<pre><code>HMAC(K, m) = H( (K′ ⊕ opad) ‖ H( (K′ ⊕ ipad) ‖ m ) )
+</code></pre>
+<p>K′은 키를 해시의 블록 크기(SHA-256은 64바이트)에 맞춘 것으로, 짧으면 0을 덧붙이고 길면 먼저 해시한다. ipad는 0x36, opad는 0x5c를 블록 크기만큼 되풀이한 값이다. 안쪽 해시의 결과를 바깥 해시가 한 번 더 감싸는 이중 구조가 핵심이다.</p>
+<p>암호화와 함께 쓸 때는 암호문에 대해 MAC을 계산하고(암호화 후 MAC), 받는 쪽은 태그를 먼저 확인한 뒤에만 복호화한다. 인증 암호화 모드는 이 조합을 하나로 묶은 것이다.</p>
+<h2>이론 2교시 · 잘못 만들기 쉬운 세 곳</h2>
+<p><strong>H(키‖메시지)를 태그로 쓰는 설계.</strong> 머클-담고르 해시(SHA-256 포함)의 출력은 마지막 내부 상태다. 그래서 태그 H(K‖m) 을 아는 사람은 키를 몰라도 그 상태에서 계산을 이어 H(K‖m‖패딩‖덧붙인 내용) 을 얻을 수 있다. 이것이 <strong>길이 확장</strong>이다. 실습에서는 상태 2바이트짜리 장난감 해시로 원리만 확인한다. 대응은 HMAC을 쓰는 것이다. 바깥 해시가 안쪽 결과를 감싸므로 이어 계산할 상태가 밖으로 나오지 않는다.</p>
+<p><strong>태그 비교.</strong> 보통의 문자열 비교는 처음 다른 바이트에서 멈춘다. 걸린 시간이 "앞에서 몇 바이트가 맞았는가"를 알려 주면 공격자는 한 바이트씩 맞춰 갈 수 있다. 태그는 불일치 위치와 무관하게 같은 시간이 걸리는 <strong>상수 시간 비교</strong>로 확인한다. Python에서는 <code>hmac.compare_digest</code>를 쓴다.</p>
+<p><strong>재전송.</strong> MAC은 메시지가 바뀌지 않았음을 보일 뿐, 같은 메시지를 다시 보내는 것은 막지 못한다. 메시지에 일련번호나 한 번만 쓰는 값(논스), 시각을 넣고 받는 쪽이 중복을 거부해야 한다.</p>
+<p>키 관리도 따라온다. 암호화 키와 MAC 키는 따로 두고, 태그를 임의로 짧게 자르지 않는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>키 <code>shared-secret-key</code>, 메시지 <code>amount=100&amp;to=alice</code>의 HMAC-SHA256 태그는 <code>59e5942172df4b9d…</code>로 시작한다. 직접 구현한 값과 표준 라이브러리의 값이 같다.</li>
+<li>받은 메시지가 <code>amount=900&amp;to=alice</code>이면 다시 계산한 태그가 달라 거부한다. 키가 다른 경우도 거부한다.</li>
+<li>처음 다른 곳에서 멈추는 비교는 추측한 태그의 앞 0, 1, 8, 31바이트가 맞을 때 각각 1, 2, 9, 32바이트를 본다. 단계 수가 맞은 길이를 그대로 드러낸다.</li>
+<li>장난감 해시(상태 2바이트, 블록 4바이트)에서 H(키‖메시지) = <code>179d</code> 이다. 이 값을 시작 상태로 삼아 <code>&amp;x=1</code>을 이어 계산한 <code>fec0</code>은 H(키‖메시지‖패딩‖<code>&amp;x=1</code>) 과 같다. 키 없이 계산한 값이다.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

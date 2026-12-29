@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 · 중간 점검: 시퀀스 다시 그리기와 OCI 스펙 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>9주차 · 중간 점검: 시퀀스 다시 그리기와 OCI 스펙</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 설계서 6.2절(중간 점검), 2~8장 복습 · <code>moby/daemon/oci_linux.go</code>, <code>moby/daemon/pkg/oci/</code>, <code>ch05-container-lifecycle/notes.md</code> 4절</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="플래그 — --memory 64m -p 8080:80 · 조립 — 기본 스펙과 옵션 함수 · 스펙 — memory.limit 67108864"><figcaption>플래그는 옵션 함수를 거쳐 OCI 스펙의 필드가 되고, 일부는 스펙에 들어가지 않습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>2주차의 시퀀스 다이어그램을 3~8주차의 함수와 객체 이름으로 다시 그린다.</li>
+<li><code>docker run</code>의 플래그가 OCI 스펙의 어느 필드가 되는지, 어떤 플래그가 스펙에 없는지 분류한다.</li>
+<li><code>config.json</code> 꼴의 스펙에서 구조 오류를 찾아낸다.</li>
+</ul>
+<h2>이론 1교시 · 시퀀스에 살 붙이기</h2>
+<p>2주차의 그림은 화살표 20개였다. 이제 화살표마다 주고받는 것의 이름을 적을 수 있다. CLI가 보내는 것은 세 구조체(3주차)이고, 받는 것은 라우터의 <code>postContainersCreate()</code>와 백엔드 인터페이스(4주차)다. <code>Daemon.create()</code>가 확인하는 이미지는 manifest와 blob 묶음(7주차)이고, 만드는 쓰기 계층은 이미지 최상위 스냅샷을 부모로 한 <code>Prepare</code>의 결과(8주차)다. start가 만드는 FIFO(6주차), 상태 필드와 이벤트(5주차)도 그림에 올린다.</p>
+<p>점검할 구분은 세 가지다. 첫째, Docker create가 끝난 시점에 containerd에는 아무것도 없다. container 레코드와 task는 둘 다 Docker start 안에서 만들어진다. 둘째, 종료된 컨테이너는 containerd의 목록에서 사라지지만 Docker의 컨테이너 객체, 쓰기 계층, 로그는 남는다. 셋째, 같은 값이 요청, 전달, 집행의 세 자리에 나타난다. <code>--memory 64m</code>은 CLI의 문자열, <code>HostConfig.Memory</code>의 67108864, OCI 스펙의 <code>linux.resources.memory.limit</code> 67108864다.</p>
+<h2>이론 2교시 · 스펙은 조립된다</h2>
+<p><code>Daemon.createSpec()</code>은 기본 스펙(<code>moby/daemon/pkg/oci/</code>)이라는 Go 구조체에 옵션 함수를 차례로 적용한다. 옵션 하나는 스펙을 받아 일부 필드를 고치는 함수다. 기본 스펙에 이미 namespace 목록, <code>/proc</code> 같은 마운트, 기본 capability, 가려진 경로가 들어 있어서 아무 플래그를 주지 않아도 컨테이너가 격리되고, 옵션 함수는 거기서 빼거나 더한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>플래그</th>
+<th>옵션 함수</th>
+<th><code>config.json</code> 필드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--memory</code>, <code>--cpus</code></td>
+<td><code>withCgroups()</code>, <code>WithResources()</code></td>
+<td><code>linux.resources</code></td>
+</tr>
+<tr>
+<td><code>--cap-add</code>, <code>--privileged</code></td>
+<td><code>WithCapabilities()</code></td>
+<td><code>process.capabilities</code></td>
+</tr>
+<tr>
+<td><code>--pid</code>, <code>--ipc</code>, <code>--network</code></td>
+<td><code>WithNamespaces()</code></td>
+<td><code>linux.namespaces</code></td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>--mount</code></td>
+<td><code>withMounts()</code></td>
+<td><code>mounts</code></td>
+</tr>
+<tr>
+<td><code>--user</code></td>
+<td><code>WithUser()</code></td>
+<td><code>process.user</code></td>
+</tr>
+<tr>
+<td><code>--security-opt seccomp=</code></td>
+<td><code>WithSeccomp()</code></td>
+<td><code>linux.seccomp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>스펙은 <code>process</code>(명령, 사용자, 환경, capability)와 <code>linux</code>(namespace, 자원, seccomp)의 두 하위 트리로 나뉜다. <code>linux.namespaces</code>의 항목은 세 경우를 표현한다. <code>{"type":"network"}</code>는 새로 만들라는 뜻, <code>path</code>가 있으면 그 namespace에 들어가라는 뜻, 항목이 없으면 부모의 것을 그대로 쓰라는 뜻이다. <code>--network host</code>는 항목을 빼고, <code>--network container:&lt;id&gt;</code>는 <code>path</code>를 채운다.</p>
+<p><code>-p</code>, <code>--restart</code>, <code>--rm</code>, <code>--name</code>, 로그 드라이버 설정은 스펙 어디에도 없다. 런타임이 아니라 dockerd가 직접 처리하는 정책이기 때문이다. 그리고 <code>docker inspect</code>가 보여 주는 JSON은 Docker의 설정이지 OCI 스펙이 아니다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>--memory 64m</code>을 준 컨테이너의 스펙에는 <code>linux.resources.memory.limit</code>가 67108864로 들어간다. 스펙을 문자열로 바꿔 찾아도 <code>8080</code>과 <code>on-failure</code>는 없다.</li>
+<li>모형의 기본 스펙은 namespace 5개다. <code>--network host</code>는 4개, <code>--network container:1234</code>는 5개이며 network 항목에 <code>path</code>가 <code>/proc/1234/ns/net</code>으로 붙는다. <code>none</code>은 bridge와 스펙이 같다.</li>
+<li>볼륨 하나를 주면 마운트 대상은 <code>/proc</code>과 <code>/usr/share/nginx/html</code> 두 개다.</li>
+<li>고장 낸 스펙에서 검증기는 오류 6건을 찾는다: 빈 <code>process.args</code>, 상대 경로 <code>cwd</code>, 모르는 namespace <code>disk</code>, 두 번 나온 <code>pid</code>, 상대 경로 마운트 대상, 0인 <code>memory.limit</code>.</li>
+</ol>
+<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
+</main>
+</body>
+</html>

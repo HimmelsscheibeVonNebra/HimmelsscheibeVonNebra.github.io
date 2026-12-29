@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 실습 · 역행렬과 LU 분해 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>4주차 실습 · 역행렬과 LU 분해</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>2주차에 적어 둔 승수 2, −1, 1 을 L 의 제자리에 넣고 LU 를 곱해 A 가 되는지 손으로 확인한다. b = (2, 8, 10) 에 대해 c 와 x 를 구한 뒤, 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>RHS</code> 에 <code>[4, 10, 2]</code> 를 추가한다. c 와 x 를 손으로 먼저 구해 기록한다.</li>
+<li><code>RHS</code> 에 <code>[1, 0, 0]</code> 을 추가하고, 그 해가 출력된 A⁻¹ 의 어느 부분과 같은지 확인한다. 나머지 두 열을 얻으려면 어떤 우변이 필요한지 적는다.</li>
+<li><code>A</code> 의 가운데 성분 9 를 8 로 바꾼다. <code>lu</code> 가 어디서 멈추는지, <code>inverse(A)</code> 는 값을 돌려주는지 확인하고 차이를 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>1번은 c = (4, 2, 4), x = (1, 1, 1) 이다. 2번은 c = (1, −2, 3), x = (27/4, −11/4, 3/4) 로 A⁻¹ 의 첫 열이다. 둘째, 셋째 열은 우변 (0, 1, 0), (0, 0, 1) 의 해다. 3번은 첫 단계 뒤 둘째 행이 (0, 0, 1) 이 되어 둘째 피벗 자리가 0 이므로 <code>lu</code> 의 <code>assert</code> 에서 멈춘다. <code>inverse</code> 는 행을 바꿔 계속하므로 역행렬을 돌려준다. 이 행렬은 가역이지만 행 교환 없이는 분해되지 않으며, 행 2 와 3 을 바꾼 PA 는 LU 로 분해된다.</p>
+<p>원래 값에서 프로그램은 LU = A, 두 우변의 해 (−1, 2, 2) 와 (1, 0, 1), AA⁻¹ = A⁻¹A = I, 2×2 공식, (PQ)⁻¹ = Q⁻¹P⁻¹, 특이 행렬의 <code>None</code> 을 확인한다.</p>
+<h2>제출물</h2>
+<p>L, U 와 대입 과정 두 건, A⁻¹ 의 열과 우변의 대응표, 과제 3의 관찰과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

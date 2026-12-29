@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · GIS와 공간 데이터 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · GIS와 공간 데이터</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>지점 12곳의 좌표를 보고 동서남북 끝 지점을 먼저 종이에 적는다. <code>POINT(126.9769 37.5708)</code>에서 어느 숫자가 위도인지도 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 예측과 견준다. <code>lab.py</code>는 <code>branch</code> 테이블을 파이썬 목록으로 옮기고 <code>ST_AsText</code>, <code>ST_X</code>·<code>ST_Y</code> 정렬, <code>ST_Extent</code>, 격자 세기를 흉내 낸 모형이다. 실제 실습 DB에서는 같은 일을 SQL 한 줄로 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>가장 서쪽에 있는 지점 세 곳을 경도와 함께 적는다. <code>sorted</code>의 기준을 바꿔 확인하고, 같은 일을 하는 SQL(<code>ORDER BY</code>, <code>LIMIT</code>)을 쓴다.</li>
+<li><code>MIN_LAT</code>와 <code>MIN_YEAR</code> 조건을 고쳐 "위도 37.52 미만이고 2005년 이전에 문을 연 지점"을 찾는다. 지점 이름을 기록한다.</li>
+<li><code>CELL</code>을 0.05로 바꿔 실행한다. 범위를 덮는 칸의 수와 점이 있는 칸의 수가 어떻게 달라지는지 기록하고, 칸을 절반으로 줄이면 칸의 수가 몇 배가 되는지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>서쪽 세 곳은 구로디지털단지점(126.889), 홍대입구점(126.9238), 여의도점(126.9245)이다. 위도 37.52 미만이고 2005년 이전에 문을 연 지점은 강남점과 잠실점이다. <code>CELL</code>이 0.05이면 범위를 덮는 칸은 6×4=24개, 점이 있는 칸은 9개가 되고 가장 많은 칸에도 2곳뿐이다. 칸의 한 변을 절반으로 줄이면 같은 넓이를 덮는 칸의 수는 4배가 된다. 여기서 12개가 48개가 아니라 24개가 된 것은 범위의 가장자리가 칸의 경계와 맞지 않기 때문이다.</p>
+<h2>제출물</h2>
+<p>세 과제의 결과 표와, 과제 1·2를 SQL로 옮긴 질의 두 개를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

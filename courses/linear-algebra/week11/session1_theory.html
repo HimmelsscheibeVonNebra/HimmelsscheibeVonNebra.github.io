@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · 행렬식 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · 행렬식</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 행렬식의 기본 성질, 피벗의 곱, 순열 공식, 여인수 전개, 크라메르 공식, 넓이와 부피</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="행렬 A — 3×3 정사각 행렬 · 소거 — 피벗 2 · 1 · 4 · 행렬식 — det A = 8 (0 이 아니면 가역)"><figcaption>행렬식은 행 교환의 부호와 피벗의 곱으로 계산하며, 0 인지 아닌지가 가역성을 가릅니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>행렬식의 기본 성질 세 가지에서 나머지 성질을 끌어낸다.</li>
+<li>3×3 행렬식을 소거, 순열 공식, 여인수 전개로 각각 계산한다.</li>
+<li>행렬식을 가역성 판정과 넓이 계산에 사용한다.</li>
+</ul>
+<h2>이론 1교시 · 성질과 피벗의 곱</h2>
+<p><strong>행렬식</strong> det A 는 정사각 행렬에 수 하나를 대응시킨다. 세 성질로 정해진다. (1) det I = 1. (2) 두 행을 바꾸면 부호가 바뀐다. (3) 한 행에 대해 선형이다. 곧 한 행에 t 를 곱하면 행렬식도 t 배가 되고, 한 행이 두 벡터의 합이면 행렬식도 합으로 나뉜다.</p>
+<p>여기서 다음이 따라 나온다. 같은 행이 둘 있으면 0 이다. 한 행에서 다른 행의 배수를 빼도 값이 변하지 않는다. 삼각행렬의 행렬식은 대각 성분의 곱이다. 따라서 소거로 U 를 만들면 det A = ±(피벗의 곱) 이고 부호는 행 교환 횟수가 홀수일 때 −다. 피벗이 모자라면 0 이므로 <strong>det A ≠ 0 인 것과 A 가 가역인 것은 같다.</strong> 또 det(AB) = det A · det B, det Aᵀ = det A 이고, n×n 행렬에서 det(cA) = cⁿ det A 다.</p>
+<p>2주차의 실습에서 식의 순서를 바꿨을 때 피벗의 곱이 8 에서 −8 로 바뀐 것이 성질 (2) 다.</p>
+<h2>이론 2교시 · 공식과 기하</h2>
+<p><strong>순열 공식</strong>은 각 행에서 서로 다른 열의 성분을 하나씩 골라 곱한 n! 개의 항을 부호를 붙여 더한다. 부호는 열 순서(순열)를 자리바꿈 몇 번으로 만들 수 있는지에 따라 짝수 번이면 +, 홀수 번이면 −다. <strong>여인수 전개</strong>는 한 행을 따라 det A = Σⱼ a₁ⱼ C₁ⱼ 로 쓰며, C₁ⱼ 는 1행과 j열을 지운 작은 행렬식에 (−1)^(1+j) 를 곱한 것이다. 두 공식은 항의 수가 n! 로 늘어나므로 계산용으로는 n³ 에 비례하는 소거를 쓴다. 순열은 <a href="/courses/discrete-mathematics/">이산수학</a> 과목에서 다룬다.</p>
+<p><strong>크라메르 공식</strong>은 Ax = b 의 해를 xⱼ = det Bⱼ / det A 로 쓴다. Bⱼ 는 A 의 j열을 b 로 바꾼 행렬이다. 이론적으로 쓸모가 있지만 계산량이 많아 실제 풀이에는 소거를 쓴다.</p>
+<p>기하로는 |det A| 가 A 의 행(또는 열) 벡터들이 만드는 평행사변형의 넓이, 3차원에서는 평행육면체의 부피다. 꼭짓점이 주어진 삼각형의 넓이는 두 변 벡터로 만든 2×2 행렬식의 절댓값의 절반이다. 선형 변환 x → Ax 는 도형의 넓이(부피)를 |det A| 배로 바꾼다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>A = <code>[[2, 4, -2], [4, 9, -3], [-2, -3, 7]]</code> 는 행 교환 없이 피벗 2, 1, 4 를 얻으므로 det A = 8.</li>
+<li>순열 공식의 여섯 항은 +126, −18, −112, +24, +24, −36 이고 합은 8 이다. 첫 항은 대각선 2·9·7, 둘째 항은 −(2·(−3)·(−3)) 이다.</li>
+<li>1행 여인수 전개: 2·(63 − 9) − 4·(28 − 6) + (−2)·(−12 + 18) = 108 − 88 − 12 = 8.</li>
+<li>C = <code>[[1, 2, 0], [0, 1, 3], [1, 0, 1]]</code> 은 det C = 7 이고 det(AC) = 56 = 8·7. det(2A) = 2³·8 = 64. <code>[[0, 2], [3, 1]]</code> 은 행 교환 한 번에 피벗 3, 2 이므로 행렬식이 −6.</li>
+<li>b = (2, 8, 10) 일 때 det B₁ = −8, det B₂ = 16, det B₃ = 16 이므로 x = (−1, 2, 2). 꼭짓점 (0, 0), (4, 0), (1, 3) 인 삼각형의 넓이는 |4·3 − 0·1| / 2 = 6.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>

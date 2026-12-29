@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 변수, 타입, 연산자, 문자열 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 변수, 타입, 연산자, 문자열</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 「이것이 자바다」 3판 2~3장 · <em>Core Java</em> 14판 I권 3.3~3.7</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="식 — Integer.MAX_VALUE + 1 · 32비트 감김 — 2147483648 → 부호 비트 · 결과 — -2147483648"><figcaption>int 연산은 32비트를 넘는 자리를 버리므로 최댓값에 1을 더하면 최솟값이 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>기본 타입의 범위를 넘는 연산과 강제 변환의 결과를 계산한다.</li>
+<li>정수 나눗셈과 나머지의 부호 규칙을 적용한다.</li>
+<li>문자열을 <code>==</code>와 <code>equals</code>로 비교한 결과를 문자열 풀로 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 기본 타입과 수치 함정</h2>
+<p>기본 타입은 8종이다. 정수는 <code>byte</code>(8비트), <code>short</code>(16), <code>int</code>(32), <code>long</code>(64), 실수는 <code>float</code>(32), <code>double</code>(64), 그리고 <code>char</code>(16비트 부호 없는 문자 코드)와 <code>boolean</code>이다. <code>int</code>의 범위는 −2,147,483,648부터 2,147,483,647까지다. <code>long</code> 리터럴에는 <code>L</code>을 붙이고, 자릿수는 <code>1_000_000</code>처럼 밑줄로 끊어 쓸 수 있다. <code>final</code>을 붙인 변수는 다시 대입할 수 없다. <code>var</code>는 초기값에서 타입을 추론할 뿐, 타입이 없는 변수가 아니다.</p>
+<p><code>int</code> 연산이 범위를 넘으면 오류 없이 <strong>감긴다</strong>. 결과의 아래 32비트만 남기 때문이다. 넘침을 예외로 받고 싶으면 <code>Math.addExact</code> 같은 메서드를 쓴다. 정수끼리의 <code>/</code>는 소수 부분을 <strong>0 쪽으로 버리고</strong>, <code>%</code>의 부호는 <strong>나누어지는 수</strong>를 따른다. 그래서 항상 <code>(a / b) * b + a % b == a</code>가 성립한다. 파이썬의 <code>//</code>와 <code>%</code>는 음수에서 결과가 다르다.</p>
+<p>작은 타입에서 큰 타입으로는 자동 변환되고, 반대 방향은 <code>(int)</code>처럼 강제 변환을 써야 한다. 실수를 정수로 바꾸면 소수 부분이 버려지고, 정수를 더 좁은 타입으로 바꾸면 아래 비트만 남는다. <code>double</code>은 이진 부동소수라서 <code>0.1 + 0.2</code>가 정확히 0.3이 되지 않는다.</p>
+<h2>이론 2교시 · 연산자와 문자열</h2>
+<p><code>&amp;&amp;</code>와 <code>||</code>는 왼쪽만으로 결과가 정해지면 오른쪽을 계산하지 않는다(단락 평가). <code>조건 ? 값1 : 값2</code>는 값을 돌려주는 식이다. <code>++i</code>와 <code>i++</code>는 식의 값이 다르므로 한 식 안에 섞어 쓰지 않는다.</p>
+<p><code>String</code>은 기본 타입이 아니라 <strong>참조 타입</strong>이고, 한번 만든 문자열의 내용은 바뀌지 않는다(불변). <code>strip()</code>이나 <code>toUpperCase()</code>는 새 문자열을 돌려준다. 같은 내용의 문자열 리터럴은 <strong>문자열 풀</strong>의 한 객체를 함께 쓴다. <code>new String("java")</code>는 풀과 별개의 객체를 새로 만든다. <code>==</code>는 두 변수가 같은 객체를 가리키는지를, <code>equals</code>는 내용이 같은지를 비교한다. 문자열 내용 비교는 항상 <code>equals</code>로 한다.</p>
+<pre><code class="language-java">void main() {
+    final int DAILY_FEE = 100;
+    int days = Integer.parseInt(IO.readln(&quot;연체 일수: &quot;));
+    int fee = Math.min(days * DAILY_FEE, 3000);
+    IO.println(days &gt; 0 ? &quot;연체료 %,d원&quot;.formatted(fee) : &quot;연체 없음&quot;);
+}
+</code></pre>
+<p><code>IO.readln</code>은 한 줄을 문자열로 돌려준다. 숫자로 쓰려면 <code>Integer.parseInt</code>나 <code>Double.parseDouble</code>로 바꾼다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>Integer.MAX_VALUE + 1</code>은 −2147483648, <code>Integer.MIN_VALUE - 1</code>은 2147483647이다. <code>46341 * 46341</code>은 2,147,488,281이 되어야 하지만 감겨서 −2147479015가 나온다.</li>
+<li><code>7 / 2</code>는 3, <code>-7 / 2</code>는 −3, <code>-7 % 2</code>는 −1, <code>7 % -2</code>는 1이다. 파이썬에서는 <code>-7 // 2</code>가 −4, <code>-7 % 2</code>가 1이다.</li>
+<li><code>(int) 3.99</code>는 3, <code>(int) -3.99</code>는 −3, <code>(byte) 200</code>은 −56이다(200 − 256).</li>
+<li>3725초는 <code>3725 / 3600 = 1</code>, <code>3725 % 3600 / 60 = 2</code>, <code>3725 % 60 = 5</code>이므로 <code>01:02:05</code>다. 45일 연체는 <code>Math.min(4500, 3000)</code>으로 3,000원이다.</li>
+<li><code>String a = "java", b = "java", c = new String("java");</code>에서 <code>a == b</code>는 <code>true</code>, <code>a == c</code>는 <code>false</code>, <code>a.equals(c)</code>는 <code>true</code>, <code>a == c.intern()</code>은 <code>true</code>다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

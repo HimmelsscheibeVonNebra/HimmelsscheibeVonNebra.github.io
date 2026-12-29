@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 실습 · 분기와 반복 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>5주차 실습 · 분기와 반복</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SUM</code> 프로그램을 종이에서 한 명령씩 실행해 <code>cmp</code> 를 만날 때마다 <code>ecx</code>, <code>eax</code> 와 네 플래그를 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 일곱 줄의 추적과 대조한다. 이 모형은 명령 몇 가지만 아는 단순화한 레지스터 기계이고 <code>cmp</code> 만 플래그를 바꾼다. 실제 기계에서의 확인은 Assembly Lab 05장의 <code>cmp_jcc</code>·<code>loops</code> 예제에서 한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>sub_flags</code> 와 <code>COND</code> 로 (1, −1), (5, 5), (<code>0x80000000</code>, 1) 세 쌍에 대해 플래그와 가는 점프의 목록을 구한다. 세 번째 쌍에서 <code>jl</code> 이 가는 까닭을 SF 와 OF 로 설명한다.</li>
+<li><code>SUM</code> 의 <code>jge</code> 를 <code>jg</code> 로 바꾸면 어떻게 되는지 예측하고 실행한다. 모형의 반응과 실제 기계의 반응이 어떻게 다를지 적는다.</li>
+<li>아래 프로그램을 <code>run()</code> 으로 실행해 배열의 최댓값을 구한다. <code>jle</code> 를 <code>jbe</code> 로 바꾼 결과와 견준다.</li>
+</ol>
+<pre><code class="language-nasm">        mov ecx, 1
+        mov eax, [arr+ebx*4]    ; ebx = 0 : 첫 요소
+top:    cmp ecx, 6
+        jge done
+        mov edx, [arr+ecx*4]
+        cmp edx, eax
+        jle skip                ; 크지 않으면 건너뛴다
+        mov eax, edx
+skip:   inc ecx
+        jmp top
+done:
+</code></pre>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1: (1, −1)은 CF=1 ZF=0 SF=0 OF=0 이고 <code>jne</code>, <code>jge</code>, <code>jg</code>, <code>jb</code>, <code>jbe</code> 가 간다. (5, 5)는 ZF=1 뿐이고 <code>je</code>, <code>jge</code>, <code>jle</code>, <code>jae</code>, <code>jbe</code> 가 간다. (<code>0x80000000</code>, 1)은 결과가 <code>0x7fffffff</code> 로 CF=0 ZF=0 SF=0 OF=1 이며 <code>jne</code>, <code>jl</code>, <code>jle</code>, <code>jae</code>, <code>ja</code> 가 간다. SF 는 0 이지만 넘침이 있었으므로 SF≠OF 로 "작다"가 된다. 과제 2: <code>ecx = 6</code> 에서 나가지 못하고 <code>arr[6]</code> 을 읽는다. 모형은 <code>IndexError</code> 로 멈추지만 실제 기계는 배열 뒤의 4바이트를 그대로 읽어 더한다. 과제 3: <code>jle</code> 로는 9, <code>jbe</code> 로는 <code>0xffffffff</code>(−1 을 부호 없는 수로 읽은 값)가 최댓값이 된다.</p>
+<h2>제출물</h2>
+<p>따라 하기의 추적표, 과제 1의 점프 표, 과제 2·3의 예측과 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

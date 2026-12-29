@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 실습 · 파일 시스템 · 배치와 아이노드 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>14주차 실습 · 파일 시스템 · 배치와 아이노드</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>블록 64칸짜리 표를 그리고 0~7을 메타데이터로 칠한다. <code>/home/a.txt</code> 에 6000바이트를 쓸 때 어느 블록이 어떤 용도로 할당되는지 칸에 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 포인터 목록과 빈 블록 수를 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>FILE_BYTES</code> 를 4096과 4097로 바꿔 각각 몇 블록이 할당되는지 기록한다. 1바이트 차이로 블록이 두 개 늘어나는 이유를 설명한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
+<li><code>/home/a.txt</code> 를 지우기 전에 <code>/tmp</code> 디렉터리와 <code>/tmp/c.txt</code>(2000바이트)를 만든다. 그 뒤 <code>a.txt</code> 와 <code>b.txt</code> 를 지우고, 이어서 <code>/tmp/d.txt</code> 에 3000바이트를 쓴다. <code>d.txt</code> 가 받는 블록 번호를 예측하고 확인한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
+<li>이중 간접 포인터 하나를 더 두면 최대 파일 크기가 얼마가 되는지 계산한다. 그 크기의 파일에서 마지막 블록을 읽으려면 데이터 블록 외에 블록을 몇 개 더 읽어야 하는지 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행에서 6000바이트 파일은 데이터 6블록과 간접 1블록, 모두 7블록을 쓴다. 4096바이트는 직접 포인터 4개로 끝나 4블록이고, 4097바이트는 다섯 번째 데이터 블록과 그것을 가리킬 간접 블록이 함께 필요해 6블록이다. 과제 2에서 <code>c.txt</code> 는 15, 16번을 받고, <code>a.txt</code> 의 블록 8~14가 반납된 뒤 <code>d.txt</code> 는 가장 앞의 빈 블록인 8, 9, 10번을 받는다. 지우고 만들기를 반복하면 파일의 블록이 흩어지는 이유가 이 "가장 앞의 빈 블록" 정책에 있다. 이중 간접을 더하면 (4 + 256 + 256 × 256) × 1024 = 67375104바이트이고, 마지막 블록을 읽으려면 이중 간접 블록과 그 아래 간접 블록 두 개를 더 읽는다(아이노드는 별도).</p>
+<h2>제출물</h2>
+<p>블록 할당 그림, 과제 1의 블록 수 표, 과제 2의 블록 번호 예측과 결과, 과제 3의 계산을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

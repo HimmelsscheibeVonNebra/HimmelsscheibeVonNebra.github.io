@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5주차 · 바인더: 이름과 슬롯 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>5주차 · 바인더: 이름과 슬롯</h1>
+<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — <code>weeks/week05.pdf</code> 기초 이론(이름, 저장 칸, 값 · 이름이 보이는 범위 · 선언 전후의 시점), 실험 05.02·05.05·05.07 · <code>minicc/bind.py</code>의 <code>alloc</code>·<code>lookup</code>·<code>visit</code>, <code>examples/bad_scope.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — int x=1; {int x=2; x=x+1;} · 슬롯 지도 — 바깥 x -&gt; s0, 안쪽 x -&gt; s1 · 결과 — return x 는 s0 을 읽어 1"><figcaption>바인더는 이름의 사용마다 가장 가까운 선언을 찾아 함수 안의 저장 칸 번호를 붙입니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>이름, 저장 칸(슬롯), 값을 구별하고 선언·읽기·쓰기에 슬롯 번호를 붙인다.</li>
+<li>중첩 블록에서 같은 철자의 이름이 어느 선언에 묶이는지 설명한다.</li>
+<li>파서는 통과하지만 바인더가 거절하는 입력을 가려낸다.</li>
+</ul>
+<h2>이론 1교시 · 이름, 저장 칸, 값</h2>
+<p>변수에는 세 가지가 얽혀 있다. <strong>이름</strong>은 원문의 철자이고, <strong>저장 칸</strong>은 실행 중에 값을 담는 자리이며, <strong>값</strong>은 그 자리에 지금 들어 있는 정수다. 파서가 만든 트리에는 이름만 있다. <strong>바인더</strong>는 선언마다 함수 안에서 0부터 차례로 번호를 매긴 칸, 곧 <strong>슬롯</strong>을 주고, 이름의 읽기와 쓰기마다 그 번호를 붙인다. <code>--stage bound</code>의 출력에서 <code>var x -&gt; s0</code>의 <code>s0</code>은 칸의 번호이지 정수값 0이 아니다. 슬롯 0은 "첫째 칸"이라는 뜻이며 실패 표시가 아니다.</p>
+<p>매개변수가 먼저 번호를 받는다. <code>price(int age, int seats)</code>에서 <code>age</code>는 <code>s0</code>, <code>seats</code>는 <code>s1</code>이고 본문의 첫 선언이 <code>s2</code>다. 번호는 함수마다 0부터 새로 시작한다. 이후 단계(IR, 백엔드)는 철자를 더 이상 보지 않고 슬롯 번호만 쓴다.</p>
+<h2>이론 2교시 · 유효범위와 가림</h2>
+<p>변수의 유효범위는 <strong>선언한 자리부터 그 블록의 끝까지</strong>다. 바인더는 이것을 사전의 스택으로 구현한다. 블록에 들어갈 때 빈 사전을 쌓고, 선언을 만나면 맨 위 사전에 <code>이름 → 슬롯</code>을 적고, 블록을 나올 때 맨 위 사전을 버린다. 이름을 쓸 때는 맨 위 사전부터 아래로 찾아 처음 나온 것을 택한다. 매개변수와 함수 본문의 가장 바깥은 같은 사전을 쓴다.</p>
+<pre><code class="language-c">int x = 1;            // 선언 x -&gt; s0
+{ int x = 2;          // 선언 x -&gt; s1  (바깥 x 를 가린다)
+  x = x + 1; }        // 쓰기 s1, 읽기 s1
+return x;             // 읽기 s0
+</code></pre>
+<p>안쪽 블록의 <code>x</code>는 3이 되지만 블록이 끝나면 그 이름은 사라지고, <code>return x</code>는 바깥 칸 <code>s0</code>의 1을 읽는다. 안쪽 선언에서 <code>int</code> 하나를 지우면 같은 줄이 선언이 아니라 바깥 <code>x</code>에 대한 <strong>대입</strong>이 되어 칸은 하나뿐이고 결과는 3으로 바뀐다. 철자는 같은데 결과가 다른 까닭을 <code>bound</code> 출력의 슬롯 번호가 보여 준다.</p>
+<p>사전을 버려도 슬롯 번호는 되돌리지 않는다. 형제 블록 <code>{ int a = 1; } { int b = 2; }</code>에서 <code>a</code>는 <code>s0</code>, <code>b</code>는 <code>s1</code>이고 함수의 슬롯 수는 2다. 이름이 보이는 범위와 칸의 개수는 다른 문제다.</p>
+<p>바인더가 거절하는 대표적인 경우는 이름을 찾지 못할 때(<code>unknown local</code>)와 같은 사전에 같은 이름을 두 번 선언할 때(<code>duplicate local</code>)다. <code>examples/bad_scope.c</code>는 <code>{ int inside = 4; } return inside;</code>인데, 문법에는 맞으므로 <code>ast</code>까지는 나오고 <code>bind:3:12: unknown local inside</code>로 거절된다. 초기화와 함수 호출에 관한 나머지 검사는 11주차에 구현하면서 다룬다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>A <code>int x = 1; { int x = 2; x = x + 1; } return x;</code> — 슬롯 2개. 지도는 선언 <code>s0</code>, 선언 <code>s1</code>, 쓰기 <code>s1</code>, 읽기 <code>s1</code>, 읽기 <code>s0</code>. 끝났을 때 칸은 <code>[1, 3]</code>이고 반환값은 1이다.</li>
+<li>B (안쪽 <code>int</code>를 지움) <code>int x = 1; { x = 2; x = x + 1; } return x;</code> — 슬롯 1개. 모든 사용이 <code>s0</code>. 칸은 <code>[3]</code>, 반환값은 3이다.</li>
+<li>C <code>{ int inside = 4; } return inside;</code> — <code>inside</code>가 <code>s0</code>을 받지만 블록이 끝나며 사전에서 사라진다. <code>return</code>의 읽기에서 <code>bind: unknown local inside</code>.</li>
+</ol>
+<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
+</main>
+</body>
+</html>

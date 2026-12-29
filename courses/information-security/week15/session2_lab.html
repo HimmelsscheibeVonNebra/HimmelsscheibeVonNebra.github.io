@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 실습 · 네트워크 보안 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>15주차 실습 · 네트워크 보안</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>규칙 표를 종이에 옮기고 패킷 8개를 위에서부터 견주어 적용되는 규칙 번호와 판정을 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "원래 순서" 표와 대조하고, "차단 규칙을 맨 위로 옮긴 순서"에서 무엇이 바뀌었는지 확인한다. 패킷은 프로그램 안의 튜플이며 실제 통신은 일어나지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li>웹 서버의 tcp 80도 열어야 한다. 규칙 하나를 추가해 192.0.2.10 → 203.0.113.10:80 이 허용되게 하되, 192.0.2.66 은 여전히 거부되는 위치에 넣는다. 고친 규칙 표와 판정 표를 기록한다.</li>
+<li>규칙 2(그 밖의 SSH 거부)를 지우고 다시 평가한다. 판정이 바뀌는 패킷이 있는지, 적용된 규칙 번호는 어떻게 달라지는지 기록한다. 판정이 같은데도 이 규칙을 남겨 둘 이유가 있는지 의견을 적는다.</li>
+<li>서버 대역에서 나간 DNS 질의(패킷 3)의 응답 <code>("udp", "192.0.2.53", "203.0.113.20", 53)</code>이 어떻게 판정되는지 확인한다(모형은 포트를 하나만 다루므로 응답도 포트 53으로 적는다). 나간 질의의 (프로토콜, 상대 주소, 내 주소)를 집합에 기억했다가 그 응답만 허용하는 상태 기반 검사를 <code>decide</code> 앞에 추가한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 판정은 허용, 허용, 거부, 허용, 허용, 거부, 거부, 거부이고, 차단 규칙을 맨 위로 옮기면 패킷 4만 거부로 바뀌어 허용이 4개에서 3개가 된다. 과제 1의 새 규칙은 차단 규칙 아래 어디에 두어도 되지만, 차단 규칙이 맨 위에 있어야 192.0.2.66 이 계속 거부된다. 과제 2에서 판정은 여덟 개 모두 그대로다. 관리망 밖에서 온 SSH는 기본 거부에 걸리고, 192.0.2.66 의 SSH는 차단 규칙에 걸린다. 다만 명시적인 거부 규칙은 의도를 문서로 남기고, 나중에 누가 아래에 넓은 허용 규칙을 추가해도 SSH가 열리지 않게 지켜 준다. 과제 3의 응답은 상태 없는 필터에서 기본 거부다. 그렇다고 "밖에서 오는 udp 53 허용" 규칙을 넣으면 응답이 아닌 패킷까지 들어온다. 연결을 기억하는 상태 기반 검사가 필요한 이유다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 규칙 표와 판정 표, 과제 3의 코드와 시험 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

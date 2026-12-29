@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · 지오메트리 모델 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · 지오메트리 모델</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>SHAPES</code>의 다섯 도형을 모눈종이에 그리고, 다각형마다 넓이와 고리의 방향을 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 견준다. <code>lab.py</code>는 WKT를 좌표 목록으로 읽는 작은 해석기와 신발끈 공식, 변의 교차 검사로 <code>ST_GeomFromText</code>, <code>ST_Area</code>, <code>ST_IsValid</code>를 흉내 낸다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>SHAPES</code>에 ㄴ자 모양 <code>POLYGON((0 0, 4 0, 4 2, 2 2, 2 4, 0 4, 0 0))</code>을 더해 점의 수, 방향, 넓이, 유효성을 기록한다.</li>
+<li>더 큰 나비넥타이 <code>POLYGON((0 0, 4 4, 4 0, 0 4, 0 0))</code>을 더한다. 엇갈리는 점과 신발끈 공식의 값을 기록하고, 삼각형 두 개로 나눴을 때의 넓이를 손으로 구한다.</li>
+<li>첫 사각형의 꼭짓점을 거꾸로 적은 <code>POLYGON((0 0, 0 3, 4 3, 4 0, 0 0))</code>을 더해 방향과 넓이가 어떻게 바뀌는지 확인한다. <code>check_ring</code>이 잡지 못하는 유효하지 않은 도형의 예를 하나 글로 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>ㄴ자 모양은 점 7개, 반시계 방향, 넓이 12, 유효다. 큰 나비넥타이는 (2, 2)에서 엇갈리고 신발끈 공식의 값은 0이며, 삼각형 두 개의 넓이는 4 + 4 = 8이다. 꼭짓점을 거꾸로 적으면 방향만 시계로 바뀌고 넓이 12와 유효성은 그대로다. <code>check_ring</code>은 구멍이 바깥 고리 밖에 있는 경우나 구멍끼리 겹치는 경우를 잡지 못한다. 고리 하나하나만 보기 때문이다.</p>
+<h2>제출물</h2>
+<p>도형별 결과 표(점의 수, 방향, 넓이, 유효성)와 과제 3의 예를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

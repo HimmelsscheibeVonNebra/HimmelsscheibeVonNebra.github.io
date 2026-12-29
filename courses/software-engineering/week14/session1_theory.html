@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14주차 · 소프트웨어 메트릭, 유지보수와 기술 부채 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>14주차 · 소프트웨어 메트릭, 유지보수와 기술 부채</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 측정의 목적과 오용, 순환 복잡도, 결함 밀도, 유지보수의 유형, 리먼의 법칙, 기술 부채</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="소스 — find_slot: for 2개, if 3개 · 순환 복잡도 — 결정 5 + 1 = 6 · 결함 밀도 — fee 5건/0.4KLOC = 12.5"><figcaption>코드의 갈림길 수와 줄 수당 결함 수를 세면 시험과 정리에 먼저 손을 대야 할 곳을 고르는 근거가 됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>함수의 순환 복잡도를 결정 지점 수로 계산한다.</li>
+<li>모듈별 결함 밀도를 계산하고 지표를 해석할 때의 주의점을 설명한다.</li>
+<li>유지보수의 네 유형과 기술 부채의 뜻을 설명한다.</li>
+</ul>
+<h2>이론 1교시 · 무엇을 세는가</h2>
+<p>메트릭은 결정을 돕기 위해 세는 수다. "어디를 먼저 시험하고 정리할 것인가", "이 변경은 위험한가" 같은 질문이 먼저 있고 그에 맞는 수를 고른다. 수가 목표가 되면 사람은 수를 올리는 쪽으로 행동을 바꾸고, 그 수는 원래 나타내던 것을 더는 나타내지 못한다. 9주차의 커버리지가 그 예였다.</p>
+<p><strong>순환 복잡도</strong>는 매케이브가 제안한 지표로, 함수의 제어 흐름 그래프에서 V(G) = E − N + 2P로 정의한다(E 간선 수, N 노드 수, P 연결 요소 수). 진입점과 출구가 하나인 함수에서는 <strong>결정 지점 수 + 1</strong>과 같다. <code>if</code>, <code>for</code>, <code>while</code>, 조건식, <code>except</code> 절이 결정 지점이다. 이 수는 함수 안의 선형 독립인 경로의 수이며, 분기 커버리지를 채우는 데 필요한 시험 케이스 수의 상한이기도 하다. <code>and</code>·<code>or</code>로 이어진 조건을 각각 하나씩 더 세는 변형도 널리 쓰이며, 도구마다 세는 규칙이 조금씩 다르므로 같은 도구의 값끼리만 비교한다. 매케이브는 함수 하나의 값이 10을 넘지 않게 하라고 권했고, 이 기준이 지금도 흔히 쓰인다.</p>
+<p><strong>결함 밀도</strong>는 결함 수 ÷ 코드 크기이며 보통 1000줄(KLOC)당 결함 수로 적는다. 크기가 다른 모듈을 비교할 수 있게 해 준다. 다만 보고된 결함만 세므로 많이 쓰이고 많이 시험된 모듈일수록 결함이 더 많이 발견된다는 점, 줄 수가 언어와 작성 방식에 따라 달라진다는 점을 감안해 읽는다.</p>
+<h2>이론 2교시 · 유지보수와 기술 부채</h2>
+<p>소프트웨어의 비용은 출시 뒤에 더 많이 든다. 유지보수는 네 가지로 나눈다. <strong>수정</strong>(보고된 결함을 고친다), <strong>적응</strong>(운영체제, 라이브러리, 법규 같은 환경의 변화에 맞춘다), <strong>완전화</strong>(기능을 더하거나 성능·사용성을 높인다), <strong>예방</strong>(문제가 되기 전에 구조를 정리한다)이다. 리먼은 실제로 쓰이는 시스템을 관찰해, 쓰이는 시스템은 계속 변경되어야 하며 그러지 않으면 점점 쓸모가 줄고, 변경이 거듭될수록 따로 노력을 들이지 않는 한 복잡도가 늘어난다고 정리했다.</p>
+<p><strong>기술 부채</strong>는 당장 빨리 가기 위해 택한 지름길이 나중의 변경을 더 비싸게 만드는 것을 빚에 비유한 말이다. 정리하지 않은 중복, 빠진 시험, 순환 의존이 원금이고, 그 때문에 매번 더 드는 변경 시간이 이자다. 빚이 늘 나쁜 것은 아니다. 일정을 위해 알고 지는 빚은 갚을 계획과 함께라면 합리적인 선택이다. 문제는 모르고 지는 빚과 기록하지 않은 빚이다.</p>
+<p>어디를 먼저 갚을지는 지표를 겹쳐 고른다. 복잡도가 높아도 아무도 건드리지 않는 코드는 이자를 내지 않는다. 복잡도가 높으면서 자주 변경되고 결함도 많은 곳이 우선이다. 실습은 복잡도와 결함 밀도, 변경 횟수를 한 표에 놓는다. 실습의 계산기는 함수 본문만 세며, 실제 도구가 다루는 <code>match</code> 문 등은 넣지 않았다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>is_open</code>은 <code>return 9 &lt;= hour &lt; 22</code> 한 줄이라 결정 지점이 없고 순환 복잡도는 1이다.</li>
+<li><code>fee</code>에는 조건식 1개와 <code>if</code> 2개가 있어 3 + 1 = 4다. <code>hours &gt;= 3 and not weekend</code>의 <code>and</code>를 하나 더 세면 5다.</li>
+<li><code>find_slot</code>에는 <code>for</code> 2개와 <code>if</code> 3개가 있어 5 + 1 = 6이다. <code>r == room and s &lt; end and start &lt; e</code>의 <code>and</code> 2개를 더 세면 8이다.</li>
+<li>결함 밀도는 reservation 9건 / 1.2 KLOC = 7.5, fee 5 / 0.4 = 12.5, ui 6 / 2.0 = 3.0, notifier 0이다. 전체는 20건 / 3.9 KLOC ≈ 5.13건/KLOC이다. 결함 수는 reservation이 가장 많지만 밀도는 fee가 가장 높다.</li>
+</ol>
+<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
+</main>
+</body>
+</html>

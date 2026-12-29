@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 · 프로세스와 상태 전이 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>2주차 · 프로세스와 상태 전이</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — 프로세스, PCB, 상태 전이, fork·exec·wait</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="사건 — A: io_wait · 상태 기계 — RUNNING → BLOCKED · CPU — 준비 큐의 B 를 dispatch"><figcaption>사건 하나가 프로세스의 상태를 바꾸고, 비어 있는 CPU 는 준비 상태의 다른 프로세스가 받습니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>프로그램과 프로세스를 구분하고 PCB 에 들어가는 정보를 나열한다.</li>
+<li>다섯 상태 모형에서 허용되는 전이와 그 원인이 되는 사건을 설명한다.</li>
+<li><code>fork</code>, <code>exec</code>, <code>wait</code>, <code>exit</code> 가 프로세스의 일생에서 맡는 역할을 추적한다.</li>
+</ul>
+<h2>이론 1교시 · 프로세스와 PCB</h2>
+<p>프로그램은 디스크에 놓인 실행 파일이고, <strong>프로세스</strong>는 그 프로그램을 실행하고 있는 하나의 실체다. 같은 프로그램을 두 번 실행하면 프로세스는 둘이다. 프로세스는 주소 공간(코드, 데이터, 힙, 스택), CPU 레지스터 값, 열린 파일 같은 자원으로 이루어진다.</p>
+<p>커널은 프로세스마다 <strong>프로세스 제어 블록(PCB)</strong> 을 둔다. 여기에 프로세스 번호, 현재 상태, 저장된 레지스터, 주소 공간 정보, 열린 파일 표, 부모 프로세스, 스케줄링 정보가 들어간다. 프로세스가 CPU 를 내놓을 때 레지스터를 PCB 에 저장하고, 다시 받을 때 복원하므로 프로세스는 자신이 멈췄다는 사실을 모른다.</p>
+<p>프로세스의 상태는 보통 다섯으로 나눈다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>현재 상태</th>
+<th>사건</th>
+<th>다음 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NEW</td>
+<td>생성 완료(admit)</td>
+<td>READY</td>
+</tr>
+<tr>
+<td>READY</td>
+<td>스케줄러의 선택(dispatch)</td>
+<td>RUNNING</td>
+</tr>
+<tr>
+<td>RUNNING</td>
+<td>시간 할당량 소진(timeout)</td>
+<td>READY</td>
+</tr>
+<tr>
+<td>RUNNING</td>
+<td>입출력·사건 대기(io_wait)</td>
+<td>BLOCKED</td>
+</tr>
+<tr>
+<td>BLOCKED</td>
+<td>기다리던 사건 완료(io_done)</td>
+<td>READY</td>
+</tr>
+<tr>
+<td>RUNNING</td>
+<td>종료(exit)</td>
+<td>TERMINATED</td>
+</tr>
+</tbody>
+</table></div>
+<p>표에 없는 전이는 일어나지 않는다. BLOCKED 에서 곧바로 RUNNING 이 될 수 없고, 입출력이 끝나면 먼저 READY 로 가서 차례를 기다린다. CPU 가 하나이면 RUNNING 상태는 동시에 하나뿐이다.</p>
+<h2>이론 2교시 · 생성과 종료</h2>
+<p>유닉스 계열에서 프로세스는 <code>fork</code> 로 만든다. <code>fork</code> 는 부르는 프로세스를 복제하고, 부모에게는 자식의 번호를, 자식에게는 0을 돌려준다. 자식은 흔히 <code>exec</code> 로 자신의 주소 공간을 새 프로그램으로 바꾼다. 번호와 열린 파일은 <code>exec</code> 뒤에도 유지된다. 셸이 명령을 실행하면서 입출력 방향을 바꿀 수 있는 것은 <code>fork</code> 와 <code>exec</code> 사이에 자식의 열린 파일을 조정할 틈이 있기 때문이다.</p>
+<pre><code class="language-c">pid_t pid = fork();
+if (pid == 0) { execlp(&quot;ls&quot;, &quot;ls&quot;, (char *)0); _exit(127); }  /* 자식 */
+int status; waitpid(pid, &amp;status, 0);                          /* 부모 */
+</code></pre>
+<p>프로세스가 <code>exit</code> 하면 주소 공간과 열린 파일은 바로 정리되지만, 종료 상태를 담은 PCB 는 부모가 <code>wait</code> 로 거둘 때까지 남는다. 이 상태를 <strong>좀비</strong>라고 한다. 부모가 먼저 끝난 자식은 <strong>고아</strong>가 되어 다른 프로세스(전통적으로 1번 프로세스)가 대신 거둔다. 실습 모형은 TERMINATED 하나로 묶어 좀비 단계를 생략했고, 과제에서 직접 추가한다.</p>
+<p><code>fork</code> 와 <code>wait</code> 의 사용법은 시스템 프로그래밍의 "프로세스 생성과 실행" 주차에서, 커널 안에서 복제가 일어나는 과정은 Linux 0.11 소스 분석의 "fork()와 프로세스 생성", "종료와 대기" 회차에서 볼 수 있다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>A 가 RUNNING 일 때 <code>B dispatch</code> 는 거부된다(4번 사건). 표에는 있는 전이지만 CPU 가 비어 있지 않다.</li>
+<li>A 가 BLOCKED 일 때 <code>A dispatch</code> 는 거부된다(7번 사건). <code>(BLOCKED, dispatch)</code> 는 표에 없다.</li>
+<li>사건 13개를 모두 넣으면 A 의 이력은 NEW → READY → RUNNING → BLOCKED → READY → RUNNING → TERMINATED 이다.</li>
+<li>받아들여진 dispatch 는 4회이고, 마지막에 두 프로세스 모두 TERMINATED 다.</li>
+</ol>
+<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
+</main>
+</body>
+</html>

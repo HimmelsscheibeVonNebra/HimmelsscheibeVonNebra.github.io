@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 실습 · HTTP와 요청 다루기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>2주차 실습 · HTTP와 요청 다루기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>REQUESTS</code> 의 요청 7개를 읽고 각각의 상태 코드를 먼저 적는다. 위의 실행 버튼으로 lab.py를 돌려 예상과 비교하고, 맨 아래에 출력되는 응답 전체에서 상태 줄·헤더·빈 줄·본문을 표시한다. <code>parse_request</code> 가 요청 줄과 헤더를 나누는 방식, <code>validate</code> 가 오류를 모으는 방식을 FastAPI의 타입 힌트·Pydantic 모델과 한 줄씩 짝지어 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>자기 프로젝트에서는 같은 동작을 FastAPI로 만든다: 메모리 딕셔너리에서 읽는 <code>GET /shows</code>, <code>GET /shows/{show_id}</code>(없으면 404), <code>?genre=</code>·<code>?limit=</code> 필터, <code>ShowCreate</code> 모델을 받는 <code>POST /shows</code>.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>http("GET /shows?genre=play")</code> 와 <code>http("GET /shows?limit=2")</code> 를 <code>REQUESTS</code> 에 추가해 결과를 기록한다. <code>?limit=abc</code> 를 보내면 모형에서 무슨 일이 일어나는지 확인하고, 422를 돌려주도록 <code>handle</code> 을 고친다.</li>
+<li>본문 <code>{"title": 7, "genre": "play"}</code> 로 <code>POST /shows</code> 를 보내 오류 목록을 기록한다. 오류가 몇 개이고 각 <code>loc</code> 은 무엇인가?</li>
+<li><code>http("PUT /shows")</code> 의 결과를 기록한다. FastAPI는 이 경우 405를 돌려준다. 경로는 맞고 메서드만 다를 때 405를 돌려주도록 모형을 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 상태 코드는 200·200·200·404·422·422·201이다. <code>?genre=play</code> 는 햄릿 한 건, <code>?limit=2</code> 는 두 건이다. <code>?limit=abc</code> 는 모형에서 <code>int()</code> 가 <code>ValueError</code> 를 일으켜 처리되지 않은 예외가 된다. 실제 서버라면 500에 해당하므로, 변환을 <code>try</code> 로 감싸 422를 돌려주어야 한다. FastAPI에서는 <code>limit: int</code> 타입 힌트가 이 일을 한다. 과제 2의 오류는 두 개로, <code>["body", "title"]</code>(str 타입이 아니다)과 <code>["body", "price"]</code>(필수 항목이 없다)이다. 검증은 첫 오류에서 멈추지 않고 모두 모아 알려 준다. 과제 3의 모형 결과는 404다.</p>
+<h2>제출물</h2>
+<p>과제 1~3의 수정한 코드와 실행 결과를 제출한다. 프로젝트 저장소에는 공연 목록·상세 조회 API(데이터는 메모리)와 <code>ShowCreate</code> 모델을 올린다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

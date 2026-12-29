@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8주차 실습 · 결정 트리 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>8주차 실습 · 결정 트리</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>lab.py</code> 의 <code>ROWS</code> 14행에서 날씨별로 "예"와 "아니오"를 세어 판서 예제 1, 2 를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 엔트로피 0.940, 이득 0.247 과 비교한다. "ID3 가 고르는 순서"에서 들여쓰기가 깊어질 때마다 남은 속성의 이득이 다시 계산되는 것을 본다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>id3(ROWS, [0, 1, 2, 3])</code> 을 <code>id3(ROWS, [1, 2, 3])</code> 으로 바꿔 날씨 없이 트리를 만든다(트리 모양을 검사하는 <code>assert</code> 는 지운다). 뿌리 속성, 트리의 모양, 14행 가운데 맞힌 개수를 기록한다.</li>
+<li><code>id3</code> 안에서 속성을 고르는 기준을 <code>gain(rows, a, gini)</code> 로 바꿔 트리가 달라지는지 확인한다.</li>
+<li>각 행 앞에 서로 다른 번호를 붙인 속성 "번호"를 추가했다고 하자. 이 속성의 정보 이득을 손으로 계산하고, ID3 가 이것을 뿌리로 고르면 왜 곤란한지 설명한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>날씨가 없으면 뿌리는 습도(이득 0.152)다. 습도 = 높음 아래에서는 기온과 바람의 이득이 0.020 으로 같아 먼저 나온 기온으로 나누고, 습도 = 보통 아래에서는 바람(0.198)으로 나눈다. 세 속성을 다 써도 값이 같은데 정답이 다른 행이 남아 14행 가운데 10행만 맞힌다. 트리는 더 깊어졌는데 정확도는 낮다. 가장 쓸모 있는 속성이 빠지면 나머지를 여러 번 물어도 메우지 못한다.</p>
+<p>지니로 골라도 뿌리는 날씨, 맑음 아래는 습도, 비 아래는 바람으로 같은 트리가 나온다.</p>
+<p>"번호"로 나누면 자식 14개가 모두 한 행짜리여서 엔트로피가 0 이고, 이득은 0.940 으로 어떤 속성보다 크다. 학습 자료는 모두 맞히지만 새 행의 번호는 트리에 없으므로 아무것도 예측하지 못한다. 값의 종류가 많은 속성을 정보 이득이 편애하는 문제이고, 이득을 분할 자체의 엔트로피(자식 묶음 크기 비율의 엔트로피)로 나누어 보정하는 이득 비율이 쓰인다.</p>
+<h2>제출물</h2>
+<p>손으로 계산한 엔트로피와 이득 표, 날씨를 뺀 트리의 그림과 정확도, 과제 3의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9주차 실습 · 전자서명·인증서와 TLS · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>9주차 실습 · 전자서명·인증서와 TLS</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>체인 세 장의 주체, 발급자, 유효 기간, CA 여부를 표로 적는다. <code>validate</code> 함수가 검사하는 순서를 읽고, 여섯 가지 경우의 결과를 먼저 예상한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 예상과 대조한다. 도메인 이름은 예시이며 실제 서버에 접속하지 않는다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>validate([leaf, mid, root], HOST, 50, trusted)</code>와 <code>validate([leaf, mid, root], HOST, 2000, trusted)</code>의 결과를 출력한다. 어느 인증서의 어느 항목에서 거부되는지 기록한다.</li>
+<li>폐기 확인을 추가한다. 폐기된 서명값의 집합 <code>REVOKED</code>를 <code>validate</code>에 넘겨, 체인 안의 인증서가 여기에 들어 있으면 "거부: 폐기됨"을 돌려주게 한다. 잎의 서명값을 넣어 시험한다.</li>
+<li>중간 CA 없이 루트가 잎에 직접 서명한 체인 <code>[leaf2, root]</code>를 만들어 검증한다. 그다음 실제 PKI에서 루트 키를 평소에 쓰지 않고 중간 CA를 두는 이유를 조사해 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행은 정상 체인 1개를 유효로, 나머지 5개를 각각 이름 불일치, 유효 기간 밖, 서명 불일치, 신뢰 저장소에 없는 루트, 발급자가 CA가 아님으로 거부한다. 과제 1에서 50일은 잎의 시작일 100보다 앞서고, 2000일은 잎의 만료일 465를 지났으므로(중간 CA의 1825도 지났다) 둘 다 "<code>www.example.kr</code> 유효 기간 밖"이다. 검사는 잎부터 하므로 먼저 걸린 항목이 보고된다. 과제 2는 서명이 맞더라도 폐기 목록에 있으면 거부해야 함을 보인다. 개인키가 유출된 인증서를 만료 전에 무효로 만드는 수단이다. 과제 3의 체인은 유효하다. 중간 CA를 두는 까닭은 루트 키를 오프라인에 보관하고, 중간 키가 유출되면 그 중간 CA만 폐기해 피해 범위를 줄이기 위해서다.</p>
+<h2>제출물</h2>
+<p>과제 1의 출력, 과제 2의 수정한 함수와 시험, 과제 3의 체인과 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

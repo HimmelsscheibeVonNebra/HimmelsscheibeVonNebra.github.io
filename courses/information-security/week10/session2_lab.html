@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10주차 실습 · 인증과 비밀번호 저장 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>10주차 실습 · 인증과 비밀번호 저장</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>소문자 8자와 낱말 4개의 엔트로피를 먼저 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 사용자 표, 로그인 결과, 엔트로피 표, 일회용 코드를 확인한다. <code>pbkdf2</code> 함수는 표준의 첫 블록 계산을 그대로 옮긴 것이고, 공개된 시험 벡터와 RFC 4226의 시험 벡터로 검사한다. 솔트를 상수로 둔 것은 출력을 교안과 맞추기 위해서이며 실제로는 <code>secrets.token_bytes(16)</code>으로 뽑는다. 추측 속도 10^10 은 계산을 위한 가정값이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ITERATIONS</code>를 10000으로 바꾼다. alice의 저장값이 어떻게 달라지는지, 소문자 8자의 "PBKDF2 적용 시" 시간이 얼마가 되는지 기록한다. 반복 횟수를 저장값과 함께 기록해 둬야 하는 이유를 설명한다.</li>
+<li>엔트로피 표에 "숫자 6자리"와 "7776단어 중 5개"를 추가한다. 숫자 6자리가 온라인 추측에는 쓸 수 있어도(시도 제한이 있을 때) 오프라인 추측에는 견디지 못하는 이유를 수치로 설명한다.</li>
+<li><code>hotp</code>로 카운터 3의 코드를 구하고, 서버가 카운터 c부터 c+2까지만 받아 주는 검증 함수를 작성한다. 한 번 쓴 코드가 다시 통과하지 않도록 카운터를 올리는 것까지 <code>assert</code>로 보인다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>기본 실행의 저장값은 <code>eb29e09221f1cb64…</code>, <code>5da5d50c5f09327d…</code>, 엔트로피는 37.6, 52.4, 78.7, 51.7비트, 일회용 코드는 755224, 287082, 359152 다. 과제 1에서 alice의 저장값은 <code>07bcbffc75f94210…</code>로 바뀌고 소문자 8자의 시간은 약 2.42일이 된다. 반복 횟수를 모르면 로그인 때 같은 값을 다시 계산할 수 없고, 횟수를 올릴 때 옛 기록과 새 기록을 구별할 수도 없다. 과제 2에서 숫자 6자리는 19.9비트(100만 가지), 낱말 5개는 64.6비트다. 100만 가지는 시도를 몇 번으로 제한하면 맞히기 어렵지만, 오프라인에서는 느린 해시를 써도 금방 끝난다. 과제 3의 카운터 3 코드는 969429 다. 정리하면 저장은 솔트와 느린 해시로, 추측은 횟수 제한으로, 유출은 다중 인증으로 대비한다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 표와 설명, 과제 3의 검증 함수와 검사 출력을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

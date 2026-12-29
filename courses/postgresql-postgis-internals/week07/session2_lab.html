@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7주차 실습 · 실행기 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>7주차 실습 · 실행기</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p><code>ORDERS</code> 6행과 <code>CUSTOMERS</code> 4행의 조인 결과를 손으로 구하고, 중첩 루프에서 안쪽 <code>next()</code>가 몇 번 불릴지 먼저 계산한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 호출 횟수 표와 비교한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p><code>run</code> 함수가 <code>ExecutePlan</code>에 해당한다. 루트 노드의 <code>next()</code>를 <code>None</code>이 나올 때까지 부를 뿐이고, 나머지는 노드들이 서로를 부르며 진행한다.</p>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>ORDERS</code>에 <code>(107, 2)</code>를 추가하고 두 노드의 호출 횟수 표를 기록한다. 어느 칸이 얼마나 늘었는지 적는다.</li>
+<li>바깥과 안쪽을 바꿔 <code>NestLoop(SeqScan(CUSTOMERS), SeqScan(ORDERS), 0, 1)</code>과 같은 꼴의 <code>HashJoin</code>을 실행한다(결과 출력의 열 순서도 맞게 고친다). 표를 기록하고, 해시 테이블에 올라가는 행 수가 어떻게 달라졌는지 적는다.</li>
+<li>조건을 통과한 튜플만 올리는 <code>Filter(child, pred)</code> 노드를 만들고, <code>HashJoin</code>의 바깥에 "주문 번호가 103 이상"을 거는 <code>Filter</code>를 끼워 탐침 횟수를 확인한다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>과제 1에서 결과는 6행이 된다. 중첩 루프는 바깥 <code>next()</code> 8번, 안쪽 <code>next()</code> 35번, 비교 28번, 재시작 7번이고, 해시 조인은 안쪽 <code>next()</code> 5번 그대로에 탐침만 7번이 된다. 과제 2에서 중첩 루프의 비교는 여전히 24번이지만 재시작은 4번, 안쪽 <code>next()</code>는 4×(6+1) = 28번이다. 해시 조인은 안쪽 <code>next()</code> 7번으로 6행을 해시 테이블에 올리고 탐침은 4번이다. 플래너가 작은 쪽을 해시 테이블로 삼으려는 까닭이 여기서 보인다. 과제 3에서 103 이상인 주문은 4건이므로 탐침은 4번으로 줄고 결과는 3행(103, 104, 106)이다.</p>
+<h2>제출물</h2>
+<p>과제 1·2의 호출 횟수 표와 과제 3의 <code>Filter</code> 코드, 실행 결과를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

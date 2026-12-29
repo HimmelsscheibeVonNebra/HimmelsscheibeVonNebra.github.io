@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 실습 · 자료구조와 C 포인터 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>1주차 실습 · 자료구조와 C 포인터</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>실행하기 전에 종이에 먼저 적는다. 8,192건에서 맨 끝 사람을 찾을 때 순차 탐색과 이진 탐색이 각각 몇 번 비교하는가? 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 첫 줄과 비교한다. 이어서 <code>Heap</code> 클래스의 <code>malloc</code>, <code>free</code>, <code>cell</code>을 읽고, 출력의 오류 세 줄이 코드의 어느 줄에서 나오는지 찾는다. <code>contact_create</code>가 받는 <code>owner</code>는 C의 <code>Contact **owner</code>를 칸 하나짜리 목록으로 흉내 낸 것이다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<ol>
+<li><code>KEY</code>를 0, 4095, 4096으로 바꿔 가며 순차·이진 탐색의 비교 횟수를 표로 기록한다. 이진 탐색이 한 번 만에 끝나는 키가 무엇인지, 왜 그런지 적는다.</li>
+<li><code>N</code>을 16384로 바꾸면 이진 탐색의 최악 횟수가 몇이 되는지 먼저 예측하고, <code>assert</code>의 14를 예측값으로 고친 뒤 실행한다.</li>
+<li>프로그램 끝의 누수를 없앤다. 어느 줄에 무엇을 더해야 "해제하지 않은 블록 0개"가 되는지 찾고, 마지막 <code>assert</code>의 기대값도 고친다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>키 0은 순차 1번·이진 14번, 키 4095는 순차 4,096번·이진 13번, 키 4096은 순차 4,097번·이진 1번이다. 범위가 [0, 8192)일 때 처음 보는 가운데 위치가 4096이기 때문이다. 순차 탐색은 앞쪽 키에, 이진 탐색은 가운데 키에 유리하지만, 최악의 경우는 8,192번 대 14번이다. <code>N</code>이 16384로 두 배가 되면 순차 탐색의 최악은 두 배인 16,384번, 이진 탐색의 최악은 한 번 늘어난 15번이다.</p>
+<p>누수는 마지막 출력 앞에 <code>heap.free(rows)</code>를 더하면 없어지고, 기대값은 <code>len(heap.live) == 0</code>이 된다. C에서는 <code>malloc</code>한 블록마다 짝이 되는 <code>free</code>가 한 번씩 있어야 한다.</p>
+<h2>제출물</h2>
+<p>키별 비교 횟수 표, <code>N</code> = 16384의 예측과 실행 결과, 누수를 고친 <code>lab.py</code>를 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

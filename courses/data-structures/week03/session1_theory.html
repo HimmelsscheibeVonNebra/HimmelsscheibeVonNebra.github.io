@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 · 배열 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>3주차 · 배열</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — Horowitz 2장(배열, 동적 할당 배열, 다항식, 희소 행렬) · 천인국 3장</p>
+<p><strong>이번 주의 질문</strong> — 배열은 왜 읽기는 빠르고 끼워 넣기는 느린가?</p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="연산 — 끝에 1,000번 추가 · 확장 방식 — 한 칸씩 · 두 배 · 복사한 원소 — 499,500개 대 1,023개"><figcaption>꽉 찼을 때 얼마나 늘리느냐에 따라 전체 복사량이 n²에서 n으로 줄어듭니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>인덱스 접근이 O(1)이고 중간 삽입·삭제가 O(n)인 이유를 설명한다.</li>
+<li>크기가 늘어나는 배열에서 두 배 확장의 총 복사 횟수를 계산한다.</li>
+<li>다항식을 (계수, 지수) 배열로 표현하고 두 다항식을 더한다.</li>
+</ul>
+<h2>이론 1교시 · 인덱스 접근과 끼워 넣기</h2>
+<p>배열은 같은 크기의 원소가 메모리에 연속으로 놓인 것이다. i번째 원소의 주소는 <code>시작 주소 + i × 원소 크기</code>로 계산하므로, 몇 번째이든 한 번에 읽는다. 이것이 O(1)이다. 2차원 배열 <code>int a[4][5]</code>는 C에서 행 우선으로 저장된다. <code>a[i][j]</code>는 시작에서 <code>(i × 5 + j)</code>번째 원소다.</p>
+<p>중간에 넣으려면 그 자리부터 뒤의 원소를 모두 한 칸씩 밀어야 한다. 값이 덮이지 않게 뒤에서부터 옮긴다. 지울 때는 앞에서부터 한 칸씩 당긴다. 옮기는 원소 수는 위치에 따라 0개에서 n개까지이므로 최악 O(n)이다.</p>
+<pre><code class="language-c">for (size_t k = v-&gt;n; k &gt; i; k--)   /* 뒤에서부터 민다 */
+    v-&gt;data[k] = v-&gt;data[k - 1];
+v-&gt;data[i] = x;
+v-&gt;n++;
+</code></pre>
+<h2>이론 2교시 · 늘어나는 배열과 배열로 표현하기</h2>
+<p>늘어나는 배열(vector)은 세 가지를 따로 관리한다. <code>data</code>는 저장 공간, <code>n</code>은 들어 있는 개수, <code>cap</code>은 확보한 칸 수다. <code>n == cap</code>인데 더 넣으려면 <code>realloc</code>으로 더 큰 공간을 받는다. 이때 내용이 새 자리로 복사될 수 있으므로, 복사한 원소 수를 비용으로 센다. <code>realloc</code>은 실패하면 <code>NULL</code>을 돌려주고 원래 블록은 그대로 둔다. 그래서 결과를 임시 변수에 먼저 받는다.</p>
+<pre><code class="language-c">int *p = realloc(v-&gt;data, new_cap * sizeof *p);
+if (p == NULL) return false;        /* 원래 블록은 아직 유효하다 */
+v-&gt;data = p;
+v-&gt;cap = new_cap;
+</code></pre>
+<p>한 칸씩 늘리면 추가할 때마다 전체를 복사하므로 n번 추가에 1 + 2 + … + (n−1) = n(n−1)/2개를 복사한다. 두 배로 늘리면 복사는 용량이 1, 2, 4, …일 때만 일어나고, 그 합은 2n보다 작다. 추가 한 번의 비용은 가끔 크지만 n번 전체로 나누면 한 번에 상수 개다. 이렇게 여러 번의 합으로 따지는 것을 분할 상환 분석이라고 한다.</p>
+<p>배열은 다른 대상을 표현하는 재료로도 쓴다. 다항식은 0이 아닌 항만 (계수, 지수) 쌍으로 지수가 큰 순서대로 담는다. 두 다항식의 덧셈은 두 배열을 앞에서부터 함께 읽으면서 지수가 큰 쪽을 먼저 내보내고, 같으면 계수를 더한다. 희소 행렬도 같은 생각으로 0이 아닌 원소만 (행, 열, 값)으로 담는다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li><code>[1, 2, 4]</code>의 2번 자리에 3을 넣으면 원소 1개를 밀어 <code>[1, 2, 3, 4]</code>가 된다. 이어서 0번을 지우면 원소 3개를 당겨 <code>[2, 3, 4]</code>가 된다.</li>
+<li>용량 1에서 시작해 1,000번 추가한다. 한 칸씩 늘리면 재할당 999번, 복사 499,500개다. 두 배로 늘리면 재할당 10번(용량 2, 4, …, 1024), 복사 1 + 2 + … + 512 = 1,023개다. 추가 한 번당 499.5개 대 약 1.02개다.</li>
+<li><code>int a[4][5]</code>에서 <code>a[2][3]</code>은 (2 × 5 + 3) = 13번째 원소이고, <code>int</code>가 4바이트이면 시작에서 52바이트 떨어져 있다.</li>
+<li>3x² + 2x + 1 과 x³ + 4x 를 더하면 x³ + 3x² + 6x + 1 이다. 배열로는 <code>[(1,3), (3,2), (6,1), (1,0)]</code>이다.</li>
+</ol>
+<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
+</main>
+</body>
+</html>

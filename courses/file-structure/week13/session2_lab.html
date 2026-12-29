@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 실습 · 외부 정렬: 초기 런과 다중 경로 병합 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
+<main>
+<h1>13주차 실습 · 외부 정렬: 초기 런과 다중 경로 병합</h1>
+<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
+<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
+<h2 id="lab-console-title">브라우저 실습</h2>
+<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
+<div class="lab-controls">
+<button type="button" data-run>▶ 실습 실행</button>
+<button type="button" data-stop disabled>중지</button>
+<span role="status">실행 대기</span>
+</div>
+<pre tabindex="0" aria-label="실습 실행 결과"></pre>
+<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
+</section>
+<script type="module" src="/courses/lab-runner.js?v=2"></script>
+
+<h2>따라 하기 · 30분</h2>
+<p>24페이지 파일을 버퍼 3페이지로 정렬할 때 패스마다 런의 수와 길이가 어떻게 바뀌는지 표로 먼저 적는다. <code>[1, 4, 7]</code>과 <code>[2, 3, 8]</code>의 병합을 손으로 해 보며 매번 어느 런에서 값을 꺼내는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 패스별 출력과 대조한다.</p>
+<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2>개인 과제 · 70분</h2>
+<p>값을 바꾸면 런 수와 패스 수에 대한 <code>assert</code>가 실패한다. 예상 값을 새로 계산해 고친다.</p>
+<ol>
+<li><code>B</code>를 4, 5, 6으로 바꿔 초기 런 수, 병합 패스 수, 누적 I/O를 표로 기록한다.</li>
+<li>버퍼가 4페이지일 때와 5페이지일 때 누적 I/O가 같은 이유를 런 수의 변화로 설명한다.</li>
+<li><code>DATA</code>를 <code>list(range(N))</code>으로 바꿔 이미 정렬된 입력을 넣는다. 패스 수와 누적 I/O가 달라지는지 확인하고 그 이유를 적는다.</li>
+</ol>
+<h2>풀이와 정리 · 20분</h2>
+<p>버퍼 4페이지: 초기 런 6개, 3개씩 병합해 6 → 2 → 1, 병합 패스 2번, 144 I/O. 버퍼 5페이지: 초기 런 5개(마지막 런은 4페이지), 4개씩 병합해 5 → 2 → 1, 병합 패스 2번, 144 I/O. 버퍼 6페이지: 초기 런 4개를 한 번에 병합해 병합 패스 1번, 96 I/O. 버퍼를 4에서 5로 늘려도 첫 병합 뒤에 런이 2개 남아 패스가 하나 더 필요하므로 비용이 같다. 비용은 패스 수가 줄 때에만 계단처럼 줄어든다. 이미 정렬된 입력을 넣어도 패스 수와 I/O는 그대로다. 이 절차는 입력의 순서를 살피지 않고 정해진 대로 런을 만들고 병합하기 때문이다.</p>
+<h2>제출물</h2>
+<p>버퍼 크기별 표, 과제 2–3의 설명을 제출한다.</p>
+<p><a href="../">강의계획서</a></p>
+</main>
+</body>
+</html>

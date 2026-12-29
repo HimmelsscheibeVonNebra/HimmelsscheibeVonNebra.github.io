@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11주차 · PostGIS 구조와 지오메트리 타입 · HimmelsscheibeVonNebra</title>
+<link rel="stylesheet" href="/courses/course.css">
+</head>
+<body>
+<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
+<main>
+<h1>11주차 · PostGIS 구조와 지오메트리 타입</h1>
+<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
+<p><strong>범위</strong> — PostGIS 저장소의 <code>postgis/postgis.sql.in</code>, <code>postgis/lwgeom_inout.c</code>, <code>postgis/postgis_module.c</code>, <code>postgis/gserialized_typmod.c</code>, <code>libpgcommon/lwgeom_pg.c</code>, <code>liblwgeom/liblwgeom.h.in</code>, <code>liblwgeom/gserialized2.c</code></p>
+<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — POINT(127.1 37.5) · 4326 · GSERIALIZED — 길이 4 + SRID 3 + 플래그 1 · 결과 — 32바이트 · gflags 0x40"><figcaption>geometry 값은 8바이트 머리 뒤에 선택적인 상자와 좌표가 이어지는 가변 길이 바이트열로 저장됩니다.</figcaption></figure>
+<h2>학습 목표</h2>
+<ul>
+<li>PostGIS의 두 층(<code>liblwgeom</code>과 <code>postgis</code>)이 맡는 일을 구분한다.</li>
+<li><code>CREATE TYPE geometry</code>가 가리키는 입출력 함수의 호출 경로를 적는다.</li>
+<li><code>GSERIALIZED</code> 머리 8바이트와 typmod 정수를 비트 단위로 조립하고 해석한다.</li>
+</ul>
+<h2>이론 1교시 · 두 층 구조와 타입 등록</h2>
+<p>PostGIS 저장소의 최상위에서 먼저 볼 디렉터리는 둘이다. <code>liblwgeom/</code>은 PostgreSQL을 모르는 순수 C 도형 라이브러리다. 도형의 메모리 표현, WKT·WKB 입출력, 거리 계산이 여기 있다. <code>postgis/</code>는 그것을 PostgreSQL의 타입·함수·연산자로 내보이는 접착층이다. 둘 사이에 PostgreSQL 쪽 공통 코드인 <code>libpgcommon/</code>이 있다. 그 밖에 <code>raster/</code>, <code>topology/</code>, <code>sfcgal/</code>이 별도 확장을 이루고, 기하 연산의 상당 부분은 외부 라이브러리 GEOS에, 좌표 변환은 PROJ에, 래스터 입출력은 GDAL에 맡긴다.</p>
+<p>10주차에서 확장은 카탈로그에 행을 넣는 SQL 스크립트라고 했다. PostGIS의 스크립트 원본이 <code>postgis/postgis.sql.in</code>이다. 빌드할 때 C 전처리기를 거쳐 설치용 SQL이 된다. 그 안의 타입 정의는 다음과 같다.</p>
+<pre><code class="language-sql">CREATE TYPE geometry (
+    internallength = variable,
+    input = geometry_in,   output = geometry_out,
+    send = geometry_send,  receive = geometry_recv,
+    typmod_in = geometry_typmod_in, typmod_out = geometry_typmod_out,
+    delimiter = ':', alignment = double,
+    analyze = geometry_analyze, storage = main
+);
+</code></pre>
+<p><code>geometry_in</code>은 <code>LANGUAGE 'c'</code> 함수이고 실체는 <code>postgis/lwgeom_inout.c</code>의 <code>LWGEOM_in()</code>이다. 이 함수는 입력 문자열이 WKT인지, 16진수 WKB인지, GeoJSON인지 가려 <code>liblwgeom</code>의 파서를 부르고, 얻은 <code>LWGEOM</code>을 <code>geometry_serialize()</code>로 직렬화해 돌려준다. 출력 함수 <code>LWGEOM_out()</code>은 반대로 <code>lwgeom_from_gserialized()</code>로 풀어 16진수 WKB 문자열을 만든다. psql에서 geometry 열을 그냥 SELECT하면 긴 16진수가 보이는 이유다. <code>analyze = geometry_analyze</code>는 15주차의 공간 통계로 이어진다.</p>
+<p>라이브러리가 올라올 때 <code>_PG_init()</code>(<code>postgis_module.c</code>)이 GUC를 등록하고 <code>pg_install_lwgeom_handlers()</code>(<code>libpgcommon/lwgeom_pg.c</code>)를 부른다. 이 함수는 <code>liblwgeom</code>의 메모리 할당과 오류 보고를 PostgreSQL의 <code>palloc</code>과 <code>ereport</code> 쪽으로 연결한다. 그래서 <code>liblwgeom</code> 안에서 받은 메모리도 3주차의 메모리 컨텍스트에 속하고, 오류가 나면 함께 정리된다.</p>
+<h2>이론 2교시 · GSERIALIZED와 typmod</h2>
+<p>디스크에 놓이는 geometry 값은 <code>GSERIALIZED</code>다(<code>liblwgeom.h.in</code>).</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>필드</th>
+<th>크기</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>size</code></td>
+<td>4바이트</td>
+<td>PostgreSQL 가변 길이 값의 길이 워드</td>
+</tr>
+<tr>
+<td><code>srid[3]</code></td>
+<td>3바이트</td>
+<td>좌표계 번호(SRID), 21비트 사용</td>
+</tr>
+<tr>
+<td><code>gflags</code></td>
+<td>1바이트</td>
+<td>Z·M 유무, 상자 유무, 측지 여부, 버전</td>
+</tr>
+<tr>
+<td><code>data[]</code></td>
+<td>가변</td>
+<td>(상자) + 타입 번호 + 점의 수 + 좌표</td>
+</tr>
+</tbody>
+</table></div>
+<p>현재 형식(v2)의 플래그 비트는 <code>gserialized2.h</code>에 있다. <code>G2FLAG_Z</code> 0x01, <code>G2FLAG_M</code> 0x02, <code>G2FLAG_BBOX</code> 0x04, <code>G2FLAG_GEODETIC</code> 0x08, <code>G2FLAG_EXTENDED</code> 0x10, 그리고 v2임을 나타내는 <code>G2FLAG_VER_0</code> 0x40이다. 상자가 있으면 머리 바로 뒤에 <code>float</code> 네 개(xmin, xmax, ymin, ymax)가 온다. 좌표는 <code>double</code>인데 상자는 <code>float</code>이므로, 직렬화할 때 최솟값은 내림, 최댓값은 올림으로 맞춰 상자가 도형보다 작아지지 않게 한다. 점과 두 점짜리 선분은 좌표 자체가 상자와 다름없으므로 상자를 저장하지 않는다(<code>lwgeom_needs_bbox()</code>). 이 상자가 14주차 공간 인덱스의 키가 된다.</p>
+<p><code>geometry(Point, 4326)</code>처럼 열에 붙이는 제약은 typmod라는 32비트 정수 하나로 접힌다. <code>liblwgeom.h.in</code>의 <code>TYPMOD_*</code> 매크로에 따르면 SRID는 비트 8부터, 도형 타입 번호는 비트 2~7, Z와 M 유무는 비트 1과 0이다. 값을 넣을 때 <code>gserialized_typmod.c</code>의 <code>postgis_valid_typmod()</code>가 도형의 타입·SRID를 열의 typmod와 대조한다.</p>
+<p>C 함수 하나의 전형적인 모양은 <code>postgis/lwgeom_functions_basic.c</code>의 <code>LWGEOM_x_point()</code>(<code>ST_X</code>)에서 볼 수 있다. <code>PG_GETARG_GSERIALIZED_P(0)</code>로 인자를 받고, <code>lwgeom_from_gserialized()</code>로 풀고, 계산하고, 결과를 <code>PG_RETURN_*</code>로 돌려준다.</p>
+<p>이번 주 실습의 모형은 2차원 점과 선만 직렬화한다. 길이 워드는 리틀 엔디언 기계에서의 4바이트 헤더(길이를 2비트 왼쪽으로 민 값)로 고정했다.</p>
+<h2>판서 예제</h2>
+<ol>
+<li>SRID 4326은 16진수로 <code>0x0010E6</code>이므로 <code>srid</code> 세 바이트는 <code>00 10 e6</code>이다.</li>
+<li><code>POINT(127.1 37.5)</code>는 상자가 없으므로 <code>gflags</code>는 <code>0x40</code>이고, 전체 길이는 머리 8 + 타입 4 + 점의 수 4 + 좌표 16 = 32바이트다. 길이 워드는 <code>32 &lt;&lt; 2 = 128 = 0x80</code>이라 머리 8바이트는 <code>80 00 00 00 00 10 e6 40</code>이다.</li>
+<li>세 점짜리 <code>LINESTRING(0 0, 127.1 5, 3 8.3)</code>(SRID 5186)은 상자 16바이트가 붙어 8 + 16 + 8 + 48 = 80바이트, <code>gflags</code>는 <code>0x44</code>다. 127.1을 <code>float</code>으로 그냥 바꾸면 127.099998이 되어 도형보다 작아지므로 상자의 xmax는 한 칸 위인 127.100006으로 저장된다.</li>
+<li><code>geometry(Point, 4326)</code>의 typmod는 <code>(4326 &lt;&lt; 8) | (1 &lt;&lt; 2) = 1107460 = 0x0010e604</code>다.</li>
+</ol>
+<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
+</main>
+</body>
+</html>
