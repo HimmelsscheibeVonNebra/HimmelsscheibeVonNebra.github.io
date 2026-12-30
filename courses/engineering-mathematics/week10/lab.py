@@ -1,60 +1,51 @@
-# 10주차 · 푸리에 변환과 이산 푸리에 변환
-import cmath
+# 10주차 · 프로베니우스 방법과 베셀 함수
 import math
 
-FS = 32                          # 표본화 주파수 (Hz)
-N = 32                           # 표본 수. 주파수 간격은 FS/N = 1 Hz
-TONES = [(3, 1.0), (7, 0.5)]     # (주파수 Hz, 진폭) 의 목록
-F_HIGH = 20                      # 나이퀴스트 주파수 FS/2 를 넘는 주파수
+TERMS = 40              # 급수의 항 수
+XS = [0, 1, 2, 3, 5, 8, 10]
+ORDER = 1               # 점화식과 방정식을 검사할 차수 ν
 
-def signal(tones):               # x[n] = Σ A·sin(2π f n / FS)
-    return [sum(a * math.sin(2 * math.pi * f * n / FS) for f, a in tones) for n in range(N)]
+def J(nu, x, terms=TERMS):
+    """프로베니우스 급수 J_ν(x) = Σ (-1)^m / (m! Γ(m+ν+1)) · (x/2)^(2m+ν)"""
+    return sum((-1) ** m / (math.factorial(m) * math.gamma(m + nu + 1)) * (x / 2) ** (2 * m + nu)
+               for m in range(terms))
 
-def dft(x):                      # X[k] = Σ x[n]·e^(−2πi·kn/N)
-    n_ = len(x)
-    return [sum(x[n] * cmath.exp(-2j * math.pi * k * n / n_) for n in range(n_)) for k in range(n_)]
+def J_integral(n, x, steps=200):
+    """적분 표현 J_n(x) = (1/π) ∫ cos(nτ - x sin τ) dτ, 0 ≤ τ ≤ π (중점 공식)"""
+    h = math.pi / steps
+    return sum(math.cos(n * (i + 0.5) * h - x * math.sin((i + 0.5) * h)) for i in range(steps)) * h / math.pi
 
-def idft(X):                     # x[n] = (1/N) Σ X[k]·e^(+2πi·kn/N)
-    n_ = len(X)
-    return [sum(X[k] * cmath.exp(2j * math.pi * k * n / n_) for k in range(n_)) / n_ for n in range(n_)]
+def zero(f, a, b):
+    """부호가 바뀌는 구간 [a, b] 에서 이분법으로 근을 찾는다."""
+    for _ in range(50):
+        mid = (a + b) / 2
+        a, b = (mid, b) if f(a) * f(mid) > 0 else (a, mid)
+    return (a + b) / 2
 
-def peaks(X):                    # 0 ~ FS/2 범위에서 진폭 2|X[k]|/N 이 큰 칸
-    return [(k * FS / N, 2 * abs(X[k]) / N) for k in range(N // 2 + 1) if 2 * abs(X[k]) / N > 0.1]
+def residual(nu, x, h=1e-3):
+    """x² y'' + x y' + (x² - ν²) y 에 y = J_ν 를 넣은 값 (중심차분)"""
+    y0, yp, ym = J(nu, x), J(nu, x + h), J(nu, x - h)
+    return x * x * (yp - 2 * y0 + ym) / h ** 2 + x * (yp - ym) / (2 * h) + (x * x - nu * nu) * y0
 
-# 1) 연속 푸리에 변환: f(t) = e^(−t) (t ≥ 0) 의 F(ω) = 1/(1 + iω) 를 수치 적분으로 확인
-W, DT, STEPS = 2.0, 0.05, 400
-num = sum(math.exp(-(i + 0.5) * DT) * cmath.exp(-1j * W * (i + 0.5) * DT) for i in range(STEPS)) * DT
-print(f"F({W}) 수치 적분 = {num.real:.4f} {num.imag:+.4f}i, 공식 1/(1+{W}i) = {(1 / (1 + 1j * W)).real:.4f} {(1 / (1 + 1j * W)).imag:+.4f}i")
-assert abs(num - 1 / (1 + 1j * W)) < 1e-3
+print("    x      J0(x)      J1(x)      J2(x)   적분 표현 J0")
+for x in XS:
+    print(f"  {x:3d}  {J(0, x):9.5f}  {J(1, x):9.5f}  {J(2, x):9.5f}  {J_integral(0, x):9.5f}")
+    assert abs(J(0, x) - J_integral(0, x)) < 1e-9 and abs(J(1, x) - J_integral(1, x)) < 1e-9
 
-# 2) 합성 신호의 DFT
-small = dft([1, 0, -1, 0])                                         # 손으로 계산하는 N = 4 예
-print("x = [1, 0, -1, 0] 의 DFT:", [round(v.real, 6) + 0.0 for v in small])
-assert all(abs(v - w) < 1e-9 for v, w in zip(small, [0, 2, 0, 2]))
-x = signal(TONES)
-X = dft(x)
-print("  k   주파수(Hz)   |X[k]|    진폭 2|X[k]|/N")
-for k in range(N // 2 + 1):
-    if k <= 8 or abs(X[k]) > 1e-6:
-        print(f"{k:3d}   {k * FS / N:8.1f}   {abs(X[k]):7.3f}   {2 * abs(X[k]) / N:7.3f}")
-found = peaks(X)
-print("찾은 주파수와 진폭:", [(f, round(a, 3)) for f, a in found])
-assert abs(X[N - 3] - X[3].conjugate()) < 1e-9                     # 실수 신호: X[N−k] 는 X[k] 의 켤레
+zeros = [zero(lambda t: J(0, t), a, a + 1) for a in range(10) if J(0, a) * J(0, a + 1) < 0]
+print("J0 의 영점:", ", ".join(f"{z:.4f}" for z in zeros))
+print("영점 사이의 간격:", ", ".join(f"{b - a:.4f}" for a, b in zip(zeros, zeros[1:])), f"(π = {math.pi:.4f})")
+assert abs(zeros[0] - 2.4048) < 1e-4 and len(zeros) == 3
 
-back = idft(X)
-err = max(abs(b - a) for a, b in zip(x, back))
-print(f"역변환 최대 오차 = {err:.1e}")
-assert err < 1e-9
-
-power_t = sum(v * v for v in x)                                    # 파세발: Σ x² = (1/N) Σ |X|²
-power_f = sum(abs(v) ** 2 for v in X) / N
-print(f"파세발: Σ x[n]² = {power_t:.4f}, (1/N) Σ |X[k]|² = {power_f:.4f}")
-assert abs(power_t - power_f) < 1e-9
-
-# 3) 에일리어싱: FS/2 를 넘는 주파수는 FS − f 로 접혀 보인다
-alias = peaks(dft(signal([(F_HIGH, 1.0)])))
-print(f"{F_HIGH} Hz 신호를 {FS} Hz 로 표본화하면 봉우리:", [(f, round(a, 3)) for f, a in alias])
-if TONES == [(3, 1.0), (7, 0.5)] and (FS, N, F_HIGH) == (32, 32, 20):
-    assert [f for f, _ in found] == [3.0, 7.0] and abs(found[0][1] - 1.0) < 1e-9 and abs(found[1][1] - 0.5) < 1e-9
-    assert [f for f, _ in alias] == [12.0]
-print(f"PASS 봉우리 {[f for f, _ in found]} Hz, 역변환 오차 {err:.0e}, {F_HIGH} Hz 는 {alias[0][0]:.0f} Hz 로 보인다")
+x, nu = 3.0, ORDER
+left = J(nu - 1, x) + J(nu + 1, x)
+print(f"점화식 x = {x}: J{nu - 1} + J{nu + 1} = {left:.6f}, (2ν/x) J{nu} = {2 * nu / x * J(nu, x):.6f}")
+assert abs(left - 2 * nu / x * J(nu, x)) < 1e-12
+slope = (J(0, x + 1e-5) - J(0, x - 1e-5)) / 2e-5
+print(f"J0'({x}) = {slope:.6f}, -J1({x}) = {-J(1, x):.6f}")
+assert abs(slope + J(1, x)) < 1e-8
+print(f"베셀 방정식의 잔차 (ν = {nu}): " + ", ".join(f"x={t}: {residual(nu, t):.1e}" for t in (1.0, 3.0, 8.0)))
+assert all(abs(residual(nu, t)) < 1e-4 for t in (1.0, 3.0, 8.0))
+approx = math.sqrt(2 / (math.pi * 10)) * math.cos(10 - math.pi / 4)
+print(f"큰 x 근사 √(2/πx) cos(x - π/4), x = 10: {approx:.5f} (J0(10) = {J(0, 10):.5f})")
+print(f"PASS J0 의 영점 {zeros[0]:.4f}, {zeros[1]:.4f}, {zeros[2]:.4f}, 점화식과 J0' = -J1, 베셀 방정식을 수치로 확인")

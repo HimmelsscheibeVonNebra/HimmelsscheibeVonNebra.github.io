@@ -1,58 +1,60 @@
-# 11주차 · 편미분방정식 1: 열 방정식
+# 11주차 · 푸리에 급수
 import math
 
-L = 1.0                          # 막대의 길이
-K = 1.0                          # 열확산 계수 k (u_t = k·u_xx)
-NX = 10                          # 공간 구간 수 (dx = L/NX)
-R = 0.25                         # r = k·dt/dx². 0.5 이하여야 안정하다
-T_END = 0.1                      # 비교할 시각
-N_MODES = 9                      # 급수 해에 쓸 모드 수
-M = 200                          # 계수 적분의 구간 수
+PI = math.pi
+M = 200                          # 수치 적분의 구간 수 (중점 공식)
+N_COEF = 7                       # 계수를 구할 최고 차수
+HARMONICS = [1, 3, 9, 19, 39]    # 부분합에 넣을 최고 차수
 
-def f(x):                        # 초기 온도 분포 u(x, 0). 양 끝은 0 도로 고정한다
-    return 100.0
+def square(x):                   # 주기 2π 인 사각파: (0, π) 에서 1, (−π, 0) 에서 −1
+    return 1.0 if math.sin(x) >= 0 else -1.0
 
-def b(n):                        # 사인 급수 계수 b_n = (2/L) ∫ f(x) sin(nπx/L) dx (중점 공식)
-    h = L / M
-    return 2 / L * h * sum(f((i + 0.5) * h) * math.sin(n * math.pi * (i + 0.5) * h / L) for i in range(M))
+def exact_b(n):                  # 손으로 구한 사인 계수
+    return 4 / (n * PI) if n % 2 else 0.0
 
-def rate(n):                     # n번 모드의 감쇠율 k(nπ/L)²
-    return K * (n * math.pi / L) ** 2
+F, EXACT_B = square, exact_b
 
-B = [b(n) for n in range(1, N_MODES + 1)]
+def integrate(g, a=-PI, b=PI, m=M):
+    h = (b - a) / m
+    return h * sum(g(a + (i + 0.5) * h) for i in range(m))
 
-def series(x, t):                # u(x, t) = Σ b_n sin(nπx/L) e^(−k(nπ/L)² t)
-    return sum(B[n - 1] * math.sin(n * math.pi * x / L) * math.exp(-rate(n) * t) for n in range(1, N_MODES + 1))
+def coef(f, n):                  # a_n, b_n 을 정의대로 적분한다
+    a = integrate(lambda x: f(x) * math.cos(n * x)) / PI
+    b = integrate(lambda x: f(x) * math.sin(n * x)) / PI
+    return a, b
 
-print(" n      b_n      감쇠율    e^(−감쇠율·T)")
-for n in range(1, 6):
-    print(f"{n:2d}  {B[n - 1]:9.4f}  {rate(n):8.3f}   {math.exp(-rate(n) * T_END):.2e}")
+print("직교성: ∫ sin x·sin 2x dx = %.6f, ∫ sin 2x·sin 2x dx = %.6f"
+      % (abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))), integrate(lambda x: math.sin(2 * x) ** 2)))
+assert abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))) < 1e-9
+assert abs(integrate(lambda x: math.sin(2 * x) ** 2) - PI) < 1e-9
 
-dx = L / NX
-dt = R * dx * dx / K
-steps = round(T_END / dt)
-u = [0.0] + [f(i * dx) for i in range(1, NX)] + [0.0]       # 경계 조건 u(0, t) = u(L, t) = 0
-mid = NX // 2
-print(f"dx = {dx}, dt = {dt:.5f}, r = {R}, {steps}걸음")
-print("    t     유한차분 u(L/2)   급수 u(L/2)")
-for s in range(1, steps + 1):
-    u = [0.0] + [u[i] + R * (u[i + 1] - 2 * u[i] + u[i - 1]) for i in range(1, NX)] + [0.0]
-    if s % (steps // 4) == 0:
-        print(f"{s * dt:6.3f}   {u[mid]:12.4f}   {series(mid * dx, s * dt):12.4f}")
+print(" n    |a_n|       b_n    손계산 b_n")
+B = {}
+for n in range(1, N_COEF + 1):
+    a, b = coef(F, n)
+    B[n] = b
+    print(f"{n:2d}  {abs(a):8.5f}  {round(b, 5) + 0.0:8.5f}  {EXACT_B(n):8.5f}")
+    assert abs(a) < 1e-9 and abs(b - EXACT_B(n)) < 1e-3      # 홀함수이므로 a_n = 0
 
-print("    x     유한차분     급수       차이")
-worst = 0.0
-for i in range(NX // 2 + 1):
-    exact = series(i * dx, steps * dt)
-    worst = max(worst, abs(u[i] - exact))
-    print(f"{i * dx:5.2f}   {u[i]:9.4f}  {exact:9.4f}  {u[i] - exact:8.4f}")
+def partial(x, top):             # 손계산 계수로 만든 부분합 S_top(x)
+    return sum(EXACT_B(n) * math.sin(n * x) for n in range(1, top + 1))
 
-first = B[0] * math.exp(-rate(1) * T_END)                    # 첫 모드만으로 본 중앙 온도
-print(f"첫 모드만: {first:.4f}, 급수 전체: {series(L / 2, T_END):.4f}, 최대 차이 {worst:.4f}")
-assert all(abs(u[i] - u[NX - i]) < 1e-9 for i in range(NX))   # 좌우 대칭
-assert max(u) <= 100.0 and min(u) >= 0.0                     # 최대 원리: 처음 범위를 벗어나지 않는다
-assert worst < 1.0                                           # 급수 해와 유한차분이 1 도 안에서 일치
-if (L, K, T_END) == (1.0, 1.0, 0.1) and f(0.3) == f(0.6) == 100.0:
-    assert abs(B[0] - 400 / math.pi) < 0.01 and abs(B[1]) < 1e-9
-    assert abs(series(0.5, 0.1) - 47.4491) < 1e-3
-print(f"PASS 중앙 온도 급수 {series(L / 2, T_END):.2f}, 유한차분 {u[mid]:.2f}, 최대 차이 {worst:.2f}")
+print("최고 차수   S(π/2)    봉우리 위치   봉우리 값   오버슈트")
+peaks = []
+for top in HARMONICS:
+    step = PI / (top + 1) / 8                                # 첫 봉우리 근처만 촘촘히 훑는다
+    best = max((partial(k * step, top), k * step) for k in range(1, 17))
+    peaks.append(best[0])
+    print(f"{top:6d}    {partial(PI / 2, top):8.5f}   {best[1]:8.5f}    {best[0]:8.5f}   {best[0] - 1:8.5f}")
+
+energy = sum(b * b for b in B.values())                      # 파세발: (1/π)∫f² = Σ b_n²
+total = integrate(lambda x: F(x) ** 2) / PI
+print(f"파세발: (1/π)∫f² = {total:.5f}, n ≤ {N_COEF} 까지 Σ b_n² = {energy:.5f} ({100 * energy / total:.1f}%)")
+
+GIBBS = 1.17898                                              # (2/π)·Si(π)
+assert energy < total                                        # 부분합의 에너지는 전체를 넘지 못한다
+if F is square:                                              # 아래 검사는 사각파에만 해당한다
+    assert abs(B[1] - 4 / PI) < 1e-3 and abs(B[2]) < 1e-9
+    assert all(p > 1.17 for p in peaks) and abs(peaks[-1] - GIBBS) < 1e-3
+    print(f"깁스 현상: 봉우리 {peaks[-1]:.4f} 는 항을 늘려도 1 이 아니라 {GIBBS} 로 간다")
+print(f"PASS b_1 = {B[1]:.4f}, n ≤ {N_COEF} 의 Σ b_n² 은 전체의 {100 * energy / total:.1f}%")

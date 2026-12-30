@@ -1,67 +1,60 @@
-# 16주차 · 종합: 하나의 시스템을 여러 방법으로
-import cmath
+# 16주차 · 벡터 적분: 선적분과 적분 정리
 import math
 
-R, L, C = 2.0, 1.0, 0.2              # 직렬 RLC 회로 (Ω, H, F)
-E = 1.0                              # 입력 전압의 크기 (V)
-DT, T_END = 0.1, 8.0                 # 걸음 크기와 끝 시각 (s)
-OMEGA = 0.0                          # 0 이면 계단 입력 E, 양수면 E·sin(OMEGA·t)
+RADIUS = 1.0                         # 원 C 와 원판 D 의 반지름
+EXACT = math.pi / 2 * RADIUS ** 4    # 손으로 구한 순환 (P, Q 를 바꾸면 함께 고친다)
+NR, NT = 40, 40                      # 이중적분의 격자 (반지름 방향, 각 방향)
+H = 1e-4
 
-alpha, w0sq = R / (2 * L), 1 / (L * C)                   # v'' + 2α v' + ω₀² v = ω₀² e(t)
-root = cmath.sqrt(alpha * alpha - w0sq)
-s1, s2 = -alpha + root, -alpha - root                    # 특성근 = 전달 함수의 극점
-assert s1 != s2, "임계감쇠(중근)는 해의 꼴이 달라 이 식을 쓸 수 없다"
-kind = "부족감쇠" if root.imag else "과감쇠"
+def P(x, y):                         # 그린 정리에 쓸 벡터장 F = (P, Q)
+    return -x * x * y
 
-def source(t):
-    return E * math.sin(OMEGA * t) if OMEGA > 0 else E
+def Q(x, y):
+    return x * y * y
 
-def exact(t):                        # 방법 1: 특성근(라플라스 역변환)으로 구한 계단 응답
-    return E * (1 - (s2 * cmath.exp(s1 * t) - s1 * cmath.exp(s2 * t)) / (s2 - s1)).real
+def circle(t):                       # 닫힌 경로 C: 반시계 방향 원, t 는 0 에서 1
+    return RADIUS * math.cos(2 * math.pi * t), RADIUS * math.sin(2 * math.pi * t)
 
-def impulse(t):                      # 충격 응답 h(t) = ω₀²(e^(s1 t) − e^(s2 t))/(s1 − s2)
-    return (w0sq * (cmath.exp(s1 * t) - cmath.exp(s2 * t)) / (s1 - s2)).real
+def path1(t):                        # (0, 0) 에서 (1, 2) 까지 직선
+    return t, 2 * t
 
-def deriv(t, v, w):                  # 상태 (v, w = v') 의 1계 연립 방정식
-    return w, w0sq * (source(t) - v) - 2 * alpha * w
+def path2(t):                        # 같은 두 점을 잇는 포물선
+    return t, 2 * t * t
 
-def gain(w):                         # 주파수 응답의 크기 |H(iω)|, H(s) = ω₀²/(s² + 2αs + ω₀²)
-    return abs(w0sq / ((1j * w) ** 2 + 2 * alpha * 1j * w + w0sq))
+def line(Fx, Fy, path, n, flux=False):
+    total = 0.0                      # 중점 규칙: Σ F(중점)·Δr, flux 면 Σ F·n Δs
+    for k in range(n):
+        (x0, y0), (x1, y1) = path(k / n), path((k + 1) / n)
+        xm, ym = path((k + 0.5) / n)
+        dx, dy = x1 - x0, y1 - y0
+        total += Fx(xm, ym) * dy - Fy(xm, ym) * dx if flux else Fx(xm, ym) * dx + Fy(xm, ym) * dy
+    return total
 
-n = round(T_END / DT)
-ts = [k * DT for k in range(n + 1)]
-rk, v, w = [0.0], 0.0, 0.0           # 방법 2: 4차 룽게–쿠타, v(0) = v'(0) = 0
-for t in ts[:-1]:
-    k1 = deriv(t, v, w)
-    k2 = deriv(t + DT / 2, v + DT / 2 * k1[0], w + DT / 2 * k1[1])
-    k3 = deriv(t + DT / 2, v + DT / 2 * k2[0], w + DT / 2 * k2[1])
-    k4 = deriv(t + DT, v + DT * k3[0], w + DT * k3[1])
-    v += DT / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
-    w += DT / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
-    rk.append(v)
-hs, es = [impulse(t) for t in ts], [source(t) for t in ts]
-conv = [0.0]                         # 방법 3: v(t) = ∫ h(t − τ) e(τ) dτ 를 사다리꼴 공식으로
-for m in range(1, n + 1):
-    total = sum(hs[m - k] * es[k] for k in range(m + 1)) - (hs[m] * es[0] + hs[0] * es[m]) / 2
-    conv.append(total * DT)
+def double(g):                       # 원판 위의 이중적분 (극좌표 중점 규칙, dA = r dr dθ)
+    dr, dt = RADIUS / NR, 2 * math.pi / NT
+    return sum(g((i + 0.5) * dr * math.cos((j + 0.5) * dt), (i + 0.5) * dr * math.sin((j + 0.5) * dt))
+               * (i + 0.5) * dr * dr * dt for i in range(NR) for j in range(NT))
 
-print(f"R = {R}, L = {L}, C = {C}: 특성근 {s1:.3f}, {s2:.3f} ({kind}), ω₀ = {math.sqrt(w0sq):.4f}, ζ = {alpha / math.sqrt(w0sq):.4f}")
-print("  t      해석해     룽게–쿠타   합성곱")
-for k in range(0, n + 1, round(1 / DT)):
-    print(f"{ts[k]:4.1f}   {exact(ts[k]) if OMEGA == 0 else float('nan'):8.5f}   {rk[k]:8.5f}   {conv[k]:8.5f}")
-err_conv = max(abs(a - b) for a, b in zip(rk, conv))
-print(f"룽게–쿠타와 합성곱의 최대 차 = {err_conv:.2e}")
-assert err_conv < 2e-2
-if OMEGA == 0:
-    err_rk = max(abs(exact(t) - x) for t, x in zip(ts, rk))
-    peak = max(rk)
-    print(f"해석해와 룽게–쿠타의 최대 차 = {err_rk:.2e}, 최댓값 {peak:.4f} V (t = {ts[rk.index(peak)]:.1f} s), 최종값 {rk[-1]:.4f} V")
-    assert err_rk < 1e-3 and abs(rk[-1] - E) < 0.01 * E
-    best = max((gain(k / 100), k / 100) for k in range(0, 501))
-    print(f"주파수 응답: |H(i·0)| = {gain(0):.3f}, 최대 |H| = {best[0]:.4f} (ω = {best[1]:.2f} rad/s)")
-    print(f"PASS {kind} 계단 응답: 해석해·룽게–쿠타·합성곱이 일치, 최댓값 {peak:.4f} V")
-else:
-    amp = max(abs(x) for x in rk[-round(2 * math.pi / OMEGA / DT) - 1:])
-    print(f"마지막 한 주기의 진폭 = {amp:.4f}, 예측 |H(iω)|·E = {gain(OMEGA) * E:.4f}")
-    assert abs(amp - gain(OMEGA) * E) < 0.05 * E
-    print(f"PASS 사인 입력 ω = {OMEGA:.4f}: 정상 상태 진폭 {amp:.4f} ≈ |H(iω)|·E = {gain(OMEGA) * E:.4f}")
+rot = lambda x, y: (Q(x + H, y) - Q(x - H, y) - P(x, y + H) + P(x, y - H)) / (2 * H)   # ∂Q/∂x − ∂P/∂y
+print("  n     ∮ P dx + Q dy    해석값과의 차")
+for n in (4, 8, 16, 32, 64, 128):
+    c = line(P, Q, circle, n)
+    print(f"{n:4d}   {c:14.6f}   {abs(c - EXACT):10.2e}")
+inside = double(rot)
+print(f"그린 정리: 순환 {c:.6f} = 이중적분 {inside:.6f} (해석값 {EXACT:.6f})")
+tol = 5e-3 * max(1.0, RADIUS ** 4)                       # 반지름이 커지면 값도 R⁴ 로 커진다
+assert abs(c - inside) < tol and abs(c - EXACT) < tol
+
+for name, Fx, Fy in (("보존장 (2xy, x²)", lambda x, y: 2 * x * y, lambda x, y: x * x),
+                     ("비보존장 (−y, x)", lambda x, y: -y, lambda x, y: x)):
+    w1, w2 = line(Fx, Fy, path1, 200), line(Fx, Fy, path2, 200)
+    print(f"{name}: 직선 {w1:.4f}, 곡선 {w2:.4f}, 차 {abs(w1 - w2):.4f}")
+assert abs(line(lambda x, y: 2 * x * y, lambda x, y: x * x, path2, 200) - 2) < 1e-3   # φ = x²y, φ(1,2) − φ(0,0) = 2
+
+area = line(lambda x, y: -y, lambda x, y: x, circle, 128) / 2
+flux = line(lambda x, y: x ** 3, lambda x, y: y ** 3, circle, 128, flux=True)
+inside_div = double(lambda x, y: 3 * x * x + 3 * y * y)
+print(f"넓이 = ½∮(x dy − y dx) = {area:.6f} (πR² = {math.pi * RADIUS ** 2:.6f})")
+print(f"발산 정리(평면): 유출량 {flux:.6f} = ∬ ∇·F dA {inside_div:.6f}")
+assert abs(area - math.pi * RADIUS ** 2) < tol and abs(flux - inside_div) < tol
+print(f"PASS 그린 정리 양변 {c:.4f} = {inside:.4f}, 보존장은 경로 독립, 유출량 {flux:.4f}")

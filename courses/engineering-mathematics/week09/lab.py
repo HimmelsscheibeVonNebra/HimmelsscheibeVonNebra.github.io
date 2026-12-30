@@ -1,60 +1,69 @@
-# 9주차 · 푸리에 급수
+# 9주차 · 급수해와 르장드르 다항식
 import math
+from fractions import Fraction as F
 
-PI = math.pi
-M = 200                          # 수치 적분의 구간 수 (중점 공식)
-N_COEF = 7                       # 계수를 구할 최고 차수
-HARMONICS = [1, 3, 9, 19, 39]    # 부분합에 넣을 최고 차수
+X = 2.0                 # cos x 의 부분합을 비교할 점
+DEGREES = [2, 4, 8, 12, 16]
+NMAX = 5                # P_0 … P_NMAX 를 만든다
 
-def square(x):                   # 주기 2π 인 사각파: (0, π) 에서 1, (−π, 0) 에서 −1
-    return 1.0 if math.sin(x) >= 0 else -1.0
+def series_cos(x, degree):
+    """y'' + y = 0, y(0) = 1, y'(0) = 0 의 급수해. 점화식 a(k+2) = -a(k) / ((k+2)(k+1))"""
+    a, total = [1.0, 0.0], 0.0
+    for k in range(degree + 1):
+        if k >= 2:
+            a.append(-a[k - 2] / (k * (k - 1)))
+        total += a[k] * x ** k
+    return total
 
-def exact_b(n):                  # 손으로 구한 사인 계수
-    return 4 / (n * PI) if n % 2 else 0.0
+def legendre_series(n):
+    """르장드르 방정식의 점화식 a(k+2) = -(n-k)(n+k+1) / ((k+2)(k+1)) · a(k) 로 다항식 해를 만든다."""
+    a = [F(0)] * (n + 1)
+    a[n % 2] = F(1)                                  # n 이 짝수면 a0, 홀수면 a1 에서 출발
+    for k in range(n % 2, n - 1, 2):
+        a[k + 2] = F(-(n - k) * (n + k + 1), (k + 2) * (k + 1)) * a[k]
+    scale = sum(a)                                   # P_n(1) = 1 이 되게 맞춘다
+    return [c / scale for c in a]
 
-F, EXACT_B = square, exact_b
+def bonnet(nmax):
+    """(n+1) P(n+1) = (2n+1) x P(n) - n P(n-1)"""
+    P = [[F(1)], [F(0), F(1)]]
+    for n in range(1, nmax):
+        nxt = [F(0)] + [(2 * n + 1) * c for c in P[n]]
+        for i, c in enumerate(P[n - 1]):
+            nxt[i] -= n * c
+        P.append([c / (n + 1) for c in nxt])
+    return P
 
-def integrate(g, a=-PI, b=PI, m=M):
-    h = (b - a) / m
-    return h * sum(g(a + (i + 0.5) * h) for i in range(m))
+def integral(p, q):
+    """∫ p(x) q(x) dx, -1 ≤ x ≤ 1 (다항식이므로 정확히 계산)"""
+    prod = [F(0)] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        for j, b in enumerate(q):
+            prod[i + j] += a * b
+    return sum(2 * c / (k + 1) for k, c in enumerate(prod) if k % 2 == 0)
 
-def coef(f, n):                  # a_n, b_n 을 정의대로 적분한다
-    a = integrate(lambda x: f(x) * math.cos(n * x)) / PI
-    b = integrate(lambda x: f(x) * math.sin(n * x)) / PI
-    return a, b
+def residual(p, n, x):
+    """(1 - x²) y'' - 2x y' + n(n+1) y 에 다항식 p 를 넣은 값"""
+    d1 = [k * c for k, c in enumerate(p)][1:] or [F(0)]
+    d2 = [k * c for k, c in enumerate(d1)][1:] or [F(0)]
+    val = lambda q: sum(c * x ** k for k, c in enumerate(q))
+    return (1 - x * x) * val(d2) - 2 * x * val(d1) + n * (n + 1) * val(p)
 
-print("직교성: ∫ sin x·sin 2x dx = %.6f, ∫ sin 2x·sin 2x dx = %.6f"
-      % (abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))), integrate(lambda x: math.sin(2 * x) ** 2)))
-assert abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))) < 1e-9
-assert abs(integrate(lambda x: math.sin(2 * x) ** 2) - PI) < 1e-9
+print(f"y'' + y = 0 의 급수해 부분합, x = {X} (참값 cos {X} = {math.cos(X):.6f})")
+for d in DEGREES:
+    s = series_cos(X, d)
+    print(f"  {d:2d}차까지  {s:10.6f}   오차 {abs(s - math.cos(X)):.1e}")
+assert abs(series_cos(X, DEGREES[-1]) - math.cos(X)) < 1e-6
 
-print(" n    |a_n|       b_n    손계산 b_n")
-B = {}
-for n in range(1, N_COEF + 1):
-    a, b = coef(F, n)
-    B[n] = b
-    print(f"{n:2d}  {abs(a):8.5f}  {round(b, 5) + 0.0:8.5f}  {EXACT_B(n):8.5f}")
-    assert abs(a) < 1e-9 and abs(b - EXACT_B(n)) < 1e-3      # 홀함수이므로 a_n = 0
+P = bonnet(NMAX)
+print("르장드르 다항식의 계수 (상수항부터)")
+for n in range(NMAX + 1):
+    assert legendre_series(n) == P[n]                # 급수해와 보네 점화식이 같은 다항식을 준다
+    assert all(residual(P[n], n, F(x, 4)) == 0 for x in range(-4, 5))
+    print(f"  P{n} = {[str(c) for c in P[n]]}")
 
-def partial(x, top):             # 손계산 계수로 만든 부분합 S_top(x)
-    return sum(EXACT_B(n) * math.sin(n * x) for n in range(1, top + 1))
-
-print("최고 차수   S(π/2)    봉우리 위치   봉우리 값   오버슈트")
-peaks = []
-for top in HARMONICS:
-    step = PI / (top + 1) / 8                                # 첫 봉우리 근처만 촘촘히 훑는다
-    best = max((partial(k * step, top), k * step) for k in range(1, 17))
-    peaks.append(best[0])
-    print(f"{top:6d}    {partial(PI / 2, top):8.5f}   {best[1]:8.5f}    {best[0]:8.5f}   {best[0] - 1:8.5f}")
-
-energy = sum(b * b for b in B.values())                      # 파세발: (1/π)∫f² = Σ b_n²
-total = integrate(lambda x: F(x) ** 2) / PI
-print(f"파세발: (1/π)∫f² = {total:.5f}, n ≤ {N_COEF} 까지 Σ b_n² = {energy:.5f} ({100 * energy / total:.1f}%)")
-
-GIBBS = 1.17898                                              # (2/π)·Si(π)
-assert energy < total                                        # 부분합의 에너지는 전체를 넘지 못한다
-if F is square:                                              # 아래 검사는 사각파에만 해당한다
-    assert abs(B[1] - 4 / PI) < 1e-3 and abs(B[2]) < 1e-9
-    assert all(p > 1.17 for p in peaks) and abs(peaks[-1] - GIBBS) < 1e-3
-    print(f"깁스 현상: 봉우리 {peaks[-1]:.4f} 는 항을 늘려도 1 이 아니라 {GIBBS} 로 간다")
-print(f"PASS b_1 = {B[1]:.4f}, n ≤ {N_COEF} 의 Σ b_n² 은 전체의 {100 * energy / total:.1f}%")
+print("직교성: ∫ P_m P_n dx")
+for m in range(4):
+    print("  " + "  ".join(f"{str(integral(P[m], P[n])):>4}" for n in range(4)))
+assert all(integral(P[m], P[n]) == (F(2, 2 * n + 1) if m == n else 0) for m in range(NMAX + 1) for n in range(NMAX + 1))
+print(f"PASS 급수해와 보네 점화식이 P0–P{NMAX} 에서 일치, ∫ P_n² dx = 2/(2n+1), P3(0.5) = {float(sum(c * F(1, 2) ** k for k, c in enumerate(P[3])))}")

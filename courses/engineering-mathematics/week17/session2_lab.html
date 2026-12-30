@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17주차 실습 · 복소함수와 복소 적분 · 공업수학</title>
+  <meta name="description" content="공업수학 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week17&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span>복소함수와 복소 적분</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>급수해와 르장드르 다항식</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>프로베니우스 방법과 베셀 함수</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week17/session1_theory.html" aria-current="page"><span class="toc-num">17</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">17주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="벡터 적분: 선적분과 적분 정리">← 16주차</a><a href="../week18/session2_lab.html" title="종합: 하나의 시스템을 여러 방법으로">18주차 →</a></nav>
+    </div>
+    <h1>복소함수와 복소 적분</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week17</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week17</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week17</span></h2>
+        <p>17주차 · 복소함수와 복소 적분</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">54줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 17주차 · 복소함수와 복소 적분</span>
+<span class="ln">import cmath</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">Z0 = 1 + 2j                          # 코시–리만 방정식을 검사할 점</span>
+<span class="ln">CENTER, RADIUS = 0, 1.0              # 적분 경로: 중심 CENTER, 반지름 RADIUS 인 반시계 방향 원</span>
+<span class="ln">N = 64                               # 원 위의 표본 수</span>
+<span class="ln">H = 1e-5</span>
+<span class="ln">POLES = [(0, -0.5), (2, 0.5)]        # g 의 (극점, 유수). g 를 바꾸면 함께 고친다</span>
+<span class="ln"> </span>
+<span class="ln">def g(z):                            # 유수 정리를 확인할 함수</span>
+<span class="ln">    return 1 / (z * (z - 2))</span>
+<span class="ln"> </span>
+<span class="ln">FUNCS = [("z²", lambda z: z * z), ("e^z", cmath.exp),</span>
+<span class="ln">         ("z 의 켤레", lambda z: z.conjugate()), ("|z|²", lambda z: abs(z) ** 2 + 0j)]</span>
+<span class="ln"> </span>
+<span class="ln">def cauchy_riemann(f, z):            # u_x, v_y, u_y, −v_x 를 중심차분으로</span>
+<span class="ln">    fx = (f(z + H) - f(z - H)) / (2 * H)</span>
+<span class="ln">    fy = (f(z + 1j * H) - f(z - 1j * H)) / (2 * H)</span>
+<span class="ln">    return fx.real, fy.imag, fy.real, -fx.imag</span>
+<span class="ln"> </span>
+<span class="ln">def contour(f, center=0, radius=1.0, n=N):   # ∮ f(z) dz, z = c + R e^(iθ), dz = iR e^(iθ) dθ</span>
+<span class="ln">    total = 0</span>
+<span class="ln">    for k in range(n):</span>
+<span class="ln">        w = radius * cmath.exp(2j * math.pi * k / n)</span>
+<span class="ln">        total += f(center + w) * 1j * w * (2 * math.pi / n)</span>
+<span class="ln">    return total</span>
+<span class="ln"> </span>
+<span class="ln">tidy = lambda x, nd=6: round(x, nd) + 0.0                # −0.0 을 0.0 으로 찍기 위한 정리</span>
+<span class="ln">r, theta = cmath.polar(1 + 1j)</span>
+<span class="ln">print(f"1+i = {r:.4f}·e^(i·{theta:.4f}), (1+i)^8 = {(1 + 1j) ** 8:.1f}")</span>
+<span class="ln">print(f"z0 = {Z0}   u_x       v_y       u_y      −v_x     판정")</span>
+<span class="ln">verdict = {}</span>
+<span class="ln">for name, f in FUNCS:</span>
+<span class="ln">    ux, vy, uy, mvx = cauchy_riemann(f, Z0)</span>
+<span class="ln">    verdict[name] = abs(ux - vy) &lt; 1e-6 and abs(uy - mvx) &lt; 1e-6</span>
+<span class="ln">    print(f"{name:10s} {tidy(ux, 4):8.4f}  {tidy(vy, 4):8.4f}  {tidy(uy, 4):8.4f}  {tidy(mvx, 4):8.4f}   {'성립' if verdict[name] else '성립 안 함'}")</span>
+<span class="ln">assert verdict["z²"] and verdict["e^z"] and not verdict["z 의 켤레"]</span>
+<span class="ln"> </span>
+<span class="ln">print("단위원 위의 ∮ zⁿ dz")</span>
+<span class="ln">for n in range(-3, 3):</span>
+<span class="ln">    val = contour(lambda z: z ** n)</span>
+<span class="ln">    print(f"  n = {n:2d}: {tidy(val.real):9.6f} {tidy(val.imag):+9.6f}i")</span>
+<span class="ln">    assert abs(val - (2j * math.pi if n == -1 else 0)) &lt; 1e-9</span>
+<span class="ln"> </span>
+<span class="ln">val = contour(g, CENTER, RADIUS)</span>
+<span class="ln">res_sum = sum(res for pole, res in POLES if abs(pole - CENTER) &lt; RADIUS)</span>
+<span class="ln">print(f"∮ g dz = {tidy(val.real):.6f} {tidy(val.imag):+.6f}i, 경로 안 유수의 합 = {res_sum}, 2πi·합 = {2 * math.pi * res_sum:+.6f}i")</span>
+<span class="ln">assert abs(val - 2j * math.pi * res_sum) &lt; 1e-6</span>
+<span class="ln">res = contour(lambda z: cmath.exp(z) / z ** 2) / (2j * math.pi)</span>
+<span class="ln">whole = contour(cmath.exp)</span>
+<span class="ln">print(f"e^z/z² 의 z = 0 유수 = {res.real:.6f}, ∮ e^z dz = {abs(whole):.1e} (코시 적분 정리)")</span>
+<span class="ln">assert abs(res - 1) &lt; 1e-9 and abs(whole) &lt; 1e-9</span>
+<span class="ln">print(f"PASS 코시–리만 판정, ∮ dz/z = 2πi, ∮ g dz = 2πi·({res_sum}) = {tidy(val.imag, 4):+.4f}i")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">1+i = 1.4142·e^(i·0.7854), (1+i)^8 = 16.0+0.0j
+z0 = (1+2j)   u_x       v_y       u_y      −v_x     판정
+z²           2.0000    2.0000   -4.0000   -4.0000   성립
+e^z         -1.1312   -1.1312   -2.4717   -2.4717   성립
+z 의 켤레       1.0000   -1.0000    0.0000    0.0000   성립 안 함
+|z|²         2.0000    0.0000    4.0000    0.0000   성립 안 함
+단위원 위의 ∮ zⁿ dz
+  n = -3:  0.000000 +0.000000i
+  n = -2:  0.000000 +0.000000i
+  n = -1:  0.000000 +6.283185i
+  n =  0:  0.000000 +0.000000i
+  n =  1:  0.000000 +0.000000i
+  n =  2:  0.000000 +0.000000i
+∮ g dz = 0.000000 -3.141593i, 경로 안 유수의 합 = -0.5, 2πi·합 = -3.141593i
+e^z/z² 의 z = 0 유수 = 1.000000, ∮ e^z dz = 3.2e-16 (코시 적분 정리)
+PASS 코시–리만 판정, ∮ dz/z = 2πi, ∮ g dz = 2πi·(-0.5) = -3.1416i</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 2의 편도함수 네 개와 예제 5의 유수를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 파이썬의 복소수(<code>1 + 2j</code>)와 <code>cmath</code> 를 쓴다. 함수 네 개의 편도함수를 중심차분으로 구해 코시–리만 방정식의 성립 여부를 표로 찍고, 단위원 위에서 zⁿ 을 적분한 뒤, <code>g</code> 의 경로 적분을 <code>POLES</code> 에 적어 둔 유수의 합과 비교한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>Z0</code> 를 <code>0j</code> 로 바꾼다. 판정이 달라지는 함수를 찾아 네 편도함수를 기록하고, 그 함수가 원점에서 해석적이라고 할 수 있는지 설명한다.</li>
+<li><code>CENTER, RADIUS</code> 를 <code>0, 3.0</code> 으로, 다시 <code>2, 1.0</code> 으로 바꾼다. 각각 경로 안에 들어오는 극점과 ∮ g dz 를 기록한다.</li>
+<li><code>g</code> 를 <code>(z + 3) / ((z + 1) * (z + 2))</code> 로 바꾼다. 부분분수로 유수를 구해 <code>POLES</code> 를 고치고, <code>CENTER = 0</code> 에서 <code>RADIUS</code> 가 <code>0.5</code>, <code>1.5</code>, <code>3.0</code> 일 때의 적분을 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 |z|² 의 판정이 "성립"으로 바뀐다. u = x² + y², v = 0 이라 원점에서 네 편도함수가 모두 0.0000 이기 때문이다. 그러나 원점을 조금만 벗어나면 성립하지 않으므로 근방 전체에서 미분 가능해야 한다는 조건에 맞지 않아 해석적이 아니다. 켤레 함수는 어느 점에서도 1.0000 과 −1.0000 으로 어긋난다. 2번에서 반지름 3 인 원은 극점 0 과 2 를 모두 품어 유수의 합이 −1/2 + 1/2 = 0 이고 적분도 0 이다. 중심 2, 반지름 1 인 원은 z = 2 만 품어 2πi·(1/2) = πi ≈ +3.141593i 다. 3번은 (z + 3)/((z + 1)(z + 2)) = 2/(z + 1) − 1/(z + 2) 이므로 <code>POLES = [(-1, 2), (-2, -1)]</code> 이다. 반지름 0.5 에서는 극점이 없어 0, 1.5 에서는 z = −1 만 들어와 2πi·2 ≈ 12.566371i, 3.0 에서는 둘 다 들어와 2πi·1 ≈ 6.283185i 다. 이 함수를 s 의 함수로 읽으면 6주차 방식의 역변환은 2e^(−t) − e^(−2t) 이고, 계수 2 와 −1 이 유수다.</p>
+<p>원래 값에서 프로그램은 (1 + i)⁸ = 16, z² 과 e^z 의 코시–리만 성립, ∮ dz/z = 6.283185i, ∮ g dz = −3.141593i, e^z/z² 의 유수 1 을 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 편도함수와 설명, 과제 2의 두 경로에 대한 극점과 적분값, 과제 3의 부분분수와 세 적분값을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="벡터 적분: 선적분과 적분 정리">← 16주차</a><a href="../week18/session2_lab.html" title="종합: 하나의 시스템을 여러 방법으로">18주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

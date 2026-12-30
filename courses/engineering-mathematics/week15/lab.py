@@ -1,54 +1,69 @@
-# 15주차 · 복소함수와 복소 적분
-import cmath
+# 15주차 · 벡터 미분: 기울기, 발산, 회전
 import math
 
-Z0 = 1 + 2j                          # 코시–리만 방정식을 검사할 점
-CENTER, RADIUS = 0, 1.0              # 적분 경로: 중심 CENTER, 반지름 RADIUS 인 반시계 방향 원
-N = 64                               # 원 위의 표본 수
-H = 1e-5
-POLES = [(0, -0.5), (2, 0.5)]        # g 의 (극점, 유수). g 를 바꾸면 함께 고친다
+P0 = (1.0, 2.0, 3.0)                 # 자세히 볼 점
+U = (1.0, 2.0, 2.0)                  # 방향도함수의 방향 (프로그램이 단위벡터로 만든다)
+H = 1e-3                             # 중심차분의 간격
+POINTS = [(1, 2, 3), (0, 1, 0), (2, -1, 1), (1, 1, 1)]
 
-def g(z):                            # 유수 정리를 확인할 함수
-    return 1 / (z * (z - 2))
+def f(x, y, z):                      # 스칼라장
+    return x * x * y + y * z
 
-FUNCS = [("z²", lambda z: z * z), ("e^z", cmath.exp),
-         ("z 의 켤레", lambda z: z.conjugate()), ("|z|²", lambda z: abs(z) ** 2 + 0j)]
+def F(x, y, z):                      # 벡터장
+    return (x * x * y, y * z, x * z * z)
 
-def cauchy_riemann(f, z):            # u_x, v_y, u_y, −v_x 를 중심차분으로
-    fx = (f(z + H) - f(z - H)) / (2 * H)
-    fy = (f(z + 1j * H) - f(z - 1j * H)) / (2 * H)
-    return fx.real, fy.imag, fy.real, -fx.imag
+def grad_exact(x, y, z):             # 손으로 구한 식 (f, F 를 바꾸면 함께 고친다)
+    return (2 * x * y, x * x + z, y)
 
-def contour(f, center=0, radius=1.0, n=N):   # ∮ f(z) dz, z = c + R e^(iθ), dz = iR e^(iθ) dθ
-    total = 0
-    for k in range(n):
-        w = radius * cmath.exp(2j * math.pi * k / n)
-        total += f(center + w) * 1j * w * (2 * math.pi / n)
-    return total
+def div_exact(x, y, z):
+    return 2 * x * y + z + 2 * x * z
 
-tidy = lambda x, nd=6: round(x, nd) + 0.0                # −0.0 을 0.0 으로 찍기 위한 정리
-r, theta = cmath.polar(1 + 1j)
-print(f"1+i = {r:.4f}·e^(i·{theta:.4f}), (1+i)^8 = {(1 + 1j) ** 8:.1f}")
-print(f"z0 = {Z0}   u_x       v_y       u_y      −v_x     판정")
-verdict = {}
-for name, f in FUNCS:
-    ux, vy, uy, mvx = cauchy_riemann(f, Z0)
-    verdict[name] = abs(ux - vy) < 1e-6 and abs(uy - mvx) < 1e-6
-    print(f"{name:10s} {tidy(ux, 4):8.4f}  {tidy(vy, 4):8.4f}  {tidy(uy, 4):8.4f}  {tidy(mvx, 4):8.4f}   {'성립' if verdict[name] else '성립 안 함'}")
-assert verdict["z²"] and verdict["e^z"] and not verdict["z 의 켤레"]
+def curl_exact(x, y, z):
+    return (-y, -z * z, -x * x)
 
-print("단위원 위의 ∮ zⁿ dz")
-for n in range(-3, 3):
-    val = contour(lambda z: z ** n)
-    print(f"  n = {n:2d}: {tidy(val.real):9.6f} {tidy(val.imag):+9.6f}i")
-    assert abs(val - (2j * math.pi if n == -1 else 0)) < 1e-9
+def d(g, p, i):                      # g 를 i번째 변수로 편미분 (중심차분)
+    a, b = list(p), list(p)
+    a[i] += H
+    b[i] -= H
+    return (g(*a) - g(*b)) / (2 * H)
 
-val = contour(g, CENTER, RADIUS)
-res_sum = sum(res for pole, res in POLES if abs(pole - CENTER) < RADIUS)
-print(f"∮ g dz = {tidy(val.real):.6f} {tidy(val.imag):+.6f}i, 경로 안 유수의 합 = {res_sum}, 2πi·합 = {2 * math.pi * res_sum:+.6f}i")
-assert abs(val - 2j * math.pi * res_sum) < 1e-6
-res = contour(lambda z: cmath.exp(z) / z ** 2) / (2j * math.pi)
-whole = contour(cmath.exp)
-print(f"e^z/z² 의 z = 0 유수 = {res.real:.6f}, ∮ e^z dz = {abs(whole):.1e} (코시 적분 정리)")
-assert abs(res - 1) < 1e-9 and abs(whole) < 1e-9
-print(f"PASS 코시–리만 판정, ∮ dz/z = 2πi, ∮ g dz = 2πi·({res_sum}) = {tidy(val.imag, 4):+.4f}i")
+def comp(G, k):                      # 벡터장 G 의 k번째 성분을 스칼라장으로
+    return lambda x, y, z: G(x, y, z)[k]
+
+def grad(g, p):
+    return tuple(d(g, p, i) for i in range(3))
+
+def div(G, p):
+    return sum(d(comp(G, i), p, i) for i in range(3))
+
+def curl(G, p):
+    return (d(comp(G, 2), p, 1) - d(comp(G, 1), p, 2),
+            d(comp(G, 0), p, 2) - d(comp(G, 2), p, 0),
+            d(comp(G, 1), p, 0) - d(comp(G, 0), p, 1))
+
+fmt = lambda v: "(" + ", ".join(f"{c:.3f}" for c in v) + ")"
+close = lambda u, v, tol=1e-5: all(abs(a - b) < tol for a, b in zip(u, v))
+print("점            ∇f                      ∇·F      ∇×F")
+for p in POINTS:
+    g, dv, cu = grad(f, p), div(F, p), curl(F, p)
+    print(f"{str(p):13s} {fmt(g):23s} {dv:7.3f}  {fmt(cu)}")
+    assert close(g, grad_exact(*p)) and abs(dv - div_exact(*p)) < 1e-5 and close(cu, curl_exact(*p))
+
+g = grad(f, P0)
+norm = math.sqrt(sum(c * c for c in g))
+u = tuple(c / math.sqrt(sum(k * k for k in U)) for c in U)
+Du = sum(a * b for a, b in zip(g, u))                    # 방향도함수 = ∇f · u
+step = (f(*(p + H * c for p, c in zip(P0, u))) - f(*(p - H * c for p, c in zip(P0, u)))) / (2 * H)
+print(f"점 {P0}: |∇f| = {norm:.4f}, 방향 {fmt(u)} 의 방향도함수 = {Du:.4f} (직접 차분 {step:.4f})")
+assert abs(Du - step) < 1e-5 and Du <= norm + 1e-9
+t = (-g[1], g[0], 0.0)                                   # ∇f 에 수직인 방향 (등위면의 접선)
+print(f"등위면 접선 방향 {fmt(t)} 의 방향도함수 = {sum(a * b for a, b in zip(g, t)):.4f}")
+
+grad_f = lambda x, y, z: grad(f, (x, y, z))
+curl_F = lambda x, y, z: curl(F, (x, y, z))
+id1 = max(abs(c) for c in curl(grad_f, P0))              # 항등식 1: ∇×(∇f) = 0
+id2 = abs(div(curl_F, P0))                               # 항등식 2: ∇·(∇×F) = 0
+lap = div(grad_f, P0)                                    # 라플라시안 ∇·(∇f)
+print(f"|∇×(∇f)| 최대 성분 = {id1:.1e}, |∇·(∇×F)| = {id2:.1e}, ∇·(∇f) = {lap:.4f}")
+assert id1 < 1e-6 and id2 < 1e-6
+print(f"PASS ∇f = {fmt(g)}, ∇·F = {div(F, P0):.3f}, ∇×F = {fmt(curl(F, P0))}, 항등식 두 개 성립")

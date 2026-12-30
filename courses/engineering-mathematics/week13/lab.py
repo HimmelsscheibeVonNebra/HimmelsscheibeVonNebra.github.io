@@ -1,69 +1,58 @@
-# 13주차 · 벡터 미분: 기울기, 발산, 회전
+# 13주차 · 편미분방정식 1: 열 방정식
 import math
 
-P0 = (1.0, 2.0, 3.0)                 # 자세히 볼 점
-U = (1.0, 2.0, 2.0)                  # 방향도함수의 방향 (프로그램이 단위벡터로 만든다)
-H = 1e-3                             # 중심차분의 간격
-POINTS = [(1, 2, 3), (0, 1, 0), (2, -1, 1), (1, 1, 1)]
+L = 1.0                          # 막대의 길이
+K = 1.0                          # 열확산 계수 k (u_t = k·u_xx)
+NX = 10                          # 공간 구간 수 (dx = L/NX)
+R = 0.25                         # r = k·dt/dx². 0.5 이하여야 안정하다
+T_END = 0.1                      # 비교할 시각
+N_MODES = 9                      # 급수 해에 쓸 모드 수
+M = 200                          # 계수 적분의 구간 수
 
-def f(x, y, z):                      # 스칼라장
-    return x * x * y + y * z
+def f(x):                        # 초기 온도 분포 u(x, 0). 양 끝은 0 도로 고정한다
+    return 100.0
 
-def F(x, y, z):                      # 벡터장
-    return (x * x * y, y * z, x * z * z)
+def b(n):                        # 사인 급수 계수 b_n = (2/L) ∫ f(x) sin(nπx/L) dx (중점 공식)
+    h = L / M
+    return 2 / L * h * sum(f((i + 0.5) * h) * math.sin(n * math.pi * (i + 0.5) * h / L) for i in range(M))
 
-def grad_exact(x, y, z):             # 손으로 구한 식 (f, F 를 바꾸면 함께 고친다)
-    return (2 * x * y, x * x + z, y)
+def rate(n):                     # n번 모드의 감쇠율 k(nπ/L)²
+    return K * (n * math.pi / L) ** 2
 
-def div_exact(x, y, z):
-    return 2 * x * y + z + 2 * x * z
+B = [b(n) for n in range(1, N_MODES + 1)]
 
-def curl_exact(x, y, z):
-    return (-y, -z * z, -x * x)
+def series(x, t):                # u(x, t) = Σ b_n sin(nπx/L) e^(−k(nπ/L)² t)
+    return sum(B[n - 1] * math.sin(n * math.pi * x / L) * math.exp(-rate(n) * t) for n in range(1, N_MODES + 1))
 
-def d(g, p, i):                      # g 를 i번째 변수로 편미분 (중심차분)
-    a, b = list(p), list(p)
-    a[i] += H
-    b[i] -= H
-    return (g(*a) - g(*b)) / (2 * H)
+print(" n      b_n      감쇠율    e^(−감쇠율·T)")
+for n in range(1, 6):
+    print(f"{n:2d}  {B[n - 1]:9.4f}  {rate(n):8.3f}   {math.exp(-rate(n) * T_END):.2e}")
 
-def comp(G, k):                      # 벡터장 G 의 k번째 성분을 스칼라장으로
-    return lambda x, y, z: G(x, y, z)[k]
+dx = L / NX
+dt = R * dx * dx / K
+steps = round(T_END / dt)
+u = [0.0] + [f(i * dx) for i in range(1, NX)] + [0.0]       # 경계 조건 u(0, t) = u(L, t) = 0
+mid = NX // 2
+print(f"dx = {dx}, dt = {dt:.5f}, r = {R}, {steps}걸음")
+print("    t     유한차분 u(L/2)   급수 u(L/2)")
+for s in range(1, steps + 1):
+    u = [0.0] + [u[i] + R * (u[i + 1] - 2 * u[i] + u[i - 1]) for i in range(1, NX)] + [0.0]
+    if s % (steps // 4) == 0:
+        print(f"{s * dt:6.3f}   {u[mid]:12.4f}   {series(mid * dx, s * dt):12.4f}")
 
-def grad(g, p):
-    return tuple(d(g, p, i) for i in range(3))
+print("    x     유한차분     급수       차이")
+worst = 0.0
+for i in range(NX // 2 + 1):
+    exact = series(i * dx, steps * dt)
+    worst = max(worst, abs(u[i] - exact))
+    print(f"{i * dx:5.2f}   {u[i]:9.4f}  {exact:9.4f}  {u[i] - exact:8.4f}")
 
-def div(G, p):
-    return sum(d(comp(G, i), p, i) for i in range(3))
-
-def curl(G, p):
-    return (d(comp(G, 2), p, 1) - d(comp(G, 1), p, 2),
-            d(comp(G, 0), p, 2) - d(comp(G, 2), p, 0),
-            d(comp(G, 1), p, 0) - d(comp(G, 0), p, 1))
-
-fmt = lambda v: "(" + ", ".join(f"{c:.3f}" for c in v) + ")"
-close = lambda u, v, tol=1e-5: all(abs(a - b) < tol for a, b in zip(u, v))
-print("점            ∇f                      ∇·F      ∇×F")
-for p in POINTS:
-    g, dv, cu = grad(f, p), div(F, p), curl(F, p)
-    print(f"{str(p):13s} {fmt(g):23s} {dv:7.3f}  {fmt(cu)}")
-    assert close(g, grad_exact(*p)) and abs(dv - div_exact(*p)) < 1e-5 and close(cu, curl_exact(*p))
-
-g = grad(f, P0)
-norm = math.sqrt(sum(c * c for c in g))
-u = tuple(c / math.sqrt(sum(k * k for k in U)) for c in U)
-Du = sum(a * b for a, b in zip(g, u))                    # 방향도함수 = ∇f · u
-step = (f(*(p + H * c for p, c in zip(P0, u))) - f(*(p - H * c for p, c in zip(P0, u)))) / (2 * H)
-print(f"점 {P0}: |∇f| = {norm:.4f}, 방향 {fmt(u)} 의 방향도함수 = {Du:.4f} (직접 차분 {step:.4f})")
-assert abs(Du - step) < 1e-5 and Du <= norm + 1e-9
-t = (-g[1], g[0], 0.0)                                   # ∇f 에 수직인 방향 (등위면의 접선)
-print(f"등위면 접선 방향 {fmt(t)} 의 방향도함수 = {sum(a * b for a, b in zip(g, t)):.4f}")
-
-grad_f = lambda x, y, z: grad(f, (x, y, z))
-curl_F = lambda x, y, z: curl(F, (x, y, z))
-id1 = max(abs(c) for c in curl(grad_f, P0))              # 항등식 1: ∇×(∇f) = 0
-id2 = abs(div(curl_F, P0))                               # 항등식 2: ∇·(∇×F) = 0
-lap = div(grad_f, P0)                                    # 라플라시안 ∇·(∇f)
-print(f"|∇×(∇f)| 최대 성분 = {id1:.1e}, |∇·(∇×F)| = {id2:.1e}, ∇·(∇f) = {lap:.4f}")
-assert id1 < 1e-6 and id2 < 1e-6
-print(f"PASS ∇f = {fmt(g)}, ∇·F = {div(F, P0):.3f}, ∇×F = {fmt(curl(F, P0))}, 항등식 두 개 성립")
+first = B[0] * math.exp(-rate(1) * T_END)                    # 첫 모드만으로 본 중앙 온도
+print(f"첫 모드만: {first:.4f}, 급수 전체: {series(L / 2, T_END):.4f}, 최대 차이 {worst:.4f}")
+assert all(abs(u[i] - u[NX - i]) < 1e-9 for i in range(NX))   # 좌우 대칭
+assert max(u) <= 100.0 and min(u) >= 0.0                     # 최대 원리: 처음 범위를 벗어나지 않는다
+assert worst < 1.0                                           # 급수 해와 유한차분이 1 도 안에서 일치
+if (L, K, T_END) == (1.0, 1.0, 0.1) and f(0.3) == f(0.6) == 100.0:
+    assert abs(B[0] - 400 / math.pi) < 0.01 and abs(B[1]) < 1e-9
+    assert abs(series(0.5, 0.1) - 47.4491) < 1e-3
+print(f"PASS 중앙 온도 급수 {series(L / 2, T_END):.2f}, 유한차분 {u[mid]:.2f}, 최대 차이 {worst:.2f}")

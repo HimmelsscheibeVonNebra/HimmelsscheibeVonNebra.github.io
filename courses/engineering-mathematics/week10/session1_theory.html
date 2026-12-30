@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>10주차 · 푸리에 변환과 이산 푸리에 변환 · 공업수학</title>
-  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <title>10주차 · 프로베니우스 방법과 베셀 함수 · 공업수학</title>
+  <meta name="description" content="공업수학 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
@@ -13,7 +13,7 @@
     <div class="topbar-inner">
       <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
       <details class="toc">
-        <summary><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <summary><span class="toc-num">10</span><span>프로베니우스 방법과 베셀 함수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
         <ol class="toc-menu">
           <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
           <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
@@ -23,14 +23,16 @@
           <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
           <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
           <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
-          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
-          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
-          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
-          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
-          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
-          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
-          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
-          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>급수해와 르장드르 다항식</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>프로베니우스 방법과 베셀 함수</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
         </ol>
       </details>
       <nav class="chapnav" aria-label="바로가기">
@@ -45,50 +47,61 @@
   <header class="page-head">
     <div class="page-head-top">
       <p class="eyebrow">10주차 · 이론 2시간</p>
-      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="푸리에 급수">← 9주차</a><a href="../week11/session1_theory.html" title="편미분방정식 1: 열 방정식">11주차 →</a></nav>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="급수해와 르장드르 다항식">← 9주차</a><a href="../week11/session1_theory.html" title="푸리에 급수">11주차 →</a></nav>
     </div>
-    <h1>푸리에 변환과 이산 푸리에 변환</h1>
-    <div class="lead"><p><strong>범위</strong> — 푸리에 변환과 스펙트럼, 표본화와 표본화 정리, 이산 푸리에 변환(DFT)과 역변환, 에일리어싱</p></div>
+    <h1>프로베니우스 방법과 베셀 함수</h1>
+    <div class="lead"><p><strong>범위</strong> — 정칙 특이점, 프로베니우스 방법, 지표 방정식, 베셀 방정식, 제1종·제2종 베셀 함수, 영점과 점화식</p></div>
   </header>
   <div class="chapter-layout">
     <div class="chapter-main">
     <section class="objectives" aria-label="학습 목표">
       <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
       <ol>
-        <li>푸리에 변환의 정의로 간단한 함수의 스펙트럼을 계산한다.</li>
-        <li>DFT 의 k번 칸이 나타내는 주파수와 진폭을 표본화 주파수와 표본 수로 설명한다.</li>
-        <li>표본화 주파수의 절반을 넘는 성분이 어느 주파수로 접혀 보이는지 계산한다.</li>
+        <li>정칙 특이점에서 y = xʳ Σ aₙxⁿ 을 넣어 지표 방정식과 점화식을 세운다.</li>
+        <li>베셀 함수 J₀, J₁ 의 급수와 그래프의 모양, 영점, 점화식을 설명한다.</li>
+        <li>원형 막의 진동수를 J₀ 의 영점으로 구한다.</li>
       </ol>
     </section>
     <article class="notes">
     <figure class="note-figure fig-concept">
-      <img src="fig-concept.png" alt="표본 — x[n], N = 32, fs = 32 Hz → DFT — X[k] = Σ x[n]e^(−2πikn/N) → 스펙트럼 — 3 Hz 와 7 Hz 에 봉우리" loading="lazy">
-      <figcaption>신호를 일정한 간격으로 표본화해 이산 푸리에 변환을 하면 어느 주파수 성분이 얼마나 들어 있는지가 봉우리로 드러납니다.</figcaption>
+      <img src="fig-concept.png" alt="가정 — y = xʳ Σ aₙxⁿ → 지표 방정식 — r² − ν² = 0, r = ±ν → 결과 — 베셀 함수 J_ν(x)" loading="lazy">
+      <figcaption>특이점에서는 급수 앞에 xʳ 을 붙여 풀고, 베셀 방정식에서는 지표 방정식이 r = ±ν 를 주어 베셀 함수가 나옵니다.</figcaption>
     </figure>
     <figure class="note-figure fig-plan">
-      <img src="fig-plan.png" alt="수업 지도: 푸리에 변환과 이산 푸리에 변환" loading="lazy">
+      <img src="fig-plan.png" alt="수업 지도: 프로베니우스 방법과 베셀 함수" loading="lazy">
       <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
     </figure>
-<h2 id="이론-1교시-푸리에-변환과-스펙트럼">이론 1교시 · 푸리에 변환과 스펙트럼</h2>
-<p>푸리에 급수는 주기 함수를 기본 주파수의 정수배 성분으로 나눈다. 주기를 한없이 늘리면 주파수 간격이 0 으로 줄어 합이 적분이 된다. 이것이 <strong>푸리에 변환</strong>이다.</p>
-<pre><code>F(ω) = ∫ f(t) e^(−iωt) dt,   f(t) = (1/2π) ∫ F(ω) e^(iωt) dω
-</code></pre>
-<p>e^(−iωt) = cos ωt − i sin ωt 이므로 F(ω) 의 실수부는 코사인 성분, 허수부는 사인 성분의 크기다. |F(ω)| 를 <strong>스펙트럼</strong>이라 하고, f 를 시간 영역, F 를 주파수 영역의 표현이라 한다. 두 표현은 같은 정보를 담는다.</p>
-<p>t ≥ 0 에서 f(t) = e^(−at) (a &gt; 0), t &lt; 0 에서 0 이면 F(ω) = 1/(a + iω) 다. 6주차의 라플라스 변환 1/(s + a) 에 s = iω 를 넣은 것과 같다. 7주차의 전달 함수 H(s) 에 s = iω 를 넣은 H(iω) 가 주파수 응답이고, 4주차의 진폭 응답은 그 크기다. 폭 2a, 높이 1 인 사각 펄스의 변환은 2 sin(ωa)/ω 다. 펄스가 짧을수록 스펙트럼이 넓게 퍼진다.</p>
-<h2 id="이론-2교시-표본화-dft-에일리어싱">이론 2교시 · 표본화, DFT, 에일리어싱</h2>
-<p>컴퓨터는 신호를 <strong>표본화 주파수</strong> fs 로 끊어 x[n] = x(n/fs) 만 저장한다. <strong>표본화 정리</strong>는 신호에 fs/2 이상의 성분이 없으면 표본만으로 원래 신호가 정해진다고 말한다. fs/2 를 나이퀴스트 주파수라 한다.</p>
-<p>표본 N개에 대한 <strong>이산 푸리에 변환</strong>(DFT)과 역변환은 다음과 같다.</p>
-<pre><code>X[k] = Σ x[n] e^(−2πi·kn/N),   x[n] = (1/N) Σ X[k] e^(2πi·kn/N),   n, k = 0, …, N − 1
-</code></pre>
-<p>k번 칸은 주파수 k·fs/N 을 나타내고, 칸 사이 간격 fs/N 이 주파수 분해능이다. 실수 신호에서는 X[N − k] 가 X[k] 의 켤레이므로 절반(k ≤ N/2)만 보면 된다. 진폭 A 인 사인파가 정확히 k번 칸의 주파수에 있으면 |X[k]| = N·A/2 이므로 진폭은 2|X[k]|/N 로 읽는다. 주파수가 칸 사이에 있으면 에너지가 여러 칸으로 번진다(누설). 정의대로 계산하면 곱셈이 N² 회 들고, 고속 푸리에 변환(FFT)은 같은 결과를 N log N 에 비례하는 횟수로 얻는다.</p>
-<p>fs/2 를 넘는 성분은 사라지지 않고 낮은 주파수로 접혀 보인다. 이것이 <strong>에일리어싱</strong>이다. fs = 32 Hz 일 때 sin(2π·20·n/32) = −sin(2π·12·n/32) 이므로 표본만 보면 20 Hz 와 12 Hz 를 구별할 수 없다. 일반적으로 주파수 f 는 fs 의 정수배만큼 떨어진 주파수, 그리고 그 부호를 바꾼 주파수와 같은 표본을 만든다. 그래서 표본화하기 전에 fs/2 이상을 걸러 낸다.</p>
+<h2 id="이론-1교시-프로베니우스-방법">이론 1교시 · 프로베니우스 방법</h2>
+<p>9주차의 급수는 정상점에서만 통한다. x²y″ + x·b(x)y′ + c(x)y = 0 처럼 y″ 의 계수가 x = 0 에서 0 이 되지만 b 와 c 는 전개되는 점을 <strong>정칙 특이점</strong>이라 한다. 여기서는 해가 x = 0 에서 발산하거나 분수 거듭제곱을 가질 수 있으므로 급수 앞에 xʳ 을 붙여 y = xʳ Σ aₙxⁿ (a₀ ≠ 0) 으로 놓는다. 이것이 <strong>프로베니우스 방법</strong>이다.</p>
+<p>대입해서 가장 낮은 차수 xʳ 의 계수를 0 으로 두면 r 에 관한 이차방정식 r(r − 1) + b(0)r + c(0) = 0 이 나온다. 이것이 <strong>지표 방정식</strong>이고 두 근이 해의 앞머리 거듭제곱을 정한다. 큰 근으로는 언제나 급수해 하나를 얻는다. 두 근의 차가 정수이면 작은 근의 급수가 만들어지지 않을 수 있고, 그때 둘째 해에는 ln x 항이 들어간다.</p>
+<p><strong>베셀 방정식</strong> x²y″ + xy′ + (x² − ν²)y = 0 은 원통 좌표에서 파동·열 방정식(13–14주차)을 변수분리하면 반지름 방향에 나온다. b(0) = 1, c(0) = −ν² 이므로 지표 방정식은 r² − ν² = 0, r = ±ν 다. r = ν 를 넣으면 홀수 차수의 계수는 0 이고 짝수 차수는 a₂ₘ = −a₂ₘ₋₂ / (4m(m + ν)) 를 따른다.</p>
+<h2 id="이론-2교시-베셀-함수">이론 2교시 · 베셀 함수</h2>
+<p>a₀ 를 관례대로 정하면 <strong>제1종 베셀 함수</strong> J_ν(x) = Σ (−1)ᵐ / (m! Γ(m+ν+1)) · (x/2)^(2m+ν) (m = 0, 1, 2, …) 를 얻는다. Γ 는 계승을 넓힌 감마 함수로 정수에서 Γ(n+1) = n! 이다. J₀(0) = 1 이고 n ≥ 1 이면 Jₙ(0) = 0 이다. 급수는 모든 x 에서 수렴하지만, x 가 크면 큰 항들이 서로 지워지므로 항을 넉넉히 더해야 한다.</p>
+<figure class="note-figure">
+  <img src="graph-bessel-j.png" alt="0 에서 15 까지 그린 J0, J1, J2. 진폭이 줄어드는 진동이고 J0 의 영점 2.4048, 5.5201, 8.6537, 11.7915 가 표시되어 있다." loading="lazy">
+  <figcaption>제1종 베셀 함수 J₀, J₁, J₂ 와 J₀ 의 영점. 사인·코사인과 달리 진폭이 줄고 영점 간격이 일정하지 않다.</figcaption>
+</figure>
+
+<p>그래프는 감쇠하는 진동처럼 보인다. x 가 크면 J_ν(x) ≈ √(2/(πx)) cos(x − π/4 − νπ/2) 이어서 진폭은 1/√x 로 줄고 영점 사이의 간격은 π 에 가까워진다. J₀ 의 영점은 2.4048, 5.5201, 8.6537, … 이다. 차수가 다른 함수는 <strong>점화식</strong> J_(ν−1) + J_(ν+1) = (2ν/x) J_ν 와 J₀′ = −J₁ 로 이어진다. 정수 차수에는 적분 표현 Jₙ(x) = (1/π) ∫₀^π cos(nτ − x sin τ) dτ 도 있다.</p>
+<p>ν 가 정수이면 r = −ν 의 급수는 J_ν 와 독립인 해를 주지 않는다. 둘째 해가 <strong>제2종 베셀 함수</strong> Y_ν(x) 이고 ln x 항 때문에 x → 0 에서 −∞ 로 발산한다. 일반해는 y = c₁J_ν + c₂Y_ν 인데, 원판의 중심처럼 x = 0 이 영역에 들어 있고 해가 유한해야 하면 c₂ = 0 이다.</p>
+<figure class="note-figure">
+  <img src="graph-bessel-y.png" alt="0 에서 15 까지 그린 Y0, Y1, Y2. x 가 0 에 가까워지면 음의 무한대로 내려가고 그 밖에서는 감쇠 진동한다." loading="lazy">
+  <figcaption>제2종 베셀 함수 Y₀, Y₁, Y₂. x → 0 에서 발산하므로 중심을 포함하는 문제에서는 쓰지 않는다.</figcaption>
+</figure>
+
+<p>가장자리가 고정된 반지름 a 의 원형 막이 중심에 대해 대칭으로 진동하면 모양은 J₀(αₖ r/a) 이고 αₖ 는 J₀ 의 k번째 영점이다. 가장자리 r = a 에서 변위가 0 이어야 하기 때문이다. 진동수는 αₖ 에 비례하므로 둘째·셋째 모드의 진동수는 첫째의 5.5201/2.4048 = 2.295배, 8.6537/2.4048 = 3.599배다. 현의 배음(14주차)이 2배, 3배인 것과 달리 정수배가 아니다.</p>
+<figure class="note-figure">
+  <img src="graph-drum.png" alt="반지름 0 에서 1 까지 그린 원형 막의 축대칭 모드 세 개. 모두 가장자리에서 0 이고 모드 번호만큼 마디 원이 있다." loading="lazy">
+  <figcaption>원형 막의 축대칭 모드 J₀(αₖ r). 모드 k 는 가장자리를 포함해 마디 원이 k개다.</figcaption>
+</figure>
+
 <h2 id="판서-예제">판서 예제</h2>
 <ol>
-<li>f(t) = e^(−t) (t ≥ 0) 의 F(2) = 1/(1 + 2i) = (1 − 2i)/5 = 0.2 − 0.4i, |F(2)| = 1/√5 ≈ 0.447. 수치 적분은 0.1999 − 0.4002i 다.</li>
-<li>x = (1, 0, −1, 0) 의 DFT (N = 4). X[0] = 1 − 1 = 0, X[1] = 1 − e^(−iπ) = 2, X[2] = 1 − e^(−2πi) = 0, X[3] = 1 − e^(−3πi) = 2. 결과는 (0, 2, 0, 2) 이고 X[3] 은 X[1] 의 켤레다.</li>
-<li>fs = 32 Hz, N = 32 이면 칸 간격은 1 Hz 다. x(t) = sin(2π·3t) + 0.5 sin(2π·7t) 의 DFT 는 |X[3]| = 32·1/2 = 16, |X[7]| = 32·0.5/2 = 8 이고 나머지 칸(k ≤ 16)은 0 이다. 진폭으로 읽으면 1.0 과 0.5 다.</li>
-<li>같은 신호에서 Σ x[n]² = 32·(1²/2 + 0.5²/2) = 20 이고 (1/N) Σ |X[k]|² = (16² + 8² + 8² + 16²)/32 = 20 이다(파세발).</li>
-<li>fs = 32 Hz 에서 나이퀴스트 주파수는 16 Hz 다. 20 Hz 사인파를 표본화하면 32 − 20 = 12 Hz 칸에 진폭 1 인 봉우리가 생긴다.</li>
+<li>베셀 방정식에 y = xʳ Σ aₙxⁿ 을 넣으면 xʳ 의 계수는 (r(r−1) + r − ν²) a₀ = (r² − ν²) a₀ 이므로 r = ±ν. ν = 0 이면 중근 r = 0 이다.</li>
+<li>J₀ 의 급수 1 − x²/4 + x⁴/64 − x⁶/2304 + … 에 x = 1 을 넣으면 1 − 0.25 + 0.015625 − 0.000434 = 0.76519. 표의 J₀(1) = 0.76520.</li>
+<li>x = 3 에서 J₀ + J₂ = −0.26005 + 0.48609 = 0.22604, (2/3)·J₁ = (2/3)·0.33906 = 0.22604. 점화식이 성립한다.</li>
+<li>큰 x 근사: x = 10 에서 √(2/(10π)) cos(10 − π/4) = −0.24676, 급수로 구한 J₀(10) = −0.24594.</li>
+<li>원형 막의 첫 세 축대칭 모드의 진동수 비는 1 : 2.295 : 3.599 다. J₀ 의 영점 사이의 간격은 3.1153, 3.1336 으로 π = 3.1416 에 가까워진다.</li>
 </ol>
     </article>
     </div>
@@ -102,11 +115,11 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-푸리에-변환과-스펙트럼">이론 1교시 · 푸리에 변환과 스펙트럼</a></li><li><a href="#이론-2교시-표본화-dft-에일리어싱">이론 2교시 · 표본화, DFT, 에일리어싱</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프로베니우스-방법">이론 1교시 · 프로베니우스 방법</a></li><li><a href="#이론-2교시-베셀-함수">이론 2교시 · 베셀 함수</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
       </section>
     </aside>
   </div>
-  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="푸리에 급수">← 9주차</a><a href="../week11/session1_theory.html" title="편미분방정식 1: 열 방정식">11주차 →</a></nav></div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="급수해와 르장드르 다항식">← 9주차</a><a href="../week11/session1_theory.html" title="푸리에 급수">11주차 →</a></nav></div>
   <footer class="site-foot">
     공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
   </footer>
