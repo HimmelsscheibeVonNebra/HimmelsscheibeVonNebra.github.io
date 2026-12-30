@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 보상으로 설계 비교: 양식장의 산소 펌프 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="SRN과 보상: 서버실의 전기요금과 위약금">← 8주차</a><a href="../week10/session1_theory.html" title="과도해석과 누적 보상: 축제의 이동식 발전기">10주차 →</a></nav>
+    </div>
+    <h1>보상으로 설계 비교: 양식장의 산소 펌프</h1>
+    <div class="lead"><p><strong>범위</strong> — 대안 비교, 다운타임, 고정비와 손해를 합친 비용, 갈림점. 8주차의 보상을 여러 설계에 똑같이 적용해 결정까지 간다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>예비 장비가 있는 설계를 Petri net 으로 옮기고 상태를 모두 적는다.</li>
+        <li>여러 설계를 같은 보상으로 재어 다운타임과 한 달 비용을 비교한다.</li>
+        <li>비용이 뒤집히는 손해의 크기를 구하고, 결정이 어떤 가정에 기대는지 말한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="설계 — 예비 펌프 또는 빠른 수리 → 지표 — 멈춘 시간 × 손해 + 고정비 → 결정 — 비용이 뒤집히는 점" loading="lazy">
+      <figcaption>두 설계를 같은 보상으로 재면 어느 쪽이 싼지가 손해의 크기에 따라 갈리는 점을 찾을 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 보상으로 설계 비교: 양식장의 산소 펌프" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-새벽-세-시의-알람">오늘의 시나리오 · 새벽 세 시의 알람</h2>
+<p>바닷가의 육상 양식장. 수조에 산소를 넣는 펌프 두 대가 밤낮으로 돈다. 새벽 세 시, 2번 펌프가 멈췄다는 알람이 주인을 깨웠다. 한 대로도 물고기는 버티지만 먹이를 덜 먹어 시간당 1만 원쯤 손해다. 남은 한 대마저 멈추면 물고기가 죽기 시작한다. 손해는 시간당 350만 원으로 본다.</p>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="수조 위의 펌프 두 대 가운데 2번이 멈췄고 주인이 두 가지 제안을 바라보고 있다." loading="lazy">
+  <figcaption>돌던 펌프 두 대 가운데 하나가 멈췄다. 다음 달부터 무엇에 돈을 쓸지 정해야 한다.</figcaption>
+</figure>
+
+<p>펌프는 도는 동안 평균 1000시간에 한 번 고장 나고, 수리 기사 한 명이 고치는 데 평균 30시간이 걸린다. 이튿날 주인은 제안 두 가지를 받았다. <strong>예비 펌프</strong>를 한 달 60만 원에 들여놓거나, 한 달 30만 원을 내고 수리 시간을 평균 10시간으로 줄이는 <strong>빠른 수리</strong> 계약을 맺는 것이다. "어느 쪽에 돈을 써야 하는가?" 수치는 모두 수업용으로 꾸민 것이다.</p>
+<h2 id="이론-1교시-설계를-그물로-옮기고-같은-자로-잰다">이론 1교시 · 설계를 그물로 옮기고 같은 자로 잰다</h2>
+<p><strong>예비가 있는 그물.</strong> <code>Run</code> 은 도는 펌프, <code>Spare</code> 는 꺼 둔 채 기다리는 펌프, <code>Broken</code> 은 고장 난 펌프다. <code>Slot</code> 은 펌프가 빠져 비어 있는 자리다. <code>Fail</code> 이 발화하면 토큰이 <code>Broken</code> 과 <code>Slot</code> 에 하나씩 놓인다. 예비와 빈 자리가 함께 있으면 즉시 전이 <code>Start</code> 가 곧바로 발화해 예비를 켠다. 고친 펌프는 <code>Spare</code> 로 돌아가고, 빈 자리가 있으면 바로 켜진다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="Run 에 토큰 둘, Spare 에 토큰 하나가 있고 Broken 과 Slot 은 빈 Petri net. 위쪽에 즉시 전이 Start 가 있다." loading="lazy">
+  <figcaption>예비 펌프를 사지 않는 설계는 Spare 의 처음 토큰만 0 으로 바꾸면 된다.</figcaption>
+</figure>
+
+<p>그물 하나로 네 설계를 모두 적을 수 있다는 점이 중요하다. 바꾸는 것은 예비 펌프의 수와 수리 시간, 두 개뿐이다. 나머지가 모두 같아야 결과의 차이를 그 두 가지 탓으로 돌릴 수 있다.</p>
+<figure class="note-figure">
+  <img src="graph-tokengame.png" alt="고장이 두 번 나고 수리가 한 번 끝날 때까지의 네 장면. 첫 고장에서는 예비가 바로 켜진다." loading="lazy">
+  <figcaption>첫 고장은 예비가 메워 Run 이 둘 그대로다. 둘째 고장부터 빈 자리가 남는다.</figcaption>
+</figure>
+
+<p><strong>꺼 둔 펌프는 늙지 않는다.</strong> <code>Fail</code> 의 율은 <code>#Run/1000</code> 이다. 예비는 <code>Spare</code> 에 있는 동안 고장 나지 않는다고 본다. 이런 예비를 냉대기(cold standby)라 한다. 고장 난 대수가 하나 늘 때마다 상태가 한 칸씩 오른쪽으로 가므로 상태는 한 줄로 늘어선다.</p>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="위는 예비 펌프 설계의 네 상태, 아래는 빠른 수리 설계의 세 상태. 전이율과 장기 확률이 적혀 있다." loading="lazy">
+  <figcaption>예비 펌프는 한 칸을 더 만들고, 빠른 수리는 되돌아오는 화살표를 세 배로 키운다.</figcaption>
+</figure>
+
+<p>이웃한 상태의 흐름이 같다는 식에서 비율이 나온다. <code>r = 수리 평균/1000</code> 이라 하면</p>
+<pre><code>예비 없음:  2대 : 1대 : 0대              = 1 : 2r : 2r²
+예비 하나:  2대+예비 : 2대 : 1대 : 0대   = 1 : 2r : 4r² : 4r³
+</code></pre>
+<p>예비가 없으면 두 번 겹친 고장으로 모두 멈춘다. 예비가 있으면 세 번 겹쳐야 한다. 그래서 <code>r</code> 의 제곱이 세제곱으로 바뀐다. 빠른 수리는 제곱은 그대로 두고 <code>r</code> 을 0.03 에서 0.01 로 줄인다.</p>
+<p><strong>다운타임으로 읽는다.</strong> 확률 0.0001 은 느낌이 오지 않는다. 1년 8760시간을 곱해 시간으로 바꾼다.</p>
+<figure class="note-figure">
+  <img src="graph-downtime.png" alt="네 설계에서 한 대만 도는 시간과 두 대 다 멈춘 시간을 1년 기준으로 나타낸 막대." loading="lazy">
+  <figcaption>둘 가운데 하나만 골라도 전면 정지는 한 해 14.9시간에서 2시간 아래로 줄어든다.</figcaption>
+</figure>
+
+<p>전면 정지는 예비 펌프가 0.89시간, 빠른 수리가 1.72시간이다. 한 대만 도는 시간은 예비 펌프가 29.7시간, 빠른 수리가 171.7시간이다. 두 지표 모두 예비 펌프가 낫다. 그런데 예비 펌프는 값이 두 배다. 시간만으로는 결정할 수 없다.</p>
+<h2 id="이론-2교시-모두-돈으로-바꾸고-갈림점을-찾는다">이론 2교시 · 모두 돈으로 바꾸고 갈림점을 찾는다</h2>
+<p>한 달을 720시간으로 놓고 비용을 하나의 식으로 쓴다. <code>X</code> 는 두 대 다 멈췄을 때 시간당 손해다.</p>
+<pre><code>한 달 비용 = 고정비 + 720 × (1만 원 × P(1대) + X × P(0대))
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-costs.png" alt="네 설계의 한 달 비용을 고정비, 한 대만 돌 때의 손해, 전면 정지의 손해로 나눈 막대." loading="lazy">
+  <figcaption>지금 그대로는 고정비가 0 이지만 한 달 468만 원으로 가장 비싸다. 나머지 셋은 88만에서 94만 원 사이에 모여 있다.</figcaption>
+</figure>
+
+<p><code>X = 350만</code> 일 때 예비 펌프가 88.0만 원으로 가장 싸다. 둘 다 하면 91.3만, 빠른 수리만 하면 93.5만 원이다. 차이가 몇만 원뿐이니 <code>X</code> 를 어림한 값이 조금만 틀려도 순위가 바뀔 수 있다. 그래서 답 하나를 내는 대신 <strong>언제 뒤집히는지</strong>를 구한다.</p>
+<p>비용은 <code>X</code> 의 일차식이다. 설계마다 직선 하나가 나온다. 세로축과 만나는 값은 고정비와 작은 손해이고, 기울기는 한 달의 전면 정지 시간이다. 두 직선이 만나는 점이 <strong>갈림점</strong>(break-even point)이다.</p>
+<pre><code>예비 펌프:  60 + 2.437 + 0.07310·X
+빠른 수리:  30 + 14.115 + 0.14115·X          (단위: 만 원)
+같아지는 곳:  X = (62.437 − 44.115) / (0.14115 − 0.07310) = 269
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-breakeven.png" alt="전면 정지의 손해에 따른 네 설계의 비용 직선. 269와 396에서 가장 싼 설계가 바뀐다." loading="lazy">
+  <figcaption>가장 아래에 있는 직선이 그때의 답이다. 손해가 커질수록 기울기가 작은 설계로 옮겨 간다.</figcaption>
+</figure>
+
+<p>손해가 시간당 269만 원보다 작으면 빠른 수리, 396만 원보다 크면 둘 다, 그 사이면 예비 펌프다. 새끼 물고기를 키우는 철이라 <code>X</code> 가 200만 원이면 빠른 수리로 충분하다. 출하를 앞두고 500만 원이 되면 둘 다 하는 쪽이 싸다. 주인이 정확히 알아야 할 것은 <code>X</code> 자체가 아니라 <code>X</code> 가 269 와 396 사이에 있는지다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>지금 그대로일 때 <code>r = 0.03</code> 이다. 비율 <code>1 : 0.06 : 0.0018</code>, 합 1.0618 이므로 전면 정지 확률은 0.00169523, 한 해 14.85시간이다.</li>
+<li>예비 펌프: 비율 <code>1 : 0.06 : 0.0036 : 0.000108</code>, 합 1.063708. 한 대만 돌 확률은 0.00338439, 전면 정지 확률은 0.000101532 다. 한 달 비용은 <code>60 + 720 × (0.00338439 + 350 × 0.000101532) = 88.02</code>만 원이다.</li>
+<li>빠른 수리: <code>r = 0.01</code>, 비율 <code>1 : 0.02 : 0.0002</code>, 합 1.0202. 확률은 0.0196040 과 0.000196040 이고 비용은 <code>30 + 720 × (0.0196040 + 350 × 0.000196040) = 93.52</code>만 원이다.</li>
+<li>두 대 다 멈추는 일은 얼마나 자주 시작되는가. 한 대만 돌 확률에 1/1000 을 곱한다. 예비 펌프는 한 해 0.0296번, 빠른 수리는 0.1717번이다. 정지 시간을 횟수로 나누면 한 번의 길이가 30시간과 10시간으로 수리 평균과 같다.</li>
+<li>Mercury 의 <a href="model.mry">model.mry</a> 로 네 설계의 손해를 풀면 예비 펌프가 28.02, 빠른 수리가 63.52만 원이다. 고정비를 더하면 위와 같다. 확률이 0.0001 이고 여기에 350만을 곱하므로 풀이의 작은 오차도 커진다. 그래서 스크립트는 이 모델에서 더 정밀했던 <code>iterative</code> 방법을 쓴다.</li>
+</ol>
+<h2 id="깊이-보기-이-결정은-무엇에-기대고-있는가">깊이 보기 · 이 결정은 무엇에 기대고 있는가</h2>
+<p>갈림점은 손해 <code>X</code> 만 움직여서 구했다. 고장 간격 1000시간도 어림한 값이다. 두 값을 함께 움직이며 가장 싼 설계를 칠하면 지도가 된다.</p>
+<figure class="note-figure">
+  <img src="graph-map.png" alt="가로축은 펌프의 고장 간격, 세로축은 전면 정지의 손해. 네 설계가 가장 싼 영역이 색으로 나뉘어 있다." loading="lazy">
+  <figcaption>오늘의 양식장은 예비 펌프 영역에 있지만 경계가 가깝다.</figcaption>
+</figure>
+
+<p>펌프가 낡아 고장 간격이 500시간이 되면 이야기가 달라진다. 전면 정지 확률이 예비 펌프 0.000761, 빠른 수리 0.000769 로 거의 같아지고, 둘 다 하는 설계가 한 달 98.9만 원으로 다른 것의 절반도 되지 않는다. <code>4r³</code> 은 <code>r</code> 이 커지면 <code>2r²</code> 보다 빠르게 커지므로 고장이 잦을수록 예비 하나의 이점이 줄어든다. 고장 간격이 2000시간이면 빠른 수리가 49.6만 원으로 가장 싸다. 지도에서 고장 간격 약 816시간, 손해 약 209만 원인 곳에 세 설계가 만난다.</p>
+<p>손해를 재는 자를 바꿔도 결론이 움직인다. 시간당 손해는 정지 시간의 합만 본다. 그런데 물고기는 산소 없이 두 시간쯤 버티고 그다음에 한꺼번에 죽는다고 하자. 그러면 중요한 것은 <strong>두 시간을 넘는 정지가 몇 번인가</strong>다.</p>
+<figure class="note-figure">
+  <img src="graph-episodes.png" alt="정지의 길이 t 보다 긴 정지가 100년에 몇 번 있는지. 빠른 수리의 곡선이 예비 펌프보다 훨씬 위에 있다." loading="lazy">
+  <figcaption>두 시간을 넘는 정지는 100년에 예비 펌프 2.8번, 빠른 수리 14.1번이다.</figcaption>
+</figure>
+
+<p>정지 시간의 합은 1.9배 차이인데 위험한 정지의 횟수는 5배 차이다. 빠른 수리는 정지를 짧게 하지만 10시간도 물고기에게는 길다. 이 자로 재면 예비 펌프를 고를 이유가 더 뚜렷하다. 반대로 물고기가 하루를 버틴다면 두 곡선이 거의 만난다. 지표를 고르는 일이 곧 설계를 고르는 일이 된다.</p>
+<p>주인에게 줄 답은 이렇다. 예비 펌프를 들여놓는다. 단, 펌프가 낡아 고장이 잦아지거나 출하를 앞두고 손해가 시간당 400만 원에 이르면 빠른 수리 계약도 더한다.</p>
+<p>모델이 뺀 것 가운데 가장 큰 것은 정전이다. 전기가 끊기면 예비까지 함께 멈춘다. 한 달에 평균 0.1시간만 정전이어도 손해가 35만 원씩 어느 설계에나 더해진다. 순위는 거의 그대로지만, 예비 펌프보다 비상 발전기가 먼저일 수 있다. 예비가 늘 바로 켜진다고 놓은 것도 낙관적이다. 오래 꺼 둔 펌프는 가끔 켜지지 않는다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 예비 펌프도 늘 함께 돌려 두면 더 안전하다 → 실제로는 두 대로 충분할 때 셋을 함께 돌리면 셋이 모두 닳는다. 비율이 <code>1 : 0.09 : 0.0054 : 0.000162</code> 가 되어 전면 정지 확률이 0.000101532 에서 0.000147869 로 1.46배가 되고, 비용은 100.8만 원으로 빠른 수리보다 비싸진다.</li>
+<li><strong>오해</strong> 수리를 세 배 빠르게 하면 전면 정지도 3분의 1이 된다 → 실제로는 14.85시간에서 1.72시간으로 약 9분의 1이 된다. 두 고장이 겹쳐야 멈추므로 <code>r</code> 의 제곱으로 줄어든다.</li>
+<li><strong>오해</strong> 가장 덜 멈추는 설계가 가장 좋은 설계다 → 실제로는 둘 다 하면 정지가 한 해 0.034시간으로 가장 짧지만, 손해가 시간당 200만 원이면 한 달 90.9만 원으로 빠른 수리의 72.3만 원보다 비싸다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>둘 다 하는 설계의 네 상태 비율을 적고 전면 정지 확률과 한 해 정지 시간을 구하라.</li>
+<li>빠른 수리가 지금 그대로보다 싸지는 <code>X</code> 는 얼마부터인가. 지금 그대로의 직선은 <code>40.686 + 1.22057·X</code> 다.</li>
+<li>전면 정지 한 번마다 길이와 상관없이 <code>L</code>만 원의 손해가 난다고 하자. 시간당 350만 원 대신 이 손해를 쓰면 예비 펌프와 빠른 수리는 <code>L</code> 이 얼마일 때 비용이 같은가. 한 달 정지 횟수는 0.00243676 과 0.0141149 다.</li>
+<li>설계가 여러 개일 때 <code>X</code> 를 0 에서 키워 가면 가장 싼 설계는 기울기가 작은 쪽으로만 바뀌고, 한 번 물러난 설계는 다시 가장 싸지지 않음을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>r = 0.01</code> 이므로 <code>1 : 0.02 : 0.0004 : 0.000004</code>, 합 1.020404 다. 전면 정지 확률은 0.00000392, 한 해 0.0343시간이다. 2. <code>44.115 + 0.14115·X = 40.686 + 1.22057·X</code> 에서 <code>X = 3.18</code>만 원이다. 손해가 시간당 3만 2천 원만 되어도 계약이 이득이다. 3. <code>62.437 + 0.00243676·L = 44.115 + 0.0141149·L</code> 에서 <code>L</code> 은 약 1569만 원이다. 한 번의 사고가 이보다 비싸면 예비 펌프가 낫다. 4. 비용은 모두 <code>X</code> 의 직선이다. 어떤 <code>X</code> 에서 설계 가가 가장 싸다가 그 뒤 설계 나가 더 싸졌다면, 그 사이에 나의 비용이 가보다 덜 늘었으므로 나의 기울기가 더 작다. 두 직선의 차는 일차식이라 부호가 한 번만 바뀐다. 따라서 그 뒤로는 나가 늘 가보다 싸고, 가가 다시 가장 싸질 수 없다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-새벽-세-시의-알람">오늘의 시나리오 · 새벽 세 시의 알람</a></li><li><a href="#이론-1교시-설계를-그물로-옮기고-같은-자로-잰다">이론 1교시 · 설계를 그물로 옮기고 같은 자로 잰다</a></li><li><a href="#이론-2교시-모두-돈으로-바꾸고-갈림점을-찾는다">이론 2교시 · 모두 돈으로 바꾸고 갈림점을 찾는다</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-이-결정은-무엇에-기대고-있는가">깊이 보기 · 이 결정은 무엇에 기대고 있는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="SRN과 보상: 서버실의 전기요금과 위약금">← 8주차</a><a href="../week10/session1_theory.html" title="과도해석과 누적 보상: 축제의 이동식 발전기">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

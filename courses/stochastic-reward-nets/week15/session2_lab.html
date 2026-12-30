@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 유한 용량 대기열: 휴게소의 전기차 충전기 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="지수와 Erlang: 노트북 수리점의 이틀 약속">← 14주차</a><a href="../week16/session2_lab.html" title="민감도와 오류 진단: 약국의 조제 로봇">16주차 →</a></nav>
+    </div>
+    <h1>유한 용량 대기열: 휴게소의 전기차 충전기</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">122줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""15회차 실습 · 휴게소의 전기차 충전기 — 자리가 다 차면 지나가는 차를 세고, 기다린 시간과 저울질한다."""</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">ARRIVE = 40.0       # 차가 오는 평균 간격 (분)</span>
+<span class="ln">CHARGE = 30.0       # 한 대를 충전하는 평균 시간 (분)</span>
+<span class="ln">CHARGERS = 1        # 충전기 수</span>
+<span class="ln">SPACES = 3          # 충전 자리까지 합친 전체 자리 수 K</span>
+<span class="ln">OPEN = 16 * 60      # 하루 영업시간 (분)</span>
+<span class="ln">SEED = 15</span>
+<span class="ln"> </span>
+<span class="ln"># 전이: 이름, 입력, 출력, 억제, 평균 지연(None 이면 즉시), 동시에 일할 수 있는 최대 수</span>
+<span class="ln">PLACES = ("Gate", "Free", "Cars")</span>
+<span class="ln">NET = [("Arrive", {}, {"Gate": 1}, (), ARRIVE, 1),</span>
+<span class="ln">       ("Enter", {"Gate": 1, "Free": 1}, {"Cars": 1}, (), None, 1),</span>
+<span class="ln">       ("PassBy", {"Gate": 1}, {}, ("Free",), None, 1),</span>
+<span class="ln">       ("Charge", {"Cars": 1}, {"Free": 1}, (), CHARGE, CHARGERS)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def moves(m, net):</span>
+<span class="ln">    """marking m 에서 활성인 (이름, 지연, 활성도, 다음 marking). 즉시 전이가 있으면 그것만 돌려준다."""</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for name, ins, outs, stop, delay, servers in net:</span>
+<span class="ln">        if all(m[PLACES.index(p)] &gt;= k for p, k in ins.items()) and not any(m[PLACES.index(p)] for p in stop):</span>
+<span class="ln">            d = min([m[PLACES.index(p)] // k for p, k in ins.items()] + [servers])</span>
+<span class="ln">            out.append((name, delay, d, tuple(m[i] - ins.get(p, 0) + outs.get(p, 0) for i, p in enumerate(PLACES))))</span>
+<span class="ln">    return [o for o in out if o[1] is None] or out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def settle(m, net, fired=()):</span>
+<span class="ln">    """즉시 전이를 모두 발화시켜 시간이 흐르는 marking 까지 간다 (여기서는 갈림이 없다)."""</span>
+<span class="ln">    step = moves(m, net)</span>
+<span class="ln">    if step and step[0][1] is None:</span>
+<span class="ln">        assert len(step) == 1, "즉시 전이 둘이 동시에 활성이다"</span>
+<span class="ln">        return settle(step[0][3], net, fired + (step[0][0],))</span>
+<span class="ln">    return m, fired</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rates(m, net):</span>
+<span class="ln">    """(시간 전이 이름, 율, 즉시 전이까지 끝난 다음 marking, 그때 발화한 즉시 전이)."""</span>
+<span class="ln">    return [(name, d / delay, *settle(nxt, net)) for name, delay, d, nxt in moves(m, net)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def solve(net, spaces):</span>
+<span class="ln">    """상태를 열거하고 정상분포를 구한다. πQ = 0 을 가우스–자이델로 되풀이해 푼다."""</span>
+<span class="ln">    states = [(0, spaces, 0)]</span>
+<span class="ln">    for m in states:</span>
+<span class="ln">        states += [n for _, _, n, _ in rates(m, net) if n not in states]</span>
+<span class="ln">    into = {m: [] for m in states}</span>
+<span class="ln">    out = dict.fromkeys(states, 0.0)</span>
+<span class="ln">    for m in states:</span>
+<span class="ln">        for _, r, n, _ in rates(m, net):</span>
+<span class="ln">            if n != m:                           # 지나간 차는 marking 을 바꾸지 않는다</span>
+<span class="ln">                into[n].append((m, r))</span>
+<span class="ln">                out[m] += r</span>
+<span class="ln">    pi = dict.fromkeys(states, 1.0)</span>
+<span class="ln">    for _ in range(600):</span>
+<span class="ln">        for m in states:</span>
+<span class="ln">            pi[m] = sum(pi[a] * r for a, r in into[m]) / out[m]</span>
+<span class="ln">    total = sum(pi.values())</span>
+<span class="ln">    return {m: p / total for m, p in pi.items()}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def measures(pi, chargers=CHARGERS, arrive=ARRIVE, charge=CHARGE):</span>
+<span class="ln">    lost = sum(p for m, p in pi.items() if m[1] == 0)           # PASTA: 가득 찬 시간의 비율 = 놓친 차의 비율</span>
+<span class="ln">    cars = sum(p * m[2] for m, p in pi.items())</span>
+<span class="ln">    done = sum(p * min(m[2], chargers) for m, p in pi.items()) / charge</span>
+<span class="ln">    stay = cars / done                                           # 리틀의 법칙: 들어온 차가 머문 시간</span>
+<span class="ln">    return {"lost": lost, "cars": cars, "done": done, "stay": stay, "wait": stay - charge, "miss": lost * OPEN / arrive}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(net, spaces, cars, rng):</span>
+<span class="ln">    """토큰 게임. 온 차 가운데 지나간 비율과 가득 찬 시간의 비율을 따로 잰다."""</span>
+<span class="ln">    m, t, full, seen, passed, memo = (0, spaces, 0), 0.0, 0.0, 0, 0, {}</span>
+<span class="ln">    while seen &lt; cars:</span>
+<span class="ln">        if m not in memo:                        # 같은 marking 을 다시 계산하지 않는다</span>
+<span class="ln">            opts = rates(m, net)</span>
+<span class="ln">            memo[m] = opts, [o[1] for o in opts], sum(o[1] for o in opts)</span>
+<span class="ln">        opts, w, total = memo[m]</span>
+<span class="ln">        dt = rng.expovariate(total)</span>
+<span class="ln">        t += dt</span>
+<span class="ln">        full += dt if m[1] == 0 else 0</span>
+<span class="ln">        name, _, m, fired = rng.choices(opts, w)[0]</span>
+<span class="ln">        seen += name == "Arrive"</span>
+<span class="ln">        passed += "PassBy" in fired</span>
+<span class="ln">    return passed / seen, full / t</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">pi = solve(NET, SPACES)</span>
+<span class="ln">print("marking (Gate,Free,Cars)   장기 확률   다음에 일어날 일")</span>
+<span class="ln">for m, p in pi.items():</span>
+<span class="ln">    print(f"   {m}              {p:.6f}   " + ", ".join(f"{n}{'→' + f[0] if f else ''} {60 * r:.1f}/h" for n, r, _, f in rates(m, NET)))</span>
+<span class="ln">base = measures(pi)</span>
+<span class="ln">print(f"\n지나가는 차 {base['lost']:.4f}, 하루 {base['miss']:.2f}대 / 충전 마친 차 시간당 {60 * base['done']:.4f}대")</span>
+<span class="ln">print(f"휴게소에 있는 차 평균 {base['cars']:.4f}대, 머문 시간 {base['stay']:.2f}분, 그 가운데 대기 {base['wait']:.2f}분")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n전체 자리   놓침 비율   하루 놓침   평균 대기(분)")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for k in range(1, 9):</span>
+<span class="ln">    table[k] = measures(solve(NET, k))</span>
+<span class="ln">    print(f"    {k}        {table[k]['lost']:.4f}     {table[k]['miss']:5.2f}대     {table[k]['wait']:6.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">PLANS = {"지금 그대로": (CHARGERS, CHARGE, SPACES), "대기 자리 둘 더": (CHARGERS, CHARGE, SPACES + 2),</span>
+<span class="ln">         "20분 충전기로 교체": (CHARGERS, 20.0, SPACES), "충전기 하나 더": (CHARGERS + 1, CHARGE, SPACES)}</span>
+<span class="ln">print("\n  하루 놓침  대기(분)  개선안")</span>
+<span class="ln">plans = {}</span>
+<span class="ln">for name, (c, charge, k) in PLANS.items():</span>
+<span class="ln">    plans[name] = measures(solve(NET[:3] + [("Charge", {"Cars": 1}, {"Free": 1}, (), charge, c)], k), c, charge=charge)</span>
+<span class="ln">    print(f"  {plans[name]['miss']:5.2f}대    {plans[name]['wait']:5.2f}   {name}")</span>
+<span class="ln"> </span>
+<span class="ln">passed, full = simulate(NET, SPACES, 20000, random.Random(SEED))</span>
+<span class="ln">print(f"\n차 2만 대 흉내: 지나간 차의 비율 {passed:.4f}, 가득 찬 시간의 비율 {full:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">for k in range(1, 9):</span>
+<span class="ln">    assert abs(table[k]["done"] - (1 - table[k]["lost"]) / ARRIVE) &lt; 1e-12        # 들어온 차 = 충전 마친 차</span>
+<span class="ln">    if CHARGERS == 1:</span>
+<span class="ln">        rho = CHARGE / ARRIVE                     # 닫힌 식: π(n) 은 ρⁿ 에 비례한다</span>
+<span class="ln">        assert abs(table[k]["lost"] - rho**k / sum(rho**n for n in range(k + 1))) &lt; 1e-10</span>
+<span class="ln">        if k &gt; 1:                                 # 들어온 차는 자리가 하나 적은 휴게소의 정상분포를 본다</span>
+<span class="ln">            assert abs(table[k]["stay"] - CHARGE * (1 + table[k - 1]["cars"])) &lt; 1e-8</span>
+<span class="ln">assert all(m[1] + m[2] == SPACES for m in pi)</span>
+<span class="ln">assert abs(passed - base["lost"]) &lt; 0.015 and abs(full - base["lost"]) &lt; 0.015</span>
+<span class="ln">print("PASS 정상분포·흐름 균형·흉내가 일치하고, 자리 하나 적은 휴게소로 대기시간을 검산했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">marking (Gate,Free,Cars)   장기 확률   다음에 일어날 일
+   (0, 3, 0)              0.365714   Arrive→Enter 1.5/h
+   (0, 2, 1)              0.274286   Arrive→Enter 1.5/h, Charge 2.0/h
+   (0, 1, 2)              0.205714   Arrive→Enter 1.5/h, Charge 2.0/h
+   (0, 0, 3)              0.154286   Arrive→PassBy 1.5/h, Charge 2.0/h
+
+지나가는 차 0.1543, 하루 3.70대 / 충전 마친 차 시간당 1.2686대
+휴게소에 있는 차 평균 1.1486대, 머문 시간 54.32분, 그 가운데 대기 24.32분
+
+전체 자리   놓침 비율   하루 놓침   평균 대기(분)
+    1        0.4286     10.29대       0.00
+    2        0.2432      5.84대      12.86
+    3        0.1543      3.70대      24.32
+    4        0.1037      2.49대      34.46
+    5        0.0722      1.73대      43.33
+    6        0.0513      1.23대      51.03
+    7        0.0371      0.89대      57.65
+    8        0.0271      0.65대      63.30
+
+  하루 놓침  대기(분)  개선안
+   3.70대    24.32   지금 그대로
+   1.73대    43.33   대기 자리 둘 더
+   1.60대    11.43   20분 충전기로 교체
+   1.18대     2.08   충전기 하나 더
+
+차 2만 대 흉내: 지나간 차의 비율 0.1528, 가득 찬 시간의 비율 0.1535
+PASS 정상분포·흐름 균형·흉내가 일치하고, 자리 하나 적은 휴게소로 대기시간을 검산했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>종이에 상태 0, 1, 2, 3 을 그리고 비율 <code>1 : 0.75 : 0.5625 : 0.421875</code> 에서 장기 확률을 구한다. 거기서 하루에 지나가는 차와 평균 대기를 계산한 뒤, 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 맞춰 본다. 프로그램은 도착할 때마다 즉시 전이까지 발화시켜 상태를 찾고, 정상분포를 구해 네 가지 지표를 읽는다. 끝에서는 차 2만 대를 흉내 내어 지나간 차의 비율과 가득 찬 시간의 비율을 따로 센다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="0대부터 3대까지의 네 상태와 율, 장기 확률." loading="lazy">
+  <figcaption>손으로 그린 그림과 프로그램이 찾은 marking 네 개를 짝지어 본다.</figcaption>
+</figure>
+
+<p>실제 Mercury 로 풀어 보려면 <a href="model.mry">model.mry</a> 를 쓴다. 이 실습의 모형에서는 도착률이 하루 내내 같고 아무도 기다리다 떠나지 않는다. 실제 휴게소는 시간대마다 붐비는 정도가 다르다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>명절처럼 차가 몰리는 날을 본다. <code>ARRIVE</code> 를 25 로 바꾸어 <code>ρ</code> 가 1 을 넘게 하고, 자리 3개와 8개에서 하루에 지나가는 차와 평균 대기를 적어라. 이날에는 대기 자리를 늘리는 일이 쓸모 있는가.</li>
+<li><code>ARRIVE</code> 를 되돌린다. <code>PassBy</code> 의 억제 arc 를 지운다. <code>NET</code> 에서 <code>("Free",)</code> 를 <code>()</code> 로 바꾸면 된다. 실행해서 나온 오류가 어떤 marking 에서 왜 생겼는지 설명하라. Mercury 라면 같은 모델을 어떻게 풀겠는가.</li>
+<li>억제 arc 를 되돌리고 <code>CHARGERS</code> 를 2 로 바꾸어라. 놓치는 차를 하루 0.5대 아래로 하는 가장 작은 자리 수와 그때의 평균 대기를 찾고, 충전기 한 대로 자리만 늘릴 때와 견주어 한 문단으로 써라.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>자리 3개에서는 하루 12.36대가 지나가고 평균 33.63분을 기다린다. 자리 8개에서는 7.94대와 132.73분이다. 하루에 오는 차가 38.4대인데 충전기가 하루에 마칠 수 있는 차는 많아야 32대이므로 6.4대는 자리가 아무리 많아도 놓친다. 칸을 늘려 얻은 4.42대의 값으로 손님은 두 시간 넘게 기다린다. 이런 날에는 충전 능력을 늘려야 한다. 표의 "충전기 하나 더"는 4.95대와 3.70분이다.</li>
+<li><code>즉시 전이 둘이 동시에 활성이다</code>라는 검사에 걸려 멈춘다. 첫 차가 온 marking (1, 3, 0) 에서 빈자리가 있는데도 <code>PassBy</code> 가 열려 <code>Enter</code> 와 다투기 때문이다. Mercury 는 멈추지 않고 가중치에 따라 확률을 나눈다. 둘의 가중치가 같다면 자리가 비어 있어도 온 차의 절반이 지나가는 모델이 되고, 놓치는 비율은 0.1543 이 아니라 0.5168 이 된다. 오류를 알려 주는 검사가 없으면 결과의 크기를 보고 알아채야 한다. 다음 회차의 주제다.</li>
+<li>자리 4개면 충분하다. 하루 0.44대를 놓치고 평균 3.46분을 기다린다. 충전기가 한 대이면 자리를 8개로 늘려도 하루 0.65대를 놓치고 63.30분을 기다린다. 대기 자리는 몰린 차를 잠시 받아 둘 뿐이고, 줄을 줄이는 것은 충전 능력이다. 다만 충전기 두 대가 일하는 비율은 한 대일 때보다 낮으므로, 늘어난 손님이 설치비를 메울지는 따로 따져야 한다.</li>
+</ol>
+<figure class="note-figure">
+  <img src="graph-tradeoff.png" alt="자리 수에 따른 하루 놓친 차와 평균 대기." loading="lazy">
+  <figcaption>과제 1 의 두 결과를 이 그림 위에 찍어 보면 몰리는 날에 두 곡선이 얼마나 위로 올라가는지 보인다.</figcaption>
+</figure>
+
+<h2 id="제출물">제출물</h2>
+<p>과제 1·3 의 표와 과제 2 의 설명. 지훈에게 권하는 개선안 하나와 그 안의 약점 하나를 두세 문장으로 덧붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="지수와 Erlang: 노트북 수리점의 이틀 약속">← 14주차</a><a href="../week16/session2_lab.html" title="민감도와 오류 진단: 약국의 조제 로봇">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

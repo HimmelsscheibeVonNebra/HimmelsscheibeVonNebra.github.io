@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17주차 · 종합 사례 ①: 섬마을 발전소의 정비 인력 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html" aria-current="page"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">17주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session1_theory.html" title="민감도와 오류 진단: 약국의 조제 로봇">← 16주차</a><a href="../week18/session1_theory.html" title="종합 사례 ②: 수강신청 서버의 대기실">18주차 →</a></nav>
+    </div>
+    <h1>종합 사례 ①: 섬마을 발전소의 정비 인력</h1>
+    <div class="lead"><p><strong>범위</strong> — 질문, 모델과 보상, 독립 검증, 해석, 한계의 다섯 단계. 4주차의 자원 토큰, 8주차의 보상, 9주차의 비용 비교를 한 사례에 모아 쓴다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>결정할 질문을 지표와 비용으로 바꾸고, 그 지표를 내는 가장 작은 모델을 만든다.</li>
+        <li>닫힌 식과 흉내 내기로 결과를 따로 확인하고, 두 방법이 각각 무엇을 확인하는지 설명한다.</li>
+        <li>인력 수를 권고하고, 권고가 뒤집히는 조건을 숫자로 적는다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="질문 — 정비사는 몇 명인가 → 모델 — 작동 대수 × 하루의 수요 → 권고 — 두 명, 바뀌는 조건도 함께" loading="lazy">
+      <figcaption>결정할 질문에서 출발해 모델과 검증을 거치고, 그 답이 언제 바뀌는지까지 적어야 권고가 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 종합 사례 ①: 섬마을 발전소의 정비 인력" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-저녁-7시-불-꺼진-골목">오늘의 시나리오 · 저녁 7시, 불 꺼진 골목</h2>
+<p>육지와 전선이 이어지지 않은 섬에 디젤 발전기 네 대가 있다. 한 대가 300 kW 를 낸다. 밤에는 한 대, 낮에는 두 대, 모두가 집에 있는 저녁에는 세 대가 돌아야 한다. 어느 저녁 7시, 3호기를 고치는 중에 4호기가 멈췄다. 두 대로는 600 kW 뿐이라 골목 하나의 전기를 끊었다. 정비사는 한 명이다.</p>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="섬의 발전기 네 대 가운데 두 대는 돌고 한 대는 정비 중, 한 대는 대기 중이다. 집 세 채 가운데 한 채의 불이 꺼졌다." loading="lazy">
+  <figcaption>필요한 전력은 900 kW 인데 두 대가 600 kW 를 낸다. 모자라는 300 kW 만큼 전기를 끊는다.</figcaption>
+</figure>
+
+<p>발전소 소장은 내년 예산을 써야 한다. "정비사를 한 명 더 뽑아야 하는가? 뽑는다면 몇 명까지인가?" 정비사 한 명의 1년 인건비는 6000만 원이고, 섬 운영위원회는 전기 1 kWh 를 대지 못할 때의 손실을 3000원으로 보기로 했다. 고장 간격, 정비 시간, 비용은 모두 수업용으로 정한 값이다.</p>
+<h2 id="이론-1교시-질문을-모델과-보상으로-옮긴다">이론 1교시 · 질문을 모델과 보상으로 옮긴다</h2>
+<p>종합 사례는 다섯 단계로 푼다. 앞의 회차들은 한 단계씩 연습한 것이다.</p>
+<figure class="note-figure">
+  <img src="graph-steps.png" alt="질문, 모델과 보상, 독립 검증, 해석, 한계의 다섯 상자가 화살표로 이어지고 한계에서 질문으로 돌아가는 화살표가 있다." loading="lazy">
+  <figcaption>다섯 단계와 이번 사례의 내용이다. 한계가 답을 바꾸면 앞으로 되돌아간다.</figcaption>
+</figure>
+
+<p><strong>① 질문.</strong> "정전이 줄어드는가"는 답할 필요가 없다. 사람이 늘면 당연히 줄어든다. 소장이 정해야 하는 것은 인력 수 <code>c</code> 이고, 후보는 1, 2, 3, 4 다. 견줄 값은 1년 총비용, 곧 인건비와 정전 손실의 합이다. 손실은 모자란 전력량(kWh)으로 매기므로 모델이 내놓을 지표는 <strong>1년 부족 전력량</strong>이다.</p>
+<p>모자라는 양은 고장만으로 정해지지 않는다. 두 대가 멈춰도 밤이면 아무도 모르고, 저녁이면 골목이 어두워진다. 그래서 모델에 하루의 수요가 들어간다.</p>
+<figure class="note-figure">
+  <img src="graph-demand.png" alt="밤 8시간 300 kW, 낮 12시간 600 kW, 저녁 4시간 900 kW 의 계단 그래프와 발전기 1대부터 4대까지의 출력선." loading="lazy">
+  <figcaption>하루의 수요와 발전기 대수별 출력이다. 네 대 가운데 한 대는 저녁에도 여유분이다.</figcaption>
+</figure>
+
+<p><strong>② 모델.</strong> 그물은 두 조각이다. 왼쪽은 4주차에서 본 모양으로, <code>Up</code> 과 <code>Down</code> 이 발전기를, <code>Crew</code> 가 정비사를 나타낸다. 오른쪽은 토큰 하나가 <code>Night</code>, <code>Day</code>, <code>Eve</code> 를 도는 시계다. 두 조각을 잇는 화살표는 없다. 수요가 많다고 고장이 잦아지지는 않는다는 가정이 여기에 들어 있다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="왼쪽에 Up, Down, Crew 와 Fail, Repair. 오른쪽에 Night, Day, Eve 를 도는 토큰 하나와 시간 전이 세 개." loading="lazy">
+  <figcaption>정비사가 두 명일 때의 처음 marking 이다. 두 조각은 보상에서만 만난다.</figcaption>
+</figure>
+
+<p>작동 대수가 다섯 가지, 수요가 세 가지이므로 marking 은 5 × 3 = 15개다. <code>Fail</code> 의 율은 <code>#Up/500</code>, <code>Repair</code> 의 율은 <code>min(#Down, #Crew)/50</code> 이다.</p>
+<p><strong>② 보상.</strong> marking 마다 모자라는 전력을 보상으로 준다. 식은 <code>300 × max(필요한 대수 − #Up, 0)</code> 이다. 단위가 kW 이므로 장기 평균에 8760시간을 곱하면 1년 부족 전력량이 된다.</p>
+<figure class="note-figure">
+  <img src="graph-reward.png" alt="밤, 낮, 저녁의 세 줄과 4대부터 0대 작동까지의 다섯 칸에 모자라는 kW 를 적은 표." loading="lazy">
+  <figcaption>열다섯 marking 의 보상이다. 전기가 모자라는 칸은 여섯 개뿐이다.</figcaption>
+</figure>
+
+<p>아래는 정비사가 한 명일 때 두 주를 흉내 낸 기록이다. 부족은 이어지지 않고 저녁마다 끊겨 나타난다. 발전기가 그대로 고장 나 있어도 밤이 되면 사라지고 다음 날 저녁에 돌아온다.</p>
+<figure class="note-figure">
+  <img src="graph-timeline.png" alt="두 주 동안 필요한 전력과 낼 수 있는 전력의 계단선. 처음 나흘 동안 빨간 부족 구간이 나타난다." loading="lazy">
+  <figcaption>빨간 넓이가 부족 전력량이다. 한 대만 남은 날에는 낮에도 모자란다.</figcaption>
+</figure>
+
+<h2 id="이론-2교시-검증하고-돈으로-읽는다">이론 2교시 · 검증하고, 돈으로 읽는다</h2>
+<p>두 조각이 서로 영향을 주지 않으므로 확률도 따로 구해 곱하면 된다. 발전기 쪽은 다섯 상태가 한 줄로 늘어선다. 이웃한 상태 사이의 두 흐름이 같다는 조건으로 비율을 차례로 곱한다. <code>r = 50/500 = 0.1</code> 이면</p>
+<pre><code>정비사 1명:  1 : 4r : 12r² : 24r³ : 24r⁴   = 1 : 0.4 : 0.12 : 0.024 : 0.0024   (합 1.5464)
+정비사 2명:  1 : 4r :  6r² :  6r³ :  3r⁴   = 1 : 0.4 : 0.06 : 0.006 : 0.0003   (합 1.4663)
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="4대부터 0대 작동까지 다섯 상태와 전이율, 정비사가 두 명일 때의 장기 확률." loading="lazy">
+  <figcaption>둘째 정비사는 두 대 이상 멈춘 상태에서 나오는 초록 화살표를 두 배로 만든다.</figcaption>
+</figure>
+
+<p>인력을 늘려도 네 대가 다 도는 확률은 0.647 에서 0.683 까지만 오른다. 달라지는 곳은 오른쪽 끝의 드문 상태들이다. 정전은 바로 그곳에서 생긴다.</p>
+<figure class="note-figure">
+  <img src="graph-distribution.png" alt="정비사 1명부터 4명까지 작동 대수별 장기 확률을 로그 눈금으로 그린 막대그래프." loading="lazy">
+  <figcaption>둘째 정비사는 2대 작동, 1대 작동, 0대 작동의 확률을 눈에 띄게 낮춘다. 셋째부터는 1대와 0대 작동만 조금 낮춘다.</figcaption>
+</figure>
+
+<p><strong>③ 독립 검증.</strong> 실습의 해석기는 15개 상태의 연립방정식을 푼다. 이 값을 세 가지로 따로 확인한다. 첫째, 위의 비율에 하루의 시간 비율을 곱한 <strong>닫힌 식</strong>과 같아야 한다. 둘째, 고장 건수와 정비 완료 건수가 같아야 한다. 셋째, 발전기를 직접 흉내 낸다. 이때 수요는 토큰의 지수분포 시계를 쓰지 않고 정확히 24시간마다 되풀이되게 한다. 닫힌 식은 계산 실수를, 흉내 내기는 "하루의 길이를 지수분포로 바꿔도 되는가"라는 모델의 가정까지 확인한다.</p>
+<figure class="note-figure">
+  <img src="graph-check.png" alt="흉내 내기 200번의 1년 부족 전력량 히스토그램과 닫힌 식의 값, 200번의 평균." loading="lazy">
+  <figcaption>한 번의 흉내 내기는 100만 시간을 돌려도 수천 kWh 씩 흔들린다. 200번의 평균은 닫힌 식과 거의 겹친다.</figcaption>
+</figure>
+
+<p><strong>④ 해석.</strong> 정비사 한 명이면 1년에 75,455 kWh 가 모자라 손실이 2억 2636만 원이다. 두 명이면 27,870 kWh, 8361만 원이다. 인건비 6000만 원을 더 쓰고 손실 1억 4275만 원을 줄이므로 남는 장사다. 셋째 정비사가 줄이는 손실은 1050만 원뿐이라 인건비를 갚지 못한다.</p>
+<figure class="note-figure">
+  <img src="graph-cost.png" alt="정비사 1명부터 4명까지 인건비와 정전 손실을 쌓은 막대. 합은 2.86, 2.04, 2.53, 3.13억 원." loading="lazy">
+  <figcaption>총비용은 두 명일 때 2.04억 원으로 가장 작다. 손실 막대는 셋째부터 거의 줄지 않는다.</figcaption>
+</figure>
+
+<p>그런데 3000원이라는 값은 위원회가 정한 것이지 잰 것이 아니다. 그래서 질문을 뒤집는다. "1 kWh 의 손실이 얼마 이상이면 한 명을 더 뽑을 만한가?" 답은 인건비를 줄어드는 전력량으로 나눈 값이다.</p>
+<figure class="note-figure">
+  <img src="graph-marginal.png" alt="한 명을 더 뽑을 때 인건비와 같아지는 1 kWh 손실. 1,261원, 17,149원, 549,767원이며 3000원에 세로선이 있다." loading="lazy">
+  <figcaption>손실을 1,261원과 17,149원 사이로만 보면 답은 두 명이다. 3000원이 정확하지 않아도 결론은 같다.</figcaption>
+</figure>
+
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>정비사가 두 명일 때 1년 부족 전력량을 손으로 구하라. 부족 대수의 평균에 드는 몫은 2대 작동 <code>0.040919 × 1/6 = 0.006820</code>, 1대 작동 <code>0.004092 × (1/2 × 1 + 1/6 × 2) = 0.003410</code>, 0대 작동 <code>0.000205 × (1/3 × 1 + 1/2 × 2 + 1/6 × 3) = 0.000375</code> 다. 합 0.010605 에 300 kW 와 8760시간을 곱하면 27,870 kWh 다.</li>
+<li>둘째 정비사의 손익분기는 <code>60,000,000 ÷ (75,455 − 27,870) = 1,261원</code>, 셋째는 <code>60,000,000 ÷ (27,870 − 24,371) = 17,149원</code> 이다. 둘째 식은 반올림하기 전의 전력량으로 계산한 값이다.</li>
+<li>고장 한 건이 발전기를 멈춰 두는 시간은 멈춘 평균 대수를 고장률로 나눈 것이다. 한 명이면 <code>(4 − 3.5334) ÷ (3.5334/500) = 66.0시간</code> 이고 그 가운데 16.0시간이 정비사를 기다린 시간이다. 두 명이면 50.6시간으로, 기다림은 0.6시간이다.</li>
+<li>정비사 한 명이 일하는 비율은 <code>1 − 1/1.5464 = 0.353</code> 이다. 시간의 65% 는 한가해 보이는데도 둘째 정비사가 필요하다.</li>
+<li>Mercury 로 같은 그물을 풀면 1년 부족 전력량이 75,454.73, 27,869.74, 24,371.00, 24,261.87 kWh 로 닫힌 식과 같다. 스크립트는 <a href="model.mry">model.mry</a> 다.</li>
+</ol>
+<h2 id="깊이-보기-권고가-뒤집히는-곳을-찾는다">깊이 보기 · 권고가 뒤집히는 곳을 찾는다</h2>
+<p><strong>⑤ 한계</strong>는 빠진 것을 나열하는 일로 끝나지 않는다. 빠진 것이 답을 바꾸는지 계산해 본다.</p>
+<p><strong>정비 시간.</strong> 정비 시간과 1 kWh 의 손실을 함께 바꾸며 총비용이 가장 작은 인력을 칠하면 지도가 된다. 지금 자리는 두 명 영역의 안쪽이다. 손실을 3000원에 두면, 정비가 34시간보다 짧아질 때 한 명으로 충분해지고 96시간보다 길어질 때 세 명이 필요해진다.</p>
+<figure class="note-figure">
+  <img src="graph-map.png" alt="가로축 정비 시간, 세로축 1 kWh 의 손실인 평면을 최적 인력 1명부터 4명까지의 영역으로 나눈 지도. 현재 위치는 2명 영역 안이다." loading="lazy">
+  <figcaption>빨간 점이 지금의 조건이다. 점에서 경계까지의 거리가 권고의 여유다.</figcaption>
+</figure>
+
+<p>이 지도는 다른 대안도 보여 준다. 부품을 섬에 쌓아 두어 정비가 25시간으로 줄면 정비사 한 명의 총비용이 1억 971만 원이다. 두 명의 2억 361만 원보다 9390만 원 적다. 부품 창고의 1년 비용이 9390만 원보다 적으면 사람을 더 뽑는 것보다 낫다.</p>
+<p><strong>폭풍.</strong> 지금까지는 고장이 서로 독립이었다. 폭풍이 돌던 발전기를 한꺼번에 세운다고 하자. 폭풍이 1년에 한 번이면 두 명일 때의 부족 전력량이 27,870 에서 50,302 kWh 로 늘어난다. 그래도 최적은 두 명이다. 1년에 2.3번을 넘으면 세 명이 된다. 이때는 이웃한 상태만 오가지 않으므로 비율을 곱하는 닫힌 식을 쓸 수 없고 연립방정식을 푼다.</p>
+<figure class="note-figure">
+  <img src="graph-storm.png" alt="폭풍 횟수에 따른 부족 전력량과 총비용. 정비사 2명과 3명의 총비용 선이 1년 2.3번에서 만난다." loading="lazy">
+  <figcaption>네 대가 함께 멈추는 일이 잦을수록 셋째 정비사가 할 일이 생긴다.</figcaption>
+</figure>
+
+<p><strong>휴가.</strong> 모델의 정비사는 쉬지 않는다. 한 명뿐인 정비사가 두 주 동안 섬을 비우면 부족 전력량이 평소보다 약 31,300 kWh 늘어난다. 이 가운데 12,000 kWh 는 돌아온 뒤 밀린 고장을 고치는 동안에 생긴다. 3000원으로 치면 약 9400만 원으로, 휴가 한 번이 둘째 정비사의 1년 인건비보다 비싸다. 두 명 가운데 한 명이 비우면 약 1,500 kWh, 460만 원이다. 모델이 뺀 이 사실은 권고를 뒤집지 않고 더 단단하게 한다.</p>
+<p>남은 가정도 적어 둔다. 발전기의 나이와 연료비, 교대 근무 규정은 넣지 않았다. 병원처럼 끊으면 안 되는 곳과 가로등을 같은 3000원으로 쳤다. 저녁에 부하가 커서 고장이 잦아진다면 두 조각이 독립이라는 가정이 깨지고, 부족은 여기서 구한 값보다 커진다.</p>
+<p><strong>소장에게 내는 권고문</strong></p>
+<blockquote>
+<p><strong>권고.</strong> 정비사를 두 명으로 늘린다. 1년 총비용은 2억 8636만 원에서 2억 361만 원으로 줄고, 전기가 모자라는 시간은 218시간에서 85시간으로 줄어든다.</p>
+<p><strong>근거.</strong> 둘째 정비사는 6000만 원을 쓰고 정전 손실 1억 4275만 원을 줄인다. 셋째가 줄이는 손실은 1050만 원뿐이다. 1 kWh 의 손실을 1,300원에서 17,000원 사이 어디로 보아도 결론은 같다.</p>
+<p><strong>다시 검토할 때.</strong> 부품을 쌓아 정비를 34시간 아래로 줄일 수 있으면 한 명으로 충분한지 따진다. 발전기가 한꺼번에 멈추는 폭풍이 1년에 두 번을 넘으면 세 명을 검토한다. 첫해에 고장과 정비 시간을 기록해 500시간과 50시간이라는 값을 확인한다.</p>
+<p><strong>약속하지 않는 것.</strong> 두 명이어도 정전은 1년에 85시간쯤 남는다. 이것을 없애려면 사람이 아니라 발전기나 저녁 수요를 바꿔야 한다.</p>
+</blockquote>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 평균 출력이 평균 수요보다 크면 전기는 모자라지 않는다 → 실제로는 정비사 한 명일 때 평균 3.53대가 돌고 평균 1.83대가 필요한데도 1년에 75,455 kWh 가 모자란다. 남는 밤의 전기로 모자란 저녁을 메울 수 없으므로 상태마다 부족분을 구한 뒤 평균해야 한다.</li>
+<li><strong>오해</strong> 인력을 한 명씩 늘리면 정전도 일정하게 줄어든다 → 실제로는 217.5, 85.4, 76.6, 76.4시간이다. 둘째 정비사가 132시간을 줄이고 셋째는 9시간을 줄인다.</li>
+<li><strong>오해</strong> <code>Fail</code> 의 서버 방식은 결론에 영향을 줄 만큼 중요하지 않다 → 실제로는 단일 서버로 잘못 두면 부족 전력량이 6,347 kWh 로 나오고, 총비용이 한 명 7904만 원, 두 명 1억 2759만 원이 되어 정비사를 <strong>뽑지 말라</strong>는 반대 권고가 나온다.</li>
+</ul>
+<figure class="note-figure">
+  <img src="graph-independence.png" alt="정비사 수별로 상태마다 구한 부족 전력량과 평균끼리 뺀 값의 비교. 뒤의 것은 모두 0이다." loading="lazy">
+  <figcaption>평균끼리 빼면 언제나 0이 나온다. 보상을 marking 에 붙이는 까닭이다.</figcaption>
+</figure>
+
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>정비사가 두 명일 때 전기가 모자라는 시간의 비율을 구하고 1년 몇 시간인지 적어라.</li>
+<li>위원회가 1 kWh 의 손실을 1000원으로 낮추면 권고는 어떻게 바뀌는가. 총비용을 계산하지 않고 먼저 답한 뒤 확인하라.</li>
+<li>저녁 절전으로 저녁 수요가 600 kW 로 내려가면 1년 부족 전력량이 한 명일 때 33,989, 두 명일 때 8,065 kWh 가 된다. 절전 뒤에도 두 명이 나은가. 여유는 어떻게 달라지는가.</li>
+<li>발전기 조각과 수요 조각의 장기 확률을 곱한 것이 전체 그물의 장기 확률임을 설명하라. 또 하루의 길이가 지수분포가 아니라 정확히 24시간이어도 1년 부족 전력량이 같은 까닭을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 2대 작동은 저녁에만, 1대 작동은 낮과 저녁에, 0대 작동은 언제나 모자란다. <code>0.040919 × 1/6 + 0.004092 × 2/3 + 0.000205 = 0.009752</code> 이고 8760을 곱하면 85.4시간이다. 2. 1000원은 둘째 정비사의 손익분기 1,261원보다 작으므로 한 명이 낫다. 총비용은 한 명 1억 3545만 원, 두 명 1억 4787만 원이다. 3. 둘째 정비사가 줄이는 양은 25,923 kWh, 3000원으로 7777만 원이라 6000만 원보다 크다. 여전히 두 명이 낫지만 손익분기가 1,261원에서 2,315원으로 올라 여유가 작아진다. 4. 곱을 전체 균형식에 넣는다. 한 marking 에서 나가고 들어오는 흐름은 발전기 전이의 것과 수요 전이의 것으로 나뉜다. 앞의 것은 수요의 확률을 공통으로 묶으면 발전기 조각의 균형식이 되어 0이고, 뒤의 것도 같은 방법으로 0이다. 곱의 합은 1이므로 장기 확률이 맞다. 수요가 24시간마다 되풀이되어도 고장과 정비는 시각과 상관없이 진행된다. 오래 지난 뒤에는 하루의 어느 시각에 보아도 작동 대수의 분포가 같은 π 이므로, 하루의 평균 부족은 시각별 부족의 기댓값을 시간 비율로 더한 것이고 위의 곱과 같다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-저녁-7시-불-꺼진-골목">오늘의 시나리오 · 저녁 7시, 불 꺼진 골목</a></li><li><a href="#이론-1교시-질문을-모델과-보상으로-옮긴다">이론 1교시 · 질문을 모델과 보상으로 옮긴다</a></li><li><a href="#이론-2교시-검증하고-돈으로-읽는다">이론 2교시 · 검증하고, 돈으로 읽는다</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-권고가-뒤집히는-곳을-찾는다">깊이 보기 · 권고가 뒤집히는 곳을 찾는다</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session1_theory.html" title="민감도와 오류 진단: 약국의 조제 로봇">← 16주차</a><a href="../week18/session1_theory.html" title="종합 사례 ②: 수강신청 서버의 대기실">18주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

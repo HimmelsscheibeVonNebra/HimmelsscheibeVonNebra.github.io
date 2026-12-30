@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 첫 Petri net: 기숙사의 세탁기 한 대 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐">2주차 →</a></nav>
+    </div>
+    <h1>첫 Petri net: 기숙사의 세탁기 한 대</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">84줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""1회차 실습 · 기숙사의 세탁기 한 대 — 토큰 게임을 하고, 월요일 아침에 돌고 있을 확률을 세 방법으로 구한다."""</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">WORK = 120.0        # 고장 나기까지 평균 시간 (h)</span>
+<span class="ln">REPAIR = 24.0       # 수리에 걸리는 평균 시간 (h)</span>
+<span class="ln">MONDAY = 62.0       # 금요일 18시부터 월요일 8시까지 (h)</span>
+<span class="ln">RUNS = 4000         # 되풀이할 주말의 수</span>
+<span class="ln">SEED = 1</span>
+<span class="ln"> </span>
+<span class="ln">PLACES = ("Up", "Down")</span>
+<span class="ln"># 전이: 이름, 입력 {place: 개수}, 출력 {place: 개수}, 평균 지연</span>
+<span class="ln">NET = [("Fail", {"Up": 1}, {"Down": 1}, WORK),</span>
+<span class="ln">       ("Repair", {"Down": 1}, {"Up": 1}, REPAIR)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def enabled(m):</span>
+<span class="ln">    """활성 전이: 입력 place 마다 필요한 만큼 토큰이 있는 것."""</span>
+<span class="ln">    return [t for t in NET if all(m[PLACES.index(p)] &gt;= k for p, k in t[1].items())]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fire(m, t):</span>
+<span class="ln">    """발화: 입력에서 토큰을 빼고 출력에 더한 새 marking."""</span>
+<span class="ln">    return tuple(m[i] - t[1].get(p, 0) + t[2].get(p, 0) for i, p in enumerate(PLACES))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def play(m, hours, rng, log=None):</span>
+<span class="ln">    """hours 시간까지 토큰 게임을 하고 그 순간의 marking 을 돌려준다."""</span>
+<span class="ln">    now = 0.0</span>
+<span class="ln">    while True:</span>
+<span class="ln">        waits = [(rng.expovariate(1 / t[3]), t) for t in enabled(m)]     # 전이마다 지연을 뽑는다</span>
+<span class="ln">        delay, t = min(waits, key=lambda w: w[0])                        # 가장 짧은 것이 발화한다</span>
+<span class="ln">        if now + delay &gt; hours:</span>
+<span class="ln">            return m</span>
+<span class="ln">        now += delay</span>
+<span class="ln">        m = fire(m, t)</span>
+<span class="ln">        if log is not None:</span>
+<span class="ln">            log.append((now, t[0], m))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def formula(p0, t, work=WORK, repair=REPAIR):</span>
+<span class="ln">    """닫힌 식: 장기 값 + (처음 - 장기 값)·e^(-(λ+μ)t)."""</span>
+<span class="ln">    lam, mu = 1 / work, 1 / repair</span>
+<span class="ln">    a = mu / (lam + mu)</span>
+<span class="ln">    return a + (p0 - a) * math.exp(-(lam + mu) * t)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def small_steps(p0, t, dt=0.01):</span>
+<span class="ln">    """0.01시간씩 나아가며 확률을 옮긴다: 고장으로 나간 몫을 빼고 수리로 들어온 몫을 더한다."""</span>
+<span class="ln">    p = p0</span>
+<span class="ln">    for _ in range(round(t / dt)):</span>
+<span class="ln">        p += (1 - p) * dt / REPAIR - p * dt / WORK</span>
+<span class="ln">    return p</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">UP, DOWN = (1, 0), (0, 1)</span>
+<span class="ln">log = []</span>
+<span class="ln">play(DOWN, 600, random.Random(SEED), log)</span>
+<span class="ln">print("고장에서 시작한 토큰 게임 (처음 6번)")</span>
+<span class="ln">print("  시각(h)   발화      새 marking (Up, Down)")</span>
+<span class="ln">for now, name, m in log[:6]:</span>
+<span class="ln">    print(f"  {now:7.1f}   {name:&lt;7}   {m}")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n시각(h)   고장에서 시작   작동에서 시작   차이")</span>
+<span class="ln">for t in (0, 6, 12, 24, 48, MONDAY, 120, 240):</span>
+<span class="ln">    d, u = formula(0, t), formula(1, t)</span>
+<span class="ln">    print(f"{t:6.0f}      {d:.4f}          {u:.4f}       {u - d:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">ends = {m0: [play(m0, MONDAY, rng) for _ in range(RUNS)] for m0 in (DOWN, UP)}</span>
+<span class="ln">freq = {m0: sum(m[0] for m in ends[m0]) / RUNS for m0 in ends}</span>
+<span class="ln">print(f"\n월요일 8시({MONDAY:.0f}h)에 돌고 있을 확률   닫힌 식   작은 걸음   토큰 게임 {RUNS}번")</span>
+<span class="ln">for m0, name in ((DOWN, "금요일에 고장"), (UP, "금요일에 작동")):</span>
+<span class="ln">    f, s = formula(m0[0], MONDAY), small_steps(m0[0], MONDAY)</span>
+<span class="ln">    print(f"  {name:&lt;22}      {f:.4f}     {s:.4f}      {freq[m0]:.4f}")</span>
+<span class="ln">    assert abs(f - s) &lt; 1e-3 and abs(f - freq[m0]) &lt; 0.03</span>
+<span class="ln"> </span>
+<span class="ln">A = WORK / (WORK + REPAIR)</span>
+<span class="ln">print(f"  장기 값 {WORK:.0f}/({WORK:.0f}+{REPAIR:.0f}) = {A:.4f}")</span>
+<span class="ln">assert all(sum(m) == 1 for _, _, m in log)                               # 토큰은 언제나 한 개</span>
+<span class="ln">assert abs(formula(0, 5000) - A) &lt; 1e-12 and abs(formula(1, 5000) - A) &lt; 1e-12</span>
+<span class="ln">gap = formula(1, MONDAY) - formula(0, MONDAY)</span>
+<span class="ln">assert abs(gap - math.exp(-(1 / WORK + 1 / REPAIR) * MONDAY)) &lt; 1e-12</span>
+<span class="ln">print("PASS 토큰 수 1개 유지, 닫힌 식·작은 걸음·토큰 게임이 모두 일치")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">고장에서 시작한 토큰 게임 (처음 6번)
+  시각(h)   발화      새 marking (Up, Down)
+      3.5   Repair    (1, 0)
+    229.1   Fail      (0, 1)
+    263.7   Repair    (1, 0)
+    299.0   Fail      (0, 1)
+    315.5   Repair    (1, 0)
+    387.1   Fail      (0, 1)
+
+시각(h)   고장에서 시작   작동에서 시작   차이
+     0      0.0000          1.0000       1.0000
+     6      0.2160          0.9568       0.7408
+    12      0.3760          0.9248       0.5488
+    24      0.5823          0.8835       0.3012
+    48      0.7577          0.8485       0.0907
+    62      0.7958          0.8408       0.0450
+   120      0.8313          0.8337       0.0025
+   240      0.8333          0.8333       0.0000
+
+월요일 8시(62h)에 돌고 있을 확률   닫힌 식   작은 걸음   토큰 게임 4000번
+  금요일에 고장                     0.7958     0.7958      0.7880
+  금요일에 작동                     0.8408     0.8408      0.8458
+  장기 값 120/(120+24) = 0.8333
+PASS 토큰 수 1개 유지, 닫힌 식·작은 걸음·토큰 게임이 모두 일치</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>종이에 원 두 개와 막대 두 개를 그리고 동전을 <code>Down</code> 에 놓는다. 활성인 전이를 말하고 동전을 옮긴 뒤 marking 을 적는 일을 여섯 번 한다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 처음 여섯 줄의 marking 과 맞춰 본다. 순서는 같고 시각만 프로그램이 뽑은 값이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="Up, Down, Fail, Repair 로 이루어진 고리와 Down 의 토큰." loading="lazy">
+  <figcaption>동전을 올려놓고 시작할 그림이다.</figcaption>
+</figure>
+
+<p>이어지는 표는 두 시작의 작동 확률과 그 차이다. 마지막 표에서는 같은 확률을 닫힌 식, 0.01시간씩 나아가는 작은 걸음, 주말 4000번의 토큰 게임으로 구해 견준다. 이 실습의 모형은 수리 기사가 밤과 주말에도 똑같이 일한다고 두므로 실제 세탁실과 다르다.</p>
+<figure class="note-figure">
+  <img src="graph-curves.png" alt="작동 시작과 고장 시작의 작동 확률 곡선과 월요일 8시의 두 값." loading="lazy">
+  <figcaption>표의 숫자를 이 곡선에서 찾아본다. 차이 열은 두 곡선의 간격이다.</figcaption>
+</figure>
+
+<p>실제 Mercury 로 풀어 보고 싶으면 <a href="model.mry">model.mry</a> 를 내려받아 실행한다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>REPAIR</code> 를 12 로 바꾸고 실행하라. 월요일 8시의 두 확률과 장기 값을 적고, 24시간일 때와 견주어 "차이" 열이 왜 더 빨리 0 이 되는지 설명하라.</li>
+<li><code>REPAIR</code> 를 24 로 되돌리고 <code>MONDAY</code> 를 14 로 바꿔 토요일 8시의 값을 구하라. 금요일의 상태를 아는 것이 월요일과 토요일 가운데 어느 쪽 예측에 더 쓸모 있는가.</li>
+<li>고장 횟수를 세는 place 를 더하라. <code>PLACES</code> 끝에 <code>"Count"</code> 를 넣고, <code>Fail</code> 의 출력에 <code>"Count": 1</code> 을 더하고, <code>UP, DOWN</code> 을 <code>(1, 0, 0), (0, 1, 0)</code> 으로 고친다. 토큰 합을 검사하는 <code>assert</code> 는 <code>m[0] + m[1] == 1</code> 로 바꾼다. <code>ends</code> 에 모인 marking 의 <code>m[2]</code> 를 평균 내어 62시간 동안의 평균 고장 횟수를 두 시작에서 각각 구하라.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>고장 시작 0.9060, 작동 시작 0.9094, 장기 값 0.9091 이다. 율의 합이 0.05 에서 <code>1/120 + 1/12 = 0.0917</code> 로 커져 월요일의 차이가 0.0450 에서 0.0034 로 줄었다. 수리를 빠르게 하면 장기 값이 오르고, 그 값에 이르는 시간도 짧아진다.</li>
+<li>고장 시작 0.4195, 작동 시작 0.9161 이다. 토요일의 차이는 0.4966, 월요일의 차이는 0.0450 이다. 금요일의 상태는 토요일을 예측하는 데 훨씬 쓸모 있다.</li>
+<li>4000번의 평균은 고장 시작 0.2955회, 작동 시작 0.4578회다. 고장은 작동 중일 때만 시간당 1/120 번 일어나므로 평균 작동 시간을 120 으로 나눈 0.2979 와 0.4571 이 이론값이고, 토큰 게임의 결과가 여기에 가깝다. <code>Fail</code> 은 토큰 하나를 가져가고 둘을 놓으므로 전체 토큰 수는 늘어난다. 토큰 수가 보존되는 것은 Petri net 의 규칙이 아니라 원래 모델의 성질이다.</li>
+</ol>
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2 의 값을 적은 표와 설명, 과제 3 의 고친 코드와 두 평균. 손으로 한 토큰 게임을 적은 종이를 사진으로 찍어 함께 낸다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

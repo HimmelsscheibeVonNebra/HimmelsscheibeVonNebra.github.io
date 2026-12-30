@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 지수와 Erlang: 노트북 수리점의 이틀 약속 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대">← 13주차</a><a href="../week15/session2_lab.html" title="유한 용량 대기열: 휴게소의 전기차 충전기">15주차 →</a></nav>
+    </div>
+    <h1>지수와 Erlang: 노트북 수리점의 이틀 약속</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">108줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""14회차 실습 · 노트북 수리점의 이틀 약속 — 평균은 같고 단계 수만 다른 수리를 기한, 남은 시간, 대기로 견준다."""</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">MEAN = 24.0          # 수리 한 건의 평균 시간 (두 가게가 같다)</span>
+<span class="ln">STAGES = (1, 3)      # 가게별 단계 수: 한솔 1 (지수), 두리 3 (진단·교체·검사)</span>
+<span class="ln">DEADLINES = (8.0, 24.0, 48.0, 72.0)</span>
+<span class="ln">ARRIVAL = 40.0       # 노트북이 새로 들어오는 평균 간격</span>
+<span class="ln">ROOM = 40            # 대기 계산에서 가게에 둘 수 있는 최대 대수 (충분히 크게)</span>
+<span class="ln">RECORDS = [6, 12, 16, 20, 24, 28, 34, 52]      # 두리 수리점의 최근 여덟 건 (시간)</span>
+<span class="ln">SEED = 14</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def closed(k, t, mean=MEAN):</span>
+<span class="ln">    """Erlang-k 가 t 안에 끝날 확률 = 율 k/mean 인 사건이 k번 이상 일어날 확률."""</span>
+<span class="ln">    x = k * t / mean</span>
+<span class="ln">    return 1 - math.exp(-x) * sum(x**i / math.factorial(i) for i in range(k))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def transient(k, t, mean=MEAN):</span>
+<span class="ln">    """균등화. 상태 = 남은 단계 수 k, …, 1, 0. 모든 단계의 율이 같아 한 걸음마다 단계가 하나 끝난다."""</span>
+<span class="ln">    x = k * t / mean</span>
+<span class="ln">    p = [0.0] * k + [1.0]                        # p[남은 단계]</span>
+<span class="ln">    out, weight, n = [0.0] * (k + 1), math.exp(-x), 0</span>
+<span class="ln">    while n &lt; x + 12 * math.sqrt(x) + 20:</span>
+<span class="ln">        out = [o + weight * q for o, q in zip(out, p)]</span>
+<span class="ln">        p = [p[0] + p[1]] + p[2:] + [0.0]</span>
+<span class="ln">        n += 1</span>
+<span class="ln">        weight *= x / n</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def quantile(k, target):</span>
+<span class="ln">    """완료 확률이 target 이 되는 기한 (이분법)."""</span>
+<span class="ln">    lo, hi = 0.0, 20 * MEAN</span>
+<span class="ln">    for _ in range(50):</span>
+<span class="ln">        mid = (lo + hi) / 2</span>
+<span class="ln">        lo, hi = (mid, hi) if closed(k, mid) &lt; target else (lo, mid)</span>
+<span class="ln">    return hi</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def remaining(k, t):</span>
+<span class="ln">    """t 시간이 지나도 안 끝났을 때 앞으로 남은 평균 시간 = E[남은 단계 | 미완료] × 단계 평균."""</span>
+<span class="ln">    p = transient(k, t)</span>
+<span class="ln">    return sum(j * q for j, q in enumerate(p)) / (1 - p[0]) * MEAN / k</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def backlog(k):</span>
+<span class="ln">    """수리대 하나. 상태 = 가게에 남은 단계의 총수 s. 도착은 s 를 k 늘리고 단계 완료는 1 줄인다."""</span>
+<span class="ln">    lam, mu, top = 1 / ARRIVAL, k / MEAN, k * ROOM</span>
+<span class="ln">    p = [1.0]                                     # 경계 s | s+1 의 흐름: μ·p(s+1) = λ·Σ p(j), j 는 s−k+1 … s</span>
+<span class="ln">    for s in range(top):</span>
+<span class="ln">        p.append(lam / mu * sum(p[j] for j in range(max(0, s - k + 1), s + 1) if j &lt;= top - k))</span>
+<span class="ln">    total = sum(p)</span>
+<span class="ln">    return [q / total for q in p]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def waiting(k):</span>
+<span class="ln">    """기다리는 대수와, 리틀의 법칙으로 구한 평균 대기시간."""</span>
+<span class="ln">    queue = sum(q * (math.ceil(s / k) - 1) for s, q in enumerate(backlog(k)) if s)</span>
+<span class="ln">    return queue, queue * ARRIVAL</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def handover(k, t):</span>
+<span class="ln">    """맡긴 때부터 t 안에 끝날 확률: 앞에 남은 단계 s 개와 내 단계 k 개가 모두 끝나야 한다."""</span>
+<span class="ln">    return sum(q * closed(s + k, t, (s + k) * MEAN / k) for s, q in enumerate(backlog(k)[:25 * k]))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def draw(k, rng):</span>
+<span class="ln">    return sum(rng.expovariate(k / MEAN) for _ in range(k))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"기한 안에 끝날 확률 (평균 {MEAN:g}시간)")</span>
+<span class="ln">print("기한(h)  " + "  ".join(f"{k}단계(식)  균등화  " for k in STAGES))</span>
+<span class="ln">for t in DEADLINES:</span>
+<span class="ln">    print(f"  {t:4.0f}   " + "   ".join(f"{closed(k, t):.6f} {transient(k, t)[0]:.6f}" for k in STAGES))</span>
+<span class="ln"> </span>
+<span class="ln">print("\n단계 수   CV      48시간 안    95% 기한(h)")</span>
+<span class="ln">for k in (1, 2, 3, 6, 12, 48):</span>
+<span class="ln">    print(f"  {k:3d}   {1 / math.sqrt(k):.3f}   {closed(k, 48):.6f}    {quantile(k, .95):6.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n지난 시간   남은 평균: " + "   ".join(f"{k}단계" for k in STAGES))</span>
+<span class="ln">for t in (0, 24, 48):</span>
+<span class="ln">    print(f"   {t:3d}h               " + "  ".join(f"{remaining(k, t):5.2f}h" for k in STAGES))</span>
+<span class="ln"> </span>
+<span class="ln">m = sum(RECORDS) / len(RECORDS)</span>
+<span class="ln">var = sum((x - m) ** 2 for x in RECORDS) / len(RECORDS)</span>
+<span class="ln">fit = m * m / var</span>
+<span class="ln">print(f"\n기록 여덟 건: 평균 {m:.1f}h, 표준편차 {math.sqrt(var):.2f}h, 1/CV² = {fit:.2f} → 단계 {round(fit)}개")</span>
+<span class="ln"> </span>
+<span class="ln">waits = {k: waiting(k) for k in STAGES}</span>
+<span class="ln">for k, (n, w) in waits.items():</span>
+<span class="ln">    print(f"수리대 하나, {k}단계: 기다리는 노트북 {n:.4f}대, 평균 대기 {w:.2f}h, 맡긴 뒤 48시간 안 {handover(k, 48):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">N = 20000</span>
+<span class="ln">sims = {k: sum(draw(k, rng) &lt;= 48 for _ in range(N)) / N for k in STAGES}</span>
+<span class="ln">print(f"\n흉내 {N}건의 48시간 완료 비율: " + ", ".join(f"{k}단계 {v:.4f}" for k, v in sims.items()))</span>
+<span class="ln"> </span>
+<span class="ln">for k in STAGES:</span>
+<span class="ln">    assert all(abs(closed(k, t) - transient(k, t)[0]) &lt; 1e-10 for t in DEADLINES)</span>
+<span class="ln">    assert abs(sims[k] - closed(k, 48)) &lt; 0.01</span>
+<span class="ln">    rho = MEAN / ARRIVAL                          # 폴라체크–힌친 식과 견준다</span>
+<span class="ln">    assert abs(waits[k][1] - rho / (1 - rho) * (1 + 1 / k) / 2 * MEAN) &lt; 1e-3</span>
+<span class="ln">    assert abs(remaining(k, 0) - MEAN) &lt; 1e-9</span>
+<span class="ln">assert abs(handover(1, 48) - (1 - math.exp(-48 * (1 / MEAN - 1 / ARRIVAL)))) &lt; 1e-4       # M/M/1 의 닫힌 식</span>
+<span class="ln">assert closed(1, 8) &gt; closed(3, 8) and closed(1, 48) &lt; closed(3, 48)</span>
+<span class="ln">print("PASS 식·균등화·흉내가 일치하고, 대기시간은 폴라체크–힌친 식과 같다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">기한 안에 끝날 확률 (평균 24시간)
+기한(h)  1단계(식)  균등화    3단계(식)  균등화  
+     8   0.283469 0.283469   0.080301 0.080301
+    24   0.632121 0.632121   0.576810 0.576810
+    48   0.864665 0.864665   0.938031 0.938031
+    72   0.950213 0.950213   0.993768 0.993768
+
+단계 수   CV      48시간 안    95% 기한(h)
+    1   1.000   0.864665     71.90
+    2   0.707   0.908422     56.93
+    3   0.577   0.938031     50.37
+    6   0.408   0.979659     42.05
+   12   0.289   0.997476     36.42
+   48   0.144   1.000000     29.97
+
+지난 시간   남은 평균: 1단계   3단계
+     0h               24.00h  24.00h
+    24h               24.00h  12.71h
+    48h               24.00h  10.56h
+
+기록 여덟 건: 평균 24.0h, 표준편차 13.45h, 1/CV² = 3.18 → 단계 3개
+수리대 하나, 1단계: 기다리는 노트북 0.9000대, 평균 대기 36.00h, 맡긴 뒤 48시간 안 0.5507
+수리대 하나, 3단계: 기다리는 노트북 0.6000대, 평균 대기 24.00h, 맡긴 뒤 48시간 안 0.6237
+
+흉내 20000건의 48시간 완료 비율: 1단계 0.8631, 3단계 0.9393
+PASS 식·균등화·흉내가 일치하고, 대기시간은 폴라체크–힌친 식과 같다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 계산기로 48시간 안에 끝날 확률을 두 가게에 대해 구한다. 한솔은 <code>1 − e^(−2)</code>, 두리는 <code>1 − 25·e^(−6)</code> 이다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 첫 표와 맞춰 본다. 프로그램은 같은 확률을 닫힌 식과 균등화로 따로 구하고, 단계 수별 95% 기한, 남은 평균 시간, 수리대가 하나일 때의 대기까지 이어서 계산한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-shapes.png" alt="두 수리 시간의 밀도와 기한 안에 끝날 확률." loading="lazy">
+  <figcaption>표의 네 기한을 오른쪽 그림에 점으로 찍어 본다. 어느 두 점 사이에서 순서가 바뀌는가.</figcaption>
+</figure>
+
+<p>실제 Mercury 로도 풀어 보려면 <a href="model.mry">model.mry</a> 를 쓴다. 대기 모델은 Mercury 쪽에서 가게에 네 대까지만 받는 작은 판으로 줄였으므로, <code>lab.py</code> 의 40대 판과 대기 대수가 다르다. <code>lab.py</code> 는 가게가 밤에도 쉬지 않고 도는 단순한 모형이다. 실제 수리점의 영업시간, 부품 주문, 급한 일감 끼워 넣기는 들어 있지 않다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>STAGES</code> 를 <code>(1, 6)</code> 으로 바꾸어 두리가 수리를 여섯 단계로 나눈 경우를 보라. 48시간 완료 확률, 하루가 지났을 때 남은 평균, 수리대 하나의 평균 대기를 3단계일 때와 나란히 적어라.</li>
+<li><code>STAGES</code> 를 되돌리고 학기 말처럼 일감이 몰리는 때를 본다. <code>ARRIVAL</code> 을 32 로, <code>ROOM</code> 을 80 으로 바꾸어 두 가게의 평균 대기와 "맡긴 뒤 48시간 안"의 확률을 적어라. 수리 자체의 48시간 완료 확률은 변하는가.</li>
+<li><code>ARRIVAL</code> 과 <code>ROOM</code> 을 되돌린다. <code>RECORDS</code> 를 <code>[18, 20, 22, 23, 25, 26, 28, 30]</code> 과 <code>[4, 6, 8, 10, 12, 16, 30, 106]</code> 으로 차례로 바꾸어 추천된 단계 수를 적어라. 둘째 기록에 그 단계 수를 써도 되는지 한 문단으로 써라.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>48시간 완료 확률은 0.9380 에서 0.9797 로, 하루가 지났을 때 남은 평균은 12.71시간에서 8.65시간으로, 평균 대기는 24시간에서 21시간으로 바뀐다. 대기는 단계를 아무리 늘려도 18시간 아래로 내려가지 않는다. 폴라체크–힌친 식에서 CV 를 0 으로 놓은 값이 <code>1.5 × 1/2 × 24 = 18</code> 이다. 나머지는 노트북이 불규칙하게 들어오기 때문에 생긴다.</li>
+<li>평균 대기는 한솔 72시간, 두리 48시간으로 꼭 두 배가 된다. 도착 간격은 40시간에서 32시간으로 5분의 1 줄었을 뿐인데 <code>ρ/(1 − ρ)</code> 가 1.5 에서 3 으로 커지기 때문이다. 48시간 안에 찾을 확률은 0.3935 와 0.4507 로 떨어진다. 수리 자체의 완료 확률은 0.8647 과 0.9380 그대로다. 약속을 깨는 것은 느린 손이 아니라 밀린 일감이다.</li>
+<li>첫 기록은 <code>1/CV² = 40.42</code> 라 40단계, 둘째는 0.57 이라 반올림해 1단계가 나온다. 둘째 기록에는 1단계도 맞지 않는다. CV 가 1.33 으로 지수분포의 1 보다 크고, Erlang 은 단계가 몇이든 CV 가 1 을 넘지 못한다. 여덟 건 가운데 106시간짜리 한 건이 평균과 분산을 끌어올렸으므로, 그 수리가 왜 길었는지 먼저 알아보고 필요하면 빠른 길과 느린 길로 나눈 모델을 쓴다.</li>
+</ol>
+<figure class="note-figure">
+  <img src="graph-handover.png" alt="대기와 수리의 평균, 대기를 넣은 기한별 완료 확률." loading="lazy">
+  <figcaption>과제 2 의 두 확률을 오른쪽 그림의 초록 점선 위에 찍으면 얼마나 내려왔는지 보인다.</figcaption>
+</figure>
+
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2 의 표와 과제 3 의 한 문단. 소연에게 보내는 두 문장짜리 조언(어디에 맡길지, 무엇을 먼저 물을지)을 함께 낸다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대">← 13주차</a><a href="../week15/session2_lab.html" title="유한 용량 대기열: 휴게소의 전기차 충전기">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

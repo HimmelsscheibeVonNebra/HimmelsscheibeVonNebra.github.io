@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · SRN과 보상: 서버실의 전기요금과 위약금 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="정상상태 분포: 지하철역 에스컬레이터">← 7주차</a><a href="../week09/session2_lab.html" title="보상으로 설계 비교: 양식장의 산소 펌프">9주차 →</a></nav>
+    </div>
+    <h1>SRN과 보상: 서버실의 전기요금과 위약금</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">120줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""8회차 실습 · 서버실의 전기요금과 위약금 — 상태 확률은 한 번만 구하고 보상만 바꿔 여러 질문에 답한다."""</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">SERVERS = 4             # 대형 서버 수</span>
+<span class="ln">MTTF = 480.0            # 한 대가 고장 나기까지 평균 시간</span>
+<span class="ln">MTTR = 48.0             # 부품을 받아 고치는 평균 시간 (기사 한 명)</span>
+<span class="ln">DEMAND = 900            # 들어오는 요청 (건/초)</span>
+<span class="ln">CAPACITY = 300          # 서버 한 대가 처리하는 요청 (건/초)</span>
+<span class="ln">PRICE = 150             # 전기 1 kWh 의 값 (원)</span>
+<span class="ln">VISIT = 50_000          # 수리 한 건의 출장비 (원)</span>
+<span class="ln">HOURLY = 20_000         # 계약 가: 처리량이 모자란 동안 시간당 위약금 (원)</span>
+<span class="ln">PER_EVENT = 1_000_000   # 계약 나: 모자라게 될 때마다 한 번 내는 위약금 (원)</span>
+<span class="ln">MONTH = 720             # 한 달 = 30일</span>
+<span class="ln">SEED = 8</span>
+<span class="ln"> </span>
+<span class="ln">def steady(states, moves):</span>
+<span class="ln">    """πQ = 0, Σπ = 1 을 가우스 소거로 푼다. moves(m) 은 (전이 이름, 율, 다음 상태)를 낸다."""</span>
+<span class="ln">    n = len(states)</span>
+<span class="ln">    a = [[0.0] * (n + 1) for _ in range(n)]</span>
+<span class="ln">    for i, m in enumerate(states):</span>
+<span class="ln">        for _, rate, nxt in moves(m):</span>
+<span class="ln">            a[states.index(nxt)][i] += rate</span>
+<span class="ln">            a[i][i] -= rate</span>
+<span class="ln">    a[-1] = [1.0] * (n + 1)</span>
+<span class="ln">    for c in range(n):</span>
+<span class="ln">        p = max(range(c, n), key=lambda r: abs(a[r][c]))</span>
+<span class="ln">        a[c], a[p] = a[p], a[c]</span>
+<span class="ln">        for r in range(n):</span>
+<span class="ln">            if r != c:</span>
+<span class="ln">                f = a[r][c] / a[c][c]</span>
+<span class="ln">                a[r] = [x - f * y for x, y in zip(a[r], a[c])]</span>
+<span class="ln">    return [a[i][n] / a[i][i] for i in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln">def model(mttr=MTTR, servers=SERVERS):</span>
+<span class="ln">    """상태는 도는 서버 수. Fail 은 무한 서버, Repair 는 기사가 한 명이라 늘 1/mttr."""</span>
+<span class="ln">    def moves(up):</span>
+<span class="ln">        if up:</span>
+<span class="ln">            yield "Fail", up / MTTF, up - 1</span>
+<span class="ln">        if up &lt; servers:</span>
+<span class="ln">            yield "Repair", 1 / mttr, up + 1</span>
+<span class="ln">    states = list(range(servers, -1, -1))</span>
+<span class="ln">    return states, moves, steady(states, moves)</span>
+<span class="ln"> </span>
+<span class="ln"># --- 비율 보상: 그 상태에 머무는 동안 시간당 쌓이는 값</span>
+<span class="ln">def work(up):</span>
+<span class="ln">    return min(DEMAND, CAPACITY * up)                      # 처리량 (건/초)</span>
+<span class="ln">def power(up):</span>
+<span class="ln">    return 1.4 * (2 * up + 3 * work(up) / CAPACITY)        # 켜 두면 2 kW, 꽉 차면 5 kW, 냉방이 40% 더</span>
+<span class="ln">def short(up):</span>
+<span class="ln">    return 1 if work(up) &lt; DEMAND else 0                   # 처리량이 모자라면 1</span>
+<span class="ln"> </span>
+<span class="ln"># --- 충격 보상: 전이가 일어나는 순간 한 번 쌓이는 값</span>
+<span class="ln">def visit(name, up, nxt):</span>
+<span class="ln">    return VISIT if name == "Repair" else 0</span>
+<span class="ln">def drop(name, up, nxt):</span>
+<span class="ln">    return 1 if not short(up) and short(nxt) else 0        # 넉넉하다가 모자라게 되는 고장</span>
+<span class="ln"> </span>
+<span class="ln">def rate_reward(mdl, r):</span>
+<span class="ln">    return sum(p * r(m) for m, p in zip(mdl[0], mdl[2]))</span>
+<span class="ln">def impulse_reward(mdl, c):</span>
+<span class="ln">    states, moves, pi = mdl</span>
+<span class="ln">    return sum(p * q * c(name, m, nxt) for m, p in zip(states, pi) for name, q, nxt in moves(m))</span>
+<span class="ln"> </span>
+<span class="ln">def penalties(mttr):</span>
+<span class="ln">    """한 달 위약금 (계약 가, 계약 나) 과 모자란 구간 한 번의 평균 길이."""</span>
+<span class="ln">    mdl = model(mttr)</span>
+<span class="ln">    s, d = rate_reward(mdl, short), impulse_reward(mdl, drop)</span>
+<span class="ln">    return s * HOURLY * MONTH, d * PER_EVENT * MONTH, s / d</span>
+<span class="ln"> </span>
+<span class="ln">def simulate(months, rng):</span>
+<span class="ln">    """토큰 게임을 한 달씩 끊어 (모자란 시간, 모자라게 된 횟수) 를 적는다."""</span>
+<span class="ln">    _, moves, _ = base</span>
+<span class="ln">    up, out = SERVERS, []</span>
+<span class="ln">    for _ in range(months):</span>
+<span class="ln">        t, hours, events = 0.0, 0.0, 0</span>
+<span class="ln">        while True:</span>
+<span class="ln">            opts = list(moves(up))</span>
+<span class="ln">            total = sum(q for _, q, _ in opts)</span>
+<span class="ln">            dt = rng.expovariate(total)</span>
+<span class="ln">            hours += short(up) * min(dt, MONTH - t)</span>
+<span class="ln">            t += dt</span>
+<span class="ln">            if t &gt;= MONTH:                                 # 지수분포는 무기억이라 다음 달에 새로 뽑아도 된다</span>
+<span class="ln">                break</span>
+<span class="ln">            name, _, nxt = rng.choices(opts, [q for _, q, _ in opts])[0]</span>
+<span class="ln">            events += drop(name, up, nxt)</span>
+<span class="ln">            up = nxt</span>
+<span class="ln">        out.append((hours, events))</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">base = model()</span>
+<span class="ln">print("도는 서버   확률       처리량(건/초)  전력(kW)  모자람")</span>
+<span class="ln">for m, p in zip(base[0], base[2]):</span>
+<span class="ln">    print(f"   {m}      {p:.6f}      {work(m):4d}        {power(m):5.1f}      {short(m)}")</span>
+<span class="ln"> </span>
+<span class="ln">mean_up, mean_work, mean_power = (rate_reward(base, f) for f in (float, work, power))</span>
+<span class="ln">p_short, f_drop, f_visit = rate_reward(base, short), impulse_reward(base, drop), impulse_reward(base, visit) / VISIT</span>
+<span class="ln">print(f"\n평균 도는 서버 {mean_up:.4f}대, 처리량 {mean_work:.2f}건/초, 전력 {mean_power:.4f} kW")</span>
+<span class="ln">print(f"모자란 시간의 비율 {p_short:.6f}, 모자라게 되는 횟수 한 달 {f_drop * MONTH:.4f}번, 수리 한 달 {f_visit * MONTH:.4f}건")</span>
+<span class="ln">print(f"평균 대수를 먼저 넣은 전력 {power(mean_up):.4f} kW, 처리량 {work(mean_up):.1f}건/초 (틀린 순서)")</span>
+<span class="ln"> </span>
+<span class="ln">bill = {"전기요금": mean_power * PRICE * MONTH, "출장비": f_visit * VISIT * MONTH,</span>
+<span class="ln">        "위약금 가": p_short * HOURLY * MONTH, "위약금 나": f_drop * PER_EVENT * MONTH}</span>
+<span class="ln">print("\n한 달 비용(원)   " + "   ".join(f"{k} {v:,.0f}" for k, v in bill.items()))</span>
+<span class="ln"> </span>
+<span class="ln">print("\n수리 평균(h)   계약 가(원/월)   계약 나(원/월)   한 번의 길이(h)")</span>
+<span class="ln">for h in (24, 36, 48, 60, 72):</span>
+<span class="ln">    a, b, d = penalties(h)</span>
+<span class="ln">    print(f"   {h:3d}        {a:10,.0f}      {b:10,.0f}         {d:6.2f}     {'가' if a &lt; b else '나'}가 싸다")</span>
+<span class="ln"> </span>
+<span class="ln">sim = simulate(3000, random.Random(SEED))</span>
+<span class="ln">sim_h, sim_n = (sum(x[k] for x in sim) / len(sim) for k in (0, 1))</span>
+<span class="ln">print(f"\n토큰 게임 3000달: 모자란 시간 {sim_h:.2f} h/월 (식 {p_short * MONTH:.2f}), 횟수 {sim_n:.3f}번/월 (식 {f_drop * MONTH:.3f})")</span>
+<span class="ln"> </span>
+<span class="ln">r = MTTR / MTTF                                            # 닫힌 식 1 : 4r : 12r² : 24r³ : 24r⁴</span>
+<span class="ln">w = [1, 4 * r, 12 * r**2, 24 * r**3, 24 * r**4]</span>
+<span class="ln">assert all(abs(p - x / sum(w)) &lt; 1e-12 for p, x in zip(base[2], w))</span>
+<span class="ln">assert abs(mean_up / MTTF - f_visit) &lt; 1e-12               # 고장 건수 = 수리 완료 건수</span>
+<span class="ln">assert abs(p_short / f_drop - MTTR * (1 + 2 * r + 2 * r * r)) &lt; 1e-9</span>
+<span class="ln">assert abs(sim_h / (p_short * MONTH) - 1) &lt; 0.1 and abs(sim_n / (f_drop * MONTH) - 1) &lt; 0.1</span>
+<span class="ln">print("PASS 닫힌 식·건수 균형·토큰 게임이 모두 일치")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">도는 서버   확률       처리량(건/초)  전력(kW)  모자람
+   4      0.646663       900         23.8      0
+   3      0.258665       900         21.0      0
+   2      0.077600       600         14.0      1
+   1      0.015520       300          7.0      1
+   0      0.001552         0          0.0      1
+
+평균 도는 서버 3.5334대, 처리량 866.01건/초, 전력 22.0176 kW
+모자란 시간의 비율 0.094671, 모자라게 되는 횟수 한 달 1.1640번, 수리 한 달 5.3001건
+평균 대수를 먼저 넣은 전력 22.4934 kW, 처리량 900.0건/초 (틀린 순서)
+
+한 달 비용(원)   전기요금 2,377,900   출장비 265,003   위약금 가 1,363,270   위약금 나 1,163,994
+
+수리 평균(h)   계약 가(원/월)   계약 나(원/월)   한 번의 길이(h)
+    24           387,106         729,838          26.52     가가 싸다
+    36           818,883         979,408          41.80     가가 싸다
+    48         1,363,270       1,163,994          58.56     나가 싸다
+    60         1,987,879       1,292,929          76.87     나가 싸다
+    72         2,663,760       1,375,341          96.84     나가 싸다
+
+토큰 게임 3000달: 모자란 시간 70.16 h/월 (식 68.16), 횟수 1.192번/월 (식 1.164)
+PASS 닫힌 식·건수 균형·토큰 게임이 모두 일치</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>종이에 표를 그린다. 행은 도는 서버 4, 3, 2, 1, 0 대이고 열은 확률, 처리량, 전력, 모자람이다. 확률은 <code>1 : 0.4 : 0.12 : 0.024 : 0.0024</code> 를 합 1.5464 로 나누어 채운다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 첫 표와 맞춰 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-rewards.png" alt="다섯 상태의 확률과 네 가지 보상, 맨 아랫줄의 기대값을 적은 표." loading="lazy">
+  <figcaption>손으로 채운 표가 이것과 같은지 확인한다.</figcaption>
+</figure>
+
+<p>코드에서 <code>work</code>, <code>power</code>, <code>short</code> 는 상태를 받아 값을 내는 비율 보상이고, <code>visit</code> 와 <code>drop</code> 은 전이를 받아 값을 내는 충격 보상이다. <code>steady</code> 는 모델마다 한 번만 불린다. 이 실습은 요청이 늘 초당 900건이라고 놓은 장난감이며, 실제 서버실은 시간대마다 요청이 달라 하루를 나누어 풀어야 한다. Mercury 로 풀려면 <a href="model.mry">model.mry</a> 를 내려받는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>MTTR</code> 을 24 로 바꾸고 전기요금, 출장비, 두 계약의 위약금을 48일 때와 나란히 적어라. 전기요금과 출장비가 오히려 늘어나는 까닭도 한 줄로 써라.</li>
+<li><code>MTTR</code> 을 48 로 되돌리고 <code>SERVERS</code> 를 5 로 늘려라. 늘어난 전기요금과 줄어든 위약금을 견주어라. 마지막의 닫힌 식 검사 <code>assert all(...)</code> 은 네 대일 때의 식이므로 그 한 줄을 지우고 실행한다.</li>
+<li>계약 다를 추가하라. 처리하지 못한 요청 100만 건마다 1만 5천 원을 문다. 보상 함수 <code>lost(up)</code> 을 만들고, 수리 평균 24, 48, 72시간에서 한 달 위약금을 구해 가·나와 견주어라.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>48시간일 때 전기요금 237만 8천, 출장비 26만 5천, 위약금 가 136만 3천, 나 116만 4천 원이다. 24시간이면 차례로 249만 1천, 28만 4천, 38만 7천, 73만 원이다. 서버가 더 많이 돌아 전기를 더 쓰고, 도는 서버가 많은 만큼 고장도 더 난다. 위약금은 계약 가가 더 크게 줄어 순위가 뒤집힌다.</li>
+<li>전기요금은 265만 7천 원으로 27만 9천 원 늘고, 출장비는 32만 7천 원으로 6만 2천 원 는다. 위약금은 가가 59만 4천, 나가 50만 8천 원이다. 계약 나라면 위약금이 65만 6천 원 줄어 운영비만 보면 이득이다. 서버 값이 한 달에 31만 5천 원을 넘으면 이 이득이 사라진다.</li>
+<li><code>lost(up)</code> 은 <code>DEMAND - work(up)</code> 이다. 평균은 8.87, 33.99, 71.59건/초이고, 3600초와 720시간을 곱하면 한 달 2298만, 8810만, 1억 8555만 건이다. 위약금은 34만 5천, 132만 1천, 278만 3천 원으로 계약 가와 비슷하게 움직인다. 모자란 동안 쌓이는 비율 보상이라는 점이 같기 때문이다. 계약 가보다 72시간에서 더 비싸지는 것은 두 대보다 한 대, 한 대보다 0대일 때 더 많이 물기 때문이다.</li>
+</ol>
+<figure class="note-figure">
+  <img src="graph-breakeven.png" alt="수리 평균에 따른 두 계약의 위약금과 모자란 구간의 평균 길이." loading="lazy">
+  <figcaption>과제 1의 두 점을 왼쪽 그림에서 찾고, 과제 3의 세 점을 찍어 본다.</figcaption>
+</figure>
+
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2 의 비용표, 과제 3 의 <code>lost</code> 함수와 세 값, 그리고 어느 계약을 고를지 이유를 붙인 세 문장.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="정상상태 분포: 지하철역 에스컬레이터">← 7주차</a><a href="../week09/session2_lab.html" title="보상으로 설계 비교: 양식장의 산소 펌프">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

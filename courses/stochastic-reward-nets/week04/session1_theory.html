@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길">← 3주차</a><a href="../week05/session1_theory.html" title="도달 가능 marking과 불변량: 사라진 공유 자전거">5주차 →</a></nav>
+    </div>
+    <h1>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</h1>
+    <div class="lead"><p><strong>범위</strong> — 자원 토큰, 활성도, 단일 서버와 무한 서버, 정상상태의 첫 계산. 1주차의 두 상태 모델에 장비를 더하고 정비팀을 나눠 쓰게 한다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>나눠 쓰는 자원을 토큰으로 두고, marking 마다 활성도와 전이율을 계산한다.</li>
+        <li>상태를 모두 열거해 평균 작동 대수와 기다리는 대수를 구한다.</li>
+        <li>정비팀을 늘리는 일이 언제 쓸모 있고 언제 소용없는지 숫자로 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="자원 — 정비팀 토큰 1개 → 활성도 — min(고장 대수, 팀 수) → 결과 — 넘치는 고장은 대기" loading="lazy">
+      <figcaption>한정된 자원을 토큰으로 두면 활성도가 동시에 할 수 있는 일의 수를 정하고, 넘치는 일은 저절로 대기열이 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-배는-한-척뿐이다">오늘의 시나리오 · 배는 한 척뿐이다</h2>
+<p>바다 위에 풍력 발전기가 세 대 있다. 한 대는 평균 800시간마다 고장 나고, 정비팀이 배를 타고 가서 고치는 데 평균 40시간이 걸린다. 배도 정비팀도 하나다. 어느 오후, 2호기를 고치는 중에 3호기까지 멈췄다.</p>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="바다 위 발전기 세 대. 1호기는 돌고, 2호기는 정비 중이고, 3호기는 고장 난 채 기다린다." loading="lazy">
+  <figcaption>정비팀이 하나이므로 3호기는 2호기가 끝날 때까지 기다린다.</figcaption>
+</figure>
+
+<p>운영자가 묻는다. "평균 몇 대가 돌고 있는가? 정비팀을 하나 더 두면 얼마나 나아지는가?" 시간과 대수는 수업용으로 정한 값이다.</p>
+<h2 id="이론-1교시-자원은-토큰이고-활성도가-율을-정한다">이론 1교시 · 자원은 토큰이고, 활성도가 율을 정한다</h2>
+<p><strong>모델.</strong> place 는 세 개다. <code>Up</code> 은 도는 발전기, <code>Down</code> 은 멈춘 발전기, <code>Crew</code> 는 쓸 수 있는 정비팀이다. <code>Fail</code> 은 <code>Up</code> 에서 <code>Down</code> 으로 토큰을 옮긴다. <code>Repair</code> 는 <code>Down</code> 과 <code>Crew</code> 에서 하나씩 가져다가 <code>Up</code> 과 <code>Crew</code> 에 하나씩 돌려준다. 정비팀은 없어지지 않으므로 화살표가 오가는 한 쌍이다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="Up 에 토큰 셋, Down 은 비어 있고 Crew 에 토큰 하나가 있는 Petri net. Fail 과 Repair 가 Up 과 Down 을 잇는다." loading="lazy">
+  <figcaption>오늘의 Petri net. 처음 marking 은 (Up, Down, Crew) = (3, 0, 1) 이다.</figcaption>
+</figure>
+
+<p><strong>토큰 게임.</strong> 시간 전이는 지연이 끝나 발화하는 순간에 토큰을 옮긴다. 그래서 정비가 진행되는 동안에도 <code>Crew</code> 의 토큰은 제자리에 있고, "정비 중"은 <code>Repair</code> 가 활성인 상태로 나타난다. 두 대가 멈추면 <code>Down</code> 에 토큰이 둘 쌓이는데, 하나는 정비를 받고 하나는 기다리는 것이다. 대기열 place 를 따로 그릴 필요가 없다.</p>
+<figure class="note-figure">
+  <img src="graph-tokengame.png" alt="고장이 두 번 나고 정비가 한 번 끝날 때까지 토큰이 움직이는 네 장면." loading="lazy">
+  <figcaption>두 번 고장 나고 한 번 고쳐질 때까지의 토큰. 어느 장면에서도 Crew 의 토큰은 하나다.</figcaption>
+</figure>
+
+<p><strong>활성도.</strong> 한 전이를 동시에 몇 건 진행할 수 있는지를 활성도라 한다. 입력 place 마다 (토큰 수 ÷ 다중도)의 몫을 구해 가장 작은 것을 고른다. <strong>무한 서버</strong> 전이의 율은 활성도에 비례하고, <strong>단일 서버</strong> 전이의 율은 활성이기만 하면 늘 같다.</p>
+<pre><code>Fail   (무한 서버):  율 = #Up × 1/800
+Repair (무한 서버):  율 = min(#Down, #Crew) × 1/40
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-degree.png" alt="네 marking 에서 두 전이의 활성도와 율, 기다리는 대수를 적은 표." loading="lazy">
+  <figcaption>고장이 늘어도 Repair 의 활성도는 정비팀 수를 넘지 못한다.</figcaption>
+</figure>
+
+<h2 id="이론-2교시-네-개의-상태로-장기-비율을-구한다">이론 2교시 · 네 개의 상태로 장기 비율을 구한다</h2>
+<p>도달할 수 있는 marking 은 네 개뿐이고, 도는 대수로 이름을 붙이면 한 줄로 늘어선다. 왼쪽으로는 정비가, 오른쪽으로는 고장이 옮긴다.</p>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="3대, 2대, 1대, 0대 작동의 네 상태와 상태 사이의 전이율. 아래에 장기 확률이 적혀 있다." loading="lazy">
+  <figcaption>고장의 율은 도는 대수에 비례해 줄어들지만 정비의 율은 늘 1/40 이다.</figcaption>
+</figure>
+
+<p>한 줄로 늘어선 상태에서는 오래 지켜볼 때 이웃한 두 상태 사이를 오른쪽으로 건넌 횟수와 왼쪽으로 건넌 횟수가 많아야 하나 차이 난다. 그러므로 두 방향의 흐름이 같다. <code>r = 40/800 = 0.05</code> 라 하면</p>
+<pre><code>π₃·3/800 = π₂/40   →  π₂ = 3r·π₃
+π₂·2/800 = π₁/40   →  π₁ = 2r·π₂ = 6r²·π₃
+π₁·1/800 = π₀/40   →  π₀ =  r·π₁ = 6r³·π₃
+</code></pre>
+<p>네 확률의 합이 1이 되게 나누면 답이다. 비율은 <code>1 : 0.15 : 0.015 : 0.00075</code> 이고 합은 1.16575 다. 정비가 느려지면 이 모양이 오른쪽으로 무너진다.</p>
+<figure class="note-figure">
+  <img src="graph-distribution.png" alt="정비 시간이 40, 200, 800시간일 때 네 상태의 장기 확률 막대그래프." loading="lazy">
+  <figcaption>정비가 40시간이면 86% 의 시간 동안 세 대가 다 돈다. 800시간이면 38% 의 시간 동안 한 대도 돌지 않는다.</figcaption>
+</figure>
+
+<p>시간을 따라 보면 무엇이 기다림을 만드는지 드러난다. 아래 그림은 기다림이 잘 보이도록 고장이 네 배 잦다고 놓고 흉내 낸 것이다. 빨간 구간은 언제나 다른 발전기의 초록 구간과 겹쳐 있다.</p>
+<figure class="note-figure">
+  <img src="graph-timeline.png" alt="발전기 세 대가 작동, 정비, 대기로 바뀌는 1500시간의 시간표." loading="lazy">
+  <figcaption>빨간색은 고장 난 채 정비팀을 기다린 시간이다. 고장률을 네 배로 올린 예시 기록이다.</figcaption>
+</figure>
+
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>marking (1, 2, 1) 의 활성도와 율을 구하라. <code>Fail</code> 은 1 과 1/800 = 0.00125, <code>Repair</code> 는 min(2, 1) = 1 과 1/40 = 0.025 다. 다음 사건이 정비 완료일 확률은 0.025/0.02625 = 0.952 다.</li>
+<li>평균 작동 대수는 <code>(3·1 + 2·0.15 + 1·0.015)/1.16575 = 3.315/1.16575 = 2.8437</code> 이다. 정비를 기다리는 대수는 <code>(1·0.015 + 2·0.00075)/1.16575 = 0.0142</code> 다.</li>
+<li>정비팀이 일하는 비율은 멈춘 발전기가 있을 확률 <code>1 − 1/1.16575 = 0.1422</code> 다.</li>
+<li>단위 시간의 고장 건수 <code>2.8437/800 = 0.003555</code> 와 정비 완료 건수 <code>0.1422/40 = 0.003555</code> 가 같다. 장기적으로 고장 난 만큼 고쳐지므로 늘 같아야 하고, 다르면 모델이나 지표에 잘못이 있다.</li>
+<li>같은 모델을 Mercury 로 풀면 <code>E{#Up}</code> 은 정비팀이 1, 2, 3 일 때 2.8437, 2.8570, 2.8571 이다. 손계산과 같다. 스크립트는 회차 폴더의 <a href="model.mry">model.mry</a> 다.</li>
+</ol>
+<h2 id="깊이-보기-정비팀을-늘리면-언제-나아지는가">깊이 보기 · 정비팀을 늘리면 언제 나아지는가</h2>
+<p>정비팀이 <code>c</code> 개면 멈춘 대수가 <code>k</code> 일 때 정비율이 <code>min(k, c)/40</code> 이 된다. 팀이 셋이면 기다리는 일이 없고 발전기마다 전용 팀이 있는 것과 같다. 한 대의 작동 비율이 <code>1/(1 + r)</code> 이므로 평균 작동 대수는 <code>3/(1 + r) = 2.8571</code> 이고, 이것이 넘을 수 없는 한계다. 지금의 2.8437 과는 0.0135 대 차이다. 정비팀을 아무리 늘려도 이만큼만 얻는다.</p>
+<p>그러면 왜 이렇게 조금인가. 고장이 겹치는 일이 드물기 때문이다. 두 대 이상 멈춘 확률은 <code>(0.015 + 0.00075)/1.16575 = 0.0135</code> 뿐이다. 멈춘 시간의 대부분은 <strong>기다린</strong> 시간이 아니라 <strong>고치는</strong> 시간이고, 그것은 팀을 늘려도 줄지 않는다. 멈춰 있는 평균 대수 <code>3 − 2.8437 = 0.1563</code> 가운데 기다림은 0.0142, 곧 9% 다. 정비 시간을 40시간에서 20시간으로 줄이면 평균 작동 대수가 2.9233 이 되어, 팀을 셋으로 늘리는 것보다 여섯 배 가까이 효과가 크다.</p>
+<figure class="note-figure">
+  <img src="graph-crews.png" alt="정비 시간에 따른 평균 작동 대수와 기다리는 대수. 정비팀 1, 2, 3 의 세 곡선." loading="lazy">
+  <figcaption>정비가 짧을 때는 세 곡선이 붙어 있다. 정비가 길어질수록 둘째 팀의 가치가 커지고, 셋째 팀의 가치는 끝까지 작다.</figcaption>
+</figure>
+
+<p>결론은 정비 시간에 달려 있다. 겨울 바다에 배가 뜨지 못해 정비가 평균 400시간이 되면 <code>r = 0.5</code> 다. 이때 비율은 <code>1 : 1.5 : 1.5 : 0.75</code> 이고 평균 작동은 <code>7.5/4.75 = 1.5789</code> 대, 팀이 둘이면 비율이 <code>1 : 1.5 : 0.75 : 0.1875</code> 로 바뀌어 <code>6.75/3.4375 = 1.9636</code> 대다. 이번에는 둘째 팀이 0.38 대를 살린다. "정비팀을 늘릴까"라는 질문의 답은 팀 수가 아니라 고장이 얼마나 자주 겹치는가에서 나온다.</p>
+<p>모델이 뺀 것도 적어 둔다. 폭풍이 오면 세 대가 함께 위험해지는데 여기서는 고장이 서로 독립이다. 배가 항구에서 출발하는 시간도 정비 시간 안에 뭉뚱그렸다. 두 가지 모두 고장이 겹칠 확률을 실제보다 낮게 보이게 할 수 있다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 정비 중에는 <code>Crew</code> 의 토큰이 빠져 있으므로 정비팀이 바쁜 비율은 <code>P{#Crew = 0}</code> 이다 → 실제로는 시간 전이가 발화하는 순간에만 토큰이 움직여 <code>#Crew</code> 는 늘 1 이고 그 확률은 0 이다. 바쁜 비율은 <code>P{#Down &gt; 0} = 0.1422</code> 다.</li>
+<li><strong>오해</strong> <code>Fail</code> 을 단일 서버로 두어도 조금 부정확할 뿐이다 → 실제로는 세 대가 돌든 한 대가 돌든 고장률이 1/800 로 같아져 평균 작동이 2.9474 대로 나온다. 오류 메시지 없이 <strong>좋은 쪽으로</strong> 틀린다. Mercury 에서 <code>serverType</code> 을 쓰지 않으면 단일 서버가 된다.</li>
+<li><strong>오해</strong> 정비팀이 14% 만 일하므로 기다리는 발전기는 없다 → 실제로는 한 대가 고장 났을 때 정비팀이 이미 바쁜 경우가 있다. 평균 0.0142 대가 기다린다. 이용률이 낮아도 도착이 겹치면 대기는 생긴다.</li>
+</ul>
+<figure class="note-figure">
+  <img src="graph-mistake.png" alt="옳은 모델, Fail 을 단일 서버로 둔 모델, 토큰 게임의 평균 작동 대수 비교." loading="lazy">
+  <figcaption>단일 서버로 잘못 둔 모델만 토큰 게임의 기록과 어긋난다. 독립된 방법으로 한 번 더 확인하는 까닭이다.</figcaption>
+</figure>
+
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>발전기가 네 대, 정비팀이 하나일 때 네 상태의 비율을 <code>r</code> 로 쓰고 <code>r = 0.05</code> 에서 한 대도 돌지 않을 확률을 구하라.</li>
+<li>정비팀이 둘일 때 비율 <code>1 : 3r : 3r² : 1.5r³</code> 을 유도하고 두 대가 동시에 정비받을 때의 율을 적어라.</li>
+<li><code>Repair</code> 를 단일 서버로 두어도 정비팀이 하나일 때는 답이 같다. 정비팀이 둘일 때는 어떻게 되는가.</li>
+<li>발전기를 1·2·3호기로 구별해 모델을 만들면 상태가 훨씬 많아진다. 그래도 도는 대수의 장기 확률이 위의 네 상태 모델과 같음을 설명하라. 고장률이 호기마다 다르면 어떻게 되는가.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 고장의 율이 4, 3, 2, 1 에 비례하므로 <code>1 : 4r : 12r² : 24r³ : 24r⁴</code> 이고 상태는 다섯이다. <code>r = 0.05</code> 이면 합은 <code>1 + 0.2 + 0.03 + 0.003 + 0.00015 = 1.23315</code>, 모두 멈출 확률은 <code>0.00015/1.23315 = 0.000122</code> 다. 2. 멈춘 대수가 1 이면 정비율 1/40, 2 이상이면 2/40 이다. <code>π₂ = 3r·π₃</code>, <code>π₁ = (2r/2)·π₂ = 3r²·π₃</code>, <code>π₀ = (r/2)·π₁ = 1.5r³·π₃</code> 다. 3. 두 대가 멈춰도 율이 1/40 그대로라 둘째 팀이 일하지 않는 모델이 되고, 평균 작동은 2.8437 로 팀이 하나일 때와 똑같이 나온다. 4. 도는 발전기가 <code>k</code> 대인 세부 상태는 어느 것이든 다음 고장까지의 율이 <code>k/800</code>, 다음 정비 완료까지의 율이 1/40 이다. 대수의 앞날이 세부 상태에 달려 있지 않으므로 대수만으로 마르코프 연쇄가 되고, 그 전이율이 위의 네 상태 모델과 같다. 고장률이 다르면 같은 "2대 작동"이라도 어느 두 대인지에 따라 다음 고장의 율이 달라 하나로 묶을 수 없다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-배는-한-척뿐이다">오늘의 시나리오 · 배는 한 척뿐이다</a></li><li><a href="#이론-1교시-자원은-토큰이고-활성도가-율을-정한다">이론 1교시 · 자원은 토큰이고, 활성도가 율을 정한다</a></li><li><a href="#이론-2교시-네-개의-상태로-장기-비율을-구한다">이론 2교시 · 네 개의 상태로 장기 비율을 구한다</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-정비팀을-늘리면-언제-나아지는가">깊이 보기 · 정비팀을 늘리면 언제 나아지는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길">← 3주차</a><a href="../week05/session1_theory.html" title="도달 가능 marking과 불변량: 사라진 공유 자전거">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

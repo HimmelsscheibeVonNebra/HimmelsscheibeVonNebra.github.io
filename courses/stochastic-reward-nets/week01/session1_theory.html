@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 첫 Petri net: 기숙사의 세탁기 한 대 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐">2주차 →</a></nav>
+    </div>
+    <h1>첫 Petri net: 기숙사의 세탁기 한 대</h1>
+    <div class="lead"><p><strong>범위</strong> — place, transition, arc, 토큰, marking, 발화 규칙, 시간 전이의 평균 지연, 작동·고장 두 상태의 과도 확률과 장기 확률. 이 과목의 첫 시간이므로 Petri net 을 처음부터 그린다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>현장의 이야기를 place, transition, arc, 토큰으로 옮겨 그린다.</li>
+        <li>활성인 전이를 찾고, 발화 앞뒤의 marking 을 손으로 적는다.</li>
+        <li>두 상태 모델에서 정한 시각의 작동 확률과 장기 확률을 계산하고 둘을 구별한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="상태 — 토큰이 놓인 place → 사건 — 전이가 토큰을 옮긴다 → 결과 — 시각마다 작동 확률" loading="lazy">
+      <figcaption>토큰의 위치가 상태이고 전이의 발화가 사건입니다. 발화까지의 시간이 무작위라서 시각마다 확률이 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 첫 Petri net: 기숙사의 세탁기 한 대" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-월요일-아침에-빨래를-할-수-있을까">오늘의 시나리오 · 월요일 아침에 빨래를 할 수 있을까</h2>
+<p>금요일 저녁 6시, 기숙사 지하의 한 대뿐인 세탁기가 멈췄다. 월요일 아침 8시에는 빨래하려는 학생이 몰린다. 그때까지 62시간이 남았다.</p>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="세탁실에 멈춘 세탁기가 있고, 사감은 안내문과 빠른 수리를 놓고 고민하며, 학생 둘은 월요일에 되는지 묻는다." loading="lazy">
+  <figcaption>사감은 금요일 저녁에 결정해야 한다. 월요일이 되면 늦다.</figcaption>
+</figure>
+
+<p>이 세탁기는 고쳐 놓으면 평균 120시간 작동하다가 멈춘다. 보통 수리는 평균 24시간, 돈을 더 내는 빠른 수리는 평균 12시간이 걸린다. 사감의 기준은 "월요일 8시에 돌고 있을 확률이 0.90 이상"이다. 기준에 못 미치면 바깥 세탁소를 쓰라는 안내문을 붙인다. 보통 수리로 충분한가, 빠른 수리를 불러야 하는가? 시간과 기준은 모두 수업용으로 정한 값이다.</p>
+<h2 id="이론-1교시-자리와-사건을-나누고-토큰을-옮긴다">이론 1교시 · 자리와 사건을 나누고 토큰을 옮긴다</h2>
+<p><strong>이야기에서 자리와 사건을 고른다.</strong> 세탁기에 대한 문장은 두 종류다. "작동 중이다", "고장 나 있다"는 한동안 이어지는 <strong>상태</strong>다. "고장이 난다", "수리가 끝난다"는 한순간에 일어나는 <strong>사건</strong>이다. Petri net 은 이 둘을 다른 모양으로 그린다. 상태를 담는 자리는 원이고 place 라 부른다. 사건은 막대이고 transition(전이)이라 부른다.</p>
+<figure class="note-figure">
+  <img src="graph-parts.png" alt="원은 place, 막대는 transition, 검은 점은 token, 화살표는 arc 라고 이름과 뜻을 적은 네 칸." loading="lazy">
+  <figcaption>재료는 네 가지뿐이다. 원과 막대를 섞어 쓰지 않는 것이 첫 규칙이다.</figcaption>
+</figure>
+
+<p><strong>토큰과 화살표.</strong> 검은 점은 토큰이다. 오늘은 토큰 하나가 세탁기 한 대를 뜻한다. 토큰이 <code>Up</code> 에 있으면 작동 중, <code>Down</code> 에 있으면 고장 나 수리받는 중이다. 화살표는 arc 라 부르고 원과 막대 사이만 잇는다. 원에서 막대로 들어가는 화살표는 "이 사건이 토큰을 가져가는 자리", 막대에서 원으로 나가는 화살표는 "토큰을 놓는 자리"를 가리킨다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="왼쪽 Up 과 오른쪽 Down 을 위의 Fail 과 아래의 Repair 가 고리로 잇는다. 토큰 하나가 Down 에 있다." loading="lazy">
+  <figcaption>세탁기의 Petri net. 금요일 저녁이므로 토큰은 Down 에 있다. 토큰은 고리를 시계 방향으로 돈다.</figcaption>
+</figure>
+
+<p><strong>marking.</strong> 모든 place 의 토큰 수를 순서대로 적은 것을 marking 이라 한다. 순서를 (Up, Down) 으로 정하면 작동 중은 (1, 0), 고장은 (0, 1) 이다. marking 하나가 시스템의 상태 하나다. <code>#Up</code> 은 "<code>Up</code> 에 있는 토큰의 수"를 뜻하는 표기다.</p>
+<p><strong>활성.</strong> 전이는 아무 때나 일어나지 않는다. 막대로 들어오는 화살표를 거슬러 가서 입력 place 를 본다. 모든 입력 place 에 토큰이 하나 이상 있으면 그 전이는 <strong>활성</strong>이다. 고장 난 세탁기가 또 고장 날 수 없다는 상식이 이 규칙에 담겨 있다. (0, 1) 에서 <code>Fail</code> 의 입력인 <code>Up</code> 은 비어 있으므로 <code>Fail</code> 은 활성이 아니다.</p>
+<figure class="note-figure">
+  <img src="graph-enabled.png" alt="왼쪽은 입력 자리에 토큰이 있어 활성인 전이, 오른쪽은 입력 자리가 비어 활성이 아닌 전이." loading="lazy">
+  <figcaption>출력 자리는 묻지 않는다. 활성인지는 입력 자리의 토큰만으로 정해진다.</figcaption>
+</figure>
+
+<p><strong>발화.</strong> 활성인 전이가 실제로 일어나는 것을 발화라 한다. 발화하면 입력 place 에서 토큰을 하나씩 빼고 출력 place 에 하나씩 더한다. 두 일은 한순간에 일어난다.</p>
+<pre><code>새 marking = 지금 marking − 입력 화살표의 몫 + 출력 화살표의 몫
+
+Repair:  (0, 1) − (0, 1) + (1, 0) = (1, 0)
+Fail:    (1, 0) − (1, 0) + (0, 1) = (0, 1)
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-firing.png" alt="Repair 가 발화하기 직전, 발화하는 순간, 발화한 직후의 세 장면. Down 에서 하나를 빼고 Up 에 하나를 더한다." loading="lazy">
+  <figcaption>수리가 진행되는 24시간 남짓 동안 토큰은 Down 에 그대로 있다. 수리가 끝나는 순간에만 움직인다.</figcaption>
+</figure>
+
+<p><strong>토큰 게임.</strong> 활성인 전이를 찾고, 발화시키고, 새 marking 을 적는 일을 되풀이하면 세탁기의 역사가 만들어진다. 아래 네 장면은 실습 프로그램이 실제로 뽑은 기록의 앞부분이다. 이 모델에서는 활성인 전이가 언제나 하나뿐이라 순서가 <code>Repair</code>, <code>Fail</code>, <code>Repair</code> 로 정해져 있다. 무작위인 것은 시각이다. 둘 이상이 함께 활성인 경우는 2주차에 다룬다.</p>
+<figure class="note-figure">
+  <img src="graph-tokengame.png" alt="금요일 18시, 3.5시간의 수리 끝, 229.1시간의 고장, 263.7시간의 수리 끝에서 토큰의 위치와 활성 전이를 보인 네 장면." loading="lazy">
+  <figcaption>3.5시간 만에 고쳐지고, 225시간쯤 돌다가 다시 멈췄다. 토큰은 끝까지 하나다.</figcaption>
+</figure>
+
+<h2 id="이론-2교시-무작위-시간에서-확률이-나온다">이론 2교시 · 무작위 시간에서 확률이 나온다</h2>
+<p><strong>지연과 율.</strong> 오늘의 두 전이는 활성이 된 뒤 무작위 시간이 지나야 발화하는 <strong>시간 전이</strong>다. 이 시간을 지연이라 하고, 지연이 지수분포를 따른다고 둔다. 지수분포에서 지연이 <code>t</code> 를 넘길 확률은 <code>e^(−t/평균)</code> 이다. 짧은 값이 많고 아주 긴 값이 가끔 나온다. 평균의 역수를 <strong>율</strong>이라 한다. 고장의 율은 λ = 1/120, 수리의 율은 μ = 1/24 이고 단위는 "시간당 몇 번"이다.</p>
+<figure class="note-figure">
+  <img src="graph-lifetime.png" alt="평균 120시간의 고장까지 시간과 평균 24시간의 수리 시간을 5000번씩 뽑은 막대그래프와 지수분포 곡선." loading="lazy">
+  <figcaption>5000번씩 뽑은 지연. 평균 근처에 몰리지 않는다. 평균을 넘기는 것은 37% 뿐이다.</figcaption>
+</figure>
+
+<p><strong>상태 그림.</strong> marking 을 상자로, 발화를 율이 붙은 화살표로 다시 그리면 상태 그림이 된다. Petri net 은 이야기를 적기에 좋고 상태 그림은 계산하기에 좋다. 이렇게 상태 사이를 정해진 율로 옮겨 다니는 모델을 연속시간 마르코프 연쇄(CTMC)라 한다.</p>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="작동과 고장의 두 상태. 작동에서 고장으로 1/120, 고장에서 작동으로 1/24 의 율로 옮긴다." loading="lazy">
+  <figcaption>marking 이 둘이므로 상태도 둘이다. 수리의 율이 다섯 배라서 토큰은 대부분 작동에 머문다.</figcaption>
+</figure>
+
+<p><strong>같은 주말을 여러 번.</strong> 확률 0.8 이란 말은 무슨 뜻인가. 금요일 저녁에 고장 난 똑같은 주말을 여러 번 산다고 하자. 주말마다 토큰 게임의 시각이 다르게 나온다. 월요일 8시에 세로줄을 긋고, 그 줄에서 돌고 있는 주말의 몫을 센 것이 "월요일 8시에 돌고 있을 확률"이다.</p>
+<figure class="note-figure">
+  <img src="graph-timeline.png" alt="금요일 고장에서 시작한 주말 열두 번의 시간표. 진한 색은 작동, 옅은 색은 고장이고 월요일 8시에 세로줄이 있다." loading="lazy">
+  <figcaption>주말 5는 끝내 고쳐지지 않았고, 주말 9는 고쳐졌다가 다시 멈춘 뒤 또 고쳐졌다. 열두 번으로는 확률을 정확히 잴 수 없지만 뜻은 보인다.</figcaption>
+</figure>
+
+<p><strong>시각마다의 확률.</strong> 시각 <code>t</code> 에 작동 중일 확률을 <code>p(t)</code> 라 하면 다음 식이 성립한다. 유도는 깊이 보기에서 한다. <code>p₀</code> 는 시작할 때의 값으로, 작동에서 시작하면 1, 고장에서 시작하면 0 이다.</p>
+<pre><code>A    = μ/(λ+μ) = (1/24)/(1/120 + 1/24) = 120/(120+24) = 0.8333
+p(t) = A + (p₀ − A)·e^(−(λ+μ)t),        λ+μ = 6/120 = 0.05
+</code></pre>
+<p>식은 "마지막에 도착할 값 <code>A</code>"와 "거기까지 남은 거리"의 합이다. 남은 거리는 시간이 지날수록 0 으로 준다. 정해진 시각의 확률 <code>p(t)</code> 를 <strong>과도 확률</strong>, 시간이 충분히 지난 뒤의 값 <code>A</code> 를 <strong>장기 확률</strong>이라 한다.</p>
+<figure class="note-figure">
+  <img src="graph-curves.png" alt="작동에서 시작한 곡선은 1에서 내려오고 고장에서 시작한 곡선은 0에서 올라가 0.8333 에서 만난다. 월요일 8시의 값은 0.8408 과 0.7958 이다." loading="lazy">
+  <figcaption>두 곡선은 위와 아래에서 같은 값으로 다가간다. 월요일이면 금요일의 형편은 거의 드러나지 않는다.</figcaption>
+</figure>
+
+<p>금요일에 고장 났다면 월요일 8시의 값은 0.7958 이다. 사감의 기준 0.90 에 못 미친다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>(0, 1) 에서 시작해 세 번 발화시켜라. 활성 전이는 차례로 <code>Repair</code>, <code>Fail</code>, <code>Repair</code> 이고 marking 은 (0, 1) → (1, 0) → (0, 1) → (1, 0) 이다. <code>Repair</code> 는 (+1, −1), <code>Fail</code> 은 (−1, +1) 을 더하므로 토큰의 합은 언제나 1 이다.</li>
+<li>금요일에 고장 났을 때 월요일 8시의 작동 확률을 구하라. <code>0.05 × 62 = 3.1</code>, <code>e^(−3.1) = 0.0450</code> 이므로 <code>0.8333 × (1 − 0.0450) = 0.7958</code> 이다.</li>
+<li>금요일에 작동 중이었다면 어떤가. <code>0.8333 + 0.1667 × 0.0450 = 0.8408</code> 이다. 두 값의 차이는 0.0450 으로 <code>e^(−3.1)</code> 그대로다.</li>
+<li>토요일 8시라면 14시간 뒤다. <code>e^(−0.7) = 0.4966</code> 이므로 고장 시작은 0.4195, 작동 시작은 0.9161 이다. 하루가 안 지났을 때는 금요일의 상태가 크게 남는다.</li>
+<li>Mercury 로 <code>P{#Up=1}</code> 의 과도해석을 하면 62시간에서 고장 시작 0.7958, 작동 시작 0.8408 이다. 손계산과 같다. 스크립트는 회차 폴더의 <a href="model.mry">model.mry</a> 다. Mercury 의 <code>delay</code> 에는 율이 아니라 평균 지연 120 과 24 를 넣는다.</li>
+</ol>
+<h2 id="깊이-보기-금요일의-기억은-얼마나-빨리-사라지는가">깊이 보기 · 금요일의 기억은 얼마나 빨리 사라지는가</h2>
+<p><strong>식의 유도.</strong> 아주 짧은 시간 Δ 동안 확률이 어떻게 옮겨 가는지 본다. 작동 중이던 몫 <code>p</code> 가운데 <code>p·λΔ</code> 는 고장으로 나간다. 고장이던 몫 <code>1 − p</code> 가운데 <code>(1 − p)·μΔ</code> 는 수리되어 들어온다. Δ 안에 두 번 이상 바뀔 확률은 훨씬 작아 버려도 된다.</p>
+<figure class="note-figure">
+  <img src="graph-flow.png" alt="작동 확률 p 에서 고장으로 나가는 몫과 고장 확률 1 빼기 p 에서 작동으로 들어오는 몫을 화살표로 그린 그림." loading="lazy">
+  <figcaption>들어온 몫에서 나간 몫을 빼면 확률의 변화가 된다. 실습의 "작은 걸음"이 이 그림을 그대로 계산한다.</figcaption>
+</figure>
+
+<p>그러므로 변화의 속도는 <code>p′ = (1 − p)μ − pλ = μ − (λ+μ)p</code> 다. 속도가 0 이 되는 값이 <code>A = μ/(λ+μ)</code> 다. <code>A</code> 와의 차이를 <code>d = p − A</code> 라 하면 <code>d′ = −(λ+μ)d</code> 이고, 줄어드는 속도가 자기 크기에 비례하므로 <code>d(t) = d(0)·e^(−(λ+μ)t)</code> 다. 이것이 2교시의 식이다.</p>
+<p><strong>기억이 반으로 주는 시간.</strong> 작동에서 시작한 확률과 고장에서 시작한 확률의 차이는 <code>e^(−0.05t)</code> 다. 이 값은 <code>ln 2/0.05 = 13.86</code> 시간마다 반이 된다. 62시간은 반감기가 네 번 하고도 조금 더 지난 때라 1 이던 차이가 0.045 만 남는다. 1% 로 줄려면 <code>ln 100/0.05 = 92.1</code> 시간이 걸린다. 속도를 정하는 것은 두 율의 <strong>합</strong>이다. 고장이든 수리든 자주 일어날수록 처음 상태는 빨리 잊힌다.</p>
+<figure class="note-figure">
+  <img src="graph-forget.png" alt="반감기마다 두 시작의 확률 차이가 1, 0.5, 0.25, 0.125 로 줄어드는 막대와 곡선. 월요일 8시에는 0.045 다." loading="lazy">
+  <figcaption>눈금 하나가 13.86시간이다. 한 칸 갈 때마다 금요일의 영향이 반으로 준다.</figcaption>
+</figure>
+
+<p><strong>사감의 결정.</strong> 보통 수리로는 장기 확률부터 0.8333 이다. 며칠을 더 기다려도 0.90 에 닿지 못한다. 문제는 "시간이 모자란다"가 아니라 "고장에 견주어 수리가 느리다"이다. 빠른 수리로 바꾸면 <code>A = 120/132 = 0.9091</code>, <code>λ+μ = 11/120</code> 이고 월요일의 값은 0.9060 으로 기준을 겨우 넘는다. 기준을 지키는 가장 느린 수리는 평균 12.7시간이다. 이 모델을 믿는다면 사감은 빠른 수리를 부르고, 부르지 못하면 안내문을 붙인다.</p>
+<figure class="note-figure">
+  <img src="graph-decision.png" alt="수리의 평균 시간이 길어질수록 월요일 8시의 작동 확률이 내려가는 곡선. 12시간은 0.9060, 24시간은 0.7958 이고 기준선은 0.90 이다." loading="lazy">
+  <figcaption>수리가 빠르면 월요일의 값과 장기 값이 거의 붙는다. 느리면 아직 덜 올라온 만큼 더 낮다.</figcaption>
+</figure>
+
+<p><strong>모델이 뺀 것.</strong> 지수분포라는 가정부터 의심해야 한다. 수리가 언제나 정확히 24시간 걸린다면 토요일 18시까지 작동 확률은 0 이고, 월요일 8시의 값은 0.8324 다. 평균이 같은데도 0.7958 과 다르다. 이 경우에는 토큰의 위치만으로 부족하고 "수리를 시작한 지 몇 시간째인가"까지 알아야 앞날을 말할 수 있다. 이 문제는 14주차에 다시 다룬다. 주말에 수리 기사가 쉬는 것도, 학생이 몰리는 시간에 고장이 잦은 것도 넣지 않았다. 수리 기사가 주말에 쉰다면 월요일의 값은 여기 나온 것보다 낮아진다.</p>
+<figure class="note-figure">
+  <img src="graph-fixed.png" alt="지수분포 수리와 정확히 24시간인 수리의 작동 확률 곡선. 고정 수리는 24시간에 0에서 1로 뛴 뒤 내려와 장기 값에 붙는다." loading="lazy">
+  <figcaption>평균이 같은 두 수리. 장기 값은 같지만 가는 길이 다르다.</figcaption>
+</figure>
+
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 평균 120시간 작동하는 세탁기는 120시간 무렵에 고장 난다 → 실제로는 120시간을 넘길 확률이 <code>e^(−1) = 0.368</code> 이고, 고친 지 24시간 안에 고장 날 확률도 <code>1 − e^(−0.2) = 0.181</code> 이다. 평균은 고장 나는 때를 알려 주지 않는다.</li>
+<li><strong>오해</strong> 수리가 진행되는 동안 토큰은 <code>Down</code> 을 떠나 <code>Repair</code> 안에 들어가 있다 → 실제로는 발화하는 순간까지 <code>Down</code> 에 있다. 토큰이 막대 안에 있는 marking 은 없다. 그래서 <code>#Up + #Down</code> 은 어느 시각에 재도 1 이고, 고장 중일 확률을 <code>P{#Down=1}</code> 로 바로 읽는다.</li>
+<li><strong>오해</strong> 월요일 8시의 확률이 0.7958 이니 주말의 79.58% 를 돌아간다 → 실제로는 0.7958 은 그 한순간의 확률이다. 처음에는 확률이 0 이었으므로 62시간 가운데 돌아가는 시간은 평균 35.75시간, 57.7% 다. 이 계산은 10주차에 배운다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>Up</code> 에 토큰 하나, <code>Down</code> 에 토큰 하나를 놓고 시작하면(세탁기 두 대) 어떤 marking 이 나올 수 있는가. 늘 같은 값으로 남는 것은 무엇인가.</li>
+<li>고장에서 시작해 작동 확률이 0.75 에 이르는 시각을 구하라. 보통 수리로 0.90 에 이르는 시각은 언제인가.</li>
+<li>부품을 바꿔 평균 작동 시간을 120시간에서 240시간으로 늘렸다. 수리는 그대로 평균 24시간이다. 월요일 8시의 확률은 얼마이며 사감의 기준을 넘는가.</li>
+<li>고장과 수리의 평균 시간을 모두 두 배로 늘리면 장기 확률은 그대로이고 124시간의 확률이 원래 모델의 62시간 값과 같음을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>Fail</code> 이 발화하면 (0, 2), <code>Repair</code> 가 발화하면 (2, 0) 이고 거기서는 (1, 1) 로 돌아온다. marking 은 (1, 1), (0, 2), (2, 0) 의 세 개이고 토큰의 합 2 가 보존된다. 2. <code>0.8333(1 − e^(−0.05t)) = 0.75</code> 이면 <code>e^(−0.05t) = 0.1</code> 이므로 <code>t = ln 10/0.05 = 46.05</code> 시간이다. 장기 값이 0.8333 이고 곡선은 아래에서 올라오므로 0.90 에는 영영 이르지 못한다. 3. <code>λ+μ = 1/240 + 1/24 = 11/240</code>, <code>A = 240/264 = 0.9091</code> 이고 <code>e^(−2.842) = 0.0583</code> 이므로 <code>0.9091 × 0.9417 = 0.8561</code> 이다. 장기 값은 빠른 수리와 똑같은 0.9091 이지만 율의 합이 절반이라 월요일까지 덜 올라와 기준을 넘지 못한다. 4. 두 율이 모두 반이 되면 <code>A = (μ/2)/(λ/2 + μ/2) = μ/(λ+μ)</code> 로 변하지 않는다. 지수의 자리는 <code>((λ+μ)/2)·124 = (λ+μ)·62</code> 이므로 식 전체가 같다. 시계의 눈금만 두 배로 늘린 셈이고, 고장에서 시작하면 두 값 모두 0.7958 이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-월요일-아침에-빨래를-할-수-있을까">오늘의 시나리오 · 월요일 아침에 빨래를 할 수 있을까</a></li><li><a href="#이론-1교시-자리와-사건을-나누고-토큰을-옮긴다">이론 1교시 · 자리와 사건을 나누고 토큰을 옮긴다</a></li><li><a href="#이론-2교시-무작위-시간에서-확률이-나온다">이론 2교시 · 무작위 시간에서 확률이 나온다</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-금요일의-기억은-얼마나-빨리-사라지는가">깊이 보기 · 금요일의 기억은 얼마나 빨리 사라지는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

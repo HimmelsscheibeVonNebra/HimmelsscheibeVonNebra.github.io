@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17주차 실습 · 종합 사례 ①: 섬마을 발전소의 정비 인력 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week17&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html" aria-current="page"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">17주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="민감도와 오류 진단: 약국의 조제 로봇">← 16주차</a><a href="../week18/session2_lab.html" title="종합 사례 ②: 수강신청 서버의 대기실">18주차 →</a></nav>
+    </div>
+    <h1>종합 사례 ①: 섬마을 발전소의 정비 인력</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week17</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week17</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week17</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">126줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""17회차 실습 · 섬마을 발전소의 정비 인력 — 인력 수별 정전 시간과 비용을 구해 권고안을 쓴다."""</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">GENERATORS = 4      # 발전기 수</span>
+<span class="ln">UNIT = 300          # 발전기 한 대의 출력 (kW)</span>
+<span class="ln">MTTF = 500.0        # 한 대가 고장 나기까지 평균 시간</span>
+<span class="ln">MTTR = 50.0         # 정비 한 건의 평균 시간 (정비사 한 명)</span>
+<span class="ln">DEMAND = [("밤", 8.0, 1), ("낮", 12.0, 2), ("저녁", 4.0, 3)]      # 이름, 길이(h), 필요한 발전기 수</span>
+<span class="ln">WAGE = 6000         # 정비사 한 명의 1년 인건비 (만 원)</span>
+<span class="ln">LOSS = 3000         # 공급하지 못한 전력 1 kWh 의 손실 (원)</span>
+<span class="ln">STORM = 0.0         # 모든 발전기를 한꺼번에 세우는 폭풍의 1년 평균 횟수</span>
+<span class="ln">YEAR = 8760</span>
+<span class="ln">SEED = 17</span>
+<span class="ln"> </span>
+<span class="ln"># 전이: 이름, 입력 {place: 다중도}, 출력, 평균 지연, 무한 서버인가</span>
+<span class="ln">PLACES = ("Up", "Down", "Crew") + tuple(d[0] for d in DEMAND)</span>
+<span class="ln">NET = [("Fail", {"Up": 1}, {"Down": 1}, MTTF, True),</span>
+<span class="ln">       ("Repair", {"Down": 1, "Crew": 1}, {"Up": 1, "Crew": 1}, MTTR, True)]</span>
+<span class="ln">NET += [(f"{a[0]}→{b[0]}", {a[0]: 1}, {b[0]: 1}, a[1], False) for a, b in zip(DEMAND, DEMAND[1:] + DEMAND[:1])]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def moves(m, storm=STORM):</span>
+<span class="ln">    """marking m 에서 가능한 (전이 이름, 율, 다음 marking)."""</span>
+<span class="ln">    for name, ins, outs, delay, infinite in NET:</span>
+<span class="ln">        d = min(m[PLACES.index(p)] // k for p, k in ins.items())</span>
+<span class="ln">        if d:</span>
+<span class="ln">            nxt = tuple(m[i] - ins.get(p, 0) + outs.get(p, 0) for i, p in enumerate(PLACES))</span>
+<span class="ln">            yield name, (d if infinite else 1) / delay, nxt</span>
+<span class="ln">    if storm and m[0]:</span>
+<span class="ln">        yield "Storm", storm / YEAR, (0, m[0] + m[1]) + m[2:]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def steady(crews, storm=STORM):</span>
+<span class="ln">    """marking 을 모두 찾고 πQ = 0, Σπ = 1 을 가우스 소거로 푼다. {marking: 확률} 을 돌려준다."""</span>
+<span class="ln">    states = [(GENERATORS, 0, crews, 1, 0, 0)]</span>
+<span class="ln">    for m in states:</span>
+<span class="ln">        states += [x for _, _, x in moves(m, storm) if x not in states]</span>
+<span class="ln">    n = len(states)</span>
+<span class="ln">    a = [[0.0] * (n + 1) for _ in range(n)]</span>
+<span class="ln">    for i, m in enumerate(states):</span>
+<span class="ln">        for _, rate, nxt in moves(m, storm):</span>
+<span class="ln">            a[states.index(nxt)][i] += rate</span>
+<span class="ln">            a[i][i] -= rate</span>
+<span class="ln">    a[-1] = [1.0] * (n + 1)</span>
+<span class="ln">    for c in range(n):</span>
+<span class="ln">        p = max(range(c, n), key=lambda r: abs(a[r][c]))</span>
+<span class="ln">        a[c], a[p] = a[p], a[c]</span>
+<span class="ln">        for r in range(n):</span>
+<span class="ln">            if r != c and a[r][c]:</span>
+<span class="ln">                f = a[r][c] / a[c][c]</span>
+<span class="ln">                a[r] = [x - f * y for x, y in zip(a[r], a[c])]</span>
+<span class="ln">    return {m: a[i][n] / a[i][i] for i, m in enumerate(states)}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def short(m):</span>
+<span class="ln">    """보상: 이 marking 에서 모자라는 전력 (kW)."""</span>
+<span class="ln">    need = sum(d[2] * tok for d, tok in zip(DEMAND, m[3:]))</span>
+<span class="ln">    return max(need - m[0], 0) * UNIT</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def report(crews, storm=STORM):</span>
+<span class="ln">    """인력 수 하나의 지표: 평균 작동, 정비 대기, 1년 정전 시간, 1년 부족 전력량, 손실, 총비용(만 원)."""</span>
+<span class="ln">    pi = steady(crews, storm)</span>
+<span class="ln">    up = sum(p * m[0] for m, p in pi.items())</span>
+<span class="ln">    wait = sum(p * max(m[1] - m[2], 0) for m, p in pi.items())</span>
+<span class="ln">    hours = YEAR * sum(p for m, p in pi.items() if short(m))</span>
+<span class="ln">    kwh = YEAR * sum(p * short(m) for m, p in pi.items())</span>
+<span class="ln">    loss = kwh * LOSS / 10000</span>
+<span class="ln">    return dict(pi=pi, up=up, wait=wait, hours=hours, kwh=kwh, loss=loss, total=loss + crews * WAGE)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def closed(crews):</span>
+<span class="ln">    """독립 검산 ①: 고장 대수의 이웃 비를 곱하고, 하루 중 각 수요의 비율을 따로 곱한다. 1년 부족 전력량."""</span>
+<span class="ln">    w = [1.0]</span>
+<span class="ln">    for d in range(GENERATORS):</span>
+<span class="ln">        w.append(w[-1] * (GENERATORS - d) * MTTR / MTTF / min(d + 1, crews))</span>
+<span class="ln">    day = sum(d[1] for d in DEMAND)</span>
+<span class="ln">    return YEAR * UNIT * sum(x / sum(w) * h / day * max(need - (GENERATORS - k), 0)</span>
+<span class="ln">                             for k, x in enumerate(w) for _, h, need in DEMAND)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(crews, hours, rng):</span>
+<span class="ln">    """독립 검산 ②: 정확히 24시간마다 되풀이되는 수요 아래에서 고장과 정비를 흉내 낸다. 1년 부족 전력량."""</span>
+<span class="ln">    def used(u, t):                                  # 0시부터 t 까지 u 대만 돌 때 모자라는 양 (대·h)</span>
+<span class="ln">        days, rest = divmod(t, 24)</span>
+<span class="ln">        total = 0.0</span>
+<span class="ln">        for _, h, need in DEMAND:</span>
+<span class="ln">            total += max(need - u, 0) * (days * h + min(max(rest, 0), h))</span>
+<span class="ln">            rest -= h</span>
+<span class="ln">        return total</span>
+<span class="ln">    t, u, area = 0.0, GENERATORS, 0.0</span>
+<span class="ln">    while t &lt; hours:</span>
+<span class="ln">        fail, fix = u / MTTF, min(GENERATORS - u, crews) / MTTR</span>
+<span class="ln">        nxt = t + rng.expovariate(fail + fix)</span>
+<span class="ln">        area += used(u, nxt) - used(u, t)</span>
+<span class="ln">        t, u = nxt, u - 1 if rng.random() * (fail + fix) &lt; fail else u + 1</span>
+<span class="ln">    return area / t * UNIT * YEAR</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rows = {c: report(c) for c in range(1, GENERATORS + 1)}</span>
+<span class="ln">print(f"상태 {len(rows[1]['pi'])}개 (작동 대수 {GENERATORS + 1} × 수요 {len(DEMAND)})")</span>
+<span class="ln">print("인력  평균작동  정비대기  정전(h/년)  부족(kWh/년)  손실(만원)  총비용(만원)")</span>
+<span class="ln">for c, r in rows.items():</span>
+<span class="ln">    print(f" {c}    {r['up']:.4f}    {r['wait']:.4f}    {r['hours']:7.2f}     {r['kwh']:8.0f}     {r['loss']:7.0f}     {r['total']:7.0f}")</span>
+<span class="ln">best = min(rows, key=lambda c: rows[c]["total"])</span>
+<span class="ln">print(f"총비용이 가장 작은 인력: {best}명")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n한 명 더    줄어드는 부족(kWh/년)   인건비와 같아지는 1 kWh 의 손실(원)")</span>
+<span class="ln">for c in range(1, GENERATORS):</span>
+<span class="ln">    gain = rows[c]["kwh"] - rows[c + 1]["kwh"]</span>
+<span class="ln">    print(f" {c} → {c + 1}      {gain:9.1f}              {WAGE * 10000 / gain:12.0f}")</span>
+<span class="ln"> </span>
+<span class="ln">for r in rows.values():</span>
+<span class="ln">    assert abs(sum(r["pi"].values()) - 1) &lt; 1e-12</span>
+<span class="ln">if STORM:</span>
+<span class="ln">    print(f"\n폭풍이 1년에 {STORM}번 온다고 두었다. 이웃 비를 곱하는 닫힌 식은 쓸 수 없어 확률의 합만 검사한다.")</span>
+<span class="ln">    print(f"PASS 확률의 합 1, 총비용이 가장 작은 인력 {best}명")</span>
+<span class="ln">else:</span>
+<span class="ln">    sim = simulate(1, 4_000_000, random.Random(SEED))</span>
+<span class="ln">    print(f"\n검산 (1명, kWh/년): 상태방정식 {rows[1]['kwh']:.0f}, 닫힌 식 {closed(1):.0f}, 흉내 내기 {sim:.0f}")</span>
+<span class="ln">    for c, r in rows.items():</span>
+<span class="ln">        busy = sum(p * min(m[1], m[2]) for m, p in r["pi"].items())</span>
+<span class="ln">        assert abs(r["up"] / MTTF - busy / MTTR) &lt; 1e-12         # 고장 건수 = 정비 완료 건수</span>
+<span class="ln">        assert abs(r["kwh"] / closed(c) - 1) &lt; 1e-9</span>
+<span class="ln">    assert abs(sim / closed(1) - 1) &lt; 0.15</span>
+<span class="ln">    print(f"PASS 닫힌 식·건수 균형·흉내 내기가 일치, 총비용이 가장 작은 인력 {best}명")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">상태 15개 (작동 대수 5 × 수요 3)
+인력  평균작동  정비대기  정전(h/년)  부족(kWh/년)  손실(만원)  총비용(만원)
+ 1    3.5334    0.1133     217.53        75455       22636       28636
+ 2    3.6323    0.0045      85.43        27870        8361       20361
+ 3    3.6363    0.0001      76.58        24371        7311       25311
+ 4    3.6364    0.0000      76.39        24262        7279       31279
+총비용이 가장 작은 인력: 2명
+
+한 명 더    줄어드는 부족(kWh/년)   인건비와 같아지는 1 kWh 의 손실(원)
+ 1 → 2        47585.0                      1261
+ 2 → 3         3498.7                     17149
+ 3 → 4          109.1                    549767
+
+검산 (1명, kWh/년): 상태방정식 75455, 닫힌 식 75455, 흉내 내기 77733
+PASS 닫힌 식·건수 균형·흉내 내기가 일치, 총비용이 가장 작은 인력 2명</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 종이에 3 × 5 표를 그린다. 줄은 밤, 낮, 저녁이고 칸은 4대부터 0대 작동까지다. 칸마다 모자라는 kW 를 적는다. 정비사가 두 명일 때의 비율 <code>1 : 0.4 : 0.06 : 0.006 : 0.0003</code> 으로 1년 부족 전력량을 손으로 구한다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 27870 이 나오는지 맞춰 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-reward.png" alt="밤, 낮, 저녁과 작동 대수별로 모자라는 kW 를 적은 표." loading="lazy">
+  <figcaption>손으로 만든 표와 견준다. 프로그램의 `short` 함수가 이 표를 계산한다.</figcaption>
+</figure>
+
+<p>출력의 둘째 표는 한 명을 더 뽑을 때의 손익분기다. 마지막의 "흉내 내기"는 닫힌 식과 정확히 같지 않다. 몇 % 차이인지 적어 둔다. 실습의 모형은 발전기 네 대의 고장률이 같고 정비사가 쉬지 않는다고 두므로, 실제 발전소라면 운전 기록과 근무표로 이 두 가지부터 고쳐야 한다. 실제 Mercury 로 풀 때는 <a href="model.mry">model.mry</a> 를 쓴다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>부품 창고를 두어 <code>MTTR</code> 이 25 가 된다고 하자. 최적 인력과 총비용을 구하고, 창고에 1년에 얼마까지 쓸 수 있는지 적어라. 창고 없이 정비사 두 명인 지금의 최선과 견준다.</li>
+<li><code>MTTR</code> 을 50 으로 되돌리고 <code>STORM</code> 을 1.0, 2.0, 3.0 으로 바꿔라. 인력 2명과 3명의 총비용을 표로 적고, 최적이 바뀌는 곳을 찾아라.</li>
+<li>모든 값을 처음으로 되돌리고 <code>LOSS</code> 를 1000 으로 바꿔 최적 인력을 확인하라. 그 결과와 손익분기 표를 써서 소장에게 낼 권고문을 다섯 문장으로 써라. 결론, 근거 숫자 둘, 권고가 바뀌는 조건, 모델이 뺀 것이 들어가야 한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>최적은 한 명이고 총비용은 1억 971만 원이다. 부족 전력량은 16,570 kWh 다. 지금의 최선인 두 명의 2억 361만 원과의 차이 9390만 원이 창고에 쓸 수 있는 한도다. 정비가 짧아지면 둘째 정비사의 손익분기가 6,160원으로 올라 3000원으로는 뽑을 까닭이 없다.</li>
+<li>총비용(만 원)은 폭풍이 1번일 때 2명 27,091, 3명 29,893, 2번일 때 33,759 와 34,444, 3번일 때 40,368 과 38,967 이다. 2번과 3번 사이에서 최적이 두 명에서 세 명으로 바뀐다. 폭풍은 네 대를 한꺼번에 멈추므로 셋째 정비사가 바로 할 일이 생긴다.</li>
+<li>1000원이면 최적은 한 명이고 총비용은 1억 3545만 원, 두 명은 1억 4787만 원이다. 부족 전력량은 그대로인데 결론만 바뀐다. 확률은 모델이, 돈의 값은 결정하는 사람이 정한다. 권고문에는 "1 kWh 의 손실을 1,261원보다 크게 본다면 두 명"처럼 조건이 드러나야 한다.</li>
+</ol>
+<figure class="note-figure">
+  <img src="graph-storm.png" alt="폭풍 횟수에 따른 부족 전력량과 총비용." loading="lazy">
+  <figcaption>과제 2의 세 점을 오른쪽 그림에서 찾아 표시한다.</figcaption>
+</figure>
+
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2 의 표와 과제 3 의 권고문. 손으로 채운 3 × 5 표를 사진으로 찍어 함께 낸다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="민감도와 오류 진단: 약국의 조제 로봇">← 16주차</a><a href="../week18/session2_lab.html" title="종합 사례 ②: 수강신청 서버의 대기실">18주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · SRN과 보상: 서버실의 전기요금과 위약금 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="정상상태 분포: 지하철역 에스컬레이터">← 7주차</a><a href="../week09/session1_theory.html" title="보상으로 설계 비교: 양식장의 산소 펌프">9주차 →</a></nav>
+    </div>
+    <h1>SRN과 보상: 서버실의 전기요금과 위약금</h1>
+    <div class="lead"><p><strong>범위</strong> — 비율 보상, 충격 보상, 지표의 선형성, 모자란 구간의 평균 길이. 7주차에 구한 정상상태 분포에 점수를 매겨 돈과 처리량으로 바꾼다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>질문을 비율 보상과 충격 보상으로 나누어 적고, 같은 확률에서 여러 지표를 계산한다.</li>
+        <li>평균을 먼저 낸 뒤 함수에 넣으면 왜 틀리는지 숫자로 보인다.</li>
+        <li>시간제 위약금과 건수제 위약금이 뒤집히는 수리 시간을 구해 계약을 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="확률 — 상태마다 π 한 벌 → 보상 — 전력·처리량·위약금 → 지표 — Σ π × 보상" loading="lazy">
+      <figcaption>상태 확률을 한 번 구해 두면 보상만 바꿔 끼워 전기요금도 위약금도 읽을 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SRN과 보상: 서버실의 전기요금과 위약금" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-두-장의-계약서">오늘의 시나리오 · 두 장의 계약서</h2>
+<p>작은 회사의 서버실에 대형 서버가 네 대 있다. 서버실 담당자 민서는 이번 주 안에 고객사와 맺을 계약서 두 장 가운데 하나에 서명해야 한다. 들어오는 요청은 초당 900건이고 서버 한 대는 초당 300건까지 처리한다. 세 대만 돌면 충분하고, 두 대 이하가 되면 처리량이 모자란다.</p>
+<ul>
+<li><strong>계약 가</strong> (시간제): 처리량이 모자란 동안 한 시간에 2만 원을 물어 준다.</li>
+<li><strong>계약 나</strong> (건수제): 모자라게 될 때마다, 얼마나 오래가든 한 번에 100만 원을 물어 준다.</li>
+</ul>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="서버 네 대 가운데 3번이 고장 났고 수리 기사가 옆에 서 있다. 오른쪽에 계약서 두 장이 있다." loading="lazy">
+  <figcaption>한 대가 멈춰도 요청은 다 처리된다. 한 대가 더 멈추면 위약금이 시작된다.</figcaption>
+</figure>
+
+<p>서버 한 대는 평균 480시간에 한 번 고장 난다. 기사는 한 명이고 부품을 받아 고치는 데 평균 48시간이 걸린다. 민서가 묻는다. "한 달 전기요금은 얼마이고, 위약금은 어느 계약이 적은가?" 시간과 금액은 모두 수업용으로 정한 값이다.</p>
+<h2 id="이론-1교시-상태에-점수를-매긴다">이론 1교시 · 상태에 점수를 매긴다</h2>
+<p><strong>확률은 이미 구할 줄 안다.</strong> <code>Up</code> 에 토큰 넷, <code>Crew</code> 에 토큰 하나를 두고 <code>Fail</code> 은 무한 서버로 둔다. 상태는 도는 서버 수 4, 3, 2, 1, 0 의 다섯이다. <code>r = 48/480 = 0.1</code> 이라 하면 이웃 상태의 흐름 균형에서 비율이 나온다.</p>
+<pre><code>4대 : 3대 : 2대 : 1대 : 0대  =  1 : 4r : 12r² : 24r³ : 24r⁴
+                             =  1 : 0.4 : 0.12 : 0.024 : 0.0024      합 1.5464
+</code></pre>
+<p>그런데 "4대일 확률 0.6467"은 민서의 질문에 대한 답이 아니다. 답이 되려면 상태마다 값이 있어야 한다. 그 값이 <strong>보상</strong>(reward)이고, 확률적 Petri net 에 보상을 붙인 것이 <strong>확률적 보상망</strong>(SRN)이다. 이름은 보상이지만 비용이나 전력처럼 적을수록 좋은 값도 똑같이 다룬다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="Up 에 토큰 넷, Crew 에 토큰 하나가 있는 Petri net. 비율 보상은 marking 에, 충격 보상은 전이에 붙어 있다." loading="lazy">
+  <figcaption>그물은 그대로 두고 보상만 붙인다. 파란 글씨는 marking 에, 빨간 글씨는 발화에 붙는 값이다.</figcaption>
+</figure>
+
+<p><strong>비율 보상</strong>(rate reward)은 어떤 상태에 머무는 동안 시간에 비례해 쌓이는 값이다. marking 의 함수 <code>r(M)</code> 으로 적는다. 전력이 좋은 예다. 서버는 켜 두기만 해도 2 kW 를 쓰고, 일이 꽉 차면 3 kW 를 더 쓴다. 냉방이 그 합의 40% 를 더 쓴다. <code>k</code> 대가 돌 때</p>
+<pre><code>처리량   w(k) = min(900, 300·k)                건/초
+전력     p(k) = 1.4 × (2·k + 3·w(k)/300)       kW
+모자람   s(k) = 1 (w(k) &lt; 900 일 때), 아니면 0
+</code></pre>
+<p><strong>기대 보상.</strong> 오래 지켜볼 때 단위 시간당 평균은 각 상태의 보상에 그 상태의 확률을 곱해 더한 <code>E[r] = Σ π(M)·r(M)</code> 이다. 조건이 맞을 때 1 을 주면 이 합이 그 조건의 확률이 된다. 토큰 수를 그대로 주면 평균 토큰 수가 된다. Mercury 의 <code>P{#Up&lt;3}</code> 과 <code>E{#Up}</code> 이 각각 이 두 경우다.</p>
+<figure class="note-figure">
+  <img src="graph-rewards.png" alt="다섯 상태의 확률과 도는 대수, 처리량, 전력, 모자람을 적고 맨 아랫줄에 기대값을 적은 표." loading="lazy">
+  <figcaption>확률 열은 하나이고 보상 열은 필요한 만큼 늘린다.</figcaption>
+</figure>
+
+<p>평균 전력은 22.0176 kW 다. 한 달을 720시간, 전기 1 kWh 를 150원으로 놓으면 전기요금은 <code>22.0176 × 720 × 150</code> 으로 약 237만 8천 원이다.</p>
+<p><strong>평균을 먼저 내면 안 된다.</strong> 도는 서버는 평균 3.5334대다. 이 값을 전력 식에 바로 넣으면 22.49 kW 가 나와 옳은 값 22.02 보다 크다. 처리량은 더 심하다. <code>min(900, 300 × 3.5334) = 900</code> 이라 모자라는 일이 아예 없는 것처럼 보이지만 옳은 평균은 866.01건/초다. 보상 함수가 직선이 아니면 <code>E[r(k)]</code> 와 <code>r(E[k])</code> 는 다르다. 상태마다 보상을 매긴 다음에 평균을 낸다.</p>
+<figure class="note-figure">
+  <img src="graph-curve.png" alt="도는 서버 수에 따른 전력. 세 대에서 꺾이는 선이며, 평균 대수를 먼저 넣은 점이 옳은 평균보다 위에 있다." loading="lazy">
+  <figcaption>세 대부터는 일의 양이 그대로라 선이 꺾인다. 꺾인 만큼 두 값이 벌어진다.</figcaption>
+</figure>
+
+<h2 id="이론-2교시-전이가-일어나는-순간의-보상">이론 2교시 · 전이가 일어나는 순간의 보상</h2>
+<p>계약 나는 비율 보상으로 적을 수 없다. 모자란 상태에 얼마나 머무는지와 상관없이, 3대에서 2대로 <strong>넘어가는 순간</strong>에 100만 원이 한 번 붙는다. 이렇게 발화할 때마다 한 번 쌓이는 값을 <strong>충격 보상</strong>(impulse reward)이라 한다. 수리할 때마다 내는 출장비 5만 원도 충격 보상이다.</p>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="도는 서버 4대에서 0대까지의 다섯 상태와 전이율. 3대와 2대 사이에 빨간 점선이 있다." loading="lazy">
+  <figcaption>계약 가는 점선 오른쪽에 머문 시간을, 계약 나는 점선을 오른쪽으로 넘은 횟수를 센다.</figcaption>
+</figure>
+
+<p><strong>횟수는 확률 × 율이다.</strong> 3대인 시간의 비율이 <code>π₃</code> 이고, 그동안 고장이 시간당 <code>3/480</code> 의 율로 난다. 그러므로 단위 시간에 점선을 넘는 평균 횟수는 <code>π₃ × 3/480</code> 이다. 일반적으로 충격 보상 <code>c</code> 의 단위 시간당 평균은 다음과 같다.</p>
+<pre><code>Σ (모든 상태 M, 모든 전이 t)   π(M) × (M 에서 t 의 율) × c(M, t)
+</code></pre>
+<p>괄호를 다시 묶으면 상태마다 <code>율 × c</code> 를 더한 비율 보상과 같다. 3대 상태에 <code>100만 × 3/480 = 6250원/h</code> 를 주면 계약 나의 평균 위약금이 나온다. 그래서 평균을 구할 때는 두 보상을 같은 방법으로 계산할 수 있다. 다만 시간을 따라 쌓이는 모양은 다르다.</p>
+<figure class="note-figure">
+  <img src="graph-ledger.png" alt="한 달 동안 도는 서버 수, 전력, 두 계약의 쌓인 위약금. 짧은 부족과 긴 부족이 한 번씩 있다." loading="lazy">
+  <figcaption>흉내 낸 한 달이다. 몇 시간 만에 끝난 첫 부족은 계약 나에, 며칠 이어진 둘째 부족은 계약 가에 불리하다.</figcaption>
+</figure>
+
+<p><strong>선형성.</strong> 기대 보상은 보상에 대해 선형이다. <code>E[a·r₁ + b·r₂] = a·E[r₁] + b·E[r₂]</code> 이므로 한 달 비용은 항목별로 따로 구해 더하면 된다. 전기 값이 두 배가 되면 전기요금 항목만 두 배로 하면 되고 모델을 다시 풀 필요가 없다. 고장률이나 수리 시간을 바꿀 때는 다르다. 그때는 <code>π</code> 가 바뀌므로 다시 풀어야 한다.</p>
+<figure class="note-figure">
+  <img src="graph-bill.png" alt="두 계약의 한 달 평균 비용을 전기요금, 출장비, 위약금으로 나눈 막대." loading="lazy">
+  <figcaption>전기요금과 출장비는 계약과 무관하다. 차이는 위약금에서만 난다.</figcaption>
+</figure>
+
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>평균 전력을 구하라. 비율을 그대로 쓰면 <code>(1·23.8 + 0.4·21 + 0.12·14 + 0.024·7 + 0)/1.5464 = 34.048/1.5464 = 22.0176 kW</code> 다.</li>
+<li>처리량이 모자란 시간의 비율은 <code>(0.12 + 0.024 + 0.0024)/1.5464 = 0.094671</code> 이다. 한 달이면 68.16시간이고, 계약 가의 위약금은 여기에 2만 원을 곱한 136만 3천 원이다.</li>
+<li>모자라게 되는 횟수는 <code>0.258665 × 3/480 = 0.00161666</code> 번/h, 한 달에 1.1640번이다. 계약 나의 위약금은 116만 4천 원이다.</li>
+<li>출장비를 두 가지로 구해 검산하라. 고장 건수는 <code>3.5334/480 = 0.007361</code> 건/h, 수리 완료 건수는 <code>(1 − 0.646663)/48 = 0.007361</code> 건/h 로 같다. 한 달 5.3001건이고 출장비는 26만 5천 원이다.</li>
+<li>Mercury 로 풀면 <code>E{#Up}</code> 은 3.5334, <code>P{#Up&lt;3}</code> 은 0.094671 이다. Mercury 의 식에는 충격 보상이 따로 없어, 스크립트의 <code>main</code> 에서 <code>P{#Up=3}</code> 에 율과 금액을 곱해 계산했다. 회차 폴더의 <a href="model.mry">model.mry</a> 를 본다.</li>
+</ol>
+<h2 id="깊이-보기-계약이-뒤집히는-수리-시간">깊이 보기 · 계약이 뒤집히는 수리 시간</h2>
+<p>지금은 계약 나가 한 달에 약 20만 원 싸다. 수리가 빨라져도 그럴까. 두 위약금을 나누어 보면 답이 나온다.</p>
+<pre><code>계약 가 / 계약 나 = (모자란 시간의 비율 × 2만) / (모자라게 되는 빈도 × 100만)
+                 = 모자란 구간 한 번의 평균 길이 / 50시간
+</code></pre>
+<p>모자란 시간의 비율을 모자라게 되는 빈도로 나누면 한 번의 평균 길이가 되기 때문이다. 이 길이는 <code>수리 평균 × (1 + 2r + 2r²)</code> 이다. 지금은 <code>48 × 1.22 = 58.56</code> 시간으로 50시간보다 길다. 한 번 모자라면 오래가므로 건수로 내는 쪽이 낫다. 수리 평균보다 긴 까닭은 두 대일 때 고치는 사이에 또 고장이 날 수 있어서다.</p>
+<figure class="note-figure">
+  <img src="graph-breakeven.png" alt="왼쪽은 수리 평균에 따른 두 계약의 위약금, 오른쪽은 모자란 구간의 평균 길이. 42시간에서 뒤집힌다." loading="lazy">
+  <figcaption>평균 길이가 50시간이 되는 수리 평균 42.0시간에서 두 계약의 값이 같아진다.</figcaption>
+</figure>
+
+<p>갈림점은 수리 평균 42.0시간이다. 부품을 미리 사 두어 수리를 24시간으로 줄이면 계약 가는 38만 7천 원, 계약 나는 73만 원이 되어 순위가 뒤집힌다. 수리를 빠르게 하면 횟수도 줄고 길이도 준다. 계약 가는 두 가지 덕을 다 보고, 계약 나는 횟수의 덕만 본다.</p>
+<p>평균이 전부도 아니다. 한 달씩 2만 달을 흉내 내어 위약금의 분포를 그리면 두 계약의 성격이 드러난다.</p>
+<figure class="note-figure">
+  <img src="graph-months.png" alt="한 달 위약금의 분포. 계약 가는 700만 원을 넘는 달까지 길게 퍼지고 계약 나는 더 모여 있다." loading="lazy">
+  <figcaption>계약 가의 표준편차가 더 크다. 드물지만 아주 비싼 달이 있다.</figcaption>
+</figure>
+
+<p>수리 평균이 48시간인 지금은 계약 나가 평균도 작고 흔들림도 작다. 민서는 계약 나에 서명하면 된다. 단, 부품을 미리 살 계획이 있다면 계약 가를 골라야 한다. 계약을 고르기 전에 수리 시간부터 정해야 하는 것이다.</p>
+<p>모델이 뺀 것도 있다. 요청은 밤낮없이 초당 900건이라고 놓았지만 실제로는 시간대마다 다르고, 새벽에는 두 대로도 충분할 수 있다. 서버가 멈추면 남은 서버에 일이 몰려 고장이 더 잦아질 수도 있다. 두 번째 것은 모자란 구간을 더 길고 잦게 만든다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 평균 3.53대가 도니까 처리량은 늘 충분하다 → 실제로는 평균이 세 대를 넘어도 9.5% 의 시간은 두 대 이하이고, 평균 처리량은 900 이 아니라 866건/초다.</li>
+<li><strong>오해</strong> 모자란 시간이 9.5% 이면 고장 100번에 9.5번꼴로 처리량이 모자라게 된다 → 실제로는 시간의 비율과 사건의 비율이 다르다. 고장은 한 달에 5.30건, 그 가운데 모자라게 만드는 것이 1.164건이라 고장 100번에 22번이다.</li>
+<li><strong>오해</strong> 충격 보상은 시간이 걸리지 않으니 정상상태 분포로는 구할 수 없다 → 실제로는 떠나는 상태의 확률에 율을 곱하면 된다. <code>0.258665 × 6250원/h × 720h</code> 는 116만 4천 원으로, 횟수를 세어 구한 값과 같다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>전기 값이 1 kWh 에 300원으로 오르면 계약 나의 한 달 총비용은 얼마인가. 모델을 다시 풀어야 하는가.</li>
+<li>서버를 한 대 더 사서 다섯 대로 두면 (요청은 그대로 초당 900건) 모자란 구간 한 번의 평균 길이는 어떻게 되는가. 비율 <code>1 : 0.5 : 0.2 : 0.06 : 0.012 : 0.0012</code> 를 써서 구하라.</li>
+<li>수리 평균이 24시간일 때 계약 나의 건당 위약금이 얼마 이하라야 계약 가보다 싼가.</li>
+<li>모자란 구간 한 번의 평균 길이가 (모자란 시간의 비율) ÷ (모자라게 되는 빈도) 임을 설명하고, <code>수리 평균 × (1 + 2r + 2r²)</code> 을 유도하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 전기요금만 두 배가 되어 <code>475.6 + 26.5 + 116.4 = 618.5</code>만 원이다. 보상만 바뀌고 <code>π</code> 는 그대로이므로 다시 풀지 않는다. 2. 합은 1.7732 다. 모자란 비율은 <code>0.0732/1.7732 = 0.041281</code>, 빈도는 3대일 확률 <code>0.2/1.7732 = 0.112790</code> 에 3/480 을 곱한 0.00070494 이고, 나누면 58.56시간으로 네 대일 때와 같다. 한번 두 대가 된 뒤의 움직임은 전체 대수와 무관하기 때문이다. 다섯째 서버는 부족을 짧게 하지 않고 드물게 한다. 3. <code>r = 0.05</code> 이므로 길이가 <code>24 × 1.105 = 26.52</code> 시간이고, <code>2만 × 26.52 = 53만 4백 원</code> 이하라야 한다. 4. 긴 시간 <code>T</code> 동안 모자란 구간이 <code>n</code> 번 있고 길이의 합이 <code>S</code> 면 평균 길이는 <code>S/n = (S/T)/(n/T)</code> 이고, <code>T</code> 가 커지면 분자는 비율로, 분모는 빈도로 간다. 비율은 <code>(12r² + 24r³ + 24r⁴)·π₄</code>, 빈도는 <code>4r·π₄ × 3/480</code> 이므로 나누면 <code>480·r·(1 + 2r + 2r²)</code> 이고 <code>480·r</code> 은 수리 평균이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-두-장의-계약서">오늘의 시나리오 · 두 장의 계약서</a></li><li><a href="#이론-1교시-상태에-점수를-매긴다">이론 1교시 · 상태에 점수를 매긴다</a></li><li><a href="#이론-2교시-전이가-일어나는-순간의-보상">이론 2교시 · 전이가 일어나는 순간의 보상</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-계약이-뒤집히는-수리-시간">깊이 보기 · 계약이 뒤집히는 수리 시간</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="정상상태 분포: 지하철역 에스컬레이터">← 7주차</a><a href="../week09/session1_theory.html" title="보상으로 설계 비교: 양식장의 산소 펌프">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

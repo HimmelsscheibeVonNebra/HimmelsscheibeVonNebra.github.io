@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="첫 Petri net: 기숙사의 세탁기 한 대">← 1주차</a><a href="../week03/session2_lab.html" title="즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길">3주차 →</a></nav>
+    </div>
+    <h1>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">82줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">"""2회차 실습 · 버스가 먼저냐 택시가 먼저냐 — 발화 경쟁을 4만 밤 흉내 내어 식과 견준다."""</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln"># 이름, 올 때까지 평균(분), 집까지 타는 시간(분), 요금(원)</span>
+<span class="ln">RIDES = [("Bus", 20.0, 40.0, 2000),</span>
+<span class="ln">         ("Taxi", 30.0, 15.0, 12000)]</span>
+<span class="ln">NIGHTS = 40_000     # 흉내 낼 밤의 수</span>
+<span class="ln">WAITED = 10.0       # 이미 이만큼 기다린 사람의 앞날을 따로 본다</span>
+<span class="ln">SEED = 2</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def draw(name, mean, rng):</span>
+<span class="ln">    """한 전이의 지연을 뽑는다: 평균 mean 인 지수분포."""</span>
+<span class="ln">    return rng.expovariate(1 / mean)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def race(rng):</span>
+<span class="ln">    """토큰은 Stop 에 하나. 전이마다 지연을 뽑고 가장 짧은 것이 토큰을 가져간다."""</span>
+<span class="ln">    clocks = [draw(name, mean, rng) for name, mean, _, _ in RIDES]</span>
+<span class="ln">    t = min(clocks)</span>
+<span class="ln">    return clocks.index(t), t, clocks</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def win(i):</span>
+<span class="ln">    """승리 확률 = 자기 율 ÷ 율의 합."""</span>
+<span class="ln">    return 1 / RIDES[i][1] / TOTAL</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def at(i, t):</span>
+<span class="ln">    """시각 t 에 이미 i 를 타고 떠났을 확률."""</span>
+<span class="ln">    return win(i) * (1 - math.exp(-TOTAL * t))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def mean(xs):</span>
+<span class="ln">    return sum(xs) / len(xs)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">TOTAL = sum(1 / r[1] for r in RIDES)          # 율의 합</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">games = [race(rng) for _ in range(NIGHTS)]</span>
+<span class="ln">n = range(len(RIDES))</span>
+<span class="ln"> </span>
+<span class="ln">print("처음 다섯 밤")</span>
+<span class="ln">for k, (i, t, clocks) in enumerate(games[:5], 1):</span>
+<span class="ln">    print(f"  밤 {k}: " + ", ".join(f"{RIDES[j][0]} {c:5.1f}분" for j, c in enumerate(clocks)) + f"  → {RIDES[i][0]} 를 {t:.1f}분에 탄다")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n이긴 쪽   식       흉내     이긴 밤의 평균 기다림(분)")</span>
+<span class="ln">freq, waits = [], []</span>
+<span class="ln">for i in n:</span>
+<span class="ln">    mine = [t for w, t, _ in games if w == i]</span>
+<span class="ln">    freq.append(len(mine) / NIGHTS)</span>
+<span class="ln">    waits.append(mean(mine))</span>
+<span class="ln">    print(f"  {RIDES[i][0]:&lt;6}  {win(i):.4f}   {freq[i]:.4f}   {waits[i]:.2f}")</span>
+<span class="ln">wait = mean([t for _, t, _ in games])</span>
+<span class="ln">print(f"  전체의 평균 기다림: 식 {1 / TOTAL:.2f}분, 흉내 {wait:.2f}분")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n시각(분)  아직 정류장   " + "   ".join(f"{r[0]:&lt;13}" for r in RIDES) + " (식 / 흉내)")</span>
+<span class="ln">rows = []</span>
+<span class="ln">for t in (5, 10, 20, 30, 60):</span>
+<span class="ln">    seen = [sum(w == i and s &lt;= t for w, s, _ in games) / NIGHTS for i in n]</span>
+<span class="ln">    print(f"  {t:3d}      {math.exp(-TOTAL * t):.4f}     " + "   ".join(f"{at(i, t):.4f}/{seen[i]:.4f}" for i in n))</span>
+<span class="ln">    rows += [at(i, t) - seen[i] for i in n]</span>
+<span class="ln"> </span>
+<span class="ln">late = [(i, t - WAITED) for i, t, _ in games if t &gt; WAITED]</span>
+<span class="ln">more, bus_late = mean([t for _, t in late]), sum(i == 0 for i, _ in late) / len(late)</span>
+<span class="ln">print(f"\n이미 {WAITED:.0f}분을 기다린 {len(late)}밤: 앞으로 더 기다릴 평균 {more:.2f}분, {RIDES[0][0]} 가 이길 몫 {bus_late:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n방침                 집까지 평균(분)   평균 요금(원)")</span>
+<span class="ln">first = (1 / TOTAL + sum(win(i) * RIDES[i][2] for i in n), sum(win(i) * RIDES[i][3] for i in n))</span>
+<span class="ln">print(f"  먼저 오는 것          {first[0]:6.1f}         {first[1]:7.0f}")</span>
+<span class="ln">for name, m, ride, fare in RIDES:</span>
+<span class="ln">    print(f"  {name:&lt;5} 만 기다림       {m + ride:6.1f}         {fare:7.0f}")</span>
+<span class="ln">seen = mean([t + RIDES[i][2] for i, t, _ in games])</span>
+<span class="ln">print(f"  (먼저 오는 것을 탄 {NIGHTS}밤의 평균 {seen:.1f}분)")</span>
+<span class="ln"> </span>
+<span class="ln">assert abs(sum(win(i) for i in n) - 1) &lt; 1e-12</span>
+<span class="ln">assert all(abs(d) &lt; 0.012 for d in rows + [win(i) - freq[i] for i in n])     # 시각별 확률, 승리 확률</span>
+<span class="ln">assert abs(wait * TOTAL - 1) &lt; 0.025 and all(abs(w * TOTAL - 1) &lt; 0.05 for w in waits)    # 누가 이기든 같은 평균</span>
+<span class="ln">assert abs(more * TOTAL - 1) &lt; 0.05 and abs(bus_late - win(0)) &lt; 0.02        # 무기억성</span>
+<span class="ln">assert abs(seen - first[0]) &lt; 0.6</span>
+<span class="ln">print("PASS 승리 확률·평균 기다림·시각별 확률·무기억성이 모두 식과 일치")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">처음 다섯 밤
+  밤 1: Bus  62.5분, Taxi  88.6분  → Bus 를 62.5분에 탄다
+  밤 2: Bus   1.2분, Taxi   2.7분  → Bus 를 1.2분에 탄다
+  밤 3: Bus  36.1분, Taxi  40.0분  → Bus 를 36.1분에 탄다
+  밤 4: Bus  22.2분, Taxi  11.1분  → Taxi 를 11.1분에 탄다
+  밤 5: Bus  18.6분, Taxi  28.0분  → Bus 를 18.6분에 탄다
+
+이긴 쪽   식       흉내     이긴 밤의 평균 기다림(분)
+  Bus     0.6000   0.5995   12.01
+  Taxi    0.4000   0.4005   12.10
+  전체의 평균 기다림: 식 12.00분, 흉내 12.05분
+
+시각(분)  아직 정류장   Bus             Taxi          (식 / 흉내)
+    5      0.6592     0.2045/0.2028   0.1363/0.1364
+   10      0.4346     0.3392/0.3381   0.2262/0.2260
+   20      0.1889     0.4867/0.4850   0.3244/0.3216
+   30      0.0821     0.5507/0.5502   0.3672/0.3669
+   60      0.0067     0.5960/0.5959   0.3973/0.3977
+
+이미 10분을 기다린 17438밤: 앞으로 더 기다릴 평균 12.06분, Bus 가 이길 몫 0.5996
+
+방침                 집까지 평균(분)   평균 요금(원)
+  먼저 오는 것            42.0            6000
+  Bus   만 기다림         60.0            2000
+  Taxi  만 기다림         45.0           12000
+  (먼저 오는 것을 탄 40000밤의 평균 42.0분)
+PASS 승리 확률·평균 기다림·시각별 확률·무기억성이 모두 식과 일치</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>종이에 두 율의 합, 승리 확률, 평균 대기를 먼저 계산한다. 10분 뒤에 정류장, 버스, 택시에 있을 확률도 적는다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 실행해 식의 열과 흉내의 열을 견준다. 프로그램은 4만 밤 동안 두 시계를 뽑아 짧은 쪽을 고르는 일만 되풀이한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-nights.png" alt="처음 열네 밤의 버스와 택시의 시계." loading="lazy">
+  <figcaption>출력의 "처음 다섯 밤"이 이 그림의 위쪽 다섯 줄이다.</figcaption>
+</figure>
+
+<p>"이긴 밤의 평균 기다림" 열을 눈여겨본다. 버스가 이긴 밤도 택시가 이긴 밤도 12분 가까이 나온다. 이 모형은 버스와 택시가 서로 영향을 주지 않고 도착이 지수분포를 따른다고 두므로, 시간표와 교통 사정이 있는 실제 정류장과 다르다. 실제 Mercury 로 풀어 보고 싶으면 <a href="model.mry">model.mry</a> 를 내려받아 실행한다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>RIDES</code> 에서 버스를 타는 시간을 50.0 으로 바꿔라. 세 방침의 평균 시간을 적고, 이번에도 먼저 오는 것을 타는 편이 나은지 판단하라.</li>
+<li>버스를 40.0 으로 되돌리고 셋째 줄 <code>("Bus2", 60.0, 30.0, 2000)</code> 을 <code>RIDES</code> 에 더하라. 평균 60분 뒤에 오는 다른 노선이다. 세 승리 확률과 평균 대기, 먼저 오는 것을 탈 때의 평균 시간과 요금을 적어라. 버스와 택시의 승리 비는 어떻게 되었는가.</li>
+<li>셋째 줄을 지우고 <code>draw</code> 를 고쳐 <code>name == "Bus"</code> 이면 <code>rng.uniform(0, 2 * mean)</code> 을 돌려주게 하라. 40분 간격 시간표의 버스다. 버스의 승리 비율, 이긴 밤의 평균 기다림, 10분을 기다린 뒤 버스가 이길 몫을 적고 지수분포일 때와 견주어라. 마지막 검사는 지수분포의 식과 견주므로 <code>AssertionError</code> 로 멈춘다. 왜 멈추는 것이 옳은지도 한 문장으로 써라.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<ol>
+<li>먼저 오는 것 48.0분, 버스만 70.0분, 택시만 45.0분이다. 버스를 타면 50분이 남고, 버스를 보내고 택시를 기다리면 평균 45분이 남는다. 이제는 버스를 보내는 편이 낫다. 갈림점은 버스를 타는 시간이 45분일 때다.</li>
+<li>승리 확률은 0.5000, 0.3333, 0.1667 이고 평균 대기는 12분에서 10분으로 준다. 먼저 오는 것을 타면 평균 40.0분, 5333원이다. 버스와 택시의 비는 0.5 : 0.3333 으로 여전히 3 : 2 다. 새 경쟁자는 두 전이에서 같은 비율로 몫을 가져간다.</li>
+<li>버스의 승리 비율은 0.5505 로, 이론값 0.5523 에 가깝고 0.6 에서 벗어난다. 버스가 이긴 밤의 평균은 15.71분, 택시가 이긴 밤은 10.75분으로 갈라져 승자와 시각이 독립이 아니게 된다. 10분을 기다린 뒤 버스가 이길 몫은 0.6297 로 올라가 무기억성도 깨진다. 검사는 지수분포라는 가정에서 나온 식과 견주는 것이므로, 가정을 바꾸었을 때 멈추어야 검사가 제 일을 한 것이다.</li>
+</ol>
+<figure class="note-figure">
+  <img src="graph-timetable.png" alt="기다린 시간에 따른 버스의 남은 평균 시간과 버스가 이길 확률." loading="lazy">
+  <figcaption>과제 3의 두 숫자를 오른쪽 그림의 초록 곡선에서 0분과 10분 자리로 찾아본다.</figcaption>
+</figure>
+
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2 의 표, 과제 3 의 고친 함수와 비교. 간호사에게 권할 방침을 기준(평균 시간, 요금, 45분 기한)마다 한 줄씩 적어 함께 낸다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="첫 Petri net: 기숙사의 세탁기 한 대">← 1주차</a><a href="../week03/session2_lab.html" title="즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 과도해석과 누적 보상: 축제의 이동식 발전기 · 확률적 시스템 모델링</title>
+  <meta name="description" content="확률적 시스템 모델링 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SR</span><span>확률적 시스템 모델링</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>첫 Petri net: 기숙사의 세탁기 한 대</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>시간 전이와 발화 경쟁: 버스가 먼저냐 택시가 먼저냐</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>즉시 전이의 가중치와 우선순위: 택배 분류장의 갈림길</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>공유 자원과 동시성: 풍력 발전기 세 대와 정비팀 하나</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>도달 가능 marking과 불변량: 사라진 공유 자전거</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>SPN에서 CTMC로: 카페의 주문서</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정상상태 분포: 지하철역 에스컬레이터</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>SRN과 보상: 서버실의 전기요금과 위약금</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>보상으로 설계 비교: 양식장의 산소 펌프</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>과도해석과 누적 보상: 축제의 이동식 발전기</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>흡수와 최초 도달: 화성 탐사차의 바퀴</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>과도 시뮬레이션과 신뢰구간: 백신 냉장고의 하룻밤</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>정상상태 시뮬레이션과 워밍업: 새벽 공항의 보안 검색대</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>지수와 Erlang: 노트북 수리점의 이틀 약속</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>유한 용량 대기열: 휴게소의 전기차 충전기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>민감도와 오류 진단: 약국의 조제 로봇</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>종합 사례 ①: 섬마을 발전소의 정비 인력</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>종합 사례 ②: 수강신청 서버의 대기실</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="보상으로 설계 비교: 양식장의 산소 펌프">← 9주차</a><a href="../week11/session1_theory.html" title="흡수와 최초 도달: 화성 탐사차의 바퀴">11주차 →</a></nav>
+    </div>
+    <h1>과도해석과 누적 보상: 축제의 이동식 발전기</h1>
+    <div class="lead"><p><strong>범위</strong> — 시점 확률, 누적 보상, 구간 가용도, 균등화. 9주차까지의 "오래 지켜보면 평균"을 떠나, 시작과 끝이 있는 시간을 다룬다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>시점 확률과 장기 확률을 구별하고, 어떤 질문에 어느 것을 쓰는지 말한다.</li>
+        <li>정해진 구간의 평균 정전 시간을 누적 보상으로 구한다.</li>
+        <li>균등화로 시점 확률을 계산하고, 급수를 끊은 오차의 한계를 댄다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="출발 — 두 대 모두 가동 → 시점 — t 시간 뒤 정전 확률 → 누적 — 10시간의 넓이" loading="lazy">
+      <figcaption>출발 상태에서 시각마다 확률을 구하고 그 곡선 아래의 넓이를 재면 축제 동안의 평균 정전 시간이 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 과도해석과 누적 보상: 축제의 이동식 발전기" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="오늘의-시나리오-밤-8시에-불이-꺼지면">오늘의 시나리오 · 밤 8시에 불이 꺼지면</h2>
+<p>강변에서 하루짜리 음악 축제가 열린다. 정오에 시작해 밤 10시에 끝난다. 전선이 닿지 않는 곳이라 무대의 전기는 이동식 발전기가 댄다. 총괄을 맡은 지우는 발전기 한 대를 이미 빌렸다. 발전기는 평균 12시간에 한 번 고장 나고, 현장의 정비 기사 한 명이 고치는 데 평균 2시간이 걸린다. 한 대만 돌아도 무대 전체를 감당한다.</p>
+<figure class="note-figure">
+  <img src="graph-scene.png" alt="강변 무대와 관객, 발전기 한 대와 빌릴지 고민하는 둘째 발전기, 정비 기사." loading="lazy">
+  <figcaption>둘째 발전기를 점선으로 그렸다. 빌릴지는 아직 정하지 않았다.</figcaption>
+</figure>
+
+<p>전기가 끊기면 환불과 진행 지연으로 한 시간에 300만 원을 잃는다. 한 대를 더 빌리는 값은 150만 원이다. 지우가 묻는다. "열 시간 동안 전기가 끊기는 시간은 얼마인가? 밤 8시 본공연이 시작될 때 불이 꺼져 있을 확률은? 한 대를 더 빌려야 하는가?" 숫자는 수업용으로 정한 것이다.</p>
+<h2 id="이론-1교시-시각마다-다른-확률">이론 1교시 · 시각마다 다른 확률</h2>
+<p><strong>장기 확률로는 부족하다.</strong> 7주차의 <code>πQ = 0</code> 은 아주 오래 지난 뒤의 비율을 준다. 축제는 열 시간이면 끝나고, 시작할 때는 발전기가 모두 멀쩡하다. 출발 상태에서 시각 <code>t</code> 까지 흘러간 확률 <code>π(t)</code> 를 구하는 일을 <strong>과도해석</strong>이라 한다.</p>
+<figure class="note-figure">
+  <img src="graph-net.png" alt="Up 에 토큰 둘, Down 은 빈 Petri net. Fail 은 무한 서버, Repair 는 단일 서버다." loading="lazy">
+  <figcaption>정상상태 해석에서는 처음 marking 이 답에 영향을 주지 않았다. 이번에는 영향을 준다.</figcaption>
+</figure>
+
+<p><strong>확률의 흐름.</strong> 어떤 상태의 확률이 변하는 빠르기는 들어오는 흐름에서 나가는 흐름을 뺀 것이다. 모든 상태를 한꺼번에 쓰면 <code>dπ(t)/dt = π(t)Q</code> 다. 발전기가 한 대일 때 정전 확률을 <code>D(t)</code> 라 하면</p>
+<pre><code>D′(t) = (1 − D(t))/12 − D(t)/2,     D(0) = 0
+D(t)  = (1/7) × (1 − e^(−7t/12))
+</code></pre>
+<p><code>1/7</code> 은 장기 값 <code>(1/12)/(1/12 + 1/2)</code> 이다. <code>7/12</code> 는 두 율의 합이고, 이것이 장기 값에 다가가는 속도를 정한다. <code>12/7 = 1.71</code> 시간이 지날 때마다 남은 차이가 <code>1/e</code> 로 줄어든다.</p>
+<p><strong>발전기 두 대.</strong> 상태는 도는 대수 2, 1, 0 이다. 둘 다 멈춰야 정전이다.</p>
+<figure class="note-figure">
+  <img src="graph-states.png" alt="2대, 1대, 0대의 세 상태와 전이율. 처음과 8시간 뒤, 장기의 확률이 적혀 있다." loading="lazy">
+  <figcaption>처음에는 2대에 확률 1 이 모여 있다가 오른쪽으로 번진다.</figcaption>
+</figure>
+
+<p>장기 비율은 <code>1 : 1/3 : 1/18</code> 이므로 확률은 0.72, 0.24, 0.04 다. 이 숫자에서는 시점 정전 확률도 간단한 식이 된다.</p>
+<pre><code>D₂(t) = 0.04 × (1 − e^(−5t/12))²
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-curves.png" alt="발전기 한 대와 두 대의 시점 정전 확률 곡선. 둘 다 0에서 시작해 장기 값에 다가간다." loading="lazy">
+  <figcaption>한 대의 곡선은 처음부터 가파르고, 두 대의 곡선은 바닥에 붙어 천천히 떠오른다.</figcaption>
+</figure>
+
+<p>두 대의 곡선이 처음에 평평한 것은 고장이 두 번 겹쳐야 정전이 되기 때문이다. 밤 8시에 정전일 확률은 한 대면 0.1415, 두 대면 0.0372 다. 여덟 시간이면 장기 값에 거의 다 왔으므로, 이 질문에는 장기 값 0.1429 와 0.04 를 써도 크게 틀리지 않는다. 다음 질문은 그렇지 않다.</p>
+<h2 id="이론-2교시-열-시간-동안-쌓인-정전">이론 2교시 · 열 시간 동안 쌓인 정전</h2>
+<p>하루의 기록을 하나 흉내 내 보면 무엇을 재야 하는지 보인다. 정전은 두 막대가 함께 빠진 구간이다.</p>
+<figure class="note-figure">
+  <img src="graph-timeline.png" alt="발전기 두 대의 가동, 수리, 대기와 무대 전기의 시간표. 오후 5시 무렵 두 대가 함께 멈춰 정전이 되었다." loading="lazy">
+  <figcaption>둘째 발전기는 고장 난 채 기사를 기다린다. 이 하루의 정전은 1.13시간이다.</figcaption>
+</figure>
+
+<p><strong>누적 보상.</strong> 정전이면 1, 아니면 0 인 비율 보상을 두고 시작부터 <code>s</code> 시간까지 쌓는다. 짧은 시간 <code>dt</code> 동안 쌓이는 평균은 <code>D(t)·dt</code> 다. 기댓값은 서로 얽힌 일이라도 그냥 더할 수 있으므로, 평균 정전 시간은 곡선 아래의 넓이다.</p>
+<pre><code>평균 정전 시간 = ∫ D(t) dt   (0 부터 s 까지)
+한 대:  (1/7) × (s − (1 − e^(−7s/12)) × 12/7)
+</code></pre>
+<figure class="note-figure">
+  <img src="graph-area.png" alt="왼쪽은 한 대의 정전 확률 곡선 아래를 칠한 그림, 오른쪽은 축제 길이에 따라 쌓이는 평균 정전 시간." loading="lazy">
+  <figcaption>점선은 장기 값에 시간을 곱한 것이다. 멀쩡한 상태로 시작했으므로 실제로는 그보다 덜 쌓인다.</figcaption>
+</figure>
+
+<p>열 시간이면 한 대는 1.184시간, 두 대는 0.259시간이다. 장기 값에 10을 곱하면 1.429 와 0.4 가 나온다. 두 대의 경우 1.5배 넘게 부풀려진다.</p>
+<p><strong>구간 가용도</strong>는 구간 가운데 전기가 있던 시간의 평균 비율이다. 한 대는 <code>1 − 0.1184 = 0.8816</code>, 두 대는 0.9741 이다. 순간의 비율인 시점 가용도와 다르고, 구간의 길이를 말하지 않으면 뜻이 없다.</p>
+<p><strong>지우의 결정.</strong> 한 대로 버티면 평균 손해가 <code>300 × 1.1844 = 355</code>만 원이다. 한 대를 더 빌리면 <code>150 + 300 × 0.2590 = 228</code>만 원이다. 빌리는 쪽이 127만 원 낫다. 갈림점은 <code>150/(1.1844 − 0.2590) = 162</code>만 원이다. 정전 한 시간의 손해가 이보다 작은 동네 행사라면 한 대로 버티는 편이 싸다.</p>
+<figure class="note-figure">
+  <img src="graph-cost.png" alt="정전 한 시간의 손해에 따른 두 선택의 평균 비용. 162만 원에서 직선이 만난다." loading="lazy">
+  <figcaption>손해가 시간당 300만 원인 이 축제는 갈림점에서 넉넉히 오른쪽에 있다.</figcaption>
+</figure>
+
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>한 대일 때 밤 8시의 정전 확률은 <code>(1 − e^(−14/3))/7 = (1 − 0.009404)/7 = 0.141514</code> 다.</li>
+<li>한 대의 열 시간 평균 정전은 <code>(10 − (12/7) × (1 − 0.002928))/7 = (10 − 1.709266)/7 = 1.184391</code> 시간이다.</li>
+<li>두 대일 때 밤 8시의 정전 확률은 <code>0.04 × (1 − e^(−10/3))² = 0.04 × (1 − 0.035674)² = 0.037197</code> 이다.</li>
+<li>식을 모를 때는 시점 확률을 여러 개 구해 넓이를 잰다. 한 대의 곡선을 한 시간 간격 사다리꼴로 재면 1.177505, 30분 간격이면 1.182662 다. 오차가 0.006885 에서 0.001729 로 4분의 1이 된다. 간격을 반으로 줄일 때 오차가 이렇게 줄면 계산을 믿을 만하다.</li>
+<li>Mercury 는 시점 값을 준다. <a href="model.mry">model.mry</a> 는 30분 간격의 값을 Simpson 공식으로 더해 1.184381 과 0.258971 을 낸다. 정확한 값과 소수 넷째 자리까지 같다.</li>
+</ol>
+<h2 id="깊이-보기-균등화는-왜-되고-어디서-느려지는가">깊이 보기 · 균등화는 왜 되고, 어디서 느려지는가</h2>
+<p>상태가 수백 개면 닫힌 식이 없다. 이때 널리 쓰는 방법이 <strong>균등화</strong>(uniformization)다. 상태마다 떠나는 율이 달라서 생기는 어려움을, 모두 같은 시계를 쓰게 만들어 없앤다.</p>
+<p>모든 상태의 이탈률보다 작지 않은 <code>Λ</code> 를 고른다. 여기서는 1대 상태의 이탈률 <code>1/12 + 1/2 = 7/12</code> 가 가장 크므로 <code>Λ = 2/3</code> 로 둔다. 시계는 어느 상태에서나 시간당 평균 <code>2/3</code> 번 울린다. 울릴 때마다 확률행렬 <code>P = I + Q/Λ</code> 로 한 걸음 옮긴다. 이탈률이 작은 상태에서는 제자리걸음을 자주 하게 두면 원래의 움직임과 똑같아진다.</p>
+<figure class="note-figure">
+  <img src="graph-clock.png" alt="위는 제자리걸음을 포함한 한 걸음 확률, 아래는 시계 소리와 상태 변화의 예시 기록." loading="lazy">
+  <figcaption>언제 울리는가와 어디로 가는가가 나뉘었다. 앞의 것은 포아송 분포, 뒤의 것은 행렬 곱이다.</figcaption>
+</figure>
+
+<p>시각 <code>t</code> 까지 울린 횟수 <code>N</code> 은 평균 <code>Λt</code> 인 포아송 분포를 따른다. 울린 횟수로 나누어 더하면 답이다.</p>
+<pre><code>π(t)          = Σ P(N = k) × π(0)Pᵏ
+∫ π(u) du     = (1/Λ) Σ P(N &gt; k) × π(0)Pᵏ      (0 부터 t 까지)
+</code></pre>
+<p><code>Λ = 2/3</code>, <code>t = 1.5</code> 로 손계산해 보자. <code>Λt = 1</code> 이라 <code>P(N = k) = e^(−1)/k!</code> 이다. 0대의 확률은 <code>k = 0, 1, 2, 3, 4</code> 에서 차례로 0, 0, 0.03125, 0.0351563, 0.0385742 다. 가중치를 곱해 더하면 0.0084949 다. 정확한 값 0.0086393 과의 차이 0.0001443 은 버린 확률 <code>P(N &gt; 4) = 0.0036598</code> 보다 작다. 버린 항은 0 과 1 사이의 확률에 가중치를 곱한 것이라 언제나 이 한계 안에 있다. <strong>답을 모르고도 오차의 한계를 안다</strong>는 것이 이 방법의 가장 큰 장점이다.</p>
+<figure class="note-figure">
+  <img src="graph-truncate.png" alt="왼쪽은 열 시간 동안 울린 횟수의 포아송 분포, 오른쪽은 급수를 끊은 위치에 따른 실제 오차와 한계." loading="lazy">
+  <figcaption>평균 6.67번을 지나면 오차가 빠르게 줄어든다. 실제 오차는 늘 한계 아래에 있다.</figcaption>
+</figure>
+
+<p>약점은 빠른 전이다. 열 시간을 꼬리 <code>10⁻¹²</code> 까지 계산하는 데 <code>Λ = 2/3</code> 이면 33항이면 된다. 평균 1분 만에 끝나는 자동 재시동을 모델에 넣으면 율이 시간당 60이라 <code>Λ</code> 도 60 이상이어야 하고, 항은 781개로 늘어난다. 빠른 일과 느린 일이 한 모델에 섞이면 계산은 빠른 쪽의 시계에 끌려간다.</p>
+<p>마지막으로 평균의 뒤를 본다. 두 대일 때 평균 0.259시간이라는 말은 매번 15분쯤 끊긴다는 뜻이 아니다.</p>
+<figure class="note-figure">
+  <img src="graph-spread.png" alt="축제 하루의 정전 시간 분포. 두 대일 때 약 85%는 정전이 없고, 있으면 길다." loading="lazy">
+  <figcaption>축제 10만 번을 흉내 낸 결과다. 대부분은 아무 일도 없고, 드물게 몇 시간씩 끊긴다.</figcaption>
+</figure>
+
+<p>두 대를 빌리면 약 85% 의 축제가 정전 없이 끝난다. 정전이 있는 나머지 15% 에서는 평균 1.72시간이 끊긴다. 지우는 둘째 발전기를 빌리되, 그래도 남는 15% 를 위해 정전 때의 진행 순서를 따로 준비해야 한다. 한 번도 끊기지 않을 확률을 정확히 구하는 법은 11주차에서 다룬다.</p>
+<p>모델이 뺀 것도 있다. 발전기는 해가 지고 조명이 켜지면 더 힘들게 돈다. 그러면 고장률이 저녁에 올라가고, 본공연 때의 정전 확률은 0.0372 보다 커진다. 두 대의 연료가 같은 통에서 나온다면 함께 멈출 수도 있다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 밤 8시의 정전 확률이 0.1415 이니 열 시간 동안 1.415시간 끊긴다 → 실제로는 앞부분의 확률이 낮아 1.184시간이다. 한 시각의 높이에 폭을 곱하면 넓이가 되지 않는다.</li>
+<li><strong>오해</strong> 한 대가 열 시간 안에 고장 날 확률이 0.565 이므로 끝날 때 정전일 확률도 0.565 다 → 실제로는 0.1424 다. 대부분은 끝나기 전에 고쳐진다. 앞의 값은 "한 번이라도", 뒤의 값은 "그 순간"을 묻는다.</li>
+<li><strong>오해</strong> <code>Λ</code> 를 크게 잡을수록 더 정확하다 → 실제로는 <code>Λ</code> 가 이탈률보다 작지 않기만 하면 답이 같다. 2/3 에서 10 으로 키우면 같은 정밀도에 33항 대신 179항이 들 뿐이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>둘째 발전기가 고장 난 채로 배달되어 수리부터 시작한다. 계산기가 준 열 시간의 평균 정전은 0.4916시간이다. 그래도 빌리는 편이 나은가.</li>
+<li>한 대 모델을 <code>Λ = 7/12</code> 로 균등화하면 <code>P</code> 의 두 행이 같아진다. <code>P</code> 를 구하고, 이것으로 <code>D(t)</code> 의 식을 미분방정식 없이 얻어라.</li>
+<li>축제가 48시간이면 두 대의 평균 정전은 1.776시간이다. 장기 값으로 어림한 1.92시간과의 차이를 구하고, 축제가 더 길어지면 이 차이가 어떻게 되는지 <code>D₂(t)</code> 를 펼쳐 설명하라.</li>
+<li>포아송 시계가 <code>k</code> 번 울린 상태로 머무는 시간을 생각해 <code>∫ P(N(u) = k) du = P(N(t) &gt; k)/Λ</code> (0 부터 <code>t</code> 까지) 를 보이고, 누적 보상의 식이 나오는 까닭을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>150 + 300 × 0.4916 = 297</code>만 원으로 한 대일 때의 355만 원보다 싸다. 나은 편이지만 이득은 127만 원에서 58만 원으로 준다. 2. <code>P = I + Q/Λ</code> 의 두 행이 모두 (가동 6/7, 정전 1/7) 이다. 한 번이라도 울리면 곧바로 장기 분포가 되고, 한 번도 울리지 않을 확률은 <code>e^(−7t/12)</code> 이다. 그래서 <code>D(t) = (1/7)(1 − e^(−7t/12))</code> 다. 3. 차이는 0.144시간이다. <code>D₂(t) = 0.04 − 0.08e^(−5t/12) + 0.04e^(−5t/6)</code> 이므로 끝없이 적분하면 장기 값에서 빠지는 양이 <code>0.08 × 12/5 − 0.04 × 6/5 = 0.192 − 0.048 = 0.144</code> 로 멈춘다. 축제가 길어져도 차이는 0.144시간 그대로이고, 전체에서 차지하는 비율만 줄어든다. 4. 왼쪽은 구간 <code>[0, t]</code> 가운데 "정확히 <code>k</code> 번 울린" 채로 보낸 평균 시간이다. 이 시간의 길이는 <code>k+1</code> 번째 소리까지 평균 <code>1/Λ</code> 이지만 <code>t</code> 에서 잘린다. <code>k</code> 번째 소리와 <code>k+1</code> 번째 소리 사이의 구간에서는 시간당 <code>Λ</code> 의 율로 <code>k+1</code> 번째 소리가 난다. 그러므로 <code>[0, t]</code> 안에 <code>k+1</code> 번째 소리가 날 확률은 <code>Λ × (그 상태로 보낸 평균 시간)</code> 이고, 그 확률이 <code>P(N(t) &gt; k)</code> 다. 양변을 <code>Λ</code> 로 나누면 식이 나온다. <code>k</code> 번 울린 뒤의 상태 분포는 <code>π(0)Pᵏ</code> 이므로, 머문 시간에 이것을 곱해 모든 <code>k</code> 에 대해 더하면 누적 보상의 식이 된다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#오늘의-시나리오-밤-8시에-불이-꺼지면">오늘의 시나리오 · 밤 8시에 불이 꺼지면</a></li><li><a href="#이론-1교시-시각마다-다른-확률">이론 1교시 · 시각마다 다른 확률</a></li><li><a href="#이론-2교시-열-시간-동안-쌓인-정전">이론 2교시 · 열 시간 동안 쌓인 정전</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-균등화는-왜-되고-어디서-느려지는가">깊이 보기 · 균등화는 왜 되고, 어디서 느려지는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="보상으로 설계 비교: 양식장의 산소 펌프">← 9주차</a><a href="../week11/session1_theory.html" title="흡수와 최초 도달: 화성 탐사차의 바퀴">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    확률적 시스템 모델링 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>
