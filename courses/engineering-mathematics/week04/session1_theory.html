@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 비제차 방정식과 강제 진동 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="2계 선형 제차 방정식">← 3주차</a><a href="../week05/session1_theory.html" title="연립 미분방정식과 위상 평면">5주차 →</a></nav>
+    </div>
+    <h1>비제차 방정식과 강제 진동</h1>
+    <div class="lead"><p><strong>범위</strong> — 미정계수법, 일반해 = 제차해 + 특수해, 강제 진동, 공진</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>우변의 꼴에 맞는 특수해를 미정계수법으로 구하고 일반해를 적는다.</li>
+        <li>강제 진동의 정상 상태 진폭과 위상 지연을 계산한다.</li>
+        <li>감쇠 계수에 따라 공진 봉우리의 위치와 높이가 어떻게 달라지는지 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — F₀·cos ωt 로 구동 → 특수해 — a·cos ωt + b·sin ωt → 진폭 — A(ω), ω ≈ ω₀ 에서 최대" loading="lazy">
+      <figcaption>비제차 방정식의 해는 제차해에 특수해를 더한 것이고, 과도 응답이 사라진 뒤에는 구동 주파수에 따라 진폭이 정해지는 정상 상태 응답만 남습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 비제차 방정식과 강제 진동" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-미정계수법">이론 1교시 · 미정계수법</h2>
+<p>ay″ + by′ + cy = g(t) 에서 g 가 0 이 아니면 <strong>비제차 방정식</strong>이다. 해 하나 y_p(특수해)를 찾으면 일반해는 y = y_h + y_p 다. y_h 는 3주차의 제차해로 임의 상수 둘을 품는다. 두 해의 차가 제차 방정식을 만족하기 때문이다. 초기 조건은 y_h + y_p 전체에 적용한다.</p>
+<p><strong>미정계수법</strong>은 g 와 같은 꼴에 계수를 미지수로 둔 식을 대입해 계수를 정하는 방법이다. 상수계수 방정식에서 g 가 지수 함수, 사인·코사인, 다항식과 그 곱일 때 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>우변 g(t)</th>
+<th>특수해의 꼴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e^(pt)</td>
+<td>Ae^(pt)</td>
+</tr>
+<tr>
+<td>cos ωt 또는 sin ωt</td>
+<td>a·cos ωt + b·sin ωt</td>
+</tr>
+<tr>
+<td>n차 다항식</td>
+<td>n차 다항식</td>
+</tr>
+</tbody>
+</table></div>
+<p>우변이 코사인뿐이어도 y′ 항이 사인을 만들므로 둘 다 넣는다. 고른 꼴이 이미 제차해이면 대입했을 때 0 이 되어 계수를 정할 수 없다. 이때는 t 를 곱한 꼴을 쓴다(수정 규칙).</p>
+<h2 id="이론-2교시-강제-진동과-공진">이론 2교시 · 강제 진동과 공진</h2>
+<p>my″ + cy′ + ky = F₀cos ωt 는 질량-스프링-감쇠기를 주기적인 힘으로 흔드는 <strong>강제 진동</strong>이다. c &gt; 0 이면 y_h 는 e^(−ct/2m) 로 줄어드는 과도 응답이고, 남는 y_p 가 <strong>정상 상태 응답</strong>이다. y_p = a·cos ωt + b·sin ωt 를 대입해 코사인과 사인의 계수를 비교하면 D = (k − mω²)² + (cω)² 로 a = F₀(k − mω²)/D, b = F₀cω/D 다.</p>
+<p>합치면 y_p = A·cos(ωt − δ) 이고 <strong>진폭</strong>은 A(ω) = F₀/√((k − mω²)² + (cω)²), <strong>위상 지연</strong>은 tan δ = cω/(k − mω²) 다. 응답은 구동과 같은 주파수로 진동하되 크기와 위상이 다르다. ω 가 0 에 가까우면 A 는 정적 변위 F₀/k, ω 가 크면 0 으로 간다. ω = ω₀ 이면 δ = 90도다.</p>
+<p>진폭이 최대가 되는 주파수가 <strong>공진 주파수</strong>다. 분모를 최소화하면 ω_r = √(ω₀² − c²/(2m²)) 이고 그때 진폭은 F₀/(c·ω_d) (ω_d = √(ω₀² − c²/(4m²))) 다. 감쇠가 작을수록 봉우리는 ω₀ 에 가깝고 높다. c² ≥ 2mk 이면 봉우리가 없다. c = 0 이고 ω = ω₀ 이면 수정 규칙이 적용되어 y_p 에 t 가 곱해지고 진폭이 한없이 커진다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>y″ + 3y′ + 2y = 6e^t. y_p = Ae^t 를 대입하면 (1 + 3 + 2)A = 6, A = 1. 일반해는 y = C₁e^(−t) + C₂e^(−2t) + e^t.</li>
+<li>y″ + 0.5y′ + 4y = cos 2t (m = 1, c = 0.5, k = 4, ω = ω₀ = 2). 코사인 계수 (4 − 4)a + 1·b = 1, 사인 계수 −1·a + (4 − 4)b = 0 에서 a = 0, b = 1. y_p = sin 2t, 진폭 1, 위상 지연 90도.</li>
+<li>같은 계에서 ω = 1 이면 D = 3² + 0.5² = 9.25, a = 3/9.25 = 0.3243, b = 0.5/9.25 = 0.0541, 진폭 1/√9.25 = 0.3288.</li>
+<li>같은 계의 공진 주파수는 ω_r = √(4 − 0.125) = 1.9685 이고 최대 진폭은 1.0079 다. 정적 변위 F₀/k = 0.25 의 약 4배다.</li>
+<li>y″ + 4y = cos 2t (c = 0). a·cos 2t + b·sin 2t 는 제차해라서 t 를 곱한다. y_p = (t/4)sin 2t 이고 진폭이 t/4 로 계속 커진다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-미정계수법">이론 1교시 · 미정계수법</a></li><li><a href="#이론-2교시-강제-진동과-공진">이론 2교시 · 강제 진동과 공진</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="2계 선형 제차 방정식">← 3주차</a><a href="../week05/session1_theory.html" title="연립 미분방정식과 위상 평면">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

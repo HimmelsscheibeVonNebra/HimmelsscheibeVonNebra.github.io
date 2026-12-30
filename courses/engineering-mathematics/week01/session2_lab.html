@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 1계 상미분방정식과 변수분리 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="1계 선형 방정식과 모델링">2주차 →</a></nav>
+    </div>
+    <h1>1계 상미분방정식과 변수분리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차 · 1계 상미분방정식과 변수분리</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">54줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · 1계 상미분방정식과 변수분리</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">K = -0.5          # y' = K·y 의 비례 상수 (음수면 감쇠, 양수면 성장)</span>
+<span class="ln">Y0 = 4.0          # 초깃값 y(0)</span>
+<span class="ln">H = 1e-4          # 수치 미분의 간격</span>
+<span class="ln"> </span>
+<span class="ln">def f(t, y):      # 방정식의 우변 y' = f(t, y)</span>
+<span class="ln">    return K * y</span>
+<span class="ln"> </span>
+<span class="ln">def sol(t):       # 변수분리로 구한 해</span>
+<span class="ln">    return Y0 * math.exp(K * t)</span>
+<span class="ln"> </span>
+<span class="ln">def deriv(g, t, h=H):                 # 중심차분으로 구한 도함수</span>
+<span class="ln">    return (g(t + h) - g(t - h)) / (2 * h)</span>
+<span class="ln"> </span>
+<span class="ln">def mark(s):                          # 기울기를 문자 하나로 바꾼다</span>
+<span class="ln">    if abs(s) &lt; 0.25:</span>
+<span class="ln">        return "-"</span>
+<span class="ln">    if abs(s) &gt; 1.5:</span>
+<span class="ln">        return "|"</span>
+<span class="ln">    return "/" if s &gt; 0 else "\\"</span>
+<span class="ln"> </span>
+<span class="ln">print(f"방향장: y' = {K}·y  (가로 t = 0 … 4, 세로 y = 4 … -4)")</span>
+<span class="ln">for y in range(4, -5, -1):</span>
+<span class="ln">    row = " ".join(mark(f(0.5 * i, y)) for i in range(9))</span>
+<span class="ln">    print(f"  y={y:&gt;2} | {row}")</span>
+<span class="ln">assert mark(f(0, 0)) == "-"           # y = 0 은 평형해라 기울기가 0 이다</span>
+<span class="ln"> </span>
+<span class="ln">print(f"해 y = {Y0}·e^({K}t) 를 방정식에 대입")</span>
+<span class="ln">print("    t      y(t)   수치미분 y'   f(t, y)      차이")</span>
+<span class="ln">for i in range(6):</span>
+<span class="ln">    t = 0.8 * i</span>
+<span class="ln">    dy, rhs = deriv(sol, t), f(t, sol(t))</span>
+<span class="ln">    print(f"  {t:3.1f}  {sol(t):8.4f}  {dy:10.6f}  {rhs:9.6f}  {abs(dy - rhs):.1e}")</span>
+<span class="ln">    assert abs(dy - rhs) &lt; 1e-6</span>
+<span class="ln">assert abs(sol(0) - Y0) &lt; 1e-12       # 초기 조건</span>
+<span class="ln"> </span>
+<span class="ln">t_half = math.log(2) / abs(K)         # 값이 절반(또는 두 배)이 되는 시간</span>
+<span class="ln">ratio = sol(t_half) / Y0</span>
+<span class="ln">print(f"ln 2 / |K| = {t_half:.4f} 에서 y = {sol(t_half):.4f} (초깃값의 {ratio:.2f}배)")</span>
+<span class="ln">assert abs(ratio - (0.5 if K &lt; 0 else 2.0)) &lt; 1e-12</span>
+<span class="ln"> </span>
+<span class="ln"># 둘째 예: y' = t·y², y(0) = 1 → 변수분리하면 y = 1 / (1 - t²/2)</span>
+<span class="ln">g = lambda t, y: t * y * y</span>
+<span class="ln">gsol = lambda t: 1 / (1 - t * t / 2)</span>
+<span class="ln">print("둘째 예 y' = t·y², y(0) = 1, 해 y = 1/(1 - t²/2)")</span>
+<span class="ln">for t in (0.0, 0.5, 1.0, 1.2, 1.4):</span>
+<span class="ln">    dy, rhs = deriv(gsol, t, 1e-5), g(t, gsol(t))</span>
+<span class="ln">    print(f"  t={t:3.1f}  y={gsol(t):9.4f}  수치미분 {dy:11.4f}  우변 {rhs:11.4f}")</span>
+<span class="ln">    assert abs(dy - rhs) &lt; 1e-4 * max(1.0, abs(rhs))</span>
+<span class="ln">assert abs(gsol(1.0) - 2.0) &lt; 1e-12</span>
+<span class="ln">print(f"  t = √2 = {math.sqrt(2):.4f} 에서 분모가 0 이 되어 해가 발산한다")</span>
+<span class="ln">print(f"PASS y' = {K}y 의 해 {Y0}e^({K}t) 와 y' = t·y² 의 해가 방정식을 만족, ln 2/|K| = {t_half:.4f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">방향장: y' = -0.5·y  (가로 t = 0 … 4, 세로 y = 4 … -4)
+  y= 4 | | | | | | | | | |
+  y= 3 | \ \ \ \ \ \ \ \ \
+  y= 2 | \ \ \ \ \ \ \ \ \
+  y= 1 | \ \ \ \ \ \ \ \ \
+  y= 0 | - - - - - - - - -
+  y=-1 | / / / / / / / / /
+  y=-2 | / / / / / / / / /
+  y=-3 | / / / / / / / / /
+  y=-4 | | | | | | | | | |
+해 y = 4.0·e^(-0.5t) 를 방정식에 대입
+    t      y(t)   수치미분 y'   f(t, y)      차이
+  0.0    4.0000   -2.000000  -2.000000  8.3e-10
+  0.8    2.6813   -1.340640  -1.340640  5.6e-10
+  1.6    1.7973   -0.898658  -0.898658  3.8e-10
+  2.4    1.2048   -0.602388  -0.602388  2.5e-10
+  3.2    0.8076   -0.403793  -0.403793  1.7e-10
+  4.0    0.5413   -0.270671  -0.270671  1.1e-10
+ln 2 / |K| = 1.3863 에서 y = 2.0000 (초깃값의 0.50배)
+둘째 예 y' = t·y², y(0) = 1, 해 y = 1/(1 - t²/2)
+  t=0.0  y=   1.0000  수치미분      0.0000  우변      0.0000
+  t=0.5  y=   1.1429  수치미분      0.6531  우변      0.6531
+  t=1.0  y=   2.0000  수치미분      4.0000  우변      4.0000
+  t=1.2  y=   3.5714  수치미분     15.3061  우변     15.3061
+  t=1.4  y=  50.0000  수치미분   3500.0017  우변   3500.0000
+  t = √2 = 1.4142 에서 분모가 0 이 되어 해가 발산한다
+PASS y' = -0.5y 의 해 4.0e^(-0.5t) 와 y' = t·y² 의 해가 방정식을 만족, ln 2/|K| = 1.3863</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>y′ = −0.5y 의 방향장을 모눈종이에 t = 0, 1, 2, 3, 4 와 y = −2, …, 2 의 격자로 직접 그리고, (0, 4) 에서 출발하는 해 곡선을 선분을 따라 이어 본다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 문자로 찍힌 방향장과 비교한다. 프로그램은 기울기를 <code>-</code>(거의 수평), <code>/</code>(오르막), <code>\</code>(내리막), <code>|</code>(크기 1.5 초과) 네 문자로 나타내고, 해를 중심차분으로 미분해 방정식의 우변과 같은지 검사한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>K</code> 를 <code>0.5</code> 로 바꾼다. 방향장이 어떻게 달라지는지, y(4) 와 두 배가 되는 시간을 기록한다.</li>
+<li>둘째 예를 y′ = −2t·y², y(0) = 1 로 바꾼다. 손으로 변수분리해 해를 구한 뒤 <code>g</code> 와 <code>gsol</code> 을 고치고, 마지막 <code>assert</code> 의 <code>2.0</code> 을 y(1) 의 새 값으로 바꾸고 √2 를 찍는 줄은 지운다. 표의 y 값을 기록하고 발산 여부를 설명한다.</li>
+<li><code>H</code> 를 <code>1e-1</code>, <code>1e-2</code>, <code>1e-3</code> 으로 바꿔 가며 첫 행(t = 0)의 "차이"를 기록한다. 어느 값부터 검사를 통과하는지, 차이가 H 의 몇 제곱에 비례하는지 적는다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 y = 0 위쪽이 모두 오르막, 아래쪽이 모두 내리막으로 뒤집히고 y = ±4 행은 기울기의 크기가 2 라서 <code>|</code> 로 찍힌다. 해가 평형해 y = 0 에서 멀어진다. y(4) = 29.5562 이고 두 배가 되는 시간은 감쇠 때의 반감 시간과 같은 1.3863 이다(그때 y = 8). 2번은 ∫dy/y² = ∫−2t dt 에서 −1/y = −t² − 1, y = 1/(1 + t²) 이다. y(0.5) = 0.8, y(1) = 0.5, y(1.2) = 0.4098, y(1.4) = 0.3378 이고 분모가 0 이 되지 않으므로 발산하지 않는다. 부호 하나로 해의 존재 구간이 달라진다. 3번의 차이는 H = 10⁻¹ 에서 8.3×10⁻⁴, 10⁻² 에서 8.3×10⁻⁶ 으로 둘 다 검사에서 멈추고, 10⁻³ 에서 8.3×10⁻⁸ 로 통과한다. H 가 10분의 1 이 되면 차이가 100분의 1 이 되므로 H² 에 비례한다.</p>
+<p>원래 값에서 프로그램은 y = 4e^(−0.5t) 가 여섯 점에서 방정식을 만족하고 t = 1.3863 에서 절반이 됨을, y = 1/(1 − t²/2) 가 y(1) = 2 를 지나 y(1.4) = 50 까지 커짐을 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 방향장과 두 값, 과제 2의 손 풀이와 표, 과제 3의 차이 세 개와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="1계 선형 방정식과 모델링">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

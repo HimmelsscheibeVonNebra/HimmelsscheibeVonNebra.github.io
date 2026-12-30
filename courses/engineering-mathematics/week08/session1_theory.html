@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 미분방정식의 수치해법 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>미분방정식의 수치해법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="계단·충격 입력과 합성곱">← 7주차</a><a href="../week09/session1_theory.html" title="푸리에 급수">9주차 →</a></nav>
+    </div>
+    <h1>미분방정식의 수치해법</h1>
+    <div class="lead"><p><strong>범위</strong> — 오일러법, 개선된 오일러법, 4차 룽게–쿠타법, 오차의 차수, 안정성</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>오일러법, 개선된 오일러법, 4차 룽게–쿠타법의 한 걸음을 손으로 계산한다.</li>
+        <li>걸음 크기를 반으로 줄였을 때의 오차 비로 방법의 차수를 추정한다.</li>
+        <li>오일러법이 안정하기 위한 걸음 크기의 조건을 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="방정식 — v′ = (5 − v)/0.5, v(0) = 0 → 한 걸음 — 오일러, 개선 오일러, RK4 → 오차의 차수 — h¹, h², h⁴" loading="lazy">
+      <figcaption>수치해법은 기울기를 이용해 한 걸음씩 나아가며, 걸음 크기를 반으로 줄일 때 오차가 줄어드는 비율이 방법의 차수입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 미분방정식의 수치해법" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-세-가지-방법">이론 1교시 · 세 가지 방법</h2>
+<p>해를 공식으로 쓸 수 없는 방정식이 더 많다. 초깃값 문제 y′ = f(t, y), y(t₀) = y₀ 를 수치로 풀 때는 걸음 크기 h 를 정하고 tₙ = t₀ + nh 에서의 근삿값 yₙ 을 차례로 만든다.</p>
+<p><strong>오일러법</strong>은 현재 점의 기울기로 직선을 따라간다. yₙ₊₁ = yₙ + h·f(tₙ, yₙ). 구간의 시작점 기울기만 쓰므로 해가 휘는 만큼 어긋난다. <strong>개선된 오일러법</strong>(호인법)은 오일러법으로 끝점을 예측하고, 시작점과 예측한 끝점의 기울기를 평균한다. k₁ = f(tₙ, yₙ), k₂ = f(tₙ + h, yₙ + h·k₁), yₙ₊₁ = yₙ + h·(k₁ + k₂)/2.</p>
+<p><strong>4차 룽게–쿠타법</strong>(RK4)은 기울기를 네 번 계산해 가중 평균한다.</p>
+<pre><code class="language-text">k1 = f(t, y)
+k2 = f(t + h/2, y + h/2 · k1)
+k3 = f(t + h/2, y + h/2 · k2)
+k4 = f(t + h,   y + h · k3)
+y_next = y + h · (k1 + 2·k2 + 2·k3 + k4) / 6
+</code></pre>
+<p>한 걸음에 f 를 계산하는 횟수는 각각 1, 2, 4회다. 연립 방정식 x′ = f(t, x) 에도 y 를 벡터로 바꾸면 같은 식을 그대로 쓴다. 5주차처럼 2계 방정식을 1계 연립으로 바꾸면 되므로, 1계 방법만 있으면 충분하다.</p>
+<h2 id="이론-2교시-오차의-차수와-안정성">이론 2교시 · 오차의 차수와 안정성</h2>
+<p>정확한 값에서 출발해 한 걸음 갔을 때 생기는 오차가 <strong>국소 오차</strong>, 정해진 시각 T 까지 여러 걸음을 간 뒤 쌓인 오차가 <strong>전역 오차</strong>다. 오일러법의 국소 오차는 h² 에 비례하고, T 까지 T/h 걸음을 가므로 전역 오차는 h 에 비례한다. 전역 오차가 hᵖ 에 비례할 때 그 방법을 <strong>p차</strong>라 한다. 오일러법은 1차, 개선된 오일러법은 2차, RK4 는 4차다.</p>
+<p>차수는 실험으로 확인한다. h 를 반으로 줄였을 때 오차가 1/2ᵖ 배가 되므로 p ≈ log₂(오차(h)/오차(h/2)) 다. 4차 방법은 h 를 반으로 줄이면 오차가 약 1/16 이 된다. 같은 계산량에서 고차 방법이 유리한 이유다. 다만 h 를 한없이 줄이면 부동소수점 반올림 오차가 쌓여 더는 정확해지지 않는다.</p>
+<p>걸음이 크면 오차가 큰 정도가 아니라 해가 발산할 수 있다. 시험 방정식 y′ = −λy (λ &gt; 0) 에 오일러법을 쓰면 yₙ₊₁ = (1 − hλ)·yₙ 이므로 |1 − hλ| &lt; 1, 즉 <strong>h &lt; 2/λ</strong> 일 때만 줄어든다. RC 회로 v′ = (E − v)/τ 에서는 λ = 1/τ 이고 정상값 E 와의 차이에 걸음마다 (1 − h/τ) 가 곱해지므로 h &lt; 2τ 여야 한다. 시정수가 아주 다른 성분이 섞인 방정식에서는 가장 빠른 성분이 걸음 크기를 제한한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>RC 회로 v′ = (5 − v)/0.5, v(0) = 0, h = 0.2. 정확한 해는 v = 5(1 − e^(−2t)), v(0.2) = 1.64840. 오일러: v₁ = 0 + 0.2·10 = 2.0.</li>
+<li>개선된 오일러: k₁ = 10, 예측 끝점 2.0, k₂ = (5 − 2)/0.5 = 6, v₁ = 0.2·(10 + 6)/2 = 1.6.</li>
+<li>RK4: k₁ = 10, k₂ = (5 − 1)/0.5 = 8, k₃ = (5 − 0.8)/0.5 = 8.4, k₄ = (5 − 1.68)/0.5 = 6.64, v₁ = 0.2·(10 + 16 + 16.8 + 6.64)/6 = 1.648.</li>
+<li>t = 1 에서의 오차(정확한 값 4.32332): h = 0.1 일 때 오일러 1.398e-01, 개선된 오일러 1.056e-02, RK4 2.133e-05. h = 0.05 일 때 6.879e-02, 2.436e-03, 1.226e-06. 오차 비의 log₂ 는 1.02, 2.12, 4.12 다.</li>
+<li>안정성: 2τ = 1 이다. h = 0.75 이면 배율 −0.5 로 7.5, 3.75, 5.625, … 처럼 5 주위를 오가며 수렴하고, h = 1.25 이면 배율 −1.5 로 12.5, −6.25, 21.875, … 로 발산한다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-세-가지-방법">이론 1교시 · 세 가지 방법</a></li><li><a href="#이론-2교시-오차의-차수와-안정성">이론 2교시 · 오차의 차수와 안정성</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="계단·충격 입력과 합성곱">← 7주차</a><a href="../week09/session1_theory.html" title="푸리에 급수">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

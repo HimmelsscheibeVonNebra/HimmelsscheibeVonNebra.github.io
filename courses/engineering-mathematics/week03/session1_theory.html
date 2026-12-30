@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 2계 선형 제차 방정식 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>2계 선형 제차 방정식</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="1계 선형 방정식과 모델링">← 2주차</a><a href="../week04/session1_theory.html" title="비제차 방정식과 강제 진동">4주차 →</a></nav>
+    </div>
+    <h1>2계 선형 제차 방정식</h1>
+    <div class="lead"><p><strong>범위</strong> — 상수계수 2계 제차 방정식, 특성방정식, 세 가지 근의 경우, 자유 진동</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>특성방정식을 풀어 근의 종류에 따라 일반해를 적는다.</li>
+        <li>초기 조건 두 개로 상수를 정해 특수해를 구한다.</li>
+        <li>질량-스프링-감쇠기의 감쇠비를 계산하고 과감쇠·임계감쇠·부족감쇠로 분류한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="방정식 — my″ + cy′ + ky = 0 → 특성근 — mr² + cr + k = 0 의 두 근 → 해의 꼴 — 과감쇠·임계·부족감쇠" loading="lazy">
+      <figcaption>상수계수 2계 제차 방정식은 특성방정식의 두 근이 실근인지 중근인지 복소근인지에 따라 해의 꼴이 정해집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 2계 선형 제차 방정식" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-중첩-원리와-특성방정식">이론 1교시 · 중첩 원리와 특성방정식</h2>
+<p>ay″ + by′ + cy = 0 처럼 우변이 0 인 선형 방정식을 <strong>제차 방정식</strong>이라 한다. y₁ 과 y₂ 가 해이면 C₁y₁ + C₂y₂ 도 해다. 이것이 <strong>중첩 원리</strong>이고 선형이면서 제차일 때만 성립한다. 2계 방정식의 일반해는 서로 상수배가 아닌 두 해의 결합이며, 상수가 둘이므로 초기 조건도 y(0) 과 y′(0) 두 개가 필요하다.</p>
+<p>y = e^(rt) 를 대입하면 (ar² + br + c)e^(rt) = 0 이므로 r 은 <strong>특성방정식</strong> ar² + br + c = 0 의 근이어야 한다. 미분방정식이 2차방정식으로 바뀐다. 판별식 b² − 4ac 의 부호에 따라 세 경우가 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>특성근</th>
+<th>일반해</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>서로 다른 실근 r₁, r₂</td>
+<td>C₁e^(r₁t) + C₂e^(r₂t)</td>
+</tr>
+<tr>
+<td>중근 r</td>
+<td>(C₁ + C₂t)e^(rt)</td>
+</tr>
+<tr>
+<td>복소근 α ± βi</td>
+<td>e^(αt)(C₁cos βt + C₂sin βt)</td>
+</tr>
+</tbody>
+</table></div>
+<p>중근이면 e^(rt) 하나로는 해가 모자라 t·e^(rt) 를 둘째 해로 쓴다. 복소근의 꼴은 오일러 공식 e^(iβt) = cos βt + i·sin βt 에서 나온다. 근의 실수부는 해가 줄어드는 빠르기, 허수부는 진동하는 빠르기다.</p>
+<h2 id="이론-2교시-자유-진동과-감쇠비">이론 2교시 · 자유 진동과 감쇠비</h2>
+<p>질량 m 이 스프링(상수 k)과 감쇠기(계수 c)에 달려 있으면 뉴턴의 법칙에서 my″ + cy′ + ky = 0 이다. 외력이 없는 이 운동을 <strong>자유 진동</strong>이라 한다. c = 0 이면 근이 ±iω₀ 이고 해는 <strong>고유 각진동수</strong> ω₀ = √(k/m) 로 영원히 진동한다.</p>
+<p>감쇠의 세기는 <strong>감쇠비</strong> ζ = c/(2√(mk)) 로 잰다. 특성근은 −ζω₀ ± ω₀√(ζ² − 1) 이다. ζ &gt; 1 이면 <strong>과감쇠</strong>로 두 지수 함수의 합이라 진동 없이 돌아온다. ζ = 1 이면 <strong>임계감쇠</strong>로 진동하지 않는 경계다. ζ &lt; 1 이면 <strong>부족감쇠</strong>로 포락선 e^(−ζω₀t) 안에서 ω_d = ω₀√(1 − ζ²) 로 진동한다. 감쇠가 있으면 진동이 ω₀ 보다 느려진다.</p>
+<p>임계 감쇠 계수는 c = 2√(mk) 다. 같은 m, k 에서 과감쇠는 느린 근(0 에 가까운 근)이 남아 임계감쇠보다 늦게 평형에 돌아온다. 그래서 문 닫힘 장치나 계기 바늘은 임계 근처로 맞춘다. 저항·인덕터·축전기 직렬 회로 Lq″ + Rq′ + q/C = 0 도 같은 방정식이며 16주차에 대응을 정리한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<p>m = 1, k = 4 (ω₀ = 2, 임계 감쇠 계수 4), 초기 조건 y(0) = 1, y′(0) = 0 으로 감쇠 계수만 바꾼다.</p>
+<ol>
+<li>c = 5 (ζ = 1.25, 과감쇠). r² + 5r + 4 = 0, r = −1, −4. C₁ + C₂ = 1, −C₁ − 4C₂ = 0 에서 y = (4/3)e^(−t) − (1/3)e^(−4t). y(1) = 0.4844.</li>
+<li>c = 4 (ζ = 1, 임계감쇠). r = −2 중근. y = (1 + 2t)e^(−2t). y(1) = 3e^(−2) = 0.4060.</li>
+<li>c = 2 (ζ = 0.5, 부족감쇠). r = −1 ± 1.7321i. y = e^(−t)(cos √3t + (1/√3)sin √3t). y(1) = 0.1506, ω_d = 1.7321, 주기 3.6276.</li>
+<li>c = 0 (비감쇠). r = ±2i. y = cos 2t. y(1) = −0.4161, 주기 π.</li>
+<li>t = 2 에서 네 해의 값은 0.1803, 0.0916, −0.1531, −0.6536 이다. 진동하지 않는 둘 중 임계감쇠가 평형에 더 가깝다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-중첩-원리와-특성방정식">이론 1교시 · 중첩 원리와 특성방정식</a></li><li><a href="#이론-2교시-자유-진동과-감쇠비">이론 2교시 · 자유 진동과 감쇠비</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="1계 선형 방정식과 모델링">← 2주차</a><a href="../week04/session1_theory.html" title="비제차 방정식과 강제 진동">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

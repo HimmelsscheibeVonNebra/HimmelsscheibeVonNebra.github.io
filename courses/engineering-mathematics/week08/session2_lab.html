@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · 미분방정식의 수치해법 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>미분방정식의 수치해법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="계단·충격 입력과 합성곱">← 7주차</a><a href="../week09/session2_lab.html" title="푸리에 급수">9주차 →</a></nav>
+    </div>
+    <h1>미분방정식의 수치해법</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차 · 미분방정식의 수치해법</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">63줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 · 미분방정식의 수치해법</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">E, TAU = 5.0, 0.5                           # RC 회로: v′ = (E − v)/τ, v(0) = 0</span>
+<span class="ln">T_END = 1.0                                 # 오차를 재는 시각</span>
+<span class="ln">STEPS = [0.2, 0.1, 0.05, 0.025]             # 걸음 크기 h (절반씩 줄인다)</span>
+<span class="ln">H_TRACE = 0.2                               # 한 걸음씩 추적할 h</span>
+<span class="ln">H_UNSTABLE = 1.25                           # 오일러법이 발산하는 h (2τ 보다 크다)</span>
+<span class="ln"> </span>
+<span class="ln">f = lambda t, v: (E - v) / TAU</span>
+<span class="ln">exact = lambda t: E * (1 - math.exp(-t / TAU))</span>
+<span class="ln"> </span>
+<span class="ln">def euler(t, y, h):</span>
+<span class="ln">    return y + h * f(t, y)</span>
+<span class="ln"> </span>
+<span class="ln">def heun(t, y, h):                          # 개선된 오일러법: 양 끝 기울기의 평균</span>
+<span class="ln">    k1 = f(t, y)</span>
+<span class="ln">    k2 = f(t + h, y + h * k1)</span>
+<span class="ln">    return y + h * (k1 + k2) / 2</span>
+<span class="ln"> </span>
+<span class="ln">def rk4(t, y, h):                           # 4차 룽게–쿠타법</span>
+<span class="ln">    k1 = f(t, y)</span>
+<span class="ln">    k2 = f(t + h / 2, y + h / 2 * k1)</span>
+<span class="ln">    k3 = f(t + h / 2, y + h / 2 * k2)</span>
+<span class="ln">    k4 = f(t + h, y + h * k3)</span>
+<span class="ln">    return y + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6</span>
+<span class="ln"> </span>
+<span class="ln">METHODS = [("오일러", euler), ("개선 오일러", heun), ("RK4", rk4)]</span>
+<span class="ln"> </span>
+<span class="ln">def solve(method, h, t_end):</span>
+<span class="ln">    y = 0.0</span>
+<span class="ln">    for n in range(round(t_end / h)):</span>
+<span class="ln">        y = method(n * h, y, h)</span>
+<span class="ln">    return y</span>
+<span class="ln"> </span>
+<span class="ln">print(f"h = {H_TRACE} 로 한 걸음씩 (정확한 해 v = {E:g}(1 − e^(−t/{TAU:g})))")</span>
+<span class="ln">print("   t     오일러   개선 오일러      RK4      정확한 해")</span>
+<span class="ln">ys = [0.0, 0.0, 0.0]</span>
+<span class="ln">for n in range(round(T_END / H_TRACE) + 1):</span>
+<span class="ln">    t = n * H_TRACE</span>
+<span class="ln">    print(f"{t:4.1f} {ys[0]:9.5f} {ys[1]:10.5f} {ys[2]:11.5f} {exact(t):11.5f}")</span>
+<span class="ln">    ys = [m(t, y, H_TRACE) for (_, m), y in zip(METHODS, ys)]</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\nt = {T_END:g} 에서의 전역 오차와 차수 (h 를 반으로 줄일 때 오차 비의 log2)")</span>
+<span class="ln">print("     h      오일러   차수   개선 오일러  차수        RK4   차수")</span>
+<span class="ln">prev, orders = None, []</span>
+<span class="ln">for h in STEPS:</span>
+<span class="ln">    errs = [abs(solve(m, h, T_END) - exact(T_END)) for _, m in METHODS]</span>
+<span class="ln">    orders = [math.log2(p / e) for p, e in zip(prev, errs)] if prev else []</span>
+<span class="ln">    cells = [f"{e:10.3e} {o:5.2f}" if prev else f"{e:10.3e}     -" for e, o in zip(errs, orders or errs)]</span>
+<span class="ln">    print(f"{h:6.3f} " + "  ".join(cells))</span>
+<span class="ln">    prev = errs</span>
+<span class="ln">assert abs(orders[0] - 1) &lt; 0.2 and abs(orders[1] - 2) &lt; 0.2 and abs(orders[2] - 4) &lt; 0.2</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n안정성: 오일러법은 한 걸음마다 오차에 (1 − h/τ) 를 곱한다. h &lt; 2τ = {2 * TAU:g} 이어야 한다")</span>
+<span class="ln">for h in (0.75, H_UNSTABLE):</span>
+<span class="ln">    y, seq = 0.0, []</span>
+<span class="ln">    for n in range(6):</span>
+<span class="ln">        y = euler(n * h, y, h)</span>
+<span class="ln">        seq.append(f"{y:.3f}")</span>
+<span class="ln">    print(f"  h = {h:&lt;5} 배율 {1 - h / TAU:+.2f}: " + ", ".join(seq))</span>
+<span class="ln">assert abs(1 - H_UNSTABLE / TAU) &gt; 1 and abs(y - E) &gt; E     # 발산</span>
+<span class="ln">print("PASS 오차의 차수 오일러 1, 개선 오일러 2, RK4 4 를 확인, 오일러법은 h &gt; 2τ 에서 발산")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">h = 0.2 로 한 걸음씩 (정확한 해 v = 5(1 − e^(−t/0.5)))
+   t     오일러   개선 오일러      RK4      정확한 해
+ 0.0   0.00000    0.00000     0.00000     0.00000
+ 0.2   2.00000    1.60000     1.64800     1.64840
+ 0.4   3.20000    2.68800     2.75282     2.75336
+ 0.6   3.92000    3.42784     3.49349     3.49403
+ 0.8   4.35200    3.93093     3.99004     3.99052
+ 1.0   4.61120    4.27303     4.32292     4.32332
+
+t = 1 에서의 전역 오차와 차수 (h 를 반으로 줄일 때 오차 비의 log2)
+     h      오일러   차수   개선 오일러  차수        RK4   차수
+ 0.200  2.879e-01     -   5.029e-02     -   4.037e-04     -
+ 0.100  1.398e-01  1.04   1.056e-02  2.25   2.133e-05  4.24
+ 0.050  6.879e-02  1.02   2.436e-03  2.12   1.226e-06  4.12
+ 0.025  3.412e-02  1.01   5.857e-04  2.06   7.349e-08  4.06
+
+안정성: 오일러법은 한 걸음마다 오차에 (1 − h/τ) 를 곱한다. h &lt; 2τ = 1 이어야 한다
+  h = 0.75  배율 -0.50: 7.500, 3.750, 5.625, 4.688, 5.156, 4.922
+  h = 1.25  배율 -1.50: 12.500, -6.250, 21.875, -20.312, 42.969, -51.953
+PASS 오차의 차수 오일러 1, 개선 오일러 2, RK4 4 를 확인, 오일러법은 h &gt; 2τ 에서 발산</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1–3의 첫 걸음을 손으로 계산하고, 오일러법으로 둘째 걸음 v₂ 까지 구해 둔다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 세 방법을 h = 0.2 로 한 걸음씩 추적한 뒤, h 를 반씩 줄여 가며 t = 1 에서의 오차와 차수를 표로 찍고, 오일러법의 안정성을 두 가지 걸음 크기로 보여 준다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>H_UNSTABLE</code> 을 <code>1.0</code> 으로, 다시 <code>0.5</code> 로 바꾼다. 각각 배율과 여섯 걸음의 값을 기록하고, 마지막 검사가 어떻게 되는지와 그 이유를 쓴다.</li>
+<li>원래 값에서 <code>heun</code> 을 중점법으로 고친다: <code>k2 = f(t + h / 2, y + h / 2 * k1)</code>, <code>return y + h * k2</code>. 추적 표와 오차 표가 어떻게 달라지는지 기록하고 이유를 설명한다.</li>
+<li>원래 값에서 <code>TAU</code> 를 <code>0.25</code> 로 바꾼다. h = 0.025 줄의 오차 세 개와 차수, 안정성 두 줄의 배율을 기록하고 원래 결과와 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 h = 1.0 이면 배율 −1 로 10, 0, 10, 0, 10, 0 을 끝없이 오간다. 수렴도 발산도 아닌 경계 h = 2τ 다. h = 0.5 이면 배율 0 으로 첫 걸음에 5 에 도달해 머문다. 두 경우 모두 |배율| &gt; 1 이 아니므로 발산을 확인하는 마지막 <code>assert</code> 에서 멈춘다. 2번은 표의 숫자가 하나도 바뀌지 않는다. 이 방정식은 f 가 v 에 대한 일차식이고 t 를 포함하지 않아, 두 방법 모두 정상값과의 차이에 1 − z + z²/2 (z = h/τ) 를 곱하는 같은 식이 되기 때문이다. f 가 비선형이거나 t 에 의존하면 두 방법의 값은 달라지지만 차수는 둘 다 2 다. 3번은 h = 0.025 에서 오차 1.767e-02, 6.605e-04, 3.318e-07, 차수 0.94, 2.13, 4.12 다. 시정수가 절반이 되어 같은 h 가 상대적으로 큰 걸음이 되므로 개선된 오일러법과 RK4 의 오차가 원래(5.857e-04, 7.349e-08)보다 크다. 2τ = 0.5 가 되어 h = 0.75 도 배율 −2 로 발산하고 h = 1.25 는 배율 −4 다.</p>
+<p>원래 값에서 프로그램은 첫 걸음 2.00000, 1.60000, 1.64800, h = 0.025 에서의 차수 1.01, 2.06, 4.06, h = 1.25 에서의 발산을 확인한다. 같은 f 계산 40회로 비교하면 오일러법(h = 0.025)의 오차는 3.412e-02, RK4(h = 0.1)의 오차는 2.133e-05 다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 두 수열과 설명, 과제 2의 비교와 이유, 과제 3의 기록과 비교를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="계단·충격 입력과 합성곱">← 7주차</a><a href="../week09/session2_lab.html" title="푸리에 급수">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

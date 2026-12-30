@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 라플라스 변환 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>라플라스 변환</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="연립 미분방정식과 위상 평면">← 5주차</a><a href="../week07/session1_theory.html" title="계단·충격 입력과 합성곱">7주차 →</a></nav>
+    </div>
+    <h1>라플라스 변환</h1>
+    <div class="lead"><p><strong>범위</strong> — 라플라스 변환의 정의, 기본 변환표, 미분의 변환, 부분분수와 역변환</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>정의에 따라 기본 함수의 라플라스 변환을 계산하고 변환표를 쓴다.</li>
+        <li>미분 규칙으로 초깃값 문제를 Y(s) 에 대한 대수 방정식으로 바꾼다.</li>
+        <li>Y(s) 를 부분분수로 나누고 역변환해 해를 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="초깃값 문제 — y″ + 3y′ + 2y = 4 → 변환 — Y = 4/(s(s+1)(s+2)) → 역변환 — y = 2 − 4e^(−t) + 2e^(−2t)" loading="lazy">
+      <figcaption>라플라스 변환은 미분방정식을 s 에 대한 대수 방정식으로 바꾸고, 부분분수로 나눈 뒤 변환표를 거꾸로 읽어 해를 얻습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 라플라스 변환" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-정의와-변환표">이론 1교시 · 정의와 변환표</h2>
+<p>t ≥ 0 에서 정의된 함수 f(t) 의 <strong>라플라스 변환</strong>은 F(s) = L{f} = ∫₀^∞ f(t)·e^(−st) dt 다. 시간의 함수를 s 의 함수로 바꾸는 연산이며, 적분이 수렴하는 s 에서만 뜻이 있다. 예를 들어 f(t) = e^(at) 이면 ∫₀^∞ e^(−(s−a)t) dt = 1/(s − a) 이고 s &gt; a 일 때만 수렴한다.</p>
+<p>적분이 선형이므로 변환도 <strong>선형</strong>이다. L{a·f + b·g} = a·F + b·G. 그래서 몇 개의 기본 변환만 알면 그 결합의 변환을 바로 쓸 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>f(t)</th>
+<th>F(s)</th>
+<th>f(t)</th>
+<th>F(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1/s</td>
+<td>e^(at)</td>
+<td>1/(s − a)</td>
+</tr>
+<tr>
+<td>t</td>
+<td>1/s²</td>
+<td>sin ωt</td>
+<td>ω/(s² + ω²)</td>
+</tr>
+<tr>
+<td>tⁿ</td>
+<td>n!/s^(n+1)</td>
+<td>cos ωt</td>
+<td>s/(s² + ω²)</td>
+</tr>
+</tbody>
+</table></div>
+<p>F(s) 에서 f(t) 로 돌아가는 것이 <strong>역변환</strong> L⁻¹ 이다. 이 과목에서는 역변환을 적분으로 계산하지 않고, F(s) 를 표에 있는 꼴의 합으로 나눈 뒤 표를 거꾸로 읽는다. 실습에서는 무한 구간 적분을 충분히 큰 상한에서 끊고 심프슨 공식으로 계산해 표의 값을 확인한다.</p>
+<h2 id="이론-2교시-미분-규칙과-초깃값-문제">이론 2교시 · 미분 규칙과 초깃값 문제</h2>
+<p>부분적분을 하면 <strong>미분 규칙</strong> L{y′} = s·Y(s) − y(0) 을 얻는다. 한 번 더 적용하면 L{y″} = s²·Y(s) − s·y(0) − y′(0) 이다. 미분이 s 를 곱하는 것으로 바뀌고 초깃값이 식 안에 자동으로 들어간다.</p>
+<p>초깃값 문제 y″ + b·y′ + c·y = f(t), y(0) = y₀, y′(0) = v₀ 의 양변을 변환하면 (s² + bs + c)·Y − (s + b)·y₀ − v₀ = F(s) 이고 Y 에 대해 풀면 된다. 풀이는 세 단계다. 방정식을 변환한다, Y(s) 를 대수적으로 구한다, 역변환한다. 제차해와 특수해를 따로 구하고 상수를 맞추던 3–4주차의 절차가 한 번의 계산으로 합쳐진다. 분모에 나타나는 s² + bs + c 는 3주차의 특성다항식이다.</p>
+<p>Y(s) 의 분모가 서로 다른 일차식의 곱이면 <strong>부분분수</strong> Y = A₁/(s − p₁) + A₂/(s − p₂) + … 로 나눈다. 계수 Aᵢ 는 Y 에서 (s − pᵢ) 를 가리고 s = pᵢ 를 넣어 구한다(가리기 방법). 그러면 y(t) = A₁e^(p₁t) + A₂e^(p₂t) + … 이다. 분모가 0 이 되는 pᵢ 를 <strong>극점</strong>이라 하며, 극점이 해에 나타나는 지수를 정한다. 극점이 중복이거나 복소수인 경우는 표의 t·e^(at), sin, cos 꼴과 7주차의 s-이동으로 처리한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>L{e^(−2t)} = 1/(s + 2) 이므로 s = 2 에서 1/4 = 0.25 다. L{1} = 1/2, L{t} = 1/4 도 같은 s 에서 확인한다.</li>
+<li>s = 2 에서 L{sin 3t} = 3/13 = 0.230769, L{cos 3t} = 2/13 = 0.153846. 미분 규칙: (sin 3t)′ = 3 cos 3t 의 변환은 6/13 = 0.461538 이고 s·F − f(0) = 2·(3/13) − 0 과 같다.</li>
+<li>y″ + 3y′ + 2y = 4, y(0) = 0, y′(0) = 0. 변환하면 (s² + 3s + 2)Y = 4/s 이므로 Y = 4/(s(s + 1)(s + 2)). 가리기 방법으로 s = 0 에서 4/(1·2) = 2, s = −1 에서 4/((−1)·1) = −4, s = −2 에서 4/((−2)(−1)) = 2. 따라서 y = 2 − 4e^(−t) + 2e^(−2t), y(1) = 0.79915 이고 t → ∞ 에서 2 로 간다. 검산: Y(2) = 4/(2·3·4) = 0.166667.</li>
+<li>RC 회로 RC·v′ + v = E, v(0) = 0. 변환하면 (RCs + 1)V = E/s, V = E/(s(RCs + 1)) = E/s − E/(s + 1/RC). 역변환하면 v = E(1 − e^(−t/RC)) 로 2주차에 적분인자로 구한 충전 곡선과 같다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-정의와-변환표">이론 1교시 · 정의와 변환표</a></li><li><a href="#이론-2교시-미분-규칙과-초깃값-문제">이론 2교시 · 미분 규칙과 초깃값 문제</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="연립 미분방정식과 위상 평면">← 5주차</a><a href="../week07/session1_theory.html" title="계단·충격 입력과 합성곱">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

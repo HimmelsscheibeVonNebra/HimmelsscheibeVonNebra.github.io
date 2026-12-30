@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 벡터 미분: 기울기, 발산, 회전 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="편미분방정식 2: 파동 방정식과 라플라스 방정식">← 12주차</a><a href="../week14/session2_lab.html" title="벡터 적분: 선적분과 적분 정리">14주차 →</a></nav>
+    </div>
+    <h1>벡터 미분: 기울기, 발산, 회전</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 벡터 미분: 기울기, 발산, 회전</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 벡터 미분: 기울기, 발산, 회전</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">P0 = (1.0, 2.0, 3.0)                 # 자세히 볼 점</span>
+<span class="ln">U = (1.0, 2.0, 2.0)                  # 방향도함수의 방향 (프로그램이 단위벡터로 만든다)</span>
+<span class="ln">H = 1e-3                             # 중심차분의 간격</span>
+<span class="ln">POINTS = [(1, 2, 3), (0, 1, 0), (2, -1, 1), (1, 1, 1)]</span>
+<span class="ln"> </span>
+<span class="ln">def f(x, y, z):                      # 스칼라장</span>
+<span class="ln">    return x * x * y + y * z</span>
+<span class="ln"> </span>
+<span class="ln">def F(x, y, z):                      # 벡터장</span>
+<span class="ln">    return (x * x * y, y * z, x * z * z)</span>
+<span class="ln"> </span>
+<span class="ln">def grad_exact(x, y, z):             # 손으로 구한 식 (f, F 를 바꾸면 함께 고친다)</span>
+<span class="ln">    return (2 * x * y, x * x + z, y)</span>
+<span class="ln"> </span>
+<span class="ln">def div_exact(x, y, z):</span>
+<span class="ln">    return 2 * x * y + z + 2 * x * z</span>
+<span class="ln"> </span>
+<span class="ln">def curl_exact(x, y, z):</span>
+<span class="ln">    return (-y, -z * z, -x * x)</span>
+<span class="ln"> </span>
+<span class="ln">def d(g, p, i):                      # g 를 i번째 변수로 편미분 (중심차분)</span>
+<span class="ln">    a, b = list(p), list(p)</span>
+<span class="ln">    a[i] += H</span>
+<span class="ln">    b[i] -= H</span>
+<span class="ln">    return (g(*a) - g(*b)) / (2 * H)</span>
+<span class="ln"> </span>
+<span class="ln">def comp(G, k):                      # 벡터장 G 의 k번째 성분을 스칼라장으로</span>
+<span class="ln">    return lambda x, y, z: G(x, y, z)[k]</span>
+<span class="ln"> </span>
+<span class="ln">def grad(g, p):</span>
+<span class="ln">    return tuple(d(g, p, i) for i in range(3))</span>
+<span class="ln"> </span>
+<span class="ln">def div(G, p):</span>
+<span class="ln">    return sum(d(comp(G, i), p, i) for i in range(3))</span>
+<span class="ln"> </span>
+<span class="ln">def curl(G, p):</span>
+<span class="ln">    return (d(comp(G, 2), p, 1) - d(comp(G, 1), p, 2),</span>
+<span class="ln">            d(comp(G, 0), p, 2) - d(comp(G, 2), p, 0),</span>
+<span class="ln">            d(comp(G, 1), p, 0) - d(comp(G, 0), p, 1))</span>
+<span class="ln"> </span>
+<span class="ln">fmt = lambda v: "(" + ", ".join(f"{c:.3f}" for c in v) + ")"</span>
+<span class="ln">close = lambda u, v, tol=1e-5: all(abs(a - b) &lt; tol for a, b in zip(u, v))</span>
+<span class="ln">print("점            ∇f                      ∇·F      ∇×F")</span>
+<span class="ln">for p in POINTS:</span>
+<span class="ln">    g, dv, cu = grad(f, p), div(F, p), curl(F, p)</span>
+<span class="ln">    print(f"{str(p):13s} {fmt(g):23s} {dv:7.3f}  {fmt(cu)}")</span>
+<span class="ln">    assert close(g, grad_exact(*p)) and abs(dv - div_exact(*p)) &lt; 1e-5 and close(cu, curl_exact(*p))</span>
+<span class="ln"> </span>
+<span class="ln">g = grad(f, P0)</span>
+<span class="ln">norm = math.sqrt(sum(c * c for c in g))</span>
+<span class="ln">u = tuple(c / math.sqrt(sum(k * k for k in U)) for c in U)</span>
+<span class="ln">Du = sum(a * b for a, b in zip(g, u))                    # 방향도함수 = ∇f · u</span>
+<span class="ln">step = (f(*(p + H * c for p, c in zip(P0, u))) - f(*(p - H * c for p, c in zip(P0, u)))) / (2 * H)</span>
+<span class="ln">print(f"점 {P0}: |∇f| = {norm:.4f}, 방향 {fmt(u)} 의 방향도함수 = {Du:.4f} (직접 차분 {step:.4f})")</span>
+<span class="ln">assert abs(Du - step) &lt; 1e-5 and Du &lt;= norm + 1e-9</span>
+<span class="ln">t = (-g[1], g[0], 0.0)                                   # ∇f 에 수직인 방향 (등위면의 접선)</span>
+<span class="ln">print(f"등위면 접선 방향 {fmt(t)} 의 방향도함수 = {sum(a * b for a, b in zip(g, t)):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">grad_f = lambda x, y, z: grad(f, (x, y, z))</span>
+<span class="ln">curl_F = lambda x, y, z: curl(F, (x, y, z))</span>
+<span class="ln">id1 = max(abs(c) for c in curl(grad_f, P0))              # 항등식 1: ∇×(∇f) = 0</span>
+<span class="ln">id2 = abs(div(curl_F, P0))                               # 항등식 2: ∇·(∇×F) = 0</span>
+<span class="ln">lap = div(grad_f, P0)                                    # 라플라시안 ∇·(∇f)</span>
+<span class="ln">print(f"|∇×(∇f)| 최대 성분 = {id1:.1e}, |∇·(∇×F)| = {id2:.1e}, ∇·(∇f) = {lap:.4f}")</span>
+<span class="ln">assert id1 &lt; 1e-6 and id2 &lt; 1e-6</span>
+<span class="ln">print(f"PASS ∇f = {fmt(g)}, ∇·F = {div(F, P0):.3f}, ∇×F = {fmt(curl(F, P0))}, 항등식 두 개 성립")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">점            ∇f                      ∇·F      ∇×F
+(1, 2, 3)     (4.000, 4.000, 2.000)    13.000  (-2.000, -9.000, -1.000)
+(0, 1, 0)     (0.000, 0.000, 1.000)     0.000  (-1.000, 0.000, 0.000)
+(2, -1, 1)    (-4.000, 5.000, -1.000)   1.000  (1.000, -1.000, -4.000)
+(1, 1, 1)     (2.000, 2.000, 1.000)     5.000  (-1.000, -1.000, -1.000)
+점 (1.0, 2.0, 3.0): |∇f| = 6.0000, 방향 (0.333, 0.667, 0.667) 의 방향도함수 = 5.3333 (직접 차분 5.3333)
+등위면 접선 방향 (-4.000, 4.000, 0.000) 의 방향도함수 = 0.0000
+|∇×(∇f)| 최대 성분 = 0.0e+00, |∇·(∇×F)| = 0.0e+00, ∇·(∇f) = 4.0000
+PASS ∇f = (4.000, 4.000, 2.000), ∇·F = 13.000, ∇×F = (-2.000, -9.000, -1.000), 항등식 두 개 성립</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1–3의 ∇f, 방향도함수, ∇·F, ∇×F 를 점 (1, 2, 3) 에서 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 편미분을 모두 중심차분으로 구하고, 네 점에서 손으로 구한 식(<code>grad_exact</code>, <code>div_exact</code>, <code>curl_exact</code>)과 비교한다. 이어서 ∇×(∇f) 와 ∇·(∇×F) 를 차분을 두 번 겹쳐 계산해 0 임을 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>U</code> 를 <code>(1.0, 0.0, 0.0)</code>, <code>(0.0, 0.0, 1.0)</code>, <code>(2.0, 2.0, 1.0)</code> 으로 차례로 바꾼다. 방향도함수를 기록하고 |∇f| 와 비교해 어느 방향에서 가장 큰지 설명한다.</li>
+<li><code>F</code> 를 <code>(-y, x, 0 * z)</code> 로, 다시 <code>(x, y, z)</code> 로 바꾼다. 발산과 회전을 손으로 구해 <code>div_exact</code>, <code>curl_exact</code> 도 함께 고치고 표의 값을 기록한다. 두 벡터장 가운데 보존장은 어느 것인가.</li>
+<li><code>f</code> 를 <code>math.sin(x) * y + y * z</code> 로 바꾸고 <code>grad_exact</code> 를 손으로 구한 식으로 고친다. <code>H</code> 를 <code>1e-1</code> 로 두었을 때와 <code>1e-3</code> 으로 두었을 때 표의 첫 행과 검사 결과를 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번의 방향도함수는 차례로 4.0000, 2.0000, 6.0000 이다. 좌표축 방향의 값은 ∇f 의 성분 그대로이고, (2, 2, 1) 은 ∇f = (4, 4, 2) 와 같은 방향이라 최댓값 |∇f| = 6 이 나온다. 2번에서 (−y, x, 0) 은 네 점 모두 ∇·F = 0, ∇×F = (0, 0, 2) 이고, (x, y, z) 는 ∇·F = 3, ∇×F = (0, 0, 0) 이다. 앞의 것은 퍼지지 않고 돌기만 하는 흐름, 뒤의 것은 돌지 않고 퍼지기만 하는 흐름이다. 보존장은 회전이 0 인 (x, y, z) 이고 퍼텐셜은 (x² + y² + z²)/2 다. 3번의 식은 ∇f = (y cos x, sin x + z, y) 이고 점 (1, 2, 3) 에서 (1.081, 3.841, 2.000) 이다. <code>H = 1e-1</code> 이면 첫 행이 (1.079, 3.841, 2.000) 으로 찍히고 x 성분의 오차가 약 1.8×10⁻³ 이라 검사에서 멈춘다. <code>H = 1e-3</code> 이면 오차가 약 1.8×10⁻⁷ 로 줄어 통과한다. 간격을 1/100 로 줄이자 오차가 1/10000 이 되었으니 중심차분의 오차는 h² 에 비례한다. 원래의 f 는 변수마다 2차 이하라 간격과 상관없이 오차가 없었다.</p>
+<p>원래 값에서 프로그램은 ∇f = (4, 4, 2), |∇f| = 6, 방향도함수 5.3333, 접선 방향 0, ∇·F = 13, ∇×F = (−2, −9, −1), ∇·(∇f) = 4 와 두 항등식을 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 방향도함수 세 개와 설명, 과제 2의 발산·회전 식과 표, 과제 3의 두 실행 결과와 오차에 대한 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="편미분방정식 2: 파동 방정식과 라플라스 방정식">← 12주차</a><a href="../week14/session2_lab.html" title="벡터 적분: 선적분과 적분 정리">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

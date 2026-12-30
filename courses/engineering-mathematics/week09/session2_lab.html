@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 푸리에 급수 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>푸리에 급수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="미분방정식의 수치해법">← 8주차</a><a href="../week10/session2_lab.html" title="푸리에 변환과 이산 푸리에 변환">10주차 →</a></nav>
+    </div>
+    <h1>푸리에 급수</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 푸리에 급수</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 푸리에 급수</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">PI = math.pi</span>
+<span class="ln">M = 200                          # 수치 적분의 구간 수 (중점 공식)</span>
+<span class="ln">N_COEF = 7                       # 계수를 구할 최고 차수</span>
+<span class="ln">HARMONICS = [1, 3, 9, 19, 39]    # 부분합에 넣을 최고 차수</span>
+<span class="ln"> </span>
+<span class="ln">def square(x):                   # 주기 2π 인 사각파: (0, π) 에서 1, (−π, 0) 에서 −1</span>
+<span class="ln">    return 1.0 if math.sin(x) &gt;= 0 else -1.0</span>
+<span class="ln"> </span>
+<span class="ln">def exact_b(n):                  # 손으로 구한 사인 계수</span>
+<span class="ln">    return 4 / (n * PI) if n % 2 else 0.0</span>
+<span class="ln"> </span>
+<span class="ln">F, EXACT_B = square, exact_b</span>
+<span class="ln"> </span>
+<span class="ln">def integrate(g, a=-PI, b=PI, m=M):</span>
+<span class="ln">    h = (b - a) / m</span>
+<span class="ln">    return h * sum(g(a + (i + 0.5) * h) for i in range(m))</span>
+<span class="ln"> </span>
+<span class="ln">def coef(f, n):                  # a_n, b_n 을 정의대로 적분한다</span>
+<span class="ln">    a = integrate(lambda x: f(x) * math.cos(n * x)) / PI</span>
+<span class="ln">    b = integrate(lambda x: f(x) * math.sin(n * x)) / PI</span>
+<span class="ln">    return a, b</span>
+<span class="ln"> </span>
+<span class="ln">print("직교성: ∫ sin x·sin 2x dx = %.6f, ∫ sin 2x·sin 2x dx = %.6f"</span>
+<span class="ln">      % (abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))), integrate(lambda x: math.sin(2 * x) ** 2)))</span>
+<span class="ln">assert abs(integrate(lambda x: math.sin(x) * math.sin(2 * x))) &lt; 1e-9</span>
+<span class="ln">assert abs(integrate(lambda x: math.sin(2 * x) ** 2) - PI) &lt; 1e-9</span>
+<span class="ln"> </span>
+<span class="ln">print(" n    |a_n|       b_n    손계산 b_n")</span>
+<span class="ln">B = {}</span>
+<span class="ln">for n in range(1, N_COEF + 1):</span>
+<span class="ln">    a, b = coef(F, n)</span>
+<span class="ln">    B[n] = b</span>
+<span class="ln">    print(f"{n:2d}  {abs(a):8.5f}  {round(b, 5) + 0.0:8.5f}  {EXACT_B(n):8.5f}")</span>
+<span class="ln">    assert abs(a) &lt; 1e-9 and abs(b - EXACT_B(n)) &lt; 1e-3      # 홀함수이므로 a_n = 0</span>
+<span class="ln"> </span>
+<span class="ln">def partial(x, top):             # 손계산 계수로 만든 부분합 S_top(x)</span>
+<span class="ln">    return sum(EXACT_B(n) * math.sin(n * x) for n in range(1, top + 1))</span>
+<span class="ln"> </span>
+<span class="ln">print("최고 차수   S(π/2)    봉우리 위치   봉우리 값   오버슈트")</span>
+<span class="ln">peaks = []</span>
+<span class="ln">for top in HARMONICS:</span>
+<span class="ln">    step = PI / (top + 1) / 8                                # 첫 봉우리 근처만 촘촘히 훑는다</span>
+<span class="ln">    best = max((partial(k * step, top), k * step) for k in range(1, 17))</span>
+<span class="ln">    peaks.append(best[0])</span>
+<span class="ln">    print(f"{top:6d}    {partial(PI / 2, top):8.5f}   {best[1]:8.5f}    {best[0]:8.5f}   {best[0] - 1:8.5f}")</span>
+<span class="ln"> </span>
+<span class="ln">energy = sum(b * b for b in B.values())                      # 파세발: (1/π)∫f² = Σ b_n²</span>
+<span class="ln">total = integrate(lambda x: F(x) ** 2) / PI</span>
+<span class="ln">print(f"파세발: (1/π)∫f² = {total:.5f}, n ≤ {N_COEF} 까지 Σ b_n² = {energy:.5f} ({100 * energy / total:.1f}%)")</span>
+<span class="ln"> </span>
+<span class="ln">GIBBS = 1.17898                                              # (2/π)·Si(π)</span>
+<span class="ln">assert energy &lt; total                                        # 부분합의 에너지는 전체를 넘지 못한다</span>
+<span class="ln">if F is square:                                              # 아래 검사는 사각파에만 해당한다</span>
+<span class="ln">    assert abs(B[1] - 4 / PI) &lt; 1e-3 and abs(B[2]) &lt; 1e-9</span>
+<span class="ln">    assert all(p &gt; 1.17 for p in peaks) and abs(peaks[-1] - GIBBS) &lt; 1e-3</span>
+<span class="ln">    print(f"깁스 현상: 봉우리 {peaks[-1]:.4f} 는 항을 늘려도 1 이 아니라 {GIBBS} 로 간다")</span>
+<span class="ln">print(f"PASS b_1 = {B[1]:.4f}, n ≤ {N_COEF} 의 Σ b_n² 은 전체의 {100 * energy / total:.1f}%")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">직교성: ∫ sin x·sin 2x dx = 0.000000, ∫ sin 2x·sin 2x dx = 3.141593
+ n    |a_n|       b_n    손계산 b_n
+ 1   0.00000   1.27329   1.27324
+ 2   0.00000   0.00000   0.00000
+ 3   0.00000   0.42457   0.42441
+ 4   0.00000   0.00000   0.00000
+ 5   0.00000   0.25491   0.25465
+ 6   0.00000   0.00000   0.00000
+ 7   0.00000   0.18226   0.18189
+최고 차수   S(π/2)    봉우리 위치   봉우리 값   오버슈트
+     1     1.27324    1.57080     1.27324    0.27324
+     3     0.84883    0.78540     1.20042    0.20042
+     9     1.06305    0.31416     1.18233    0.18233
+    19     0.96825    0.15708     1.17981    0.17981
+    39     0.98409    0.07854     1.17919    0.17919
+파세발: (1/π)∫f² = 2.00000, n ≤ 7 까지 Σ b_n² = 1.89973 (95.0%)
+깁스 현상: 봉우리 1.1792 는 항을 늘려도 1 이 아니라 1.17898 로 간다
+PASS b_1 = 1.2733, n ≤ 7 의 Σ b_n² 은 전체의 95.0%</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1의 b₁, b₂, b₃ 을 손으로 적분하고, 예제 2의 3차 부분합을 x = π/2 에서 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 중점 공식으로 직교성을 확인하고, 계수를 정의대로 적분해 손계산 공식과 비교한 뒤, 부분합의 첫 봉우리를 찾아 오버슈트를 잰다. 수치 적분의 값은 손계산과 넷째 자리에서 조금 다르다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>M</code> 을 50 으로 줄인다. b₁ 과 b₃ 의 수치 적분 값을 기록하고, 어느 n 에서 검사가 멈추는지, 왜 n 이 클수록 오차가 큰지 설명한다.</li>
+<li><code>F, EXACT_B = square, exact_b</code> 줄을 <code>F, EXACT_B = (lambda x: x), (lambda n: 2 * (-1) ** (n + 1) / n)</code> 로 바꿔 톱니파로 만든다. b₁–b₄, 파세발 줄의 두 값과 비율, S(π/2) 열을 기록한다. 봉우리 열은 왜 뜻이 없는지 적는다.</li>
+<li>원래대로 돌린 뒤 <code>HARMONICS</code> 를 <code>[39, 79, 159]</code> 로 바꾼다. 봉우리의 위치와 높이를 기록하고, 위치와 (최고 차수 + 1) 의 곱이 얼마인지 확인한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 b₁ = 1.27408 로 통과하지만 n = 3 에서 0.42694 가 나와 손계산 0.42441 과 0.0025 차이가 나므로 검사에서 멈춘다. n 이 클수록 sin nx 가 빨리 진동해 같은 구간 수로는 한 물결을 덜 촘촘히 나누기 때문이다. 2번은 b₁–b₄ 가 2.00008, −1.00016, 0.66691, −0.50033 이고 파세발 줄은 6.57957 (= 2π²/3) 과 6.04949 로 91.9% 다. S(π/2) 는 2.00000, 1.33333, 1.66984, 1.52092, 1.54581 로 π/2 ≈ 1.5708 에 다가간다. 톱니파의 점프는 x = 0 이 아니라 ±π 에 있으므로 0 근처를 훑는 봉우리 열은 깁스 현상을 재지 못한다. 3번은 위치 0.07854, 0.03927, 0.01963 에서 높이 1.17919, 1.17903, 1.17899 다. 위치에 (최고 차수 + 1) 을 곱하면 언제나 π 이고, 봉우리는 좁아질 뿐 낮아지지 않는다.</p>
+<p>원래 값에서 프로그램은 b₁ = 1.2733, 짝수 차 계수 0, 39차 부분합의 봉우리 1.1792, 7차까지의 에너지 95.0% 를 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 두 계수와 설명, 과제 2의 계수·파세발 값·S(π/2) 열, 과제 3의 위치와 높이 표를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="미분방정식의 수치해법">← 8주차</a><a href="../week10/session2_lab.html" title="푸리에 변환과 이산 푸리에 변환">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

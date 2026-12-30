@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 실습 · 계단·충격 입력과 합성곱 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week07&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="라플라스 변환">← 6주차</a><a href="../week08/session2_lab.html" title="미분방정식의 수치해법">8주차 →</a></nav>
+    </div>
+    <h1>계단·충격 입력과 합성곱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week07</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week07</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week07</span></h2>
+        <p>7주차 · 계단·충격 입력과 합성곱</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">46줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 7주차 · 계단·충격 입력과 합성곱</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">M, C, K = 1.0, 3.0, 2.0                     # 질량-스프링-감쇠기: M y″ + C y′ + K y = f(t)</span>
+<span class="ln">A = 1.0                                     # 펄스가 꺼지는 시각</span>
+<span class="ln">EPS = 0.02                                  # 충격을 흉내 내는 좁은 펄스의 폭</span>
+<span class="ln">DT = 0.01                                   # 합성곱 적분의 걸음</span>
+<span class="ln">TIMES = [0.5, 1.0, 1.5, 2.0, 3.0, 5.0]</span>
+<span class="ln"> </span>
+<span class="ln">disc = C * C - 4 * M * K</span>
+<span class="ln">assert disc &gt; 0, "극점이 서로 다른 실수일 때만 다룬다(과감쇠)"</span>
+<span class="ln">P1, P2 = (-C + math.sqrt(disc)) / (2 * M), (-C - math.sqrt(disc)) / (2 * M)</span>
+<span class="ln">print(f"전달 함수 H(s) = 1/({M:g}s² + {C:g}s + {K:g}), 극점 {P1:g}, {P2:g}")</span>
+<span class="ln">assert P1 &lt; 0 and P2 &lt; 0                    # 극점이 모두 왼쪽 반평면: 안정</span>
+<span class="ln"> </span>
+<span class="ln">u = lambda t: 1.0 if t &gt;= 0 else 0.0                    # 단위 계단 함수</span>
+<span class="ln">def h(t):                                               # 충격 응답: H(s) 의 역변환</span>
+<span class="ln">    return (math.exp(P1 * t) - math.exp(P2 * t)) / (M * (P1 - P2)) if t &gt;= 0 else 0.0</span>
+<span class="ln">def step(t):                                            # 계단 응답: H(s)/s 의 역변환</span>
+<span class="ln">    if t &lt; 0:</span>
+<span class="ln">        return 0.0</span>
+<span class="ln">    return 1 / K + (math.exp(P1 * t) / P1 - math.exp(P2 * t) / P2) / (M * (P1 - P2))</span>
+<span class="ln"> </span>
+<span class="ln">def conv(f, t):                             # (h * f)(t) = ∫0^t h(t − τ) f(τ) dτ, 중점 공식</span>
+<span class="ln">    n = round(t / DT)</span>
+<span class="ln">    return sum(h(t - (k + 0.5) * DT) * f((k + 0.5) * DT) for k in range(n)) * DT</span>
+<span class="ln"> </span>
+<span class="ln">pulse = lambda t: u(t) - u(t - A)                       # 0 ≤ t &lt; A 에서만 1</span>
+<span class="ln">narrow = lambda t: (u(t) - u(t - EPS)) / EPS            # 넓이 1 인 좁은 펄스</span>
+<span class="ln">print("        계단 입력 u(t)       펄스 u(t) − u(t−A)    좁은 펄스     충격 응답")</span>
+<span class="ln">print("   t    합성곱    공식       합성곱    공식         합성곱        h(t)")</span>
+<span class="ln">for t in TIMES:</span>
+<span class="ln">    c_step, c_pulse, c_narrow = conv(u, t), conv(pulse, t), conv(narrow, t)</span>
+<span class="ln">    e_pulse = step(t) - step(t - A)         # t-이동: u(t−A) 의 응답은 step(t−A)</span>
+<span class="ln">    print(f"{t:4.1f} {c_step:9.5f} {step(t):9.5f}   {c_pulse:9.5f} {e_pulse:9.5f}   {c_narrow:9.5f} {h(t):11.5f}")</span>
+<span class="ln">    assert abs(c_step - step(t)) &lt; 1e-4</span>
+<span class="ln">    assert abs(c_pulse - e_pulse) &lt; 1e-4</span>
+<span class="ln">    assert abs(c_narrow - h(t)) &lt; 0.01      # 폭이 0 으로 가면 h(t) 가 된다</span>
+<span class="ln"> </span>
+<span class="ln">area = conv(u, 40.0)                        # ∫0^∞ h dt = H(0) = 1/K</span>
+<span class="ln">print(f"충격 응답의 넓이 {area:.5f}, H(0) = 1/K = {1 / K:.5f}, 계단 응답의 최종값 {step(40.0):.5f}")</span>
+<span class="ln">assert abs(area - 1 / K) &lt; 1e-4</span>
+<span class="ln">t_peak = math.log(P2 / P1) / (P1 - P2)      # h′(t) = 0 인 시각</span>
+<span class="ln">print(f"충격 응답의 최댓값 h({t_peak:.4f}) = {h(t_peak):.4f}")</span>
+<span class="ln">assert abs(h(t_peak + 1e-4) - h(t_peak - 1e-4)) &lt; 1e-7</span>
+<span class="ln">print("PASS 충격 응답과 입력의 합성곱이 계단·펄스 응답 공식과 일치, 좁은 펄스의 응답은 h(t) 에 수렴")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">전달 함수 H(s) = 1/(1s² + 3s + 2), 극점 -1, -2
+        계단 입력 u(t)       펄스 u(t) − u(t−A)    좁은 펄스     충격 응답
+   t    합성곱    공식       합성곱    공식         합성곱        h(t)
+ 0.5   0.07741   0.07741     0.07741   0.07741     0.23730     0.23865
+ 1.0   0.19979   0.19979     0.19979   0.19979     0.23351     0.23254
+ 1.5   0.30177   0.30176     0.22436   0.22435     0.17458     0.17334
+ 2.0   0.37383   0.37382     0.17403   0.17403     0.11801     0.11702
+ 3.0   0.45146   0.45145     0.07763   0.07763     0.04776     0.04731
+ 5.0   0.49329   0.49328     0.01143   0.01143     0.00676     0.00669
+충격 응답의 넓이 0.50000, H(0) = 1/K = 0.50000, 계단 응답의 최종값 0.50000
+충격 응답의 최댓값 h(0.6931) = 0.2500
+PASS 충격 응답과 입력의 합성곱이 계단·펄스 응답 공식과 일치, 좁은 펄스의 응답은 h(t) 에 수렴</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1의 부분분수와 h(t), 예제 2의 계단 응답을 손으로 구하고 y(1) 을 계산해 둔다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 합성곱 적분을 걸음 0.01 의 중점 공식으로 계산해 세 가지 입력(계단, 펄스, 좁은 펄스)의 응답을 구하고 공식과 비교한다. 극점이 서로 다른 실수인 경우만 다룬다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>M, C, K</code> 를 <code>1.0, 5.0, 4.0</code> 으로 바꾼다. 극점, 충격 응답이 최대가 되는 시각과 그 값, 계단 응답의 최종값을 손으로 구한 뒤 실행해 기록한다.</li>
+<li>원래 값에서 <code>A</code> 를 <code>2.0</code> 으로 바꾼다. t = 2.0 과 t = 3.0 의 펄스 응답을 기록하고, t = 2.0 까지는 계단 응답과 같은 이유를 쓴다.</li>
+<li>원래 값에서 <code>pulse</code> 를 지수 입력 <code>lambda t: math.exp(-3 * t)</code> 로 바꾼다. Y(s) = H(s)·F(s) 를 부분분수로 나눠 응답의 공식을 구하고 <code>e_pulse</code> 를 그 공식으로 고쳐 합성곱과 일치하는지 확인한다. t = 1.0 의 값을 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 H = 1/((s + 1)(s + 4)), 극점 −1, −4, h(t) = (e^(−t) − e^(−4t))/3 이다. 최대는 t = ln 4 / 3 = 0.4621 에서 0.1575 이고 계단 응답의 최종값은 1/K = 0.25 다. 감쇠와 스프링이 모두 세져서 응답이 작고 빨라진다. 2번은 t = 2.0 에서 0.37382, t = 3.0 에서 0.25166 이다. 합성곱 ∫₀^t h(t − τ)f(τ) dτ 는 τ ≤ t 인 입력만 쓰므로, 입력이 꺼지기 전에는 출력이 계단 입력의 경우와 구별되지 않는다(인과성). 꺼진 뒤에는 s(t) − s(t − 2) 로 줄어든다. 3번은 Y = 1/((s + 1)(s + 2)(s + 3)) 이고 가리기 방법으로 계수가 1/2, −1, 1/2 이므로 y = ½e^(−t) − e^(−2t) + ½e^(−3t) 다. <code>e_pulse = math.exp(-t) / 2 - math.exp(-2 * t) + math.exp(-3 * t) / 2</code> 로 고치면 검사를 통과하고 t = 1.0 에서 합성곱과 공식이 모두 0.07350 이다.</p>
+<p>원래 값에서 프로그램은 극점 −1, −2, 계단 응답 y(1) = 0.19979, 펄스 응답 y(1.5) = 0.22435, 충격 응답의 넓이 0.50000 = H(0), 최댓값 h(0.6931) = 0.2500 을 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 손계산과 실행 결과, 과제 2의 두 값과 설명, 과제 3의 부분분수 계산과 고친 코드, 출력을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="라플라스 변환">← 6주차</a><a href="../week08/session2_lab.html" title="미분방정식의 수치해법">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

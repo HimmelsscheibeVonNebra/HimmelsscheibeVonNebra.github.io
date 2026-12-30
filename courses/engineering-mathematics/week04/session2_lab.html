@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 비제차 방정식과 강제 진동 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="2계 선형 제차 방정식">← 3주차</a><a href="../week05/session2_lab.html" title="연립 미분방정식과 위상 평면">5주차 →</a></nav>
+    </div>
+    <h1>비제차 방정식과 강제 진동</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차 · 비제차 방정식과 강제 진동</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 · 비제차 방정식과 강제 진동</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">M = 1.0           # 질량 (kg)</span>
+<span class="ln">C = 0.5           # 감쇠 계수 (N·s/m), 0 보다 커야 한다</span>
+<span class="ln">K = 4.0           # 스프링 상수 (N/m)</span>
+<span class="ln">F0 = 1.0          # 구동력의 진폭 (N)</span>
+<span class="ln">OMEGA = 2.0       # 구동 각진동수 (rad/s)</span>
+<span class="ln">DT = 0.01         # 룽게–쿠타 걸음 크기</span>
+<span class="ln"> </span>
+<span class="ln">def coeffs(w):    # 미정계수법: yp = a·cos wt + b·sin wt 의 계수</span>
+<span class="ln">    d = (K - M * w * w) ** 2 + (C * w) ** 2</span>
+<span class="ln">    return F0 * (K - M * w * w) / d, F0 * C * w / d</span>
+<span class="ln"> </span>
+<span class="ln">def amplitude(w): # 정상 상태 진폭 √(a² + b²)</span>
+<span class="ln">    return F0 / math.sqrt((K - M * w * w) ** 2 + (C * w) ** 2)</span>
+<span class="ln"> </span>
+<span class="ln">def simulate(w, t_end):               # y(0) = y'(0) = 0 에서 4차 룽게–쿠타로 적분</span>
+<span class="ln">    acc = lambda t, y, v: (F0 * math.cos(w * t) - C * v - K * y) / M</span>
+<span class="ln">    t, y, v, out = 0.0, 0.0, 0.0, []</span>
+<span class="ln">    while t &lt; t_end:</span>
+<span class="ln">        k1y, k1v = v, acc(t, y, v)</span>
+<span class="ln">        k2y, k2v = v + DT / 2 * k1v, acc(t + DT / 2, y + DT / 2 * k1y, v + DT / 2 * k1v)</span>
+<span class="ln">        k3y, k3v = v + DT / 2 * k2v, acc(t + DT / 2, y + DT / 2 * k2y, v + DT / 2 * k2v)</span>
+<span class="ln">        k4y, k4v = v + DT * k3v, acc(t + DT, y + DT * k3y, v + DT * k3v)</span>
+<span class="ln">        y += DT / 6 * (k1y + 2 * k2y + 2 * k3y + k4y)</span>
+<span class="ln">        v += DT / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)</span>
+<span class="ln">        t += DT</span>
+<span class="ln">        out.append((t, y))</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">w0 = math.sqrt(K / M)</span>
+<span class="ln">a, b = coeffs(OMEGA)</span>
+<span class="ln">yp = lambda t: a * math.cos(OMEGA * t) + b * math.sin(OMEGA * t)</span>
+<span class="ln">print(f"M = {M:g}, C = {C:g}, K = {K:g}, F0 = {F0:g}, ω₀ = {w0:g}")</span>
+<span class="ln">print(f"ω = {OMEGA:g}: yp = {a:.4f}·cos {OMEGA:g}t + {b:.4f}·sin {OMEGA:g}t, "</span>
+<span class="ln">      f"진폭 {amplitude(OMEGA):.4f}, 위상 지연 {math.degrees(math.atan2(b, a)):.2f}도")</span>
+<span class="ln">h = 1e-3</span>
+<span class="ln">def lhs(y, t, m, c, k):               # m·y'' + c·y' + k·y 를 중심차분으로 계산</span>
+<span class="ln">    return m * (y(t + h) - 2 * y(t) + y(t - h)) / h ** 2 + c * (y(t + h) - y(t - h)) / (2 * h) + k * y(t)</span>
+<span class="ln">for t in (0.0, 0.7, 1.9, 3.3):        # 특수해를 방정식에 대입</span>
+<span class="ln">    assert abs(lhs(yp, t, M, C, K) - F0 * math.cos(OMEGA * t)) &lt; 1e-5</span>
+<span class="ln">    assert abs(lhs(math.exp, t, 1, 3, 2) - 6 * math.exp(t)) &lt; 1e-3                       # y''+3y'+2y = 6e^t</span>
+<span class="ln">    assert abs(lhs(lambda s: s / 4 * math.sin(2 * s), t, 1, 0, 4) - math.cos(2 * t)) &lt; 1e-5   # y''+4y = cos 2t</span>
+<span class="ln">print("미정계수법의 특수해 세 개(yp, e^t, (t/4)·sin 2t)가 각 방정식을 만족")</span>
+<span class="ln"> </span>
+<span class="ln">settle = 12 * 2 * M / C               # 과도 응답 e^(-Ct/2M) 이 e^(-12) 로 줄어드는 시간</span>
+<span class="ln">path = simulate(OMEGA, settle + 2 * math.pi / OMEGA)</span>
+<span class="ln">measured = max(abs(y) for t, y in path if t &gt;= settle)</span>
+<span class="ln">print(f"수치 적분: t ≥ {settle:g} 의 한 주기에서 잰 진폭 {measured:.4f} (공식 {amplitude(OMEGA):.4f})")</span>
+<span class="ln">assert abs(measured - amplitude(OMEGA)) &lt; 1e-3</span>
+<span class="ln"> </span>
+<span class="ln">print("    ω    진폭 A(ω)")</span>
+<span class="ln">for i in range(1, 15):</span>
+<span class="ln">    w = 0.25 * i</span>
+<span class="ln">    print(f"  {w:4.2f}  {amplitude(w):7.4f}  " + "#" * round(40 * amplitude(w) * C * w0 / F0))</span>
+<span class="ln">peak_w = max((0.001 * i for i in range(1, 4001)), key=amplitude)     # 촘촘히 훑어 찾은 봉우리</span>
+<span class="ln">if C * C &lt; 2 * M * K:</span>
+<span class="ln">    w_r = math.sqrt(K / M - C * C / (2 * M * M))                     # 공진 각진동수의 공식</span>
+<span class="ln">    print(f"공진 봉우리: 탐색 ω = {peak_w:.3f}, 공식 ω_r = {w_r:.4f}, 최대 진폭 {amplitude(w_r):.4f}, 정적 변위 F0/K = {F0 / K:g}")</span>
+<span class="ln">    assert abs(peak_w - w_r) &lt; 1e-3</span>
+<span class="ln">    assert abs(amplitude(w_r) - F0 / (C * math.sqrt(K / M - C * C / (4 * M * M)))) &lt; 1e-12</span>
+<span class="ln">else:</span>
+<span class="ln">    print(f"봉우리 없음 (C² ≥ 2MK): 진폭은 ω 가 0 에 가까울 때 가장 크고 F0/K = {F0 / K:g} 를 넘지 않는다")</span>
+<span class="ln">    assert peak_w == 0.001</span>
+<span class="ln">print(f"PASS ω = {OMEGA:g} 의 정상 상태 진폭 {amplitude(OMEGA):.4f} 을 대입과 수치 적분으로 확인, 진폭 최대는 ω = {peak_w:.3f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">M = 1, C = 0.5, K = 4, F0 = 1, ω₀ = 2
+ω = 2: yp = 0.0000·cos 2t + 1.0000·sin 2t, 진폭 1.0000, 위상 지연 90.00도
+미정계수법의 특수해 세 개(yp, e^t, (t/4)·sin 2t)가 각 방정식을 만족
+수치 적분: t ≥ 48 의 한 주기에서 잰 진폭 1.0000 (공식 1.0000)
+    ω    진폭 A(ω)
+  0.25   0.2538  ##########
+  0.50   0.2661  ###########
+  0.75   0.2892  ############
+  1.00   0.3288  #############
+  1.25   0.3974  ################
+  1.50   0.5252  #####################
+  1.75   0.7798  ###############################
+  2.00   1.0000  ########################################
+  2.25   0.6462  ##########################
+  2.50   0.3885  ################
+  2.75   0.2619  ##########
+  3.00   0.1916  ########
+  3.25   0.1479  ######
+  3.50   0.1186  #####
+공진 봉우리: 탐색 ω = 1.969, 공식 ω_r = 1.9685, 최대 진폭 1.0079, 정적 변위 F0/K = 0.25
+PASS ω = 2 의 정상 상태 진폭 1.0000 을 대입과 수치 적분으로 확인, 진폭 최대는 ω = 1.969</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 2와 3의 계수 a, b 와 진폭을 손으로 구해 둔다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 정상 상태 진폭을 두 가지로 확인한다. 특수해를 방정식에 대입해 잔차를 검사하고, 정지 상태에서 출발한 운동을 4차 룽게–쿠타법(8주차)으로 적분해 과도 응답이 사라진 뒤 한 주기 동안의 최대 변위를 잰다. 이어서 ω 를 0.25 씩 올리며 진폭을 막대로 찍고, 0.001 간격으로 훑어 찾은 봉우리를 공식과 비교한다. 막대의 길이는 F₀/(c·ω₀) 를 40칸으로 잡은 것이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>C</code> 를 <code>0.25</code> 로 바꾼다. 공진 주파수와 최대 진폭, ω = 2 의 진폭을 기록하고 감쇠를 절반으로 줄였을 때 봉우리가 어떻게 변하는지 적는다.</li>
+<li><code>C</code> 를 <code>3.0</code> 으로 바꾼다. 프로그램이 봉우리에 대해 무엇을 출력하는지, ω = 0.25 와 2 의 진폭을 기록하고 이유를 c² 와 2mk 로 설명한다.</li>
+<li>원래 값에서 <code>OMEGA</code> 를 <code>3.0</code> 으로 바꾼다. a, b, 진폭, 위상 지연을 기록하고 a 의 부호가 뜻하는 바를 적는다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 ω_r = 1.9922, 최대 진폭 2.0039, ω = 2 의 진폭 2.0000 이다. 감쇠가 절반이 되면 봉우리의 높이는 약 두 배가 되고 위치는 ω₀ = 2 에 더 가까워진다. 2번은 c² = 9 ≥ 2mk = 8 이라 "봉우리 없음"이 출력된다. 진폭은 ω = 0.25 에서 0.2495, ω = 2 에서 0.1667 로 단조 감소하고 정적 변위 0.25 를 넘지 않는다. 3번은 a = −0.1835, b = 0.0550, 진폭 0.1916, 위상 지연 163.30도다. ω &gt; ω₀ 이면 k − mω² 가 음수라 a 가 음수가 되고, 변위가 힘과 거의 반대 방향으로 움직인다. ω 가 ω₀ 를 지날 때 위상 지연이 90도를 넘어 180도로 다가간다.</p>
+<p>원래 값에서 프로그램은 y_p = sin 2t (진폭 1.0000, 위상 지연 90.00도), 수치 적분으로 잰 진폭 1.0000, 공진 봉우리 ω_r = 1.9685 와 최대 진폭 1.0079 를 확인한다. <code>C</code> 를 0 으로 두면 과도 응답이 사라지지 않아 이 프로그램의 방법을 쓸 수 없고, 그 경우의 해는 판서 예제 5다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1과 2의 기록과 설명, 과제 3의 네 값과 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="2계 선형 제차 방정식">← 3주차</a><a href="../week05/session2_lab.html" title="연립 미분방정식과 위상 평면">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

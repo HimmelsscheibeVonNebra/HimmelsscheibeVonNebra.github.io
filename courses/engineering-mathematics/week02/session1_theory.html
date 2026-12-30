@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 1계 선형 방정식과 모델링 · 공업수학</title>
+  <meta name="description" content="공업수학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">EM</span><span>공업수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>1계 상미분방정식과 변수분리</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>1계 선형 방정식과 모델링</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>2계 선형 제차 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>비제차 방정식과 강제 진동</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>연립 미분방정식과 위상 평면</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>라플라스 변환</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>계단·충격 입력과 합성곱</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>미분방정식의 수치해법</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸리에 급수</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>푸리에 변환과 이산 푸리에 변환</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>편미분방정식 1: 열 방정식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>편미분방정식 2: 파동 방정식과 라플라스 방정식</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>벡터 미분: 기울기, 발산, 회전</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>벡터 적분: 선적분과 적분 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>복소함수와 복소 적분</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 하나의 시스템을 여러 방법으로</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="1계 상미분방정식과 변수분리">← 1주차</a><a href="../week03/session1_theory.html" title="2계 선형 제차 방정식">3주차 →</a></nav>
+    </div>
+    <h1>1계 선형 방정식과 모델링</h1>
+    <div class="lead"><p><strong>범위</strong> — 1계 선형 방정식, 적분인자, 완전 방정식, 뉴턴 냉각, RC 회로</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>1계 선형 방정식을 적분인자로 풀고 해를 대입해 검산한다.</li>
+        <li>완전 방정식인지 판정하고 퍼텐셜 함수로 해를 적는다.</li>
+        <li>RC 회로와 뉴턴 냉각을 같은 방정식으로 세우고 시정수와 정상 상태를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="회로 — RC·v′ + v = E, τ = RC → 적분인자 — e^(t/τ) 를 양변에 곱함 → 해 — v = E(1 − e^(−t/τ))" loading="lazy">
+      <figcaption>1계 선형 방정식은 적분인자를 곱해 왼쪽을 곱의 미분으로 만들어 풀고, 해는 시정수마다 정상 상태와의 차이가 e 분의 1 로 줄어듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 1계 선형 방정식과 모델링" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-적분인자와-완전-방정식">이론 1교시 · 적분인자와 완전 방정식</h2>
+<p>y′ + p(t)y = q(t) 꼴을 <strong>1계 선형 방정식</strong>이라 한다. y 와 y′ 가 1차로만 나온다. 변수분리가 되지 않아도 <strong>적분인자</strong> μ(t) = e^(∫p dt) 를 양변에 곱하면 풀린다. μ′ = pμ 이므로 왼쪽이 (μy)′ 가 되어 (μy)′ = μq 이고, 적분하면 y = (1/μ)(∫μq dt + C) 다.</p>
+<p>p 와 q 가 상수이면 y = q/p + (y₀ − q/p)e^(−pt) 로 정리된다. 첫 항은 시간이 지나도 남는 <strong>정상 상태</strong>, 둘째 항은 사라지는 <strong>과도 응답</strong>이다. 초깃값은 과도 응답의 크기만 바꾸고 정상 상태는 바꾸지 못한다.</p>
+<p>M(x, y)dx + N(x, y)dy = 0 에서 ∂M/∂y = ∂N/∂x 이면 <strong>완전 방정식</strong>이다. 이때 ∂F/∂x = M, ∂F/∂y = N 인 퍼텐셜 함수 F 가 있어 방정식은 dF = 0 이 되고 해는 F(x, y) = C 다. F 는 M 을 x 로 적분한 뒤 y 만의 함수를 더해 ∂F/∂y = N 이 되게 맞춰 구한다. 같은 조건이 14주차에 보존장의 판정으로 다시 나온다.</p>
+<h2 id="이론-2교시-rc-회로-뉴턴-냉각-시정수">이론 2교시 · RC 회로, 뉴턴 냉각, 시정수</h2>
+<p>저항 R 과 축전기 C 를 전원 E 에 직렬로 이으면 전압 법칙에서 Ri + v = E 이고, 축전기의 전류는 i = Cv′ 이므로 RC·v′ + v = E 다. <strong>시정수</strong> τ = RC 로 쓰면 v′ + v/τ = E/τ 이고 적분인자는 e^(t/τ) 이다. v(0) = 0 이면 v = E(1 − e^(−t/τ)) 다.</p>
+<p>시정수는 정상 상태와의 차이가 1/e 로 줄어드는 시간이다. t = τ 에서 63.21%, 3τ 에서 95.02%, 5τ 에서 99.33% 까지 충전된다. 차이가 1% 가 되는 시간은 τ·ln 100 = 4.605τ 이고, 그래서 "5τ 면 다 찼다"고 말한다. 전원을 떼고 방전시키면 v = v₀e^(−t/τ) 로 1주차의 지수 감쇠다.</p>
+<p><strong>뉴턴 냉각 법칙</strong>은 물체의 온도가 주변 온도 Tₐ 와의 차이에 비례해 변한다는 모형으로 T′ = −k(T − Tₐ) 이다. 이것은 τ = 1/k, E = Tₐ 인 RC 회로와 같은 방정식이고 해는 T = Tₐ + (T₀ − Tₐ)e^(−kt) 다. 분야가 달라도 방정식이 같으면 해도 같다는 점이 모델링의 요점이다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>R = 2000 Ω, C = 0.001 F, E = 5 V, v(0) = 0. τ = 2 s, v = 5(1 − e^(−t/2)). v(2) = 3.1606 V (63.21%), v(4) = 4.3233 V, v(10) = 4.9663 V (99.33%).</li>
+<li>같은 회로에서 차이가 1% 로 줄어드는 시간은 2·ln 100 = 9.2103 s (4.605τ) 다.</li>
+<li>y′ + 2y = e^(−t), y(0) = 0. 적분인자 e^(2t) 를 곱하면 (e^(2t)y)′ = e^t, e^(2t)y = e^t + C, C = −1. y = e^(−t) − e^(−2t). y(1) = 0.2325 이고 최댓값은 t = ln 2 에서 0.25 다.</li>
+<li>(2xy + 3)dx + (x² + 4y)dy = 0. ∂M/∂y = 2x = ∂N/∂x 이므로 완전. F = x²y + 3x + 2y² 이고 점 (1, 2) 를 지나는 해는 x²y + 3x + 2y² = 13 이다.</li>
+<li>90도의 커피가 20도의 방에서 10분 뒤 60도가 되었다. 70e^(−10k) = 40 에서 k = ln(70/40)/10 = 0.05596 /분, 시정수 17.87분. 40도가 되는 시간은 ln(70/20)/k = 22.39분이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-적분인자와-완전-방정식">이론 1교시 · 적분인자와 완전 방정식</a></li><li><a href="#이론-2교시-rc-회로-뉴턴-냉각-시정수">이론 2교시 · RC 회로, 뉴턴 냉각, 시정수</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="1계 상미분방정식과 변수분리">← 1주차</a><a href="../week03/session1_theory.html" title="2계 선형 제차 방정식">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    공업수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>
