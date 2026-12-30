@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week06</span></h2>
-        
+        <p>6주차 · ARP 캐시, VLAN 스위치의 학습, 순환이 만드는 폭주</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,22 +104,86 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">10줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 · ARP 캐시, VLAN 스위치의 학습, 순환이 만드는 폭주</span>
+<span class="ln">from ipaddress import ip_address, ip_network</span>
+<span class="ln"> </span>
+<span class="ln">HOST_NET, GATEWAY = ip_network("192.0.2.0/24"), "192.0.2.1"      # 송신자의 서브넷과 라우터</span>
+<span class="ln">ROUTER_MAC = "02:00:00:00:00:01"</span>
+<span class="ln">ARP_OWNERS = {"192.0.2.1": ROUTER_MAC}                           # ARP 요청에 답하는 장치</span>
+<span class="ln">PACKETS = ["198.51.100.7", "203.0.113.9", "192.0.2.2"]           # 차례로 보낼 패킷의 목적지 IP</span>
+<span class="ln">VLAN = {1: 10, 2: 10, 3: 10, 4: 10}                              # 포트 → VLAN</span>
+<span class="ln">FRAMES = [(1, "A", "B"), (2, "B", "A"), (3, "C", "B"), (1, "A", "*")]   # (들어온 포트, 출발지, 목적지)</span>
+<span class="ln">PARALLEL, ROUNDS = 1, 4                                          # 두 스위치 사이의 링크 수</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">records = [('request', '192.0.2.1', None), ('reply', '192.0.2.1', '02:00:00:00:00:01')]</span>
-<span class="ln">cache = {ip: mac for kind, ip, mac in records if kind == 'reply'}</span>
-<span class="ln">check(cache.get('192.0.2.1'), '02:00:00:00:00:01')</span>
-<span class="ln">check(cache.get('192.0.2.2'), None)</span></code></pre>
+<span class="ln">def next_hop(destination):                # 같은 서브넷이면 목적지, 아니면 라우터의 IP</span>
+<span class="ln">    return destination if ip_address(destination) in HOST_NET else GATEWAY</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">records = [("request", "192.0.2.1", None), ("reply", "192.0.2.1", "02:00:00:00:00:01")]</span>
+<span class="ln">cache = {ip: mac for kind, ip, mac in records if kind == "reply"}</span>
+<span class="ln">assert cache.get("192.0.2.1") == "02:00:00:00:00:01" and cache.get("192.0.2.2") is None</span>
+<span class="ln"> </span>
+<span class="ln">print("ARP: 목적지 IP        다음 홉      캐시    결과")</span>
+<span class="ln">cache = {}</span>
+<span class="ln">for destination in PACKETS:</span>
+<span class="ln">    hop = next_hop(destination)</span>
+<span class="ln">    state = "적중" if hop in cache else "없음"</span>
+<span class="ln">    if state == "없음" and hop in ARP_OWNERS:                     # 요청은 브로드캐스트, 응답은 유니캐스트</span>
+<span class="ln">        cache[hop] = ARP_OWNERS[hop]</span>
+<span class="ln">    result = f"목적지 MAC {cache[hop]}" if hop in cache else "ARP 응답 없음, 보내지 못함"</span>
+<span class="ln">    print(f"     {destination:14s} {hop:12s} {state}   {result}")</span>
+<span class="ln">print(f"     캐시: {cache}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def switch(table, port, source, target):  # 출발지로 배우고 목적지로 찾는다</span>
+<span class="ln">    vlan = VLAN[port]</span>
+<span class="ln">    table[(vlan, source)] = port</span>
+<span class="ln">    known = table.get((vlan, target))</span>
+<span class="ln">    members = {p for p, v in VLAN.items() if v == vlan}</span>
+<span class="ln">    out = {known} if known else members   # 모르는 목적지와 브로드캐스트는 플러딩</span>
+<span class="ln">    return sorted(out - {port}), "전달" if known else "플러딩"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("\n스위치: 프레임       나가는 포트       배운 표 (VLAN, MAC) → 포트")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for port, source, target in FRAMES:</span>
+<span class="ln">    out, how = switch(table, port, source, target)</span>
+<span class="ln">    learned = ", ".join(f"({v},{mac})→{p}" for (v, mac), p in table.items())</span>
+<span class="ln">    print(f"  포트{port} {source}→{target}  {how} {out}   {learned}")</span>
+<span class="ln">    assert port not in out and all(VLAN[p] == VLAN[port] for p in out)   # VLAN 을 넘지 않는다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def storm(links, rounds):                 # 받은 사본을 들어온 링크 외의 모든 링크로 다시 보낸다</span>
+<span class="ln">    copies, history = list(range(links)), []</span>
+<span class="ln">    for _ in range(rounds):</span>
+<span class="ln">        history.append(len(copies))</span>
+<span class="ln">        copies = [out for came in copies for out in range(links) if out != came]</span>
+<span class="ln">    return history</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">history = storm(PARALLEL, ROUNDS)</span>
+<span class="ln">print(f"\n스위치 사이 링크 {PARALLEL}개일 때 브로드캐스트 하나의 사본 수: {history}")</span>
+<span class="ln">assert history == [PARALLEL * (PARALLEL - 1) ** k for k in range(ROUNDS)]</span>
+<span class="ln">print(f"PASS 다음 홉 IP 로 ARP 캐시를 찾고, 스위치가 MAC {len(table)}개의 위치를 배웠다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS '02:00:00:00:00:01'
-PASS None</pre>
+        <pre class="output">ARP: 목적지 IP        다음 홉      캐시    결과
+     198.51.100.7   192.0.2.1    없음   목적지 MAC 02:00:00:00:00:01
+     203.0.113.9    192.0.2.1    적중   목적지 MAC 02:00:00:00:00:01
+     192.0.2.2      192.0.2.2    없음   ARP 응답 없음, 보내지 못함
+     캐시: {'192.0.2.1': '02:00:00:00:00:01'}
+
+스위치: 프레임       나가는 포트       배운 표 (VLAN, MAC) → 포트
+  포트1 A→B  플러딩 [2, 3, 4]   (10,A)→1
+  포트2 B→A  전달 [1]   (10,A)→1, (10,B)→2
+  포트3 C→B  전달 [2]   (10,A)→1, (10,B)→2, (10,C)→3
+  포트1 A→*  플러딩 [2, 3, 4]   (10,A)→1, (10,B)→2, (10,C)→3
+
+스위치 사이 링크 1개일 때 브로드캐스트 하나의 사본 수: [1, 0, 0, 0]
+PASS 다음 홉 IP 로 ARP 캐시를 찾고, 스위치가 MAC 3개의 위치를 배웠다</pre>
       </details>
     </div>
   </section>
@@ -135,20 +199,26 @@ PASS None</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>합성 프레임에서 요청과 응답을 짝짓는다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>합성 프레임에서 요청과 응답을 짝짓는다. 송신자는 192.0.2.0/24 안에 있고 라우터는 192.0.2.1이다. 목적지 198.51.100.7, 203.0.113.9, 192.0.2.2에 대해 다음 홉 IP와 캐시 적중 여부를 먼저 적는다. 이어 4포트 스위치에 A→B, B→A, C→B가 차례로 들어올 때 나가는 포트를 예상한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>ARP 표의 "다음 홉"과 "캐시" 열, 스위치 표의 "나가는 포트"를 예상과 대조한다. ARP 캐시의 키는 다음 홉 IP이고 스위치 표의 키는 VLAN과 MAC이라는 차이를 출력에서 찾아 표시한다. 이 모형에는 항목의 수명이 없어서, 오래된 항목을 지우는 실제 캐시나 스위치와 다르다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>두 번째 요청에서 대상 IP를 바꾸고 기존 캐시로 보낼 수 있는지 판정한다.</p>
+<ol>
+<li>두 번째 요청에서 대상 IP를 바꾸고 기존 캐시로 보낼 수 있는지 판정한다. <code>PACKETS</code> 의 둘째 값을 <code>"192.0.2.2"</code> 로 바꿔 결과를 기록하고, <code>ARP_OWNERS</code> 에 <code>"192.0.2.2": "02:00:00:00:00:02"</code> 를 추가해 다시 실행한 결과와 비교한다.</li>
+<li><code>VLAN = {1: 10, 2: 10, 3: 20, 4: 20}</code> 으로 바꾼다. 네 프레임이 나가는 포트를 기록하고, C→B가 B에게 닿지 않는 이유를 표의 키로 설명한다.</li>
+<li><code>PARALLEL</code> 을 2와 3으로 바꿔 스위치 사이의 사본 수를 기록한다. 링크를 더했는데 왜 망이 멈추게 되는지, IP의 TTL에 해당하는 것이 이더넷에 있는지 답한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>ARP 캐시의 검색 키는 목표 IP다. 캐시에 없는 주소에는 별도 해석이 필요하다.</p>
+<p>기본 실행에서 첫 패킷은 캐시에 없어 ARP를 거치고, 서브넷이 다른 둘째 패킷은 다음 홉이 똑같이 192.0.2.1이라 바로 적중한다. 셋째는 같은 서브넷이므로 192.0.2.2 자신을 찾아야 하는데 답하는 장치가 없어 보내지 못한다. 스위치에서는 A→B가 2, 3, 4로 플러딩되고 B→A는 1, C→B는 2로만 나간다.</p>
+<p>ARP 캐시의 검색 키는 목표 IP다. 캐시에 없는 주소에는 별도 해석이 필요하다. 둘째 목적지를 192.0.2.2로 바꾸면 캐시에 192.0.2.1이 있어도 쓸 수 없고, 응답이 없어 보내지 못한다. 주인을 추가하면 둘째 패킷은 "없음" 뒤에 <code>02:00:00:00:00:02</code> 를 배우고, 목적지가 같은 셋째 패킷은 "적중"이 된다.</p>
+<p>VLAN을 나누면 A→B는 포트 2, B→A는 포트 1, C→B는 포트 4, A의 브로드캐스트는 포트 2로 나간다. B는 <code>(10,B)→2</code> 로 배웠지만 C의 프레임은 <code>(20,B)</code> 를 찾으므로 표에 없고, VLAN 20 안에서만 플러딩한다. 두 VLAN 사이의 통신에는 라우팅이 필요하다.</p>
+<p>링크가 1개이면 사본은 <code>[1, 0, 0, 0]</code> 으로 끝난다. 2개이면 <code>[2, 2, 2, 2]</code> 로 영원히 돌고, 3개이면 <code>[3, 6, 12, 24]</code> 로 두 배씩 늘어난다. 이더넷 프레임에는 전달 횟수를 제한하는 값이 없어 스스로 멈추지 않는다. 그래서 여분의 링크는 신장 트리로 막아 두거나 하나의 묶음으로 설정한다.</p>
 <h2 id="제출물">제출물</h2>
 <ul>
 <li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
+<li>ARP 캐시와 스위치 표가 각각 어떤 키로 무엇을 찾는지에 대한 짧은 설명</li>
 </ul>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="프레이밍과 오류 제어">← 5주차</a><a href="../week07/session2_lab.html" title="무선 LAN과 무선 액세스">7주차 →</a></nav></div>

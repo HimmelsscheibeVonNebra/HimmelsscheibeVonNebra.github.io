@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week08</span></h2>
-        
+        <p>8주차 · 중간 평가 도구: 직렬화 시간, VLAN 전달 범위, CRC 검산</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,8 +104,17 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">18줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def serialization_us(payload_bytes, megabits_per_second):</span>
+        <summary>lab.py <span class="muted src-lines">63줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 · 중간 평가 도구: 직렬화 시간, VLAN 전달 범위, CRC 검산</span>
+<span class="ln">PAYLOAD, MBPS = 100, 1                    # 페이로드(B)와 링크 속도(Mbit/s)</span>
+<span class="ln">DISTANCE_M, SPEED = 200_000, 200_000_000  # 거리(m)와 전파 속도(m/s)</span>
+<span class="ln">VLANS = {10: {1, 2}, 20: {3, 4}}          # VLAN → 포트</span>
+<span class="ln">INGRESS, LEARNED = 1, None                # 들어온 포트, 목적지를 배운 포트 (모르면 None)</span>
+<span class="ln">CODEWORD, GENERATOR = 0b1101001, 0b1011   # 5주차의 전송어와 생성 다항식</span>
+<span class="ln">FLIP = 0b0000000                          # 뒤집을 비트 (1 인 자리가 뒤집힌다)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def serialization_us(payload_bytes, megabits_per_second):</span>
 <span class="ln">    frame_bytes = 18 + max(46, payload_bytes)</span>
 <span class="ln">    return frame_bytes * 8 / megabits_per_second</span>
 <span class="ln"> </span>
@@ -116,23 +125,72 @@
 <span class="ln">    return {learned_port} &amp; (vlan - {ingress})</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
+<span class="ln">def remainder(bits, polynomial):</span>
+<span class="ln">    while bits.bit_length() &gt;= polynomial.bit_length():</span>
+<span class="ln">        bits ^= polynomial &lt;&lt; (bits.bit_length() - polynomial.bit_length())</span>
+<span class="ln">    return bits</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[물리] 한 프레임의 시간")</span>
+<span class="ln">padding = max(0, 46 - PAYLOAD)</span>
+<span class="ln">frame = 14 + PAYLOAD + padding + 4</span>
+<span class="ln">wire = serialization_us(PAYLOAD, MBPS)</span>
+<span class="ln">propagation = DISTANCE_M / SPEED * 1e6</span>
+<span class="ln">print(f"  헤더 14B + 페이로드 {PAYLOAD}B + 패딩 {padding}B + FCS 4B = {frame}B")</span>
+<span class="ln">print(f"  직렬화 {frame * 8}비트 / {MBPS} Mbit/s = {wire:.1f} μs")</span>
+<span class="ln">print(f"  전파 {DISTANCE_M / 1000:.0f} km = {propagation:.1f} μs")</span>
+<span class="ln">print(f"  첫 비트 도착 {propagation:.1f} μs, 마지막 비트 도착 {wire + propagation:.1f} μs")</span>
+<span class="ln">print(f"  정지-대기 이용률 {wire / (wire + 2 * propagation):.1%}")</span>
+<span class="ln">assert abs(wire * MBPS / 8 - frame) &lt; 1e-9          # 시간에서 길이를 거꾸로 구한다</span>
+<span class="ln"> </span>
+<span class="ln">print("[링크] 전달 범위")</span>
+<span class="ln">number, vlan = next((v, ports) for v, ports in VLANS.items() if INGRESS in ports)</span>
+<span class="ln">out = outgoing_ports(INGRESS, vlan, LEARNED)</span>
+<span class="ln">kind = "모르는 목적지, 플러딩" if LEARNED is None else f"포트 {LEARNED} 에서 배운 목적지"</span>
+<span class="ln">print(f"  VLAN {number} 의 포트 {sorted(vlan)}, 들어온 포트 {INGRESS}")</span>
+<span class="ln">print(f"  {kind} → 나가는 포트 {sorted(out)}")</span>
+<span class="ln">print(f"  판서 예제 3, 포트 2 → A(포트 1 에서 학습): 나가는 포트 {sorted(outgoing_ports(2, VLANS[10], 1))}")</span>
+<span class="ln">others = set().union(*(ports for v, ports in VLANS.items() if v != number))</span>
+<span class="ln">assert not out &amp; others and INGRESS not in out      # 다른 VLAN 과 들어온 포트로는 나가지 않는다</span>
+<span class="ln"> </span>
+<span class="ln">print("[오류] CRC 검사")</span>
+<span class="ln">received = CODEWORD ^ FLIP</span>
+<span class="ln">r = remainder(received, GENERATOR)</span>
+<span class="ln">flipped = [i for i in range(7) if FLIP &gt;&gt; i &amp; 1]</span>
+<span class="ln">print(f"  전송어 {CODEWORD:07b}, 뒤집은 자리 {flipped} → 수신 {received:07b}")</span>
+<span class="ln">print(f"  나머지 {r:03b} → {'오류 검출, 폐기' if r else '통과'}")</span>
+<span class="ln">assert r == remainder(FLIP, GENERATOR)              # 나머지는 오류 무늬만으로 정해진다</span>
+<span class="ln"> </span>
 <span class="ln">assert serialization_us(100, 1) == 944</span>
 <span class="ln">assert serialization_us(30, 2) == 256</span>
 <span class="ln">assert serialization_us(100, 2) == 472</span>
 <span class="ln">assert outgoing_ports(1, {1, 2}) == {2}</span>
 <span class="ln">assert outgoing_ports(1, {1, 2, 5}) == {2, 5}</span>
 <span class="ln">assert outgoing_ports(1, {1, 2, 5}, 2) == {2}</span>
-<span class="ln">print("PASS 기본 이더넷 직렬화 시간과 VLAN 전달 범위")</span></code></pre>
+<span class="ln">print("PASS 기본 이더넷 직렬화 시간과 VLAN 전달 범위, CRC 나머지를 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 기본 이더넷 직렬화 시간과 VLAN 전달 범위</pre>
+        <pre class="output">[물리] 한 프레임의 시간
+  헤더 14B + 페이로드 100B + 패딩 0B + FCS 4B = 118B
+  직렬화 944비트 / 1 Mbit/s = 944.0 μs
+  전파 200 km = 1000.0 μs
+  첫 비트 도착 1000.0 μs, 마지막 비트 도착 1944.0 μs
+  정지-대기 이용률 32.1%
+[링크] 전달 범위
+  VLAN 10 의 포트 [1, 2], 들어온 포트 1
+  모르는 목적지, 플러딩 → 나가는 포트 [2]
+  판서 예제 3, 포트 2 → A(포트 1 에서 학습): 나가는 포트 [1]
+[오류] CRC 검사
+  전송어 1101001, 뒤집은 자리 [] → 수신 1101001
+  나머지 000 → 통과
+PASS 기본 이더넷 직렬화 시간과 VLAN 전달 범위, CRC 나머지를 확인했다</pre>
       </details>
     </div>
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#워밍업-30분">워밍업 · 30분</a><a href="#평가-문제-70분">평가 문제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -141,19 +199,24 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="워밍업-30분">워밍업 · 30분</h2>
-<p>100B를 실은 이더넷 프레임의 길이와 1Mbit/s에서의 직렬화 시간을 구한다. 이어 포트 1에서 받은 미지 목적지 프레임의 전달 포트를 먼저 그려 본다. 이 디렉터리에서 검산한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>평가에 앞선 준비 단계다. 100B를 실은 이더넷 프레임의 길이와 1Mbit/s에서의 직렬화 시간을 구한다. 이어 포트 1에서 받은 미지 목적지 프레임의 전달 포트를 먼저 그려 본다. 이 디렉터리에서 검산한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2 id="평가-문제-70분">평가 문제 · 70분</h2>
+<p><code>[물리]</code> 의 118B와 944.0μs, <code>[링크]</code> 의 나가는 포트 2, <code>[오류]</code> 의 나머지 <code>000</code> 을 손으로 구한 값과 대조한다. 평가에서 바꿀 상수는 모두 파일 위쪽에 있다. 이 모형은 프리앰블, 프레임 간격, 큐의 대기 시간을 넣지 않으므로 실제 링크에서 재는 시간보다 짧다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<p>중간 평가다. 세 문제를 각자 풀며, 손 계산과 예상 답을 먼저 답안에 적은 뒤 <code>lab.py</code> 의 상수를 바꿔 검산한다. 검산 결과가 다르면 답을 지우지 말고 틀린 단계를 표시한다.</p>
 <ol>
-<li>페이로드 30B와 100B에 대해 이더넷 패딩, 프레임 길이와 2Mbit/s에서의 직렬화 시간을 구한다.</li>
-<li>VLAN 10에 포트 5를 추가한다. 포트 1에서 미지 목적지와 알려진 목적지 A(포트 2)로 보내는 두 사례에서 전달 포트가 어떻게 달라지는지 비교한다.</li>
-<li>5주차의 CRC 예제에서 프레임 하나의 비트를 뒤집고 오류 검출 결과를 기록한다.</li>
+<li>페이로드 30B와 100B에 대해 이더넷 패딩, 프레임 길이와 2Mbit/s에서의 직렬화 시간을 구한다. 검산할 때는 <code>PAYLOAD, MBPS</code> 를 바꾼다.</li>
+<li>VLAN 10에 포트 5를 추가한다. 포트 1에서 미지 목적지와 알려진 목적지 A(포트 2)로 보내는 두 사례에서 전달 포트가 어떻게 달라지는지 비교한다. 검산할 때는 <code>VLANS</code> 의 10번에 5를 넣고 <code>LEARNED</code> 를 <code>None</code> 과 2로 바꾼다. 이 문제의 A는 포트 2에 있으므로 "판서 예제 3" 줄의 A와 위치가 다르다.</li>
+<li>5주차의 CRC 예제에서 프레임 하나의 비트를 뒤집고 오류 검출 결과를 기록한다. 검산할 때는 <code>FLIP</code> 에서 뒤집을 자리를 1로 바꾼다.</li>
 </ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>첫 문제의 길이는 64B와 118B, 시간은 256μs와 472μs다. 두 번째 문제의 미지 목적지는 포트 2와 5에 전달하고, 알려진 목적지 A는 포트 2로만 전달한다. CRC 결과에는 뒤집은 비트와 최종 나머지를 기록한다.</p>
+<p>첫 문제의 길이는 64B와 118B, 시간은 256μs와 472μs다. 패딩은 30B일 때 16B, 100B일 때 0B다. 패딩을 빠뜨리면 48B와 192μs라는 틀린 답이 나온다.</p>
+<p>두 번째 문제의 미지 목적지는 포트 2와 5에 전달하고, 알려진 목적지 A는 포트 2로만 전달한다. 어느 경우에도 들어온 포트 1과 VLAN 20의 포트 3, 4로는 나가지 않는다.</p>
+<p>CRC 결과에는 뒤집은 비트와 최종 나머지를 기록한다. 예를 들어 <code>FLIP = 0b0001000</code> 이면 수신 비트열은 <code>1100001</code>, 나머지는 <code>011</code> 이고 오류를 검출한다. 한 비트만 뒤집으면 어느 자리든 나머지가 0이 아니다.</p>
+<p>채점 뒤에는 검사의 한계를 함께 확인한다. <code>FLIP = 0b0010110</code> 으로 세 비트를 뒤집으면 수신 비트열이 <code>1111111</code> 인데도 나머지가 <code>000</code> 이라 통과한다. 오류 무늬가 생성 다항식의 배수이기 때문이다. 세 문제는 각각 시간, 전달 범위, 오류라는 다른 질문에 답하므로, 진단할 때도 어느 계층의 증거인지 먼저 구분한다.</p>
 <h2 id="제출물">제출물</h2>
 <p>길이와 단위 환산 과정, 프레임별 전달 포트, CRC 사례와 검산 결과를 제출한다.</p>
   </article>

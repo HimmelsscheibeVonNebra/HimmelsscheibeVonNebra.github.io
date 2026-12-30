@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week15</span></h2>
-        
+        <p>15주차 · 처리량 상한, 혼잡 창의 톱니, 두 흐름의 공정성</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,21 +104,100 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">9줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">72줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 처리량 상한, 혼잡 창의 톱니, 두 흐름의 공정성</span>
+<span class="ln">CAPACITY, RTT = 120000, 0.1                    # 병목 용량(B/s), 왕복 시간(s)</span>
+<span class="ln">SETTINGS = [(10000, 1), (10000, 2), (12000, 1), (24000, 1)]   # (창 B, 흐름 수)</span>
+<span class="ln">SSTHRESH, LOSS_ROUND, ROUNDS = 8, 7, 12        # 임계값, 손실이 난 RTT, 추적할 RTT 수</span>
+<span class="ln">FLOW_X, FLOW_Y, PIPE = 2, 16, 20               # 두 흐름의 처음 창과 합의 한계</span>
+<span class="ln">SAWTOOTH = 80                                  # 손실이 날 때의 창 W (20 이상의 짝수)</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def rate(window, rtt, capacity, flows): return min(window / rtt, capacity / flows)</span>
-<span class="ln">check(rate(10000, .1, 120000, 1), 100000)</span>
-<span class="ln">check(rate(10000, .1, 120000, 2), 60000)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def cwnd_trace(ssthresh, loss_round, rounds, timeout):</span>
+<span class="ln">    window, history = 1, []</span>
+<span class="ln">    for number in range(1, rounds + 1):</span>
+<span class="ln">        history.append(window)</span>
+<span class="ln">        if number == loss_round:               # 손실: 임계값은 절반, 창은 사건에 따라</span>
+<span class="ln">            ssthresh = window / 2</span>
+<span class="ln">            window = 1 if timeout else ssthresh</span>
+<span class="ln">        elif window &lt; ssthresh:                # 느린 시작</span>
+<span class="ln">            window = min(2 * window, ssthresh)</span>
+<span class="ln">        else:                                  # 혼잡 회피</span>
+<span class="ln">            window += 1</span>
+<span class="ln">    return history</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def increase(window):</span>
+<span class="ln">    return window + 1</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def decrease(window):</span>
+<span class="ln">    return window / 2</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def share(x, y, losses):                       # 합이 PIPE 를 넘으면 둘 다 손실을 겪는다</span>
+<span class="ln">    peaks = []</span>
+<span class="ln">    while len(peaks) &lt; losses:</span>
+<span class="ln">        while x + y &lt;= PIPE:</span>
+<span class="ln">            x, y = increase(x), increase(y)</span>
+<span class="ln">        peaks.append((x, y))</span>
+<span class="ln">        x, y = decrease(x), decrease(y)</span>
+<span class="ln">    return peaks</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 처리량 상한: 용량 {CAPACITY}B/s, RTT {RTT}s")</span>
+<span class="ln">for window, flows in SETTINGS:</span>
+<span class="ln">    limit, fair = window / RTT, CAPACITY / flows</span>
+<span class="ln">    r = rate(window, RTT, CAPACITY, flows)</span>
+<span class="ln">    print(f"  창 {window:5d}B, 흐름 {flows}개: 창 상한 {limit:6.0f}, 균등 몫 {fair:6.0f} → {r:6.0f}B/s"</span>
+<span class="ln">          f" ({'창이' if limit &lt; fair else '링크가'} 제한)")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] 혼잡 창(세그먼트): 임계값 {SSTHRESH}, {LOSS_ROUND}번째 RTT 에 손실")</span>
+<span class="ln">duplicate = cwnd_trace(SSTHRESH, LOSS_ROUND, ROUNDS, timeout=False)</span>
+<span class="ln">expired = cwnd_trace(SSTHRESH, LOSS_ROUND, ROUNDS, timeout=True)</span>
+<span class="ln">print("  RTT      " + "".join(f"{n:5d}" for n in range(1, ROUNDS + 1)))</span>
+<span class="ln">print("  중복 ACK " + "".join(f"{w:5g}" for w in duplicate))</span>
+<span class="ln">print("  타임아웃 " + "".join(f"{w:5g}" for w in expired))</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] 두 흐름의 손실 직전 창: 처음 ({FLOW_X}, {FLOW_Y}), 합의 한계 {PIPE}, 넘으면 손실")</span>
+<span class="ln">peaks = share(FLOW_X, FLOW_Y, 6)</span>
+<span class="ln">for n, (x, y) in enumerate(peaks, 1):</span>
+<span class="ln">    print(f"  손실 {n}: ({x:.3f}, {y:.3f}) 차이 {y - x:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">sent = sum(range(SAWTOOTH // 2, SAWTOOTH))     # W/2 에서 시작해 W 직전까지 한 주기</span>
+<span class="ln">theory = 3 * SAWTOOTH ** 2 / 8</span>
+<span class="ln">print(f"[4] 톱니 한 주기: W={SAWTOOTH}, 센 값 {sent}개, 근사 3W²/8 = {theory:.0f}개")</span>
+<span class="ln">assert abs(rate(10000, .1, 120000, 1) - 100000) &lt; 1e-6</span>
+<span class="ln">assert abs(rate(10000, .1, 120000, 2) - 60000) &lt; 1e-6</span>
+<span class="ln">assert duplicate[:LOSS_ROUND] == expired[:LOSS_ROUND]</span>
+<span class="ln">for n, (x, y) in enumerate(peaks):             # 닫힌 식: 손실마다 차이가 절반</span>
+<span class="ln">    assert abs((y - x) - (FLOW_Y - FLOW_X) / 2 ** n) &lt; 1e-9, "차이가 절반으로 줄지 않는다"</span>
+<span class="ln">assert abs(sent - theory) / theory &lt; 0.05</span>
+<span class="ln">print(f"PASS 창의 차이 {FLOW_Y - FLOW_X} → {peaks[-1][1] - peaks[-1][0]:.4f}, 톱니 근사 오차 {abs(sent - theory) / theory:.1%}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 100000.0
-PASS 60000.0</pre>
+        <pre class="output">[1] 처리량 상한: 용량 120000B/s, RTT 0.1s
+  창 10000B, 흐름 1개: 창 상한 100000, 균등 몫 120000 → 100000B/s (창이 제한)
+  창 10000B, 흐름 2개: 창 상한 100000, 균등 몫  60000 →  60000B/s (링크가 제한)
+  창 12000B, 흐름 1개: 창 상한 120000, 균등 몫 120000 → 120000B/s (링크가 제한)
+  창 24000B, 흐름 1개: 창 상한 240000, 균등 몫 120000 → 120000B/s (링크가 제한)
+[2] 혼잡 창(세그먼트): 임계값 8, 7번째 RTT 에 손실
+  RTT          1    2    3    4    5    6    7    8    9   10   11   12
+  중복 ACK     1    2    4    8    9   10   11  5.5  6.5  7.5  8.5  9.5
+  타임아웃     1    2    4    8    9   10   11    1    2    4  5.5  6.5
+[3] 두 흐름의 손실 직전 창: 처음 (2, 16), 합의 한계 20, 넘으면 손실
+  손실 1: (4.000, 18.000) 차이 14.0000
+  손실 2: (7.000, 14.000) 차이 7.0000
+  손실 3: (8.500, 12.000) 차이 3.5000
+  손실 4: (9.250, 11.000) 차이 1.7500
+  손실 5: (9.625, 10.500) 차이 0.8750
+  손실 6: (9.812, 10.250) 차이 0.4375
+[4] 톱니 한 주기: W=80, 센 값 2380개, 근사 3W²/8 = 2400개
+PASS 창의 차이 14 → 0.4375, 톱니 근사 오차 0.8%</pre>
       </details>
     </div>
   </section>
@@ -134,21 +213,24 @@ PASS 60000.0</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>10000B 창과 0.1초 RTT를 사용한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>창 10000B, RTT 0.1초, 병목 120000B/s에서 흐름이 한 개일 때와 두 개일 때의 처리량 상한을 계산한다. 창 1, 임계값 8에서 시작해 7번째 RTT에 손실이 났을 때 혼잡 창의 변화도 중복 ACK와 타임아웃으로 나눠 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]의 첫 두 줄이 100000B/s와 60000B/s인지, [2]의 두 줄이 손실 뒤 5.5, 6.5와 1, 2, 4, 5.5, 6.5로 갈라지는지 대조한다. [3]에서는 손실 직전 창의 차이가 14, 7, 3.5, 1.75로 줄어드는 것을, [4]에서는 톱니 한 주기에 보낸 개수를 센 값과 근사식을 본다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>병목 120000B/s에 한 흐름과 두 흐름을 비교한다.</p>
+<ol>
+<li>병목에 한 흐름과 두 흐름을 비교한다. <code>SETTINGS</code>에 <code>(20000, 2)</code>를 더해 두 흐름의 창을 두 배로 키우면 빨라지는지 기록한다. 이어서 <code>CAPACITY, RTT</code>를 <code>500000, 0.08</code>로 바꾸고 <code>(16000, 2)</code>를 넣어 확인 문제 1을 검산한다. 줄마다 제한하는 것이 창인지 링크인지 적는다.</li>
+<li><code>SSTHRESH, LOSS_ROUND, ROUNDS</code>를 <code>16, 8, 14</code>로 바꾼다. 실행 전에 두 줄을 예측하고, 두 경우가 창 9.5에 이르는 RTT가 몇 번째인지 비교한다.</li>
+<li><code>decrease</code>가 <code>window - 1</code>을 돌려주게 바꿔 [3]의 차이를 기록한다. 원래대로 되돌린 뒤 <code>increase</code>가 <code>window * 2</code>를 돌려주게 바꿔 다시 기록하고, 두 규칙이 공정한 몫으로 가지 못하는 이유를 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>모델에서 단일 흐름은 100000B/s, 두 흐름은 각각 60000B/s다.</p>
+<p>과제 1에서 단일 흐름은 100000B/s, 두 흐름은 각각 60000B/s다. 두 흐름의 창을 20000B로 키워도 균등 몫이 60000B/s이므로 그대로다. 용량이 500000B/s이면 창 16000B의 상한 200000B/s가 균등 몫 250000B/s보다 작아 200000B/s이고 이번에는 창이 제한한다.</p>
+<p>과제 2의 창은 8번째까지 1, 2, 4, 8, 16, 17, 18, 19다. 중복 ACK이면 9번째에 바로 9.5이고, 타임아웃이면 1, 2, 4, 8을 거쳐 13번째에 9.5가 된다. 임계값은 둘 다 19의 절반이지만 다시 출발하는 창이 다르다.</p>
+<p>과제 3에서 1씩 빼면 손실 직전 창이 매번 (4, 18)이고 차이는 14에서 줄지 않는다. 두 배로 늘리면 매번 (4, 32)이고 비율 1:8이 유지된다. 두 경우 모두 <code>assert</code>가 실패한다. 차이를 줄이는 것은 곱해서 줄이는 단계이고, 더해서 늘리는 단계는 줄어든 차이를 유지한다.</p>
+<p>이 모형은 두 흐름이 언제나 동시에 손실을 겪고 RTT가 같다고 둔다. 실제로는 손실이 한쪽에만 날 수 있고 RTT도 큐의 길이에 따라 변한다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>설정별 처리량과 제한 요인, 예측한 혼잡 창과 실행 결과, 규칙을 바꿨을 때의 차이 표와 이유를 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="UDP·TCP와 신뢰성">← 14주차</a><a href="../week16/session2_lab.html" title="응용 구조와 DNS">16주차 →</a></nav></div>
   <footer class="site-foot">

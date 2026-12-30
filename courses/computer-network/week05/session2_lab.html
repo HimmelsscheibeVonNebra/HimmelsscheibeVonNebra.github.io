@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week05</span></h2>
-        
+        <p>5주차 · CRC: XOR 나눗셈으로 전송어를 만들고 오류를 찾는다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,23 +104,106 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">12줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def remainder(bits, polynomial):</span>
+        <summary>lab.py <span class="muted src-lines">64줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · CRC: XOR 나눗셈으로 전송어를 만들고 오류를 찾는다</span>
+<span class="ln">DATA, DATA_BITS = 0b1101, 4               # 데이터와 그 길이</span>
+<span class="ln">generator = 0b1011                        # 생성 다항식 x³ + x + 1</span>
+<span class="ln">ERROR = 0b0001000                         # 전송 중 뒤집힐 자리 (1 인 자리가 뒤집힌다)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def remainder(bits, polynomial, trace=False):</span>
+<span class="ln">    width = bits.bit_length()</span>
+<span class="ln">    if trace:</span>
+<span class="ln">        print(f"  {bits:0{width}b}")</span>
 <span class="ln">    while bits.bit_length() &gt;= polynomial.bit_length():</span>
-<span class="ln">        bits ^= polynomial &lt;&lt; (bits.bit_length() - polynomial.bit_length())</span>
+<span class="ln">        aligned = polynomial &lt;&lt; (bits.bit_length() - polynomial.bit_length())</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  {aligned:{width}b} XOR\n  {bits ^ aligned:0{width}b}")</span>
+<span class="ln">        bits ^= aligned</span>
 <span class="ln">    return bits</span>
 <span class="ln"> </span>
-<span class="ln">generator = 0b1011</span>
-<span class="ln">data = 0b1101</span>
-<span class="ln">shifted = data &lt;&lt; 3</span>
-<span class="ln">frame = shifted ^ remainder(shifted, generator)</span>
+<span class="ln"> </span>
+<span class="ln">def multiply(a, b):                       # XOR 덧셈을 쓰는 다항식 곱 (나눗셈의 역연산)</span>
+<span class="ln">    out = 0</span>
+<span class="ln">    while b:</span>
+<span class="ln">        out ^= a if b &amp; 1 else 0</span>
+<span class="ln">        a, b = a &lt;&lt; 1, b &gt;&gt; 1</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">degree = generator.bit_length() - 1</span>
+<span class="ln">n = DATA_BITS + degree</span>
+<span class="ln">shifted = DATA &lt;&lt; degree</span>
+<span class="ln">print(f"데이터 {DATA:0{DATA_BITS}b} 뒤에 0 을 {degree}개 붙여 {generator:b} 로 나눈다")</span>
+<span class="ln">crc = remainder(shifted, generator, trace=True)</span>
+<span class="ln">frame = shifted ^ crc</span>
+<span class="ln">print(f"나머지 {crc:0{degree}b} → 전송어 {frame:0{n}b}")</span>
+<span class="ln">codewords = {multiply(generator, q) for q in range(1 &lt;&lt; DATA_BITS)}   # 생성 다항식의 배수 전체</span>
+<span class="ln">assert frame in codewords and frame &gt;&gt; degree == DATA</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def receive(bits):                        # 수신자는 나머지만 본다</span>
+<span class="ln">    r = remainder(bits, generator)</span>
+<span class="ln">    assert (r == 0) == (bits in codewords)</span>
+<span class="ln">    return r, "폐기 → 송신자가 재전송" if r else "통과"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("\n한 비트씩 뒤집기 (자리는 오른쪽부터 0)")</span>
+<span class="ln">for index in range(n):</span>
+<span class="ln">    r, action = receive(frame ^ (1 &lt;&lt; index))</span>
+<span class="ln">    print(f"  자리 {index}: {frame ^ (1 &lt;&lt; index):0{n}b} 나머지 {r:0{degree}b} {action}")</span>
+<span class="ln"> </span>
+<span class="ln">r, action = receive(frame ^ ERROR)</span>
+<span class="ln">print(f"\n오류 {ERROR:0{n}b} → 수신 {frame ^ ERROR:0{n}b}, 나머지 {r:0{degree}b}: {action}")</span>
+<span class="ln">if ERROR and r == 0:</span>
+<span class="ln">    print("  오류가 있는데도 통과했다. 오류 무늬가 생성 다항식의 배수다")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n버스트 길이   전체   놓침   비율")</span>
+<span class="ln">missed = {}</span>
+<span class="ln">for length in range(1, n + 1):</span>
+<span class="ln">    patterns = [e &lt;&lt; s for e in range(1 &lt;&lt; length) if e &amp; 1 and e.bit_length() == length for s in range(n - length + 1)]</span>
+<span class="ln">    missed[length] = sum(receive(frame ^ e)[0] == 0 for e in patterns)</span>
+<span class="ln">    print(f"{length:8d} {len(patterns):9d} {missed[length]:6d}   {missed[length] / len(patterns):.3f}")</span>
+<span class="ln"> </span>
 <span class="ln">assert remainder(frame, generator) == 0</span>
-<span class="ln">assert all(remainder(frame ^ (1 &lt;&lt; index), generator) for index in range(7))</span>
-<span class="ln">print(f"PASS 원본 프레임 {frame:07b}와 단일 비트 오류 7개")</span></code></pre>
+<span class="ln">assert all(remainder(frame ^ (1 &lt;&lt; index), generator) for index in range(n))</span>
+<span class="ln">assert all(missed[b] == 0 for b in range(1, degree + 1))         # 차수 이하의 버스트는 모두 찾는다</span>
+<span class="ln">print(f"PASS 원본 프레임 {frame:0{n}b}와 단일 비트 오류 {n}개, 길이 {degree} 이하 버스트를 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 원본 프레임 1101001와 단일 비트 오류 7개</pre>
+        <pre class="output">데이터 1101 뒤에 0 을 3개 붙여 1011 로 나눈다
+  1101000
+  1011000 XOR
+  0110000
+   101100 XOR
+  0011100
+    10110 XOR
+  0001010
+     1011 XOR
+  0000001
+나머지 001 → 전송어 1101001
+
+한 비트씩 뒤집기 (자리는 오른쪽부터 0)
+  자리 0: 1101000 나머지 001 폐기 → 송신자가 재전송
+  자리 1: 1101011 나머지 010 폐기 → 송신자가 재전송
+  자리 2: 1101101 나머지 100 폐기 → 송신자가 재전송
+  자리 3: 1100001 나머지 011 폐기 → 송신자가 재전송
+  자리 4: 1111001 나머지 110 폐기 → 송신자가 재전송
+  자리 5: 1001001 나머지 111 폐기 → 송신자가 재전송
+  자리 6: 0101001 나머지 101 폐기 → 송신자가 재전송
+
+오류 0001000 → 수신 1100001, 나머지 011: 폐기 → 송신자가 재전송
+
+버스트 길이   전체   놓침   비율
+       1         7      0   0.000
+       2         6      0   0.000
+       3        10      0   0.000
+       4        16      4   0.250
+       5        24      3   0.125
+       6        32      4   0.125
+       7        32      4   0.125
+PASS 원본 프레임 1101001와 단일 비트 오류 7개, 길이 3 이하 버스트를 확인했다</pre>
       </details>
     </div>
   </section>
@@ -136,17 +219,24 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다.</p>
+<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다. 데이터 <code>1101</code> 뒤에 0을 세 개 붙이고, 생성 다항식 <code>1011</code> 을 왼쪽 1에 맞춰 XOR하는 과정을 나머지가 세 비트로 줄 때까지 세로로 쓴다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p>첫 부분의 XOR 단계를 손 계산과 한 줄씩 대조하고, 나머지 <code>001</code> 과 전송어 <code>1101001</code> 을 확인한다. 이어지는 버스트 표에서 길이 3 이하의 놓침이 모두 0인지 본다. 이 모형은 짧은 전송어에서 오류를 직접 뒤집어 보며, 실제 링크는 훨씬 긴 프레임과 차수가 높은 생성 다항식을 쓰고 계산도 보통 하드웨어가 한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>전송어에서 한 비트씩 뒤집어 생성 다항식이 각 오류를 검출하는지 검사하고, 검출 후 수신자와 송신자가 취할 동작을 구분한다.</p>
-<p>조건을 바꾼 입력의 기댓값을 먼저 계산한 뒤, 예제에 해당 입력과 검사식을 추가한다.</p>
+<ol>
+<li>전송어에서 한 비트씩 뒤집어 생성 다항식이 각 오류를 검출하는지 검사하고, 검출 후 수신자와 송신자가 취할 동작을 구분한다. 자리 0~6의 나머지를 표로 옮긴 뒤 <code>ERROR = 0b0000011</code> 로 바꿔 나온 나머지가 표의 어느 자리와 같은지 기록하고, 나머지만 보고 오류를 고쳐도 되는지 판단한다.</li>
+<li><code>DATA, DATA_BITS = 0b110101, 6</code>, <code>generator = 0b10011</code> 로 바꾼다. 전송어를 먼저 손으로 구하고, 반드시 검출되는 버스트 길이와 그보다 긴 버스트에서 놓치는 비율을 기록한다.</li>
+<li>처음 값으로 되돌리고 <code>ERROR = 0b0010110</code> 으로 바꿔 수신한 비트열, 나머지, 수신자의 동작을 기록한다. 이어 <code>ERROR</code> 를 되돌리고 <code>generator = 0b1010</code> 으로 바꿔 어느 길이의 버스트를 놓치는지 적는다. 두 경우가 왜 실패인지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>예제의 모든 1비트 반전은 0이 아닌 나머지를 만든다. 수신자는 프레임을 버리고 송신자는 타임아웃이나 프로토콜의 응답에 따라 재전송한다.</p>
+<p>예제의 모든 1비트 반전은 0이 아닌 나머지를 만든다. 자리 0부터 6까지 <code>001, 010, 100, 011, 110, 111, 101</code> 로 모두 다르다. 수신자는 프레임을 버리고 송신자는 타임아웃이나 프로토콜의 응답에 따라 재전송한다. <code>0000011</code> 의 나머지는 <code>011</code> 로 자리 3의 한 비트 오류와 같다. 한 비트만 틀렸다는 보장이 없으면 나머지를 보고 자리 3을 고치는 것은 새 오류를 더하는 일이 된다.</p>
+<p>데이터 <code>110101</code> 과 <code>10011</code> 의 나머지는 <code>0000</code> 이고 전송어는 <code>1101010000</code> 이다. 길이 4 이하의 버스트는 모두 검출한다. 길이 5에서는 48가지 중 6가지(1/8), 길이 6 이상에서는 1/16을 놓친다. 차수가 3일 때의 1/4과 1/8에서 각각 절반으로 줄었다.</p>
+<p><code>0010110</code> 을 더하면 수신 비트열은 <code>1111111</code> 이고 나머지가 <code>000</code> 이라 통과한다. 오류 무늬가 <code>1011</code> 을 한 자리 민 값, 곧 생성 다항식의 배수이기 때문이다. 수신자는 잘못된 데이터를 정상으로 알고 위로 올리므로 재전송도 일어나지 않는다. CRC는 오류가 없음을 증명하지 않는다.</p>
+<p><code>generator = 0b1010</code> 은 상수항이 0이다. 1비트 오류는 여전히 모두 찾지만 길이 3의 버스트 10가지 중 4가지를 놓쳐, 차수 이하의 버스트를 모두 찾는다는 마지막 <code>assert</code> 가 실패한다. <code>101</code> 을 민 무늬가 생성 다항식의 배수가 되기 때문이며, 생성 다항식의 상수항이 1이어야 하는 이유가 여기에 있다.</p>
 <h2 id="제출물">제출물</h2>
-<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다.</p>
+<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다. 과제 3은 검출하지 못한 오류 무늬와 그 이유를 포함한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="다중화·전송 매체·교환">← 4주차</a><a href="../week06/session2_lab.html" title="이더넷·스위칭·VLAN">6주차 →</a></nav></div>
   <footer class="site-foot">

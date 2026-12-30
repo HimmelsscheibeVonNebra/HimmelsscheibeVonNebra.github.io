@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week20</span></h2>
-        
+        <p>20주차 · 타임아웃과 총예산, 재시도의 부하, 재전송 타이머, 요청 키</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,11 +104,15 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">14줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 20주차 · 타임아웃과 총예산, 재시도의 부하, 재전송 타이머, 요청 키</span>
+<span class="ln">from itertools import product</span>
+<span class="ln">from math import prod</span>
+<span class="ln"> </span>
+<span class="ln">DELAYS, TIMEOUT, BUDGETS = [90, 20], 50, [60, 80]     # 시도별 응답 시간, 타임아웃, 총예산(ms)</span>
+<span class="ln">FAIL_RATES, TRIES, ARRIVAL, CAPACITY = [0.1, 0.5], 3, 900, 1000   # 시도별 실패율, 최대 시도, 초당 요청, 용량</span>
+<span class="ln">SAMPLES = [100, 60, 60, 60, 200]                      # RTT 표본(ms)</span>
+<span class="ln">BALANCE, AMOUNT, USE_KEY = 100, 30, True              # 잔액, 뺄 금액, 요청 키 사용 여부</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def completed(delays, timeout, budget):</span>
@@ -117,13 +121,91 @@
 <span class="ln">            return True</span>
 <span class="ln">        budget -= min(timeout, budget)</span>
 <span class="ln">    return False</span>
-<span class="ln">check(completed([90, 20], 50, 60), False)</span>
-<span class="ln">check(completed([90, 20], 50, 80), True)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def timeline(delays, timeout, budget):                # 같은 규칙을 시각으로 추적한다</span>
+<span class="ln">    now, log = 0, []</span>
+<span class="ln">    for number, delay in enumerate(delays, 1):</span>
+<span class="ln">        limit = min(now + timeout, budget)            # 이 시도를 기다릴 수 있는 마지막 시각</span>
+<span class="ln">        if now &gt;= budget or (log and log[-1][3]):</span>
+<span class="ln">            break</span>
+<span class="ln">        done = now + delay &lt;= limit</span>
+<span class="ln">        log.append((number, now, now + delay if done else limit, done))</span>
+<span class="ln">        now = limit</span>
+<span class="ln">    return log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def retry_stats(q, tries):                            # 성공·실패의 모든 경우를 확률로 더한다</span>
+<span class="ln">    fail = attempts = 0</span>
+<span class="ln">    for outcome in product((True, False), repeat=tries):</span>
+<span class="ln">        chance = prod(1 - q if ok else q for ok in outcome)</span>
+<span class="ln">        fail += chance * (True not in outcome)</span>
+<span class="ln">        attempts += chance * (outcome.index(True) + 1 if True in outcome else tries)</span>
+<span class="ln">    return fail, attempts</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def timer(samples):                                   # SRTT + 4·RTTVAR (최솟값 규칙은 뺀다)</span>
+<span class="ln">    srtt, var = samples[0], samples[0] / 2</span>
+<span class="ln">    yield srtt, srtt, var, srtt + 4 * var</span>
+<span class="ln">    for r in samples[1:]:                             # RTTVAR 를 먼저, 그다음 SRTT</span>
+<span class="ln">        var = 0.75 * var + 0.25 * abs(srtt - r)</span>
+<span class="ln">        srtt = 0.875 * srtt + 0.125 * r</span>
+<span class="ln">        yield r, srtt, var, srtt + 4 * var</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def withdraw(account, amount, key):                   # 잔액 변경과 키 저장이 함께 일어난다고 둔다</span>
+<span class="ln">    if not USE_KEY or key not in account["처리함"]:</span>
+<span class="ln">        account["잔액"] -= amount</span>
+<span class="ln">        account["처리함"][key] = account["잔액"]</span>
+<span class="ln">    return account["처리함"][key]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 응답 시간 {DELAYS}ms, 타임아웃 {TIMEOUT}ms")</span>
+<span class="ln">for budget in BUDGETS:</span>
+<span class="ln">    for number, start, end, done in timeline(DELAYS, TIMEOUT, budget):</span>
+<span class="ln">        print(f"  예산 {budget}: 시도 {number} {start}~{end}ms {'완료' if done else '중단'} (남은 예산 {budget - end}ms)")</span>
+<span class="ln">    assert completed(DELAYS, TIMEOUT, budget) == done</span>
+<span class="ln">print(f"[2] 최대 {TRIES}번 시도, 초당 {ARRIVAL}건, 용량 {CAPACITY}건")</span>
+<span class="ln">for q in FAIL_RATES:</span>
+<span class="ln">    fail, attempts = retry_stats(q, TRIES)</span>
+<span class="ln">    over = "용량 초과" if ARRIVAL * attempts &gt; CAPACITY else "용량 안"</span>
+<span class="ln">    print(f"  실패율 {q}: 최종 실패 {fail:.4f}, 평균 시도 {attempts:.3f}, 부하 {ARRIVAL * attempts:.0f}건/초 ({over})")</span>
+<span class="ln">    assert abs(fail - q ** TRIES) &lt; 1e-12 and abs(attempts - sum(q ** i for i in range(TRIES))) &lt; 1e-12</span>
+<span class="ln">print("[3] 재전송 타이머")</span>
+<span class="ln">timers = list(timer(SAMPLES))</span>
+<span class="ln">for r, srtt, var, rto in timers:</span>
+<span class="ln">    print(f"  표본 {r:3d} → SRTT {srtt:7.3f}, RTTVAR {var:6.3f}, 타이머 {rto:7.3f}ms")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[4] 응답을 잃어 같은 출금을 두 번 보냄, 요청 키 {'사용' if USE_KEY else '없음'}")</span>
+<span class="ln">account = {"잔액": BALANCE, "처리함": {}}</span>
+<span class="ln">for number in (1, 2):</span>
+<span class="ln">    print(f"  요청 {number}: 응답 {withdraw(account, AMOUNT, 'req-1')}, 잔액 {account['잔액']}")</span>
+<span class="ln"> </span>
+<span class="ln">assert not completed([90, 20], 50, 60) and completed([90, 20], 50, 80)</span>
+<span class="ln">assert [rto for *_, rto in timer([100, 60])] == [300, 285]</span>
+<span class="ln">assert account["잔액"] == BALANCE - AMOUNT, "한 번의 출금이 두 번 처리되었다"</span>
+<span class="ln">print(f"PASS 예산 60 실패·80 완료, 타이머 {timers[0][3]:.0f} → {timers[1][3]:.0f}ms, 잔액 {account['잔액']}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS False
-PASS True</pre>
+        <pre class="output">[1] 응답 시간 [90, 20]ms, 타임아웃 50ms
+  예산 60: 시도 1 0~50ms 중단 (남은 예산 10ms)
+  예산 60: 시도 2 50~60ms 중단 (남은 예산 0ms)
+  예산 80: 시도 1 0~50ms 중단 (남은 예산 30ms)
+  예산 80: 시도 2 50~70ms 완료 (남은 예산 10ms)
+[2] 최대 3번 시도, 초당 900건, 용량 1000건
+  실패율 0.1: 최종 실패 0.0010, 평균 시도 1.110, 부하 999건/초 (용량 안)
+  실패율 0.5: 최종 실패 0.1250, 평균 시도 1.750, 부하 1575건/초 (용량 초과)
+[3] 재전송 타이머
+  표본 100 → SRTT 100.000, RTTVAR 50.000, 타이머 300.000ms
+  표본  60 → SRTT  95.000, RTTVAR 47.500, 타이머 285.000ms
+  표본  60 → SRTT  90.625, RTTVAR 44.375, 타이머 268.125ms
+  표본  60 → SRTT  86.797, RTTVAR 40.938, 타이머 250.547ms
+  표본 200 → SRTT 100.947, RTTVAR 59.004, 타이머 336.963ms
+[4] 응답을 잃어 같은 출금을 두 번 보냄, 요청 키 사용
+  요청 1: 응답 70, 잔액 70
+  요청 2: 응답 70, 잔액 70
+PASS 예산 60 실패·80 완료, 타이머 300 → 285ms, 잔액 70</pre>
       </details>
     </div>
   </section>
@@ -139,21 +221,61 @@ PASS True</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>응답 시간 90, 20ms를 갖는 두 시도를 모델링한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>응답 시간이 90, 20ms인 두 시도를 타임아웃 50ms, 총예산 60ms와 80ms에서 따라가며 시도마다 시작·끝 시각과 남은 예산을 적는다. RTT 표본 100, 60ms에 대한 재전송 타이머도 계산한다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]에서 예산 60은 두 번째 시도가 60ms에 중단되고 예산 80은 70ms에 완료되는지, [3]의 첫 두 타이머가 300ms와 285ms인지 대조한다. [2]는 재시도가 만드는 부하, [4]는 응답을 잃어 같은 출금을 두 번 보낸 경우다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>50ms 타임아웃과 총예산 60ms 또는 80ms에서 결과를 비교한다.</p>
+<ol>
+<li>50ms 타임아웃에서 총예산을 바꿔 비교한다. <code>DELAYS</code>를 <code>[90, 90, 20]</code>, <code>BUDGETS</code>를 <code>[110, 120, 130]</code>으로 바꿔 완료 여부와 완료 시각을 기록한다. 이어서 <code>DELAYS</code>를 <code>[90] + [20] * 9</code>, <code>BUDGETS</code>를 <code>[60, 80]</code>으로 바꿔 시도 횟수를 10번까지 늘려도 예산 60에서 완료되지 않는 이유를 적는다.</li>
+<li><code>FAIL_RATES</code>를 <code>[0.2, 0.9]</code>로 바꿔 최종 실패율과 부하를 기록한다. 원래 값 0.1, 0.5와 함께 놓고, 과부하 때문에 실패율이 올라가는 상황에서 재시도가 어떤 순환을 만드는지 설명한다.</li>
+<li><code>USE_KEY</code>를 <code>False</code>로 바꿔 두 번의 응답과 잔액을 기록한다. 클라이언트가 타임아웃만 보고 "처리되지 않았다"고 판단하면 왜 안 되는지 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>첫 시도가 50ms를 소비하므로 60ms에서는 두 번째 시도를 완료할 수 없다.</p>
+<p>과제 1에서 두 시도가 100ms를 쓰므로 예산 110에는 10ms만 남아 실패한다. 120과 130은 모두 120ms에 완료되고 남은 예산은 0ms와 10ms다. 시도를 10번 허용해도 첫 시도가 50ms를 소비하므로 60ms에서는 두 번째 시도를 완료할 수 없고, 세 번째는 시작하지도 못한다. 이때 한도를 정한 것은 횟수가 아니라 예산이다.</p>
+<p>과제 2의 결과는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>시도별 실패율</th>
+<th>최종 실패</th>
+<th>평균 시도</th>
+<th>부하(건/초)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>0.0010</td>
+<td>1.110</td>
+<td>999</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>0.0080</td>
+<td>1.240</td>
+<td>1116</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>0.1250</td>
+<td>1.750</td>
+<td>1575</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>0.7290</td>
+<td>2.710</td>
+<td>2439</td>
+</tr>
+</tbody>
+</table></div>
+<p>용량이 1000건이므로 실패율 0.2부터 용량을 넘는다. 넘친 요청이 실패하면 실패율이 오르고, 재시도가 늘어 부하가 더 커진다.</p>
+<p>과제 3에서 응답은 70과 40, 잔액은 40이 되고 <code>assert</code>가 실패한다. 서버는 첫 요청을 처리했고 응답만 사라졌기 때문이다. 키를 쓰면 둘째 요청에 저장된 결과 70을 돌려준다. 타임아웃 뒤의 상태는 실패가 아니라 모름이다.</p>
+<p>이 모형은 실패가 서로 독립이고 재시도 사이의 대기가 없다고 둔다. 실제로는 과부하 때 실패가 함께 일어나며, 재시도 간격을 늘리고 무작위로 흩뜨린다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>예산별 시도 기록, 실패율과 부하의 표, 요청 키가 있을 때와 없을 때의 잔액과 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week19/session2_lab.html" title="네트워크 보안과 TLS">← 19주차</a><a href="../week21/session2_lab.html" title="종합 프로젝트 실습">21주차 →</a></nav></div>
   <footer class="site-foot">

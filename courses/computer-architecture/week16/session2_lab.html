@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week16</span></h2>
-        
+        <p>16주차 · 암달의 법칙, 코어마다 드는 비용, 같은 캐시 라인을 다투는 쓰기</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,21 +100,114 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">9줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
+        <summary>lab.py <span class="muted src-lines">77줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차 · 암달의 법칙, 코어마다 드는 비용, 같은 캐시 라인을 다투는 쓰기</span>
+<span class="ln">from itertools import permutations</span>
+<span class="ln">from math import isclose, sqrt</span>
+<span class="ln"> </span>
+<span class="ln">P, C = 0.8, 0.002                        # 병렬 비율, 코어를 하나 늘릴 때 더 드는 시간의 비율</span>
+<span class="ln">CORES = (1, 2, 4, 8, 16, 32, 64)</span>
+<span class="ln">WRITES, LINE_BYTES = 10, 64              # 코어마다 쓰는 횟수, 캐시 라인 크기</span>
+<span class="ln">LAYOUTS = {"붙여 놓음": (0, 8), "띄워 놓음": (0, 64)}   # 두 코어가 쓰는 변수의 주소</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(actual, expected):</span>
 <span class="ln">    if actual != expected:</span>
 <span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
 <span class="ln">    print(f"PASS {actual!r}")</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">from math import isclose</span>
-<span class="ln">check(isclose(1 / ((1 - .8) + .8 / 4), 2.5), True)</span>
-<span class="ln">check(isclose(1 / (1 - .8), 5), True)</span></code></pre>
+<span class="ln">def speedup(p, n, c=0.0):                # 1코어 시간을 1 로 둔다</span>
+<span class="ln">    return 1 / ((1 - p) + p / n + c * (n - 1))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def divide_work(p, n, units=6400):       # 검산: 일을 단위로 쪼개 코어에 돌아가며 나눠 주고 가장 늦은 코어를 기다린다</span>
+<span class="ln">    serial, load = round(units * (1 - p)), [0] * n</span>
+<span class="ln">    for unit in range(units - serial):</span>
+<span class="ln">        load[unit % n] += 1</span>
+<span class="ln">    return units / (serial + max(load))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ownership(addresses, writes, show=0):   # 두 코어가 번갈아 쓴다. 라인을 소유하지 않았으면 가져온다</span>
+<span class="ln">    owner, moves = {}, 0</span>
+<span class="ln">    for turn in range(2 * writes):</span>
+<span class="ln">        core = turn % 2</span>
+<span class="ln">        line = addresses[core] // LINE_BYTES</span>
+<span class="ln">        before = owner.get(line)</span>
+<span class="ln">        moves += before != core</span>
+<span class="ln">        owner[line] = core</span>
+<span class="ln">        if turn &lt; show:</span>
+<span class="ln">            action = "이미 소유" if before == core else "새로 얻음" if before is None else f"코어 {before} 에서 뺏어 옴"</span>
+<span class="ln">            print(f"  쓰기 {turn + 1}: 코어 {core} 라인 {line}  {action}")</span>
+<span class="ln">    return moves</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def increments():                        # 두 코어의 읽기·더하기·쓰기를 가능한 모든 순서로 섞는다</span>
+<span class="ln">    results = set()</span>
+<span class="ln">    for order in set(permutations([0, 0, 0, 1, 1, 1])):</span>
+<span class="ln">        memory, register, step = 0, [0, 0], [0, 0]</span>
+<span class="ln">        for core in order:</span>
+<span class="ln">            if step[core] == 0: register[core] = memory</span>
+<span class="ln">            elif step[core] == 1: register[core] += 1</span>
+<span class="ln">            else: memory = register[core]</span>
+<span class="ln">            step[core] += 1</span>
+<span class="ln">        results.add(memory)</span>
+<span class="ln">    return results</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">check(isclose(1 / ((1 - .8) + .8 / 4), 2.5), True)   # 판서 예제</span>
+<span class="ln">check(isclose(1 / (1 - .8), 5), True)</span>
+<span class="ln">print(f"병렬 비율 {P}, 상한 {1 / (1 - P):.2f}배")</span>
+<span class="ln">print("코어   순차 시간  병렬 시간   향상률   상한 대비   비용 c 포함")</span>
+<span class="ln">for n in CORES:</span>
+<span class="ln">    s = speedup(P, n)</span>
+<span class="ln">    print(f"{n:4d} {1 - P:10.3f} {P / n:10.4f} {s:8.2f} {s * (1 - P):10.0%} {speedup(P, n, C):12.2f}")</span>
+<span class="ln">    assert abs(s - divide_work(P, n)) &lt; 0.02 * s and s &lt; 1 / (1 - P)</span>
+<span class="ln">best = max(range(1, 401), key=lambda n: speedup(P, n, C))</span>
+<span class="ln">print(f"비용 c={C} 이면 {best}코어가 최적: {speedup(P, best, C):.2f}배, {2 * best}코어는 {speedup(P, 2 * best, C):.2f}배")</span>
+<span class="ln">assert abs(best - sqrt(P / C)) &lt;= 1, "식 √(p/c) 와 전수 탐색이 다르다"</span>
+<span class="ln">scaled = (1 - P) + P * 4                 # 4코어에서 잰 비율이 P 라면 1코어로는 이만큼 걸린다</span>
+<span class="ln">print(f"4코어 실행의 {P:.0%}가 병렬이었다면 향상률 {scaled:.2f}배 (1코어 기준 병렬 비율 {P * 4 / scaled:.3f})")</span>
+<span class="ln">assert isclose(speedup(P * 4 / scaled, 4), scaled)</span>
+<span class="ln">moves = {}</span>
+<span class="ln">for name, addresses in LAYOUTS.items():</span>
+<span class="ln">    print(f"변수를 {name} {addresses}")</span>
+<span class="ln">    moves[name] = ownership(addresses, WRITES, show=4)</span>
+<span class="ln">    print(f"  쓰기 {2 * WRITES}번에 소유권 이동 {moves[name]}번")</span>
+<span class="ln">print(f"두 코어가 같은 변수를 1씩 늘린 결과로 가능한 값: {sorted(increments())}")</span>
+<span class="ln">assert moves == {"붙여 놓음": 2 * WRITES, "띄워 놓음": 2}, "변수 배치와 소유권 이동 횟수가 예상과 다르다"</span>
+<span class="ln">assert increments() == {1, 2}</span>
+<span class="ln">print(f"PASS 4코어 {speedup(P, 4):.2f}배, 상한 {1 / (1 - P):.2f}배, 소유권 이동 {moves['붙여 놓음']}번과 {moves['띄워 놓음']}번")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
         <pre class="output">PASS True
-PASS True</pre>
+PASS True
+병렬 비율 0.8, 상한 5.00배
+코어   순차 시간  병렬 시간   향상률   상한 대비   비용 c 포함
+   1      0.200     0.8000     1.00        20%         1.00
+   2      0.200     0.4000     1.67        33%         1.66
+   4      0.200     0.2000     2.50        50%         2.46
+   8      0.200     0.1000     3.33        67%         3.18
+  16      0.200     0.0500     4.00        80%         3.57
+  32      0.200     0.0250     4.44        89%         3.48
+  64      0.200     0.0125     4.71        94%         2.95
+비용 c=0.002 이면 20코어가 최적: 3.60배, 40코어는 3.36배
+4코어 실행의 80%가 병렬이었다면 향상률 3.40배 (1코어 기준 병렬 비율 0.941)
+변수를 붙여 놓음 (0, 8)
+  쓰기 1: 코어 0 라인 0  새로 얻음
+  쓰기 2: 코어 1 라인 0  코어 0 에서 뺏어 옴
+  쓰기 3: 코어 0 라인 0  코어 1 에서 뺏어 옴
+  쓰기 4: 코어 1 라인 0  코어 0 에서 뺏어 옴
+  쓰기 20번에 소유권 이동 20번
+변수를 띄워 놓음 (0, 64)
+  쓰기 1: 코어 0 라인 0  새로 얻음
+  쓰기 2: 코어 1 라인 1  새로 얻음
+  쓰기 3: 코어 0 라인 0  이미 소유
+  쓰기 4: 코어 1 라인 1  이미 소유
+  쓰기 20번에 소유권 이동 2번
+두 코어가 같은 변수를 1씩 늘린 결과로 가능한 값: [1, 2]
+PASS 4코어 2.50배, 상한 5.00배, 소유권 이동 20번과 2번</pre>
       </details>
     </div>
   </section>
@@ -130,21 +223,66 @@ PASS True</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>p=0.8, N=4의 이상적 향상률을 계산한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>병렬 비율 0.8에서 코어가 1, 2, 4, 8개일 때 순차 시간, 병렬 시간, 향상률을 먼저 표로 계산하고 상한을 적는다. 이어서 64B 라인에서 코어 0은 주소 0, 코어 1은 주소 8에 번갈아 10번씩 쓸 때 라인의 소유권이 몇 번 옮겨 가는지 세고, 코어 1의 주소를 64로 바꾸어 다시 센다. 다 적은 뒤 위의 실행 버튼이나 아래 명령으로 확인한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>처음 두 <code>PASS True</code>는 4코어 2.5배와 상한 5배의 검산이다. 표에서 4코어가 상한의 50%인 줄을 찾고, "비용 c 포함" 칸이 16코어 뒤로 3.57, 3.48, 2.95로 줄어드는 것을 본다. 소유권 이동 20번과 2번도 자기 답과 비교한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>코어 수가 무한할 때 한계와 증가가 둔해지는 이유를 설명한다.</p>
+<ol>
+<li>코어 수가 무한할 때의 한계를 확인한다. <code>CORES</code> 끝에 1024를 더해 향상률을 기록하고, 32에서 64로 늘릴 때와 64에서 1024로 늘릴 때의 이득을 비교해 증가가 둔해지는 이유를 설명한다.</li>
+<li><code>CORES</code>를 되돌리고 <code>C</code>를 0.0002, 0.02로 바꾸어 최적 코어 수와 그때의 향상률을 기록한다. 이어서 <code>C = 0.002</code>에서 <code>P</code>를 0.9와 0.95로 바꾸어 상한과 최적 향상률이 각각 얼마나 커지는지 비교한다.</li>
+<li>변수 배치의 규칙이 깨지는 곳을 찾는다. <code>LAYOUTS</code>에서 "띄워 놓음"을 <code>(0, 48)</code>로 바꾸어 실행하고, 되돌린 뒤 "붙여 놓음"을 <code>(56, 64)</code>로 바꾸어 실행한다. 마지막으로 모두 되돌리고 <code>LINE_BYTES</code>만 128로 바꾼다. 소유권 이동 횟수와 <code>assert</code> 결과를 기록하고, 무엇이 횟수를 정하는지 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>4코어 약 2.5배, 상한은 5배다.</p>
+<p>과제 1에서 1024코어의 향상률은 4.98배다. 32코어에서 64코어로 갈 때 0.26배를 얻는데, 거기서 코어를 16배로 늘려도 0.27배만 더 얻는다. 표의 100%는 반올림한 값이다. 병렬 시간은 0에 가까워지지만 순차 시간 0.2는 그대로여서 1/0.2 = 5를 넘지 못한다.</p>
+<p>과제 2의 결과는 다음과 같다. <code>P</code>를 0.8에서 0.95로 높이면 상한은 4배가 되지만, 코어마다 드는 비용이 있으면 최적 향상률은 3.60배에서 7.40배로 약 2.1배가 될 뿐이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>P, C</th>
+<th>상한</th>
+<th>최적 코어 수</th>
+<th>최적 향상률</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.8, 0.0002</td>
+<td>5배</td>
+<td>63</td>
+<td>4.44배</td>
+</tr>
+<tr>
+<td>0.8, 0.002</td>
+<td>5배</td>
+<td>20</td>
+<td>3.60배</td>
+</tr>
+<tr>
+<td>0.8, 0.02</td>
+<td>5배</td>
+<td>6</td>
+<td>2.31배</td>
+</tr>
+<tr>
+<td>0.9, 0.002</td>
+<td>10배</td>
+<td>21</td>
+<td>5.47배</td>
+</tr>
+<tr>
+<td>0.95, 0.002</td>
+<td>20배</td>
+<td>22</td>
+<td>7.40배</td>
+</tr>
+</tbody>
+</table></div>
+<p>과제 3에서 <code>(0, 48)</code>은 48B나 떨어져 있어도 같은 라인이라 20번, <code>(56, 64)</code>는 8B만 떨어져 있어도 라인이 달라 2번이다. 라인이 128B이면 주소 0과 64도 한 라인이 되어 두 배치 모두 20번이다. 세 경우 모두 배치 이름과 맞지 않아 <code>assert</code>가 실패한다. 횟수를 정하는 것은 거리가 아니라 <code>주소 // LINE_BYTES</code>가 같은지다.</p>
+<p>마지막 묶음의 <code>[1, 2]</code>는 소유권이 올바로 옮겨 가도 읽기·더하기·쓰기가 섞이면 증가 하나를 잃을 수 있음을 보인다. 이 모형은 코어당 비용을 일정하다고 두고 쓰기를 엄격히 번갈아 한다. 실제로는 비용이 코어 수와 접근 순서에 따라 달라지고, 한 코어가 라인을 가진 동안 여러 번 쓰기도 한다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>손으로 계산한 향상률 표, 과제별 결과표, 변수 배치에 대한 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="입출력과 저장장치">← 15주차</a><a href="../week17/session2_lab.html" title="종합 실습 · 프로세서와 캐시">17주차 →</a></nav></div>
   <footer class="site-foot">

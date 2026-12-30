@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week12</span></h2>
-        
+        <p>12주차 · IPv6 주소 축약, 포트 변환표의 역조회, 경로 MTU 탐색</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,22 +104,98 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">10줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
-<span class="ln"> </span>
-<span class="ln"> </span>
+        <summary>lab.py <span class="muted src-lines">73줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · IPv6 주소 축약, 포트 변환표의 역조회, 경로 MTU 탐색</span>
 <span class="ln">from ipaddress import IPv6Address</span>
-<span class="ln">check(IPv6Address('2001:0db8:0:0:0:0:0:1').compressed, '2001:db8::1')</span>
-<span class="ln">translations = {('192.0.2.10', 5000): 41000, ('192.0.2.11', 5000): 41001}</span>
-<span class="ln">check(len(set(translations.values())), 2)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">ADDRESSES = ["2001:0db8:0:0:0:0:0:1", "2001:0db8:0000:0000:0001:0000:0000:0001", "fe80:0:0:0:200:0:0:1"]</span>
+<span class="ln">FLOWS = [("192.0.2.10", 5000, "서버1"), ("192.0.2.11", 5000, "서버1")]  # (내부 주소, 내부 포트, 상대)</span>
+<span class="ln">FIRST_PORT = 41000</span>
+<span class="ln">KEY_WITH_SERVER = False              # True 면 역조회할 때 상대 서버까지 함께 본다</span>
+<span class="ln">LINKS = [1500, 1400, 1280]           # 경로를 이루는 링크의 MTU (B)</span>
+<span class="ln">PACKET, ICMP_ARRIVES, MAX_TRIES = 1500, True, 5</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def compress(text):                  # 가장 긴 0 구간(같으면 앞쪽) 하나만 :: 로 바꾼다</span>
+<span class="ln">    groups = [format(int(g, 16), "x") for g in text.split(":")]</span>
+<span class="ln">    start, length = 0, 0</span>
+<span class="ln">    for i in range(8):</span>
+<span class="ln">        n = 0</span>
+<span class="ln">        while i + n &lt; 8 and groups[i + n] == "0":</span>
+<span class="ln">            n += 1</span>
+<span class="ln">        if n &gt; length:</span>
+<span class="ln">            start, length = i, n</span>
+<span class="ln">    if length &lt; 2:</span>
+<span class="ln">        return ":".join(groups), 0</span>
+<span class="ln">    return ":".join(groups[:start]) + "::" + ":".join(groups[start + length:]), length</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def pick_port(used):                 # 아직 쓰지 않은 가장 작은 외부 포트</span>
+<span class="ln">    port = FIRST_PORT</span>
+<span class="ln">    while port in used:</span>
+<span class="ln">        port += 1</span>
+<span class="ln">    return port</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def path_mtu(size):                  # 막힌 링크의 MTU 를 통보받아 크기를 줄인다</span>
+<span class="ln">    log = []</span>
+<span class="ln">    for _ in range(MAX_TRIES):</span>
+<span class="ln">        blocked = next((i for i, mtu in enumerate(LINKS, 1) if size &gt; mtu), None)</span>
+<span class="ln">        log.append((size, blocked))</span>
+<span class="ln">        if blocked is None:</span>
+<span class="ln">            return size, log</span>
+<span class="ln">        if ICMP_ARRIVES:</span>
+<span class="ln">            size = LINKS[blocked - 1]</span>
+<span class="ln">    return None, log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] IPv6 주소 축약")</span>
+<span class="ln">for text in ADDRESSES:</span>
+<span class="ln">    short, length = compress(text)</span>
+<span class="ln">    print(f"  {text} → {short} (0 그룹 {length}개 생략)")</span>
+<span class="ln">    assert short == IPv6Address(text).compressed and IPv6Address(short) == IPv6Address(text)</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 포트 변환: 나가는 흐름과 역조회")</span>
+<span class="ln">translations, reverse = {}, {}</span>
+<span class="ln">for host, port, server in FLOWS:</span>
+<span class="ln">    outside = pick_port(translations.values())</span>
+<span class="ln">    translations[host, port] = outside</span>
+<span class="ln">    key = (outside, server) if KEY_WITH_SERVER else outside</span>
+<span class="ln">    reverse.setdefault(key, []).append((host, port))</span>
+<span class="ln">    print(f"  {host}:{port} → 외부 포트 {outside} → {server}")</span>
+<span class="ln">for key, owners in reverse.items():</span>
+<span class="ln">    names = ", ".join(f"{h}:{p}" for h, p in owners)</span>
+<span class="ln">    print(f"  응답 {key} 의 주인: {names}" + ("  ← 충돌" if len(owners) &gt; 1 else ""))</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] 경로 MTU 탐색: 링크 {LINKS}, 처음 크기 {PACKET}B")</span>
+<span class="ln">found, log = path_mtu(PACKET)</span>
+<span class="ln">for n, (size, blocked) in enumerate(log, 1):</span>
+<span class="ln">    print(f"  시도 {n}: {size}B → " + (f"링크 {blocked} 앞에서 버려짐" if blocked else "도착"))</span>
+<span class="ln">print(f"  결과: {found}B" if found else "  결과: 도착하지 못함 (MTU 블랙홀)")</span>
+<span class="ln"> </span>
+<span class="ln">assert compress("2001:0db8:0:0:0:0:0:1")[0] == "2001:db8::1"</span>
+<span class="ln">assert all(len(owners) == 1 for owners in reverse.values()), "응답의 주인을 하나로 정할 수 없다"</span>
+<span class="ln">if ICMP_ARRIVES:                     # 독립 검산: 경로 MTU 는 처음 크기와 링크 MTU 의 최솟값</span>
+<span class="ln">    assert found == min([PACKET] + LINKS) and len(log) &lt;= len(LINKS) + 1</span>
+<span class="ln">print(f"PASS 주소 {len(ADDRESSES)}개 축약, 매핑 {len(reverse)}개 역조회, 경로 MTU 탐색 " + (f"{found}B" if found else "실패"))</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS '2001:db8::1'
-PASS 2</pre>
+        <pre class="output">[1] IPv6 주소 축약
+  2001:0db8:0:0:0:0:0:1 → 2001:db8::1 (0 그룹 5개 생략)
+  2001:0db8:0000:0000:0001:0000:0000:0001 → 2001:db8::1:0:0:1 (0 그룹 2개 생략)
+  fe80:0:0:0:200:0:0:1 → fe80::200:0:0:1 (0 그룹 3개 생략)
+[2] 포트 변환: 나가는 흐름과 역조회
+  192.0.2.10:5000 → 외부 포트 41000 → 서버1
+  192.0.2.11:5000 → 외부 포트 41001 → 서버1
+  응답 41000 의 주인: 192.0.2.10:5000
+  응답 41001 의 주인: 192.0.2.11:5000
+[3] 경로 MTU 탐색: 링크 [1500, 1400, 1280], 처음 크기 1500B
+  시도 1: 1500B → 링크 2 앞에서 버려짐
+  시도 2: 1400B → 링크 3 앞에서 버려짐
+  시도 3: 1280B → 도착
+  결과: 1280B
+PASS 주소 3개 축약, 매핑 2개 역조회, 경로 MTU 탐색 1280B</pre>
       </details>
     </div>
   </section>
@@ -135,21 +211,24 @@ PASS 2</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>내부 포트가 같은 두 호스트의 외부 매핑을 비교한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>먼저 손으로 세 가지를 적는다. 확인 문제 1의 두 주소를 줄인 표기, 판서 예제의 두 흐름이 받을 외부 포트, 링크 MTU가 1500, 1400, 1280B인 경로에서 1500B로 시작했을 때 시도마다의 크기다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]의 화살표 오른쪽을 줄인 표기와, [2]의 "응답 41000의 주인" 줄을 역조회 결과와, [3]의 시도 1~3을 적어 둔 크기와 대조한다. <code>compress</code>의 결과는 파이썬의 <code>IPv6Address</code>로 검산한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>외부 포트만 같게 하면 동일 외부 주소에서 어떻게 충돌하는지 확인한다.</p>
+<ol>
+<li><code>ADDRESSES</code>에 <code>2001:db8:0:1:0:0:0:1</code>, <code>2001:db8:0:0:1:0:0:1</code>, <code>2001:db8:0:1:1:1:1:1</code>을 더한다. 실행 전에 줄인 표기를 예측하고, 0 그룹을 몇 개 생략했는지 기록한다. 앞의 두 주소를 모두 <code>2001:db8::1::1</code>로 쓰면 안 되는 이유를 적는다.</li>
+<li>외부 포트를 같게 만들어 충돌을 본다. <code>pick_port</code>의 <code>while port in used:</code>를 <code>while False:</code>로 바꾸고 실행해 역조회 줄을 기록한다. 이어서 <code>FLOWS</code>의 둘째 상대를 <code>"서버2"</code>로, <code>KEY_WITH_SERVER</code>를 <code>True</code>로 바꾸고 다시 기록한다.</li>
+<li><code>ICMP_ARRIVES</code>를 <code>False</code>로 바꿔 1500B 패킷의 시도를 기록하고, <code>PACKET</code>만 1000으로 줄여 다시 실행한다. 이름 해석과 연결은 되는데 큰 응답만 멈추는 까닭을 두 결과로 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>예제 매핑에서 외부 포트는 서로 달라야 반환 패킷을 분류할 수 있다.</p>
+<p>과제 1은 차례로 <code>2001:db8:0:1::1</code>(3개 생략), <code>2001:db8::1:0:0:1</code>(2개), <code>2001:db8:0:1:1:1:1:1</code>(0개)이다. 마지막은 0 그룹이 하나뿐이라 줄이지 않는다. 앞의 두 주소는 서로 다른데 <code>::</code>를 두 번 쓰면 같은 글자가 되어 원래 값을 되찾을 수 없다.</p>
+<p>과제 2의 첫 변경에서는 응답 41000의 주인이 <code>192.0.2.10:5000</code>과 <code>192.0.2.11:5000</code> 둘이 되어 "← 충돌"이 찍히고, 마지막에 <code>assert</code>가 실패한다. 상대를 서버2로 바꾸고 상대까지 함께 조회하면 키가 <code>(41000, '서버1')</code>과 <code>(41000, '서버2')</code>로 갈라져 포트가 같아도 통과한다. 필요한 조건은 포트가 다르다는 것이 아니라 역조회 키가 다르다는 것이다.</p>
+<p>과제 3에서 1500B는 다섯 번 모두 링크 2 앞에서 버려지고 "MTU 블랙홀"로 끝난다. 크기를 줄일 근거인 통보가 없기 때문이다. 1000B는 첫 시도에 도착한다. 연결을 맺는 패킷과 짧은 요청은 작아서 통과하고 본문이 실린 큰 패킷만 사라진다.</p>
+<p>이 모형은 매핑의 수명과 전송 프로토콜 구분, 통보에 걸리는 시간을 뺐다. 실제 변환기는 쓰지 않는 매핑을 일정 시간 뒤에 지운다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>주소 세 개의 예측과 결과, 충돌 전후의 역조회 줄, ICMP 통보가 있을 때와 없을 때의 시도 기록을 짧은 설명과 함께 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="유니캐스트·멀티캐스트 라우팅">← 11주차</a><a href="../week13/session2_lab.html" title="전송 서비스와 TCP 바이트 스트림">13주차 →</a></nav></div>
   <footer class="site-foot">

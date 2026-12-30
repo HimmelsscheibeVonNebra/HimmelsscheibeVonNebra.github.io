@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week01</span></h2>
-        
+        <p>1주차 · 성능식: CPU 시간 = 명령 수 × 평균 CPI ÷ 클록 주파수</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,18 +100,93 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">7줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def time_ns(instructions, cpi, frequency_ghz):</span>
+        <summary>lab.py <span class="muted src-lines">63줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · 성능식: CPU 시간 = 명령 수 × 평균 CPI ÷ 클록 주파수</span>
+<span class="ln">DESIGNS = {"A": (100, 2, 2), "B": (100, 1.5, 1)}               # 이름: (명령 수, 평균 CPI, GHz)</span>
+<span class="ln">MIX = {"산술": (50, 1), "적재": (30, 4), "분기": (20, 2)}      # 종류: (명령 수, CPI)</span>
+<span class="ln">FREQ_GHZ = 2</span>
+<span class="ln">ARITH_SCALE = 0.5                                              # 컴파일러가 산술 명령 수를 몇 배로 바꾸는가</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def time_ns(instructions, cpi, frequency_ghz):</span>
 <span class="ln">    return instructions * cpi / frequency_ghz</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def average_cpi(mix):                    # 실행 비율로 가중한 평균</span>
+<span class="ln">    total = sum(count for count, _ in mix.values())</span>
+<span class="ln">    return sum(count / total * cpi for count, cpi in mix.values())</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def count_cycles(mix):                   # 검산용: 명령을 하나씩 실행하며 사이클을 센다</span>
+<span class="ln">    clock = 0</span>
+<span class="ln">    for count, cpi in mix.values():</span>
+<span class="ln">        for _ in range(int(count)):</span>
+<span class="ln">            clock += cpi</span>
+<span class="ln">    return clock</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def speedup(old_ns, new_ns):</span>
+<span class="ln">    return old_ns / new_ns</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 두 설계의 CPU 시간")</span>
+<span class="ln">for name, (n, cpi, ghz) in DESIGNS.items():</span>
+<span class="ln">    print(f"  {name}: {n}개 × CPI {cpi} = {n * cpi:g}사이클, 주기 {1 / ghz:g} ns → {time_ns(n, cpi, ghz):g} ns")</span>
+<span class="ln">t_a, t_b = (time_ns(*DESIGNS[k]) for k in "AB")</span>
+<span class="ln">print(f"  A 에 대한 B 의 향상률 = {t_a:g}/{t_b:g} = {speedup(t_a, t_b):.3f}배")</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 명령 구성에서 평균 CPI 구하기")</span>
+<span class="ln">total = sum(count for count, _ in MIX.values())</span>
+<span class="ln">for kind, (count, cpi) in MIX.items():</span>
+<span class="ln">    print(f"  {kind}: 비율 {count / total:.2f} × CPI {cpi} = {count / total * cpi:.2f}")</span>
+<span class="ln">base = average_cpi(MIX)</span>
+<span class="ln">print(f"  평균 CPI = {base:.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 적재의 CPI 만 줄일 때")</span>
+<span class="ln">count, old_cpi = MIX["적재"]</span>
+<span class="ln">for new_cpi in range(old_cpi, -1, -1):</span>
+<span class="ln">    changed = average_cpi({**MIX, "적재": (count, new_cpi)})</span>
+<span class="ln">    print(f"  적재 CPI {new_cpi} → 평균 {changed:.2f}, 향상률 {base / changed:.2f}배")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[4] 산술 명령을 {ARITH_SCALE:g}배로 바꿀 때")</span>
+<span class="ln">new_mix = {**MIX, "산술": (MIX["산술"][0] * ARITH_SCALE, MIX["산술"][1])}</span>
+<span class="ln">times = []</span>
+<span class="ln">for label, mix in (("전", MIX), ("후", new_mix)):</span>
+<span class="ln">    n, cpi = sum(c for c, _ in mix.values()), average_cpi(mix)</span>
+<span class="ln">    times.append(time_ns(n, cpi, FREQ_GHZ))</span>
+<span class="ln">    print(f"  {label}: 명령 {n:g}개, 평균 CPI {cpi:.2f}, {times[-1]:.1f} ns, {1000 * FREQ_GHZ / cpi:.0f} MIPS")</span>
+<span class="ln">gain = speedup(*times)</span>
+<span class="ln">print(f"  향상률 {gain:.3f}배 (1보다 크면 빨라진 것)")</span>
 <span class="ln"> </span>
 <span class="ln">assert time_ns(100, 2, 2) == 100</span>
 <span class="ln">assert time_ns(100, 1.5, 1) == 150</span>
 <span class="ln">assert time_ns(60, 1.5, 1) == 90</span>
-<span class="ln">print("PASS CPI와 클록에 따른 CPU 시간")</span></code></pre>
+<span class="ln">assert abs(base * total - count_cycles(MIX)) &lt; 1e-9</span>
+<span class="ln">assert abs(gain - count_cycles(MIX) / count_cycles(new_mix)) &lt; 1e-9, "향상률이 사이클 수의 비와 다르다"</span>
+<span class="ln">print("PASS CPI와 클록에 따른 CPU 시간, 하나씩 센 사이클과 일치")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS CPI와 클록에 따른 CPU 시간</pre>
+        <pre class="output">[1] 두 설계의 CPU 시간
+  A: 100개 × CPI 2 = 200사이클, 주기 0.5 ns → 100 ns
+  B: 100개 × CPI 1.5 = 150사이클, 주기 1 ns → 150 ns
+  A 에 대한 B 의 향상률 = 100/150 = 0.667배
+[2] 명령 구성에서 평균 CPI 구하기
+  산술: 비율 0.50 × CPI 1 = 0.50
+  적재: 비율 0.30 × CPI 4 = 1.20
+  분기: 비율 0.20 × CPI 2 = 0.40
+  평균 CPI = 2.10
+[3] 적재의 CPI 만 줄일 때
+  적재 CPI 4 → 평균 2.10, 향상률 1.00배
+  적재 CPI 3 → 평균 1.80, 향상률 1.17배
+  적재 CPI 2 → 평균 1.50, 향상률 1.40배
+  적재 CPI 1 → 평균 1.20, 향상률 1.75배
+  적재 CPI 0 → 평균 0.90, 향상률 2.33배
+[4] 산술 명령을 0.5배로 바꿀 때
+  전: 명령 100개, 평균 CPI 2.10, 105.0 ns, 952 MIPS
+  후: 명령 75개, 평균 CPI 2.47, 92.5 ns, 811 MIPS
+  향상률 1.135배 (1보다 크면 빨라진 것)
+PASS CPI와 클록에 따른 CPU 시간, 하나씩 센 사이클과 일치</pre>
       </details>
     </div>
   </section>
@@ -127,16 +202,25 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><a href="session1_theory.html#판서-예제">판서 예제</a>를 먼저 손으로 검산하고 이 디렉터리에서 실행한다.</p>
+<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 두 설계 A, B 의 사이클 수와 CPU 시간을 손으로 구한다. 이어서 산술 50%(CPI 1), 적재 30%(CPI 4), 분기 20%(CPI 2)의 평균 CPI 를 종류별 기여로 나누어 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p><code>[1]</code> 의 100 ns 와 150 ns, <code>[2]</code> 의 기여 0.50, 1.20, 0.40 과 합 2.10 을 손계산과 대조한다. <code>[3]</code> 에서는 적재 CPI 가 0 이 되어도 향상률이 2.33배에서 멈추는 것을, <code>[4]</code> 에서는 시간이 105 ns 에서 92.5 ns 로 줄었는데 평균 CPI 는 커지고 MIPS 는 낮아지는 것을 확인한다. 이 모형은 종류별 CPI 를 고정된 수로 두지만 실제 프로세서의 CPI 는 캐시 미스와 명령 사이의 의존 관계에 따라 실행 중에 달라진다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>B의 명령 수를 60으로 줄이고 A에 대한 속도 향상률을 구한다. 조건을 바꾼 새 사례를 하나 만들고 코드 검사식으로 추가한다.</p>
+<ol>
+<li><code>DESIGNS</code> 에서 B 의 명령 수를 60 으로 줄이고 시간과 A 에 대한 향상률을 기록한다. 이어서 B 가 A 보다 느려지지 않는 가장 큰 명령 수를 식으로 구하고 그 값과 1 큰 값을 넣어 확인한다.</li>
+<li><code>MIX</code> 를 산술 <code>(60, 1)</code>, 적재 <code>(25, 3)</code>, 분기 <code>(15, 2)</code> 로 바꾼다. 평균 CPI, 적재 CPI 가 2 일 때의 향상률, 적재 CPI 가 0 일 때의 한계를 먼저 손으로 구하고 출력과 비교한다.</li>
+<li><code>MIX</code> 를 원래대로 되돌리고 <code>ARITH_SCALE</code> 을 3 으로 바꿔 필요 없는 산술 명령을 끼워 넣은 프로그램을 만든다. 평균 CPI, 시간, MIPS 를 기록한다. 그다음 <code>ARITH_SCALE</code> 을 0.5 로 되돌리고 <code>gain = speedup(*times)</code> 를 <code>gain = average_cpi(MIX) / average_cpi(new_mix)</code> 로 바꿔 실행한다. 무엇이 실패하는지, 왜 CPI 의 비로는 향상률을 구할 수 없는지 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>B는 90ns, A 대비 향상률은 100/90 ≈ 1.11배다.</p>
+<ol>
+<li>B 는 90 ns 이고 향상률은 100/90, 약 1.111배다. <code>n × 1.5 ≤ 100</code> 이어야 하므로 n 은 66 까지다. 66 이면 99 ns(1.010배), 67 이면 100.5 ns(0.995배)다.</li>
+<li>기여는 0.60, 0.75, 0.30 이고 평균은 1.65 다. 적재 CPI 가 2 이면 평균 1.40, 향상률 1.18배, 0 이면 평균 0.90, 향상률 1.83배다. 적재가 차지하는 몫이 1.20 에서 0.75 로 작아져 한계도 2.33배보다 낮다.</li>
+<li><code>ARITH_SCALE = 3</code> 이면 명령이 200개가 되어 평균 CPI 는 2.10 에서 1.55 로, MIPS 는 952 에서 1290 으로 좋아 보이지만 시간은 105 ns 에서 155 ns 로 늘어 향상률이 0.677배다. <code>gain</code> 을 CPI 의 비로 바꾸면 0.851배가 나와 마지막 <code>assert</code> 가 실패한다. 실제 향상률은 1.135배다. 명령 수가 100개에서 75개로 달라졌으므로 CPI 의 비만으로는 시간의 비가 되지 않는다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<p>손계산 또는 논증, 변형 사례의 코드와 실행 결과를 제출한다.</p>
+<p>두 설계와 명령 구성의 손계산, 과제별 변경 내용과 출력, 3번에서 <code>assert</code> 가 실패한 이유를 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="RISC-V 명령어와 피연산자">2주차 →</a></nav></div>
   <footer class="site-foot">

@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week10</span></h2>
-        
+        <p>10주차 · TTL 추적, IPv4 단편화와 복원, 헤더 체크섬</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,19 +104,111 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">8줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">77줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · TTL 추적, IPv4 단편화와 복원, 헤더 체크섬</span>
+<span class="ln">ROUTERS, TTLS = 2, [1, 2, 3]              # 경로의 라우터 수, 시험할 초기 TTL</span>
+<span class="ln">LENGTH, HEADER = 4000, 20                 # 원래 패킷의 전체 길이와 헤더 (B)</span>
+<span class="ln">MTUS = [1500, 620]                        # 차례로 지나는 링크의 MTU (B)</span>
+<span class="ln">LOST = None                               # 잃어버릴 단편의 번호 (0부터, 없으면 None)</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">def outcome(ttl, routers): return ('drop', ttl) if ttl &lt;= routers else ('arrive', ttl - routers)</span>
-<span class="ln">check([outcome(ttl, 2) for ttl in (1, 2, 3)], [('drop', 1), ('drop', 2), ('arrive', 1)])</span></code></pre>
+<span class="ln">def outcome(ttl, routers):</span>
+<span class="ln">    return ("drop", ttl) if ttl &lt;= routers else ("arrive", ttl - routers)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def trace(ttl, routers):                  # 라우터마다 1 씩 줄이며 따라간다</span>
+<span class="ln">    log = []</span>
+<span class="ln">    for hop in range(1, routers + 1):</span>
+<span class="ln">        ttl -= 1</span>
+<span class="ln">        log.append(f"R{hop}:{ttl}")</span>
+<span class="ln">        if ttl == 0:</span>
+<span class="ln">            return log, ("drop", hop)</span>
+<span class="ln">    return log, ("arrive", ttl)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"라우터 {ROUTERS}대를 지나는 TTL")</span>
+<span class="ln">for ttl in TTLS:</span>
+<span class="ln">    log, result = trace(ttl, ROUTERS)</span>
+<span class="ln">    text = f"R{result[1]} 에서 폐기, ICMP 시간 초과" if result[0] == "drop" else f"도착, 남은 TTL {result[1]}"</span>
+<span class="ln">    print(f"  초기 {ttl}: {' '.join(log)} → {text}")</span>
+<span class="ln">    assert result == outcome(ttl, ROUTERS)      # 한 홉씩 추적한 결과와 식이 같다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fragment(piece, mtu):                 # 조각 = (오프셋(8B 단위), 데이터 길이, MF)</span>
+<span class="ln">    offset, size, more = piece</span>
+<span class="ln">    if size + HEADER &lt;= mtu:</span>
+<span class="ln">        return [piece]</span>
+<span class="ln">    unit = (mtu - HEADER) // 8 * 8        # 마지막이 아닌 단편의 데이터는 8의 배수</span>
+<span class="ln">    return [(offset + start // 8, min(unit, size - start), 1 if start + unit &lt; size else more)</span>
+<span class="ln">            for start in range(0, size, unit)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def reassemble(pieces):                   # 0 부터 MF=0 조각의 끝까지 빈틈이 없어야 한다</span>
+<span class="ln">    end = next((o * 8 + size for o, size, more in pieces if more == 0), None)</span>
+<span class="ln">    covered = 0</span>
+<span class="ln">    for offset, size, _ in sorted(pieces):</span>
+<span class="ln">        if offset * 8 != covered:</span>
+<span class="ln">            return f"미완성: 바이트 {covered} 부터 와야 하는데 다음 단편은 {offset * 8} 부터다"</span>
+<span class="ln">        covered += size</span>
+<span class="ln">    return f"완성: {covered}B" if covered == end else f"미완성: 받은 끝 {covered}B, 마지막 단편 없음"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n전체 {LENGTH}B 패킷의 단편화")</span>
+<span class="ln">pieces = [(0, LENGTH - HEADER, 0)]</span>
+<span class="ln">for mtu in MTUS:</span>
+<span class="ln">    pieces = [part for piece in pieces for part in fragment(piece, mtu)]</span>
+<span class="ln">    print(f"  MTU {mtu}B 뒤: {len(pieces)}개")</span>
+<span class="ln">    for i, (offset, size, more) in enumerate(pieces):</span>
+<span class="ln">        print(f"    {i}: 오프셋 {offset:3d} (바이트 {offset * 8:4d}~{offset * 8 + size - 1:4d}) 데이터 {size:4d}B MF={more}")</span>
+<span class="ln">    assert all(size + HEADER &lt;= mtu for _, size, _ in pieces)</span>
+<span class="ln">assert sum(size for _, size, _ in pieces) == LENGTH - HEADER and [m for *_, m in pieces].count(0) == 1</span>
+<span class="ln">received = [p for i, p in enumerate(pieces) if i != LOST]</span>
+<span class="ln">print(f"  수신한 단편 {len(received)}개를 거꾸로 받아 복원 → {reassemble(received[::-1])}")</span>
+<span class="ln">print(f"  단편마다 1% 를 잃으면 모두 도착할 확률 {0.99 ** len(pieces):.1%}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def checksum(words):                      # 16비트 1의 보수 합을 뒤집는다</span>
+<span class="ln">    total = sum(words)</span>
+<span class="ln">    while total &gt;&gt; 16:</span>
+<span class="ln">        total = (total &amp; 0xFFFF) + (total &gt;&gt; 16)</span>
+<span class="ln">    return total ^ 0xFFFF</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def header(ttl, check=0):                 # 길이 4000, TCP(6), 192.0.2.10 → 198.51.100.7</span>
+<span class="ln">    return [0x4500, 4000, 0x1234, 0, ttl &lt;&lt; 8 | 6, check, 0xC000, 0x020A, 0xC633, 0x6407]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("\n헤더 체크섬: " + ", ".join(f"TTL {t} → 0x{checksum(header(t)):04x}" for t in (64, 63, 62)))</span>
+<span class="ln">assert all(checksum(header(t, checksum(header(t)))) == 0 for t in (64, 63, 62))     # 수신자의 검사</span>
+<span class="ln">assert [outcome(ttl, 2) for ttl in (1, 2, 3)] == [("drop", 1), ("drop", 2), ("arrive", 1)]</span>
+<span class="ln">print(f"PASS TTL {len(TTLS)}가지를 추적하고, 단편 {len(pieces)}개의 오프셋과 체크섬을 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS [('drop', 1), ('drop', 2), ('arrive', 1)]</pre>
+        <pre class="output">라우터 2대를 지나는 TTL
+  초기 1: R1:0 → R1 에서 폐기, ICMP 시간 초과
+  초기 2: R1:1 R2:0 → R2 에서 폐기, ICMP 시간 초과
+  초기 3: R1:2 R2:1 → 도착, 남은 TTL 1
+
+전체 4000B 패킷의 단편화
+  MTU 1500B 뒤: 3개
+    0: 오프셋   0 (바이트    0~1479) 데이터 1480B MF=1
+    1: 오프셋 185 (바이트 1480~2959) 데이터 1480B MF=1
+    2: 오프셋 370 (바이트 2960~3979) 데이터 1020B MF=0
+  MTU 620B 뒤: 8개
+    0: 오프셋   0 (바이트    0~ 599) 데이터  600B MF=1
+    1: 오프셋  75 (바이트  600~1199) 데이터  600B MF=1
+    2: 오프셋 150 (바이트 1200~1479) 데이터  280B MF=1
+    3: 오프셋 185 (바이트 1480~2079) 데이터  600B MF=1
+    4: 오프셋 260 (바이트 2080~2679) 데이터  600B MF=1
+    5: 오프셋 335 (바이트 2680~2959) 데이터  280B MF=1
+    6: 오프셋 370 (바이트 2960~3559) 데이터  600B MF=1
+    7: 오프셋 445 (바이트 3560~3979) 데이터  420B MF=0
+  수신한 단편 8개를 거꾸로 받아 복원 → 완성: 3980B
+  단편마다 1% 를 잃으면 모두 도착할 확률 92.3%
+
+헤더 체크섬: TTL 64 → 0x6cdf, TTL 63 → 0x6ddf, TTL 62 → 0x6edf
+PASS TTL 3가지를 추적하고, 단편 8개의 오프셋과 체크섬을 확인했다</pre>
       </details>
     </div>
   </section>
@@ -132,20 +224,26 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>라우터 두 대를 지나는 패킷의 TTL을 추적한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>라우터 두 대를 지나는 패킷의 TTL을 추적한다. 초기 TTL이 2일 때 각 라우터를 지난 뒤의 값을 먼저 적는다. 이어 전체 길이 4000B인 패킷이 MTU 1500B인 링크를 만날 때 단편별 데이터 길이, 오프셋, MF를 손으로 구한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>첫 표의 <code>R1:1 R2:0</code> 과 "MTU 1500B 뒤" 세 줄의 오프셋 0, 185, 370을 대조한다. 체크섬 줄에서는 TTL이 1 줄 때 값이 0x0100만큼 느는지 본다. 이 모형은 라우터가 언제나 ICMP를 보낸다고 가정하지만, 실제 라우터는 응답을 제한하거나 보내지 않을 수 있어 경로 관측에 빈 홉이 나타나기도 한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>초기 TTL 1, 2, 3에서 관측 결과를 비교한다.</p>
+<ol>
+<li>초기 TTL 1, 2, 3에서 관측 결과를 비교한다. 이어 <code>ROUTERS, TTLS = 5, [4, 5, 6]</code> 으로 바꿔 폐기되는 라우터와 도착에 필요한 최소 TTL을 기록한다.</li>
+<li><code>LENGTH, HEADER = 3000, 20</code>, <code>MTUS = [1000]</code> 으로 바꿔 단편별 데이터, 오프셋, MF를 손 계산과 비교한다. 처음 값으로 되돌린 뒤 <code>MTUS = [620]</code> 으로 바꿔, 두 번 나눌 때와 단편 수 및 모두 도착할 확률을 비교한다.</li>
+<li>처음 값에서 <code>LOST = 3</code> 과 <code>LOST = 7</code> 을 차례로 실행해 복원 결과를 기록한다. <code>LOST</code> 를 되돌리고 <code>fragment</code> 의 <code>(mtu - HEADER) // 8 * 8</code> 을 <code>(mtu - HEADER)</code> 로, <code>MTUS</code> 를 <code>[1000]</code> 으로 바꿔 하나도 잃지 않았는데 왜 복원에 실패하는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>1과 2는 각 라우터에서 폐기되고 3은 목적지에 도달한다.</p>
+<p>1과 2는 각 라우터에서 폐기되고 3은 목적지에 도달한다. 도착했을 때 남은 TTL은 1이다. 라우터가 5대이면 4는 R4, 5는 R5에서 폐기되고 6부터 도착한다. 폐기되는 위치를 TTL로 정할 수 있으므로, 응답한 라우터의 주소를 모으면 경로를 관측할 수 있다.</p>
+<p>3000B 패킷의 단편은 데이터 976, 976, 976, 52B, 오프셋 0, 122, 244, 366, MF 1, 1, 1, 0이다. 980B를 다 쓰지 않는 까닭은 980이 8의 배수가 아니기 때문이다. 4000B 패킷은 1500B와 620B를 차례로 지나면 8개, 처음부터 620B에 맞추면 7개이고, 단편마다 1%를 잃을 때 모두 도착할 확률은 92.3%와 93.2%다.</p>
+<p>3번 단편을 잃으면 "바이트 1480 부터 와야 하는데 다음 단편은 2080 부터다"가 나온다. 7번을 잃으면 받은 부분에는 틈이 없지만 MF=0인 단편이 없어 끝을 알 수 없다. 어느 쪽이든 나머지 7개도 쓸 수 없고, IP는 빠진 단편만 다시 보내지 않는다.</p>
+<p>8의 배수 규칙을 없애면 첫 단편은 980B인데 둘째의 오프셋은 980÷8을 내린 122라서 바이트 976을 가리킨다. 그래서 "바이트 980 부터 와야 하는데 다음 단편은 976 부터다"로 실패한다. 기본 MTU 1500과 620에서는 1480과 600이 이미 8의 배수라 같은 잘못이 드러나지 않는다. 이 경우 <code>assert</code> 는 멈추지 않고 PASS가 나오므로, 복원 줄을 직접 읽어야 한다.</p>
 <h2 id="제출물">제출물</h2>
 <ul>
 <li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
+<li>단편 표와 복원에 실패한 세 경우의 원인에 대한 짧은 설명</li>
 </ul>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="IPv4 주소와 포워딩">← 9주차</a><a href="../week11/session2_lab.html" title="유니캐스트·멀티캐스트 라우팅">11주차 →</a></nav></div>

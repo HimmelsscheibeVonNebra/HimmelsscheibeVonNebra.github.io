@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week22</span></h2>
-        
+        <p>22주차 · 성공률과 중앙값, 타임아웃의 영향, 표본 수, 측정 방식의 차이</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,29 +104,102 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">11줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
-<span class="ln"> </span>
-<span class="ln"> </span>
+        <summary>lab.py <span class="muted src-lines">68줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 22주차 · 성공률과 중앙값, 타임아웃의 영향, 표본 수, 측정 방식의 차이</span>
+<span class="ln">from itertools import product</span>
 <span class="ln">from statistics import median</span>
-<span class="ln">values = [12, 16, None, 14]</span>
+<span class="ln"> </span>
+<span class="ln">values = [12, 16, None, 14]                     # 완료 시간(ms), None 은 시간 초과</span>
+<span class="ln">EXTRA_TIMEOUTS = 1                              # 뒤에 더할 시간 초과 건수</span>
+<span class="ln">SERVICE = [12, 14, 16, 80, 90]                  # 타임아웃이 없을 때의 응답 시간(ms)</span>
+<span class="ln">TIMEOUTS = [100, 50]</span>
+<span class="ln">STALL, TOTAL, GAP, SLOW = 1000, 10000, 10, 100  # 멈춘 시간, 측정 시간, 요청 간격, 느림의 기준(ms)</span>
+<span class="ln">OVER = float("inf")                             # 시간 초과는 어떤 값보다 크다고 둔다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def summary(records):</span>
+<span class="ln">    successful = [value for value in records if value is not None]</span>
+<span class="ln">    rate = len(successful) / len(records)</span>
+<span class="ln">    whole = median([OVER if value is None else value for value in records])</span>
+<span class="ln">    return len(successful), rate, median(successful) if successful else None, whole</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def show(value):</span>
+<span class="ln">    return "없음" if value is None else "초과" if value == OVER else f"{value:g}ms"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def report(title, records):</span>
+<span class="ln">    count, rate, middle, whole = summary(records)</span>
+<span class="ln">    print(f"  {title}: 성공 {count}/{len(records)} = {rate:.0%}, 성공 중앙값 {show(middle)}, 전체 중앙값 {show(whole)}")</span>
+<span class="ln">    return count, rate, middle, whole</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def covered(n):                                 # 표본이 참 중앙값의 양쪽에 모두 있는 경우를 센다</span>
+<span class="ln">    return sum(len(set(sides)) == 2 for sides in product((0, 1), repeat=n)) / 2 ** n</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def waits(send_times):                          # 멈춘 동안 보낸 요청은 멈춤이 끝날 때까지 기다린다</span>
+<span class="ln">    return [max(0, STALL - t) for t in send_times]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 기록 {values}")</span>
+<span class="ln">print(f"  성공한 값을 정렬: {sorted(v for v in values if v is not None)}")</span>
+<span class="ln">base = report("처음", values)</span>
+<span class="ln">more = report(f"시간 초과 {EXTRA_TIMEOUTS}건 추가", values + [None] * EXTRA_TIMEOUTS)</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] 같은 서비스 {SERVICE} 에 타임아웃만 바꾸기")</span>
+<span class="ln">results = {limit: report(f"타임아웃 {limit}ms", [v if v &lt;= limit else None for v in SERVICE]) for limit in TIMEOUTS}</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 표본의 최솟값과 최댓값 사이에 참 중앙값이 있을 확률")</span>
+<span class="ln">for n in range(3, 8):</span>
+<span class="ln">    print(f"  표본 {n}개: {covered(n):.3%}")</span>
+<span class="ln">    assert covered(n) == 1 - 2 / 2 ** n         # 모든 경우를 센 값과 식의 비교</span>
+<span class="ln">enough = next(n for n in range(2, 12) if covered(n) &gt;= 0.95)</span>
+<span class="ln">print(f"  95% 이상이 되는 가장 작은 표본 수: {enough}개")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[4] {TOTAL // 1000}초 중 처음 {STALL}ms 동안 멈춘 서비스, 대기가 {SLOW}ms 보다 길면 느림")</span>
+<span class="ln">closed = waits([0] + list(range(STALL, TOTAL, GAP)))        # 응답을 받은 뒤에 다음 요청을 보낸다</span>
+<span class="ln">opened = waits(range(0, TOTAL, GAP))                        # 정해진 시각마다 보낸다</span>
+<span class="ln">slow = []</span>
+<span class="ln">for title, w in (("응답 뒤에 보내는 측정기", closed), ("일정한 간격의 사용자", opened)):</span>
+<span class="ln">    slow.append(sum(x &gt; SLOW for x in w))</span>
+<span class="ln">    print(f"  {title}: {len(w)}건 중 {slow[-1]}건 느림 ({slow[-1] / len(w):.1%})")</span>
+<span class="ln"> </span>
 <span class="ln">successful = [value for value in values if value is not None]</span>
-<span class="ln">check((len(successful), median(successful)), (3, 14))</span>
-<span class="ln">check(len(successful) / (len(values) + 1), .6)</span></code></pre>
+<span class="ln">assert (len(successful), median(successful)) == (3, 14)</span>
+<span class="ln">assert len(successful) / (len(values) + 1) == .6</span>
+<span class="ln">assert base[2] == more[2] and more[1] &lt;= base[1]            # 성공 중앙값은 그대로, 성공률만 내려간다</span>
+<span class="ln">assert slow[1] == max(0, -(-(STALL - SLOW) // GAP))         # 멈춤이 SLOW 넘게 남은 시각의 수</span>
+<span class="ln">wholes = {r[3] for r in results.values()}</span>
+<span class="ln">assert len(wholes) == 1, "전체 중앙값이 시간 초과 구간에 들어갔다"</span>
+<span class="ln">print(f"PASS 성공 {base[0]}건, 중앙값 {show(base[2])}, 성공률 {base[1]:.0%} → {more[1]:.0%}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS (3, 14)
-PASS 0.6</pre>
+        <pre class="output">[1] 기록 [12, 16, None, 14]
+  성공한 값을 정렬: [12, 14, 16]
+  처음: 성공 3/4 = 75%, 성공 중앙값 14ms, 전체 중앙값 15ms
+  시간 초과 1건 추가: 성공 3/5 = 60%, 성공 중앙값 14ms, 전체 중앙값 16ms
+[2] 같은 서비스 [12, 14, 16, 80, 90] 에 타임아웃만 바꾸기
+  타임아웃 100ms: 성공 5/5 = 100%, 성공 중앙값 16ms, 전체 중앙값 16ms
+  타임아웃 50ms: 성공 3/5 = 60%, 성공 중앙값 14ms, 전체 중앙값 16ms
+[3] 표본의 최솟값과 최댓값 사이에 참 중앙값이 있을 확률
+  표본 3개: 75.000%
+  표본 4개: 87.500%
+  표본 5개: 93.750%
+  표본 6개: 96.875%
+  표본 7개: 98.438%
+  95% 이상이 되는 가장 작은 표본 수: 6개
+[4] 10초 중 처음 1000ms 동안 멈춘 서비스, 대기가 100ms 보다 길면 느림
+  응답 뒤에 보내는 측정기: 901건 중 1건 느림 (0.1%)
+  일정한 간격의 사용자: 1000건 중 90건 느림 (9.0%)
+PASS 성공 3건, 중앙값 14ms, 성공률 75% → 60%</pre>
       </details>
     </div>
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a><a href="#평가-기준">평가 기준</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -136,27 +209,61 @@ PASS 0.6</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>합성 기록의 성공 건수와 중앙값을 구한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>기록 12, 16, 시간 초과, 14ms에서 성공 건수, 성공률, 성공한 요청의 중앙값을 구한다. 시간 초과가 1건 추가될 때 두 지표가 어떻게 되는지도 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]에서 성공 중앙값이 두 줄 모두 14ms이고 성공률만 75%에서 60%로 내려가는지 대조한다. [2]는 같은 서비스에 타임아웃만 바꾼 결과, [3]은 표본 수와 중앙값의 신뢰, [4]는 같은 장애를 두 방식으로 잰 결과다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>시간 초과가 1건 추가될 때 두 지표를 다시 계산한다.</p>
+<ol>
+<li>시간 초과를 더 추가한다. <code>EXTRA_TIMEOUTS</code>를 2, 3으로 바꿔 성공률, 성공 중앙값, 전체 중앙값을 다시 계산하고 기록한다. 전체 중앙값은 시간 초과를 어떤 값보다 크다고 두고 구한 것이다.</li>
+<li><code>STALL</code>을 3000으로 바꿔 두 측정 방식의 느린 비율을 기록한다. 발표에서 자신의 측정기가 어느 쪽인지 밝히고, 다른 쪽이라면 결과가 어떻게 달라질지 쓴다.</li>
+<li><code>TIMEOUTS</code>를 <code>[100, 85, 50, 15]</code>로 바꾼다. 타임아웃이 줄어들 때 성공 중앙값과 전체 중앙값을 표로 적고, 어느 지점에서 전체 중앙값도 쓸 수 없게 되는지와 그 이유를 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>성공 중앙값은 같고 성공률은 내려간다.</p>
+<p>과제 1에서 성공 중앙값은 14ms로 같고 성공률은 3/6=50%, 3/7=43%로 내려간다. 전체 중앙값은 두 경우 모두 "초과"다. 성공한 요청의 중앙값만 보고하면 실패가 아무리 늘어도 숫자가 변하지 않는다.</p>
+<p>과제 2에서 응답 뒤에 보내는 측정기는 701건 중 1건으로 0.1%, 일정한 간격의 사용자는 1000건 중 290건으로 29.0%다. 멈춘 시간이 1초에서 3초로 늘었는데 앞의 방식은 여전히 0.1%라고 답한다. 멈춘 동안 새 요청을 보내지 않았기 때문이다.</p>
+<p>과제 3의 결과는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>타임아웃</th>
+<th>성공률</th>
+<th>성공 중앙값</th>
+<th>전체 중앙값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100ms</td>
+<td>100%</td>
+<td>16ms</td>
+<td>16ms</td>
+</tr>
+<tr>
+<td>85ms</td>
+<td>80%</td>
+<td>15ms</td>
+<td>16ms</td>
+</tr>
+<tr>
+<td>50ms</td>
+<td>60%</td>
+<td>14ms</td>
+<td>16ms</td>
+</tr>
+<tr>
+<td>15ms</td>
+<td>40%</td>
+<td>13ms</td>
+<td>초과</td>
+</tr>
+</tbody>
+</table></div>
+<p>서비스는 그대로인데 타임아웃을 줄일수록 성공 중앙값은 좋아 보인다. 전체 중앙값은 16ms를 지키다가, 실패가 절반을 넘는 15ms에서 가운데 값 자체가 시간 초과가 되어 <code>assert</code>가 실패한다. 이때는 중앙값이 15ms보다 크다는 것까지만 말할 수 있다.</p>
+<p>이 모형은 멈춤이 끝나면 밀린 요청이 한꺼번에 처리된다고 둔다. 실제 서비스는 밀린 요청을 차례로 처리하므로 멈춤 뒤에도 느린 구간이 이어진다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
-<h2 id="평가-기준">평가 기준</h2>
-<ul>
-<li>문제에 맞는 식이나 모델을 선택하고 가정을 설명한다.</li>
-<li>계산·실행의 중간 결과로 결론을 뒷받침한다.</li>
-<li>다른 사람이 같은 입력으로 결과를 재현할 수 있도록 기록한다.</li>
-</ul>
+<p>입력 조건, 예상 결과, 실행 결과를 담은 표와 자신의 프로젝트 지표(성공률, 중앙값, 표본 수, 측정 방식)를 제출한다. 발표는 문제에 맞는 식이나 모델을 골라 가정을 설명하는지, 중간 결과로 결론을 뒷받침하는지, 다른 사람이 같은 입력으로 결과를 재현할 수 있게 기록했는지로 평가한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week21/session2_lab.html" title="종합 프로젝트 실습">← 21주차</a></nav></div>
   <footer class="site-foot">

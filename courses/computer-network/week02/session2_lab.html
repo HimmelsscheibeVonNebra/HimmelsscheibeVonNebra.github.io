@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week02</span></h2>
-        
+        <p>2주차 · 캡슐화: 계층마다 헤더를 붙이고 다시 벗긴다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,23 +104,98 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">10줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 · 캡슐화: 계층마다 헤더를 붙이고 다시 벗긴다</span>
+<span class="ln">PAYLOAD = 100                              # 계층별로 추적할 응용 데이터 (B)</span>
+<span class="ln">SIZES = [0, 1, 6, 7, 10, 50, 100, 536, 1000]</span>
+<span class="ln">TOTAL = 1_000_000                          # 나누어 보낼 전체 데이터 (B)</span>
+<span class="ln">ETH, IP, TCP, FCS, MIN = 14, 20, 20, 4, 46  # 헤더, FCS, 이더넷 최소 페이로드 (B)</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">def frame(payload): return 14 + max(46, 20 + 20 + payload) + 4</span>
-<span class="ln">check(frame(100), 158)</span>
-<span class="ln">check(frame(0), 64)</span>
-<span class="ln">check(frame(10), 68)</span></code></pre>
+<span class="ln">def frame(payload):</span>
+<span class="ln">    return ETH + max(MIN, IP + TCP + payload) + FCS</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def encapsulate(data):                     # 실제 바이트열을 만든다. IP 헤더의 2~3번 바이트가 전체 길이다</span>
+<span class="ln">    segment = b"T" * TCP + data</span>
+<span class="ln">    length = IP + len(segment)</span>
+<span class="ln">    packet = b"I" * 2 + length.to_bytes(2, "big") + b"I" * (IP - 4) + segment</span>
+<span class="ln">    padding = b"\0" * max(0, MIN - len(packet))</span>
+<span class="ln">    return b"E" * ETH + packet + padding + b"F" * FCS</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def decapsulate(raw):                      # 링크 계층은 패딩을 모르고, IP 가 전체 길이로 잘라 낸다</span>
+<span class="ln">    body = raw[ETH:-FCS]</span>
+<span class="ln">    length = int.from_bytes(body[2:4], "big")</span>
+<span class="ln">    packet = body[:length]</span>
+<span class="ln">    return packet[IP + TCP:]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"응용 데이터 {PAYLOAD}B 의 캡슐화")</span>
+<span class="ln">size = PAYLOAD</span>
+<span class="ln">print(f"  응용 데이터             {size:5d}B")</span>
+<span class="ln">for name, extra in [("TCP 헤더     → 세그먼트", TCP), ("IPv4 헤더    → 패킷", IP)]:</span>
+<span class="ln">    size += extra</span>
+<span class="ln">    print(f"  +{extra:3d}B {name} {size:5d}B")</span>
+<span class="ln">pad = max(0, MIN - size)</span>
+<span class="ln">print(f"  +{pad:3d}B 패딩")</span>
+<span class="ln">size += pad + ETH + FCS</span>
+<span class="ln">print(f"  +{ETH + FCS:3d}B 이더넷 헤더와 FCS → 프레임 {size}B")</span>
+<span class="ln">assert size == frame(PAYLOAD)</span>
+<span class="ln"> </span>
+<span class="ln">print("\n데이터  IP 길이  패딩  프레임   효율   복원")</span>
+<span class="ln">for p in SIZES:</span>
+<span class="ln">    data = bytes(65 + i % 26 for i in range(p))</span>
+<span class="ln">    raw = encapsulate(data)</span>
+<span class="ln">    restored = decapsulate(raw)</span>
+<span class="ln">    print(f"{p:5d} {IP + TCP + p:7d} {max(0, MIN - IP - TCP - p):6d} {len(raw):7d} {p / len(raw):7.1%} {len(restored):5d}B")</span>
+<span class="ln">    assert len(raw) == frame(p)            # 식과 실제 바이트 수가 같다</span>
+<span class="ln">    assert restored == data, f"{p}B 를 보냈는데 {len(restored)}B 를 복원했다"</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n{TOTAL}B 를 나누어 보내기")</span>
+<span class="ln">for chunk in (100, 1000, 1460):</span>
+<span class="ln">    full, rest = divmod(TOTAL, chunk)</span>
+<span class="ln">    total = full * frame(chunk) + (frame(rest) if rest else 0)</span>
+<span class="ln">    print(f"  {chunk:4d}B 씩: 프레임 {full + (rest &gt; 0):5d}개, 합계 {total}B, 효율 {TOTAL / total:.1%}")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n링크 3개를 지나는 동안 (라우터 2대)")</span>
+<span class="ln">hops = ["송신자", "라우터1", "라우터2", "수신자"]</span>
+<span class="ln">for i in range(3):</span>
+<span class="ln">    print(f"  링크 {i + 1}: MAC {hops[i]} → {hops[i + 1]}, IP 송신자 → 수신자, TTL {64 - i}")</span>
+<span class="ln"> </span>
+<span class="ln">assert (frame(100), frame(0), frame(10)) == (158, 64, 68)</span>
+<span class="ln">print(f"PASS 데이터 {PAYLOAD}B 는 프레임 {size}B 가 되고, 전체 길이 필드로 패딩을 떼어 냈다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 158
-PASS 64
-PASS 68</pre>
+        <pre class="output">응용 데이터 100B 의 캡슐화
+  응용 데이터               100B
+  + 20B TCP 헤더     → 세그먼트   120B
+  + 20B IPv4 헤더    → 패킷   140B
+  +  0B 패딩
+  + 18B 이더넷 헤더와 FCS → 프레임 158B
+
+데이터  IP 길이  패딩  프레임   효율   복원
+    0      40      6      64    0.0%     0B
+    1      41      5      64    1.6%     1B
+    6      46      0      64    9.4%     6B
+    7      47      0      65   10.8%     7B
+   10      50      0      68   14.7%    10B
+   50      90      0     108   46.3%    50B
+  100     140      0     158   63.3%   100B
+  536     576      0     594   90.2%   536B
+ 1000    1040      0    1058   94.5%  1000B
+
+1000000B 를 나누어 보내기
+   100B 씩: 프레임 10000개, 합계 1580000B, 효율 63.3%
+  1000B 씩: 프레임  1000개, 합계 1058000B, 효율 94.5%
+  1460B 씩: 프레임   685개, 합계 1039730B, 효율 96.2%
+
+링크 3개를 지나는 동안 (라우터 2대)
+  링크 1: MAC 송신자 → 라우터1, IP 송신자 → 수신자, TTL 64
+  링크 2: MAC 라우터1 → 라우터2, IP 송신자 → 수신자, TTL 63
+  링크 3: MAC 라우터2 → 수신자, IP 송신자 → 수신자, TTL 62
+PASS 데이터 100B 는 프레임 158B 가 되고, 전체 길이 필드로 패딩을 떼어 냈다</pre>
       </details>
     </div>
   </section>
@@ -136,20 +211,25 @@ PASS 68</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>100바이트 데이터의 프레임 길이를 구한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>100바이트 데이터의 프레임 길이를 구한다. TCP, IPv4, 이더넷 순서로 헤더를 더하며 세그먼트, 패킷, 프레임의 길이를 손으로 적는다. 데이터가 0B, 6B, 7B일 때 패딩이 몇 바이트인지도 예상한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>첫 표의 120B, 140B, 158B를 손 계산과 대조한다. 둘째 표에서는 "패딩"과 "복원" 열을 본다. <code>lab.py</code> 는 실제로 바이트열을 만들고 다시 벗겨서 보낸 데이터가 그대로 나오는지 검사한다. 헤더 안은 전체 길이 필드만 진짜 값이고 나머지는 채움 문자라는 점이 실제 프레임과 다르다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>데이터가 10바이트일 때도 계산하고 최소 프레임 길이를 설명한다.</p>
+<ol>
+<li><code>PAYLOAD = 10</code> 으로 바꿔 데이터가 10바이트일 때도 계층별 길이를 계산하고, 패딩이 왜 0인지와 최소 프레임 길이가 왜 64B인지 설명한다. 이어 <code>SIZES</code> 를 <code>[521, 522, 523, 1460]</code> 으로 바꿔 프레임 길이를 기록하고, 효율이 90% 이상이 되는 가장 작은 크기를 분수로 확인한다.</li>
+<li>TCP 옵션이 12B 붙은 경우를 본다. <code>ETH, IP, TCP, FCS, MIN</code> 줄에서 TCP 값을 20에서 32로 바꾸고, 100B 프레임의 길이와 100만 바이트를 100B씩 보낼 때의 합계를 기록한다. 마지막 <code>assert</code> 가 왜 멈추는지도 쓴다.</li>
+<li><code>decapsulate</code> 의 <code>packet = body[:length]</code> 를 <code>packet = body</code> 로 바꿔 전체 길이 필드를 무시한다. 어떤 크기에서 무엇이 잘못되는지 기록하고, 큰 데이터에서는 왜 이 잘못이 드러나지 않는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>158바이트와 68바이트다. 이더넷의 최소 페이로드는 46바이트다.</p>
+<p>데이터 100B와 10B의 프레임은 158바이트와 68바이트다. 이더넷의 최소 페이로드는 46바이트이고 10B 데이터의 IP 패킷은 50B라서 패딩이 필요 없다. 최소 프레임은 14+46+4=64B다. 521, 522, 523B의 프레임은 579, 580, 581B다. 셋 다 90.0%로 표시되지만 522/580이 정확히 0.9이고 521/579는 그보다 조금 작으므로 답은 522B다.</p>
+<p>TCP 헤더가 32B이면 100B 프레임은 170B이고 효율은 58.8%다. 100B씩 나눈 합계는 1580000B에서 1700000B로 늘지만 1000B씩이면 1058000B에서 1070000B로만 는다. 마지막 <code>assert</code> 는 옵션 없는 헤더의 값 158, 64, 68을 검사하므로 실패하는 것이 맞다. 데이터가 0B여도 IP 패킷이 52B가 되어 패딩이 사라진 것도 확인한다.</p>
+<p>전체 길이를 무시하면 첫 줄인 0B에서 "0B 를 보냈는데 6B 를 복원했다"며 멈춘다. 붙어 있던 패딩 6B를 데이터로 착각한 것이다. 데이터가 6B 이상이면 패딩이 없어 결과가 우연히 맞는다. 작은 데이터를 시험하지 않으면 찾기 어려운 잘못이다.</p>
 <h2 id="제출물">제출물</h2>
 <ul>
 <li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
+<li>과제 3에서 잘못된 복원이 일어난 줄과 그 이유에 대한 짧은 설명</li>
 </ul>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="개요와 요청 경로">← 1주차</a><a href="../week03/session2_lab.html" title="신호·전송률·인코딩">3주차 →</a></nav></div>

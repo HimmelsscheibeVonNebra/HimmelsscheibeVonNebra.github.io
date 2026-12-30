@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week11</span></h2>
-        
+        <p>11주차 · 최저 비용 경로, 거리 벡터의 무한 세기, 멀티캐스트 복제</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,19 +104,107 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">8줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def choose_path(direct, first_hop, second_hop):</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 · 최저 비용 경로, 거리 벡터의 무한 세기, 멀티캐스트 복제</span>
+<span class="ln">A_D, A_B, B_D = 8, 2, 3                   # 판서 예제의 링크 비용</span>
+<span class="ln">RECEIVERS = {"C": "ABC", "D": "ABD"}      # 멀티캐스트 수신자와 A 에서 오는 경로</span>
+<span class="ln">EDGES = {"AB": 2, "AC": 5, "BC": 1, "BD": 6, "CD": 2, "DE": 1, "CE": 6}   # 이론 교안 확인 문제 1</span>
+<span class="ln">INFINITY, POISON = 16, False              # 도달 불가로 약속한 값, 포이즌 리버스 사용 여부</span>
+<span class="ln">FAR = float("inf")</span>
+<span class="ln">A_C = FAR                                 # 무한 세기 망에서 A-C 직접 링크의 비용 (없으면 FAR)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def choose_path(direct, first_hop, second_hop):</span>
 <span class="ln">    return min((direct, "A-D"), (first_hop + second_hop, "A-B-D"))</span>
 <span class="ln"> </span>
-<span class="ln">assert choose_path(8, 2, 3) == (5, "A-B-D")</span>
-<span class="ln">assert choose_path(8, 2, 9) == (8, "A-D")</span>
-<span class="ln">deliveries = [{("A", "B"), ("B", "C")}, {("A", "B"), ("B", "D")}]</span>
-<span class="ln">assert len(set.union(*deliveries)) == 3</span>
-<span class="ln">print("PASS 최소 비용 경로와 공유 링크 복제")</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">best, name = choose_path(A_D, A_B, B_D)</span>
+<span class="ln">print(f"A→D 직접 {A_D}, B 경유 {A_B}+{B_D}={A_B + B_D} → 선택 {name}, 비용 {best}")</span>
+<span class="ln">deliveries = [{(path[i], path[i + 1]) for i in range(len(path) - 1)} for path in RECEIVERS.values()]</span>
+<span class="ln">unicast, tree = sum(map(len, deliveries)), set().union(*deliveries)</span>
+<span class="ln">print(f"수신자 {list(RECEIVERS)}: 유니캐스트 링크 {unicast}번, 멀티캐스트 {len(tree)}번 {sorted(a + b for a, b in tree)}")</span>
+<span class="ln">for node in sorted({a for a, _ in tree}):</span>
+<span class="ln">    children = sorted(b for a, b in tree if a == node)</span>
+<span class="ln">    print(f"  {node} → {', '.join(children)}" + (f"  (여기서 {len(children)}개로 복제)" if len(children) &gt; 1 else ""))</span>
+<span class="ln"> </span>
+<span class="ln">nodes = sorted(set("".join(EDGES)))</span>
+<span class="ln">cost = {}</span>
+<span class="ln">for pair, value in EDGES.items():</span>
+<span class="ln">    cost[pair[0], pair[1]] = cost[pair[1], pair[0]] = value</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dijkstra(source):</span>
+<span class="ln">    dist, before, done = {n: FAR for n in nodes} | {source: 0}, {}, []</span>
+<span class="ln">    while len(done) &lt; len(nodes):</span>
+<span class="ln">        u = min((n for n in nodes if n not in done), key=lambda n: dist[n])</span>
+<span class="ln">        done.append(u)</span>
+<span class="ln">        for v in nodes:</span>
+<span class="ln">            if (u, v) in cost and v not in done and dist[u] + cost[u, v] &lt; dist[v]:</span>
+<span class="ln">                dist[v], before[v] = dist[u] + cost[u, v], u</span>
+<span class="ln">        print(f"  {u} 확정 ({dist[u]})  추정: " + " ".join(f"{n}={'∞' if dist[n] == FAR else dist[n]}" for n in nodes))</span>
+<span class="ln">    return dist, before</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def distance_vector(target):              # 모든 노드가 동시에 이웃의 값으로 갱신한다</span>
+<span class="ln">    history = [dist := {n: 0 if n == target else FAR for n in nodes}]</span>
+<span class="ln">    for _ in range(len(nodes) - 1):</span>
+<span class="ln">        dist = {n: 0 if n == target else min(cost[n, v] + dist[v] for v in nodes if (n, v) in cost) for n in nodes}</span>
+<span class="ln">        history.append(dist)</span>
+<span class="ln">    return history</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("\n링크 상태: A 에서 Dijkstra")</span>
+<span class="ln">dist, before = dijkstra("A")</span>
+<span class="ln">path = "E"</span>
+<span class="ln">while path[0] in before:</span>
+<span class="ln">    path = before[path[0]] + path</span>
+<span class="ln">print(f"  A→E 경로 {'-'.join(path)}, 비용 {dist['E']}")</span>
+<span class="ln">history = distance_vector("E")</span>
+<span class="ln">print("거리 벡터: 목적지 E 까지 A 의 값 " + " → ".join("∞" if h["A"] == FAR else str(h["A"]) for h in history))</span>
+<span class="ln">assert history[-1]["A"] == dist["E"]      # 서로 다른 두 알고리즘의 답이 같다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def count_up():                           # A-B-C 한 줄에서 B-C 가 끊긴 뒤 B 부터 번갈아 갱신</span>
+<span class="ln">    a, b, via_b, log, quiet = 2, 1, True, [], 0</span>
+<span class="ln">    while quiet &lt; 2:                      # 둘 다 값이 그대로이면 멈춘다</span>
+<span class="ln">        old = a, b</span>
+<span class="ln">        if len(log) % 2 == 0:             # 포이즌이면 A 는 다음 홉인 B 에게 무한대를 알린다</span>
+<span class="ln">            b = min(INFINITY, 1 + (INFINITY if POISON and via_b else a))</span>
+<span class="ln">        else:</span>
+<span class="ln">            a, via_b = min(INFINITY, A_C, 1 + b), 1 + b &lt; A_C</span>
+<span class="ln">        log.append(("A", a) if len(log) % 2 else ("B", b))</span>
+<span class="ln">        quiet = quiet + 1 if (a, b) == old else 0</span>
+<span class="ln">    return log[:-2]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">log = count_up()</span>
+<span class="ln">print(f"\nB-C 단절 뒤 C 까지의 거리 (무한대 {INFINITY}, 포이즌 {'사용' if POISON else '없음'}, 처음 B=1 A=2)")</span>
+<span class="ln">print("  " + " ".join(f"{n}={v}" for n, v in log) + f"  → 갱신 {len(log)}번")</span>
+<span class="ln">assert POISON or A_C &lt; FAR or len(log) == INFINITY - 1     # 3 부터 1 씩 올라 무한대에 닿는다</span>
+<span class="ln"> </span>
+<span class="ln">assert choose_path(8, 2, 3) == (5, "A-B-D") and choose_path(8, 2, 9) == (8, "A-D")</span>
+<span class="ln">assert len(set.union({("A", "B"), ("B", "C")}, {("A", "B"), ("B", "D")})) == 3</span>
+<span class="ln">print("PASS 최소 비용 경로와 공유 링크 복제, 두 라우팅 알고리즘의 일치를 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 최소 비용 경로와 공유 링크 복제</pre>
+        <pre class="output">A→D 직접 8, B 경유 2+3=5 → 선택 A-B-D, 비용 5
+수신자 ['C', 'D']: 유니캐스트 링크 4번, 멀티캐스트 3번 ['AB', 'BC', 'BD']
+  A → B
+  B → C, D  (여기서 2개로 복제)
+
+링크 상태: A 에서 Dijkstra
+  A 확정 (0)  추정: A=0 B=2 C=5 D=∞ E=∞
+  B 확정 (2)  추정: A=0 B=2 C=3 D=8 E=∞
+  C 확정 (3)  추정: A=0 B=2 C=3 D=5 E=9
+  D 확정 (5)  추정: A=0 B=2 C=3 D=5 E=6
+  E 확정 (6)  추정: A=0 B=2 C=3 D=5 E=6
+  A→E 경로 A-B-C-D-E, 비용 6
+거리 벡터: 목적지 E 까지 A 의 값 ∞ → ∞ → 11 → 8 → 6
+
+B-C 단절 뒤 C 까지의 거리 (무한대 16, 포이즌 없음, 처음 B=1 A=2)
+  B=3 A=4 B=5 A=6 B=7 A=8 B=9 A=10 B=11 A=12 B=13 A=14 B=15 A=16 B=16  → 갱신 15번
+PASS 최소 비용 경로와 공유 링크 복제, 두 라우팅 알고리즘의 일치를 확인했다</pre>
       </details>
     </div>
   </section>
@@ -132,17 +220,24 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다.</p>
+<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다. A→D의 두 경로 비용을 비교하고, 수신자 C와 D로 가는 트리를 그려 복제 지점을 표시한다. 이어 <a href="session1_theory.html#확인-문제">이론 교안의 확인 문제 1</a>의 망을 그리고 Dijkstra가 확정하는 순서를 손으로 구한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p>첫 두 줄의 비용 5와 링크 사용 4번, 3번을 대조한다. "확정" 줄에서는 추정값이 어느 단계에서 줄어드는지 보고, 거리 벡터가 마지막에 같은 값 6에 닿는지 확인한다. 이 모형은 노드들이 정해진 순서로 갱신하지만, 실제 라우터는 저마다 다른 시각에 메시지를 주고받고 메시지를 잃기도 한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>B→D 비용을 9로 높인 뒤 경로를 다시 고른다. 멀티캐스트 트리에서 수신자 하나가 떠나면 어느 가지가 필요 없어지는지 그린다.</p>
-<p>조건을 바꾼 입력의 기댓값을 먼저 계산한 뒤, 예제에 해당 입력과 검사식을 추가한다.</p>
+<ol>
+<li>B→D 비용을 9로 높인 뒤 경로를 다시 고른다. <code>A_D, A_B, B_D</code> 줄에서 <code>B_D</code> 를 9로 바꾼다. 이어 <code>RECEIVERS</code> 에서 C를 지워, 멀티캐스트 트리에서 수신자 하나가 떠나면 어느 가지가 필요 없어지는지 그린다.</li>
+<li><code>EDGES</code> 에서 <code>"BC": 1</code> 을 지워 링크 장애를 만든다. 확정 순서와 거리, A→E 경로, 거리 벡터에서 A의 값이 변하는 과정을 기록하고 기본 실행과 비교한다.</li>
+<li>무한 세기를 관찰한다. <code>INFINITY</code> 를 32로 바꿔 갱신 횟수를 기록하고, 16으로 되돌린 뒤 <code>POISON = True</code> 의 횟수와 비교한다. 다시 <code>POISON = False</code> 로 두고 <code>A_C = 10</code> 으로 바꿔 어디에서 멈추는지 적는다. 끊긴 사실을 B가 바로 아는데도 왜 값이 천천히 오르는지 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>B 경유 비용은 11이므로 직접 경로 비용 8을 선택한다. 공통 링크와 여전히 수신자가 있는 가지는 유지한다.</p>
+<p>B 경유 비용은 11이므로 직접 경로 비용 8을 선택한다. C가 떠나면 B→C 가지만 필요 없어진다. 공통 링크와 여전히 수신자가 있는 가지는 유지한다. 링크 사용은 유니캐스트와 멀티캐스트 모두 2번이 되어 복제의 이득이 사라진다.</p>
+<p>기본 망의 확정 순서는 A 0, B 2, C 3, D 5, E 6이고 경로는 A-B-C-D-E다. B-C가 없으면 A 0, B 2, C 5, D 7, E 8이고 경로는 A-C-D-E로 바뀐다. 거리 벡터에서 A의 값은 ∞, ∞, 11, 8, 8로 변해 3회 만에 같은 답 8에 닿는다. 기본 망은 가장 싼 경로의 링크가 4개라 4회가 필요했다.</p>
+<p>무한대가 16이면 15번, 32이면 31번 갱신해야 둘 다 도달 불가가 된다. B는 A가 알린 2가 자기를 거치는 경로인 줄 모르고 3으로 정하고, A는 그 3을 믿고 4로 정하기를 되풀이한다. 포이즌 리버스를 쓰면 A가 B에게 무한대를 알리므로 2번으로 끝난다. 다만 세 노드가 도는 순환은 이 방법으로도 막지 못한다.</p>
+<p><code>A_C = 10</code> 이면 9번 갱신한 뒤 A 10, B 11에서 멈춘다. A가 직접 링크 10을 고르는 순간 두 노드의 값이 실제 경로의 비용과 같아지기 때문이다. 대체 경로가 비쌀수록 더 오래 세고, 그동안 패킷은 A와 B 사이를 오간다.</p>
 <h2 id="제출물">제출물</h2>
-<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다.</p>
+<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다. 과제 3은 네 가지 설정의 갱신 횟수를 표로 정리한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="IPv4 패킷과 ICMP">← 10주차</a><a href="../week12/session2_lab.html" title="IPv6와 IPv4 비교">12주차 →</a></nav></div>
   <footer class="site-foot">

@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week07</span></h2>
-        
+        <p>7주차 · 2비트 카운터를 게이트 식으로 만들고, 상태기계와 클록 조건을 계산한다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,25 +100,104 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">14줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
+        <summary>lab.py <span class="muted src-lines">72줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 7주차 · 2비트 카운터를 게이트 식으로 만들고, 상태기계와 클록 조건을 계산한다</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln">ENABLE = [1, 1, 0, 1, 1]                 # 에지마다의 활성 신호</span>
+<span class="ln">RESET = [0, 0, 0, 0, 0]                  # 에지마다의 동기 초기화 신호 (활성보다 우선)</span>
+<span class="ln">DETECT = [1, 1, 1, 0, 1, 1]              # "최근 두 입력이 모두 1" 검출기의 입력</span>
+<span class="ln">T_CQ, T_LOGIC_MAX, T_LOGIC_MIN, T_SETUP, T_HOLD = 100, 700, 20, 100, 50     # ps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(actual, expected):</span>
 <span class="ln">    if actual != expected:</span>
 <span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+<span class="ln">    print(f"    검사 통과: {actual!r}")</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">def count(states):</span>
+<span class="ln">def count(states):                       # 산술로 쓴 규칙: 활성일 때 (q+1) mod 4</span>
 <span class="ln">    value = 0</span>
 <span class="ln">    trace = []</span>
 <span class="ln">    for enable in states:</span>
 <span class="ln">        value = (value + enable) % 4</span>
 <span class="ln">        trace.append(value)</span>
 <span class="ln">    return trace</span>
-<span class="ln">check(count([1, 1, 0, 1, 1]), [1, 2, 2, 3, 0])</span></code></pre>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def next_bits(q1, q0, e, reset=0):       # 게이트로 쓴 규칙: 조합 논리의 출력 d1, d0</span>
+<span class="ln">    d0 = q0 ^ e</span>
+<span class="ln">    d1 = q1 ^ (q0 &amp; e)</span>
+<span class="ln">    return d1 &amp; (1 - reset), d0 &amp; (1 - reset)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def clocked(enables, resets, trace=False):</span>
+<span class="ln">    q1 = q0 = 0</span>
+<span class="ln">    states = []</span>
+<span class="ln">    for edge, (e, r) in enumerate(zip(enables, resets), 1):</span>
+<span class="ln">        d1, d0 = next_bits(q1, q0, e, r)</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"     {edge}     {e}      {r}       {q1}{q0}     {d1}{d0}      {2 * d1 + d0}")</span>
+<span class="ln">        q1, q0 = d1, d0                  # 에지: 두 플립플롭이 동시에 d 를 저장한다</span>
+<span class="ln">        states.append(2 * q1 + q0)</span>
+<span class="ln">    return states</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def detector(inputs, need=2):            # 상태 = 연속한 1 의 수, need 에서 멈춘다</span>
+<span class="ln">    state, rows = 0, []</span>
+<span class="ln">    for x in inputs:</span>
+<span class="ln">        state = min(state + 1, need) if x else 0</span>
+<span class="ln">        rows.append((state, int(state == need)))</span>
+<span class="ln">    return rows</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 에지  활성  초기화  에지 전 q  d   에지 뒤 상태")</span>
+<span class="ln">states = clocked(ENABLE, RESET, trace=True)</span>
+<span class="ln">print(f"    상태 {states}")</span>
+<span class="ln">check(count([1, 1, 0, 1, 1]), [1, 2, 2, 3, 0])</span>
+<span class="ln">if not any(RESET):</span>
+<span class="ln">    check(states, count(ENABLE))</span>
+<span class="ln">check(all(clocked(e, [0] * 6) == count(e) for e in product((0, 1), repeat=6)), True)</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 입력  연속한 1  출력")</span>
+<span class="ln">rows = detector(DETECT)</span>
+<span class="ln">for x, (state, out) in zip(DETECT, rows):</span>
+<span class="ln">    print(f"      {x}       {state}       {out}")</span>
+<span class="ln">check([out for _, out in rows], [a &amp; b for a, b in zip([0] + DETECT, DETECT)])</span>
+<span class="ln"> </span>
+<span class="ln">period = T_CQ + T_LOGIC_MAX + T_SETUP</span>
+<span class="ln">half = T_CQ + T_LOGIC_MAX / 2 + T_SETUP</span>
+<span class="ln">print(f"[3] 최소 주기 {T_CQ}+{T_LOGIC_MAX}+{T_SETUP} = {period} ps → 최대 {1e6 / period:.1f} MHz")</span>
+<span class="ln">print(f"    논리를 반으로 나누면 {half:g} ps → {1e6 / half:.1f} MHz, {period / half:.2f}배")</span>
+<span class="ln">margin = T_CQ + T_LOGIC_MIN - T_HOLD</span>
+<span class="ln">print(f"    유지 시간 여유 {T_CQ}+{T_LOGIC_MIN}-{T_HOLD} = {margin} ps (주기가 들어가지 않는다)")</span>
+<span class="ln">assert margin &gt;= 0, "유지 시간 위반: 클록을 늦춰도 해결되지 않는다"</span>
+<span class="ln">print("PASS 게이트 식의 카운터가 mod 4 규칙과 일치, 준비·유지 조건 만족")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS [1, 2, 2, 3, 0]</pre>
+        <pre class="output">[1] 에지  활성  초기화  에지 전 q  d   에지 뒤 상태
+     1     1      0       00     01      1
+     2     1      0       01     10      2
+     3     0      0       10     10      2
+     4     1      0       10     11      3
+     5     1      0       11     00      0
+    상태 [1, 2, 2, 3, 0]
+    검사 통과: [1, 2, 2, 3, 0]
+    검사 통과: [1, 2, 2, 3, 0]
+    검사 통과: True
+[2] 입력  연속한 1  출력
+      1       1       0
+      1       2       1
+      1       2       1
+      0       0       0
+      1       1       0
+      1       2       1
+    검사 통과: [0, 1, 1, 0, 0, 1]
+[3] 최소 주기 100+700+100 = 900 ps → 최대 1111.1 MHz
+    논리를 반으로 나누면 550 ps → 1818.2 MHz, 1.64배
+    유지 시간 여유 100+20-50 = 70 ps (주기가 들어가지 않는다)
+PASS 게이트 식의 카운터가 mod 4 규칙과 일치, 준비·유지 조건 만족</pre>
       </details>
     </div>
   </section>
@@ -134,21 +213,25 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>활성 순서 1,1,0,1,1의 상태를 추적한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>활성 순서 1,1,0,1,1 에서 2비트 카운터의 상태를 00 부터 손으로 추적한다. 에지마다 먼저 <code>d0 = q0 XOR e</code>, <code>d1 = q1 XOR (q0 AND e)</code> 를 구하고, 그다음 두 플립플롭을 한꺼번에 바꾼다. 입력 1,1,1,0,1,1 에 대한 "최근 두 입력이 모두 1" 검출기의 출력도 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p><code>[1]</code> 에서 상태가 1,2,2,3,0 이고 3번째 에지에서 d 가 q 와 같은 10 이라 값이 유지되는 것을 확인한다. 한 줄의 d 는 다음 줄의 "에지 전 q" 가 된다. <code>[2]</code> 의 출력은 0,1,1,0,0,1, <code>[3]</code> 의 최소 주기는 900 ps 다. 이 모형은 에지에서 값이 곧바로 바뀐다고 보지만 실제 플립플롭은 준비 시간과 유지 시간 동안 입력이 안정되어야 하고 출력도 조금 늦게 바뀐다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>중간에 초기화가 들어오면 어떤 상태가 되어야 하는지 설명한다.</p>
+<ol>
+<li>중간에 초기화가 들어오는 경우를 본다. <code>RESET</code> 을 <code>[0, 0, 0, 1, 0]</code> 으로 바꾸고, 4번째 에지에서 활성과 초기화가 모두 1 일 때의 d 와 이후 상태를 기록한다. 초기화가 활성보다 우선한다는 규칙이 <code>next_bits</code> 의 어디에 있는지 표시한다.</li>
+<li><code>RESET</code> 을 되돌리고 <code>T_CQ</code> 를 200, <code>T_LOGIC_MAX</code> 를 1500 으로 바꿔 최대 주파수와 논리를 반으로 나눈 이득을 기록한다. 되돌린 뒤 <code>T_CQ</code> 를 50, <code>T_HOLD</code> 를 100 으로 바꿔 실행하고, <code>T_LOGIC_MAX</code> 를 5000 으로 늘려 주기를 길게 해도 결과가 바뀌는지 본다. 위반을 없애는 데 필요한 <code>T_LOGIC_MIN</code> 의 최솟값을 찾는다.</li>
+<li>값을 되돌리고 <code>next_bits</code> 의 <code>d1</code> 식을 <code>q1 ^ (d0 &amp; e)</code> 로 바꾼다. 활성 1,1,0,1,1 에서 나온 상태를 기록하고, 이 회로가 무엇을 하는 카운터가 되었는지, 원래 카운터와 왜 달라졌는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>0에서 1,2,2,3,0으로 진행한다.</p>
+<ol>
+<li>상태는 1,2,2,0,1 이다. 4번째 에지에서 초기화가 없다면 d 는 11 이지만 두 비트를 <code>1 - reset</code> 과 AND 하므로 00 이 된다. 초기화는 에지에서만 반영되는 동기 방식이고 다음 활성에서 0 부터 다시 센다.</li>
+<li>최소 주기 1800 ps 에서 최대 555.6 MHz 이고, 논리를 반으로 나누면 1050 ps, 952.4 MHz 로 1.71배다. <code>T_CQ + T_SETUP</code> 인 300 ps 는 나뉘지 않으므로 2배가 되지 않는다. <code>T_CQ = 50</code>, <code>T_HOLD = 100</code> 이면 여유가 -30 ps 로 음수가 되어 마지막 <code>assert</code> 가 실패한다. <code>T_LOGIC_MAX</code> 를 5000 으로 늘려 최소 주기가 5150 ps 가 되어도 여유는 그대로 -30 ps 다. <code>T_LOGIC_MIN</code> 을 50 이상으로 늘려야 통과한다.</li>
+<li>상태가 3,2,2,1,0 이 되어 두 번째 검사에서 실패한다. 활성일 때마다 1 씩 줄어드는 카운터다. 윗자리는 아랫자리가 1 에서 0 으로 넘어갈 때 바뀌어야 하는데, 새 값 d0 을 읽으면 0 에서 1 로 바뀔 때 뒤집힌다. 순차 회로의 다음 상태는 에지 직전의 q 만으로 계산해야 한다. 프로그램에서 <code>q0</code> 을 먼저 바꾼 뒤 그 값으로 <code>q1</code> 을 계산해도 같은 실수가 된다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>상태 추적표 두 개(초기화가 있을 때와 없을 때), 주기와 유지 시간 여유의 계산, 3번의 출력과 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="게이트·조합회로와 ALU">← 6주차</a><a href="../week08/session2_lab.html" title="RISC-V 데이터패스와 제어">8주차 →</a></nav></div>
   <footer class="site-foot">

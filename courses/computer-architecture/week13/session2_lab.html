@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week13</span></h2>
-        
+        <p>13주차 · 캐시 구성: 직접 매핑과 2-way, 미스의 세 종류, 교체 정책</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,31 +100,109 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">19줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
+        <summary>lab.py <span class="muted src-lines">73줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 캐시 구성: 직접 매핑과 2-way, 미스의 세 종류, 교체 정책</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"> </span>
+<span class="ln">SLOTS = 2                                    # 비교할 두 캐시의 총 슬롯 수</span>
+<span class="ln">BLOCKS = [0, 2, 0, 2]                        # 판서 예제의 블록 접근 순서</span>
+<span class="ln">ADDRESS, BLOCK_BYTES, INDEX_SLOTS = 0x1A34, 16, 64   # 주소 나누기 (둘 다 2의 거듭제곱)</span>
+<span class="ln">CASES = [("0,1,2 를 세 번", [0, 1, 2] * 3, 2), ("0,1,4,0,5,1,4", [0, 1, 4, 0, 5, 1, 4], 4),</span>
+<span class="ln">         ("X, Y 번갈아 읽기", [b + i // 4 for i in range(8) for b in (0, 8)], 8)]</span>
+<span class="ln">BELADY = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(actual, expected):</span>
 <span class="ln">    if actual != expected:</span>
 <span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
 <span class="ln">    print(f"PASS {actual!r}")</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">from collections import deque</span>
-<span class="ln">def hits(blocks, sets, ways):</span>
-<span class="ln">    ways_by_set = [deque(maxlen=ways) for _ in range(sets)]</span>
+<span class="ln">def hits(blocks, sets, ways, lru=True, show=False):</span>
+<span class="ln">    ways_by_set = [deque(maxlen=ways) for _ in range(sets)]    # 가득 차면 맨 앞이 나간다</span>
 <span class="ln">    total = 0</span>
 <span class="ln">    for block in blocks:</span>
 <span class="ln">        entries = ways_by_set[block % sets]</span>
-<span class="ln">        if block in entries:</span>
+<span class="ln">        hit = block in entries</span>
+<span class="ln">        if hit:</span>
 <span class="ln">            total += 1</span>
-<span class="ln">            entries.remove(block)</span>
-<span class="ln">        entries.append(block)</span>
+<span class="ln">            if lru:                          # 방금 쓴 블록을 맨 뒤로 옮긴다. FIFO 는 옮기지 않는다</span>
+<span class="ln">                entries.remove(block)</span>
+<span class="ln">        if lru or not hit:</span>
+<span class="ln">            entries.append(block)</span>
+<span class="ln">        if show:</span>
+<span class="ln">            print(f"  블록 {block} → 세트 {block % sets}  {'적중' if hit else '미스'}  세트의 내용 {list(entries)}")</span>
 <span class="ln">    return total</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def hits_by_distance(blocks, sets, ways):    # 검산: 같은 세트에서 직전 사용 뒤에 쓴 서로 다른 블록이 ways 보다 적으면 적중</span>
+<span class="ln">    count = 0</span>
+<span class="ln">    for now, block in enumerate(blocks):</span>
+<span class="ln">        before = [i for i in range(now) if blocks[i] == block]</span>
+<span class="ln">        if before:</span>
+<span class="ln">            count += len({b for b in blocks[before[-1] + 1:now] if b % sets == block % sets}) &lt; ways</span>
+<span class="ln">    return count</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def classify(blocks, sets, ways):            # 처음 만남, 용량, 충돌 미스</span>
+<span class="ln">    first = len(set(blocks))</span>
+<span class="ln">    full = len(blocks) - hits(blocks, 1, sets * ways)         # 같은 용량의 완전 연관 LRU</span>
+<span class="ln">    return first, full - first, len(blocks) - hits(blocks, sets, ways) - full</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">for name, sets, ways in (("직접 매핑", SLOTS, 1), ("2-way", SLOTS // 2, 2)):</span>
+<span class="ln">    print(f"{name} ({sets}세트 {ways}-way)")</span>
+<span class="ln">    print(f"  적중 {hits(BLOCKS, sets, ways, show=True)}회, 처음·용량·충돌 미스 {classify(BLOCKS, sets, ways)}")</span>
 <span class="ln">check(hits([0, 2, 0, 2], 2, 1), 0)</span>
-<span class="ln">check(hits([0, 2, 0, 2], 1, 2), 2)</span></code></pre>
+<span class="ln">check(hits([0, 2, 0, 2], 1, 2), 2)</span>
+<span class="ln">number, offset = divmod(ADDRESS, BLOCK_BYTES)</span>
+<span class="ln">tag, index = divmod(number, INDEX_SLOTS)</span>
+<span class="ln">print(f"주소 {ADDRESS:#x}: 태그 {tag}, 인덱스 {index}, 오프셋 {offset}")</span>
+<span class="ln">assert offset == ADDRESS &amp; (BLOCK_BYTES - 1) and (tag * INDEX_SLOTS + index) * BLOCK_BYTES + offset == ADDRESS</span>
+<span class="ln">print("슬롯   직접 매핑: 적중 (처음,용량,충돌)   2-way: 적중 (처음,용량,충돌)   접근 순서")</span>
+<span class="ln">for name, blocks, slots in CASES:</span>
+<span class="ln">    row = []</span>
+<span class="ln">    for sets, ways in ((slots, 1), (slots // 2, 2)):</span>
+<span class="ln">        row += [hits(blocks, sets, ways), classify(blocks, sets, ways)]</span>
+<span class="ln">        assert row[-2] == hits_by_distance(blocks, sets, ways) and row[-2] + sum(row[-1]) == len(blocks)</span>
+<span class="ln">    print(f"{slots:3d} {row[0]:12d}   {row[1]!s:16s} {row[2]:14d}   {row[3]!s:16s}  {name}")</span>
+<span class="ln">print("완전 연관 슬롯   LRU 미스   FIFO 미스")</span>
+<span class="ln">lru, fifo = ([len(BELADY) - hits(BELADY, 1, k, lru=policy) for k in range(1, 6)] for policy in (True, False))</span>
+<span class="ln">for k in range(5):</span>
+<span class="ln">    print(f"{k + 1:8d} {lru[k]:12d} {fifo[k]:10d}")</span>
+<span class="ln">assert lru == [len(BELADY) - hits_by_distance(BELADY, 1, k) for k in range(1, 6)], "LRU 의 교체 순서가 틀렸다"</span>
+<span class="ln">assert all(a &gt;= b for a, b in zip(lru, lru[1:])), "LRU 는 슬롯을 늘려 미스가 늘 수 없다"</span>
+<span class="ln">grows = [k + 2 for k in range(4) if fifo[k + 1] &gt; fifo[k]]</span>
+<span class="ln">print(f"PASS LRU 는 슬롯을 늘려도 미스가 늘지 않는다. FIFO 에서 미스가 늘어난 슬롯 수: {grows or '없음'}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 0
-PASS 2</pre>
+        <pre class="output">직접 매핑 (2세트 1-way)
+  블록 0 → 세트 0  미스  세트의 내용 [0]
+  블록 2 → 세트 0  미스  세트의 내용 [2]
+  블록 0 → 세트 0  미스  세트의 내용 [0]
+  블록 2 → 세트 0  미스  세트의 내용 [2]
+  적중 0회, 처음·용량·충돌 미스 (2, 0, 2)
+2-way (1세트 2-way)
+  블록 0 → 세트 0  미스  세트의 내용 [0]
+  블록 2 → 세트 0  미스  세트의 내용 [0, 2]
+  블록 0 → 세트 0  적중  세트의 내용 [2, 0]
+  블록 2 → 세트 0  적중  세트의 내용 [0, 2]
+  적중 2회, 처음·용량·충돌 미스 (2, 0, 0)
+PASS 0
+PASS 2
+주소 0x1a34: 태그 6, 인덱스 35, 오프셋 4
+슬롯   직접 매핑: 적중 (처음,용량,충돌)   2-way: 적중 (처음,용량,충돌)   접근 순서
+  2            2   (3, 6, -2)                    0   (3, 6, 0)         0,1,2 를 세 번
+  4            0   (4, 0, 3)                     3   (4, 0, 0)         0,1,4,0,5,1,4
+  8            0   (4, 0, 12)                   12   (4, 0, 0)         X, Y 번갈아 읽기
+완전 연관 슬롯   LRU 미스   FIFO 미스
+       1           12         12
+       2           12         12
+       3           10          9
+       4            8         10
+       5            5          5
+PASS LRU 는 슬롯을 늘려도 미스가 늘지 않는다. FIFO 에서 미스가 늘어난 슬롯 수: [4]</pre>
       </details>
     </div>
   </section>
@@ -140,21 +218,24 @@ PASS 2</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>2슬롯 직접 매핑에서 블록 0,2,0,2를 실행한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>총 2슬롯인 직접 매핑과 한 세트 2-way LRU에서 블록 0, 2, 0, 2를 차례로 접근한다. 접근마다 세트 번호, 적중 여부, 접근 뒤 세트의 내용을 표로 먼저 적는다. 이어서 16B 블록, 64슬롯에서 주소 0x1A34를 태그, 인덱스, 오프셋으로 나누고, 블록 1,2,3,4,1,2,5,1,2,3,4,5를 FIFO 슬롯 3개로 돌려 미스 수를 센다. 다 적은 뒤 위의 실행 버튼이나 아래 명령으로 확인한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>두 추적표의 "세트의 내용"은 왼쪽이 다음에 나갈 블록이다. 적중 0회와 2회, 태그 6·인덱스 35·오프셋 4를 확인한다. 가운데 표에서는 0,1,2를 세 번 반복할 때 직접 매핑의 충돌 미스가 −2로 나오는 줄을 찾는다. 완전 연관보다 미스가 2번 적다는 뜻이다. 마지막 표에서 슬롯이 3개에서 4개로 늘 때 LRU는 10에서 8로 줄고 FIFO는 9에서 10으로 늘어난다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>같은 총 슬롯으로 2-way와 비교한다.</p>
+<ol>
+<li>같은 총 슬롯으로 직접 매핑과 2-way를 비교한다. <code>SLOTS = 4</code>로 바꾸고 <code>BLOCKS</code>를 <code>[0, 2, 0, 2]</code>, <code>[0, 4, 0, 4]</code>, <code>[0, 4, 8, 0, 4, 8]</code>로 바꾸어 두 구조의 적중 수와 미스의 세 종류를 기록한다.</li>
+<li><code>ADDRESS</code>를 0x1A38, 0x1A40, 0x1E34로 바꾸어 태그·인덱스·오프셋 가운데 무엇이 달라지는지 기록한다. 이어서 0x1A34로 되돌리고 <code>BLOCK_BYTES</code>를 32, <code>INDEX_SLOTS</code>를 32로 바꾸어 용량이 같을 때 무엇이 달라지는지 본다.</li>
+<li>한계와 오류를 하나씩 만든다. <code>BELADY</code>를 <code>[1, 2, 3, 4, 5] * 3</code>으로 바꾸어 슬롯마다의 LRU 미스를 기록하고 왜 완만하게 줄지 않는지 설명한다. 원래 값으로 되돌린 뒤 <code>hits</code>의 <code>entries.remove(block)</code>을 <code>pass</code>로 바꾸어 어느 출력이 틀리는지 찾는다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>직접 매핑은 0회 적중, 2-way는 2회 적중이다.</p>
+<p>과제 1에서 <code>[0, 2, 0, 2]</code>는 두 구조 모두 2회 적중한다. 슬롯이 4개면 0과 2가 직접 매핑에서도 다른 슬롯에 들어간다. <code>[0, 4, 0, 4]</code>는 직접 매핑 0회, 2-way 2회이고 직접 매핑의 미스는 처음 2번, 충돌 2번이다. <code>[0, 4, 8, 0, 4, 8]</code>은 둘 다 0회다. 한 세트로 가는 블록이 셋이라 2-way에도 다 들어가지 않으며, 4슬롯에 블록은 셋뿐이므로 처음 3번을 뺀 3번은 충돌 미스다.</p>
+<p>과제 2에서 0x1A38은 오프셋만 8로, 0x1A40은 인덱스 36·오프셋 0으로, 0x1E34는 태그만 7로 바뀐다. 마지막 주소는 0x1A34와 같은 슬롯을 다툰다. 32B 블록, 32슬롯이면 태그는 6 그대로이고 인덱스 17, 오프셋 20이 된다. 용량이 같으면 태그 비트 수도 같다.</p>
+<p>과제 3에서 블록 5개를 되풀이하면 슬롯 1개부터 4개까지는 15번 모두 미스이고 5개에서 5번으로 떨어진다. 다시 찾는 블록이 늘 바로 전에 나갔기 때문이다. <code>remove</code>를 지우면 같은 블록이 세트에 두 번 들어가 자리를 낭비한다. 앞의 추적과 가운데 표는 모두 그대로이고, 마지막 표의 5슬롯 LRU 미스만 5에서 7로 틀려 <code>assert</code>가 실패한다. 짧은 예 몇 개가 맞는다고 구현이 맞는 것은 아니다.</p>
+<p>이 모형은 블록 번호와 LRU 순서만 다루고 데이터와 쓰기는 다루지 않는다. 실제 캐시는 way가 많으면 정확한 LRU 대신 그 근사를 쓰기도 한다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>손으로 만든 접근표, 과제별 적중 수와 미스 분류표, 오류가 늦게 드러난 이유의 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="메모리 기술과 지역성">← 12주차</a><a href="../week14/session2_lab.html" title="가상 주소·TLB·가상 메모리">14주차 →</a></nav></div>
   <footer class="site-foot">

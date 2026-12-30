@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week09</span></h2>
-        
+        <p>9주차 · 명령열에서 파이프라인 사이클 표를 만들고 정지 수를 센다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,21 +100,111 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">9줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 명령열에서 파이프라인 사이클 표를 만들고 정지 수를 센다</span>
+<span class="ln">FORWARDING = True      # 결과를 WB 전에 뒤 명령의 EX 로 바로 보내는가</span>
+<span class="ln">LOAD_GAP = 2           # 포워딩이 있을 때 load 의 EX 와 소비자의 EX 사이에 필요한 사이클</span>
+<span class="ln">BRANCH_PENALTY = 2     # 분기를 EX 에서 판정할 때 버리는 사이클</span>
+<span class="ln">N_ELEMENTS = 2         # 배열 합 루프의 원소 수</span>
+<span class="ln"># 명령의 꼴: (글자, 종류, 쓰는 레지스터, 읽는 레지스터들)</span>
+<span class="ln">INDEPENDENT = [(f"addi x{i},x0,{i}", "alu", i, ()) for i in (1, 2, 3, 4)]</span>
+<span class="ln">TWO_LOAD_USE = [("lw x5,0(x1)", "load", 5, (1,)), ("add x6,x5,x5", "alu", 6, (5,)),</span>
+<span class="ln">                ("lw x7,4(x1)", "load", 7, (1,)), ("add x8,x7,x7", "alu", 8, (7,))]</span>
+<span class="ln">SUM_OF_TWO = [("lw x5,0(x1)", "load", 5, (1,)), ("lw x6,4(x1)", "load", 6, (1,)),</span>
+<span class="ln">              ("add x7,x5,x6", "alu", 7, (5, 6)), ("sw x7,8(x1)", "store", None, (7, 1))]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(actual, expected):</span>
 <span class="ln">    if actual != expected:</span>
 <span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+<span class="ln">    print(f"    검사 통과: {actual!r}")</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def cycles(depth, instructions, stalls): return depth + instructions - 1 + stalls</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def array_loop(n, reordered=False):      # 2주차의 배열 합. taken: 실제로 분기한 bne</span>
+<span class="ln">    lw, add = ("lw x7,0(x6)", "load", 7, (6,)), ("add a0,a0,x7", "alu", 10, (10, 7))</span>
+<span class="ln">    step = ("addi x6,x6,4", "alu", 6, (6,))</span>
+<span class="ln">    body = [lw, step, add] if reordered else [lw, add, step]</span>
+<span class="ln">    program = [("addi x5,x0,n", "alu", 5, ())]</span>
+<span class="ln">    for i in range(n):</span>
+<span class="ln">        kind = "taken" if i &lt; n - 1 else "branch"</span>
+<span class="ln">        program += body + [("addi x5,x5,-1", "alu", 5, (5,)), ("bne x5,x0,loop", kind, None, (5,))]</span>
+<span class="ln">    return program</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def schedule(program, forwarding):       # 명령마다 (IF, ID, EX) 에 들어가는 사이클</span>
+<span class="ln">    table, writer = [], {}               # writer: 레지스터 → (값을 만드는 명령의 EX, 종류)</span>
+<span class="ln">    fetch, decode = 1, 2</span>
+<span class="ln">    for _, kind, rd, sources in program:</span>
+<span class="ln">        execute = decode + 1</span>
+<span class="ln">        for source in sources:</span>
+<span class="ln">            if source in writer:</span>
+<span class="ln">                made, maker = writer[source]</span>
+<span class="ln">                gap = 3 if not forwarding else LOAD_GAP if maker == "load" else 1</span>
+<span class="ln">                execute = max(execute, made + gap)</span>
+<span class="ln">        table.append((fetch, decode, execute))</span>
+<span class="ln">        writer[rd] = (execute, kind)</span>
+<span class="ln">        fetch, decode = decode, execute                          # 다음 명령은 비워 준 단계로 들어간다</span>
+<span class="ln">        if kind == "taken":</span>
+<span class="ln">            fetch, decode = execute + BRANCH_PENALTY - 1, execute + BRANCH_PENALTY</span>
+<span class="ln">    return table</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def total_cycles(program, forwarding=FORWARDING):                # EX 다음에 MEM, WB</span>
+<span class="ln">    return schedule(program, forwarding)[-1][2] + 2</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def count_stalls(program):               # 검산용 규칙: 바로 뒤에서 쓰는 load 는 1, 실제 분기는 2</span>
+<span class="ln">    pairs = zip(program, program[1:])</span>
+<span class="ln">    return sum((a[1] == "load" and a[2] in b[3]) + 2 * (a[1] == "taken") for a, b in pairs)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def show(title, program):</span>
+<span class="ln">    print(f"{title}\n    {'사이클':12s} " + " ".join(f"{c:2d}" for c in range(1, total_cycles(program) + 1)))</span>
+<span class="ln">    for (text, *_), (f, d, e) in zip(program, schedule(program, FORWARDING)):</span>
+<span class="ln">        at = {f: "IF", d: "ID", e: "EX", e + 1: "ME", e + 2: "WB"}</span>
+<span class="ln">        print(f"    {text:15s} " + " ".join(at.get(c, "--" if f &lt; c &lt; e else "  ") for c in range(1, e + 3)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">show("[1] 독립 명령 4개", INDEPENDENT)</span>
+<span class="ln">show("[2] load 직후 소비 두 번 (-- 는 정지)", TWO_LOAD_USE)</span>
 <span class="ln">check(cycles(5, 4, 0), 8)</span>
-<span class="ln">check(cycles(5, 4, 2), 10)</span></code></pre>
+<span class="ln">check(cycles(5, 4, 2), 10)</span>
+<span class="ln">print("[3] 명령  사이클   CPI   프로그램")</span>
+<span class="ln">for name, program in {"독립 명령": INDEPENDENT, "load 직후 소비 두 번": TWO_LOAD_USE, "두 수의 합": SUM_OF_TWO,</span>
+<span class="ln">                      "배열 합": array_loop(N_ELEMENTS), "배열 합, 순서 변경": array_loop(N_ELEMENTS, True)}.items():</span>
+<span class="ln">    n, total = len(program), total_cycles(program)</span>
+<span class="ln">    print(f"    {n:4d}  {total:5d}   {total / n:.3f}  {name}")</span>
+<span class="ln">    if FORWARDING:</span>
+<span class="ln">        assert total == cycles(5, n, count_stalls(program)), f"{name}: 정지 수 규칙과 표가 다르다"</span>
+<span class="ln">assert LOAD_GAP != 2 or (total_cycles(SUM_OF_TWO, True), total_cycles(SUM_OF_TWO, False)) == (9, 12)</span>
+<span class="ln">print("PASS 사이클 표의 길이가 깊이 + 명령 수 − 1 + 정지와 일치" if FORWARDING else "PASS 포워딩이 없는 사이클 표")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 8
-PASS 10</pre>
+        <pre class="output">[1] 독립 명령 4개
+    사이클           1  2  3  4  5  6  7  8
+    addi x1,x0,1    IF ID EX ME WB
+    addi x2,x0,2       IF ID EX ME WB
+    addi x3,x0,3          IF ID EX ME WB
+    addi x4,x0,4             IF ID EX ME WB
+[2] load 직후 소비 두 번 (-- 는 정지)
+    사이클           1  2  3  4  5  6  7  8  9 10
+    lw x5,0(x1)     IF ID EX ME WB
+    add x6,x5,x5       IF ID -- EX ME WB
+    lw x7,4(x1)           IF -- ID EX ME WB
+    add x8,x7,x7                IF ID -- EX ME WB
+    검사 통과: 8
+    검사 통과: 10
+[3] 명령  사이클   CPI   프로그램
+       4      8   2.000  독립 명령
+       4     10   2.500  load 직후 소비 두 번
+       4      9   2.250  두 수의 합
+      11     19   1.727  배열 합
+      11     17   1.545  배열 합, 순서 변경
+PASS 사이클 표의 길이가 깊이 + 명령 수 − 1 + 정지와 일치</pre>
       </details>
     </div>
   </section>
@@ -130,21 +220,25 @@ PASS 10</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>5단계에서 4개 명령의 이상적 사이클을 계산한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>5단계 파이프라인에서 독립 명령 4개의 사이클 표를 IF, ID, EX, ME, WB 로 그려 8사이클인지 센다. 이어서 <code>lw x5,0(x1)</code>, <code>add x6,x5,x5</code>, <code>lw x7,4(x1)</code>, <code>add x8,x7,x7</code> 의 표를 포워딩이 있다고 보고 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p><code>[1]</code> 의 마지막 WB 가 8, <code>[2]</code> 의 마지막 WB 가 10 인지 비교한다. <code>--</code> 는 앞으로 나가지 못한 사이클이다. <code>[2]</code> 의 사이클 4 에는 두 줄에 <code>--</code> 가 있지만 파이프라인이 한 번 멈춘 것이므로 정지 하나로 센다. <code>[3]</code> 의 배열 합은 이론 교안에서 구한 19 와 17 사이클이다. 이 모형은 메모리 접근이 언제나 한 사이클이라고 보지만 실제 프로세서에서는 캐시 미스가 나면 훨씬 오래 멈춘다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>load-use 두 건이 각각 1사이클 정지를 일으키는 경우와 비교한다.</p>
+<ol>
+<li><code>N_ELEMENTS</code> 를 10 과 1000 으로 바꿔 배열 합 두 판본의 명령 수, 사이클, CPI 를 기록한다. n 이 커질 때 CPI 가 어떤 값에 가까워지는지 원소 하나당 명령 수와 정지 수로 설명한다.</li>
+<li><code>N_ELEMENTS</code> 를 2 로 되돌리고 <code>FORWARDING</code> 을 <code>False</code> 로 바꾼다. 다섯 프로그램의 사이클을 포워딩이 있을 때와 나란히 적고, 독립 명령만 그대로인 이유를 쓴다. 이 모형에서는 같은 사이클에 WB 가 쓴 값을 ID 가 읽을 수 있다.</li>
+<li><code>FORWARDING</code> 을 되돌리고 <code>LOAD_GAP</code> 을 1 로 바꿔 load 직후의 정지를 없앤다. <code>[2]</code> 의 표에서 <code>lw</code> 의 ME 와 <code>add</code> 의 EX 가 몇 번째 사이클인지 기록하고, 이 표가 왜 실제로는 불가능한지, 어떤 검사가 실패하는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>이상적 8사이클이며 정지 두 건을 더하면 10사이클이다.</p>
+<ol>
+<li>n=10 이면 명령 51개에 83 과 73 사이클(CPI 1.627, 1.431), n=1000 이면 5001개에 8003 과 7003 사이클(1.600, 1.400)이다. 원소 하나에 명령 5개가 실행되고 원래 판본은 load 직후 정지 1 과 분기 손실 2 를 잃으므로 1+3/5=1.6, 순서를 바꾼 판본은 분기 손실만 남아 1+2/5=1.4 에 가까워진다. n 을 아무리 늘려도 1 이 되지 않는다.</li>
+<li>포워딩이 없으면 독립 명령 8, load 직후 소비 두 번 12, 두 수의 합 12, 배열 합 25, 순서를 바꾼 배열 합 23 이다. 포워딩이 있을 때는 8, 10, 9, 19, 17 이다. 독립 명령은 앞 명령의 결과를 읽지 않아 기다릴 값이 없다. 배열 합에서는 <code>addi x5</code> 의 결과를 바로 다음 <code>bne</code> 가 읽는 자리에서도 새로 정지가 생긴다. 정지 수 규칙은 포워딩을 전제로 하므로 이때는 검사하지 않는다.</li>
+<li>표는 8사이클로 줄지만 첫 <code>lw</code> 의 ME 와 <code>add</code> 의 EX 가 모두 사이클 4 에 있다. load 의 값은 사이클 4 의 끝에 나오는데 <code>add</code> 는 그 시작에 필요로 한다. 포워딩은 값을 앞선 시각으로 보낼 수 없으므로 불가능하다. <code>[3]</code> 의 "load 직후 소비 두 번"에서 정지 수 규칙으로 구한 10 과 표의 8 이 달라 <code>assert</code> 가 실패한다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>손으로 그린 사이클 표 두 개, 과제 1과 2의 결과표, 3번의 표와 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="RISC-V 데이터패스와 제어">← 8주차</a><a href="../week10/session2_lab.html" title="예외·인터럽트와 명령어 수준 병렬성">10주차 →</a></nav></div>
   <footer class="site-foot">

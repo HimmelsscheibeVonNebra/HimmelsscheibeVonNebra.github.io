@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week04</span></h2>
-        
+        <p>4주차 · 동기식 TDM 의 슬롯과 저장 후 전달의 파이프라이닝</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,18 +104,95 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">7줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def completion_time(links, packets, slot_time):</span>
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 · 동기식 TDM 의 슬롯과 저장 후 전달의 파이프라이닝</span>
+<span class="ln">INPUTS = ["A", "B", "C"]                  # 슬롯을 예약한 입력</span>
+<span class="ln">ACTIVE = {"A", "B", "C"}                  # 실제로 보낼 데이터가 있는 입력</span>
+<span class="ln">SLOT_BITS, FRAMES_PER_SECOND = 8, 1000    # 1ms 마다 프레임 하나</span>
+<span class="ln">LINK_MS = [1, 1]                          # 링크별 직렬화 시간 (ms)</span>
+<span class="ln">PACKETS = 2</span>
+<span class="ln">MESSAGE, HEADER, PATH_LINKS, BPS = 100_000, 160, 5, 1_000_000   # 패킷 크기 비교용</span>
+<span class="ln">SIZES = [200, 1000, 2000, 5000, 10_000, 100_000]                # MESSAGE 의 약수</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def completion_time(links, packets, slot_time):</span>
 <span class="ln">    return (links + packets - 1) * slot_time</span>
 <span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def store_and_forward(link_ms, packets):  # finish[i][j] = 패킷 i 가 링크 j 를 다 통과한 시각</span>
+<span class="ln">    finish = []</span>
+<span class="ln">    for i in range(packets):</span>
+<span class="ln">        row = []</span>
+<span class="ln">        for j, ms in enumerate(link_ms):</span>
+<span class="ln">            arrived = row[j - 1] if j else 0             # 앞 링크에서 패킷을 모두 받은 시각</span>
+<span class="ln">            idle = finish[i - 1][j] if i else 0          # 앞 패킷이 이 링크를 비운 시각</span>
+<span class="ln">            row.append(max(arrived, idle) + ms)</span>
+<span class="ln">        finish.append(row)</span>
+<span class="ln">    return finish</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def message_ms(size):                     # 데이터 size 비트씩 나눌 때의 완료 시간 (ms)</span>
+<span class="ln">    return (PATH_LINKS - 1 + MESSAGE / size) * (size + HEADER) / BPS * 1000</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">line_rate = len(INPUTS) * SLOT_BITS * FRAMES_PER_SECOND</span>
+<span class="ln">print(f"TDM 회선 {line_rate} bit/s, 입력 하나에 {SLOT_BITS * FRAMES_PER_SECOND} bit/s")</span>
+<span class="ln">used = 0</span>
+<span class="ln">for n in range(1, 4):</span>
+<span class="ln">    slots = [f"{name}{n}" if name in ACTIVE else "--" for name in INPUTS]</span>
+<span class="ln">    used += len(INPUTS) - slots.count("--")</span>
+<span class="ln">    print(f"  프레임 {n}: | " + " | ".join(slots) + " |")</span>
+<span class="ln">print(f"  슬롯 이용률 {used}/{3 * len(INPUTS)} = {used / (3 * len(INPUTS)):.1%}")</span>
+<span class="ln">assert used == 3 * len(ACTIVE &amp; set(INPUTS))</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n저장 후 전달: 링크 {LINK_MS} ms, 패킷 {PACKETS}개")</span>
+<span class="ln">finish = store_and_forward(LINK_MS, PACKETS)</span>
+<span class="ln">for i, row in enumerate(finish):</span>
+<span class="ln">    cells = "  ".join(f"링크{j + 1} {end - ms:2d}~{end:2d}" for j, (end, ms) in enumerate(zip(row, LINK_MS)))</span>
+<span class="ln">    waits = sum(row[j] - LINK_MS[j] - row[j - 1] for j in range(1, len(row)))</span>
+<span class="ln">    print(f"  패킷 {i + 1}: {cells}   중간 대기 {waits}ms")</span>
+<span class="ln">done = finish[-1][-1]</span>
+<span class="ln">serial = sum(LINK_MS) * PACKETS</span>
+<span class="ln">print(f"  완료 {done}ms (한 패킷씩 끝까지 보낸 뒤 다음을 보내면 {serial}ms)")</span>
+<span class="ln">assert done == sum(LINK_MS) + (PACKETS - 1) * max(LINK_MS)     # 가장 느린 링크가 간격을 정한다</span>
+<span class="ln">if len(set(LINK_MS)) == 1:</span>
+<span class="ln">    assert done == completion_time(len(LINK_MS), PACKETS, LINK_MS[0])</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n메시지 {MESSAGE}비트, 헤더 {HEADER}비트, 링크 {PATH_LINKS}개")</span>
+<span class="ln">for size in SIZES:</span>
+<span class="ln">    count = MESSAGE // size</span>
+<span class="ln">    ms = (size + HEADER) / BPS * 1000</span>
+<span class="ln">    print(f"  데이터 {size:6d}비트 × {count:3d}개: {message_ms(size):7.2f} ms (헤더 합계 {count * HEADER}비트)")</span>
+<span class="ln">    assert abs(store_and_forward([ms] * PATH_LINKS, count)[-1][-1] - message_ms(size)) &lt; 1e-6</span>
+<span class="ln">best = min(SIZES, key=message_ms)</span>
+<span class="ln">print(f"  가장 빠른 크기 {best}비트, 식 √(Mh/(k-1)) = {(MESSAGE * HEADER / (PATH_LINKS - 1)) ** 0.5:.0f}비트")</span>
+<span class="ln"> </span>
 <span class="ln">assert 3 * 8 * 1000 == 24000</span>
-<span class="ln">assert completion_time(2, 2, 1) == 3</span>
-<span class="ln">assert completion_time(3, 4, 1) == 6</span>
-<span class="ln">print("PASS TDM 전송률과 저장 후 전달 시간")</span></code></pre>
+<span class="ln">assert completion_time(2, 2, 1) == 3 and completion_time(3, 4, 1) == 6</span>
+<span class="ln">print(f"PASS TDM {line_rate} bit/s 와 저장 후 전달 {done}ms 를 단계별 계산과 식으로 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS TDM 전송률과 저장 후 전달 시간</pre>
+        <pre class="output">TDM 회선 24000 bit/s, 입력 하나에 8000 bit/s
+  프레임 1: | A1 | B1 | C1 |
+  프레임 2: | A2 | B2 | C2 |
+  프레임 3: | A3 | B3 | C3 |
+  슬롯 이용률 9/9 = 100.0%
+
+저장 후 전달: 링크 [1, 1] ms, 패킷 2개
+  패킷 1: 링크1  0~ 1  링크2  1~ 2   중간 대기 0ms
+  패킷 2: 링크1  1~ 2  링크2  2~ 3   중간 대기 0ms
+  완료 3ms (한 패킷씩 끝까지 보낸 뒤 다음을 보내면 4ms)
+
+메시지 100000비트, 헤더 160비트, 링크 5개
+  데이터    200비트 × 500개:  181.44 ms (헤더 합계 80000비트)
+  데이터   1000비트 × 100개:  120.64 ms (헤더 합계 16000비트)
+  데이터   2000비트 ×  50개:  116.64 ms (헤더 합계 8000비트)
+  데이터   5000비트 ×  20개:  123.84 ms (헤더 합계 3200비트)
+  데이터  10000비트 ×  10개:  142.24 ms (헤더 합계 1600비트)
+  데이터 100000비트 ×   1개:  500.80 ms (헤더 합계 160비트)
+  가장 빠른 크기 2000비트, 식 √(Mh/(k-1)) = 2000비트
+PASS TDM 24000 bit/s 와 저장 후 전달 3ms 를 단계별 계산과 식으로 확인했다</pre>
       </details>
     </div>
   </section>
@@ -131,17 +208,24 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다.</p>
+<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다. 8비트 슬롯 셋을 1ms마다 보내는 회선의 전송률을 구하고, 링크 두 개를 지나는 패킷 두 개의 시간표를 칸으로 그린다. 각 칸에는 패킷이 그 링크를 쓰는 시작과 끝 시각을 적는다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p>"TDM 회선" 줄의 24000bit/s와 8000bit/s, "완료 3ms"를 대조하고, 그린 칸을 패킷별 <code>링크1 0~1</code> 같은 구간과 맞춰 본다. 마지막 표는 이론 교안의 패킷 크기 식을 여섯 크기로 확인한 것이다. 이 모형은 전파, 처리 지연과 다른 사용자의 트래픽을 0으로 두므로 실제 망보다 빠르다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>활성 입력이 둘일 때 동기식 TDM 이용률을 구하고, 동일한 링크를 세 개로 늘려 패킷 4개의 전체 직렬화 완료 시간을 계산한다.</p>
-<p>조건을 바꾼 입력의 기댓값을 먼저 계산한 뒤, 예제에 해당 입력과 검사식을 추가한다.</p>
+<ol>
+<li>활성 입력이 둘일 때 동기식 TDM 이용률을 구하고, 동일한 링크를 세 개로 늘려 패킷 4개의 전체 직렬화 완료 시간을 계산한다. <code>ACTIVE = {"A", "B"}</code>, <code>LINK_MS = [1, 1, 1]</code>, <code>PACKETS = 4</code> 로 바꿔 빈 슬롯의 위치와 완료 시간을 기록한다.</li>
+<li><code>LINK_MS = [1, 3, 2]</code>, <code>PACKETS = 4</code> 로 바꾼다. 패킷별 중간 대기를 기록하고, 대기가 어느 링크 앞에서 생기며 패킷이 늘 때마다 얼마씩 커지는지 적는다.</li>
+<li><code>LINK_MS = [1, 1, 1]</code>, <code>PACKETS = 4</code> 에서 <code>store_and_forward</code> 의 <code>max(arrived, idle)</code> 을 <code>arrived</code> 로 바꾼다. 완료 시간과 멈춘 <code>assert</code> 를 기록하고, 이 시간표가 실제로 불가능한 이유를 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>슬롯 이용률은 2/3이다. 전파·큐잉 지연이 없는 모형에서 전체 시간은 (3+4−1)×1ms=6ms다.</p>
+<p>슬롯 이용률은 2/3이다. C의 자리는 프레임마다 <code>--</code> 로 비어 나가고 A와 B가 대신 쓰지 못한다. 전파·큐잉 지연이 없는 모형에서 전체 시간은 (3+4−1)×1ms=6ms다. 한 패킷씩 끝까지 보낸 뒤 다음을 보내면 12ms이므로 파이프라이닝이 절반을 줄였다.</p>
+<p>링크가 1, 3, 2ms이면 완료는 6+3×3=15ms다. 중간 대기는 0, 2, 4, 6ms로 패킷마다 2ms씩 늘고, 모두 둘째 링크 앞에서 생긴다. 패킷은 1ms마다 들어오는데 둘째 링크는 3ms마다 하나씩 내보내기 때문이다. 셋째 링크 앞에는 줄이 생기지 않는다.</p>
+<p><code>idle</code> 을 무시하면 네 패킷이 모두 <code>링크1 0~1</code> 을 동시에 쓰고 완료가 3ms로 나와, 가장 느린 링크로 계산한 6ms와 달라 <code>assert</code> 가 실패한다. 링크 하나는 한 번에 패킷 하나만 내보낼 수 있다는 조건이 빠진 것이다. 패킷 교환의 대기열은 바로 이 조건에서 생긴다.</p>
+<p>패킷 크기 표에서는 2000비트가 116.64ms로 가장 빠르다. 200비트는 헤더 합계가 80000비트라 181.44ms, 나누지 않으면 중간 링크마다 전체를 기다려 500.80ms다.</p>
 <h2 id="제출물">제출물</h2>
-<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다.</p>
+<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다. 과제 2의 시간표는 손으로 그린 것과 출력을 함께 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="신호·전송률·인코딩">← 3주차</a><a href="../week05/session2_lab.html" title="프레이밍과 오류 제어">5주차 →</a></nav></div>
   <footer class="site-foot">

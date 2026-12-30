@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week03</span></h2>
-        
+        <p>3주차 · addi 인코딩, 32비트 상수 만들기, 중첩 호출의 복귀 주소</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,8 +100,15 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">23줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def encode_addi(rd, rs1, immediate):</span>
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 · addi 인코딩, 32비트 상수 만들기, 중첩 호출의 복귀 주소</span>
+<span class="ln">ADDIS = [(10, 10, -1), (2, 2, -16), (12, 11, 12)]    # (rd, rs1, 즉시값)</span>
+<span class="ln">CONSTANT = 0x12345FFF                                # lui + addi 로 만들 값</span>
+<span class="ln">SAVE_RA = True                                       # f 가 들어올 때의 ra 를 스택에 보존하는가</span>
+<span class="ln">MAX_STEPS = 10</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def encode_addi(rd, rs1, immediate):</span>
 <span class="ln">    if not (0 &lt;= rd &lt; 32 and 0 &lt;= rs1 &lt; 32 and -2048 &lt;= immediate &lt;= 2047):</span>
 <span class="ln">        raise ValueError("레지스터 번호 또는 12비트 즉시값 범위를 벗어났습니다.")</span>
 <span class="ln">    return ((immediate &amp; 0xfff) &lt;&lt; 20) | (rs1 &lt;&lt; 15) | (rd &lt;&lt; 7) | 0x13</span>
@@ -114,20 +121,68 @@
 <span class="ln">    return (word &gt;&gt; 7) &amp; 31, (word &gt;&gt; 15) &amp; 31, immediate</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
+<span class="ln">def split_constant(value):               # value = hi × 4096 + lo,  −2048 ≤ lo ≤ 2047</span>
+<span class="ln">    hi = ((value + 0x800) &gt;&gt; 12) &amp; 0xfffff</span>
+<span class="ln">    lo = decode_addi((value &amp; 0xfff) &lt;&lt; 20)[2]</span>
+<span class="ln">    return hi, lo</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] imm[11:0]    rs1   f3  rd    opcode   명령어 값")</span>
+<span class="ln">for rd, rs1, imm in ADDIS:</span>
+<span class="ln">    word = encode_addi(rd, rs1, imm)</span>
+<span class="ln">    bits = f"{imm % 4096:012b}", f"{rs1:05b}", "000", f"{rd:05b}", "0010011"</span>
+<span class="ln">    print(f"    {' '.join(bits)}  0x{word:08x}  addi x{rd}, x{rs1}, {imm}")</span>
+<span class="ln">    assert word == int("".join(bits), 2) and decode_addi(word) == (rd, rs1, imm)</span>
 <span class="ln">assert encode_addi(10, 10, -1) == 0xfff50513</span>
 <span class="ln">assert encode_addi(11, 0, 5) == 0x00500593</span>
 <span class="ln">assert decode_addi(0xfff50513) == (10, 10, -1)</span>
+<span class="ln">assert all(decode_addi(encode_addi(5, 6, i)) == (5, 6, i) for i in range(-2048, 2048))</span>
 <span class="ln"> </span>
-<span class="ln"># jal stores the next PC in ra. A non-leaf callee saves its incoming ra.</span>
-<span class="ln">first_return = 0x100 + 4</span>
-<span class="ln">saved_ra = first_return</span>
-<span class="ln">nested_return = 0x200 + 4</span>
-<span class="ln">assert [nested_return, saved_ra] == [0x204, 0x104]</span>
+<span class="ln">hi, lo = split_constant(CONSTANT)</span>
+<span class="ln">naive = (CONSTANT &gt;&gt; 12 &lt;&lt; 12) + decode_addi((CONSTANT &amp; 0xfff) &lt;&lt; 20)[2]</span>
+<span class="ln">print(f"[2] 상수 0x{CONSTANT:08x}: lui 0x{hi:05x}, addi {lo} → 0x{((hi &lt;&lt; 12) + lo) % 2 ** 32:08x}")</span>
+<span class="ln">print(f"    16진수를 그대로 자르면            → 0x{naive % 2 ** 32:08x}")</span>
+<span class="ln">assert ((hi &lt;&lt; 12) + lo) % 2 ** 32 == CONSTANT, "lui + addi 가 원하는 상수를 만들지 못한다"</span>
+<span class="ln"> </span>
+<span class="ln"># main 이 0x100 에서 f 를, f 가 0x200 에서 g 를 부른다. jal 은 다음 PC 를 ra 에 쓴다.</span>
+<span class="ln">CODE = {0x100: ("jal", 0x1fc), 0x1fc: ("save",), 0x200: ("jal", 0x300), 0x204: ("restore",), 0x208: ("ret",),</span>
+<span class="ln">        0x300: ("ret",)}</span>
+<span class="ln">pc, ra, stack, ra_values = 0x100, 0, [], []</span>
+<span class="ln">print("[3] PC     명령        실행 뒤 ra  스택의 사본  다음 PC")</span>
+<span class="ln">while pc in CODE and len(ra_values) &lt; MAX_STEPS:</span>
+<span class="ln">    op, here = CODE[pc], pc</span>
+<span class="ln">    pc += 4</span>
+<span class="ln">    if op[0] == "jal":</span>
+<span class="ln">        ra, pc = pc, op[1]</span>
+<span class="ln">    elif op[0] == "ret":</span>
+<span class="ln">        pc = ra</span>
+<span class="ln">    elif op[0] == "save" and SAVE_RA:</span>
+<span class="ln">        stack.append(ra)</span>
+<span class="ln">    elif op[0] == "restore" and SAVE_RA:</span>
+<span class="ln">        ra = stack.pop()</span>
+<span class="ln">    ra_values.append(ra)</span>
+<span class="ln">    name = " ".join([op[0]] + [f"0x{a:x}" for a in op[1:]])</span>
+<span class="ln">    print(f"    0x{here:x}  {name:10s}  0x{ra:x}       {'0x%x' % stack[-1] if stack else '없음 ':5s}        0x{pc:x}")</span>
+<span class="ln">assert pc == 0x104, f"main 으로 돌아가지 못했다: PC 0x{pc:x}, ra 0x{ra:x}"</span>
+<span class="ln">assert ra_values == [0x104, 0x104, 0x204, 0x204, 0x104, 0x104]</span>
 <span class="ln">print("PASS RV32I addi 인코딩·즉시값과 중첩 호출의 복귀 주소")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS RV32I addi 인코딩·즉시값과 중첩 호출의 복귀 주소</pre>
+        <pre class="output">[1] imm[11:0]    rs1   f3  rd    opcode   명령어 값
+    111111111111 01010 000 01010 0010011  0xfff50513  addi x10, x10, -1
+    111111110000 00010 000 00010 0010011  0xff010113  addi x2, x2, -16
+    000000001100 01011 000 01100 0010011  0x00c58613  addi x12, x11, 12
+[2] 상수 0x12345fff: lui 0x12346, addi -1 → 0x12345fff
+    16진수를 그대로 자르면            → 0x12344fff
+[3] PC     명령        실행 뒤 ra  스택의 사본  다음 PC
+    0x100  jal 0x1fc   0x104       없음           0x1fc
+    0x1fc  save        0x104       0x104        0x200
+    0x200  jal 0x300   0x204       0x104        0x300
+    0x300  ret         0x204       0x104        0x204
+    0x204  restore     0x104       없음           0x208
+    0x208  ret         0x104       없음           0x104
+PASS RV32I addi 인코딩·즉시값과 중첩 호출의 복귀 주소</pre>
       </details>
     </div>
   </section>
@@ -143,20 +198,25 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><code>addi a0, a0, -1</code>의 필드를 먼저 종이에 채워서 32비트 값을 만든다. 아래 프로그램을 실행해 인코딩과 즉시값 복원을 검산한다.</p>
+<p><code>addi a0, a0, -1</code> 의 다섯 필드를 종이에 2진수로 채우고 4비트씩 끊어 32비트 값을 만든다. 상수 0x12345FFF 를 <code>lui</code> 와 <code>addi</code> 의 즉시값으로 나누고, main 이 0x100 에서 f 를, f 가 0x200 에서 g 를 부를 때 <code>ra</code> 의 변화를 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p><code>[1]</code> 의 첫 줄이 <code>0xfff50513</code> 인지, <code>[2]</code> 에서 16진수를 그대로 자른 결과가 왜 0x12344fff 로 4096 작은지 확인한다. <code>[3]</code> 에서는 <code>jal 0x300</code> 이 <code>ra</code> 를 0x204 로 덮은 뒤에도 스택의 사본은 0x104 이고, <code>restore</code> 에서 <code>ra</code> 가 0x104 로 돌아오는 것을 본다. 모형의 <code>save</code> 와 <code>restore</code> 는 한 단계지만 실제 코드는 <code>addi</code> 로 <code>sp</code> 를 옮기고 <code>sw</code>, <code>lw</code> 로 메모리에 쓰고 읽는다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
-<li><code>addi a1, x0, 5</code>를 직접 인코딩하고 실행 코드와 대조한다.</li>
-<li>즉시값 경계 −2048과 2047을 검산하고, 2048을 입력하면 어떤 일이 일어나는지 확인한다.</li>
-<li>두 번의 중첩 호출에서 PC, 현재 <code>ra</code>, 보존된 <code>ra</code>를 표로 기록한다. 안쪽 함수가 종료된 후 호출자가 보존값을 복원하는 시점을 표시한다.</li>
+<li><code>addi a1, x0, 5</code> 와 즉시값의 경계 -2048, 2047 을 직접 인코딩한 뒤 <code>ADDIS</code> 에 <code>(11, 0, 5)</code>, <code>(5, 0, -2048)</code>, <code>(5, 0, 2047)</code> 을 더해 대조한다. 이어서 <code>(5, 0, 2048)</code> 을 넣으면 어떤 일이 일어나는지 기록한다.</li>
+<li><code>ADDIS</code> 를 되돌리고 <code>CONSTANT</code> 를 <code>0x12345678</code> 과 <code>0x00012ABC</code> 로 바꿔 두 즉시값을 기록한다. 그다음 <code>split_constant</code> 의 <code>(value + 0x800)</code> 을 <code>value</code> 로 고쳐 두 상수를 다시 실행하고, 하나만 실패하는 이유를 쓴다.</li>
+<li>코드를 되돌리고 <code>SAVE_RA</code> 를 <code>False</code> 로 바꾼다. PC, 현재 <code>ra</code>, 보존된 <code>ra</code> 를 표로 옮기고 원래 실행과 처음 달라지는 줄을 표시한다. 프로그램이 왜 0x104 에 도착하지 못하는지 설명한다.</li>
 </ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p><code>addi a1, x0, 5</code>의 명령어 값은 <code>0x00500593</code>이다. 즉시값 필드는 −2048에서 <code>0x800</code>, 2047에서 <code>0x7ff</code>다. 2048은 부호 있는 12비트 값으로 표현할 수 없어 예제가 거부한다.</p>
+<ol>
+<li><code>addi a1, x0, 5</code> 는 <code>0x00500593</code> 이다. 즉시값 필드는 -2048 에서 <code>0x800</code>, 2047 에서 <code>0x7ff</code> 이고 명령어 값은 각각 <code>0x80000293</code>, <code>0x7ff00293</code> 이다. 2048 은 부호 있는 12비트로 표현할 수 없어 <code>encode_addi</code> 가 <code>ValueError</code> 로 거부한다. 검사 없이 아래 12비트만 넣으면 <code>0x800</code>, 곧 -2048 이 된다.</li>
+<li>0x12345678 은 <code>lui 0x12345</code>, <code>addi 1656</code> 이고 0x00012ABC 는 <code>lui 0x00013</code>, <code>addi -1348</code> 이다. 0x800 을 더하지 않으면 0x12345678 은 그대로 통과하지만 0x00012ABC 는 0x00011abc 가 되어 <code>assert</code> 가 실패한다. 아래 12비트가 0x800 이상일 때만 <code>addi</code> 의 즉시값이 음수가 되어 윗부분을 1 올려야 하기 때문이다.</li>
+<li>스택의 사본이 없다는 점은 <code>save</code> 줄부터 다르고, <code>ra</code> 는 <code>restore</code> 줄에서 처음 달라져 0x104 가 아니라 0x204 다. 0x208 의 <code>ret</code> 은 0x204 로 가고 0x204, 0x208 을 끝없이 되풀이한다. 모형은 <code>MAX_STEPS</code> 인 10단계에서 멈추고 "main 으로 돌아가지 못했다"는 <code>assert</code> 가 실패한다. 0x104 를 담은 곳이 <code>ra</code> 하나뿐이었는데 안쪽 <code>jal</code> 이 덮어썼으므로 되찾을 방법이 없다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<p>명령어 필드 표 두 개, 즉시값 경계 검사 결과, 중첩 호출의 복귀 추적표를 제출한다.</p>
+<p>명령어 필드 표 세 개, 즉시값 경계와 상수 분해의 검사 결과, 보존할 때와 하지 않을 때의 중첩 호출 추적표를 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="RISC-V 명령어와 피연산자">← 2주차</a><a href="../week04/session2_lab.html" title="부호 있는 정수와 가감산">4주차 →</a></nav></div>
   <footer class="site-foot">

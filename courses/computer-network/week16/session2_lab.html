@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week16</span></h2>
-        
+        <p>16주차 · DNS 캐시의 만료 경계, 위임 캐시, 적중률, 여러 단계의 캐시</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,19 +104,104 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">8줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">79줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차 · DNS 캐시의 만료 경계, 위임 캐시, 적중률, 여러 단계의 캐시</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">RECEIVED, TTL = 100, 30                          # 답을 받은 시각과 유효 시간(초)</span>
+<span class="ln">TIMES = [100, 115, 129, 130, 131]</span>
+<span class="ln">STUB_MS = 2                                      # 응용 ↔ 재귀 리졸버 왕복</span>
+<span class="ln">SERVERS = [("루트", 20), ("TLD", 30), ("권한 서버", 30)]</span>
+<span class="ln">LOOKUPS = ["www.example.com", "api.example.com", "www.example.com"]</span>
+<span class="ln">INTERVAL, QUERIES, SEED = 10, 12000, 7           # 평균 질의 간격(초), 질의 수, 난수 시드</span>
+<span class="ln">STAGES = 3                                       # 이어진 캐시의 수</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def cached(now, received, ttl): return received &lt;= now &lt; received + ttl</span>
-<span class="ln">check([cached(t, 100, 30) for t in (129, 130, 131)], [True, False, False])</span></code></pre>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def lookup(name, cache):                         # 캐시에 있는 가장 가까운 위임부터 묻는다</span>
+<span class="ln">    host, domain = name.split(".", 1)</span>
+<span class="ln">    top = domain.split(".")[-1]</span>
+<span class="ln">    skip = 3 if name in cache else 2 if domain in cache else 1 if top in cache else 0</span>
+<span class="ln">    steps = SERVERS[skip:]</span>
+<span class="ln">    cache.update((name, domain, top))</span>
+<span class="ln">    return STUB_MS + sum(ms for _, ms in steps), [server for server, _ in steps]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def hit_rate(times, ttl):                        # 실패하면 그 시각에 새로 저장한다</span>
+<span class="ln">    stored, hits = None, 0</span>
+<span class="ln">    for t in times:</span>
+<span class="ln">        if stored is not None and cached(t, stored, ttl):</span>
+<span class="ln">            hits += 1</span>
+<span class="ln">        else:</span>
+<span class="ln">            stored = t</span>
+<span class="ln">    return hits / len(times)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def forward_ttl(now, expires, ttl):              # 아래 캐시에 알려 주는 TTL: 남은 시간</span>
+<span class="ln">    return expires - now</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def chain(stages):                               # 캐시마다 만료 1초 전에 아래 캐시가 물어 간다</span>
+<span class="ln">    expires, result = RECEIVED + TTL, [RECEIVED + TTL]</span>
+<span class="ln">    for _ in range(stages - 1):</span>
+<span class="ln">        now = expires - 1</span>
+<span class="ln">        expires = now + forward_ttl(now, expires, TTL)</span>
+<span class="ln">        result.append(expires)</span>
+<span class="ln">    return result</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 시각 {RECEIVED}에 TTL {TTL}으로 저장 → 만료 시각 {RECEIVED + TTL}")</span>
+<span class="ln">for t in TIMES:</span>
+<span class="ln">    hit = cached(t, RECEIVED, TTL)</span>
+<span class="ln">    print(f"  시각 {t}: 남은 TTL {max(0, RECEIVED + TTL - t):2d} → {'적중' if hit else '만료, 다시 조회'}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 캐시가 빈 재귀 리졸버에 차례로 질의")</span>
+<span class="ln">cache, costs = set(), []</span>
+<span class="ln">for name in LOOKUPS:</span>
+<span class="ln">    cost, asked = lookup(name, cache)</span>
+<span class="ln">    costs.append(cost)</span>
+<span class="ln">    print(f"  {name}: {cost}ms, 물어본 서버 {', '.join(asked) or '없음'}")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] 평균 {INTERVAL}초마다 질의, TTL {TTL}초일 때의 적중률")</span>
+<span class="ln">rng, now, poisson = random.Random(SEED), 0.0, []</span>
+<span class="ln">for _ in range(QUERIES):</span>
+<span class="ln">    now += -math.log(1 - rng.random()) * INTERVAL</span>
+<span class="ln">    poisson.append(now)</span>
+<span class="ln">regular = hit_rate([i * INTERVAL for i in range(QUERIES)], TTL)</span>
+<span class="ln">measured, theory = hit_rate(poisson, TTL), TTL / INTERVAL / (1 + TTL / INTERVAL)</span>
+<span class="ln">print(f"  규칙적인 질의 {regular:.3f}")</span>
+<span class="ln">print(f"  무작위 질의   {measured:.3f}, 이론 rT/(1+rT) = {theory:.3f}")</span>
+<span class="ln"> </span>
+<span class="ln">ends = chain(STAGES)</span>
+<span class="ln">print(f"[4] 이어진 캐시 {STAGES}개의 만료 시각: {ends}")</span>
+<span class="ln"> </span>
+<span class="ln">assert [cached(t, 100, 30) for t in (129, 130, 131)] == [True, False, False]</span>
+<span class="ln">period = -(-TTL // INTERVAL)                     # 규칙적이면 ceil(T/간격)번마다 한 번 실패한다</span>
+<span class="ln">assert abs(regular - (1 - 1 / period)) &lt; 0.001 and abs(measured - theory) &lt; 0.02</span>
+<span class="ln">assert costs == [82, 32, 2]</span>
+<span class="ln">assert ends == [RECEIVED + TTL] * STAGES, "옛 답이 원래 만료 시각 뒤에도 쓰인다"</span>
+<span class="ln">print(f"PASS {RECEIVED + TTL - 1} 적중·{RECEIVED + TTL} 만료, 조회 {costs}ms, 적중률 {regular:.3f}·{measured:.3f}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS [True, False, False]</pre>
+        <pre class="output">[1] 시각 100에 TTL 30으로 저장 → 만료 시각 130
+  시각 100: 남은 TTL 30 → 적중
+  시각 115: 남은 TTL 15 → 적중
+  시각 129: 남은 TTL  1 → 적중
+  시각 130: 남은 TTL  0 → 만료, 다시 조회
+  시각 131: 남은 TTL  0 → 만료, 다시 조회
+[2] 캐시가 빈 재귀 리졸버에 차례로 질의
+  www.example.com: 82ms, 물어본 서버 루트, TLD, 권한 서버
+  api.example.com: 32ms, 물어본 서버 권한 서버
+  www.example.com: 2ms, 물어본 서버 없음
+[3] 평균 10초마다 질의, TTL 30초일 때의 적중률
+  규칙적인 질의 0.667
+  무작위 질의   0.750, 이론 rT/(1+rT) = 0.750
+[4] 이어진 캐시 3개의 만료 시각: [130, 130, 130]
+PASS 129 적중·130 만료, 조회 [82, 32, 2]ms, 적중률 0.667·0.750</pre>
       </details>
     </div>
   </section>
@@ -132,21 +217,66 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>TTL 30초인 응답을 시각 100에 받는다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>TTL 30초인 응답을 시각 100에 받았을 때 129, 130, 131에서 적중하는지 먼저 예측한다. 캐시가 빈 재귀 리졸버에 <code>www.example.com</code>, <code>api.example.com</code>, <code>www.example.com</code>을 차례로 물을 때 걸리는 시간도 이론 교안의 왕복 시간으로 계산한다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]에서 129는 적중하고 130부터 만료인지, [2]가 82, 32, 2ms인지 대조한다. [3]은 규칙적인 질의와 무작위 질의의 적중률이고, [4]는 캐시가 이어져 있을 때 각 캐시의 만료 시각이다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>129, 130, 131에서 적중 여부를 예측한다.</p>
+<ol>
+<li><code>RECEIVED, TTL</code>을 <code>200, 60</code>으로, <code>TIMES</code>를 <code>[245, 259, 260]</code>으로 바꿔 남은 TTL과 적중 여부를 예측하고 확인한다. 이어서 <code>LOOKUPS</code>의 마지막 이름을 <code>www.other.com</code>으로 바꿔 걸린 시간과 물어본 서버를 기록한다.</li>
+<li>원래 값에서 <code>TTL</code>을 31, 300으로 바꿔 [3]의 두 적중률을 기록한다. 이어서 <code>TTL</code>을 30으로 되돌리고 <code>INTERVAL</code>을 100으로 바꾼다. TTL을 1초 늘렸을 때 규칙적인 질의의 적중률만 크게 변하는 이유를 쓴다.</li>
+<li><code>forward_ttl</code>이 <code>expires - now</code> 대신 <code>ttl</code>을 돌려주게 바꾼다. [4]를 기록하고 <code>STAGES</code>를 6으로 늘려 다시 기록한다. 원래대로 되돌린 뒤 <code>cached</code>의 <code>now &lt; received + ttl</code>을 <code>now &lt;= received + ttl</code>로 바꾸면 무엇이 달라지는지도 적는다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>129는 적중하고 130부터 만료다.</p>
+<p>과제 1에서 만료 시각은 260이다. 245에는 15초, 259에는 1초가 남아 적중하고 260에는 만료다. <code>www.other.com</code>은 TLD의 위임만 캐시에 있으므로 루트를 건너뛰고 TLD와 권한 서버에 물어 62ms가 걸린다.</p>
+<p>과제 2의 결과는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>간격</th>
+<th>TTL</th>
+<th>규칙적</th>
+<th>무작위</th>
+<th>이론</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>30</td>
+<td>0.667</td>
+<td>0.750</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>10</td>
+<td>31</td>
+<td>0.750</td>
+<td>0.755</td>
+<td>0.756</td>
+</tr>
+<tr>
+<td>10</td>
+<td>300</td>
+<td>0.967</td>
+<td>0.968</td>
+<td>0.968</td>
+</tr>
+<tr>
+<td>100</td>
+<td>30</td>
+<td>0.000</td>
+<td>0.234</td>
+<td>0.231</td>
+</tr>
+</tbody>
+</table></div>
+<p>10초 간격이면 TTL 30초에서는 세 번째 뒤의 질의가 정확히 만료 시각에 걸리지만 31초에서는 적중한다. 무작위 질의는 경계에 몰리지 않아 거의 변하지 않는다. 간격이 100초이면 규칙적인 질의는 항상 만료된 뒤에 온다.</p>
+<p>과제 3에서 TTL을 처음 값으로 다시 알리면 만료 시각이 130, 159, 188이 되고, 6단계이면 275까지 옛 답이 남아 <code>assert</code>가 실패한다. 단계마다 29초씩 늘어난다. 만료 규칙을 <code>&lt;=</code>로 바꾸면 130도 적중이 되고 규칙적인 질의의 적중률이 0.750으로 오르며, 역시 <code>assert</code>가 실패한다. TTL 30초인 답을 받은 지 30초가 되는 순간에는 쓰지 않는다는 것이 이 실습의 규칙이다.</p>
+<p>이 모형은 이름마다 TTL이 같고 위임은 만료되지 않는다고 둔다. 실제로는 레코드마다 TTL이 다르고 위임 정보에도 TTL이 있다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>경계 시각의 예측표, 조건별 적중률 표, TTL을 잘못 전달했을 때의 만료 시각과 그 까닭을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="TCP 혼잡 제어와 처리량">← 15주차</a><a href="../week17/session2_lab.html" title="HTTP와 응용 프로토콜">17주차 →</a></nav></div>
   <footer class="site-foot">

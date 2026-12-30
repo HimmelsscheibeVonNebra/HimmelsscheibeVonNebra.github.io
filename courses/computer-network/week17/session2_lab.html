@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week17</span></h2>
-        
+        <p>17주차 · 조건부 GET 과 304, 응답 시간, If-Match 로 막는 갱신 손실</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,23 +104,102 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">10줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+        <summary>lab.py <span class="muted src-lines">76줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 17주차 · 조건부 GET 과 304, 응답 시간, If-Match 로 막는 갱신 손실</span>
+<span class="ln">RTT_MS, BODY_BYTES, MBIT = 40, 100000, 10</span>
+<span class="ln">HISTORY = [('"v2"', "본문 A"), ('"v2"', "본문 A"), ('"v3"', "본문 B"), ('"v3"', "본문 B"), ('"v2"', "본문 A")]</span>
+<span class="ln">STOCK, ORDERS = 10, [("A", 3), ("B", 2)]        # 처음 재고, 두 클라이언트가 뺄 양</span>
+<span class="ln">USE_IF_MATCH = True</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def get_status(current, supplied): return 304 if current == supplied else 200</span>
-<span class="ln">check(get_status('"v2"', '"v2"'), 304)</span>
-<span class="ln">check(get_status('"v2"', '"v1"'), 200)</span>
-<span class="ln">check(get_status('"v2"', None), 200)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def response_ms(status, body):                  # 열린 연결: 왕복 + (200 일 때만) 본문 전송</span>
+<span class="ln">    return RTT_MS + (body * 8 / (MBIT * 1000) if status == 200 else 0)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def browse(history):                            # 가장 최근의 표현 하나만 저장하는 클라이언트</span>
+<span class="ln">    tag, saved, log = None, None, []</span>
+<span class="ln">    for current, body in history:</span>
+<span class="ln">        status = get_status(current, tag)</span>
+<span class="ln">        sent = tag</span>
+<span class="ln">        if status == 200:</span>
+<span class="ln">            tag, saved = current, body</span>
+<span class="ln">        log.append((sent, current, status, saved, body))</span>
+<span class="ln">    return log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Server:                                   # 비교와 저장이 한 번에 일어난다고 둔다</span>
+<span class="ln">    def __init__(self, stock):</span>
+<span class="ln">        self.stock, self.version = stock, 2</span>
+<span class="ln"> </span>
+<span class="ln">    def put(self, stock, if_match=None):</span>
+<span class="ln">        if if_match is not None and if_match != self.version:</span>
+<span class="ln">            return 412</span>
+<span class="ln">        self.stock, self.version = stock, self.version + 1</span>
+<span class="ln">        return 200</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sell(server, orders):                       # 모두 먼저 읽고, 그다음 차례로 저장한다</span>
+<span class="ln">    reads = {name: (server.stock, server.version) for name, _ in orders}</span>
+<span class="ln">    waiting = list(orders)</span>
+<span class="ln">    while waiting:</span>
+<span class="ln">        name, amount = waiting.pop(0)</span>
+<span class="ln">        stock, version = reads[name]</span>
+<span class="ln">        status = server.put(stock - amount, version if USE_IF_MATCH else None)</span>
+<span class="ln">        note = f"v{server.version}" if status == 200 else "다시 읽고 재시도"</span>
+<span class="ln">        print(f"  {name}: {stock}-{amount}={stock - amount} 저장, 읽은 버전 v{version} → {status} ({note})")</span>
+<span class="ln">        if status == 412:</span>
+<span class="ln">            reads[name] = (server.stock, server.version)</span>
+<span class="ln">            waiting.append((name, amount))</span>
+<span class="ln">    return server.stock</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 조건부 GET 추적")</span>
+<span class="ln">log = browse(HISTORY)</span>
+<span class="ln">for n, (sent, current, status, shown, body) in enumerate(log, 1):</span>
+<span class="ln">    print(f"  요청 {n}: If-None-Match {sent or '없음'} / 서버 {current} → {status}, 보여 준 것 {shown}")</span>
+<span class="ln">codes = [entry[2] for entry in log]</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] 응답 시간: 왕복 {RTT_MS}ms, {MBIT}Mbit/s")</span>
+<span class="ln">for size in (BODY_BYTES, 2000):</span>
+<span class="ln">    print(f"  본문 {size:6d}B: 200 → {response_ms(200, size):.1f}ms, 304 → {response_ms(304, size):.1f}ms")</span>
+<span class="ln">total = sum(response_ms(code, BODY_BYTES) for code in codes)</span>
+<span class="ln">always = len(codes) * response_ms(200, BODY_BYTES)</span>
+<span class="ln">print(f"  위 {len(codes)}번의 합 {total:.0f}ms, 매번 200 이면 {always:.0f}ms")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] 재고 {STOCK} 에서 동시에 빼기, If-Match {'사용' if USE_IF_MATCH else '없음'}")</span>
+<span class="ln">left = sell(Server(STOCK), ORDERS)</span>
+<span class="ln">right = STOCK - sum(amount for _, amount in ORDERS)</span>
+<span class="ln">print(f"  마지막 재고 {left}, 한 명씩 차례로 처리한 값 {right}")</span>
+<span class="ln"> </span>
+<span class="ln">assert get_status('"v2"', '"v2"') == 304</span>
+<span class="ln">assert get_status('"v2"', '"v1"') == 200 and get_status('"v2"', None) == 200</span>
+<span class="ln">tags = [None] + [tag for tag, _ in HISTORY]     # 바로 앞의 태그와 같을 때만 304 여야 한다</span>
+<span class="ln">assert codes == [304 if a == b else 200 for a, b in zip(tags, tags[1:])]</span>
+<span class="ln">assert all(shown == body for *_, shown, body in log), "304 를 받고 옛 본문을 보여 주었다"</span>
+<span class="ln">assert left == right, "갱신 손실이 일어났다"</span>
+<span class="ln">print(f"PASS 상태 코드 {codes}, 마지막 재고 {left}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 304
-PASS 200
-PASS 200</pre>
+        <pre class="output">[1] 조건부 GET 추적
+  요청 1: If-None-Match 없음 / 서버 "v2" → 200, 보여 준 것 본문 A
+  요청 2: If-None-Match "v2" / 서버 "v2" → 304, 보여 준 것 본문 A
+  요청 3: If-None-Match "v2" / 서버 "v3" → 200, 보여 준 것 본문 B
+  요청 4: If-None-Match "v3" / 서버 "v3" → 304, 보여 준 것 본문 B
+  요청 5: If-None-Match "v3" / 서버 "v2" → 200, 보여 준 것 본문 A
+[2] 응답 시간: 왕복 40ms, 10Mbit/s
+  본문 100000B: 200 → 120.0ms, 304 → 40.0ms
+  본문   2000B: 200 → 41.6ms, 304 → 40.0ms
+  위 5번의 합 440ms, 매번 200 이면 600ms
+[3] 재고 10 에서 동시에 빼기, If-Match 사용
+  A: 10-3=7 저장, 읽은 버전 v2 → 200 (v3)
+  B: 10-2=8 저장, 읽은 버전 v2 → 412 (다시 읽고 재시도)
+  B: 7-2=5 저장, 읽은 버전 v3 → 200 (v4)
+  마지막 재고 5, 한 명씩 차례로 처리한 값 5
+PASS 상태 코드 [200, 304, 200, 304, 200], 마지막 재고 5</pre>
       </details>
     </div>
   </section>
@@ -136,21 +215,24 @@ PASS 200</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>한 개의 ETag를 비교하는 축소 모델을 실행한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>서버의 태그가 v2, v2, v3, v3, v2로 변하고 클라이언트가 가장 최근의 표현 하나만 저장할 때 상태 코드 다섯 개를 예측한다. 왕복 40ms, 본문 100000B, 10Mbit/s에서 200과 304의 시간도 계산한다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>[1]의 상태 코드가 200, 304, 200, 304, 200인지, [2]가 120ms와 40ms인지 대조한다. [3]은 A와 B가 같은 버전 v2를 읽고 저장하는 과정이다. B의 412 다음 줄에서 B가 새 값 7을 읽고 5를 저장하는지 따라간다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>저장된 태그와 서버 태그가 같거나 다를 때 응답을 비교한다.</p>
+<ol>
+<li>저장된 태그와 서버 태그가 같거나 다를 때를 비교한다. <code>HISTORY</code>를 <code>[("s1", "본문 A"), ("s2", "본문 A"), ("s1", "본문 A"), ("s2", "본문 A")]</code>로 바꿔 서버 두 대가 같은 본문에 다른 태그를 붙인 경우를 기록한다. 이어서 원래 <code>HISTORY</code>의 둘째 항목만 <code>('"v2"', "본문 B")</code>로 바꿔 내용만 바뀌고 태그는 그대로인 경우를 기록한다.</li>
+<li><code>RTT_MS, BODY_BYTES, MBIT</code>를 <code>50, 250000, 20</code>으로 바꿔 확인 문제 1을 검산한다. 본문이 2000B일 때 재검증으로 줄어드는 시간도 적는다.</li>
+<li><code>USE_IF_MATCH</code>를 <code>False</code>로 바꿔 마지막 재고를 기록한다. <code>True</code>로 되돌리고 <code>ORDERS</code>에 <code>("C", 1)</code>을 더해 412가 몇 번 나오는지 세고, 동시에 쓰는 클라이언트가 많아지면 어떤 비용이 생기는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>일치하면 304, 태그가 다르거나 헤더가 없으면 200이다.</p>
+<p>일치하면 304, 태그가 다르거나 헤더가 없으면 200이다. 과제 1의 첫 입력은 본문이 모두 같은데도 200이 네 번이고, 합이 480ms로 매번 200일 때와 같다. 결과는 맞지만 이득이 없다. 둘째 입력에서는 두 번째 요청이 304를 받고 "본문 A"를 보여 주지만 서버의 내용은 "본문 B"이므로 <code>assert</code>가 실패한다. 상태 코드만 보아서는 정상과 구별되지 않는다.</p>
+<p>과제 2는 200이 150ms, 304가 50ms다. 2000B이면 50.8ms와 50.0ms로 0.8ms만 줄어든다. 재검증은 본문의 전송 시간을 아끼고 왕복은 그대로 남긴다.</p>
+<p>과제 3에서 조건 없이 저장하면 B가 A의 7을 8로 덮어써 마지막 재고가 8이고, 올바른 값 5와 달라 <code>assert</code>가 실패한다. 조건을 되살리고 C를 더하면 412는 B에 한 번, C에 두 번 모두 세 번이고 재고는 4다. 갱신은 잃지 않지만, 한 번에 하나만 성공하므로 충돌한 쪽은 다시 읽고 다시 보내는 왕복을 치른다.</p>
+<p>이 모형은 서버의 비교와 저장이 한 번에 일어나고 태그 하나만 비교한다고 둔다. 실제 HTTP에는 약한 검증자, 여러 태그의 목록, 신선도 기간 같은 규칙이 더 있다.</p>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>태그 조건별 상태 코드와 보여 준 본문, 응답 시간 계산, If-Match가 있을 때와 없을 때의 재고 추적을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="응용 구조와 DNS">← 16주차</a><a href="../week18/session2_lab.html" title="네트워크 관리·멀티미디어·P2P·QoS">18주차 →</a></nav></div>
   <footer class="site-foot">

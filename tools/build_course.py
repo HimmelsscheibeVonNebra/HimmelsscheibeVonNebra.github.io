@@ -328,7 +328,7 @@ def load_course(src, slug, logo, overrides):
 
         over = (overrides or {}).get(d.name, {})
         over_ex = {e["file"]: e for e in over.get("examples", [])}
-        files = sorted((p for p in d.iterdir() if p.suffix in (".py", ".c")), key=lambda p: (p.name != "lab.py", p.name))
+        files = sorted((p for p in d.iterdir() if p.suffix in (".py", ".c")), key=lambda p: (p.name not in over_ex, p.name != "lab.py", p.name))  # courses.json 에 적은 예제가 먼저
         w["examples"] = []
         for p in files:
             o = over_ex.get(p.name, {})

@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week02</span></h2>
-        
+        <p>2주차 · 소형 RV32I 해석기로 배열 합 루프를 한 명령씩 추적한다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,45 +100,108 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">34줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def run(program, memory):</span>
+        <summary>lab.py <span class="muted src-lines">78줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 · 소형 RV32I 해석기로 배열 합 루프를 한 명령씩 추적한다</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">ARRAY = [3, 5]         # 주소 0 부터 4바이트 간격으로 놓는 워드</span>
+<span class="ln">COUNT = 2              # x5 에 넣는 반복 횟수</span>
+<span class="ln">STEP = 4               # x6 을 늘리는 바이트 수</span>
+<span class="ln">BRANCH = -16           # bne 의 바이트 오프셋</span>
+<span class="ln">MAX_STEPS = 2000       # 끝나지 않는 루프를 막는 한도</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def text(op, rd, rs1, operand):</span>
+<span class="ln">    if op == "lw":</span>
+<span class="ln">        return f"lw x{rd},{operand}(x{rs1})"</span>
+<span class="ln">    if op == "bne":</span>
+<span class="ln">        return f"bne x{rd},x{rs1},{operand}"</span>
+<span class="ln">    return f"{op} x{rd},x{rs1},{'x' if op == 'add' else ''}{operand}"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(program, memory, trace=False):</span>
 <span class="ln">    registers = [0] * 32</span>
-<span class="ln">    pc = 0</span>
+<span class="ln">    pc = steps = 0</span>
 <span class="ln">    while 0 &lt;= pc &lt; len(program) * 4:</span>
+<span class="ln">        steps += 1</span>
+<span class="ln">        if steps &gt; MAX_STEPS:</span>
+<span class="ln">            raise RuntimeError(f"{MAX_STEPS}개를 실행해도 끝나지 않는다")</span>
+<span class="ln">        here = pc</span>
 <span class="ln">        op, rd, rs1, operand = program[pc // 4]</span>
 <span class="ln">        if op == "bne":</span>
 <span class="ln">            pc += operand if registers[rd] != registers[rs1] else 4</span>
-<span class="ln">            continue</span>
-<span class="ln">        if op == "lw":</span>
-<span class="ln">            value = memory[registers[rs1] + operand]</span>
-<span class="ln">        elif op == "add":</span>
-<span class="ln">            value = registers[rs1] + registers[operand]</span>
-<span class="ln">        elif op == "addi":</span>
-<span class="ln">            value = registers[rs1] + operand</span>
 <span class="ln">        else:</span>
-<span class="ln">            raise ValueError(f"지원하지 않는 명령: {op}")</span>
-<span class="ln">        if rd != 0:</span>
-<span class="ln">            registers[rd] = value &amp; 0xffffffff</span>
-<span class="ln">        pc += 4</span>
+<span class="ln">            if op == "lw":</span>
+<span class="ln">                value = memory[registers[rs1] + operand]</span>
+<span class="ln">            elif op == "add":</span>
+<span class="ln">                value = registers[rs1] + registers[operand]</span>
+<span class="ln">            elif op == "addi":</span>
+<span class="ln">                value = registers[rs1] + operand</span>
+<span class="ln">            else:</span>
+<span class="ln">                raise ValueError(f"지원하지 않는 명령: {op}")</span>
+<span class="ln">            if rd != 0:</span>
+<span class="ln">                registers[rd] = value &amp; 0xffffffff</span>
+<span class="ln">            pc += 4</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            x5, x6, x7, a0 = (registers[i] for i in (5, 6, 7, 10))</span>
+<span class="ln">            print(f"{steps:4d} {here:4d}  {text(op, rd, rs1, operand):15s} {x5:3d} {x6:3d} {x7:3d} {a0:4d}  {pc:4d}")</span>
+<span class="ln">    run.steps = steps</span>
 <span class="ln">    return registers</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln"># x5: remaining words, x6: byte address, x10 (a0): sum.</span>
-<span class="ln">program = [</span>
-<span class="ln">    ("addi", 5, 0, 2),</span>
-<span class="ln">    ("lw", 7, 6, 0),</span>
-<span class="ln">    ("add", 10, 10, 7),</span>
-<span class="ln">    ("addi", 6, 6, 4),</span>
-<span class="ln">    ("addi", 5, 5, -1),</span>
-<span class="ln">    ("bne", 5, 0, -16),</span>
-<span class="ln">]</span>
-<span class="ln">registers = run(program, {0: 3, 4: 5})</span>
-<span class="ln">assert (registers[0], registers[5], registers[6], registers[10]) == (0, 0, 8, 8)</span>
-<span class="ln">print("PASS 배열 합 a0=8, 마지막 주소 x6=8")</span></code></pre>
+<span class="ln">def sum_program(count):  # x5: 남은 워드 수, x6: 바이트 주소, x10(a0): 합</span>
+<span class="ln">    return [("addi", 5, 0, count), ("lw", 7, 6, 0), ("add", 10, 10, 7),</span>
+<span class="ln">            ("addi", 6, 6, STEP), ("addi", 5, 5, -1), ("bne", 5, 0, BRANCH)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def end_program(count):  # 개수 대신 끝 주소 x5 = 4n 과 비교하는 판본</span>
+<span class="ln">    return [("addi", 5, 0, 4 * count), ("lw", 7, 6, 0), ("add", 10, 10, 7), ("addi", 6, 6, 4), ("bne", 6, 5, -12)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def words(values):</span>
+<span class="ln">    return {4 * i: v for i, v in enumerate(values)}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("순서   PC  명령             x5  x6  x7   a0  다음 PC")</span>
+<span class="ln">registers = run(sum_program(COUNT), words(ARRAY), trace=True)</span>
+<span class="ln">print(f"결과: a0={registers[10]}, x6={registers[6]}, 실행 명령 {run.steps}개 (1+5n = {1 + 5 * COUNT})")</span>
+<span class="ln">assert (registers[0], registers[5], registers[6], registers[10]) == (0, 0, 4 * len(ARRAY), sum(ARRAY)), "배열 전체의 합이 아니다"</span>
+<span class="ln">assert run.steps == 1 + 5 * COUNT, "명령 수가 1+5n 이 아니다"</span>
+<span class="ln"> </span>
+<span class="ln">print("  n  개수를 세는 루프  끝 주소와 비교하는 루프")</span>
+<span class="ln">rng = random.Random(2)</span>
+<span class="ln">for n in (1, 2, 5, 10, 100):</span>
+<span class="ln">    data = [rng.randrange(2 ** 32) for _ in range(n)]</span>
+<span class="ln">    answers, lengths = [], []</span>
+<span class="ln">    for program in (sum_program(n), end_program(n)):</span>
+<span class="ln">        answers.append(run(program, words(data))[10])</span>
+<span class="ln">        lengths.append(run.steps)</span>
+<span class="ln">    print(f"{n:3d}  {lengths[0]:4d}개            {lengths[1]:4d}개")</span>
+<span class="ln">    assert answers == [sum(data) % 2 ** 32] * 2 and lengths == [1 + 5 * n, 1 + 4 * n]</span>
+<span class="ln">print(f"PASS 배열 합 a0={registers[10]}, 마지막 주소 x6={registers[6]}")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 배열 합 a0=8, 마지막 주소 x6=8</pre>
+        <pre class="output">순서   PC  명령             x5  x6  x7   a0  다음 PC
+   1    0  addi x5,x0,2      2   0   0    0     4
+   2    4  lw x7,0(x6)       2   0   3    0     8
+   3    8  add x10,x10,x7    2   0   3    3    12
+   4   12  addi x6,x6,4      2   4   3    3    16
+   5   16  addi x5,x5,-1     1   4   3    3    20
+   6   20  bne x5,x0,-16     1   4   3    3     4
+   7    4  lw x7,0(x6)       1   4   5    3     8
+   8    8  add x10,x10,x7    1   4   5    8    12
+   9   12  addi x6,x6,4      1   8   5    8    16
+  10   16  addi x5,x5,-1     0   8   5    8    20
+  11   20  bne x5,x0,-16     0   8   5    8    24
+결과: a0=8, x6=8, 실행 명령 11개 (1+5n = 11)
+  n  개수를 세는 루프  끝 주소와 비교하는 루프
+  1     6개               5개
+  2    11개               9개
+  5    26개              21개
+ 10    51개              41개
+100   501개             401개
+PASS 배열 합 a0=8, 마지막 주소 x6=8</pre>
       </details>
     </div>
   </section>
@@ -154,16 +217,25 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>메모리의 두 원소를 읽는 동안 PC, x5, x6, x7, a0가 어떻게 바뀌는지 손으로 추적한다. 이 디렉터리에서 검산한다.</p>
+<p>메모리의 두 원소 3, 5 를 읽는 동안 PC, <code>x5</code>, <code>x6</code>, <code>x7</code>, <code>a0</code> 가 어떻게 바뀌는지 표를 만들어 손으로 추적한다. 명령마다 한 줄씩 11줄이 나온다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 검산한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p>6번째 줄과 11번째 줄의 <code>bne</code> 를 먼저 비교한다. 앞의 것은 <code>x5=1</code> 이라 다음 PC 가 4 이고, 뒤의 것은 <code>x5=0</code> 이라 24 로 빠져나간다. 판서 예제의 첫 반복 결과 <code>a0=3, x6=4, x5=1</code> 과 두 번째 반복 결과 <code>a0=8, x6=8, x5=0</code> 이 이 두 줄에 있다. 아래 표에서는 명령 수가 <code>1+5n</code> 과 <code>1+4n</code> 인지 확인한다. 이 해석기는 명령을 파이썬 튜플로 두고 데이터 메모리도 따로 두지만, 실제 프로세서는 메모리에 있는 32비트 명령어를 읽어 해독한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>배열에 주소 8의 값 7을 추가하고 반복 횟수도 3으로 고친다. 배열 길이와 최종 주소를 예상한 다음 검사식을 추가한다. 주소를 1씩 증가하도록 바꾸면 왜 다음 워드를 읽을 수 없는지 설명한다.</p>
+<ol>
+<li><code>ARRAY</code> 를 <code>[3, 5, 7]</code> 로 바꾸고 그대로 실행해 결과를 본다. 이어서 <code>COUNT</code> 도 3 으로 고친다. 두 실행의 <code>a0</code>, <code>x6</code>, 명령 수를 기록하고, 배열만 늘렸을 때 왜 틀리는지 쓴다.</li>
+<li>1번의 변경을 되돌리고 <code>BRANCH</code> 를 -4 로 바꾼다. 실행된 PC 의 순서와 <code>a0</code>, 명령 수를 기록하고 <code>bne</code> 가 어디로 돌아갔는지 설명한다.</li>
+<li><code>BRANCH</code> 를 되돌리고 <code>STEP</code> 을 1 로 바꾼 실행과, <code>STEP</code> 을 되돌리고 <code>COUNT</code> 를 0 으로 바꾼 실행을 각각 기록한다. 어느 명령에서 어떤 주소 때문에 멈추는지, 두 번째 경우의 <code>x5</code> 가 왜 그런 값인지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>세 원소의 합은 15, 마지막 주소 레지스터는 12다. 메모리는 워드 시작 주소 0, 4, 8에 값을 두므로 이 모형에서 1은 유효한 읽기 주소가 아니다.</p>
+<ol>
+<li>배열만 늘리면 <code>COUNT</code> 가 2 라서 <code>a0=8</code>, <code>x6=8</code> 에서 끝나고 "배열 전체의 합이 아니다"라는 <code>assert</code> 가 실패한다. 프로그램은 배열의 길이를 스스로 알지 못한다. <code>COUNT = 3</code> 이면 <code>a0=15</code>, <code>x6=12</code>, 명령 16개로 통과한다.</li>
+<li>PC 는 0, 4, 8, 12, 16, 20, 16, 20 이고 명령 8개 만에 <code>a0=3</code>, <code>x6=4</code> 로 끝나 같은 <code>assert</code> 가 실패한다. 오프셋은 바이트 단위라서 -4 는 바로 앞의 <code>addi x5,x5,-1</code> 로만 돌아간다. <code>lw</code> 와 <code>add</code> 는 다시 실행되지 않는다.</li>
+<li><code>STEP = 1</code> 이면 두 번째 <code>lw</code> 가 주소 1 을 읽으려다 <code>KeyError: 1</code> 로 멈춘다. 메모리는 워드 시작 주소 0, 4 에만 값을 두므로 이 모형에서 1 은 유효한 읽기 주소가 아니다. <code>COUNT = 0</code> 이면 읽지 말아야 할 3 과 5 를 모두 더해 <code>a0=8</code> 이 된 뒤 세 번째 <code>lw</code> 가 주소 8 에서 <code>KeyError: 8</code> 로 멈춘다. 0 에서 1 을 뺀 <code>x5</code> 는 32비트에서 4294967295 이고, 0 이 아니므로 <code>bne</code> 가 계속 분기한다. 조건 검사가 루프 끝에 있어 본문이 적어도 한 번 실행되는 것이 원인이다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<p>분기를 포함한 PC·레지스터 추적표, 세 원소를 합한 코드와 실행 결과를 제출한다.</p>
+<p>분기를 포함한 PC·레지스터 추적표, 세 원소를 합한 코드와 실행 결과, 2번과 3번에서 멈춘 위치와 이유를 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="컴퓨터 추상화와 성능">← 1주차</a><a href="../week03/session2_lab.html" title="RISC-V 명령 인코딩과 함수 호출">3주차 →</a></nav></div>
   <footer class="site-foot">

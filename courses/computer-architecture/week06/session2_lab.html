@@ -77,7 +77,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week06</span></h2>
-        
+        <p>6주차 · 전가산기 진리표에서 올림 전달 덧셈기, 뺄셈, 게이트 지연까지</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -100,19 +100,113 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">8줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
+        <summary>lab.py <span class="muted src-lines">74줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 · 전가산기 진리표에서 올림 전달 덧셈기, 뺄셈, 게이트 지연까지</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln">X, Y, WIDTH = 0b1011, 0b0110, 4                      # 자리별로 추적할 덧셈</span>
+<span class="ln">SUBTRACT = [(5, 3), (3, 5)]                          # 같은 덧셈기로 계산할 뺄셈</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(actual, expected):</span>
 <span class="ln">    if actual != expected:</span>
 <span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
+<span class="ln">    print(f"    검사 통과: {actual!r}")</span>
 <span class="ln"> </span>
 <span class="ln"> </span>
-<span class="ln">from itertools import product</span>
-<span class="ln">check(all(2 * ((x &amp; y) | (c &amp; (x ^ y))) + (x ^ y ^ c) == x + y + c for x, y, c in product(range(2), repeat=3)), True)</span></code></pre>
+<span class="ln">def full_adder(x, y, c):</span>
+<span class="ln">    g = x &amp; y                                        # 이 자리에서 올림이 새로 생긴다</span>
+<span class="ln">    p = x ^ y                                        # 들어온 올림을 넘겨준다</span>
+<span class="ln">    return p ^ c, g | (p &amp; c)                        # (S, C)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def add(x, y, c0=0, width=WIDTH, trace=False):</span>
+<span class="ln">    total, c = 0, c0</span>
+<span class="ln">    for i in range(width):</span>
+<span class="ln">        a, b = x &gt;&gt; i &amp; 1, y &gt;&gt; i &amp; 1</span>
+<span class="ln">        s, following = full_adder(a, b, c)</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"     {i}    {a} {b} {c}    {a &amp; b} {a ^ b}    {s}     {following}")</span>
+<span class="ln">        total, c = total | s &lt;&lt; i, following</span>
+<span class="ln">    return total, c</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ripple_delay(width):                             # 게이트마다 지연 1. (마지막 합, 마지막 올림)의 시각</span>
+<span class="ln">    pg = 1</span>
+<span class="ln">    c = s = 0</span>
+<span class="ln">    for _ in range(width):</span>
+<span class="ln">        s = max(pg, c) + 1                           # XOR</span>
+<span class="ln">        c = max(pg, c) + 1 + 1                       # AND 다음 OR</span>
+<span class="ln">    return s, c</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def lookahead_delay_16():                            # 4비트씩 네 묶음, 두 층</span>
+<span class="ln">    pg = 1</span>
+<span class="ln">    group_g = pg + 2                                 # 묶음의 생성 G: AND, OR</span>
+<span class="ln">    group_carry = group_g + 2                        # 묶음 사이의 올림: AND, OR</span>
+<span class="ln">    inner_carry = group_carry + 2                    # 묶음 안의 올림: AND, OR</span>
+<span class="ln">    return inner_carry + 1                           # 합의 XOR</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 전가산기   x y c    S C   2C+S")</span>
+<span class="ln">for x, y, c in product(range(2), repeat=3):</span>
+<span class="ln">    s, carry = full_adder(x, y, c)</span>
+<span class="ln">    print(f"               {x} {y} {c}    {s} {carry}    {2 * carry + s}")</span>
+<span class="ln">check(all(2 * full_adder(x, y, c)[1] + full_adder(x, y, c)[0] == x + y + c</span>
+<span class="ln">          for x, y, c in product(range(2), repeat=3)), True)</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] {X:0{WIDTH}b} + {Y:0{WIDTH}b}\n    자리  x y c    g p    S  다음 올림")</span>
+<span class="ln">total, carry = add(X, Y, trace=True)</span>
+<span class="ln">print(f"    합 {total:0{WIDTH}b}, 올림 {carry} → {X} + {Y} = {(carry &lt;&lt; WIDTH) + total}")</span>
+<span class="ln">check((carry &lt;&lt; WIDTH) + total, X + Y)</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 뺄셈: 둘째 입력을 뒤집고 c0 = 1")</span>
+<span class="ln">MASK = (1 &lt;&lt; WIDTH) - 1</span>
+<span class="ln">for a, b in SUBTRACT:</span>
+<span class="ln">    d, carry = add(a, b ^ MASK, 1)</span>
+<span class="ln">    print(f"    {a} - {b}: {a:0{WIDTH}b} + {b ^ MASK:0{WIDTH}b} + 1 → {d:0{WIDTH}b}, 올림 {carry}")</span>
+<span class="ln">check(all(add(a, b ^ MASK, 1) == ((a - b) &amp; MASK, int(a &gt;= b)) for a in range(MASK + 1) for b in range(MASK + 1)), True)</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 폭    마지막 합  마지막 올림 (올림 전달)")</span>
+<span class="ln">for n in (4, 8, 16, 32):</span>
+<span class="ln">    s, c = ripple_delay(n)</span>
+<span class="ln">    print(f"    {n:2d}      {s:3d}       {c:3d}")</span>
+<span class="ln">    assert (s, c) == (2 * n, 1 + 2 * n)</span>
+<span class="ln">print(f"    16비트 두 층 올림 예견의 마지막 합: {lookahead_delay_16()}")</span>
+<span class="ln">assert lookahead_delay_16() == 8</span>
+<span class="ln">print("PASS 전가산기 8가지 입력, 4비트 덧셈·뺄셈, 게이트 지연")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS True</pre>
+        <pre class="output">[1] 전가산기   x y c    S C   2C+S
+               0 0 0    0 0    0
+               0 0 1    1 0    1
+               0 1 0    1 0    1
+               0 1 1    0 1    2
+               1 0 0    1 0    1
+               1 0 1    0 1    2
+               1 1 0    0 1    2
+               1 1 1    1 1    3
+    검사 통과: True
+[2] 1011 + 0110
+    자리  x y c    g p    S  다음 올림
+     0    1 0 0    0 1    1     0
+     1    1 1 0    1 0    0     1
+     2    0 1 1    0 1    0     1
+     3    1 0 1    0 1    0     1
+    합 0001, 올림 1 → 11 + 6 = 17
+    검사 통과: 17
+[3] 뺄셈: 둘째 입력을 뒤집고 c0 = 1
+    5 - 3: 0101 + 1100 + 1 → 0010, 올림 1
+    3 - 5: 0011 + 1010 + 1 → 1110, 올림 0
+    검사 통과: True
+[4] 폭    마지막 합  마지막 올림 (올림 전달)
+     4        8         9
+     8       16        17
+    16       32        33
+    32       64        65
+    16비트 두 층 올림 예견의 마지막 합: 8
+PASS 전가산기 8가지 입력, 4비트 덧셈·뺄셈, 게이트 지연</pre>
       </details>
     </div>
   </section>
@@ -128,21 +222,25 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>세 입력이 모두 1일 때 출력을 구한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>세 입력 x, y, c 의 여덟 조합에서 S 와 C 를 손으로 채우고 <code>2C+S</code> 가 1 의 개수와 같은지 확인한다. 이어서 1011+0110 의 자리별 g, p, S, 다음 올림을 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p><code>[1]</code> 에서 판서 예제의 입력 1, 0, 1 이 S=0, C=1 이고 입력 1, 1, 1 이 S=1, C=1 인지 본다. <code>[2]</code> 에서는 자리 1 에서 새로 생긴 올림(g=1)이 자리 2 와 3 의 p=1 을 타고 끝까지 가는 것을 따라간다. <code>[4]</code> 의 32비트 합은 64단계 뒤에 나온다. 이 모형은 모든 게이트의 지연을 1 로 두지만 실제 회로의 지연은 게이트의 종류, 입력 수, 배선 길이에 따라 다르다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>여덟 입력 조합에서 두 출력식을 검산한다.</p>
+<ol>
+<li><code>full_adder</code> 의 올림을 다수결 식 <code>(x &amp; y) | (y &amp; c) | (c &amp; x)</code> 로 바꾼다. 여덟 입력에서 두 식의 C 를 손으로 비교하고, 검사가 모두 통과하는지 기록한다.</li>
+<li>1번을 되돌리고 <code>X, Y, WIDTH</code> 를 <code>0b1111, 0b0001, 4</code> 로 바꿔 올림이 지나간 자리를 기록한다. 이어서 <code>WIDTH</code> 만 5 로 바꿔 합과 마지막 올림이 어떻게 달라지는지, <code>[3]</code> 의 3-5 의 결과가 어떻게 보이는지 적는다.</li>
+<li>값을 되돌리고 <code>full_adder</code> 의 <code>p = x ^ y</code> 를 <code>p = x | y</code> 로 바꾼다. 진리표에서 틀린 줄을 찾는다. 그다음 합은 <code>x ^ y ^ c</code> 로 쓰고 올림에만 <code>x | y</code> 를 쓰도록 <code>return</code> 을 고쳐 다시 실행한다. 왜 한쪽에서만 바꿀 수 있는지 설명한다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>111의 출력은 S=1, C=1이다.</p>
+<ol>
+<li>두 식은 여덟 입력에서 모두 같고 모든 검사가 통과한다. 둘 다 입력 가운데 1 이 두 개 이상일 때만 1 이다. 원래 식은 g 와 p 를 합과 함께 쓸 수 있다는 장점이 있다.</li>
+<li>4비트에서는 자리 0 에서 g=1 로 생긴 올림이 p=1 인 자리 1, 2, 3 을 모두 지나 합 0000, 올림 1 이 된다. <code>WIDTH = 5</code> 이면 자리 4 가 올림을 받아 합 10000, 올림 0 이다. 두 경우 모두 올림까지 읽으면 16 이다. 3-5 는 4비트에서 1110, 5비트에서 11110 이며 2의 보수로는 모두 -2 다.</li>
+<li>합에도 OR 를 쓰면 <code>1 1 0</code> 의 S 가 0 대신 1, <code>1 1 1</code> 의 S 가 1 대신 0 이 되어 <code>2C+S</code> 가 3 과 2 로 뒤바뀌고 첫 검사에서 실패한다. 올림에만 OR 를 쓰면 모두 통과한다. XOR 와 OR 가 다른 경우는 x=y=1 뿐인데, 그때는 g=1 이라 p 와 관계없이 C=1 이기 때문이다. 합에는 이렇게 차이를 가려 주는 항이 없다.</li>
+</ol>
 <h2 id="제출물">제출물</h2>
-<ul>
-<li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
-</ul>
+<p>전가산기 진리표와 1011+0110 의 자리별 표, 과제마다 바꾼 식과 출력, 3번의 설명을 제출한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="곱셈·나눗셈과 부동소수점">← 5주차</a><a href="../week07/session2_lab.html" title="클록·레지스터와 상태기계">7주차 →</a></nav></div>
   <footer class="site-foot">

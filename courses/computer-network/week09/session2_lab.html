@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week09</span></h2>
-        
+        <p>9주차 · 최장 접두사 일치와 기본 경로가 만드는 라우팅 루프</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,25 +104,104 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">12줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">def check(actual, expected):</span>
-<span class="ln">    if actual != expected:</span>
-<span class="ln">        raise AssertionError(f"기댓값 {expected!r}, 실제값 {actual!r}")</span>
-<span class="ln">    print(f"PASS {actual!r}")</span>
-<span class="ln"> </span>
-<span class="ln"> </span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 최장 접두사 일치와 기본 경로가 만드는 라우팅 루프</span>
 <span class="ln">from ipaddress import ip_address, ip_network</span>
-<span class="ln">routes = [ip_network(item) for item in ('0.0.0.0/0', '192.0.2.0/24', '192.0.2.64/26')]</span>
-<span class="ln">def route(address): return max((net for net in routes if ip_address(address) in net), key=lambda net: net.prefixlen).prefixlen</span>
-<span class="ln">check(route('192.0.2.100'), 26)</span>
-<span class="ln">check(route('192.0.2.128'), 24)</span>
-<span class="ln">check(route('198.51.100.1'), 0)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">ROUTES = ["0.0.0.0/0", "192.0.2.0/24", "192.0.2.64/26"]      # 경로표 (순서는 결과에 영향이 없어야 한다)</span>
+<span class="ln">ADDRESSES = ["192.0.2.100", "192.0.2.128", "192.0.2.63", "198.51.100.1"]</span>
+<span class="ln">TTL = 64                                                     # 라우터 P 에 도착할 때의 TTL</span>
+<span class="ln">DISCARD = False                                              # 고객 C 가 /24 전체의 폐기 경로를 두는가</span>
+<span class="ln">LOOP_TARGETS = ["203.0.113.10", "203.0.113.200"]</span>
+<span class="ln">routes = [ip_network(item) for item in ROUTES]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def longest(address, table):               # 일치하는 경로 중 접두사가 가장 긴 것</span>
+<span class="ln">    return max((net for net in table if ip_address(address) in net), key=lambda net: net.prefixlen)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def route(address):</span>
+<span class="ln">    return longest(address, routes).prefixlen</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def bits(address, count=32):</span>
+<span class="ln">    return f"{int(ip_address(address)):032b}"[:count]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def build_trie(table):                     # 접두사의 비트를 따라 내려가는 이진 트리</span>
+<span class="ln">    root = {}</span>
+<span class="ln">    for net in table:</span>
+<span class="ln">        node = root</span>
+<span class="ln">        for bit in bits(net.network_address, net.prefixlen):</span>
+<span class="ln">            node = node.setdefault(bit, {})</span>
+<span class="ln">        node["net"] = net</span>
+<span class="ln">    return root</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def trie_lookup(root, address):            # 내려가면서 마지막으로 만난 경로를 기억한다</span>
+<span class="ln">    node, best, steps = root, root.get("net"), 0</span>
+<span class="ln">    for bit in bits(address):</span>
+<span class="ln">        if bit not in node:</span>
+<span class="ln">            break</span>
+<span class="ln">        node, steps = node[bit], steps + 1</span>
+<span class="ln">        best = node.get("net", best)</span>
+<span class="ln">    return best, steps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("경로별 범위")</span>
+<span class="ln">for net in routes:</span>
+<span class="ln">    print(f"  {str(net):16s} {net.network_address} ~ {net.broadcast_address} ({net.num_addresses}개)")</span>
+<span class="ln"> </span>
+<span class="ln">trie = build_trie(routes)</span>
+<span class="ln">print("목적지          마지막 옥텟  일치 후보        선택   트리 걸음")</span>
+<span class="ln">for address in ADDRESSES:</span>
+<span class="ln">    matches = [f"/{net.prefixlen}" for net in routes if ip_address(address) in net]</span>
+<span class="ln">    found, steps = trie_lookup(trie, address)</span>
+<span class="ln">    print(f"  {address:14s} {bits(address)[24:]}   {' '.join(matches):14s} /{route(address):&lt;4d} {steps}")</span>
+<span class="ln">    assert found.prefixlen == route(address)          # 트리 조회와 전체 비교가 같다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def forward(target, ttl):                  # 라우터 P 와 고객 C 사이에서 패킷을 추적한다</span>
+<span class="ln">    tables = {"P": {"0.0.0.0/0": "인터넷", "203.0.113.0/24": "C"},</span>
+<span class="ln">              "C": {"0.0.0.0/0": "P", "203.0.113.0/26": "내부망"}}</span>
+<span class="ln">    if DISCARD:</span>
+<span class="ln">        tables["C"]["203.0.113.0/24"] = "폐기"</span>
+<span class="ln">    at, path, crossed = "P", ["P"], 0</span>
+<span class="ln">    while at in tables:</span>
+<span class="ln">        ttl -= 1</span>
+<span class="ln">        if ttl == 0:</span>
+<span class="ln">            return path, crossed, f"{at} 에서 TTL 0, 폐기"</span>
+<span class="ln">        at = tables[at][str(longest(target, [ip_network(n) for n in tables[at]]))]</span>
+<span class="ln">        path.append(at)</span>
+<span class="ln">        crossed += at in tables</span>
+<span class="ln">    return path, crossed, f"{at} (남은 TTL {ttl})"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n기본 경로가 서로를 가리킬 때 (P 도착 TTL {TTL}, C 의 폐기 경로 {'있음' if DISCARD else '없음'})")</span>
+<span class="ln">for target in LOOP_TARGETS:</span>
+<span class="ln">    path, crossed, end = forward(target, TTL)</span>
+<span class="ln">    print(f"  {target:14s} {'→'.join(path[:6] + ['…'] * (len(path) &gt; 6))}  P-C 링크 {crossed}번, 결과: {end}")</span>
+<span class="ln"> </span>
+<span class="ln">assert [longest(a, [ip_network(n) for n in ("0.0.0.0/0", "192.0.2.0/24", "192.0.2.64/26")]).prefixlen</span>
+<span class="ln">        for a in ("192.0.2.100", "192.0.2.128", "198.51.100.1")] == [26, 24, 0]</span>
+<span class="ln">print(f"PASS 목적지 {len(ADDRESSES)}개의 최장 접두사를 전체 비교와 트리 조회로 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 26
-PASS 24
-PASS 0</pre>
+        <pre class="output">경로별 범위
+  0.0.0.0/0        0.0.0.0 ~ 255.255.255.255 (4294967296개)
+  192.0.2.0/24     192.0.2.0 ~ 192.0.2.255 (256개)
+  192.0.2.64/26    192.0.2.64 ~ 192.0.2.127 (64개)
+목적지          마지막 옥텟  일치 후보        선택   트리 걸음
+  192.0.2.100    01100100   /0 /24 /26     /26   26
+  192.0.2.128    10000000   /0 /24         /24   24
+  192.0.2.63     00111111   /0 /24         /24   25
+  198.51.100.1   00000001   /0             /0    5
+
+기본 경로가 서로를 가리킬 때 (P 도착 TTL 64, C 의 폐기 경로 없음)
+  203.0.113.10   P→C→내부망  P-C 링크 1번, 결과: 내부망 (남은 TTL 62)
+  203.0.113.200  P→C→P→C→P→C→…  P-C 링크 63번, 결과: C 에서 TTL 0, 폐기
+PASS 목적지 4개의 최장 접두사를 전체 비교와 트리 조회로 확인했다</pre>
       </details>
     </div>
   </section>
@@ -138,20 +217,25 @@ PASS 0</pre>
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p>/0, /24, /26을 겹쳐 두고 다음 홉을 선택한다. 먼저 예상 결과를 적고, 이 파일이 있는 디렉터리에서 실행한다.</p>
-<p><strong>준비물</strong> — Python 3.9 이상</p>
+<p>/0, /24, /26을 겹쳐 두고 다음 홉을 선택한다. 각 접두사의 첫 주소와 마지막 주소를 적고, 192.0.2.100의 마지막 옥텟 100을 이진수로 바꿔 앞 두 비트가 /26의 <code>01</code> 과 같은지 손으로 확인한다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<p>각 검사에서 출력된 PASS 줄을 예상 결과와 대조한다. 조건을 바꾼 다음 그 조건에 해당하는 검사 한 개를 추가한다.</p>
+<p>"경로별 범위"의 64~127과 192.0.2.100 줄의 일치 후보, 선택 결과를 대조한다. 마지막 두 줄은 이론 교안의 사업자 P와 고객 C 사이의 루프를 TTL로 추적한 것이다. 이 모형의 경로표는 몇 줄뿐이고 한 비트씩 내려가며 찾지만, 실제 라우터는 훨씬 큰 표를 전용 하드웨어나 여러 비트씩 건너뛰는 자료구조로 찾기도 한다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>192.0.2.128과 198.51.100.1의 경로를 계산한다.</p>
+<ol>
+<li>192.0.2.128과 198.51.100.1의 경로를 계산한다. 출력으로 확인한 뒤 <code>ROUTES</code> 에 <code>"192.0.2.128/25"</code> 를 추가해 네 목적지 중 어느 것의 선택이 바뀌는지 기록한다.</li>
+<li><code>DISCARD = True</code> 로 바꿔 203.0.113.200의 경로, P-C 링크를 건넌 횟수, 결과를 기본 실행과 비교한다. <code>DISCARD</code> 를 <code>False</code> 로 되돌리고 <code>TTL = 255</code> 로 바꿔 횟수가 어떻게 달라지는지도 적는다.</li>
+<li><code>longest</code> 의 반환식을 <code>next(net for net in table if ip_address(address) in net)</code> 로 바꿔 표에서 처음 일치한 경로를 고르게 한다. 192.0.2.100의 선택과 멈춘 <code>assert</code> 를 기록하고, <code>ROUTES</code> 의 순서를 거꾸로 적으면 무엇이 다시 맞고 무엇이 여전히 틀리는지, 그 방법을 믿어도 되는지 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>192.0.2.128은 /24, 198.51.100.1은 /0을 사용한다.</p>
+<p>192.0.2.128은 /24, 198.51.100.1은 /0을 사용한다. 128의 앞 두 비트는 <code>10</code> 이라 <code>01</code> 인 /26에 일치하지 않는다. 192.0.2.128/25를 추가하면 192.0.2.128만 /25로 바뀐다. 100과 63은 첫 비트가 0이라 영향을 받지 않는다.</p>
+<p>기본 실행에서 203.0.113.200은 P와 C 사이를 63번 건넌 뒤 C에서 TTL이 0이 되어 폐기된다. C가 폐기 경로를 두면 링크를 1번만 건너고 바로 버려진다. 203.0.113.10은 더 긴 /26에 일치하므로 폐기 경로가 있어도 내부망에 도착한다. TTL이 255이면 254번 건넌다. TTL은 루프를 막지 못하고 낭비의 상한만 정하며, 루프를 없애는 것은 올바른 경로표다.</p>
+<p>처음 일치하는 경로를 고르면 /0이 첫 줄이므로 192.0.2.100이 /0을 선택하고, 트리 조회의 /26과 달라 첫 목적지에서 <code>assert</code> 가 실패한다. <code>ROUTES</code> 를 /26, /24, /0 순서로 적으면 긴 접두사가 먼저 걸려 목적지 네 개의 선택은 다시 맞는다. 그러나 <code>forward</code> 안의 P와 C의 표는 여전히 /0이 첫 줄이라 두 패킷이 모두 인터넷으로 나가고, 원래 순서의 표를 검사하는 마지막 <code>assert</code> 도 실패한다. 모든 표를 길이 순으로 유지해야만 맞는 방법이므로 믿을 수 없다. 포워딩의 결과는 표의 순서가 아니라 접두사의 길이로 정해야 한다.</p>
 <h2 id="제출물">제출물</h2>
 <ul>
 <li>기본 사례와 개인 과제의 입력, 예상 결과, 실제 결과 또는 계산 과정</li>
-<li>결과의 근거를 보여 주는 핵심 코드나 식과 짧은 설명</li>
+<li>목적지별 일치 후보와 선택 이유, 루프가 생기는 두 경로표에 대한 짧은 설명</li>
 </ul>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 평가와 계층별 진단">← 8주차</a><a href="../week10/session2_lab.html" title="IPv4 패킷과 ICMP">10주차 →</a></nav></div>

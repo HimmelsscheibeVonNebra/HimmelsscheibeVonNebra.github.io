@@ -81,7 +81,7 @@
     <aside class="guide">
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week03</span></h2>
-        
+        <p>3주차 · 심볼과 비트, 직렬화와 전파 지연, 레벨 수와 잡음</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
@@ -104,20 +104,87 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">9줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln">from math import isclose</span>
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 · 심볼과 비트, 직렬화와 전파 지연, 레벨 수와 잡음</span>
+<span class="ln">import random</span>
+<span class="ln">from math import erfc, isclose, sqrt</span>
+<span class="ln"> </span>
+<span class="ln">LEVELS = 4                      # 신호 레벨 수 (2의 거듭제곱)</span>
+<span class="ln">SYMBOL_RATE = 1000              # 초당 심볼 수</span>
+<span class="ln">BITS = 800                      # 보낼 비트 수</span>
+<span class="ln">DISTANCE, SPEED = 200_000, 200_000_000   # 거리(m), 전파 속도(m/s)</span>
+<span class="ln">MESSAGE = "110100101100"        # 심볼로 바꿔 볼 비트열</span>
+<span class="ln">SIGMA = 0.2                     # 잡음의 표준편차 (V), 신호 범위는 -1V ~ +1V</span>
+<span class="ln">SEED, TRIALS = 1, 2000</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln">def bit_rate(levels, symbols_per_second):</span>
 <span class="ln">    return (levels.bit_length() - 1) * symbols_per_second</span>
 <span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def voltage(symbol, levels):    # 0 ~ levels-1 을 -1V ~ +1V 에 같은 간격으로 놓는다</span>
+<span class="ln">    return -1 + 2 * symbol / (levels - 1)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def decide(volt, levels):       # 수신기는 가장 가까운 레벨을 고른다</span>
+<span class="ln">    return min(range(levels), key=lambda s: abs(volt - voltage(s, levels)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">k = LEVELS.bit_length() - 1</span>
+<span class="ln">print(f"비트열 {MESSAGE} 를 {LEVELS}레벨로 보낸다 (심볼당 {k}비트)")</span>
+<span class="ln">received = ""</span>
+<span class="ln">for i in range(0, len(MESSAGE), k):</span>
+<span class="ln">    symbol = int(MESSAGE[i:i + k], 2)</span>
+<span class="ln">    sent = voltage(symbol, LEVELS)</span>
+<span class="ln">    noisy = sent + rng.gauss(0, SIGMA)</span>
+<span class="ln">    got = decide(noisy, LEVELS)</span>
+<span class="ln">    received += f"{got:0{k}b}"</span>
+<span class="ln">    mark = "" if got == symbol else "  ← 심볼 오류"</span>
+<span class="ln">    print(f"  {MESSAGE[i:i + k]} → {sent:+.3f}V, 잡음 뒤 {noisy:+.3f}V → {got:0{k}b}{mark}")</span>
+<span class="ln">wrong = sum(a != b for a, b in zip(MESSAGE, received))</span>
+<span class="ln">print(f"  틀린 비트 {wrong}개")</span>
+<span class="ln"> </span>
+<span class="ln">rate = bit_rate(LEVELS, SYMBOL_RATE)</span>
+<span class="ln">serial, propagation = BITS / rate, DISTANCE / SPEED</span>
+<span class="ln">print(f"전송률 {rate} bit/s, 직렬화 {serial * 1000:.3f} ms + 전파 {propagation * 1000:.3f} ms"</span>
+<span class="ln">      f" = {(serial + propagation) * 1000:.3f} ms")</span>
+<span class="ln"> </span>
+<span class="ln">print("레벨  비트/심볼   전송률  직렬화(ms)  간격(V)  심볼 오류(식)  심볼 오류(모의)")</span>
+<span class="ln">for m in (2, 4, 8, 16):</span>
+<span class="ln">    gap = 2 / (m - 1)</span>
+<span class="ln">    formula = (m - 1) / m * erfc(gap / 2 / (SIGMA * sqrt(2)))</span>
+<span class="ln">    errors = 0</span>
+<span class="ln">    for _ in range(TRIALS):</span>
+<span class="ln">        s = rng.randrange(m)</span>
+<span class="ln">        errors += decide(voltage(s, m) + rng.gauss(0, SIGMA), m) != s</span>
+<span class="ln">    r = bit_rate(m, SYMBOL_RATE)</span>
+<span class="ln">    assert 2 ** (r // SYMBOL_RATE) == m                    # 비트 수를 거꾸로 확인</span>
+<span class="ln">    assert abs(errors / TRIALS - formula) &lt; 0.05           # 식과 모의 실험이 가깝다</span>
+<span class="ln">    print(f"{m:4d} {r // SYMBOL_RATE:8d} {r:10d} {BITS / r * 1000:10.1f} {gap:9.3f} {formula:12.1%} {errors / TRIALS:14.1%}")</span>
+<span class="ln"> </span>
 <span class="ln">assert bit_rate(4, 1000) == 2000</span>
 <span class="ln">assert bit_rate(8, 1000) == 3000</span>
 <span class="ln">assert isclose(800 / bit_rate(4, 1000) + 200_000 / 200_000_000, .401)</span>
-<span class="ln">print("PASS 4레벨·8레벨 전송률과 직렬화·전파 지연")</span></code></pre>
+<span class="ln">print("PASS 4레벨·8레벨 전송률과 직렬화·전파 지연, 레벨 수에 따른 오류를 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">PASS 4레벨·8레벨 전송률과 직렬화·전파 지연</pre>
+        <pre class="output">비트열 110100101100 를 4레벨로 보낸다 (심볼당 2비트)
+  11 → +1.000V, 잡음 뒤 +1.258V → 11
+  01 → -0.333V, 잡음 뒤 -0.043V → 01
+  00 → -1.000V, 잡음 뒤 -0.987V → 00
+  10 → +0.333V, 잡음 뒤 +0.180V → 10
+  11 → +1.000V, 잡음 뒤 +0.782V → 11
+  00 → -1.000V, 잡음 뒤 -0.994V → 00
+  틀린 비트 0개
+전송률 2000 bit/s, 직렬화 400.000 ms + 전파 1.000 ms = 401.000 ms
+레벨  비트/심볼   전송률  직렬화(ms)  간격(V)  심볼 오류(식)  심볼 오류(모의)
+   2        1       1000      800.0     2.000         0.0%           0.0%
+   4        2       2000      400.0     0.667         7.2%           6.9%
+   8        3       3000      266.7     0.286        41.6%          41.1%
+  16        4       4000      200.0     0.133        69.3%          69.7%
+PASS 4레벨·8레벨 전송률과 직렬화·전파 지연, 레벨 수에 따른 오류를 확인했다</pre>
       </details>
     </div>
   </section>
@@ -133,17 +200,23 @@
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
 <h2 id="따라-하기-30분">따라 하기 · 30분</h2>
-<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다.</p>
+<p><a href="session1_theory.html#판서-예제">판서 예제</a>의 결과를 직접 계산하고 이 디렉터리에서 Python 3으로 검산한다. 4레벨의 심볼당 비트 수, 1000심볼/s의 전송률, 800비트의 직렬화 시간, 200km의 전파 지연을 차례로 적는다. 비트열 <code>110100101100</code> 을 두 비트씩 끊어 네 전압 -1, -1/3, +1/3, +1V에 대응시켜 본다.</p>
 <p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
+<p>"전송률" 줄의 2000bit/s와 401.000ms를 손 계산과 대조한다. 위쪽 표에서는 잡음이 더해진 전압이 원래 레벨에 가장 가까운지 확인하고, 아래 표에서는 레벨이 늘 때 간격과 심볼 오류가 어떻게 변하는지 본다. 이 모형의 잡음은 심볼마다 독립인 정규 잡음뿐이며, 실제 채널의 감쇠, 왜곡, 간섭은 넣지 않았다.</p>
 <h2 id="개인-과제-70분">개인 과제 · 70분</h2>
-<p>레벨이 8개로 늘면 같은 심볼률에서 전송률과 직렬화 시간을 다시 구한다. 레벨 수 증가가 실제 채널에서 왜 잡음에 더 민감할 수 있는지 설명한다.</p>
-<p>조건을 바꾼 입력의 기댓값을 먼저 계산한 뒤, 예제에 해당 입력과 검사식을 추가한다.</p>
+<ol>
+<li><code>LEVELS = 8</code> 로 바꾼다. 레벨이 8개로 늘면 같은 심볼률에서 전송률과 직렬화 시간이 얼마인지 먼저 구하고, 출력의 전송률, 직렬화 시간, 틀린 비트 수를 기록한다. 레벨 수 증가가 실제 채널에서 왜 잡음에 더 민감할 수 있는지 설명한다.</li>
+<li><code>LEVELS</code> 를 4로 되돌리고 <code>SYMBOL_RATE = 1_000_000</code> 으로 올린다. 직렬화, 전파, 합계를 기록하고 1000배 빨라진 것과 그대로인 것을 구별한다.</li>
+<li><code>SYMBOL_RATE</code> 를 되돌리고 <code>LEVELS = 16</code> 으로 바꿔 틀린 비트와 심볼 오류를 기록한다. 이어 <code>SIGMA</code> 를 0.1로 낮춰 16레벨의 오류가 쓸 만해지는지 확인하고, 레벨만 늘려서는 전송률을 계속 올릴 수 없는 이유를 쓴다.</li>
+</ol>
 <h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
-<p>심볼당 3비트, 3000bit/s, 약 0.267초다. 신호 범위가 동일하면 이웃한 신호 레벨의 거리가 좁아진다.</p>
+<p>8레벨이면 심볼당 3비트, 3000bit/s, 약 0.267초다. 신호 범위가 동일하면 이웃한 신호 레벨의 거리가 좁아진다. 간격이 0.667V에서 0.286V로 줄어, 같은 시드의 잡음에서 4레벨은 틀린 비트가 0개였지만 8레벨은 심볼 4개 중 3개, 비트로는 5개가 틀린다. 심볼 오류는 식으로 7.2%에서 41.6%로 커진다.</p>
+<p>심볼률이 100만이면 직렬화는 400ms에서 0.4ms로 줄고 전파는 1ms 그대로여서 합계는 1.4ms다. 직렬화만 1000배 빨라졌고 전체는 약 286배 빨라졌다. 이제는 전파가 더 큰 항이다.</p>
+<p>16레벨은 4000bit/s지만 심볼 3개 중 2개, 비트로는 3개가 틀리고 심볼 오류는 69.3%다. 잡음을 절반인 0.1V로 줄여도 47.3%다. 같은 잡음에서 8레벨은 13.4%, 4레벨은 0.1%다. 비트를 하나 더 실을 때마다 간격이 절반보다 더 줄기 때문에 잡음도 그만큼 줄어야 하며, 그렇지 않으면 전송률의 숫자만 커지고 제대로 전달되는 정보는 늘지 않는다.</p>
 <h2 id="제출물">제출물</h2>
-<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다.</p>
+<p>기본 사례와 변형 사례의 입력, 계산 과정, 프로그램 검사 결과를 제출한다. 과제 3은 <code>SIGMA</code> 두 값에 대한 레벨별 오류 표를 포함한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="네트워크 모델과 캡슐화">← 2주차</a><a href="../week04/session2_lab.html" title="다중화·전송 매체·교환">4주차 →</a></nav></div>
   <footer class="site-foot">
