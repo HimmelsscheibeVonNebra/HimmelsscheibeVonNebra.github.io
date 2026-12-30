@@ -130,6 +130,24 @@ int status; waitpid(pid, &amp;status, 0);                          /* 부모 */
 <li>사건 13개를 모두 넣으면 A 의 이력은 NEW → READY → RUNNING → BLOCKED → READY → RUNNING → TERMINATED 이다.</li>
 <li>받아들여진 dispatch 는 4회이고, 마지막에 두 프로세스 모두 TERMINATED 다.</li>
 </ol>
+<h2 id="깊이-보기-상태-전이의-수지와-좀비가-필요한-이유">깊이 보기 · 상태 전이의 수지와 좀비가 필요한 이유</h2>
+<p>상태 기계는 그림 이상의 쓸모가 있다. 어떤 상태에 들어간 횟수와 나온 횟수의 차이는 지금 그 상태에 있는지 여부(0 또는 1)뿐이므로, 사건의 횟수 사이에 등식이 생긴다. 끝까지 실행된 프로세스에서 RUNNING 으로 들어가는 길은 dispatch 뿐이고 나오는 길은 timeout, io_wait, exit 뿐이므로 <code>dispatch = timeout + io_wait + exit</code> 이다. exit 는 정확히 한 번이므로 한 프로세스의 dispatch 횟수는 <code>1 + timeout 횟수 + io_wait 횟수</code> 다. 실습의 A 는 io_wait 1회로 dispatch 2회, B 는 timeout 1회로 dispatch 2회, 합하면 4회로 출력과 같다. BLOCKED 에 같은 논리를 쓰면 <code>io_wait = io_done</code> 도 나온다. 시간표를 손으로 그린 뒤 이 등식으로 검산할 수 있다.</p>
+<p>BLOCKED 에서 RUNNING 으로 가는 화살표가 없는 것도 역할의 분리로 설명된다. io_done 은 장치가 알리는 사건이고 dispatch 는 스케줄러의 결정이다. 완료 처리기가 프로세스를 곧장 실행시키면 스케줄링 정책이 처리기마다 흩어지고, CPU 가 하나일 때 "RUNNING 은 하나"라는 불변식을 지키려면 처리기가 지금 실행 중인 프로세스까지 내보내야 한다. READY 를 거치게 하면 사건 처리는 "실행할 수 있게 되었다"만 기록하고, 누구를 실행할지는 한 곳에서 정한다. 완료된 프로세스를 곧바로 실행하고 싶다면 화살표를 새로 만들지 않고 준비 큐에서 높은 우선순위를 주면 된다.</p>
+<p>좀비 상태는 두 사건의 순서를 정할 수 없어서 생긴다. 자식의 <code>exit</code> 와 부모의 <code>wait</code> 는 어느 쪽이 먼저든 부모가 같은 종료 상태를 받아야 한다. <code>wait</code> 가 먼저면 부모를 BLOCKED 로 두고 <code>exit</code> 가 깨우면 된다. <code>exit</code> 가 먼저면 자식은 이미 없는데 종료 상태를 어딘가에 남겨야 하고, 그 자리가 자식의 PCB 다. 자식을 <code>exit</code> 즉시 완전히 지우면 뒤늦은 <code>wait</code> 는 답을 얻을 수 없고, 그 번호가 새 프로세스에 다시 쓰였다면 엉뚱한 프로세스를 기다리게 된다. 즉 좀비는 청소를 잊은 흔적이 아니라 전달되지 않은 값 하나를 보관하는 상태다. 7주차의 세마포어가 "먼저 온 V"를 값으로 기억해 두는 것과 같은 발상이다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> <code>fork</code> 로 생긴 자식은 프로그램을 처음부터 실행하고, 변수도 부모와 함께 쓴다. → 실제로는 자식도 <code>fork</code> 가 돌아온 자리에서 이어 가고 주소 공간은 복제본이다. <code>x = 1; fork(); x = x + 1;</code> 뒤에는 두 프로세스의 <code>x</code> 가 각각 2다. 한쪽이 3이 되는 일은 없다.</li>
+<li><strong>오해</strong> <code>fork</code> 를 세 번 부르면 프로세스가 세 개 늘어난다. → 실제로는 자식도 다음 <code>fork</code> 를 실행하므로 부를 때마다 두 배가 된다. 조건 없이 세 번 부르면 모두 8개, 새로 생긴 것은 7개다.</li>
+<li><strong>오해</strong> 좀비는 아직 실행 중이므로 종료 신호를 보내면 없어진다. → 실제로는 이미 끝난 프로세스라 더 끝낼 것이 없고, 부모가 <code>wait</code> 로 거두어야 사라진다. 계속 살아 있는 부모가 자식 100개를 만들고 한 번도 거두지 않으면, 자식이 모두 끝난 뒤에도 PCB 100개가 남는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>처음에 아무 프로세스도 없는 실습 모형에 A admit, B admit, B dispatch, A io_wait, B timeout, A dispatch, B io_done, A io_wait, B dispatch 를 차례로 넣는다. 거부되는 사건의 번호와 마지막 상태를 구하라.</li>
+<li>어떤 프로세스가 timeout 3회, io_wait 2회를 겪고 정상 종료했다. dispatch 횟수와, READY 로 들어간 횟수를 구하라.</li>
+<li><code>fork(); if (fork() == 0) fork();</code> 를 실행하면 프로세스는 처음 것을 포함해 모두 몇 개인가?</li>
+<li>부모는 <code>fork</code> 뒤에 P 를 출력하고 <code>wait</code> 를 부른 다음 W 를 출력한다. 자식은 C 를 출력하고 종료한다. 가능한 출력 순서를 모두 적고, <code>wait</code> 를 지우면 무엇이 늘어나는지 이유와 함께 설명하라. 출력은 부르는 즉시 나온다고 본다.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 4번(A 는 READY 라서 입출력을 요청할 수 없다)과 7번(B 는 BLOCKED 가 아니다)이 거부된다. 마지막 상태는 A = BLOCKED, B = RUNNING 이다. 2. dispatch 는 1 + 3 + 2 = 6회다. READY 로 들어가는 길은 admit 1회, timeout 3회, io_done 2회로 역시 6회이며, READY 에서 나가는 길이 dispatch 뿐이므로 두 값이 같아야 한다. 3. 첫 <code>fork</code> 뒤 2개, 두 번째 <code>fork</code> 뒤 4개다. 두 번째 <code>fork</code> 에서 0을 받은 프로세스는 2개이고 이들만 한 번 더 부르므로 4 + 2 = 6개다. 4. <code>wait</code> 가 있으면 PCW, CPW 의 두 가지다. W 는 <code>wait</code> 가 돌아온 뒤에 나오고 <code>wait</code> 는 자식의 종료 뒤에 돌아오며 C 는 종료 전에 나오므로, C 는 언제나 W 보다 앞이다. <code>wait</code> 를 지우면 C 와 W 의 순서를 정하는 것이 없어져 PWC 가 더해진다. P 와 W 의 순서는 한 프로세스 안의 순서라 여전히 지켜진다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -142,7 +160,7 @@ int status; waitpid(pid, &amp;status, 0);                          /* 부모 */
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프로세스와-pcb">이론 1교시 · 프로세스와 PCB</a></li><li><a href="#이론-2교시-생성과-종료">이론 2교시 · 생성과 종료</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프로세스와-pcb">이론 1교시 · 프로세스와 PCB</a></li><li><a href="#이론-2교시-생성과-종료">이론 2교시 · 생성과 종료</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-상태-전이의-수지와-좀비가-필요한-이유">깊이 보기 · 상태 전이의 수지와 좀비가 필요한 이유</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

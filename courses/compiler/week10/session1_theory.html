@@ -98,6 +98,25 @@
 <li><code>16 / (2 + 2) - 1 ; x</code>에서 <code>expr</code>은 <code>((16 / (2 + 2)) - 1)</code>을 만들고 값은 3이다. 루트는 <code>-</code>, 그 왼쪽은 <code>/</code>, 다시 왼쪽은 16이다. 돌아왔을 때 다음 토큰은 <code>;</code>다.</li>
 <li><code>f(1, 2 + 3 * 4)</code>는 자식(인자)이 2개인 <code>call</code> 노드이고 둘째 인자는 <code>(2 + (3 * 4))</code>다.</li>
 </ol>
+<h2 id="깊이-보기-문턱-방식이-층-문법과-같은-트리를-만드는-이유">깊이 보기 · 문턱 방식이 층 문법과 같은 트리를 만드는 이유</h2>
+<p>3주차의 층 문법과 이번 주의 문턱 방식이 항상 같은 트리를 만든다는 것은 우연히 몇 개 맞아 본 사실이 아니라 증명할 수 있다. <code>expr(f)</code>의 약속을 이렇게 쓴다. "순위가 f 이상인 연산자로 이어진 가장 긴 식을 읽고, 순위가 f보다 낮은 토큰 앞에서 멈춘다." 남은 토큰 수에 대한 귀납법을 쓴다. 루프가 순위 r인 연산자를 소비하고 오른쪽을 <code>expr(r + 1)</code>로 읽으면, 귀납 가정에 따라 오른쪽은 r보다 강한 연산자만 모두 가져가고 <strong>순위가 r 이하인 토큰</strong> 앞에서 멈춘다. 이것이 오른쪽 자식에 대한 층 규칙, 곧 "한 층 안쪽의 식 하나"다.</p>
+<p>왼쪽 자식은 어떨까. 루프는 문턱만 볼 뿐 <code>left</code>의 루트와 순위를 비교하지 않는데도 안전한가. 방금 얻은 사실이 답이다. 순위 r을 소비한 뒤 루프가 다음으로 보는 토큰은 순위가 r 이하이므로, <strong>한 루프가 차례로 소비하는 연산자의 순위는 절대 커지지 않는다.</strong> <code>a * b + c &lt; a</code>에서 문턱 1인 루프 하나가 순위 4, 3, 2를 차례로 소비해 <code>(((a * b) + c) &lt; a)</code>를 만드는 것이 그 예다. 그러므로 <code>left</code>의 루트는 항상 새 연산자와 순위가 같거나 더 강하다. 더 강하면 우선순위에 맞고, 같으면 왼쪽 결합이다. 약한 연산자가 강한 연산자의 왼쪽 자식으로 들어가는 일은 괄호 없이는 생기지 않는다.</p>
+<p>증명은 <code>+ 1</code>의 역할도 드러낸다. <code>+ 1</code>이 없으면 오른쪽이 순위 r까지 가져가므로 같은 순위가 오른쪽으로 묶인다. 이것은 언제나 잘못이 아니라 <strong>오른쪽 결합</strong>이 필요한 연산자에는 맞는 선택이다. 거듭제곱 <code>^</code>를 순위 5로 더한다면 <code>^</code>만 오른쪽 문턱을 5로 넘겨 <code>2 ^ 3 ^ 2</code>를 2의 9제곱 512로 읽는다. 6을 넘기면 8의 제곱 64가 된다. 결합 방향이 표의 한 칸(더할 값 1 또는 0)이 되는 셈이다.</p>
+<p>비용에서도 차이가 난다. 층마다 함수를 두면 피연산자가 수 하나뿐인 식 <code>a</code>도 네 층과 <code>prefix</code> 자리까지 5번의 호출을 거치고, 3주차 <code>lab.py</code>의 <code>level</code>로 세면 <code>a-b-c</code>에 9번이 든다. 문턱 방식의 <code>expr</code> 호출은 연산자마다 한 번에 처음 한 번을 더한 것이다. <code>a</code>에 1번, <code>a-b-c</code>에 3번이고, 괄호 한 겹마다 1번이 늘 뿐이다. 우선순위 단계가 늘어도 호출 수는 늘지 않는다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 단항 <code>-</code> 뒤에서는 <code>expr()</code>을 불러 식을 읽으면 된다. → 실제로는 <code>prefix()</code>를 불러야 한다. <code>expr()</code>을 부르면 <code>-a - b</code>가 <code>(-(a - b))</code>가 된다. a=20, b=8이면 옳은 <code>((-a) - b)</code>는 −28인데 −12가 나온다.</li>
+<li><strong>오해</strong> 문턱의 기본값은 0이어도 된다. → 실제로는 표에 없는 토큰의 순위가 0이므로 <code>0 &gt;= 0</code>이 참이 된다. <code>a;</code>를 <code>expr(0)</code>으로 읽으면 루프가 <code>;</code>를 연산자로 소비하고 순위 표에서 찾다가 <code>KeyError</code>로 죽는다. 가장 약한 순위 1이 가장 낮은 문턱이다.</li>
+<li><strong>오해</strong> 호출의 인자가 이상하면 모두 바인더가 거절한다. → 실제로 바인더는 개수만 본다. <code>f(1,,2)</code>는 쉼표 뒤에 식이 없어 <code>expected expression, got ,</code>로, <code>f(1 2)</code>는 <code>expected ), got num</code>으로 파서가 거절한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>2 - 3 * 4 &lt; 5 == 1</code>을 완전 괄호식으로 쓰고 값을 구하라.</li>
+<li><code>a * b + c &lt; a</code>를 읽을 때 가장 바깥 루프가 소비하는 연산자와 각각 오른쪽에 넘기는 문턱을 차례로 적어라. a=20, b=8, c=3일 때의 값은?</li>
+<li><code>return f(1,);</code>, <code>return ();</code>, <code>return 1 + ;</code>가 모두 같은 종류의 메시지로 실패하는 이유를 메서드 이름으로 답하라.</li>
+<li><code>expr(f)</code>가 돌아왔을 때 다음 토큰의 순위가 f보다 낮음을 코드에서 바로 보이고, 이로부터 <code>expr(5)</code>는 이항 연산자를 하나도 소비하지 않음을 설명하라. 순위 표는 1~4다.</li>
+</ol>
+<p><strong>풀이</strong> — (1) <code>(((2 - (3 * 4)) &lt; 5) == 1)</code>. 2 − 12 = −10이고 <code>-10 &lt; 5</code>는 1, <code>1 == 1</code>은 1이다. (2) <code>*</code>(순위 4) → 문턱 5, <code>+</code>(3) → 문턱 4, <code>&lt;</code>(2) → 문턱 3. 값은 160 + 3 = 163이고 <code>163 &lt; 20</code>은 0이다. (3) 셋 다 식이 시작되어야 할 자리에 <code>)</code>나 <code>;</code>가 왔다. 식의 첫 토큰을 받는 것은 언제나 <code>prefix</code>이고, 받을 수 있는 토큰이 아니면 <code>expected expression</code>을 낸다. (4) 돌아오는 길은 <code>while</code> 조건이 거짓이 되는 것 하나뿐이고 그 조건이 "다음 토큰의 순위가 <code>f</code> 이상"이다. f = 5이면 표의 어떤 연산자도 조건을 만족하지 못하므로 <code>prefix</code> 하나만 읽고 돌아온다. 순위 4인 <code>*</code>의 오른쪽을 <code>expr(5)</code>로 읽는 것이 층 문법에서 <code>prod</code>의 재료가 <code>prefix</code>인 것과 같다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -110,7 +129,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-토큰-인터페이스와-우선순위-문턱">이론 1교시 · 토큰 인터페이스와 우선순위 문턱</a></li><li><a href="#이론-2교시-남기는-토큰과-문장의-조립">이론 2교시 · 남기는 토큰과 문장의 조립</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-토큰-인터페이스와-우선순위-문턱">이론 1교시 · 토큰 인터페이스와 우선순위 문턱</a></li><li><a href="#이론-2교시-남기는-토큰과-문장의-조립">이론 2교시 · 남기는 토큰과 문장의 조립</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-문턱-방식이-층-문법과-같은-트리를-만드는-이유">깊이 보기 · 문턱 방식이 층 문법과 같은 트리를 만드는 이유</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

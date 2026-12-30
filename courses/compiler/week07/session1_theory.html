@@ -87,6 +87,24 @@ int main(void) { return 10 - dec(4); }
 <li><code>return 10 - dec(4);</code> — <code>call</code> 직전 깊이 2, <code>base</code> 1, <code>%edi=4</code>, 남은 칸 <code>-4(%rbp)</code>=10. 직후 <code>%eax=3</code>, 칸은 10과 3. 반환값 7.</li>
 <li><code>return 4 + diff(8, 2);</code> (<code>diff</code>는 <code>a - b</code>) — <code>call</code> 직전 깊이 3, <code>base</code> 1, <code>%edi=8</code>, <code>%esi=2</code>. 직후 칸은 4와 6. 반환값 10.</li>
 </ol>
+<h2 id="깊이-보기-16바이트-정렬이-호출마다-이어지는-이유">깊이 보기 · 16바이트 정렬이 호출마다 이어지는 이유</h2>
+<p>프레임을 16의 배수로 올리면 왜 모든 <code>call</code> 직전의 <code>%rsp</code>가 16의 배수가 되는지 따져 보자. ABI의 약속대로 <code>call</code> 직전에 <code>%rsp</code>가 16의 배수라고 하자. <code>call</code>은 돌아올 주소 8바이트를 쌓으므로 함수에 들어온 순간 <code>%rsp</code>를 16으로 나눈 나머지는 8이다. 첫 명령 <code>pushq %rbp</code>가 다시 8바이트를 쌓아 나머지는 0이 되고, <code>subq $프레임, %rsp</code>는 16의 배수를 빼므로 0을 유지한다. MiniC의 함수는 이 뒤로 <code>leave</code>까지 <code>%rsp</code>를 바꾸지 않는다. 따라서 본문 어디에서 <code>call</code>을 하든 다시 16의 배수이고, 불린 함수도 같은 조건에서 시작한다. <code>main</code>을 부르는 쪽이 약속을 지키면 호출의 깊이에 대한 귀납법으로 모든 호출이 약속을 지킨다. 기준은 "프레임이 16의 배수"라는 사실 자체가 아니라, 돌아올 주소와 옛 <code>%rbp</code>가 합쳐서 꼭 16바이트라는 데 있다.</p>
+<p>올리지 않고 필요한 만큼만, 예를 들어 24바이트를 빼면 어떻게 될까. <code>call</code> 직전의 나머지가 8이 되어 약속이 깨진다. 그런데 불리는 쪽이 MiniC 함수라면 아무 일도 없다. MiniC는 4바이트 <code>movl</code>과 8바이트 <code>pushq</code>만 쓰고, 이 명령들은 16바이트 정렬을 요구하지 않는다. 문제는 다른 컴파일러가 만든 함수를 부를 때다. 그쪽은 약속을 믿고 정렬된 주소만 받는 명령(예를 들어 16바이트를 한 번에 옮기는 <code>movaps</code>)을 쓸 수 있고, 어긋난 주소에서는 실행이 중단된다. 시험이 모두 통과해도 규약 위반이 남아 있을 수 있는 예다. 비용은 작다. 필요한 바이트가 4의 배수이므로 버리는 것은 0, 4, 8, 12바이트 가운데 하나다.</p>
+<p>레지스터를 저장하지 않아도 되는 이유도 같은 눈으로 볼 수 있다. ABI는 <code>%eax</code>, <code>%edi</code> 같은 레지스터를 불린 함수가 마음대로 바꾸게 허락하므로, 호출 뒤에도 필요한 값이 거기 있으면 부른 쪽이 대피시켜야 한다. MiniC에서는 IR 명령 하나의 번역이 끝날 때마다 살아 있는 값이 모두 프레임의 칸에 있다. 대피시킬 것이 없으므로 저장 코드도 없다. 반대로 <code>%rbp</code>는 불린 함수가 원래대로 돌려놓아야 하는 레지스터이고, <code>pushq %rbp</code>와 <code>leave</code>가 그 일을 한다. 그래서 돌아온 뒤에도 <code>-4(%rbp)</code>가 같은 칸을 가리킨다. 값을 레지스터에 오래 두는 빠른 컴파일러는 이 단순함을 잃고 호출마다 무엇을 저장할지 계산해야 한다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 매개변수는 함수가 끝날 때까지 <code>%edi</code>에 있으니 거기서 다시 읽으면 된다. → 실제로는 안에서 다른 함수를 부를 때 <code>%edi</code>가 덮인다. <code>g(x)</code>가 <code>x * 2</code>이고 <code>f(a)</code>가 <code>g(9) + a</code>이면 <code>f(5)</code>는 18 + 5 = 23이다. 호출 뒤 <code>%edi</code>에는 9가 들어 있어 거기서 읽으면 27이 된다.</li>
+<li><strong>오해</strong> 재귀 호출은 같은 함수이므로 같은 칸 <code>-4(%rbp)</code>를 덮어쓴다. → 실제로는 <code>%rbp</code>가 호출마다 다르다. 프레임이 16바이트이면 이웃한 두 호출의 <code>%rbp</code>는 프레임 16에 옛 <code>%rbp</code>와 돌아올 주소 16을 더한 32바이트만큼 떨어진다.</li>
+<li><strong>오해</strong> 첫 임시 칸 <code>t0</code>의 주소는 어느 함수에서나 같다. → 실제로는 지역 슬롯 수에 달렸다. 슬롯이 0, 1, 4개이면 <code>t0</code>은 각각 <code>-4(%rbp)</code>, <code>-8(%rbp)</code>, <code>-20(%rbp)</code>다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>(슬롯 수, <code>peak</code>)가 (4, 1), (6, 3)일 때 필요한 바이트, 프레임 크기, <code>t0</code>의 주소를 구하라.</li>
+<li><code>f(n)</code>은 <code>n + 1</code>, <code>g(a, b, c)</code>는 <code>a * b - c</code>다. <code>return 10 - g(1, f(2), 3);</code>에서 두 <code>call</code> 직전의 깊이와 <code>base</code>, 반환값을 구하라.</li>
+<li><code>int fact(int n) { if (n &lt; 2) return 1; return n * fact(n - 1); }</code>의 슬롯 수는 1이고 <code>peak</code>는 3이다. <code>fact(4)</code>를 계산할 때 동시에 살아 있는 <code>fact</code>의 프레임은 몇 개이고, 돌아올 주소와 옛 <code>%rbp</code>까지 합치면 몇 바이트인가.</li>
+<li>프레임을 24바이트로 잡는 함수 A가 자기와 똑같은 함수 A를 부르고, 그것이 또 A를 부른다. A의 본문에서 <code>call</code> 직전의 <code>%rsp</code>를 16으로 나눈 나머지는 차례로 어떻게 되는가. 처음 A는 규약대로 불렸다고 한다.</li>
+</ol>
+<p><strong>풀이</strong> — (1) 20바이트 → 32, <code>t0</code>은 <code>-20(%rbp)</code>. 36바이트 → 48, <code>t0</code>은 <code>-28(%rbp)</code>. (2) <code>f</code>는 10, 1, 2가 쌓인 깊이 3에서 <code>base</code> 2, <code>g</code>는 10, 1, 3, 3이 쌓인 깊이 4에서 <code>base</code> 1이다. <code>g(1, 3, 3)</code> = 0이므로 반환값은 10이다. (3) <code>n</code>이 4, 3, 2, 1인 네 개다. 프레임은 4 × (1 + 3) = 16바이트이고 호출마다 16바이트가 더 들므로 32 × 4 = 128바이트다. (4) A 하나가 쓰는 양은 돌아올 주소 8, 옛 <code>%rbp</code> 8, 프레임 24로 40바이트이고 40을 16으로 나눈 나머지는 8이다. 처음 부르기 전이 0이므로 첫 A의 <code>call</code> 직전은 8, 둘째는 0, 셋째는 다시 8이다. 어떤 깊이에서는 우연히 맞으므로 한 번의 시험으로 정렬을 확인할 수 없다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -99,7 +117,7 @@ int main(void) { return 10 - dec(4); }
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-함수-한-번에-프레임-하나">이론 1교시 · 함수 한 번에 프레임 하나</a></li><li><a href="#이론-2교시-인자는-레지스터로-결과는-eax-로">이론 2교시 · 인자는 레지스터로, 결과는 %eax 로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-함수-한-번에-프레임-하나">이론 1교시 · 함수 한 번에 프레임 하나</a></li><li><a href="#이론-2교시-인자는-레지스터로-결과는-eax-로">이론 2교시 · 인자는 레지스터로, 결과는 %eax 로</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-16바이트-정렬이-호출마다-이어지는-이유">깊이 보기 · 16바이트 정렬이 호출마다 이어지는 이유</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

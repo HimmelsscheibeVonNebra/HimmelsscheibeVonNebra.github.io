@@ -131,6 +131,24 @@
 <li><code>load 0; const 13; lt; jz B0; const 3; ret; jmp B1; label B0; const 5; ret; label B1</code>에서 PC 6(<code>jmp B1</code>)과 PC 10(<code>label B1</code>)은 도달 불가(<code>d=-</code>)이고 <code>peak=2</code>다.</li>
 <li><code>load 0; jz B0; const 7; label B0; const 1; ret</code>은 PC 3에 깊이 0과 1로 도착하므로 <code>inconsistent join depth</code>로 거절된다.</li>
 </ol>
+<h2 id="깊이-보기-한-번씩만-방문해도-충분한-이유">깊이 보기 · 한 번씩만 방문해도 충분한 이유</h2>
+<p>반복이 있는 프로그램의 실행 경로는 끝없이 많다. 그런데 <code>verify</code>는 PC마다 깊이를 하나만 적고 다시 방문하지 않는다. 그래도 되는 까닭은 다음 주장이 참이기 때문이다. <strong>검증을 통과한 명령열을 실행하면, PC가 p인 순간의 스택 깊이는 언제나 <code>depths[p]</code>다.</strong> 실행한 명령의 수에 대한 귀납법으로 보인다. 시작할 때 PC는 0, 깊이는 0이고 <code>depths[0]</code>도 0이다. 지금 PC p에서 깊이가 <code>depths[p]</code>라고 하자. 명령의 효과는 (꺼냄, 올림)으로 고정되어 있으므로 다음 깊이는 <code>depths[p]</code> − 꺼냄 + 올림이다. 실행이 고른 다음 PC는 검증기가 <code>todo</code>에 넣은 후보 중 하나이고, 검증기는 그 후보에 바로 이 깊이로 도착해 처음이면 적었고 아니면 같은지 확인했다. 그러므로 다음 순간에도 주장이 성립한다.</p>
+<p>이 주장 하나에서 나머지가 따라온다. 꺼낼 값이 모자라는 일은 검증기가 그 PC에서 <code>depth &lt; take</code>를 이미 확인했으므로 실행 중에 생기지 않는다. 실행 중의 깊이가 <code>peak</code>를 넘는 일도 없다. 7주차에 임시 칸을 <code>peak</code>개만 잡아도 되는 근거다. 또 깊이가 경로와 무관하게 PC만으로 정해지므로 "이 명령은 몇 번째 임시 칸을 쓰는가"를 실행 전에 정할 수 있다. 비용도 작다. 명령마다 한 번만 펼치고 이어지는 곳은 많아야 둘이므로 일의 양은 명령 수에 비례한다. <code>sum_to</code>의 명령은 반복을 몇 바퀴 돌든 19개만 본다.</p>
+<p>역은 성립하지 않는다. <code>const 0; jz B0; const 7; label B0; const 1; ret</code>은 실행하면 항상 <code>B0</code>으로 뛰어 안전하게 1을 돌려주지만, 검증기는 뛰지 않는 길도 따라가 깊이 1과 0의 충돌로 거절한다. 검증기는 <code>jz</code>가 꺼내는 값이 무엇인지 모르고, 모르는 채로 두 길을 모두 책임진다. 통과하면 반드시 안전하지만 거절되었다고 반드시 위험한 것은 아니다. 이런 검사를 <strong>보수적</strong>이라 한다. MiniC의 하향 변환기가 만드는 명령열은 문장마다 깊이를 제자리로 돌려놓으므로 이 보수성에 걸리지 않는다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> <code>peak</code>는 식에 나오는 수의 개수다. → 실제로는 동시에 쌓인 값의 최댓값이다. <code>const 1; const 2; add; const 3; add; const 4; add; ret</code>은 수가 넷이지만 더할 때마다 하나로 줄어 <code>peak</code>가 2다.</li>
+<li><strong>오해</strong> <code>jz</code>는 조건값을 들여다볼 뿐 스택은 그대로 둔다. → 실제로는 뛰든 안 뛰든 값 하나를 꺼낸다. <code>load 0; jz B0; …</code>에서 <code>jz</code> 직전은 깊이 1이고 다음 명령과 <code>label B0</code>은 모두 깊이 0이다.</li>
+<li><strong>오해</strong> 도달 불가 명령이 있으면 검증에 실패한다. → 실제로는 방문하지 않을 뿐이다. <code>const 1; ret; add; store 0</code>은 <code>add</code>에 필요한 값이 없어 보이지만 PC 2와 3이 <code>d=-</code>일 뿐 통과한다. 실행이 그곳에 갈 수 없기 때문이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>load 0; load 1; lt; not; ret</code>의 PC별 깊이와 <code>peak</code>를 구하라.</li>
+<li><code>load 0; jz B0; const 7; jmp B1; label B0; const 9; label B1; ret</code>의 깊이를 구하라. 합류점 <code>B1</code>에 깊이 1로 도착해도 통과하는 이유는 무엇인가.</li>
+<li><code>label B0; load 0; jz B1; const 5; jmp B0; label B1; const 0; ret</code>은 어떤 진단으로 거절되는가. 검증 없이 실행하고 <code>s0</code>이 0이 아니면 무슨 일이 생기는가.</li>
+<li>검증기가 "이미 방문한 PC면 깊이를 비교하지 않고 건너뛴다"로 바뀌면 위의 귀납 증명은 어디에서 무너지는가. 그 결과 잘못 통과하는 명령열을 하나 들어라.</li>
+</ol>
+<p><strong>풀이</strong> — (1) 0, 1, 2, 1, 1이고 <code>peak</code>는 2다. <code>not</code>은 하나를 꺼내 하나를 올린다. (2) PC 0부터 0, 1, 0, 1, 0, 0, 1, 1이다. 두 길 모두 값 하나를 올린 채 <code>B1</code>에 오므로 깊이가 1로 같다. 합류점의 조건은 0이 아니라 <strong>서로 같음</strong>이다. (3) <code>inconsistent join depth</code>다. <code>B0</code>에 위에서는 0, <code>jmp</code>에서는 1로 도착한다. 실행하면 한 바퀴마다 5가 하나씩 쌓여 스택이 끝없이 깊어진다. (4) "아니면 같은지 확인했다"는 단계다. 나중에 온 길의 깊이가 <code>depths[p]</code>와 다를 수 있어 귀납 가정을 다음 PC로 넘기지 못한다. (3)의 명령열이 통과하게 되고, 실제 깊이는 적어 둔 <code>peak</code>를 넘는다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -143,7 +161,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-값-스택과-명령의-효과">이론 1교시 · 값 스택과 명령의 효과</a></li><li><a href="#이론-2교시-경로마다-깊이-재기">이론 2교시 · 경로마다 깊이 재기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-값-스택과-명령의-효과">이론 1교시 · 값 스택과 명령의 효과</a></li><li><a href="#이론-2교시-경로마다-깊이-재기">이론 2교시 · 경로마다 깊이 재기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-한-번씩만-방문해도-충분한-이유">깊이 보기 · 한 번씩만 방문해도 충분한 이유</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

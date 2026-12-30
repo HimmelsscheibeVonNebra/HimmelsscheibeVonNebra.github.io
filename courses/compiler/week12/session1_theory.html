@@ -119,6 +119,24 @@
 <li><code>((1 + 2) + 3) + 4</code>는 <code>peak=2</code>, <code>1 + (2 + (3 + 4))</code>는 <code>peak=4</code>. 둘 다 명령 8개, 값 10.</li>
 <li><code>f(2, 3 + 4)</code>(<code>f</code>는 두 인자의 곱) → 명령 6개, <code>peak=3</code>, 값 14. <code>1 + seven()</code> → <code>const 1; call seven 0; add; ret</code>, <code>peak=2</code>, 값 8. <code>-(+5)</code> → <code>const 5; neg; ret</code>, 값 −5.</li>
 </ol>
+<h2 id="깊이-보기-하향-변환의-정확성과-peak-의-공식">깊이 보기 · 하향 변환의 정확성과 peak 의 공식</h2>
+<p>"식 하나를 내리면 값이 정확히 하나 는다"는 약속을 값까지 포함해 강하게 쓰면 증명할 수 있는 정리가 된다. <strong>식 e를 내린 명령들을 스택 S에서 실행하면, S는 그대로 있고 그 위에 e의 값 하나가 놓인다.</strong> 트리의 크기에 대한 귀납법을 쓴다. 상수와 변수는 명령 하나로 바로 성립한다. <code>binary -</code>를 보자. 왼쪽을 내린 명령은 귀납 가정에 따라 S를 [S, 왼쪽 값]으로 만든다. 오른쪽을 내린 명령은 <strong>시작 스택이 무엇이든</strong> 그 아래를 건드리지 않으므로 [S, 왼쪽 값, 오른쪽 값]을 만든다. <code>sub</code>가 위의 둘을 꺼내 [S, 왼쪽 − 오른쪽]을 남긴다. 증명이 돌아가는 핵심은 "시작 스택이 무엇이든"이라는 말이다. 빈 스택에서만 맞다고 주장하면 왼쪽 값이 이미 놓인 상태의 오른쪽 자식에 귀납 가정을 쓸 수 없다. 이름이 있는 식에는 슬롯의 값이, 호출에는 불린 함수의 정확성과 종료가 전제로 붙는다.</p>
+<p>같은 구조를 따라가면 <code>peak</code>의 공식이 나온다. 식 e만 내렸을 때 더 쌓이는 최대 높이를 h(e)라 하자. 수와 변수는 1이다. 단항은 자식과 같다. 이항은 왼쪽을 계산하는 동안 h(왼쪽), 오른쪽을 계산하는 동안에는 왼쪽 값 하나가 깔려 있으므로 1 + h(오른쪽)이고, 둘 중 큰 쪽이 h(e)다. 왼쪽으로 늘어진 사슬은 오른쪽 자식이 늘 수 하나라 길이와 상관없이 2이고, 오른쪽으로 늘어진 사슬은 한 겹마다 1씩 는다. 모든 층이 꽉 찬 균형 트리는 수가 2, 4, 8, 16개일 때 2, 3, 4, 5다. 호출의 인자는 i번째(0부터)를 계산할 때 앞의 i개가 깔려 있으므로 i + h(인자)의 최댓값이고, 인자가 없으면 결과 자리 때문에 1이다.</p>
+<p>공식은 최적화의 실마리도 준다. <code>2 + (3 * 4)</code>의 h는 3이지만 <code>(3 * 4) + 2</code>는 2다. 더 높이 쌓이는 자식을 <strong>먼저</strong> 계산하면 임시 칸을 아낀다. 이 바꿈이 뜻을 보존하려면 두 가지가 필요하다. 연산이 순서에 무관해야 한다. 뺄셈이라면 순서를 바꾼 뒤 왼쪽과 오른쪽을 뒤집어 빼는 다른 명령이 있어야 한다. 그리고 두 자식의 계산이 서로 영향을 주지 않아야 한다. MiniC의 식에는 대입이 없고 함수는 부른 쪽의 변수를 바꾸지 못하므로 값은 달라지지 않는다. 함수가 화면에 글자를 쓰거나 전역 변수를 바꾸는 언어라면 호출 순서가 관측되므로 함부로 바꿀 수 없다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 같은 변수를 두 번 쓰면 <code>load</code>는 한 번이면 된다. → 실제로 <code>a * a</code>는 <code>load 0; load 0; mul</code>이다. <code>mul</code>은 값 둘을 꺼내므로 하나만 올리면 <code>IR stack underflow</code>다. MiniC의 IR에는 맨 위 값을 복사하는 명령이 없다.</li>
+<li><strong>오해</strong> <code>x / 4 * 4</code>는 <code>x</code>로 줄여도 된다. → 실제로는 나눗셈이 나머지를 버린다. x = 7이면 1 × 4 = 4다. 수학의 등식이 <code>int</code> 연산에서도 맞는지 확인한 뒤에만 식을 바꿀 수 있다. <code>x * 1</code>을 <code>x</code>로 바꾸는 것은 언제나 맞다.</li>
+<li><strong>오해</strong> <code>-5</code>와 <code>0 - 5</code>는 값이 같으니 같은 명령열이다. → 실제로는 <code>const 5; neg</code>(<code>peak</code> 1)와 <code>const 0; const 5; sub</code>(<code>peak</code> 2)로 다르다. 파서가 만든 트리가 다르고 하향 변환은 트리를 그대로 따른다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>10 - 2 * 3 - 1</code>을 <code>return</code>까지 내리고 실행 전 깊이, <code>peak</code>, 값을 구하라.</li>
+<li><code>g(a, b)</code>는 <code>a * b</code>, <code>f(a, b, c)</code>는 <code>a + b - c</code>다. <code>return f(1, g(2, 3), 4);</code>의 명령열을 쓰고 두 <code>call</code> 직전의 깊이와 값을 구하라.</li>
+<li>수 네 개를 덧셈 셋으로 묶는 방법은 5가지다. 각각의 <code>peak</code>를 위의 공식으로 구하라.</li>
+<li>인자가 없는 호출이 없는 식에서, 내린 명령의 수는 "트리의 노드 수 − 단항 <code>+</code>의 수"임을 증명하고, 인자 없는 호출이 있어도 성립하는지 답하라.</li>
+</ol>
+<p><strong>풀이</strong> — (1) <code>const 10; const 2; const 3; mul; sub; const 1; sub; ret</code>. 깊이는 0, 1, 2, 3, 2, 1, 2, 1, <code>peak</code>는 3, 값은 10 − 6 − 1 = 3. (2) <code>const 1; const 2; const 3; call g 2; const 4; call f 3; ret</code>. <code>call g</code> 직전도 <code>call f</code> 직전도 깊이 3이다. 스택은 각각 <code>[1, 2, 3]</code>과 <code>[1, 6, 4]</code>이고 값은 1 + 6 − 4 = 3이다. (3) <code>((1+1)+1)+1</code>은 2, <code>(1+(1+1))+1</code>과 <code>(1+1)+(1+1)</code>과 <code>1+((1+1)+1)</code>은 3, <code>1+(1+(1+1))</code>은 4다. (4) 규칙마다 노드 하나는 명령 하나를 내고 나머지는 자식을 내린 것이며, 예외는 명령을 내지 않는 단항 <code>+</code>뿐이다. 자식에 귀납 가정을 쓰고 더하면 된다. 인자 없는 호출도 노드 하나에 <code>call f 0</code> 하나이므로 그대로 성립한다. 조건을 달 필요가 없었다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -131,7 +149,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-트리를-후위-순서로-내리기">이론 1교시 · 트리를 후위 순서로 내리기</a></li><li><a href="#이론-2교시-소비-생산으로-검산하기">이론 2교시 · (소비, 생산)으로 검산하기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-트리를-후위-순서로-내리기">이론 1교시 · 트리를 후위 순서로 내리기</a></li><li><a href="#이론-2교시-소비-생산으로-검산하기">이론 2교시 · (소비, 생산)으로 검산하기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-하향-변환의-정확성과-peak-의-공식">깊이 보기 · 하향 변환의 정확성과 peak 의 공식</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

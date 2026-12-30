@@ -107,7 +107,7 @@
 </tbody>
 </table></div>
 <p>자기 이름은 본문을 방문하기 전에 집합에 들어가므로 재귀 호출은 허용되고, 뒤에 정의된 함수를 부르는 것은 거절된다. MiniC에는 함수 원형이 없기 때문이다.</p>
-<p>마지막으로 <code>returns</code>가 <strong>모든 경로가 <code>return</code>으로 끝나는지</strong>를 본다. <code>return</code>은 참, 블록은 항목 중 하나라도 참이면 참, <code>if</code>는 <code>else</code>가 있고 양쪽이 모두 참일 때만 참, 그 밖(대입, 선언, <code>while</code>, <code>else</code> 없는 <code>if</code>)은 거짓이다. 조건의 값은 계산하지 않는다. 그래서 <code>while (1) { return 1; }</code>로 끝나는 함수는 실제로는 항상 반환하지만 <code>function may fall through</code>로 거절된다. 검사가 보수적이라는 뜻이며, 거절된 프로그램이 반드시 틀린 것은 아니다. 반대로 통과한 프로그램은 반드시 반환한다.</p>
+<p>마지막으로 <code>returns</code>가 <strong>모든 경로가 <code>return</code>으로 끝나는지</strong>를 본다. <code>return</code>은 참, 블록은 항목 중 하나라도 참이면 참, <code>if</code>는 <code>else</code>가 있고 양쪽이 모두 참일 때만 참, 그 밖(대입, 선언, <code>while</code>, <code>else</code> 없는 <code>if</code>)은 거짓이다. 조건의 값은 계산하지 않는다. 그래서 <code>while (1) { return 1; }</code>로 끝나는 함수는 실제로는 항상 반환하지만 <code>function may fall through</code>로 거절된다. 검사가 보수적이라는 뜻이며, 거절된 프로그램이 반드시 틀린 것은 아니다. 반대로 통과한 프로그램은 함수의 끝을 지나쳐 떨어지지 않는다. 반복과 호출이 모두 끝난다면 반드시 반환한다.</p>
 <p>바인더는 첫 오류에서 멈춘다. 오류의 위치는 문제의 이름 토큰이고, 반환 누락의 위치는 함수 이름이다.</p>
 <h2 id="판서-예제">판서 예제</h2>
 <ol>
@@ -116,6 +116,24 @@
 <li><code>return price(12);</code> → <code>wrong arity for price</code>. <code>main</code>을 <code>price</code>보다 앞에 두면 → <code>function not yet defined: price</code>.</li>
 <li>본문이 <code>if (1) return 1;</code>뿐인 함수 → <code>function may fall through</code>. <code>if (1) return 1; else return 2;</code>는 통과한다.</li>
 </ol>
+<h2 id="깊이-보기-반환-검사와-ir-도달성은-같은-답을-낸다">깊이 보기 · 반환 검사와 IR 도달성은 같은 답을 낸다</h2>
+<p><code>returns</code>는 트리만 보고 답하고, 6주차의 <code>verify</code>는 명령열의 도달 가능한 길을 따라가다 끝을 지나치면 <code>IR fallthrough</code>를 낸다. 전혀 다른 두 검사가 사실은 같은 질문에 답한다. 주장은 이렇다. <strong>문장 S의 첫 명령에 도달할 수 있을 때, S 바로 다음 자리에 도달할 수 있는 것은 <code>returns(S)</code>가 거짓일 때이고 그때뿐이다.</strong> 문장의 구조에 대한 귀납법으로 보인다. <code>return</code>은 <code>ret</code>으로 끝나므로 다음 자리에 갈 수 없고 <code>returns</code>도 참이다. 대입과 선언은 다음 자리로 내려가고 <code>returns</code>는 거짓이다. 블록은 항목을 이어 붙인 것이므로, 어느 항목이 다음으로 내려가지 못하면 그 뒤는 모두 도달 불가다. "하나라도 참이면 참"이 바로 이 말이다.</p>
+<p>갈림길은 이렇게 맞아떨어진다. <code>else</code> 없는 <code>if</code>는 <code>jz</code>가 뛰는 길로 언제나 끝 레이블에 닿으므로 거짓이다. <code>else</code>가 있으면 끝 레이블에 오는 길은 참 본문의 끝과 거짓 본문의 끝 둘뿐이라, 둘 다 막혀야만 막힌다. <code>while</code>은 머리의 <code>jz</code>에서 출구로 가는 길이 항상 있으므로 거짓이다. 두 검사 모두 조건의 값을 보지 않기 때문에 답이 일치한다. 그래서 바인더를 통과한 프로그램에서는 <code>IR fallthrough</code>가 나오지 않고, 만약 나온다면 학생의 프로그램이 아니라 컴파일러가 틀린 것이다.</p>
+<p>검사가 보장하는 것과 보장하지 않는 것을 정확히 나누어 두자. 보장하는 것은 "실행이 함수의 끝을 지나쳐 떨어지는 일은 없다"이다. 함수가 언젠가 반환한다는 보장은 아니다. <code>int i = 0; while (1) { i = 0; } return i;</code>는 <code>return</code>이 있어 통과하지만 실행하면 반복에서 나오지 못한다. 앞에서 "반복과 호출이 모두 끝난다면"이라는 조건을 붙인 까닭이 이것이다. 조건까지 따져 더 정확하게 만들 수는 있다. 예를 들어 <code>while (1)</code>을 특별히 취급하면 거절되던 프로그램 일부를 구할 수 있다. 그러나 임의의 조건에 대해 "이 반복이 끝나는가"를 항상 맞히는 알고리즘은 없으므로, 어디선가는 보수적으로 끊어야 한다. MiniC는 가장 단순한 자리에서 끊었다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> <code>return</code> 뒤의 문장은 실행되지 않으니 바인더도 검사하지 않는다. → 실제로 바인더는 트리의 모든 노드를 방문한다. <code>return 1; y = 2;</code>는 <code>y</code>의 자리에서 <code>unknown local y</code>로 거절된다. 도달 불가를 이유로 봐주는 단계가 아니다.</li>
+<li><strong>오해</strong> 초기값에 자기 이름이 있어도 0을 곱하면 값이 정해지므로 괜찮다. → 실제로 바인더는 값을 계산하지 않는다. <code>int x = 1; { int x = x * 0; }</code>은 읽기가 있다는 사실만으로 <code>self initialization of x</code>다.</li>
+<li><strong>오해</strong> 함수와 같은 이름의 지역 변수는 선언할 수 없다. → 실제로는 두 표가 달라 선언은 된다. <code>int price = 3; return price;</code>는 통과한다. 그 범위에서 <code>price(1, 2)</code>로 부르면 <code>local price is not callable</code>이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>price</code>가 매개변수 둘을 받을 때 <code>main</code>의 <code>return price(y);</code>(<code>y</code>는 선언되지 않았다)는 어떤 진단으로 거절되는가. <code>return f(x);</code>(<code>f</code>도 <code>x</code>도 없다)는?</li>
+<li>본문이 <code>if (a) { return 1; } else { while (a) return 2; }</code>인 함수와 <code>if (a) return 1; else { if (a) return 2; return 3; }</code>인 함수의 판정을 <code>returns</code> 값을 안쪽부터 적어 구하라.</li>
+<li><code>int x = 1; { int y = x; int x = y; return x; }</code>는 통과하는가. 세 선언의 슬롯과 반환값을 구하라.</li>
+<li>블록의 규칙을 "마지막 항목이 참일 때만 참"으로 바꾼 <code>returns</code>는 안전한가. 어떤 프로그램의 판정이 바뀌는지 예를 들고, 떨어지는 실행을 통과시키는 일이 있는지 논하라.</li>
+</ol>
+<p><strong>풀이</strong> — (1) <code>wrong arity for price</code>. 호출 노드의 검사가 인자를 방문하기 전에 끝나므로 <code>y</code>까지 가지 않는다. 둘째도 같은 이유로 <code>unknown function f</code>다. (2) 첫째: <code>return 1</code>은 참, <code>while</code>은 거짓이므로 <code>else</code> 블록이 거짓, <code>if</code> 전체가 거짓이 되어 <code>function may fall through</code>. 둘째: <code>else</code> 블록에 <code>return 3</code>이 있어 참, 양쪽이 참이므로 통과한다. (3) 통과한다. 바깥 <code>x</code>=<code>s0</code>, <code>y</code>=<code>s1</code>, 안쪽 <code>x</code>=<code>s2</code>다. <code>y</code>의 초기값을 읽을 때 안쪽 <code>x</code>는 아직 없으므로 <code>s0</code>의 1을 읽고, 안쪽 <code>x</code>는 <code>y</code>에서 1을 받아 1을 돌려준다. (4) 안전하다. 마지막 항목이 참이면 하나라도 참이므로 새 규칙이 참인 블록은 원래 규칙으로도 참이고, 떨어지는 실행을 새로 통과시키지 않는다. 대신 <code>return 1; x = 2;</code>처럼 <code>return</code> 뒤에 문장이 남은 프로그램을 더 거절한다. 더 보수적일 뿐 틀린 방향은 아니다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -128,7 +146,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-등록과-조회">이론 1교시 · 등록과 조회</a></li><li><a href="#이론-2교시-함수-서명과-반환-경로">이론 2교시 · 함수 서명과 반환 경로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-등록과-조회">이론 1교시 · 등록과 조회</a></li><li><a href="#이론-2교시-함수-서명과-반환-경로">이론 2교시 · 함수 서명과 반환 경로</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-반환-검사와-ir-도달성은-같은-답을-낸다">깊이 보기 · 반환 검사와 IR 도달성은 같은 답을 낸다</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

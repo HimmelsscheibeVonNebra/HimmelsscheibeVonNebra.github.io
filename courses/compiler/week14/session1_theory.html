@@ -116,6 +116,29 @@
 <li><code>int n = 3; return n * 2;</code>(슬롯 1개) → 지역 <code>n</code>이 <code>-4(%rbp)</code>, 임시 칸이 <code>-8(%rbp)</code>부터다. 첫 줄은 <code>movl $3, -8(%rbp)</code>이고 전체 15줄, <code>%eax</code>는 6이다.</li>
 <li>기계 수준에서 <code>2147483647 + 1</code>을 <code>addl</code>로 계산하면 <code>%eax</code>는 −2147483648이 된다.</li>
 </ol>
+<h2 id="깊이-보기-스택과-프레임의-대응-그리고-군더더기-지우기">깊이 보기 · 스택과 프레임의 대응, 그리고 군더더기 지우기</h2>
+<p>백엔드가 옳다는 것은 다음 대응이 명령마다 유지된다는 뜻이다. <strong>깊이 d인 명령을 실행하기 직전, IR 스택의 아래에서 i번째 값(0 ≤ i, i <code>&lt;</code> d)은 프레임의 임시 칸 i에 있고 지역 변수 s의 값은 칸 s에 있다.</strong> <code>const</code>와 <code>load</code>는 비어 있는 칸 d에만 쓴다. <code>sub</code>는 칸 d−2와 d−1을 읽어 d−2에 쓰므로 그 아래 칸은 그대로다. <code>call f n</code>은 칸 d−n부터 d−1까지를 레지스터로 보내고 결과를 칸 d−n에 쓴다. 불린 함수는 부른 쪽의 <code>%rsp</code>보다 낮은 주소에 자기 프레임을 잡으므로, 부른 쪽의 칸이 모두 <code>%rsp</code> 이상에 있는 한 건드리지 않는다. 프레임이 4 × (<code>nslots</code> + <code>peak</code>)바이트 이상이어야 하는 이유가 이 마지막 조건이다. <code>return 10 - dec(4);</code>의 <code>main</code>에서 <code>subq $16</code>을 <code>subq $0</code>으로 바꾸면 10이 있는 <code>-4(%rbp)</code>가 <code>%rsp</code> 아래에 놓인다. <code>call</code>이 쌓는 돌아올 주소 8바이트가 바로 그 자리를 덮어 결과는 7이 아니게 된다.</p>
+<p>이 단순한 번역은 군더더기를 남긴다. 판서 예제 1에는 <code>movl %eax, -4(%rbp)</code> 바로 다음에 <code>movl -4(%rbp), %eax</code>가 있다. 방금 쓴 값을 다시 읽으므로 둘째 줄은 없어도 된다. <code>return 2 + 3;</code>은 11줄에서 10줄이 되고 결과는 5 그대로다. 앞뒤 몇 줄만 보고 고치는 이런 최적화를 <strong>핍홀 최적화</strong>라 한다. 근거는 "첫 줄 직후에는 칸과 <code>%eax</code>의 값이 같다"이고, 둘째 줄이 항상 첫 줄에 바로 이어서 실행될 때만 성립한다.</p>
+<p>둘 사이에 레이블이 끼면 근거가 무너진다. 다음 프로그램을 보자.</p>
+<pre><code class="language-c">int n = 3;
+while (n &gt; 0) { n = n - 1; int s = 0; }
+return n;
+</code></pre>
+<p>어셈블리에는 <code>movl %eax, -4(%rbp)</code>, <code>.L_main_B0:</code>, <code>movl -4(%rbp), %eax</code>가 차례로 나온다. 레이블을 무시하고 마지막 줄을 지우면, 위에서 내려올 때는 맞지만 본문 끝에서 <code>jmp</code>로 돌아올 때의 <code>%eax</code>는 방금 <code>s</code>에 쓴 0이다. 조건은 <code>n</code>이 아니라 0을 검사해 반복이 한 바퀴 만에 끝나고 반환값은 0 대신 2가 된다. 최적화가 뜻을 보존하는지는 그 줄에 <strong>도착하는 모든 길</strong>에서 근거가 참인지로 판단한다. 6주차의 합류점 검사와 같은 생각이다. 레이블은 "여기서는 앞줄만 믿지 말라"는 표시인 셈이다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 비교 결과는 0 아니면 1이니 <code>setb</code>와 <code>setl</code> 중 아무거나 써도 된다. → 실제로 <code>setb</code>는 부호 없는 비교다. −1을 부호 없이 보면 4294967295이므로 <code>(0 - 1) &lt; 0</code>이 <code>setl</code>로는 1, <code>setb</code>로는 0이 된다.</li>
+<li><strong>오해</strong> <code>setl %al</code>이 0이나 1을 넣었으니 <code>movzbl</code>은 없어도 된다. → 실제로는 <code>%eax</code>의 윗부분에 앞서 올린 왼쪽 값이 남아 있다. <code>300 &lt; 500</code>에서 300은 256 + 44이므로 아래 바이트만 1로 바뀌면 <code>%eax</code>는 257이다. <code>(300 &lt; 500) == 1</code>이 0이 된다.</li>
+<li><strong>오해</strong> <code>cltd</code>는 <code>%edx</code>를 0으로 비우는 명령이다. → 실제로는 <code>%eax</code>의 부호로 채운다. −13 / 4에서 <code>%edx</code>를 0으로 두면 <code>idivl</code>은 나뉘는 수를 4294967283으로 보아 몫 1073741820을 낸다. 옳은 몫은 −3이다. 양수만 시험하면 드러나지 않는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>슬롯 2개, <code>peak</code> 3인 함수의 프레임 크기와 다섯 칸의 주소를 적어라.</li>
+<li><code>return 7 &lt; 9;</code>의 어셈블리를 프롤로그부터 <code>ret</code>까지 쓰고 줄 수를 세어라.</li>
+<li><code>return (0 - 7) % 2;</code>에서 <code>cltd</code> 직전의 <code>%eax</code>, <code>idivl</code> 직후의 <code>%eax</code>와 <code>%edx</code>, 반환값을 구하라.</li>
+<li><code>movl %eax, X</code> 바로 다음 줄이 <code>movl X, %eax</code>이고 사이에 레이블이 없을 때, 반대로 <strong>첫 줄</strong>(칸에 쓰기)을 지워도 되는 조건은 무엇인가. <code>return 2 + 3;</code>의 마지막 쌍에서는 지워도 되는데 <code>load</code> 앞의 <code>store</code>에서는 왜 위험한지 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — (1) 20바이트 → 32. <code>s0</code>, <code>s1</code>은 <code>-4(%rbp)</code>, <code>-8(%rbp)</code>이고 <code>t0</code>, <code>t1</code>, <code>t2</code>는 <code>-12</code>, <code>-16</code>, <code>-20(%rbp)</code>다. (2) <code>pushq %rbp</code>, <code>movq %rsp, %rbp</code>, <code>subq $16, %rsp</code>, <code>movl $7, -4(%rbp)</code>, <code>movl $9, -8(%rbp)</code>, <code>movl -4(%rbp), %eax</code>, <code>cmpl -8(%rbp), %eax</code>, <code>setl %al</code>, <code>movzbl %al, %eax</code>, <code>movl %eax, -4(%rbp)</code>, <code>movl -4(%rbp), %eax</code>, <code>leave</code>, <code>ret</code>로 13줄이다. (3) <code>%eax</code>는 −7, 그다음 <code>%eax</code>는 몫 −3, <code>%edx</code>는 나머지 −1이고 반환값은 −1이다(−7 = −3 × 2 − 1). (4) 그 칸을 이후 어떤 길에서도 읽지 않아야 한다. <code>ret</code> 앞의 임시 칸은 둘째 줄을 지우고 나면 아무도 읽지 않고 함수가 끝나므로 쓰기까지 지울 수 있다. 지역 변수의 칸은 뒤의 다른 <code>load</code>나 반복의 다음 바퀴가 읽을 수 있다. 둘째 줄 지우기는 바로 앞줄만 보면 되지만 첫 줄 지우기는 앞으로 갈 모든 길을 보아야 하므로 더 어렵다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -128,7 +151,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-깊이를-주소로-명령을-묶음으로">이론 1교시 · 깊이를 주소로, 명령을 묶음으로</a></li><li><a href="#이론-2교시-부호-분기-호출">이론 2교시 · 부호, 분기, 호출</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-깊이를-주소로-명령을-묶음으로">이론 1교시 · 깊이를 주소로, 명령을 묶음으로</a></li><li><a href="#이론-2교시-부호-분기-호출">이론 2교시 · 부호, 분기, 호출</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-스택과-프레임의-대응-그리고-군더더기-지우기">깊이 보기 · 스택과 프레임의 대응, 그리고 군더더기 지우기</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

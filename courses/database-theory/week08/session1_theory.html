@@ -122,6 +122,28 @@
 <li>R(A, B, C, D), {AB → C, C → D, D → A}: B는 어느 오른쪽에도 없으므로 모든 키에 들어간다. AB⁺ = ABCD이고, C⁺ = ACD이므로 BC와 BD도 수퍼키다. 후보 키는 AB, BC, BD다.</li>
 <li>{A → B, AB → C, A → C}의 최소 덮개는 {A → B, A → C}로 종속 2개다. AB → C의 B는 A⁺에 있으므로 불필요하고, 줄이면 이미 있는 A → C와 같아진다.</li>
 </ol>
+<h2 id="깊이-보기-같은-질의의-네-형식과-종속으로-읽는-질의-결과">깊이 보기 · 같은 질의의 네 형식과, 종속으로 읽는 질의 결과</h2>
+<p>"이상미디어의 책을 모두 주문한 고객"을 네 형식으로 놓고 비교하면 전반부가 한눈에 이어진다. 대수로는 π custid,bookid (Orders) ÷ T, 해석으로는 ∀b (b ∈ T → ∃o …), SQL로는 <code>NOT EXISTS</code>를 두 번 겹친 식, 그리고 실무에서 자주 쓰는 <strong>개수 비교</strong>다. T = {7, 8}이라 할 때 마지막 형식은 다음과 같다.</p>
+<pre><code class="language-sql">SELECT custid FROM Orders WHERE bookid IN (7, 8)
+GROUP BY custid HAVING COUNT(DISTINCT bookid) = 2;
+</code></pre>
+<p>표본에서 네 형식의 답은 모두 {4}다. 그러나 서로 갈라지는 곳이 있다. <code>DISTINCT</code>를 빼면 7번만 두 번 주문한 고객도 개수가 2라서 통과한다. 고객 2가 7번을 두 번 주문한 튜플을 더하면 답이 {2, 4}가 되어 틀린다. T가 비면 개수 형식은 그룹이 하나도 없어 0행, 나눗셈은 주문한 적이 있는 고객 전부, 후보를 Customer로 둔 <code>NOT EXISTS</code> 두 번은 모든 고객이다. 네 형식이 같다고 말하려면 중복, 빈 제수, 후보의 범위, NULL의 네 가지를 확인해야 한다.</p>
+<p>질의 언어와 설계 이론도 만난다. 질의의 <strong>결과</strong>에도 함수 종속이 있기 때문이다. <code>SELECT o.orderid, b.publisher FROM Orders o JOIN Book b ON o.bookid = b.bookid</code>에 <code>DISTINCT</code>가 필요한지 따져 보자. 조인한 결과에는 두 릴레이션의 종속 orderid → custid, bookid와 b.bookid → bookname, publisher, price에 더해, 조인 조건에서 온 o.bookid ↔ b.bookid가 성립한다. {orderid, publisher}⁺를 구하면 두 릴레이션의 모든 속성이 나온다. 출력 속성이 조인 결과의 수퍼키이므로 서로 다른 행이 같은 출력을 낼 수 없고, <code>DISTINCT</code>는 있어도 없어도 같다.</p>
+<p><code>SELECT o.custid, b.publisher</code>라면 {custid, publisher}⁺에 orderid가 없으므로 중복이 생길 수 있다. 실제로 고객 4는 이상미디어 책을 두 권 샀으므로 (4, 이상미디어)가 두 번 나온다. 집합 의미와 다중집합 의미가 언제 같은지를 폐포 하나로 판정한 것이다. 같은 계산이 9주차에서는 "분해한 조각의 공통 속성이 어느 한쪽의 수퍼키인가"라는 물음으로 다시 나온다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 표본에서 답이 같으면 두 질의는 같은 질의다. → 실제로는 모든 인스턴스에서 같아야 한다. 표본에서 "굿스포츠 책을 주문한 고객"과 "주문한 고객 가운데 4번이 아닌 고객"은 모두 {1, 2, 3}이지만, 고객 4가 1번 책을 주문하는 순간 갈라진다.</li>
+<li><strong>오해</strong> 함수 종속에 나오지 않는 속성은 키와 상관없다. → 실제로는 다른 것에서 유도할 길이 없으므로 모든 후보 키에 들어간다. R(A, B, C), {A → B}의 후보 키는 A가 아니라 AC다.</li>
+<li><strong>오해</strong> <code>NOT IN</code>과 <code>EXCEPT</code>는 표기만 다르다. → 실제로는 중복과 NULL을 다르게 다룬다. L = (1, 1, 2), M = (2)이면 <code>NOT IN</code>은 1을 두 번, <code>EXCEPT</code>는 한 번 돌려준다. M에 NULL을 더하면 <code>NOT IN</code>은 0행이 되지만 <code>EXCEPT</code>의 결과는 그대로 1이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>R(A, B, C, D, E), F = {A → B, BC → D, D → A}의 후보 키를 모두 구하고 수퍼키의 수를 세어라.</li>
+<li>W(a, b)의 행이 (1, 10), (2, NULL), (3, 20), (3, 20), (4, NULL)이다. <code>WHERE b &lt;&gt; 10</code>의 행 수, <code>SELECT DISTINCT b</code>의 행 수, <code>COUNT(b)</code>, 그리고 같은 데이터를 집합으로 보았을 때의 튜플 수를 구하라.</li>
+<li>다음 질의에 <code>DISTINCT</code>가 필요한지 폐포로 판정하라. (가) <code>SELECT c.name, o.orderid FROM Customer c JOIN Orders o ON c.custid = o.custid</code> (나) <code>SELECT c.name, o.bookid FROM</code> (같은 조인). name은 키가 아니다.</li>
+<li>종속의 오른쪽에만 나오는 속성 B는 어느 후보 키에도 들어갈 수 없음을 증명하라. 종속은 모두 자명하지 않다고 한다.</li>
+</ol>
+<p><strong>풀이</strong> — 1. C와 E는 어느 오른쪽에도 없으므로 모든 키에 들어간다. CE⁺ = CE이고 여기에 A, B, D 가운데 하나를 더하면 전체가 나오므로 후보 키는 ACE, BCE, CDE다. 수퍼키는 C, E와 함께 A, B, D의 비지 않은 부분집합을 담으므로 2³ − 1 = 7개다. 2. 2행(NULL인 행은 UNKNOWN이라 빠진다), 3행(10, 20, NULL), 3, 4튜플이다. 3. (가) orderid가 주문의 모든 속성과 custid를, 이어서 고객의 모든 속성을 결정하므로 출력이 수퍼키이고 <code>DISTINCT</code>가 필요 없다. (나) {name, bookid}⁺에는 orderid가 없으므로 같은 고객이 같은 책을 다시 주문하면 중복이 생긴다. 중복을 원하지 않으면 필요하다. 4. B가 후보 키 K에 들어 있다고 하자. B가 어느 종속의 오른쪽에 나오므로 V → B인 종속이 있고, B는 왼쪽에 나오지 않으므로 V는 B를 포함하지 않는다. K⁺를 계산할 때 B를 왼쪽에 쓰는 종속이 없으므로 K에서 B를 빼도 B 말고는 똑같은 속성이 모두 나온다. 즉 (K − B)⁺는 B를 뺀 모든 속성을 포함하고, 그 안에 V도 있으므로 V → B로 B까지 나온다. K − B도 수퍼키이니 K의 최소성에 어긋난다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -134,7 +156,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-질의-언어-되짚기">이론 1교시 · 질의 언어 되짚기</a></li><li><a href="#이론-2교시-설계-이론-되짚기">이론 2교시 · 설계 이론 되짚기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-질의-언어-되짚기">이론 1교시 · 질의 언어 되짚기</a></li><li><a href="#이론-2교시-설계-이론-되짚기">이론 2교시 · 설계 이론 되짚기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-같은-질의의-네-형식과-종속으로-읽는-질의-결과">깊이 보기 · 같은 질의의 네 형식과, 종속으로 읽는 질의 결과</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>

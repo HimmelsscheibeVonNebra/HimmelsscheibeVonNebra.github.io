@@ -111,6 +111,25 @@
 <li><code>WHERE saleprice &gt;= 8000</code>을 붙이면 그룹별 건수가 2, 1, 2, 2가 된다. <code>HAVING COUNT(*) &gt;= 3</code>을 붙이면 고객 1과 3의 두 그룹만 남는다.</li>
 <li><code>Book JOIN Orders</code>의 <code>SUM(price)</code>는 128000이고, 팔린 책 8권의 정가 합은 102000이다. 차이 26000은 두 번 팔린 8번과 10번의 정가 13000씩이다.</li>
 </ol>
+<h2 id="깊이-보기-다중집합에서-살아남는-법칙과-무너지는-법칙">깊이 보기 · 다중집합에서 살아남는 법칙과 무너지는 법칙</h2>
+<p>집합의 등식을 SQL에 그대로 옮기면 틀릴 수 있다. 다중집합에서 두 식이 같다는 것은 모든 행의 <strong>중복도</strong>가 같다는 뜻이므로, 등식은 중복도를 나타내는 정수의 등식으로 바꾸어 따진다. 한 행의 중복도가 R, S, T에서 m, n, k라 하자. <code>UNION ALL</code>은 m + n이므로 교환·결합 법칙이 그대로 성립한다. 그러나 R UNION ALL R은 2m이라 멱등이 아니다.</p>
+<p>분배 법칙도 무너진다. R INTERSECT ALL (S UNION ALL T)의 중복도는 min(m, n + k)이고 따로 구해 합친 것은 min(m, n) + min(m, k)다. m = n = k = 1이면 앞은 1, 뒤는 2다. 마찬가지로 <code>WHERE p OR q</code>를 두 질의의 <code>UNION ALL</code>로 쪼개면 p와 q를 모두 만족하는 행이 두 번 나온다. 뒤쪽을 "q이고 p가 참이 아닌" 행으로 제한해야 같아진다. 반대로 선택의 분해 σ p∧q = σ p (σ q), 선택을 곱의 한쪽으로 내리기, 조인의 교환과 결합은 중복도가 0 또는 1을 곱하는 일과 정수의 곱셈뿐이므로 다중집합에서도 성립한다. 12주차의 최적화가 기대는 것이 이 법칙들이다.</p>
+<p>조인의 중복도는 곱 m × n이다. 이 사실에서 "조인 뒤 집계"가 틀리는 조건이 나온다. R의 한 행에 S의 짝이 f개 있으면 조인 결과에서 그 행의 값 v는 f번 더해져 v 대신 f × v가 된다. 모든 행에서 f = 1이어야 합이 보존되고, 이는 조인 조건이 S의 키에 대한 등호이며 짝이 반드시 있을 때 보장된다. 주문에서 도서로 가는 외래키 조인은 이 조건을 만족하므로 <code>SUM(saleprice)</code>는 <code>Orders JOIN Book</code> 뒤에도 118000 그대로다. 도서에서 주문으로 가는 방향은 f가 0, 1, 2로 달라 <code>SUM(price)</code>가 바뀐다.</p>
+<p>한 부모에 자식 표 둘을 한꺼번에 조인하면 문제가 더 커진다. 고객 1의 주문 3건(합계 39000)에 그 고객의 방문 기록 2건을 함께 조인하면 3 × 2 = 6행이 되어 주문 합계는 78000, <code>COUNT(*)</code>는 6이 된다. 주문과 방문은 서로 관계가 없는데 고객을 통해 모든 쌍이 만들어졌기 때문이다. 해결책은 <code>DISTINCT</code>가 아니라 <strong>조인하기 전에</strong> 자식 표를 고객별로 먼저 집계해 고객마다 한 행으로 만드는 것이다. 그러면 f = 1이 된다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 조인으로 부풀려진 합은 <code>SUM(DISTINCT price)</code>로 고친다. → 실제로는 값이 같은 <strong>다른</strong> 책까지 하나로 합쳐진다. 팔린 책 8권의 정가 합은 102000인데, 2번·8번·10번의 정가가 모두 13000이라 <code>SUM(DISTINCT price)</code>는 76000이다.</li>
+<li><strong>오해</strong> 그룹별 평균을 다시 평균하면 전체 평균이다. → 실제로는 그룹의 크기가 다르면 어긋난다. 고객별 평균 13000, 7500, 10333.3, 16500의 평균은 약 11833.3이지만 주문 10건의 평균은 11800이다. <code>SUM</code>과 <code>COUNT</code>를 따로 모아 마지막에 나누어야 한다.</li>
+<li><strong>오해</strong> <code>SELECT DISTINCT custid, bookid</code>의 DISTINCT는 첫 열에만 걸린다. → 실제로는 SELECT 목록의 행 전체에 걸린다. Orders에서 이 질의는 10행이고, 고객마다 한 행인 4행이 되지 않는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>다중집합 R에는 a가 3번, b가 1번, S에는 a가 1번, b가 2번, c가 1번 있다. <code>UNION ALL</code>, <code>UNION</code>, <code>INTERSECT ALL</code>, <code>INTERSECT</code>, <code>EXCEPT ALL</code>, <code>EXCEPT</code>(R에서 S를 뺀다)의 행 수를 구하라.</li>
+<li>Orders에서 두 번 이상 팔린 도서와 그 판매가 합을 구하는 질의를 쓰고 결과를 적어라. <code>WHERE saleprice &gt;= 8000</code>을 더하면 결과가 어떻게 바뀌는가?</li>
+<li><code>Customer LEFT OUTER JOIN Orders</code>를 고객별로 묶어 <code>COUNT(*)</code>와 <code>COUNT(orderid)</code>를 구했다. 박세리의 두 값은 무엇이며 "주문 건수"로 옳은 것은 어느 쪽인가? <code>COUNT(열)</code>은 NULL을 세지 않는다.</li>
+<li>(R UNION ALL S) EXCEPT ALL S = R은 항상 성립하지만 (R UNION S) EXCEPT S = R은 중복이 없는 R에서도 성립하지 않을 수 있음을 보여라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 차례로 8, 3, 2, 2, 2, 0이다. <code>INTERSECT ALL</code>은 a 1번과 b 1번, <code>EXCEPT ALL</code>은 a 3 − 1 = 2번이다. <code>EXCEPT</code>는 a와 b가 모두 S에 있으므로 비어 있다. 2. <code>SELECT bookid, SUM(saleprice) FROM Orders GROUP BY bookid HAVING COUNT(*) &gt;= 2</code>이고 (8, 26000), (10, 19000)이다. WHERE를 더하면 10번의 7000짜리 주문이 먼저 버려져 한 건만 남으므로 (8, 26000)만 나온다. 3. <code>COUNT(*)</code>는 NULL로 채운 행도 한 행이므로 1, <code>COUNT(orderid)</code>는 0이다. 주문 건수는 뒤쪽이다. 4. 중복도로 쓰면 앞은 max((m + n) − n, 0) = m이므로 항상 R이다. 뒤는 R = S = {a}일 때 {a}에서 {a}를 빼 공집합이 되어 R과 다르다. 집합의 합집합은 겹친 원소가 어느 쪽에서 왔는지 잊어버리므로 되돌릴 수 없다.</p>
     </article>
     </div>
     <aside class="chapter-side">
@@ -123,7 +142,7 @@
       </section>
       <section class="card chapter-toc">
         <h2>이 주차의 목차</h2>
-        <nav aria-label="목차"><ul><li><a href="#이론-1교시-다중집합과-평가-순서">이론 1교시 · 다중집합과 평가 순서</a></li><li><a href="#이론-2교시-조인-그룹-집계">이론 2교시 · 조인, 그룹, 집계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-다중집합과-평가-순서">이론 1교시 · 다중집합과 평가 순서</a></li><li><a href="#이론-2교시-조인-그룹-집계">이론 2교시 · 조인, 그룹, 집계</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-다중집합에서-살아남는-법칙과-무너지는-법칙">깊이 보기 · 다중집합에서 살아남는 법칙과 무너지는 법칙</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
       </section>
     </aside>
   </div>
