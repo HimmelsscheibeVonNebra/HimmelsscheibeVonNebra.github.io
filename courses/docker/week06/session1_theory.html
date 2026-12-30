@@ -1,29 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · exec, attach, logs와 I/O 스트림 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · exec, attach, logs와 I/O 스트림 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · exec, attach, logs와 I/O 스트림</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 6장 · <code>moby/daemon/internal/stream/</code>, <code>moby/api/pkg/stdcopy/stdcopy.go</code>, <code>moby/daemon/internal/stdcopymux/writer.go</code>, <code>moby/daemon/logger/</code>, <code>moby/daemon/exec.go</code>, <code>containerd/pkg/cio/</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — stdout 6바이트 한 줄 · 프레임 — 헤더 8바이트 + 내용 · 결과 — 로그와 attach 양쪽"><figcaption>컨테이너의 출력은 데몬 안에서 갈라져 로그 드라이버와 attach 클라이언트로 갑니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>컨테이너의 stdout이 FIFO, 데몬 내부 스트림, 로그 드라이버와 attach 클라이언트로 이어지는 경로를 그린다.</li>
-<li>TTY가 없을 때 쓰는 8바이트 헤더 프레임을 바이트 단위로 해석한다.</li>
-<li><code>docker exec</code>가 기존 namespace에 프로세스를 추가하는 것임을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 스트림이 갈라지는 곳</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="컨테이너 생명주기와 상태">← 5주차</a><a href="../week07/session1_theory.html" title="이미지: pull과 콘텐츠 스토어">7주차 →</a></nav>
+    </div>
+    <h1>exec, attach, logs와 I/O 스트림</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 6장 · <code>moby/daemon/internal/stream/</code>, <code>moby/api/pkg/stdcopy/stdcopy.go</code>, <code>moby/daemon/internal/stdcopymux/writer.go</code>, <code>moby/daemon/logger/</code>, <code>moby/daemon/exec.go</code>, <code>containerd/pkg/cio/</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>컨테이너의 stdout이 FIFO, 데몬 내부 스트림, 로그 드라이버와 attach 클라이언트로 이어지는 경로를 그린다.</li>
+        <li>TTY가 없을 때 쓰는 8바이트 헤더 프레임을 바이트 단위로 해석한다.</li>
+        <li><code>docker exec</code>가 기존 namespace에 프로세스를 추가하는 것임을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — stdout 6바이트 한 줄 → 프레임 — 헤더 8바이트 + 내용 → 결과 — 로그와 attach 양쪽" loading="lazy">
+      <figcaption>컨테이너의 출력은 데몬 안에서 갈라져 로그 드라이버와 attach 클라이언트로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: exec, attach, logs와 I/O 스트림" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-스트림이-갈라지는-곳">이론 1교시 · 스트림이 갈라지는 곳</h2>
 <p>task를 만들 때 dockerd의 <code>createIO()</code>가 표준 입출력용 FIFO 집합을 준비하고(<code>containerd/pkg/cio/</code>), shim이 그것을 컨테이너 프로세스의 파일 디스크립터에 연결한다(<code>containerd/cmd/containerd-shim-runc-v2/process/io.go</code>). 데몬은 <code>Config.CopyToPipe()</code>로 FIFO를 읽어 내부 스트림에 넣고, 구독자들이 그 스트림을 나눠 받는다.</p>
 <p>구독자는 둘이다. 하나는 로그다. <code>moby/daemon/logger/copier.go</code>가 스트림을 줄 단위 메시지로 바꿔 드라이버의 <code>Log()</code>에 넘긴다. 기본 드라이버는 <code>jsonfilelog</code>와 <code>local</code>이고, 외부 드라이버는 같은 <code>Logger</code> 인터페이스의 다른 구현이다. 다른 하나는 attach다. <code>Daemon.containerAttach()</code>가 <code>Config.CopyStreams()</code>로 하이재킹된 HTTP 연결에 스트림을 잇는다. <code>docker logs</code>는 드라이버가 저장한 것을 읽고 <code>docker attach</code>는 지금 흐르는 스트림에 붙는다. 그래서 두 명령이 보여 주는 내용은 달라질 수 있다.</p>
 <p>읽는 쪽이 느리면 쓰는 쪽이 멈춘다. 기본(차단) 모드에서는 로그 드라이버가 밀리면 컨테이너의 <code>write</code>가 막힐 수 있다. <code>--log-opt mode=non-blocking</code>은 링 버퍼(<code>moby/daemon/logger/ring.go</code>)를 사이에 두어 컨테이너를 멈추지 않는 대신, 버퍼(<code>max-buffer-size</code>)가 차면 로그를 잃을 수 있다.</p>
-<h2>이론 2교시 · 프레임, TTY, exec</h2>
+<h2 id="이론-2교시-프레임-tty-exec">이론 2교시 · 프레임, TTY, exec</h2>
 <p>TTY가 없으면 stdout과 stderr를 한 연결에 섞어 보내야 하므로 조각마다 8바이트 헤더를 붙인다. 쓰는 쪽은 <code>NewStdWriter()</code>, 읽는 쪽은 CLI의 <code>StdCopy()</code>다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -49,14 +101,33 @@
 </table></div>
 <p><code>-t</code>를 주면 컨테이너 프로세스의 stdout과 stderr가 같은 pty에 연결되므로 스트림은 하나이고 헤더도 없다. stderr가 따로 구분되지 않는 이유다. 네트워크는 프레임 경계를 지켜 주지 않으므로 받는 쪽은 헤더 8바이트가 모일 때까지, 그리고 길이만큼 내용이 모일 때까지 기다려야 한다. 바이트 순서와 스트림의 성질은 컴퓨터 네트워크 과목의 내용과 같다.</p>
 <p><code>docker exec</code>는 새 컨테이너를 만들지 않는다. <code>Daemon.ContainerExecCreate()</code>는 설정만 저장하고, <code>Daemon.ContainerExecStart()</code>가 containerd의 Exec를 불러 shim이 <code>runc exec</code>를 실행한다. 새 프로세스는 기존 컨테이너의 namespace에 들어가며(14주차의 setns 경로) 종료해도 컨테이너 상태는 바뀌지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>stdout의 <code>hello\n</code>(6바이트)은 헤더 <code>01 00 00 00 00 00 00 06</code>과 내용 6바이트, 모두 14바이트로 전송된다.</li>
 <li>stdout 6바이트, stderr 5바이트, stdout 4바이트를 보내면 전체는 8 × 3 + 15 = 39바이트다. 두 번째 헤더는 오프셋 14에서 시작하고 <code>02 00 00 00 00 00 00 05</code>다.</li>
 <li>39바이트가 5바이트씩 8조각으로 끊겨 도착해도 프레임 3개가 그대로 복원된다. 마지막 1바이트가 빠지면 끊긴 프레임으로 판정한다.</li>
 <li>100바이트 로그 30줄을 1000바이트 버퍼에 넣고 3줄마다 1줄만 디스크에 쓰면, 비차단 모형은 18줄을 기록하고 12줄을 잃는다. 차단 모형은 30줄을 모두 기록하지만 <code>write</code>가 12번 멈춘다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-스트림이-갈라지는-곳">이론 1교시 · 스트림이 갈라지는 곳</a></li><li><a href="#이론-2교시-프레임-tty-exec">이론 2교시 · 프레임, TTY, exec</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="컨테이너 생명주기와 상태">← 5주차</a><a href="../week07/session1_theory.html" title="이미지: pull과 콘텐츠 스토어">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 관계 대수: 기본 연산 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 관계 대수: 기본 연산 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 관계 대수: 기본 연산</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 관계 대수의 단항 연산(선택, 추출, 개명)과 집합 연산(합집합, 차집합, 교집합, 카티전 곱), 식의 조립</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — Book, Orders의 bookid · 연산 — 추출한 뒤 차집합 · 결과 — 주문 없는 도서 {4, 9}"><figcaption>관계 대수는 릴레이션을 받아 릴레이션을 내는 연산을 조립해 질의를 나타냅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>선택, 추출, 합집합, 차집합, 카티전 곱, 개명의 결과 스키마와 튜플 수를 계산한다.</li>
-<li>합병 가능 조건을 확인하고 집합 연산을 적용한다.</li>
-<li>우리말 질의를 기본 연산의 식으로 옮긴다.</li>
-</ul>
-<h2>이론 1교시 · 선택, 추출, 개명</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>관계 대수: 기본 연산</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="데이터 모델과 관계 모델">← 1주차</a><a href="../week03/session1_theory.html" title="조인·나눗셈과 관계 해석">3주차 →</a></nav>
+    </div>
+    <h1>관계 대수: 기본 연산</h1>
+    <div class="lead"><p><strong>범위</strong> — 관계 대수의 단항 연산(선택, 추출, 개명)과 집합 연산(합집합, 차집합, 교집합, 카티전 곱), 식의 조립</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>선택, 추출, 합집합, 차집합, 카티전 곱, 개명의 결과 스키마와 튜플 수를 계산한다.</li>
+        <li>합병 가능 조건을 확인하고 집합 연산을 적용한다.</li>
+        <li>우리말 질의를 기본 연산의 식으로 옮긴다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — Book, Orders의 bookid → 연산 — 추출한 뒤 차집합 → 결과 — 주문 없는 도서 {4, 9}" loading="lazy">
+      <figcaption>관계 대수는 릴레이션을 받아 릴레이션을 내는 연산을 조립해 질의를 나타냅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 관계 대수: 기본 연산" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-선택-추출-개명">이론 1교시 · 선택, 추출, 개명</h2>
 <p>관계 대수의 연산은 릴레이션을 입력으로 받아 릴레이션을 낸다. 결과가 다시 입력이 될 수 있으므로(닫힘 성질) 연산을 겹쳐 식을 만들 수 있다. 관계 대수는 결과를 <strong>어떤 순서로</strong> 계산할지를 적는 절차적 언어이고, 12주차에 보듯 DBMS 내부에서 질의를 나타내고 바꿔 쓰는 형식으로 쓰인다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -48,11 +98,11 @@
 </tbody>
 </table></div>
 <p>선택의 조건은 속성과 상수, 속성과 속성의 비교를 ∧, ∨, ¬로 묶은 것이다. 결과의 튜플 수는 R의 튜플 수 이하다. 추출은 열을 줄이므로 서로 다른 튜플이 같아질 수 있고, 릴레이션은 집합이므로 같아진 튜플은 하나만 남는다. 선택은 교환할 수 있어서 σ p (σ q (R)) = σ q (σ p (R)) = σ p∧q (R)이다.</p>
-<h2>이론 2교시 · 집합 연산과 카티전 곱</h2>
+<h2 id="이론-2교시-집합-연산과-카티전-곱">이론 2교시 · 집합 연산과 카티전 곱</h2>
 <p>합집합 R ∪ S, 차집합 R − S, 교집합 R ∩ S는 두 릴레이션이 <strong>합병 가능</strong>할 때만 정의된다. 차수가 같고 대응하는 속성의 도메인이 같아야 한다. 교집합은 R − (R − S)로 쓸 수 있으므로 기본 연산이 아니다. 차집합은 "…하지 않은 것"을 묻는 질의에 꼭 필요하며, 다른 기본 연산으로 대신할 수 없다.</p>
 <p>카티전 곱 R × S는 R의 튜플과 S의 튜플을 가능한 모든 쌍으로 이어 붙인다. 차수는 두 차수의 합, 튜플 수는 두 튜플 수의 곱이다. 두 릴레이션에 같은 이름의 속성이 있으면 먼저 개명해야 한다. 곱 자체는 뜻이 있는 결과가 아니고, 뒤에 선택을 붙여 관련된 쌍만 남길 때 쓸모가 생긴다. 이 조합이 다음 주의 조인이다.</p>
 <p>선택, 추출, 합집합, 차집합, 카티전 곱, 개명의 여섯 연산이 기본 연산이고, 나머지 연산(교집합, 조인, 나눗셈)은 이들로 정의된다. 실습 모형은 릴레이션을 (속성 이름, 튜플의 <code>set</code>)으로 두므로 중복 제거가 자료구조에서 저절로 일어난다. SQL은 중복을 남기는 다중집합을 쓰며 그 차이는 4주차에 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>σ price≥13000 (Book)은 차수 4, 6튜플이다. π publisher (Book)은 10튜플에서 중복이 빠져 6튜플이다.</li>
 <li>π publisher (Book ∪ Imported_Book)은 7튜플이다. 두 목록에 모두 나오는 출판사는 Pearson 하나이고, π publisher (Book) ∩ π publisher (Imported_Book) = {Pearson}은 차집합을 두 번 써서도 얻는다.</li>
@@ -60,7 +110,26 @@
 <li>π bookid,price (Book) × ρ o_bookid←bookid (π orderid,bookid (Orders))는 차수 4, 10 × 10 = 100튜플이다. 여기에 σ bookid=o_bookid 를 적용하면 10튜플이 남는다.</li>
 <li>π publisher (σ price&lt;8000 (Book)) = {굿스포츠, 삼성당}. 추출을 먼저 하면 price가 없어져 선택을 쓸 수 없으므로 순서를 바꿀 수 없다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-선택-추출-개명">이론 1교시 · 선택, 추출, 개명</a></li><li><a href="#이론-2교시-집합-연산과-카티전-곱">이론 2교시 · 집합 연산과 카티전 곱</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="데이터 모델과 관계 모델">← 1주차</a><a href="../week03/session1_theory.html" title="조인·나눗셈과 관계 해석">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

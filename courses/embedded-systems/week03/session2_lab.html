@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 크로스 툴체인, 스타트업 코드, 링커 스크립트 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="MCU 구조와 메모리 맵">← 2주차</a><a href="../week04/session2_lab.html" title="메모리 맵 I/O 와 레지스터 비트 조작">4주차 →</a></nav>
+    </div>
+    <h1>크로스 툴체인, 스타트업 코드, 링커 스크립트</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차: 링커가 섹션을 플래시와 RAM 에 배치하고, 스타트업 코드가 .data 를 복사하고 .bss 를 0 으로 채운다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">63줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차: 링커가 섹션을 플래시와 RAM 에 배치하고, 스타트업 코드가 .data 를 복사하고 .bss 를 0 으로 채운다</span>
+<span class="ln">FLASH_ORG, FLASH_LEN = 0x00000000, 64 * 1024</span>
+<span class="ln">RAM_ORG, RAM_LEN = 0x20000000, 8 * 1024</span>
+<span class="ln"># (섹션, 크기 바이트, 실행 주소가 놓이는 곳, 플래시에 실리는가)</span>
+<span class="ln">SECTIONS = [(".isr_vector", 192, "FLASH", True), (".text", 9001, "FLASH", True), (".rodata", 1200, "FLASH", True),</span>
+<span class="ln">            (".data", 300, "RAM", True), (".bss", 1500, "RAM", False)]</span>
+<span class="ln">STACK_RESERVE = 1024</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def align4(x):</span>
+<span class="ln">    return (x + 3) &amp; ~3</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def link(sections):</span>
+<span class="ln">    """섹션마다 (VMA, LMA, 크기)를 정한다.  LMA 가 None 이면 플래시에 실리지 않는다."""</span>
+<span class="ln">    flash, ram, layout = FLASH_ORG, RAM_ORG, {}</span>
+<span class="ln">    for name, size, where, loaded in sections:</span>
+<span class="ln">        flash, ram = align4(flash), align4(ram)</span>
+<span class="ln">        lma = flash if loaded else None</span>
+<span class="ln">        vma = flash if where == "FLASH" else ram</span>
+<span class="ln">        layout[name] = (vma, lma, size)</span>
+<span class="ln">        if loaded:</span>
+<span class="ln">            flash += size</span>
+<span class="ln">        if where == "RAM":</span>
+<span class="ln">            ram += size</span>
+<span class="ln">    return layout, flash - FLASH_ORG, ram - RAM_ORG</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def startup(layout, flash_image):</span>
+<span class="ln">    """Reset_Handler 가 하는 일: .data 복사, .bss 0 채우기.  RAM 은 전원 직후 쓰레기 값(0xAA)이라고 둔다."""</span>
+<span class="ln">    ram = [0xAA] * RAM_LEN</span>
+<span class="ln">    vma, lma, size = layout[".data"]</span>
+<span class="ln">    for i in range(size):</span>
+<span class="ln">        ram[vma - RAM_ORG + i] = flash_image[lma + i]</span>
+<span class="ln">    vma, _, size = layout[".bss"]</span>
+<span class="ln">    for i in range(size):</span>
+<span class="ln">        ram[vma - RAM_ORG + i] = 0</span>
+<span class="ln">    return ram</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">layout, flash_used, ram_used = link(SECTIONS)</span>
+<span class="ln">print("섹션          VMA          LMA          크기")</span>
+<span class="ln">for name, (vma, lma, size) in layout.items():</span>
+<span class="ln">    lma_text = f"0x{lma:08X}" if lma is not None else "(없음)    "</span>
+<span class="ln">    print(f"{name:&lt;12}  0x{vma:08X}   {lma_text}   {size:&gt;5}")</span>
+<span class="ln">free = RAM_LEN - ram_used - STACK_RESERVE</span>
+<span class="ln">print(f"플래시 사용 {flash_used} / {FLASH_LEN} 바이트 ({flash_used / FLASH_LEN:.1%})")</span>
+<span class="ln">print(f"RAM 사용 {ram_used} 바이트(.data + .bss), 스택 {STACK_RESERVE} 을 빼면 {free} 바이트가 남는다")</span>
+<span class="ln"> </span>
+<span class="ln">image = [0xFF] * FLASH_LEN                       # 지운 플래시는 0xFF</span>
+<span class="ln">data_vma, data_lma, data_size = layout[".data"]</span>
+<span class="ln">image[data_lma:data_lma + 4] = [7, 0, 0, 0]      # int counter = 7;  의 초깃값은 플래시에 있다</span>
+<span class="ln">before = [0xAA] * 4</span>
+<span class="ln">ram = startup(layout, image)</span>
+<span class="ln">bss_vma = layout[".bss"][0]</span>
+<span class="ln">print("counter(.data) 스타트업 전:", before, "→ 후:", ram[data_vma - RAM_ORG:data_vma - RAM_ORG + 4])</span>
+<span class="ln">print("total(.bss)    스타트업 후:", ram[bss_vma - RAM_ORG:bss_vma - RAM_ORG + 4])</span>
+<span class="ln"> </span>
+<span class="ln">assert layout[".text"][0] == 0xC0 and layout[".rodata"][0] == 0x23EC</span>
+<span class="ln">assert layout[".data"][:2] == (0x20000000, 0x289C) and layout[".bss"] == (0x2000012C, None, 1500)</span>
+<span class="ln">assert (flash_used, ram_used, free) == (10696, 1800, 5368)</span>
+<span class="ln">assert ram[0:4] == [7, 0, 0, 0] and ram[300:304] == [0, 0, 0, 0] and ram[1800] == 0xAA</span>
+<span class="ln">print("PASS 플래시 10696 바이트, RAM 1800 바이트.  .data 는 LMA 0x289C 에서 VMA 0x20000000 으로 복사된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">섹션          VMA          LMA          크기
+.isr_vector   0x00000000   0x00000000     192
+.text         0x000000C0   0x000000C0    9001
+.rodata       0x000023EC   0x000023EC    1200
+.data         0x20000000   0x0000289C     300
+.bss          0x2000012C   (없음)        1500
+플래시 사용 10696 / 65536 바이트 (16.3%)
+RAM 사용 1800 바이트(.data + .bss), 스택 1024 을 빼면 5368 바이트가 남는다
+counter(.data) 스타트업 전: [170, 170, 170, 170] → 후: [7, 0, 0, 0]
+total(.bss)    스타트업 후: [0, 0, 0, 0]
+PASS 플래시 10696 바이트, RAM 1800 바이트.  .data 는 LMA 0x289C 에서 VMA 0x20000000 으로 복사된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>SECTIONS</code> 의 크기 다섯 개로 섹션마다 VMA 와 LMA 를 손으로 계산한다. 4바이트 정렬에 주의한다. 플래시 사용량과 RAM 사용량, 스택을 뺀 여유를 구한 다음 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. <code>startup()</code> 이 RAM 을 어떻게 바꾸는지도 출력에서 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>.data</code> 를 1300 바이트로 늘렸을 때 <code>.bss</code> 의 VMA, 플래시 사용량, RAM 사용량, 여유를 기록한다. 늘어난 1000 바이트가 플래시와 RAM 양쪽에 나타나는 이유를 쓴다.</li>
+<li><code>.bss</code> 를 7000 바이트로 늘리면 여유가 얼마가 되는지 확인하고, 사용량이 영역 길이를 넘을 때 오류를 내도록 <code>link()</code> 에 검사를 추가한다.</li>
+<li>1000 바이트짜리 보정 표를 <code>const</code> 없이 선언한 경우와 <code>const</code> 로 선언한 경우의 <code>SECTIONS</code> 를 각각 만들어 플래시와 RAM 사용량을 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 플래시는 10696 바이트, RAM 은 1800 바이트를 쓰고 5368 바이트가 남는다. <code>.data</code> 를 1300 으로 늘리면 <code>.bss</code> 의 VMA 는 0x20000514, 플래시는 11696, RAM 은 2800, 여유는 4368 바이트다. <code>.data</code> 는 RAM 에 자리를 잡으면서 초깃값이 플래시에도 실리기 때문에 양쪽이 1000 씩 는다. <code>.bss</code> 를 7000 으로 늘리면 RAM 사용량이 7300 이 되어 여유가 −132 바이트다. 스택과 변수가 겹친다는 뜻이며, 실제 링커는 영역을 넘을 때만 오류를 내므로 스택 몫은 링커 스크립트에서 따로 검사해야 한다. 과제 3에서 <code>const</code> 가 없는 표는 플래시 1000 과 RAM 1000 을, <code>const</code> 표는 플래시 1000 만 쓴다. RAM 이 8 KB 인 MCU 에서 이 차이는 전체의 12 % 다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 표, 과제 2의 검사 코드, 과제 3의 두 배치 비교를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="MCU 구조와 메모리 맵">← 2주차</a><a href="../week04/session2_lab.html" title="메모리 맵 I/O 와 레지스터 비트 조작">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

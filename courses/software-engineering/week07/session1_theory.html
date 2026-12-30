@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · 버전 관리 워크플로와 코드 리뷰 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 버전 관리 워크플로와 코드 리뷰 · 소프트웨어공학</title>
+  <meta name="description" content="소프트웨어공학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · 버전 관리 워크플로와 코드 리뷰</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 커밋 그래프, 브랜치와 병합, 3-way 병합과 충돌, 브랜치 전략, 풀 리퀘스트와 코드 리뷰</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 브랜치 — main C4, feature C5 · 병합 기준 — 공통 조상 C1 · 3-way 병합 — 자동 3개, 충돌 1개"><figcaption>두 브랜치의 가장 가까운 공통 조상을 기준으로 삼아 한쪽만 바꾼 파일은 자동으로 합치고 양쪽이 다르게 바꾼 파일만 충돌로 남깁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>커밋 그래프에서 두 커밋의 병합 기준을 찾고 fast-forward가 가능한지 판정한다.</li>
-<li>3-way 병합 규칙으로 파일별 결과와 충돌을 판정한다.</li>
-<li>브랜치 전략을 비교하고 코드 리뷰에서 확인할 항목을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 커밋 그래프와 3-way 병합</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SE</span><span>소프트웨어공학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소프트웨어공학과 프로세스 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>애자일, 스크럼, 칸반</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>유스케이스와 도메인 모델링</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>단위 시험과 시험 설계</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>구조 기반 시험과 커버리지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>통합·시스템 시험과 시험 대역</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>빌드 자동화와 CI/CD</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>추정과 일정 계획</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>소프트웨어 메트릭, 유지보수와 기술 부채</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>신뢰성, 안전, 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로젝트 회고와 출시 판정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="설계 원칙과 디자인 패턴">← 6주차</a><a href="../week08/session1_theory.html" title="단위 시험과 시험 설계">8주차 →</a></nav>
+    </div>
+    <h1>버전 관리 워크플로와 코드 리뷰</h1>
+    <div class="lead"><p><strong>범위</strong> — 커밋 그래프, 브랜치와 병합, 3-way 병합과 충돌, 브랜치 전략, 풀 리퀘스트와 코드 리뷰</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>커밋 그래프에서 두 커밋의 병합 기준을 찾고 fast-forward가 가능한지 판정한다.</li>
+        <li>3-way 병합 규칙으로 파일별 결과와 충돌을 판정한다.</li>
+        <li>브랜치 전략을 비교하고 코드 리뷰에서 확인할 항목을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="두 브랜치 — main C4, feature C5 → 병합 기준 — 공통 조상 C1 → 3-way 병합 — 자동 3개, 충돌 1개" loading="lazy">
+      <figcaption>두 브랜치의 가장 가까운 공통 조상을 기준으로 삼아 한쪽만 바꾼 파일은 자동으로 합치고 양쪽이 다르게 바꾼 파일만 충돌로 남깁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 버전 관리 워크플로와 코드 리뷰" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-커밋-그래프와-3-way-병합">이론 1교시 · 커밋 그래프와 3-way 병합</h2>
 <p>Git 같은 분산 버전 관리 도구에서 <strong>커밋</strong>은 프로젝트 전체의 스냅숏과 부모 커밋에 대한 참조다. 커밋들은 부모 방향으로 이어진 비순환 방향 그래프(DAG)를 이룬다. <strong>브랜치</strong>는 어떤 커밋을 가리키는 이름표이고, 새 커밋을 만들면 이름표가 그 커밋으로 옮겨 간다. 병합 커밋은 부모가 둘이다.</p>
 <p>두 브랜치를 합칠 때는 두 끝 커밋만 비교해서는 누가 무엇을 바꿨는지 알 수 없다. <strong>병합 기준</strong>(merge base), 곧 두 커밋의 공통 조상 가운데 다른 공통 조상의 조상이 아닌 것을 찾아 세 판을 비교한다. 이것이 <strong>3-way 병합</strong>이다. 기준을 base, 내 쪽을 ours, 상대 쪽을 theirs라 하면 규칙은 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -49,10 +99,10 @@
 </tbody>
 </table></div>
 <p>한쪽 커밋이 다른 쪽의 조상이면 병합 기준이 그 커밋 자신이므로 합칠 것이 없다. 이름표만 앞으로 옮기면 되고 이를 <strong>fast-forward</strong>라 한다. 실습 모형은 파일 하나를 통째로 한 값으로 보고, 삭제는 "없음"이라는 값으로 다룬다. 실제 Git은 파일 안에서 줄 단위의 변경 덩어리로 같은 규칙을 적용하므로, 같은 파일이라도 서로 다른 곳을 고치면 자동으로 합쳐진다.</p>
-<h2>이론 2교시 · 워크플로와 코드 리뷰</h2>
+<h2 id="이론-2교시-워크플로와-코드-리뷰">이론 2교시 · 워크플로와 코드 리뷰</h2>
 <p><strong>기능 브랜치 워크플로</strong>는 작업마다 주 브랜치에서 브랜치를 따고, 끝나면 <strong>풀 리퀘스트</strong>(병합 요청)를 올려 리뷰와 자동 시험을 통과한 뒤 병합한다. <strong>트렁크 기반 개발</strong>은 브랜치를 아주 짧게(하루 안팎) 유지하고 주 브랜치에 자주 합친다. 브랜치가 오래 살수록 병합 기준에서 멀어져 충돌이 커진다. 1주차의 배치 크기와 같은 이야기다. 병합 대신 내 커밋들을 상대 브랜치 끝에 다시 쌓는 <strong>리베이스</strong>는 이력을 한 줄로 만들지만 커밋을 새로 만들므로, 이미 공유한 브랜치에는 쓰지 않는 것이 일반적인 약속이다.</p>
 <p>커밋은 한 가지 변경만 담고, 메시지에는 무엇을 왜 바꿨는지를 쓴다. <strong>코드 리뷰</strong>는 결함을 찾는 일인 동시에 지식을 나누는 일이다. 리뷰어는 요구(스토리와 인수 기준)를 만족하는지, 시험이 함께 왔는지, 이름과 구조가 읽히는지, 경계와 오류 처리가 빠지지 않았는지를 본다. 형식과 맞춤법 같은 것은 도구에 맡긴다. 변경이 작을수록 리뷰가 빠르고 꼼꼼해진다. 지적은 사람이 아니라 코드를 향하고, 고쳐야 하는 것과 제안을 구별해 적는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>커밋 그래프: C0 ← C1, main은 C1 ← C2 ← C4, feature는 C1 ← C3 ← C5.</p>
 <ol>
 <li>C4의 조상은 {C0, C1, C2, C4}, C5의 조상은 {C0, C1, C3, C5}다. 공통 조상은 C0, C1이고 C0은 C1의 조상이므로 병합 기준은 C1이다.</li>
@@ -61,7 +111,26 @@
 <li>log.py는 ours만 추가했으므로 남고, ui.py는 theirs만 삭제했으므로 삭제된다. 병합 결과는 README, log.py, room.py 세 파일이고 충돌은 fee.py 하나다.</li>
 <li>C2와 C4의 병합 기준은 C2 자신이므로 C2에 C4를 합치는 것은 fast-forward다.</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-커밋-그래프와-3-way-병합">이론 1교시 · 커밋 그래프와 3-way 병합</a></li><li><a href="#이론-2교시-워크플로와-코드-리뷰">이론 2교시 · 워크플로와 코드 리뷰</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="설계 원칙과 디자인 패턴">← 6주차</a><a href="../week08/session1_theory.html" title="단위 시험과 시험 설계">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    소프트웨어공학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

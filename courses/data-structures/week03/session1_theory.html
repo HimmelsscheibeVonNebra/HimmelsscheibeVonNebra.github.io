@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 배열 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 배열 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 배열</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Horowitz 2장(배열, 동적 할당 배열, 다항식, 희소 행렬) · 천인국 3장</p>
-<p><strong>이번 주의 질문</strong> — 배열은 왜 읽기는 빠르고 끼워 넣기는 느린가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="연산 — 끝에 1,000번 추가 · 확장 방식 — 한 칸씩 · 두 배 · 복사한 원소 — 499,500개 대 1,023개"><figcaption>꽉 찼을 때 얼마나 늘리느냐에 따라 전체 복사량이 n²에서 n으로 줄어듭니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>인덱스 접근이 O(1)이고 중간 삽입·삭제가 O(n)인 이유를 설명한다.</li>
-<li>크기가 늘어나는 배열에서 두 배 확장의 총 복사 횟수를 계산한다.</li>
-<li>다항식을 (계수, 지수) 배열로 표현하고 두 다항식을 더한다.</li>
-</ul>
-<h2>이론 1교시 · 인덱스 접근과 끼워 넣기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>배열</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="성능 분석과 순환">← 2주차</a><a href="../week04/session1_theory.html" title="스택">4주차 →</a></nav>
+    </div>
+    <h1>배열</h1>
+    <div class="lead"><p><strong>범위</strong> — Horowitz 2장(배열, 동적 할당 배열, 다항식, 희소 행렬) · 천인국 3장</p><p><strong>이번 주의 질문</strong> — 배열은 왜 읽기는 빠르고 끼워 넣기는 느린가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>인덱스 접근이 O(1)이고 중간 삽입·삭제가 O(n)인 이유를 설명한다.</li>
+        <li>크기가 늘어나는 배열에서 두 배 확장의 총 복사 횟수를 계산한다.</li>
+        <li>다항식을 (계수, 지수) 배열로 표현하고 두 다항식을 더한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="연산 — 끝에 1,000번 추가 → 확장 방식 — 한 칸씩 · 두 배 → 복사한 원소 — 499,500개 대 1,023개" loading="lazy">
+      <figcaption>꽉 찼을 때 얼마나 늘리느냐에 따라 전체 복사량이 n²에서 n으로 줄어듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 배열" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-인덱스-접근과-끼워-넣기">이론 1교시 · 인덱스 접근과 끼워 넣기</h2>
 <p>배열은 같은 크기의 원소가 메모리에 연속으로 놓인 것이다. i번째 원소의 주소는 <code>시작 주소 + i × 원소 크기</code>로 계산하므로, 몇 번째이든 한 번에 읽는다. 이것이 O(1)이다. 2차원 배열 <code>int a[4][5]</code>는 C에서 행 우선으로 저장된다. <code>a[i][j]</code>는 시작에서 <code>(i × 5 + j)</code>번째 원소다.</p>
 <p>중간에 넣으려면 그 자리부터 뒤의 원소를 모두 한 칸씩 밀어야 한다. 값이 덮이지 않게 뒤에서부터 옮긴다. 지울 때는 앞에서부터 한 칸씩 당긴다. 옮기는 원소 수는 위치에 따라 0개에서 n개까지이므로 최악 O(n)이다.</p>
 <pre><code class="language-c">for (size_t k = v-&gt;n; k &gt; i; k--)   /* 뒤에서부터 민다 */
@@ -28,7 +77,7 @@
 v-&gt;data[i] = x;
 v-&gt;n++;
 </code></pre>
-<h2>이론 2교시 · 늘어나는 배열과 배열로 표현하기</h2>
+<h2 id="이론-2교시-늘어나는-배열과-배열로-표현하기">이론 2교시 · 늘어나는 배열과 배열로 표현하기</h2>
 <p>늘어나는 배열(vector)은 세 가지를 따로 관리한다. <code>data</code>는 저장 공간, <code>n</code>은 들어 있는 개수, <code>cap</code>은 확보한 칸 수다. <code>n == cap</code>인데 더 넣으려면 <code>realloc</code>으로 더 큰 공간을 받는다. 이때 내용이 새 자리로 복사될 수 있으므로, 복사한 원소 수를 비용으로 센다. <code>realloc</code>은 실패하면 <code>NULL</code>을 돌려주고 원래 블록은 그대로 둔다. 그래서 결과를 임시 변수에 먼저 받는다.</p>
 <pre><code class="language-c">int *p = realloc(v-&gt;data, new_cap * sizeof *p);
 if (p == NULL) return false;        /* 원래 블록은 아직 유효하다 */
@@ -37,14 +86,33 @@ v-&gt;cap = new_cap;
 </code></pre>
 <p>한 칸씩 늘리면 추가할 때마다 전체를 복사하므로 n번 추가에 1 + 2 + … + (n−1) = n(n−1)/2개를 복사한다. 두 배로 늘리면 복사는 용량이 1, 2, 4, …일 때만 일어나고, 그 합은 2n보다 작다. 추가 한 번의 비용은 가끔 크지만 n번 전체로 나누면 한 번에 상수 개다. 이렇게 여러 번의 합으로 따지는 것을 분할 상환 분석이라고 한다.</p>
 <p>배열은 다른 대상을 표현하는 재료로도 쓴다. 다항식은 0이 아닌 항만 (계수, 지수) 쌍으로 지수가 큰 순서대로 담는다. 두 다항식의 덧셈은 두 배열을 앞에서부터 함께 읽으면서 지수가 큰 쪽을 먼저 내보내고, 같으면 계수를 더한다. 희소 행렬도 같은 생각으로 0이 아닌 원소만 (행, 열, 값)으로 담는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>[1, 2, 4]</code>의 2번 자리에 3을 넣으면 원소 1개를 밀어 <code>[1, 2, 3, 4]</code>가 된다. 이어서 0번을 지우면 원소 3개를 당겨 <code>[2, 3, 4]</code>가 된다.</li>
 <li>용량 1에서 시작해 1,000번 추가한다. 한 칸씩 늘리면 재할당 999번, 복사 499,500개다. 두 배로 늘리면 재할당 10번(용량 2, 4, …, 1024), 복사 1 + 2 + … + 512 = 1,023개다. 추가 한 번당 499.5개 대 약 1.02개다.</li>
 <li><code>int a[4][5]</code>에서 <code>a[2][3]</code>은 (2 × 5 + 3) = 13번째 원소이고, <code>int</code>가 4바이트이면 시작에서 52바이트 떨어져 있다.</li>
 <li>3x² + 2x + 1 과 x³ + 4x 를 더하면 x³ + 3x² + 6x + 1 이다. 배열로는 <code>[(1,3), (3,2), (6,1), (1,0)]</code>이다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-인덱스-접근과-끼워-넣기">이론 1교시 · 인덱스 접근과 끼워 넣기</a></li><li><a href="#이론-2교시-늘어나는-배열과-배열로-표현하기">이론 2교시 · 늘어나는 배열과 배열로 표현하기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="성능 분석과 순환">← 2주차</a><a href="../week04/session1_theory.html" title="스택">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

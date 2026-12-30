@@ -1,29 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · 이미지: pull과 콘텐츠 스토어 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 이미지: pull과 콘텐츠 스토어 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · 이미지: pull과 콘텐츠 스토어</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 7장 · <code>moby/daemon/containerd/image_pull.go</code>, <code>moby/daemon/image_store_choice.go</code>, <code>containerd/core/remotes/docker/</code>, <code>containerd/core/content/content.go</code>, <code>containerd/plugins/content/local/</code>, <code>containerd/core/unpack/unpacker.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="이름 — nginx · 해석 — 태그, 다이제스트, manifest · 결과 — 검증된 blob 묶음"><figcaption>짧은 이름은 다이제스트로 바뀌고, 다이제스트가 가리키는 blob은 받을 때마다 검증됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>이미지 참조의 정규화 규칙과 index → manifest → config·layer로 이어지는 구조를 설명한다.</li>
-<li>내용 주소 저장소가 다이제스트로 무결성과 중복 제거를 보장하는 방식을 계산으로 보인다.</li>
-<li>태그, layer 다이제스트, diffID, chainID가 각각 무엇을 가리키는지 구분한다.</li>
-</ul>
-<h2>이론 1교시 · 이름에서 blob까지</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="exec, attach, logs와 I/O 스트림">← 6주차</a><a href="../week08/session1_theory.html" title="스토리지: 스냅샷, overlayfs, 볼륨">8주차 →</a></nav>
+    </div>
+    <h1>이미지: pull과 콘텐츠 스토어</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 7장 · <code>moby/daemon/containerd/image_pull.go</code>, <code>moby/daemon/image_store_choice.go</code>, <code>containerd/core/remotes/docker/</code>, <code>containerd/core/content/content.go</code>, <code>containerd/plugins/content/local/</code>, <code>containerd/core/unpack/unpacker.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>이미지 참조의 정규화 규칙과 index → manifest → config·layer로 이어지는 구조를 설명한다.</li>
+        <li>내용 주소 저장소가 다이제스트로 무결성과 중복 제거를 보장하는 방식을 계산으로 보인다.</li>
+        <li>태그, layer 다이제스트, diffID, chainID가 각각 무엇을 가리키는지 구분한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="이름 — nginx → 해석 — 태그, 다이제스트, manifest → 결과 — 검증된 blob 묶음" loading="lazy">
+      <figcaption>짧은 이름은 다이제스트로 바뀌고, 다이제스트가 가리키는 blob은 받을 때마다 검증됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 이미지: pull과 콘텐츠 스토어" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이름에서-blob까지">이론 1교시 · 이름에서 blob까지</h2>
 <p><code>docker pull nginx</code>의 <code>nginx</code>는 먼저 <code>docker.io/library/nginx:latest</code>로 정규화된다. 레지스트리 호스트가 없으면 <code>docker.io</code>, 저장소 경로가 한 단어면 <code>library/</code>, 태그가 없으면 <code>latest</code>를 붙인다. dockerd의 <code>ImageService.PullImage()</code> → <code>ImageService.pullTag()</code>가 containerd 클라이언트의 pull을 부르고, resolver(<code>containerd/core/remotes/docker/resolver.go</code>)가 태그를 다이제스트로 바꾼다. 인증이 필요하면 레지스트리가 401로 답하고, 클라이언트는 토큰을 발급받아 다시 요청한다.</p>
 <p>받는 순서는 트리를 따라 내려간다. 멀티 플랫폼 이미지라면 index에서 플랫폼에 맞는 manifest를 고르고, manifest는 config 하나와 layer 목록을 다이제스트와 크기로 가리킨다. 각 blob은 fetcher가 내려받아 콘텐츠 스토어의 writer에 쓰고, 다이제스트를 검증한 뒤 commit한다(<code>containerd/plugins/content/local/</code>). 이어서 <code>Unpacker.Unpack()</code>이 layer를 순서대로 스냅샷에 풀고(8주차), 이미지 레코드가 메타데이터에 저장된다. 이 구조와 통신 규약은 OCI image-spec과 distribution-spec이 정한다.</p>
 <p>moby에는 이미지 저장 방식이 두 갈래다. containerd 이미지 스토어(<code>moby/daemon/containerd/</code>)와 예전 graphdriver 방식(<code>moby/daemon/images/</code>, <code>moby/daemon/internal/layer/</code>)이 공존하고 <code>moby/daemon/image_store_choice.go</code>가 고른다. 이 과목은 containerd 쪽을 본줄기로 삼는다.</p>
-<h2>이론 2교시 · 내용 주소와 세 식별자</h2>
+<h2 id="이론-2교시-내용-주소와-세-식별자">이론 2교시 · 내용 주소와 세 식별자</h2>
 <p>콘텐츠 스토어에서 blob의 이름은 내용의 SHA-256 해시(<code>sha256:…</code>)다. 이름이 내용에서 나오므로 같은 내용은 한 번만 저장되고, 읽을 때 다시 해시해 이름과 비교하면 변조나 손상이 드러난다. 태그는 다이제스트를 가리키는 바꿀 수 있는 이름이고, 다이제스트가 가리키는 내용은 바뀔 수 없다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -52,14 +104,33 @@
 </tbody>
 </table></div>
 <p>압축 결과는 압축기와 설정에 따라 달라질 수 있어서, 전송 단위의 식별자(다이제스트)와 내용의 식별자(diffID)를 따로 둔다. chainID는 맨 아래 층에서는 diffID와 같고, 그 위로는 <code>sha256(아래 chainID + " " + 이 층의 diffID)</code>로 정의된다. 같은 layer라도 아래에 무엇이 쌓였는지에 따라 풀린 결과가 다른 스냅샷이 되기 때문이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>nginx</code> → <code>docker.io/library/nginx:latest</code>, <code>team/app</code> → <code>docker.io/team/app:latest</code>, <code>ghcr.io/team/app:1.0</code>은 그대로다.</li>
 <li>base layer를 공유하는 이미지 두 개를 넣으면 put은 8번(이미지마다 layer 2, config 1, manifest 1) 호출되지만 저장된 blob은 7개다.</li>
 <li>모형에서 base layer는 압축 전 4007바이트, 압축 후 46바이트다. diffID는 <code>sha256:e13384923d77…</code>, layer 다이제스트는 <code>sha256:01246d7e682d…</code>로 서로 다르다.</li>
 <li>저장된 base blob의 마지막 1바이트를 바꾸면 읽을 때 <code>다이제스트 불일치</code>로 거부된다.</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이름에서-blob까지">이론 1교시 · 이름에서 blob까지</a></li><li><a href="#이론-2교시-내용-주소와-세-식별자">이론 2교시 · 내용 주소와 세 식별자</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="exec, attach, logs와 I/O 스트림">← 6주차</a><a href="../week08/session1_theory.html" title="스토리지: 스냅샷, overlayfs, 볼륨">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,46 +1,240 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 정적 해싱과 확장·선형 해싱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 정적 해싱과 확장·선형 해싱 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 정적 해싱과 확장·선형 해싱</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="해시 함수, 버킷과 오버플로 체인">← 11주차</a><a href="../week13/session2_lab.html" title="외부 정렬: 초기 런과 다중 경로 병합">13주차 →</a></nav>
+    </div>
+    <h1>정적 해싱과 확장·선형 해싱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 부하율, 정적 해싱의 한계, 확장 해싱, 선형 해싱</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 부하율, 정적 해싱의 한계, 확장 해싱, 선형 해싱</span>
+<span class="ln">CAP = 2                             # 버킷 페이지 하나에 들어가는 항목 수</span>
+<span class="ln">KEYS = [8, 3, 5, 12, 6, 1, 10, 15, 7, 9]</span>
+<span class="ln"> </span>
+<span class="ln"># 확장 해싱: 디렉터리는 키의 아래쪽 비트(전역 깊이만큼)로 버킷을 가리킨다</span>
+<span class="ln">class Bucket:</span>
+<span class="ln">    def __init__(self, depth):</span>
+<span class="ln">        self.depth, self.keys = depth, []           # depth = 지역 깊이</span>
+<span class="ln"> </span>
+<span class="ln">global_depth, directory = 1, [Bucket(1), Bucket(1)]</span>
+<span class="ln"> </span>
+<span class="ln">def ext_insert(key):</span>
+<span class="ln">    global global_depth, directory</span>
+<span class="ln">    while True:</span>
+<span class="ln">        bucket = directory[key % (1 &lt;&lt; global_depth)]</span>
+<span class="ln">        if len(bucket.keys) &lt; CAP:</span>
+<span class="ln">            bucket.keys.append(key)</span>
+<span class="ln">            return</span>
+<span class="ln">        if bucket.depth == global_depth:            # 디렉터리를 두 배로 늘린다</span>
+<span class="ln">            directory, global_depth = directory + directory, global_depth + 1</span>
+<span class="ln">        bucket.depth += 1                           # 가득 찬 버킷을 둘로 나눈다</span>
+<span class="ln">        twin, old = Bucket(bucket.depth), bucket.keys</span>
+<span class="ln">        high_bit = 1 &lt;&lt; (bucket.depth - 1)</span>
+<span class="ln">        bucket.keys = [k for k in old if not k &amp; high_bit]</span>
+<span class="ln">        twin.keys = [k for k in old if k &amp; high_bit]</span>
+<span class="ln">        for i, b in enumerate(directory):</span>
+<span class="ln">            if b is bucket and i &amp; high_bit:</span>
+<span class="ln">                directory[i] = twin</span>
+<span class="ln"> </span>
+<span class="ln">print("확장 해싱 (키의 아래쪽 비트 사용)")</span>
+<span class="ln">for key in KEYS:</span>
+<span class="ln">    ext_insert(key)</span>
+<span class="ln">    print(f"  삽입 {key:2d}: 전역 깊이 {global_depth}, 디렉터리 {[b.keys for b in directory]}")</span>
+<span class="ln">n_buckets = len({id(b) for b in directory})</span>
+<span class="ln">print(f"  버킷 {n_buckets}개, 지역 깊이 {[b.depth for b in directory]}, 부하율 {len(KEYS) / (n_buckets * CAP):.0%}")</span>
+<span class="ln">assert global_depth == 3 and n_buckets == 6</span>
+<span class="ln">assert all(k in directory[k % (1 &lt;&lt; global_depth)].keys for k in KEYS)</span>
+<span class="ln"> </span>
+<span class="ln"># 선형 해싱: 넘침이 생길 때마다 next 가 가리키는 버킷을 차례로 나눈다 (분할 시점은 정책이다)</span>
+<span class="ln">N0, level, nxt, table = 2, 0, 0, [[], []]</span>
+<span class="ln"> </span>
+<span class="ln">def address(key):</span>
+<span class="ln">    b = key % (N0 &lt;&lt; level)</span>
+<span class="ln">    return b if b &gt;= nxt else key % (N0 &lt;&lt; (level + 1))    # 이미 나뉜 버킷은 다음 수준 함수로</span>
+<span class="ln"> </span>
+<span class="ln">def lin_insert(key):</span>
+<span class="ln">    global level, nxt</span>
+<span class="ln">    table[address(key)].append(key)</span>
+<span class="ln">    if len(table[address(key)]) &gt; CAP:              # CAP 을 넘은 항목은 오버플로 페이지에 있다고 본다</span>
+<span class="ln">        old, table[nxt] = table[nxt], []</span>
+<span class="ln">        table.append([])</span>
+<span class="ln">        nxt += 1</span>
+<span class="ln">        if nxt == N0 &lt;&lt; level:</span>
+<span class="ln">            level, nxt = level + 1, 0</span>
+<span class="ln">        for k in old:</span>
+<span class="ln">            table[address(k)].append(k)</span>
+<span class="ln"> </span>
+<span class="ln">print("선형 해싱 (h_i(k) = k mod (2 * 2^i))")</span>
+<span class="ln">for key in KEYS:</span>
+<span class="ln">    lin_insert(key)</span>
+<span class="ln">    print(f"  삽입 {key:2d}: 수준 {level}, next {nxt}, 버킷 {table}")</span>
+<span class="ln">overflow = sum(max(0, len(b) - CAP) for b in table)</span>
+<span class="ln">print(f"  버킷 {len(table)}개, 오버플로 항목 {overflow}개, 부하율 {len(KEYS) / (len(table) * CAP):.0%}")</span>
+<span class="ln">assert all(k in table[address(k)] for k in KEYS) and sorted(sum(table, [])) == sorted(KEYS)</span>
+<span class="ln">assert (len(table), level, nxt, overflow) == (6, 1, 2, 1)</span>
+<span class="ln"> </span>
+<span class="ln">static = [[k for k in KEYS if k % 2 == b] for b in range(2)]   # 정적 해싱: 버킷 2개 고정</span>
+<span class="ln">print("정적 해싱 버킷 2개:", static, f"-&gt; 오버플로 항목 {sum(len(b) - CAP for b in static)}개")</span>
+<span class="ln">print("버킷 순서로 읽은 키:", sum(table, []), "(정렬 순서가 아니다)")</span>
+<span class="ln">print("PASS 확장 해싱과 선형 해싱의 분할 추적")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">확장 해싱 (키의 아래쪽 비트 사용)
+  삽입  8: 전역 깊이 1, 디렉터리 [[8], []]
+  삽입  3: 전역 깊이 1, 디렉터리 [[8], [3]]
+  삽입  5: 전역 깊이 1, 디렉터리 [[8], [3, 5]]
+  삽입 12: 전역 깊이 1, 디렉터리 [[8, 12], [3, 5]]
+  삽입  6: 전역 깊이 2, 디렉터리 [[8, 12], [3, 5], [6], [3, 5]]
+  삽입  1: 전역 깊이 2, 디렉터리 [[8, 12], [5, 1], [6], [3]]
+  삽입 10: 전역 깊이 2, 디렉터리 [[8, 12], [5, 1], [6, 10], [3]]
+  삽입 15: 전역 깊이 2, 디렉터리 [[8, 12], [5, 1], [6, 10], [3, 15]]
+  삽입  7: 전역 깊이 3, 디렉터리 [[8, 12], [5, 1], [6, 10], [3], [8, 12], [5, 1], [6, 10], [15, 7]]
+  삽입  9: 전역 깊이 3, 디렉터리 [[8, 12], [1, 9], [6, 10], [3], [8, 12], [5], [6, 10], [15, 7]]
+  버킷 6개, 지역 깊이 [2, 3, 2, 3, 2, 3, 2, 3], 부하율 83%
+선형 해싱 (h_i(k) = k mod (2 * 2^i))
+  삽입  8: 수준 0, next 0, 버킷 [[8], []]
+  삽입  3: 수준 0, next 0, 버킷 [[8], [3]]
+  삽입  5: 수준 0, next 0, 버킷 [[8], [3, 5]]
+  삽입 12: 수준 0, next 0, 버킷 [[8, 12], [3, 5]]
+  삽입  6: 수준 0, next 1, 버킷 [[8, 12], [3, 5], [6]]
+  삽입  1: 수준 1, next 0, 버킷 [[8, 12], [5, 1], [6], [3]]
+  삽입 10: 수준 1, next 0, 버킷 [[8, 12], [5, 1], [6, 10], [3]]
+  삽입 15: 수준 1, next 0, 버킷 [[8, 12], [5, 1], [6, 10], [3, 15]]
+  삽입  7: 수준 1, next 1, 버킷 [[8], [5, 1], [6, 10], [3, 15, 7], [12]]
+  삽입  9: 수준 1, next 2, 버킷 [[8], [1, 9], [6, 10], [3, 15, 7], [12], [5]]
+  버킷 6개, 오버플로 항목 1개, 부하율 83%
+정적 해싱 버킷 2개: [[8, 12, 6, 10], [3, 5, 1, 15, 7, 9]] -&gt; 오버플로 항목 6개
+버킷 순서로 읽은 키: [8, 1, 9, 6, 10, 3, 15, 7, 12, 5] (정렬 순서가 아니다)
+PASS 확장 해싱과 선형 해싱의 분할 추적</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>키 10개를 2진수로 적어 둔다. 확장 해싱의 디렉터리와 버킷을 삽입마다 다시 그리고 전역 깊이와 각 버킷의 지역 깊이를 표시한다. 같은 키로 선형 해싱의 버킷과 next를 따라 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 삽입별 상태와 대조한다. 확장 해싱의 출력에서 같은 내용이 여러 칸에 보이면 그 칸들이 한 버킷을 함께 가리키는 것이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <p>값을 바꾸면 <code>assert</code>가 실패할 수 있다. 예상 값을 새로 계산해 고친다.</p>
 <ol>
 <li><code>CAP</code>을 3으로 바꿔 두 구조의 마지막 버킷 수, 전역 깊이 또는 수준, 부하율을 기록한다.</li>
 <li><code>CAP</code>을 2로 되돌리고 <code>KEYS</code>를 <code>[4, 12, 16, 1, 5, 7, 13, 20, 9, 24]</code>로 바꾼다. 확장 해싱의 전역 깊이와 디렉터리 칸 수, 선형 해싱의 버킷 수를 기록하고, 디렉터리가 커진 이유를 키의 2진수로 설명한다.</li>
 <li>원래 <code>KEYS</code> 끝에 11과 19를 추가해 마지막 두 삽입 뒤의 상태를 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>용량이 3이면 확장 해싱은 전역 깊이 2, 버킷 4개에서 멈추고 선형 해싱도 수준 1, next 0, 버킷 4개, 오버플로 0개다. 부하율은 둘 다 <code>10 / 12 = 83%</code>다. 과제 2의 키는 4의 배수가 다섯 개여서 그 키들의 아래쪽 두 비트가 모두 <code>00</code>이다. 4와 12와 20은 아래 세 비트(<code>100</code>)까지 같아 넷째 비트로 가려야 하므로 확장 해싱은 전역 깊이 4, 디렉터리 16칸, 버킷 7개(부하율 71%)가 된다. 선형 해싱은 버킷 6개에 오버플로 항목 1개다. 과제 3에서 3, 11, 19는 아래 세 비트가 모두 <code>011</code>이다. 확장 해싱은 19를 넣을 때 전역 깊이가 4가 되고 버킷은 7개다. 선형 해싱은 11에서 next 3, 19에서 한 바퀴를 마쳐 수준 2, next 0, 버킷 8개가 되며 버킷 3 <code>[3, 11, 19]</code>에 오버플로 항목 1개가 남는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>삽입별 디렉터리·버킷 그림, 세 과제의 기록과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="해시 함수, 버킷과 오버플로 체인">← 11주차</a><a href="../week13/session2_lab.html" title="외부 정렬: 초기 런과 다중 경로 병합">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

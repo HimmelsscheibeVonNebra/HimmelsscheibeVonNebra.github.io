@@ -1,41 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 버퍼 관리자·WAL·체크포인트 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 버퍼 관리자·WAL·체크포인트 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 버퍼 관리자·WAL·체크포인트</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/backend/storage/buffer/</code>(<code>README</code>, <code>bufmgr.c</code>, <code>freelist.c</code>), <code>src/include/storage/buf_internals.h</code>, <code>src/backend/access/transam/</code>(<code>xlog.c</code>, <code>xloginsert.c</code>, <code>xlogrecovery.c</code>), <code>src/backend/postmaster/checkpointer.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="변경 — A+=10 … D+=4 (9건) · 버퍼 3칸 + WAL — 클록 스윕 · 로그 먼저 · 크래시 뒤 — lsn 6부터 재실행 2건"><figcaption>변경은 WAL에 먼저 적히고 페이지는 나중에 쓰이므로, 버퍼를 잃어도 체크포인트 뒤의 WAL을 다시 실행하면 복원됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>버퍼의 핀과 <code>usage_count</code>가 클록 스윕 교체에서 하는 일을 설명한다.</li>
-<li>WAL 선행 기록 규칙과 체크포인트가 복구 시작점을 정하는 방식을 설명한다.</li>
-<li>변경 사건열에서 버퍼 교체를 추적하고, 크래시 뒤 재실행으로 디스크 상태가 복원됨을 확인한다.</li>
-</ul>
-<h2>이론 1교시 · 공유 버퍼와 클록 스윕</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="힙 저장소와 페이지 레이아웃">← 8주차</a><a href="../week10/session1_theory.html" title="트랜잭션·MVCC·VACUUM, 확장 메커니즘">10주차 →</a></nav>
+    </div>
+    <h1>버퍼 관리자·WAL·체크포인트</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/backend/storage/buffer/</code>(<code>README</code>, <code>bufmgr.c</code>, <code>freelist.c</code>), <code>src/include/storage/buf_internals.h</code>, <code>src/backend/access/transam/</code>(<code>xlog.c</code>, <code>xloginsert.c</code>, <code>xlogrecovery.c</code>), <code>src/backend/postmaster/checkpointer.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>버퍼의 핀과 <code>usage_count</code>가 클록 스윕 교체에서 하는 일을 설명한다.</li>
+        <li>WAL 선행 기록 규칙과 체크포인트가 복구 시작점을 정하는 방식을 설명한다.</li>
+        <li>변경 사건열에서 버퍼 교체를 추적하고, 크래시 뒤 재실행으로 디스크 상태가 복원됨을 확인한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="변경 — A+=10 … D+=4 (9건) → 버퍼 3칸 + WAL — 클록 스윕 · 로그 먼저 → 크래시 뒤 — lsn 6부터 재실행 2건" loading="lazy">
+      <figcaption>변경은 WAL에 먼저 적히고 페이지는 나중에 쓰이므로, 버퍼를 잃어도 체크포인트 뒤의 WAL을 다시 실행하면 복원됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 버퍼 관리자·WAL·체크포인트" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-공유-버퍼와-클록-스윕">이론 1교시 · 공유 버퍼와 클록 스윕</h2>
 <p>모든 백엔드는 페이지를 공유 버퍼 풀을 거쳐 읽고 쓴다. 풀의 크기는 <code>shared_buffers</code>가 정한다. 버퍼마다 <code>BufferDesc</code>(<code>buf_internals.h</code>)가 하나씩 있고, 어느 페이지를 담고 있는지(<code>BufferTag</code>), 그리고 32비트 상태 값 하나에 참조 수, <code>usage_count</code>, 플래그(<code>BM_DIRTY</code>, <code>BM_VALID</code>, <code>BM_IO_IN_PROGRESS</code> 등)를 함께 담는다.</p>
 <p><code>ReadBuffer()</code> 계열 함수는 <code>bufmgr.c</code>에 있다. 먼저 해시 테이블에서 페이지를 찾는다. 있으면 핀을 꽂고(<code>PinBuffer()</code>) 돌려준다. 이때 <code>usage_count</code>가 상한 <code>BM_MAX_USAGE_COUNT</code>(5)보다 작으면 1 올린다. 없으면 <code>StrategyGetBuffer()</code>(<code>freelist.c</code>)로 희생 버퍼를 고른다. 시계 바늘이 버퍼 배열을 돌면서, 핀이 꽂힌 버퍼는 건너뛰고, <code>usage_count</code>가 0보다 크면 1 내리고 지나가며, 핀이 없고 <code>usage_count</code>가 0인 버퍼를 만나면 그것을 고른다. 자주 쓰이는 버퍼는 바늘이 여러 바퀴 돌아야 밀려난다. 희생 버퍼가 더러우면 먼저 디스크에 쓴다(<code>FlushBuffer()</code>).</p>
 <p>핀은 "지금 이 버퍼를 보고 있다"는 표시다. 핀이 있는 동안 그 버퍼는 다른 페이지로 바뀌지 않는다. 내용을 읽거나 고칠 때는 핀과 별도로 버퍼의 내용 락을 짧게 잡는다. 핀을 풀지 않고 잊어버리면 그 버퍼는 영영 교체되지 못한다.</p>
-<h2>이론 2교시 · WAL과 체크포인트</h2>
+<h2 id="이론-2교시-wal과-체크포인트">이론 2교시 · WAL과 체크포인트</h2>
 <p>더러운 버퍼는 바로 디스크에 쓰이지 않는다. 그 사이에 서버가 죽어도 커밋된 변경을 잃지 않게 하는 장치가 WAL(선행 기록 로그)이다. 규칙은 하나다. 페이지의 변경이 디스크에 닿기 전에 그 변경을 적은 WAL 레코드가 먼저 디스크에 닿아야 한다.</p>
 <p>레코드를 만드는 쪽은 <code>xloginsert.c</code>의 <code>XLogBeginInsert()</code> → <code>XLogRegisterBuffer()</code> → <code>XLogInsert()</code>이고, 실제로 WAL 버퍼에 넣는 일은 <code>xlog.c</code>의 <code>XLogInsertRecord()</code>가 한다. 레코드의 위치가 LSN이며 계속 증가한다. 고친 페이지의 <code>pd_lsn</code>에는 그 레코드의 LSN을 적는다. 버퍼를 디스크에 쓸 때는 먼저 <code>XLogFlush()</code>로 그 페이지의 <code>pd_lsn</code>까지 WAL을 내린다. 이것이 위의 규칙을 지키는 지점이다. 커밋도 커밋 레코드를 <code>XLogFlush()</code>한 시점에 확정된다.</p>
 <p>WAL을 처음부터 전부 재실행할 수는 없으므로 체크포인트를 둔다. <code>CreateCheckPoint()</code>는 시작 시점의 WAL 위치를 재실행 시작점으로 잡고, <code>CheckPointGuts()</code> → <code>BufferSync()</code>로 더러운 버퍼를 모두 쓴 뒤, 체크포인트 레코드를 남긴다. 주기는 <code>checkpoint_timeout</code> 등으로 정한다. 크래시 뒤에는 <code>StartupXLOG()</code>가 마지막 체크포인트를 찾고 <code>PerformWalRecovery()</code>(<code>xlogrecovery.c</code>)가 재실행 시작점부터 레코드를 하나씩 읽어 리소스 매니저의 재실행 함수(<code>rm_redo</code>, 힙이면 <code>heap_redo()</code>)에 넘긴다. 재실행 함수는 페이지의 <code>pd_lsn</code>이 레코드의 LSN보다 작을 때만 변경을 적용한다(<code>XLogReadBufferForRedo()</code>가 판정한다). 그래서 이미 디스크에 반영된 변경은 건너뛰고, 같은 레코드를 두 번 재실행해도 결과가 같다.</p>
 <p>이번 주 실습의 모형은 버퍼 3칸, 페이지 5개에 "값에 얼마를 더한다"는 변경만 있다. 실제와 다른 점은 체크포인트 뒤 첫 변경 때 WAL에 넣는 페이지 전체 이미지(<code>full_page_writes</code>)를 다루지 않는다는 것, 그리고 핀을 한 번 꽂으면 끝까지 풀지 않는다는 것이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>버퍼 3칸에 A, B, C를 차례로 읽어 고치면 모두 <code>usage_count</code> 1이다. B에는 핀을 꽂아 둔다. A를 다시 고치면 적중이고 A의 <code>usage_count</code>가 2가 된다.</li>
 <li>D를 읽으려면 희생 버퍼가 필요하다. 바늘이 A(2→1), B(핀, 건너뜀), C(1→0), A(1→0), B(건너뜀)를 지나 C(0)에서 멈춘다. C는 더러우므로 디스크에 쓴 뒤 D로 바뀐다.</li>
 <li>lsn 5까지 진행한 뒤 체크포인트를 하면 모든 더러운 버퍼가 쓰이고 재실행 시작점은 lsn 6이 된다.</li>
 <li>이후 E, A, C, D를 고치면(lsn 6~9) 교체로 E와 A의 변경은 디스크에 쓰이지만 C(+3)와 D(+4)는 버퍼에만 있다. 크래시 직후 디스크는 <code>A=13, B=20, C=30, D=40, E=50</code>이다. lsn 6부터 재실행하면 E와 A는 페이지 LSN이 이미 6, 7이므로 건너뛰고(2건), C와 D만 적용되어(2건) <code>C=33, D=44</code>로 복원된다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-공유-버퍼와-클록-스윕">이론 1교시 · 공유 버퍼와 클록 스윕</a></li><li><a href="#이론-2교시-wal과-체크포인트">이론 2교시 · WAL과 체크포인트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="힙 저장소와 페이지 레이아웃">← 8주차</a><a href="../week10/session1_theory.html" title="트랜잭션·MVCC·VACUUM, 확장 메커니즘">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

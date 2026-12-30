@@ -1,45 +1,214 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 실습 · 저장과 인덱스 개요 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · 저장과 인덱스 개요 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>11주차 실습 · 저장과 인덱스 개요</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>저장과 인덱스 개요</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="3NF 합성, 종속성 보존, 4NF 개요">← 10주차</a><a href="../week12/session2_lab.html" title="질의 처리와 최적화">12주차 →</a></nav>
+    </div>
+    <h1>저장과 인덱스 개요</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차 · 접근 경로의 비용: 전체 스캔, B+ 트리, 해시 인덱스 (페이지 읽기 횟수 모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">58줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 · 접근 경로의 비용: 전체 스캔, B+ 트리, 해시 인덱스 (페이지 읽기 횟수 모형)</span>
+<span class="ln">from math import ceil</span>
+<span class="ln"> </span>
+<span class="ln">N_RECORDS = 1_000_000              # 레코드 수</span>
+<span class="ln">PAGE_BYTES = 4096                  # 페이지 크기</span>
+<span class="ln">RECORD_BYTES = 100                 # 레코드 크기 (고정 길이로 가정)</span>
+<span class="ln">ENTRY_BYTES = 16                   # 인덱스 항목 = 키 8 B + 포인터 8 B (페이지 헤더는 무시)</span>
+<span class="ln">SELECTIVITIES = [0.00001, 0.0001, 0.001, 0.01, 0.025, 0.05, 0.2]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def btree_levels(n_entries, fanout):</span>
+<span class="ln">    """리프부터 위로 올라가며 수준별 노드 수를 센다. 모든 노드가 가득 찼다고 가정한다."""</span>
+<span class="ln">    levels = [ceil(n_entries / fanout)]</span>
+<span class="ln">    while levels[-1] &gt; 1:</span>
+<span class="ln">        levels.append(ceil(levels[-1] / fanout))</span>
+<span class="ln">    return levels</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">per_page = PAGE_BYTES // RECORD_BYTES</span>
+<span class="ln">data_pages = ceil(N_RECORDS / per_page)</span>
+<span class="ln">fanout = PAGE_BYTES // ENTRY_BYTES</span>
+<span class="ln">levels = btree_levels(N_RECORDS, fanout)</span>
+<span class="ln">height = len(levels)</span>
+<span class="ln">print(f"데이터: 페이지당 {per_page}건, {data_pages}페이지")</span>
+<span class="ln">print(f"B+ 트리: 노드당 {fanout}항목, 수준별 노드 수(리프부터) {levels}, 높이 {height}")</span>
+<span class="ln"> </span>
+<span class="ln"># 기본키 한 건 찾기</span>
+<span class="ln">scan_avg, scan_worst = data_pages // 2, data_pages</span>
+<span class="ln">btree_point = height + 1                                  # 루트→리프, 그리고 데이터 페이지 한 번</span>
+<span class="ln">hash_point = 1 + 1                                        # 버킷 페이지 + 데이터 페이지 (오버플로 없음 가정)</span>
+<span class="ln">print(f"한 건 찾기: 스캔 평균 {scan_avg} / 최악 {scan_worst}, B+ 트리 {btree_point}, 해시 {hash_point}")</span>
+<span class="ln"> </span>
+<span class="ln"># 범위 검색: 선택도 s 인 조건. 클러스터드면 결과가 이웃한 페이지에 모여 있고, 아니면 건마다 다른 페이지로 본다</span>
+<span class="ln">print("선택도      결과 건수  전체 스캔  클러스터드  비클러스터드  선택")</span>
+<span class="ln">choice = {}</span>
+<span class="ln">for s in SELECTIVITIES:</span>
+<span class="ln">    matches = round(N_RECORDS * s)</span>
+<span class="ln">    leaf_pages = ceil(matches / fanout)                   # 리프 연결을 따라 읽는 리프 수</span>
+<span class="ln">    clustered = (height - 1) + leaf_pages + ceil(matches / per_page)</span>
+<span class="ln">    unclustered = (height - 1) + leaf_pages + matches</span>
+<span class="ln">    best = min((data_pages, "전체 스캔"), (unclustered, "비클러스터드 인덱스"))</span>
+<span class="ln">    choice[s] = best[1]</span>
+<span class="ln">    print(f"{s:8.5f} {matches:10d} {data_pages:10d} {clustered:10d} {unclustered:12d}  {best[1]}")</span>
+<span class="ln"> </span>
+<span class="ln"># 작은 모형으로 가정을 확인한다: 1000건, 페이지당 10건, 키 100..149 의 범위 검색이 건드리는 데이터 페이지</span>
+<span class="ln">keys = range(100, 150)</span>
+<span class="ln">clustered_pages = {k // 10 for k in keys}                 # 키 순서대로 저장</span>
+<span class="ln">scattered_pages = {(k * 617 % 1000) // 10 for k in keys}   # 키와 무관한 순서로 저장</span>
+<span class="ln">print(f"작은 모형: 50건이 놓인 페이지 수 — 클러스터드 {len(clustered_pages)}, 흩어진 배치 {len(scattered_pages)}")</span>
+<span class="ln"> </span>
+<span class="ln">assert (per_page, data_pages, fanout) == (40, 25000, 256)</span>
+<span class="ln">assert levels == [3907, 16, 1] and height == 3 and btree_point == 4</span>
+<span class="ln">assert choice[0.01] == "비클러스터드 인덱스" and choice[0.025] == "전체 스캔"</span>
+<span class="ln">assert len(clustered_pages) == 5 and len(scattered_pages) == 48</span>
+<span class="ln">crossover = next(m for m in range(1, N_RECORDS) if (height - 1) + ceil(m / fanout) + m &gt; data_pages)</span>
+<span class="ln">print(f"비클러스터드 인덱스가 전체 스캔보다 비싸지는 결과 건수: {crossover}건 (선택도 {crossover / N_RECORDS:.2%})")</span>
+<span class="ln">assert crossover == 24901</span>
+<span class="ln">print("PASS 높이 3, 한 건 찾기 4회, 선택도 약 2.5% 에서 전체 스캔이 더 싸진다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">데이터: 페이지당 40건, 25000페이지
+B+ 트리: 노드당 256항목, 수준별 노드 수(리프부터) [3907, 16, 1], 높이 3
+한 건 찾기: 스캔 평균 12500 / 최악 25000, B+ 트리 4, 해시 2
+선택도      결과 건수  전체 스캔  클러스터드  비클러스터드  선택
+ 0.00001         10      25000          4           13  비클러스터드 인덱스
+ 0.00010        100      25000          6          103  비클러스터드 인덱스
+ 0.00100       1000      25000         31         1006  비클러스터드 인덱스
+ 0.01000      10000      25000        292        10042  비클러스터드 인덱스
+ 0.02500      25000      25000        725        25100  전체 스캔
+ 0.05000      50000      25000       1448        50198  전체 스캔
+ 0.20000     200000      25000       5784       200784  전체 스캔
+작은 모형: 50건이 놓인 페이지 수 — 클러스터드 5, 흩어진 배치 48
+비클러스터드 인덱스가 전체 스캔보다 비싸지는 결과 건수: 24901건 (선택도 2.49%)
+PASS 높이 3, 한 건 찾기 4회, 선택도 약 2.5% 에서 전체 스캔이 더 싸진다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1–3의 데이터 페이지 수, 노드당 항목 수, 수준별 노드 수를 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 값을 대조하고, 선택도 표에서 "선택" 열이 바뀌는 줄을 찾는다. 같은 현상을 실제 DBMS에서 보려면 DB 마당의 PostgreSQL 실습에서 <code>EXPLAIN</code>으로 실행 계획이 인덱스 스캔에서 순차 스캔으로 바뀌는 것을 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>RECORD_BYTES</code>를 200으로 바꾼다. 데이터 페이지 수, 트리의 높이, 선택도 2.5%에서의 선택이 어떻게 달라지는지 기록하고 이유를 적는다(실패하는 <code>assert</code>는 새 값으로 고친다).</li>
 <li><code>btree_levels(1_000_000, 128)</code>과 <code>btree_levels(100_000_000, 256)</code>을 출력한다. 항목 크기가 두 배가 되거나 레코드가 100배가 될 때 높이가 얼마나 변하는지 적는다.</li>
 <li><code>SELECTIVITIES</code>에 1.0을 추가한다. 클러스터드 인덱스로 전체를 읽는 비용이 전체 스캔보다 큰 이유를 식의 항으로 설명한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 페이지당 20건, 데이터 페이지는 50000개가 된다. 인덱스는 레코드 크기와 무관하므로 높이는 3 그대로다. 전체 스캔이 두 배 비싸졌으므로 2.5%에서도 비클러스터드 인덱스(25100)가 선택되고, 경계는 49804건(약 4.98%)으로 옮겨 간다. 과제 2의 결과는 [7813, 62, 1]과 [390625, 1526, 6, 1]이다. 항목이 두 배 커져도 높이는 3이고, 레코드가 100배가 되어도 높이는 4다. 높이는 로그로 늘어난다. 과제 3에서 클러스터드 인덱스의 비용은 2 + 3907 + 25000 = 28909다. 데이터 페이지를 모두 읽는 데다 리프 3907개를 더 읽기 때문이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>계산 과정, 과제 1–3의 값과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="3NF 합성, 종속성 보존, 4NF 개요">← 10주차</a><a href="../week12/session2_lab.html" title="질의 처리와 최적화">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

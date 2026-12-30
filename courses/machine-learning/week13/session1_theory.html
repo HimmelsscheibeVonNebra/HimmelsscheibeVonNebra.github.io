@@ -1,31 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 퍼셉트론 학습 규칙과 그 한계, 다층 퍼셉트론의 순전파, 연쇄 법칙으로 유도하는 역전파. 인공지능 개론의 "퍼셉트론과 활성화 함수", "손실과 역전파"에서 본 내용을 식으로 다시 세운다.</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="순전파 — 은닉 h, 출력 p 를 계산 · 출력 오차 — d = p - t · 역전파 — d_j = d·v_j·h_j(1 - h_j)"><figcaption>출력의 오차를 연쇄 법칙으로 은닉층까지 되돌려 보내 모든 가중치의 기울기를 구합니다. 그림의 p 는 출력, d 는 본문의 δ 입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>퍼셉트론 학습 규칙을 손으로 수행하고 XOR 을 배우지 못하는 이유를 설명한다.</li>
-<li>2-2-1 신경망의 순전파와 역전파 식을 연쇄 법칙으로 유도한다.</li>
-<li>역전파로 구한 기울기를 수치 미분으로 검산한다.</li>
-</ul>
-<h2>이론 1교시 · 퍼셉트론과 그 한계</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="차원 축소: 주성분 분석">← 12주차</a><a href="../week14/session1_theory.html" title="깊은 신경망의 학습과 CNN·순차 모형">14주차 →</a></nav>
+    </div>
+    <h1>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</h1>
+    <div class="lead"><p><strong>범위</strong> — 퍼셉트론 학습 규칙과 그 한계, 다층 퍼셉트론의 순전파, 연쇄 법칙으로 유도하는 역전파. 인공지능 개론의 "퍼셉트론과 활성화 함수", "손실과 역전파"에서 본 내용을 식으로 다시 세운다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>퍼셉트론 학습 규칙을 손으로 수행하고 XOR 을 배우지 못하는 이유를 설명한다.</li>
+        <li>2-2-1 신경망의 순전파와 역전파 식을 연쇄 법칙으로 유도한다.</li>
+        <li>역전파로 구한 기울기를 수치 미분으로 검산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="순전파 — 은닉 h, 출력 p 를 계산 → 출력 오차 — d = p - t → 역전파 — d_j = d·v_j·h_j(1 - h_j)" loading="lazy">
+      <figcaption>출력의 오차를 연쇄 법칙으로 은닉층까지 되돌려 보내 모든 가중치의 기울기를 구합니다. 그림의 p 는 출력, d 는 본문의 δ 입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 신경망: 퍼셉트론, 다층 퍼셉트론, 역전파" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-퍼셉트론과-그-한계">이론 1교시 · 퍼셉트론과 그 한계</h2>
 <p>퍼셉트론은 <code>w·x + b &gt; 0</code> 이면 1, 아니면 0 을 내는 선형 분류기다. 학습 규칙은 틀렸을 때만 고친다. 정답이 <code>t</code>, 출력이 <code>y</code> 일 때</p>
 <pre><code>w ← w + (t − y)·x,      b ← b + (t − y)
 </code></pre>
 <p>1 이어야 하는데 0 을 냈으면 <code>x</code> 를 더해 점수를 올리고, 반대면 빼서 내린다. 자료가 직선(초평면)으로 갈리면 이 규칙은 유한한 횟수 안에 모든 자료를 맞히는 가중치에 도달한다(퍼셉트론 수렴 정리). 4주차의 로지스틱 회귀와 달리 확률을 내지 않고, 10주차의 SVM 과 달리 갈라 놓기만 하면 멈춘다.</p>
 <p>XOR 은 <code>(0,1)</code> 과 <code>(1,0)</code> 이 1, <code>(0,0)</code> 과 <code>(1,1)</code> 이 0 이다. 네 조건 <code>b ≤ 0</code>, <code>w1 + b &gt; 0</code>, <code>w2 + b &gt; 0</code>, <code>w1 + w2 + b ≤ 0</code> 을 함께 만족하는 수는 없다. 둘째와 셋째를 더하면 <code>w1 + w2 + 2b &gt; 0</code> 인데 첫째와 넷째를 더하면 <code>w1 + w2 + 2b ≤ 0</code> 이기 때문이다. 직선 하나로는 안 되고, 입력을 다른 표현으로 바꾸는 층이 필요하다.</p>
-<h2>이론 2교시 · 다층 퍼셉트론과 역전파</h2>
+<h2 id="이론-2교시-다층-퍼셉트론과-역전파">이론 2교시 · 다층 퍼셉트론과 역전파</h2>
 <p>입력 2개, 은닉 뉴런 2개, 출력 1개인 신경망을 쓴다. 활성화 함수는 시그모이드 <code>σ</code> 다.</p>
 <pre><code>은닉:  a_j = w_j1·x_1 + w_j2·x_2 + b_j,    h_j = σ(a_j)       (j = 1, 2)
 출력:  z = v_1·h_1 + v_2·h_2 + c,          ŷ = σ(z)
@@ -38,14 +88,33 @@
          ∂L/∂w_jk = δ_j·x_k,   ∂L/∂b_j = δ_j
 </code></pre>
 <p>어느 층에서나 "가중치의 기울기 = 그 가중치가 들어가는 쪽의 δ × 나오는 쪽의 값"이다. 층이 더 있어도 <code>δ</code> 를 한 층씩 뒤로 넘기며 같은 계산을 되풀이하면 되고, 순전파 한 번과 역전파 한 번으로 모든 기울기가 나온다. 식을 잘못 옮기기 쉬우므로 가중치 하나를 조금 바꿔 손실의 변화를 재는 수치 미분 <code>(L(θ + h) − L(θ − h))/2h</code> 로 검산한다. 신경망의 손실은 볼록하지 않아서 시작점에 따라 다른 곳에 멈출 수 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>퍼셉트론으로 AND 를 학습한다(<code>w = (0, 0)</code>, <code>b = 0</code> 에서 시작, 자료 순서 <code>(0,0), (0,1), (1,0), (1,1)</code>). 첫 에포크에서는 <code>(1,1)</code> 만 틀려 <code>w = (1, 1)</code>, <code>b = 1</code> 이 된다. 6번째 에포크에 오류가 0 이 되고 <code>w = (2, 1)</code>, <code>b = −2</code> 다. 검산: <code>(1,1)</code> 은 <code>2 + 1 − 2 = 1 &gt; 0</code>, <code>(1,0)</code> 은 <code>0</code>, <code>(0,1)</code> 은 <code>−1</code>.</li>
 <li>같은 규칙으로 XOR 을 20 에포크 돌려도 오류가 0 이 되는 에포크는 없다.</li>
 <li>2-2-1 신경망에서 네 자료의 평균 손실에 대한 아홉 기울기를 역전파와 수치 미분으로 각각 구하면 가장 큰 차이가 <code>6.6e-11</code> 이다. 예를 들어 출력 절편 <code>c</code> 에 대한 기울기는 둘 다 −0.0951 이다.</li>
 <li>학습률 1.0 으로 3000 에포크 학습하면 평균 손실이 0.7132 에서 0.0042 로 줄고 출력은 <code>0.004, 0.996, 0.995, 0.003</code> 이 된다. 은닉층의 표현은 <code>(0,0) → (0.97, 0.03)</code>, <code>(1,1) → (0.98, 0.02)</code> 로 정답이 0 인 두 입력이 거의 같은 자리에 모인다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-퍼셉트론과-그-한계">이론 1교시 · 퍼셉트론과 그 한계</a></li><li><a href="#이론-2교시-다층-퍼셉트론과-역전파">이론 2교시 · 다층 퍼셉트론과 역전파</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="차원 축소: 주성분 분석">← 12주차</a><a href="../week14/session1_theory.html" title="깊은 신경망의 학습과 CNN·순차 모형">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

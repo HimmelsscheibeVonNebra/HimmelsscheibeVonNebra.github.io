@@ -1,45 +1,230 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 코드는 역사다: 테스트 전략과 커밋 읽기 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 코드는 역사다: 테스트 전략과 커밋 읽기 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 코드는 역사다: 테스트 전략과 커밋 읽기</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="확장: 가상 테이블, FTS5, JSON">← 13주차</a><a href="../week15/session2_lab.html" title="종합: 세 번의 변경, 그리고 다른 코드베이스">15주차 →</a></nav>
+    </div>
+    <h1>코드는 역사다: 테스트 전략과 커밋 읽기</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차 실습: 프리리스트·VACUUM 회계와 불변식 검사 — &quot;테스트는 사양서다&quot;. 모형 DB: 페이지 수, 쓰는 페이지 집합, 프리리스트(트렁크 -&gt; 리프들). 무작위 연산마다 불변식을 검사한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차 실습: 프리리스트·VACUUM 회계와 불변식 검사 — "테스트는 사양서다"</span>
+<span class="ln"># 모형 DB: 페이지 수, 쓰는 페이지 집합, 프리리스트(트렁크 -&gt; 리프들). 무작위 연산마다 불변식을 검사한다.</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">TRUNK_CAP = 3            # 모형: 트렁크 하나가 가리킬 수 있는 리프 수 (실제는 페이지 크기로 정해진다)</span>
+<span class="ln">SEED, N_OPS = 2026, 300</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Db:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.n_page, self.used, self.trunks = 1, {1}, []        # 1번 페이지는 항상 쓰인다</span>
+<span class="ln"> </span>
+<span class="ln">    def header(self):</span>
+<span class="ln">        """파일 머리의 오프셋 28, 32, 36 에 해당하는 값: (전체 페이지 수, 첫 트렁크, 프리 페이지 수)."""</span>
+<span class="ln">        return self.n_page, (self.trunks[0][0] if self.trunks else 0), sum(1 + len(t[1]) for t in self.trunks)</span>
+<span class="ln"> </span>
+<span class="ln">    def allocate(self):</span>
+<span class="ln">        if not self.trunks:                                     # 프리리스트가 비었으면 파일을 늘린다</span>
+<span class="ln">            self.n_page += 1</span>
+<span class="ln">            pgno = self.n_page</span>
+<span class="ln">        elif self.trunks[0][1]:                                 # 첫 트렁크의 리프 하나를 꺼낸다</span>
+<span class="ln">            pgno = self.trunks[0][1].pop(0)</span>
+<span class="ln">        else:                                                   # 리프가 없는 트렁크는 자신이 재사용된다</span>
+<span class="ln">            pgno = self.trunks.pop(0)[0]</span>
+<span class="ln">        self.used.add(pgno)</span>
+<span class="ln">        return pgno</span>
+<span class="ln"> </span>
+<span class="ln">    def free(self, pgno):</span>
+<span class="ln">        self.used.discard(pgno)</span>
+<span class="ln">        if self.trunks and len(self.trunks[0][1]) &lt; TRUNK_CAP:  # 첫 트렁크에 자리가 있으면 리프로 건다</span>
+<span class="ln">            self.trunks[0][1].append(pgno)</span>
+<span class="ln">        else:                                                   # 없으면 이 페이지가 새 첫 트렁크가 된다</span>
+<span class="ln">            self.trunks.insert(0, [pgno, []])</span>
+<span class="ln"> </span>
+<span class="ln">    def vacuum(self):</span>
+<span class="ln">        """쓰는 페이지만 새 파일에 차례로 옮겨 담는다."""</span>
+<span class="ln">        self.n_page, self.used, self.trunks = len(self.used), set(range(1, len(self.used) + 1)), []</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def integrity_check(db):</span>
+<span class="ln">    """모든 페이지 1..N 이 '쓰는 중' 또는 프리리스트에 정확히 한 번 나와야 한다."""</span>
+<span class="ln">    refs = {p: 0 for p in range(1, db.n_page + 1)}</span>
+<span class="ln">    problems = []</span>
+<span class="ln">    for p in list(db.used) + [q for t in db.trunks for q in [t[0]] + t[1]]:</span>
+<span class="ln">        if p not in refs:</span>
+<span class="ln">            problems.append(f"Page {p}: 범위 밖")</span>
+<span class="ln">        else:</span>
+<span class="ln">            refs[p] += 1</span>
+<span class="ln">    problems += [f"Page {p}: 참조 {n}회" for p, n in refs.items() if n != 1]</span>
+<span class="ln">    if any(len(t[1]) &gt; TRUNK_CAP for t in db.trunks):</span>
+<span class="ln">        problems.append("트렁크 리프 수 초과")</span>
+<span class="ln">    return problems</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">db, peak = Db(), 1</span>
+<span class="ln">print(f"{'연산 수':&gt;6} {'페이지':&gt;6} {'사용':&gt;5} {'프리':&gt;5} {'첫 트렁크':&gt;8}")</span>
+<span class="ln">for i in range(1, N_OPS + 1):</span>
+<span class="ln">    if len(db.used) &gt; 1 and rng.random() &lt; 0.45:</span>
+<span class="ln">        db.free(rng.choice(sorted(db.used - {1})))</span>
+<span class="ln">    else:</span>
+<span class="ln">        db.allocate()</span>
+<span class="ln">    assert integrity_check(db) == [], (i, integrity_check(db))</span>
+<span class="ln">    assert db.header()[0] == len(db.used) + db.header()[2]      # 전체 = 사용 + 프리</span>
+<span class="ln">    peak = max(peak, db.n_page)</span>
+<span class="ln">    if i % 60 == 0:</span>
+<span class="ln">        n, first, n_free = db.header()</span>
+<span class="ln">        print(f"{i:&gt;8} {n:&gt;7} {len(db.used):&gt;6} {n_free:&gt;6} {first:&gt;9}")</span>
+<span class="ln"> </span>
+<span class="ln">before = db.header()</span>
+<span class="ln">live = len(db.used)</span>
+<span class="ln">broken = Db()</span>
+<span class="ln">broken.n_page, broken.used, broken.trunks = 5, {1, 2, 3}, [[4, [3]]]      # 일부러 만든 결함: 3번 이중 참조, 5번 누락</span>
+<span class="ln">print("결함 DB 검사:", integrity_check(broken))</span>
+<span class="ln">assert integrity_check(broken) == ["Page 3: 참조 2회", "Page 5: 참조 0회"]</span>
+<span class="ln">db.vacuum()</span>
+<span class="ln">print(f"VACUUM 전 (페이지, 첫 트렁크, 프리) = {before}  -&gt;  후 = {db.header()}")</span>
+<span class="ln">assert db.header() == (live, 0, 0) and integrity_check(db) == [] and before[0] == peak</span>
+<span class="ln">assert db.allocate() == live + 1                                # 프리리스트가 비었으니 파일이 늘어난다</span>
+<span class="ln">print(f"PASS 무작위 연산 {N_OPS}회 동안 불변식 유지, 파일은 {before[0]}쪽에서 VACUUM 뒤 {live}쪽으로 줄었다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">  연산 수    페이지    사용    프리    첫 트렁크
+      60      21     19      2         8
+     120      43     41      2        28
+     180      48     47      1        18
+     240      48     39      9        28
+     300      56     53      3        20
+결함 DB 검사: ['Page 3: 참조 2회', 'Page 5: 참조 0회']
+VACUUM 전 (페이지, 첫 트렁크, 프리) = (56, 20, 3)  -&gt;  후 = (53, 0, 0)
+PASS 무작위 연산 300회 동안 불변식 유지, 파일은 56쪽에서 VACUUM 뒤 53쪽으로 줄었다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1·2의 해제 다섯 번과 할당 여섯 번을 종이에서 따라가며 트렁크와 리프의 변화를 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 무작위 연산 중간의 헤더 값과 VACUUM 전후를 확인한다. <code>lab.py</code>는 페이지 내용 없이 번호만 다루는 회계 모형이다. 트렁크당 리프 수를 3으로 줄였고(실제는 페이지 크기로 정해져 훨씬 크다), 할당 때 가까운 페이지를 고르는 최적화와 자동 VACUUM은 없다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SEED</code>를 1과 7로 바꿔 실행하고 300회 뒤의 헤더와 VACUUM 뒤의 페이지 수를 기록한다. 세 시드에서 공통으로 성립한 것을 한 문장으로 적는다.</li>
 <li><code>free</code>에 결함을 넣는다. <code>self.used.discard(pgno)</code> 줄을 지운다. 몇 번째 연산에서 어떤 메시지로 잡히는지 기록한다. 이 결함을 손으로 고른 예 두세 개로 잡을 수 있었을지 생각을 적는다.</li>
 <li><code>integrity_check</code>에 "프리 페이지 수가 헤더의 값과 같다"는 검사를 추가하고, <code>header()</code>가 일부러 1 큰 값을 돌려주게 만들어 검사가 동작하는지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1: 시드 1은 (27쪽, 첫 트렁크 18, 프리 12)에 쓰는 페이지 15쪽이라 VACUUM 뒤 15쪽, 시드 7은 (36, 32, 1)에 35쪽이라 VACUUM 뒤 35쪽이다. 어느 시드에서나 전체 = 사용 + 프리가 유지되고, 파일은 해제만으로는 줄지 않으며 VACUUM 뒤에야 쓰는 페이지 수와 같아진다. 과제 2: 해제한 페이지가 쓰는 집합에 남으므로 첫 해제인 2번째 연산에서 바로 <code>Page 2: 참조 2회</code>로 잡힌다. 이렇게 뚜렷한 결함은 손으로 고른 예로도 잡히지만, "트렁크가 꽉 찼을 때만" 같은 조건이 붙은 결함은 연산을 길게 섞어야 드러난다. 무작위 테스트와 불변식 검사를 함께 쓰는 이유다. 과제 3: 검사 한 줄은 트렁크와 리프를 센 값과 헤더의 셋째 값을 비교한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 그린 프리리스트 변화, 과제 1의 표, 과제 2·3에서 고친 코드와 잡힌 메시지를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="확장: 가상 테이블, FTS5, JSON">← 13주차</a><a href="../week15/session2_lab.html" title="종합: 세 번의 변경, 그리고 다른 코드베이스">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

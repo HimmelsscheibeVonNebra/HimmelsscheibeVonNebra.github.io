@@ -1,45 +1,222 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 회복: WAL과 ARIES 개요 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 회복: WAL과 ARIES 개요 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 회복: WAL과 ARIES 개요</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">← 14주차</a><a href="../week16/session2_lab.html" title="기말 정리와 설계 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>회복: WAL과 ARIES 개요</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · ARIES 방식 회복의 세 단계: 분석, 재실행, 취소(보상 로그 레코드)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · ARIES 방식 회복의 세 단계: 분석, 재실행, 취소(보상 로그 레코드)</span>
+<span class="ln">LOG = [  # (LSN, 트랜잭션, 종류, 페이지, 이전 값, 새 값, 같은 트랜잭션의 직전 LSN)</span>
+<span class="ln">    (1, "T1", "갱신", "P1", 10, 20, None),</span>
+<span class="ln">    (2, "T2", "갱신", "P2", 5, 7, None),</span>
+<span class="ln">    (3, "T1", "커밋", None, None, None, 1),</span>
+<span class="ln">    (4, None, "체크포인트", None, {"T2": 2}, {"P2": 2}, None),   # 활동 트랜잭션 표, 더티 페이지 표</span>
+<span class="ln">    (5, "T3", "갱신", "P3", 1, 2, None),</span>
+<span class="ln">    (6, "T2", "갱신", "P1", 20, 30, 2),</span>
+<span class="ln">    (7, "T3", "커밋", None, None, None, 5),</span>
+<span class="ln">    (8, "T4", "갱신", "P3", 2, 3, None),</span>
+<span class="ln">]</span>
+<span class="ln">DISK = {"P1": (20, 1), "P2": (5, 0), "P3": (2, 5)}        # 장애 직후 디스크의 (값, pageLSN)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def recover(disk, log, crash_after_clrs=None, show=False):</span>
+<span class="ln">    disk, log = dict(disk), list(log)</span>
+<span class="ln">    say = print if show else (lambda *a: None)</span>
+<span class="ln">    # 1. 분석: 마지막 체크포인트의 두 표에서 시작해 로그 끝까지 읽으며 표를 고친다</span>
+<span class="ln">    cp = max(i for i, r in enumerate(log) if r[2] == "체크포인트")</span>
+<span class="ln">    att, dpt = dict(log[cp][4]), dict(log[cp][5])         # 트랜잭션 -&gt; lastLSN, 페이지 -&gt; recLSN</span>
+<span class="ln">    for lsn, txn, kind, page, *_ in log[cp + 1:]:</span>
+<span class="ln">        if kind in ("갱신", "보상"):</span>
+<span class="ln">            att[txn] = lsn</span>
+<span class="ln">            dpt.setdefault(page, lsn)</span>
+<span class="ln">        else:</span>
+<span class="ln">            att.pop(txn, None)                            # 커밋, 종료</span>
+<span class="ln">    say(f"분석: 미완료 {att}, 더티 페이지 {dpt}")</span>
+<span class="ln">    # 2. 재실행: 가장 작은 recLSN 부터, 승자·패자를 가리지 않고 역사를 되풀이한다</span>
+<span class="ln">    for lsn, txn, kind, page, old, new, _ in log:</span>
+<span class="ln">        if kind in ("갱신", "보상") and lsn &gt;= min(dpt.values()):</span>
+<span class="ln">            redo = page in dpt and dpt[page] &lt;= lsn and disk[page][1] &lt; lsn</span>
+<span class="ln">            if redo:</span>
+<span class="ln">                disk[page] = (new, lsn)</span>
+<span class="ln">            say(f"재실행: LSN {lsn} {txn} {page} ← {new}  {'적용' if redo else '건너뜀(pageLSN ≥ LSN)'}")</span>
+<span class="ln">    # 3. 취소: 미완료 트랜잭션의 갱신을 LSN 이 큰 것부터 되돌리며 보상 레코드를 쓴다</span>
+<span class="ln">    by_lsn, clrs = {r[0]: r for r in log}, 0</span>
+<span class="ln">    while att:</span>
+<span class="ln">        txn = max(att, key=att.get)</span>
+<span class="ln">        lsn, _, kind, page, old, new, prev = by_lsn[att[txn]]</span>
+<span class="ln">        if kind == "갱신":</span>
+<span class="ln">            clr = (len(log) + 1, txn, "보상", page, new, old, prev)   # 마지막 칸 = undoNextLSN</span>
+<span class="ln">            log.append(clr)</span>
+<span class="ln">            by_lsn[clr[0]] = clr</span>
+<span class="ln">            disk[page] = (old, clr[0])</span>
+<span class="ln">            clrs += 1</span>
+<span class="ln">            say(f"취소: LSN {lsn} {txn} {page} {new} → {old}, 보상 레코드 LSN {clr[0]} (다음 취소 {prev})")</span>
+<span class="ln">        if prev is None:                                  # 더 되돌릴 것이 없다: 종료 레코드</span>
+<span class="ln">            log.append((len(log) + 1, txn, "종료", None, None, None, None))</span>
+<span class="ln">            del att[txn]</span>
+<span class="ln">        else:</span>
+<span class="ln">            att[txn] = prev</span>
+<span class="ln">        if clrs == crash_after_clrs:</span>
+<span class="ln">            return disk, log                              # 취소 도중 다시 장애가 났다</span>
+<span class="ln">    return disk, log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">disk, log = recover(DISK, LOG, show=True)</span>
+<span class="ln">values = {p: v for p, (v, _) in disk.items()}</span>
+<span class="ln">print("회복 결과:", values, " 로그 길이", len(LOG), "→", len(log))</span>
+<span class="ln">assert values == {"P1": 20, "P2": 5, "P3": 2} and len(log) == 13</span>
+<span class="ln">assert [r[0] for r in log if r[2] == "보상"] == [9, 11, 12]</span>
+<span class="ln"> </span>
+<span class="ln"># 취소 도중 보상 레코드 둘을 쓴 뒤 다시 장애: 로그는 남고 디스크는 처음 장애 때 그대로라고 본다</span>
+<span class="ln">_, partial = recover(DISK, LOG, crash_after_clrs=2)</span>
+<span class="ln">disk2, log2 = recover(DISK, partial)</span>
+<span class="ln">n_clr = sum(r[2] == "보상" for r in log2)</span>
+<span class="ln">print(f"두 번째 장애 뒤 다시 회복: {({p: v for p, (v, _) in disk2.items()})}, 보상 레코드 모두 {n_clr}개")</span>
+<span class="ln">assert {p: v for p, (v, _) in disk2.items()} == values and n_clr == 3   # 같은 갱신을 두 번 취소하지 않는다</span>
+<span class="ln">print("PASS 재실행 3건·건너뜀 1건, 미완료 T2·T4 취소, 보상 레코드 3개")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">분석: 미완료 {'T2': 6, 'T4': 8}, 더티 페이지 {'P2': 2, 'P3': 5, 'P1': 6}
+재실행: LSN 2 T2 P2 ← 7  적용
+재실행: LSN 5 T3 P3 ← 2  건너뜀(pageLSN ≥ LSN)
+재실행: LSN 6 T2 P1 ← 30  적용
+재실행: LSN 8 T4 P3 ← 3  적용
+취소: LSN 8 T4 P3 3 → 2, 보상 레코드 LSN 9 (다음 취소 None)
+취소: LSN 6 T2 P1 30 → 20, 보상 레코드 LSN 11 (다음 취소 2)
+취소: LSN 2 T2 P2 7 → 5, 보상 레코드 LSN 12 (다음 취소 None)
+회복 결과: {'P1': 20, 'P2': 5, 'P3': 2}  로그 길이 8 → 13
+두 번째 장애 뒤 다시 회복: {'P1': 20, 'P2': 5, 'P3': 2}, 보상 레코드 모두 3개
+PASS 재실행 3건·건너뜀 1건, 미완료 T2·T4 취소, 보상 레코드 3개</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제의 로그 8개와 디스크 상태를 종이에 적고, 분석 단계의 두 표를 손으로 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 분석 결과, 재실행 네 줄, 취소 세 줄을 대조한다. 실제 로그의 모습은 DB 마당의 SQLite 실습(롤백 저널과 WAL)과 PostgreSQL 실습(<code>pg_waldump</code>)에서 볼 수 있다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>LOG</code> 끝에 <code>(9, "T4", "커밋", None, None, None, 8)</code>을 추가한다. 미완료 트랜잭션, 회복 결과, CLR의 LSN, 로그 길이를 기록한다(실패하는 <code>assert</code>는 새 값으로 고친다).</li>
 <li>원래 로그에서 <code>DISK</code>의 P1을 <code>(30, 6)</code>으로 바꾼다. 커밋되지 않은 T2의 변경이 장애 전에 디스크에 쓰인 경우다. 재실행 단계에서 무엇이 달라지는지, 최종 결과가 같은지 기록한다.</li>
 <li>과제 2의 디스크로 <code>recover(DISK, LOG[:5], show=True)</code>를 실행한다. 로그의 뒷부분(LSN 6–8)이 안정 저장소에 쓰이지 못한 채 페이지만 디스크에 간 경우다. 결과에서 잘못된 값을 찾고 WAL의 어느 규칙을 어겼는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 미완료는 T2뿐이고 결과는 P1 = 20, P2 = 5, P3 = 3이다. CLR은 LSN 10과 11의 둘, 로그는 12개가 된다. 과제 2에서는 LSN 6의 재실행이 건너뛰어지고(pageLSN 6 ≥ 6) 취소 단계가 30을 20으로 되돌려 최종 결과는 같다. steal 정책을 허용해도 로그가 있으면 되돌릴 수 있다는 뜻이다. 과제 3의 결과는 P1 = 30, P2 = 5, P3 = 1이다. P1의 30은 커밋되지 않은 T2의 값인데 그것을 기록한 로그 레코드가 없어 되돌리지 못했다. 페이지보다 로그를 먼저 쓴다는 규칙을 어긴 결과다. T3의 커밋 레코드(LSN 7)도 사라졌으므로 T3은 커밋되지 않은 것으로 취급되어 P3이 1로 돌아갔는데, 이것은 규칙에 맞는 동작이다. 커밋 레코드가 안정 저장소에 쓰이기 전에는 커밋된 것이 아니다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>분석 단계의 두 표, 재실행·취소 추적표, 과제 1–3의 결과와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">← 14주차</a><a href="../week16/session2_lab.html" title="기말 정리와 설계 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

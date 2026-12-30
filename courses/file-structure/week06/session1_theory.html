@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 삽입·갱신·삭제와 작업 부하 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 삽입·갱신·삭제와 작업 부하 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 삽입·갱신·삭제와 작업 부하</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 3장 파일 조직 · 3.6 삽입, 3.7 갱신, 3.8 삭제, 3.9 선택도, 3.10 작업 부하</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="갱신 — 40 B 레코드를 70 B로 · 처리 — 다른 페이지로 옮김 + 포워딩 · 결과 — 식별자 유지, 읽기 2페이지"><figcaption>레코드가 커져 제자리에 들어가지 않으면 옮기고, 옛 자리에는 새 위치를 남겨 식별자를 유지합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>여유 공간 정보를 이용한 삽입과, 크기가 바뀌는 갱신에서 포워딩이 생기는 과정을 추적한다.</li>
-<li>선택도에 따라 인덱스 접근과 전체 스캔의 페이지 읽기 수를 비교한다.</li>
-<li>읽기와 쓰기의 비율이 파일 조직의 선택을 바꾸는 예를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 삽입, 갱신, 삭제</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="힙 파일과 정렬 파일의 검색">← 5주차</a><a href="../week07/session1_theory.html" title="검색 키와 밀집·희소 인덱스">7주차 →</a></nav>
+    </div>
+    <h1>삽입·갱신·삭제와 작업 부하</h1>
+    <div class="lead"><p><strong>범위</strong> — 3장 파일 조직 · 3.6 삽입, 3.7 갱신, 3.8 삭제, 3.9 선택도, 3.10 작업 부하</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>여유 공간 정보를 이용한 삽입과, 크기가 바뀌는 갱신에서 포워딩이 생기는 과정을 추적한다.</li>
+        <li>선택도에 따라 인덱스 접근과 전체 스캔의 페이지 읽기 수를 비교한다.</li>
+        <li>읽기와 쓰기의 비율이 파일 조직의 선택을 바꾸는 예를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="갱신 — 40 B 레코드를 70 B로 → 처리 — 다른 페이지로 옮김 + 포워딩 → 결과 — 식별자 유지, 읽기 2페이지" loading="lazy">
+      <figcaption>레코드가 커져 제자리에 들어가지 않으면 옮기고, 옛 자리에는 새 위치를 남겨 식별자를 유지합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 삽입·갱신·삭제와 작업 부하" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-삽입-갱신-삭제">이론 1교시 · 삽입, 갱신, 삭제</h2>
 <p>삽입 정책은 새 레코드를 어느 페이지에 둘지를 정한다. 힙 파일은 페이지별 여유 공간을 기록해 두고 충분한 공간이 있는 페이지를 고른다. 이 정보가 정확하지 않으면 빈 페이지를 찾는 비용이 늘어난다. 실습에서는 앞에서부터 보아 처음 맞는 페이지에 넣는다.</p>
 <p>갱신으로 레코드 크기가 커지면 기존 위치에 맞지 않을 수 있다. 같은 페이지에 여유가 있으면 제자리에서 고친다(필요하면 4주차의 압축을 쓴다). 여유가 없으면 다른 페이지로 옮겨야 하는데, 인덱스 등이 옛 식별자를 가지고 있으므로 옛 슬롯에 새 위치를 적어 둔다. 이것이 포워딩이다. 식별자는 유지되지만 그 레코드를 읽을 때 페이지를 하나 더 읽는다.</p>
 <p>삭제는 레코드를 제거하고 공간을 다시 쓸 수 있게 한다. 인덱스가 있다면 그 레코드를 가리키는 항목도 함께 정리해야 한다. 정렬 파일에서는 삽입과 삭제가 순서를 깨지 않아야 하므로 뒤의 레코드를 옮기거나 여유 공간을 따로 관리하는 비용이 든다. 실습 모형은 레코드의 길이만 기록하고 내용은 담지 않으며, 삭제된 슬롯 번호를 다시 쓰지 않는다.</p>
-<h2>이론 2교시 · 선택도와 작업 부하</h2>
+<h2 id="이론-2교시-선택도와-작업-부하">이론 2교시 · 선택도와 작업 부하</h2>
 <p>선택도는 조건을 만족하는 레코드의 비율이다. 1,000건 가운데 20건이 조건을 만족하면 선택도는 2%다. 비용을 정하는 것은 일치 건수만이 아니라 그 레코드가 흩어져 있는 페이지 수다. 일치하는 레코드가 서로 다른 페이지에 흩어져 있으면 레코드마다 페이지를 하나씩 읽게 되고, 일치 건수가 파일의 페이지 수에 가까워지면 전체 스캔이 같거나 더 낫다.</p>
 <p>작업 부하는 읽기와 쓰기의 빈도, 질의의 형태를 뜻한다. 조회가 대부분이면 조회가 싼 배치가, 삽입이 대부분이면 삽입이 싼 배치가 유리하다. 실습에서는 5주차의 100페이지 파일에서 얻은 조회 비용(힙 50.5, 정렬 8)에 삽입 비용을 가정해 더한다. 힙 파일의 삽입은 마지막 페이지를 읽고 쓰는 2 I/O로, 정렬 파일의 삽입은 위치를 찾는 8 I/O에 뒤쪽 평균 50페이지를 읽고 쓰는 100 I/O를 더한 108 I/O로 잡는다.</p>
 <p>이 값들은 단순 모델이다. 파일 조직은 예상한 작업뿐 아니라 실제 측정에 맞춰 선택한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>100 B 페이지 3개에 40, 40, 30, 50, 20 B 레코드를 차례로 넣으면 식별자는 (0,0), (0,1), (1,0), (1,1), (0,2)이고 여유 공간은 [0, 20, 100]이다.</li>
 <li>(1,0)의 레코드를 30 → 35 B로 키우면 제자리에서 처리된다. (0,0)을 40 → 70 B로 키우면 0번 페이지에 여유가 없어 (2,0)으로 옮기고 포워딩을 남긴다. 여유 공간은 [40, 15, 30]이고, 옛 식별자 (0,0)으로 읽으면 2페이지를 읽는다.</li>
@@ -35,7 +85,26 @@
 <li>1,000건·100페이지 파일에서 일치 20건(2%)을 인덱스로 찾으면 데이터 페이지를 최대 20번 읽어 스캔 100페이지보다 유리하다. 일치 100건(10%)에서 둘이 같아지고 300건(30%)이면 스캔이 유리하다.</li>
 <li>조회 90%·삽입 10%: 힙 <code>0.9 × 50.5 + 0.1 × 2 = 45.65</code>, 정렬 <code>0.9 × 8 + 0.1 × 108 = 18.00</code>. 조회 10%·삽입 90%: 힙 6.85, 정렬 98.00.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-삽입-갱신-삭제">이론 1교시 · 삽입, 갱신, 삭제</a></li><li><a href="#이론-2교시-선택도와-작업-부하">이론 2교시 · 선택도와 작업 부하</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="힙 파일과 정렬 파일의 검색">← 5주차</a><a href="../week07/session1_theory.html" title="검색 키와 밀집·희소 인덱스">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

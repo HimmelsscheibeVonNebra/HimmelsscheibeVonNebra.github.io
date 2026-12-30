@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 임베디드 시스템의 정의와 제약 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="MCU 구조와 메모리 맵">2주차 →</a></nav>
+    </div>
+    <h1>임베디드 시스템의 정의와 제약</h1>
+    <div class="lead"><p><strong>범위</strong> — 임베디드 시스템의 정의와 분류, 자원 제약(메모리, 연산, 전력, 비용), 마감 시간, 펌웨어의 기본 꼴</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>임베디드 시스템을 범용 컴퓨터와 구별하는 특징을 설명한다.</li>
+        <li>플래시, RAM, CPU 이용률, 단가의 제약을 숫자로 적고 후보 MCU 를 비교한다.</li>
+        <li>마감 시간과 여유(margin)의 뜻을 설명하고 주기 작업의 CPU 이용률을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요구 — 40 KB, 5 KB, 주기 1 ms → 후보 — A, B, C 세 가지 MCU → 선택 — B (플래시 62.5 %, CPU 25 %)" loading="lazy">
+      <figcaption>임베디드 설계는 요구사항을 숫자로 적고, 그 숫자를 여유 있게 만족하는 가장 싼 부품을 고르는 일에서 시작합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 임베디드 시스템의 정의와 제약" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-임베디드-시스템이란">이론 1교시 · 임베디드 시스템이란</h2>
+<p>임베디드 시스템은 더 큰 장치 안에 들어가 정해진 일만 하는 컴퓨터다. 세탁기의 제어기, 자동차의 엔진 제어 장치, 무선 이어폰, 체온계가 그 예다. 사용자는 컴퓨터를 쓴다고 느끼지 않고 장치를 쓴다고 느낀다. 범용 컴퓨터와 다른 점은 세 가지다. 첫째, 하는 일이 설계할 때 정해진다. 둘째, 센서와 구동기를 통해 물리 세계와 직접 맞닿아 있어서 시간 안에 반응해야 한다. 셋째, 전원을 넣으면 스스로 시작해 사람이 돌보지 않아도 오랫동안 돌아야 한다.</p>
+<p>중심 부품은 마이크로컨트롤러(MCU)다. MCU 는 CPU 코어, 프로그램을 담는 플래시 메모리, 데이터를 담는 RAM, 그리고 타이머·ADC·통신 장치 같은 주변 장치를 칩 하나에 넣은 것이다. PC 의 프로세서와 견주면 클록은 수 MHz 에서 수백 MHz, 플래시는 수십 KB 에서 수 MB, RAM 은 수 KB 에서 수백 KB 로 훨씬 작다. 대신 값이 싸고 전류를 적게 쓴다. 리눅스 같은 운영체제를 올리는 응용 프로세서 기반 시스템도 임베디드에 속하지만 이 과목은 MCU 와 운영체제 없이 도는 펌웨어(bare-metal)를 다룬다.</p>
+<pre><code class="language-c">int main(void)
+{
+    board_init();                 /* 클록, 핀, 주변 장치 설정 */
+    for (;;) {                    /* 펌웨어의 main 은 끝나지 않는다 */
+        read_sensors();
+        update_control();
+        drive_outputs();
+        wait_for_next_period();   /* 정해진 주기(예: 1 ms)를 맞춘다 */
+    }
+}
+</code></pre>
+<p>펌웨어는 대개 이런 꼴이다. 초기화를 한 번 하고, 무한 루프에서 입력을 읽고 계산하고 출력을 낸다. 돌아갈 운영체제가 없으므로 <code>main</code> 은 리턴하지 않는다.</p>
+<h2 id="이론-2교시-제약과-여유">이론 2교시 · 제약과 여유</h2>
+<p>임베디드 설계는 제약 안에서 이루어진다. 메모리 제약은 플래시(코드와 상수)와 RAM(변수, 스택)에 따로 걸린다. 연산 제약은 한 주기에 쓸 수 있는 CPU 사이클 수로 나타난다. 클록이 48 MHz 이고 주기가 1 ms 이면 한 주기에 48,000 사이클을 쓸 수 있고, 일이 12,000 사이클이면 CPU 이용률은 25 % 다. 전력 제약은 배터리로 도는 장치에서 평균 전류로 나타난다(14주차). 비용 제약은 생산 수량과 곱해진다. 단가 차이 4,500원은 10만 대에서 4억 5천만 원이다.</p>
+<p>시간 제약은 마감 시간(deadline)으로 적는다. 마감을 넘기면 결과가 틀린 것으로 보는 시스템을 경성(hard) 실시간, 품질이 떨어질 뿐인 시스템을 연성(soft) 실시간이라고 한다. 실시간은 빠르다는 뜻이 아니라 가장 나쁜 경우에도 정해진 시간 안에 끝난다는 뜻이다. 그래서 평균이 아니라 최악의 경우를 따진다.</p>
+<p>추정은 틀리고 요구사항은 늘어나므로 자원을 꽉 채워 쓰지 않는다. 이 과목에서는 자원의 80 % 까지만 쓰는 것을 기준으로 삼는다. 부품을 고를 때는 요구사항을 숫자로 적고, 모든 항목에서 기준을 지키는 후보 중 가장 싼 것을 고른다. 실습의 후보 A, B, C 와 그 값은 계산 연습을 위한 가상의 부품이며, 실제 선택에서는 주변 장치 구성, 패키지, 공급 상황, 개발 도구도 함께 따진다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>요구사항은 코드 40 KB, RAM 5 KB, 주기 1 ms 에 12,000 사이클이다. 후보 B(플래시 64 KB, RAM 8 KB, 48 MHz)의 사용률은 플래시 62.5 %, RAM 62.5 %, CPU 25.0 % 로 모두 80 % 아래다.</li>
+<li>후보 A(16 KB, 1 KB, 8 MHz)는 플래시 250 %, RAM 500 %, CPU 150 % 로 모든 항목에서 탈락이다. 후보 C(512 KB, 128 KB, 168 MHz)는 7.8 %, 3.9 %, 7.1 % 로 합격이지만 단가가 6,000원이다.</li>
+<li>합격한 B 와 C 중 싼 B(1,500원)를 고른다. 주기 1000 us 중 750 us 가 남고, C 대신 B 를 쓰면 10만 대에서 450,000,000원을 아낀다.</li>
+<li>펌웨어가 56 KB 로 커지면 B 의 플래시 사용률이 87.5 % 가 되어 기준을 넘고, 선택은 C 로 바뀐다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-임베디드-시스템이란">이론 1교시 · 임베디드 시스템이란</a></li><li><a href="#이론-2교시-제약과-여유">이론 2교시 · 제약과 여유</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="MCU 구조와 메모리 맵">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

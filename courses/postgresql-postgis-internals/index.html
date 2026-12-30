@@ -1,16 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PostgreSQL·PostGIS 소스 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a></nav></header>
-<main>
-<h1>PostgreSQL·PostGIS 소스 분석</h1>
-<h2>교재와 구성</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span>목차</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="#syllabus">강의계획</a>
+        <a href="#weeks">주차별 강의</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">컴퓨터공학 강의 · 16주 · 이론 2시간 + 실습 2시간</p>
+      <h1>PostgreSQL·PostGIS 소스 분석</h1>
+      <p class="lead">교재는 소스 트리 그 자체다. 과목 폴더의 설계 문서 「PostgreSQL · PostGIS 소스코드 분석 강좌 설계」와 주차별 슬라이드 16벌이 정한 순서를 그대로 따른다. 기준 트리는 PostgreSQL <code>REL_18_STABLE</code>(18.7)과 PostGIS 3.6.4이며, 교안에 나오는 디렉터리·파일·함수·구조체 이름은 이 두 트리에서 확인한 것이다. 줄 번호는 릴리스마다 달라지므로 적지 않는다. 함수 이름으로 <code>git grep</code> 해서 찾는다.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="week01/session1_theory.html">1주차부터 시작하기</a>
+        <a class="btn" href="#weeks">주차 보기</a>
+        <a class="btn" href="#syllabus">강의계획</a>
+      </div>
+      <p class="hero-stats">16주 · 교안 32편 · 실습 예제 16개 · 브라우저 안 Linux 가상 머신(v86)에서 실행</p>
+    </div>
+    <div class="hero-term" aria-hidden="true">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+      <pre><span class="p">$</span> python3 lab.py
+단계      디렉터리               산출물
+파서      src/backend/parser     {'target': 'name', 'rel': 'par…
+분석      parser/analyze.c       {'rel': 'parcels', 'target': 2…
+플래너    src/backend/optimizer  {'node': 'SeqScan', 'rel': 'par…
+실행기    src/backend/executor   [('나',), ('라',)]
+PASS 파서→분석→플래너→실행기: 열 번호 (2, 3), 비용 1.05, 결과 2행
+<span class="p">$</span> <span class="cursor"> </span></pre>
+    </div>
+  </header>
+
+  <section class="howto" aria-label="사용법">
+    <ol>
+      <li><span class="n">1</span><div><strong>교안 읽기</strong><p>주차마다 학습 목표, 두 교시 분량의 이론, 구체적인 값이 들어간 판서 예제가 있습니다.</p></div></li>
+      <li><span class="n">2</span><div><strong>가상 머신에서 실행하기</strong><p>실습 페이지를 열면 브라우저 안에서 Linux가 부팅됩니다. ▶ 버튼을 누르면 그 주차의 예제가 터미널에서 실행됩니다.</p></div></li>
+      <li><span class="n">3</span><div><strong>값을 바꿔 확인하기</strong><p>터미널의 <code>nano</code>로 코드를 고쳐 다시 실행하고, 손으로 계산한 값과 비교해 과제를 풉니다.</p></div></li>
+    </ol>
+    <p class="tip">설치할 것이 없습니다. 가상 머신의 상태는 브라우저 메모리에만 있어서 새로고침하면 처음으로 돌아갑니다. 고친 파일은 <code>cp 파일 /mnt/host/</code> 뒤 "받기"로 내려받을 수 있습니다.</p>
+  </section>
+
+  <section class="part" id="syllabus">
+    <div class="part-head"><span class="part-num">강의계획서</span><h2>PostgreSQL·PostGIS 소스 분석</h2></div>
+    <article class="notes"><h2>교재와 구성</h2>
 <p>교재는 소스 트리 그 자체다. 과목 폴더의 설계 문서 「PostgreSQL · PostGIS 소스코드 분석 강좌 설계」와 주차별 슬라이드 16벌이 정한 순서를 그대로 따른다. 기준 트리는 PostgreSQL <code>REL_18_STABLE</code>(18.7)과 PostGIS 3.6.4이며, 교안에 나오는 디렉터리·파일·함수·구조체 이름은 이 두 트리에서 확인한 것이다. 줄 번호는 릴리스마다 달라지므로 적지 않는다. 함수 이름으로 <code>git grep</code> 해서 찾는다.</p>
 <p>순서는 SQL 한 줄이 지나가는 길이다. 1~4주에 소스 트리의 지도, 프로세스, 메모리, 파서를 보고, 5~8주에 플래너, 실행기, 힙 페이지를 본다. 9~10주에 버퍼·WAL·MVCC·VACUUM과 확장 메커니즘을 본 뒤, 11~15주에 그 확장 지점마다 PostGIS가 무엇을 꽂았는지 읽는다. 16주에는 공간 조인 한 줄을 처음부터 끝까지 다시 따라간다. 이 포털의 데이터베이스체제 과목이 개념을, SQLite 소스 분석 과목이 작은 엔진 하나를 다룬다면, 이 과목은 큰 엔진과 그 위의 확장을 파일 단위로 읽는다. 페이지와 B-트리는 파일 구조 과목과, 공간 자료형과 좌표계는 GIS 과목과 이어진다.</p>
 <p>설계 문서의 원래 강좌는 강사가 C 패치를 시연하는 설명 전용 강좌다. 이 포털에서는 주마다 실습 2시간을 두고, 그 주에 읽은 코드의 동작을 단순화한 Python 모형(<code>lab.py</code>)을 브라우저에서 실행해 값을 추적한다. 모형이 실제 구현과 다른 점은 주차마다 교안에 밝힌다.</p>
@@ -20,134 +87,184 @@
 <li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
 <li>학습 목표 — PostgreSQL·PostGIS 소스 트리에서 어느 파일을 왜 읽어야 하는지 판단하고, 질의 처리·저장·복구·공간 인덱스의 핵심 동작을 작은 모형으로 재현해 설명한다.</li>
 <li>평가 초안 — 주차 실습 40%, 호출 경로 서술 과제 30%, 기말 소형 패치 제안서 30%</li>
-</ul>
-<div class="table-wrap" tabindex="0" role="region" aria-label="주차별 강의 자료"><table>
-<thead>
-<tr>
-<th>주차</th>
-<th>주제</th>
-<th>범위</th>
-<th>이론</th>
-<th>실습·평가</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><a href="week01/session1_theory.html">소스 트리 지도와 빌드 시스템</a> · <a href="week01/session2_lab.html" aria-label="1주차 실습">실습</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">실행</a></td>
-<td><code>src/backend/</code>, <code>src/include/</code>, <code>configure.ac</code>·<code>meson.build</code>, <code>src/backend/main/main.c</code></td>
-<td>쿼리 흐름 순서로 본 디렉터리, 두 빌드 시스템, <code>Datum</code>과 fmgr</td>
-<td>파서→분석→플래너→실행기 네 단계를 가장 작은 모형으로 돌린다</td>
-</tr>
-<tr>
-<td>2</td>
-<td><a href="week02/session1_theory.html">프로세스 모델과 postmaster</a> · <a href="week02/session2_lab.html" aria-label="2주차 실습">실습</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">실행</a></td>
-<td><code>src/backend/postmaster/</code>, <code>src/backend/tcop/postgres.c</code></td>
-<td>접속마다 프로세스 하나, <code>ServerLoop</code>에서 <code>PostgresMain</code>까지</td>
-<td>postmaster가 백엔드를 띄우고 거두는 과정을 사건 순서로 추적한다</td>
-</tr>
-<tr>
-<td>3</td>
-<td><a href="week03/session1_theory.html">메모리 컨텍스트·공유 메모리·IPC</a> · <a href="week03/session2_lab.html" aria-label="3주차 실습">실습</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">실행</a></td>
-<td><code>src/backend/utils/mmgr/</code>, <code>src/backend/storage/ipc/</code>, <code>src/backend/storage/lmgr/</code></td>
-<td><code>palloc</code>과 컨텍스트 트리, <code>AllocSet</code>, 공유 메모리, 락의 세 층</td>
-<td>청크 올림·블록 배증을 계산하고 락 충돌표를 검사한다</td>
-</tr>
-<tr>
-<td>4</td>
-<td><a href="week04/session1_theory.html">파서와 쿼리 트리</a> · <a href="week04/session2_lab.html" aria-label="4주차 실습">실습</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">실행</a></td>
-<td><code>src/backend/parser/</code>, <code>src/include/nodes/parsenodes.h</code></td>
-<td><code>scan.l</code>·<code>gram.y</code>, 원시 파스 트리와 <code>Query</code>, <code>transform*</code></td>
-<td>토큰화·재귀 하강 파싱·이름 해석을 거쳐 <code>Var</code>를 만든다</td>
-</tr>
-<tr>
-<td>5</td>
-<td><a href="week05/session1_theory.html">재작성기와 플래너 I — 경로 생성</a> · <a href="week05/session2_lab.html" aria-label="5주차 실습">실습</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">실행</a></td>
-<td><code>src/backend/rewrite/</code>, <code>src/backend/optimizer/path/</code>, <code>src/backend/access/nbtree/</code></td>
-<td>뷰 전개, <code>Path</code>와 <code>add_path</code>, 조인 탐색, 인덱스 경로와 B-트리</td>
-<td>B-트리에 키를 넣고 탐색 경로·오른쪽 링크·읽는 페이지 수를 센다</td>
-</tr>
-<tr>
-<td>6</td>
-<td><a href="week06/session1_theory.html">플래너 II — 비용 모델과 플랜 생성</a> · <a href="week06/session2_lab.html" aria-label="6주차 실습">실습</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">실행</a></td>
-<td><code>optimizer/path/costsize.c</code>, <code>utils/adt/selfuncs.c</code>, <code>optimizer/plan/createplan.c</code></td>
-<td>비용 단위와 GUC, 선택도, <code>Path</code>에서 <code>Plan</code>으로</td>
-<td>순차 스캔과 인덱스 스캔의 비용을 계산해 교차점을 찾는다</td>
-</tr>
-<tr>
-<td>7</td>
-<td><a href="week07/session1_theory.html">실행기</a> · <a href="week07/session2_lab.html" aria-label="7주차 실습">실습</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">실행</a></td>
-<td><code>src/backend/executor/</code></td>
-<td>볼케이노 모형, <code>ExecProcNode</code>, 슬롯, 조인 노드</td>
-<td>반복자 노드로 중첩 루프와 해시 조인의 호출 횟수를 비교한다</td>
-</tr>
-<tr>
-<td>8</td>
-<td><a href="week08/session1_theory.html">힙 저장소와 페이지 레이아웃</a> · <a href="week08/session2_lab.html" aria-label="8주차 실습">실습</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">실행</a></td>
-<td><code>src/backend/access/heap/</code>, <code>src/include/storage/bufpage.h</code></td>
-<td>8KB 페이지, 라인 포인터, 튜플 헤더, <code>heap_insert</code></td>
-<td>바이트 배열 위에 페이지를 만들고 튜플을 넣어 오프셋을 확인한다</td>
-</tr>
-<tr>
-<td>9</td>
-<td><a href="week09/session1_theory.html">버퍼 관리자·WAL·체크포인트</a> · <a href="week09/session2_lab.html" aria-label="9주차 실습">실습</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">실행</a></td>
-<td><code>src/backend/storage/buffer/</code>, <code>src/backend/access/transam/xlog.c</code></td>
-<td>클록 스윕과 핀, WAL 선행 기록, 체크포인트와 복구</td>
-<td>버퍼 교체를 추적하고 크래시 뒤 redo로 디스크 상태를 복원한다</td>
-</tr>
-<tr>
-<td>10</td>
-<td><a href="week10/session1_theory.html">트랜잭션·MVCC·VACUUM, 확장 메커니즘</a> · <a href="week10/session2_lab.html" aria-label="10주차 실습">실습</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">실행</a></td>
-<td><code>src/backend/access/transam/</code>, <code>utils/time/snapmgr.c</code>, <code>access/heap/heapam_visibility.c</code>, <code>access/heap/vacuumlazy.c</code>, <code>commands/extension.c</code></td>
-<td>xid와 스냅샷, 가시성 규칙, VACUUM과 동결, 타입·연산자 등록</td>
-<td>스냅샷별 가시성을 판정하고 죽은 튜플 회수와 동결을 확인한다</td>
-</tr>
-<tr>
-<td>11</td>
-<td><a href="week11/session1_theory.html">PostGIS 구조와 지오메트리 타입</a> · <a href="week11/session2_lab.html" aria-label="11주차 실습">실습</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">실행</a></td>
-<td><code>postgis/postgis.sql.in</code>, <code>postgis/lwgeom_inout.c</code>, <code>liblwgeom/liblwgeom.h.in</code></td>
-<td>두 층 구조, <code>CREATE TYPE geometry</code>, <code>GSERIALIZED</code>, typmod</td>
-<td>직렬화 머리 8바이트와 typmod를 조립하고 다시 읽는다</td>
-</tr>
-<tr>
-<td>12</td>
-<td><a href="week12/session1_theory.html">liblwgeom — 지오메트리 모델과 직렬화</a> · <a href="week12/session2_lab.html" aria-label="12주차 실습">실습</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">실행</a></td>
-<td><code>liblwgeom/lwgeom.c</code>, <code>gserialized2.c</code>, <code>lwin_wkt_parse.y</code>, <code>lwout_wkb.c</code></td>
-<td><code>LWGEOM</code>과 <code>POINTARRAY</code>, WKT·WKB, 경계 상자</td>
-<td>WKT→모형→WKB→WKT 왕복과 바이트 수를 검산한다</td>
-</tr>
-<tr>
-<td>13</td>
-<td><a href="week13/session1_theory.html">공간 연산 — GEOS 연동과 측정 함수</a> · <a href="week13/session2_lab.html" aria-label="13주차 실습">실습</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">실행</a></td>
-<td><code>postgis/lwgeom_geos_predicates.c</code>, <code>liblwgeom/lwgeom_geos.c</code>, <code>liblwgeom/measures.c</code></td>
-<td>술어의 단락 순서, GEOS 변환, 최소 거리</td>
-<td>상자 검사로 거른 뒤 점-폴리곤 판정과 선분 거리를 계산한다</td>
-</tr>
-<tr>
-<td>14</td>
-<td><a href="week14/session1_theory.html">공간 인덱스 — GiST·SP-GiST·BRIN</a> · <a href="week14/session2_lab.html" aria-label="14주차 실습">실습</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">실행</a></td>
-<td><code>src/backend/access/gist/</code>, <code>postgis/gserialized_gist_2d.c</code></td>
-<td>GiST 지원 함수, 상자 키, penalty와 picksplit</td>
-<td>상자 14개로 R-트리를 만들고 가지치기된 노드 수를 센다</td>
-</tr>
-<tr>
-<td>15</td>
-<td><a href="week15/session1_theory.html">좌표계·래스터·플래너 지원 함수</a> · <a href="week15/session2_lab.html" aria-label="15주차 실습">실습</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">실행</a></td>
-<td><code>postgis/gserialized_supportfn.c</code>, <code>postgis/gserialized_estimate.c</code>, <code>postgis/lwgeom_transform.c</code>, <code>raster/</code></td>
-<td><code>SUPPORT</code> 함수의 조건 재작성, 공간 선택도, PROJ, 래스터 개요</td>
-<td><code>ST_DWithin</code>을 인덱스 조건으로 바꾸고 히스토그램으로 행 수를 추정한다</td>
-</tr>
-<tr>
-<td>16</td>
-<td><a href="week16/session1_theory.html">종합 — 공간 쿼리 한 줄의 전체 여정</a> · <a href="week16/session2_lab.html" aria-label="16주차 실습">실습</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">실행</a></td>
-<td>전 주차 통합</td>
-<td>접속에서 결과까지 열 정거장, 기여 절차</td>
-<td>공간 조인을 인덱스 필터와 정밀 검사 두 단계로 실행해 전수 검사와 비교한다</td>
-</tr>
-</tbody>
-</table></div>
-<h2>과제와 기말 제안서</h2>
-<p>호출 경로 서술 과제는 두 번 낸다. 7주차 뒤에는 <code>SELECT</code> 한 줄이 <code>exec_simple_query</code>에서 <code>ExecProcNode</code>까지 가는 길을, 13주차 뒤에는 <code>ST_Intersects</code> 한 번이 SQL 정의에서 GEOS 호출까지 가는 길을 함수 이름과 파일 이름으로 적는다. 기말 제안서는 설계 문서의 수정 시연 목록 가운데 하나를 골라, 고칠 파일과 함수, 기대하는 동작 변화, 확인 방법을 두 쪽으로 정리한다.</p>
-</main>
+</ul></article>
+  </section>
+
+  <main class="list">
+  <section class="part" id="weeks">
+    <div class="part-head"><span class="part-num">16주</span><h2>주차별 강의</h2></div>
+    <p class="lead">카드의 제목은 그 주의 이론 교안으로, "▶ 가상 머신"은 실습 페이지의 터미널로 갑니다.</p>
+    <div class="chapter-grid">
+      <article class="chapter-card" id="w01">
+        <a class="chapter-card-head" href="week01/session1_theory.html">
+          <span class="ch-num">01</span>
+          <span class="ch-name"><span>소스 트리 지도와 빌드 시스템</span><small>1주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/</code>, <code>src/include/</code>, <code>configure.ac</code>·<code>meson.build</code>, <code>src/backend/main/main.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 쿼리 흐름 순서로 본 디렉터리, 두 빌드 시스템, <code>Datum</code>과 fmgr</li><li><strong>실습·평가</strong> — 파서→분석→플래너→실행기 네 단계를 가장 작은 모형으로 돌린다</li></ul>
+        <p class="ch-foot"><span><a href="week01/session1_theory.html">교안</a> · <a href="week01/session2_lab.html">실습 교안</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w02">
+        <a class="chapter-card-head" href="week02/session1_theory.html">
+          <span class="ch-num">02</span>
+          <span class="ch-name"><span>프로세스 모델과 postmaster</span><small>2주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/postmaster/</code>, <code>src/backend/tcop/postgres.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 접속마다 프로세스 하나, <code>ServerLoop</code>에서 <code>PostgresMain</code>까지</li><li><strong>실습·평가</strong> — postmaster가 백엔드를 띄우고 거두는 과정을 사건 순서로 추적한다</li></ul>
+        <p class="ch-foot"><span><a href="week02/session1_theory.html">교안</a> · <a href="week02/session2_lab.html">실습 교안</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w03">
+        <a class="chapter-card-head" href="week03/session1_theory.html">
+          <span class="ch-num">03</span>
+          <span class="ch-name"><span>메모리 컨텍스트·공유 메모리·IPC</span><small>3주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/utils/mmgr/</code>, <code>src/backend/storage/ipc/</code>, <code>src/backend/storage/lmgr/</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — <code>palloc</code>과 컨텍스트 트리, <code>AllocSet</code>, 공유 메모리, 락의 세 층</li><li><strong>실습·평가</strong> — 청크 올림·블록 배증을 계산하고 락 충돌표를 검사한다</li></ul>
+        <p class="ch-foot"><span><a href="week03/session1_theory.html">교안</a> · <a href="week03/session2_lab.html">실습 교안</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w04">
+        <a class="chapter-card-head" href="week04/session1_theory.html">
+          <span class="ch-num">04</span>
+          <span class="ch-name"><span>파서와 쿼리 트리</span><small>4주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/parser/</code>, <code>src/include/nodes/parsenodes.h</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — <code>scan.l</code>·<code>gram.y</code>, 원시 파스 트리와 <code>Query</code>, <code>transform*</code></li><li><strong>실습·평가</strong> — 토큰화·재귀 하강 파싱·이름 해석을 거쳐 <code>Var</code>를 만든다</li></ul>
+        <p class="ch-foot"><span><a href="week04/session1_theory.html">교안</a> · <a href="week04/session2_lab.html">실습 교안</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w05">
+        <a class="chapter-card-head" href="week05/session1_theory.html">
+          <span class="ch-num">05</span>
+          <span class="ch-name"><span>재작성기와 플래너 I — 경로 생성</span><small>5주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/rewrite/</code>, <code>src/backend/optimizer/path/</code>, <code>src/backend/access/nbtree/</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 뷰 전개, <code>Path</code>와 <code>add_path</code>, 조인 탐색, 인덱스 경로와 B-트리</li><li><strong>실습·평가</strong> — B-트리에 키를 넣고 탐색 경로·오른쪽 링크·읽는 페이지 수를 센다</li></ul>
+        <p class="ch-foot"><span><a href="week05/session1_theory.html">교안</a> · <a href="week05/session2_lab.html">실습 교안</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w06">
+        <a class="chapter-card-head" href="week06/session1_theory.html">
+          <span class="ch-num">06</span>
+          <span class="ch-name"><span>플래너 II — 비용 모델과 플랜 생성</span><small>6주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>optimizer/path/costsize.c</code>, <code>utils/adt/selfuncs.c</code>, <code>optimizer/plan/createplan.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 비용 단위와 GUC, 선택도, <code>Path</code>에서 <code>Plan</code>으로</li><li><strong>실습·평가</strong> — 순차 스캔과 인덱스 스캔의 비용을 계산해 교차점을 찾는다</li></ul>
+        <p class="ch-foot"><span><a href="week06/session1_theory.html">교안</a> · <a href="week06/session2_lab.html">실습 교안</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w07">
+        <a class="chapter-card-head" href="week07/session1_theory.html">
+          <span class="ch-num">07</span>
+          <span class="ch-name"><span>실행기</span><small>7주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/executor/</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 볼케이노 모형, <code>ExecProcNode</code>, 슬롯, 조인 노드</li><li><strong>실습·평가</strong> — 반복자 노드로 중첩 루프와 해시 조인의 호출 횟수를 비교한다</li></ul>
+        <p class="ch-foot"><span><a href="week07/session1_theory.html">교안</a> · <a href="week07/session2_lab.html">실습 교안</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w08">
+        <a class="chapter-card-head" href="week08/session1_theory.html">
+          <span class="ch-num">08</span>
+          <span class="ch-name"><span>힙 저장소와 페이지 레이아웃</span><small>8주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/access/heap/</code>, <code>src/include/storage/bufpage.h</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 8KB 페이지, 라인 포인터, 튜플 헤더, <code>heap_insert</code></li><li><strong>실습·평가</strong> — 바이트 배열 위에 페이지를 만들고 튜플을 넣어 오프셋을 확인한다</li></ul>
+        <p class="ch-foot"><span><a href="week08/session1_theory.html">교안</a> · <a href="week08/session2_lab.html">실습 교안</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w09">
+        <a class="chapter-card-head" href="week09/session1_theory.html">
+          <span class="ch-num">09</span>
+          <span class="ch-name"><span>버퍼 관리자·WAL·체크포인트</span><small>9주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/storage/buffer/</code>, <code>src/backend/access/transam/xlog.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 클록 스윕과 핀, WAL 선행 기록, 체크포인트와 복구</li><li><strong>실습·평가</strong> — 버퍼 교체를 추적하고 크래시 뒤 redo로 디스크 상태를 복원한다</li></ul>
+        <p class="ch-foot"><span><a href="week09/session1_theory.html">교안</a> · <a href="week09/session2_lab.html">실습 교안</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w10">
+        <a class="chapter-card-head" href="week10/session1_theory.html">
+          <span class="ch-num">10</span>
+          <span class="ch-name"><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span><small>10주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/access/transam/</code>, <code>utils/time/snapmgr.c</code>, <code>access/heap/heapam_visibility.c</code>, <code>access/heap/vacuumlazy.c</code>, <code>commands/extension.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — xid와 스냅샷, 가시성 규칙, VACUUM과 동결, 타입·연산자 등록</li><li><strong>실습·평가</strong> — 스냅샷별 가시성을 판정하고 죽은 튜플 회수와 동결을 확인한다</li></ul>
+        <p class="ch-foot"><span><a href="week10/session1_theory.html">교안</a> · <a href="week10/session2_lab.html">실습 교안</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w11">
+        <a class="chapter-card-head" href="week11/session1_theory.html">
+          <span class="ch-num">11</span>
+          <span class="ch-name"><span>PostGIS 구조와 지오메트리 타입</span><small>11주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>postgis/postgis.sql.in</code>, <code>postgis/lwgeom_inout.c</code>, <code>liblwgeom/liblwgeom.h.in</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 두 층 구조, <code>CREATE TYPE geometry</code>, <code>GSERIALIZED</code>, typmod</li><li><strong>실습·평가</strong> — 직렬화 머리 8바이트와 typmod를 조립하고 다시 읽는다</li></ul>
+        <p class="ch-foot"><span><a href="week11/session1_theory.html">교안</a> · <a href="week11/session2_lab.html">실습 교안</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w12">
+        <a class="chapter-card-head" href="week12/session1_theory.html">
+          <span class="ch-num">12</span>
+          <span class="ch-name"><span>liblwgeom — 지오메트리 모델과 직렬화</span><small>12주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>liblwgeom/lwgeom.c</code>, <code>gserialized2.c</code>, <code>lwin_wkt_parse.y</code>, <code>lwout_wkb.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — <code>LWGEOM</code>과 <code>POINTARRAY</code>, WKT·WKB, 경계 상자</li><li><strong>실습·평가</strong> — WKT→모형→WKB→WKT 왕복과 바이트 수를 검산한다</li></ul>
+        <p class="ch-foot"><span><a href="week12/session1_theory.html">교안</a> · <a href="week12/session2_lab.html">실습 교안</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w13">
+        <a class="chapter-card-head" href="week13/session1_theory.html">
+          <span class="ch-num">13</span>
+          <span class="ch-name"><span>공간 연산 — GEOS 연동과 측정 함수</span><small>13주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>postgis/lwgeom_geos_predicates.c</code>, <code>liblwgeom/lwgeom_geos.c</code>, <code>liblwgeom/measures.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 술어의 단락 순서, GEOS 변환, 최소 거리</li><li><strong>실습·평가</strong> — 상자 검사로 거른 뒤 점-폴리곤 판정과 선분 거리를 계산한다</li></ul>
+        <p class="ch-foot"><span><a href="week13/session1_theory.html">교안</a> · <a href="week13/session2_lab.html">실습 교안</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w14">
+        <a class="chapter-card-head" href="week14/session1_theory.html">
+          <span class="ch-num">14</span>
+          <span class="ch-name"><span>공간 인덱스 — GiST·SP-GiST·BRIN</span><small>14주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>src/backend/access/gist/</code>, <code>postgis/gserialized_gist_2d.c</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — GiST 지원 함수, 상자 키, penalty와 picksplit</li><li><strong>실습·평가</strong> — 상자 14개로 R-트리를 만들고 가지치기된 노드 수를 센다</li></ul>
+        <p class="ch-foot"><span><a href="week14/session1_theory.html">교안</a> · <a href="week14/session2_lab.html">실습 교안</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w15">
+        <a class="chapter-card-head" href="week15/session1_theory.html">
+          <span class="ch-num">15</span>
+          <span class="ch-name"><span>좌표계·래스터·플래너 지원 함수</span><small>15주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><code>postgis/gserialized_supportfn.c</code>, <code>postgis/gserialized_estimate.c</code>, <code>postgis/lwgeom_transform.c</code>, <code>raster/</code></p>
+        <ul class="ch-topics"><li><strong>이론</strong> — <code>SUPPORT</code> 함수의 조건 재작성, 공간 선택도, PROJ, 래스터 개요</li><li><strong>실습·평가</strong> — <code>ST_DWithin</code>을 인덱스 조건으로 바꾸고 히스토그램으로 행 수를 추정한다</li></ul>
+        <p class="ch-foot"><span><a href="week15/session1_theory.html">교안</a> · <a href="week15/session2_lab.html">실습 교안</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w16">
+        <a class="chapter-card-head" href="week16/session1_theory.html">
+          <span class="ch-num">16</span>
+          <span class="ch-name"><span>종합 — 공간 쿼리 한 줄의 전체 여정</span><small>16주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">전 주차 통합</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 접속에서 결과까지 열 정거장, 기여 절차</li><li><strong>실습·평가</strong> — 공간 조인을 인덱스 필터와 정밀 검사 두 단계로 실행해 전수 검사와 비교한다</li></ul>
+        <p class="ch-foot"><span><a href="week16/session1_theory.html">교안</a> · <a href="week16/session2_lab.html">실습 교안</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+    </div>
+  </section>
+  </main>
+  <section class="part" id="more">
+    <article class="notes"><h2>과제와 기말 제안서</h2>
+<p>호출 경로 서술 과제는 두 번 낸다. 7주차 뒤에는 <code>SELECT</code> 한 줄이 <code>exec_simple_query</code>에서 <code>ExecProcNode</code>까지 가는 길을, 13주차 뒤에는 <code>ST_Intersects</code> 한 번이 SQL 정의에서 GEOS 호출까지 가는 길을 함수 이름과 파일 이름으로 적는다. 기말 제안서는 설계 문서의 수정 시연 목록 가운데 하나를 골라, 고칠 파일과 함수, 기대하는 동작 변화, 확인 방법을 두 쪽으로 정리한다.</p></article>
+  </section>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

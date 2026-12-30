@@ -1,46 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 분기와 반복 연결 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 분기와 반복 연결 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 분기와 반복 연결</h1>
-<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>분기와 반복 연결</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="값 스택 IR 구현">← 12주차</a><a href="../week14/session2_lab.html" title="x86-64 백엔드 구현">14주차 →</a></nav>
+    </div>
+    <h1>분기와 반복 연결</h1>
+    <div class="lead"><p>실습 · <a href="session1_theory.html">이론 교안</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 분기와 반복 연결: 문장 트리에서 label / jz / jmp 를 만들고 실제로 돌려 본다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 분기와 반복 연결: 문장 트리에서 label / jz / jmp 를 만들고 실제로 돌려 본다</span>
+<span class="ln">from itertools import count</span>
+<span class="ln"># 바인더를 지난 트리로 시작한다: 이름 대신 슬롯 번호가 들어 있다</span>
+<span class="ln">N, V, B = (lambda v: ("num", v)), (lambda slot: ("var", slot)), (lambda op, a, b: ("binary", op, a, b))</span>
+<span class="ln">BIN = {"+": "add", "-": "sub", "&lt;": "lt", "&gt;": "gt"}</span>
+<span class="ln"># sum_to(int n) { int acc = 0; while (n &gt; 0) { acc = acc + n; n = n - 1; } return acc; }   n=s0, acc=s1</span>
+<span class="ln">LOOP_BODY = ("block", ("store", 1, B("+", V(1), V(0))), ("store", 0, B("-", V(0), N(1))))</span>
+<span class="ln">SUM_TO = ("block", ("store", 1, N(0)), ("while", B("&gt;", V(0), N(0)), LOOP_BODY), ("return", V(1)))</span>
+<span class="ln"># fee(int age) { int unit = 0; if (age &lt; 13) unit = 3; else unit = 5; return unit; }   age=s0, unit=s1</span>
+<span class="ln">FEE = ("block", ("store", 1, N(0)),</span>
+<span class="ln">       ("if", B("&lt;", V(0), N(13)), ("store", 1, N(3)), ("store", 1, N(5))), ("return", V(1)))</span>
+<span class="ln"> </span>
+<span class="ln">def lower(n, code, serial):</span>
+<span class="ln">    label = lambda: f"B{next(serial)}"            # 함수 안에서 B0, B1, ... 을 한 번씩만 발급한다</span>
+<span class="ln">    tag = n[0]</span>
+<span class="ln">    if tag == "num": code.append(("const", n[1]))</span>
+<span class="ln">    elif tag == "var": code.append(("load", n[1]))</span>
+<span class="ln">    elif tag == "binary":</span>
+<span class="ln">        lower(n[2], code, serial), lower(n[3], code, serial), code.append((BIN[n[1]],))</span>
+<span class="ln">    elif tag == "block":</span>
+<span class="ln">        for kid in n[1:]: lower(kid, code, serial)</span>
+<span class="ln">    elif tag in ("store", "return"):              # 식의 값을 만든 뒤 그 값을 소비한다</span>
+<span class="ln">        lower(n[-1], code, serial), code.append(("store", n[1]) if tag == "store" else ("ret",))</span>
+<span class="ln">    elif tag == "if":</span>
+<span class="ln">        other = label()</span>
+<span class="ln">        lower(n[1], code, serial), code.append(("jz", other))    # 거짓이면 건너뛴다. 조건값은 여기서 소비된다</span>
+<span class="ln">        lower(n[2], code, serial)</span>
+<span class="ln">        if len(n) == 4:</span>
+<span class="ln">            end = label()</span>
+<span class="ln">            code.extend([("jmp", end), ("label", other)])         # 참 본문이 else 를 지나치게 한다</span>
+<span class="ln">            lower(n[3], code, serial)</span>
+<span class="ln">            other = end</span>
+<span class="ln">        code.append(("label", other))</span>
+<span class="ln">    elif tag == "while":</span>
+<span class="ln">        top, end = label(), label()</span>
+<span class="ln">        code.append(("label", top))</span>
+<span class="ln">        lower(n[1], code, serial), code.append(("jz", end))      # 조건은 머리에 올 때마다 다시 계산한다</span>
+<span class="ln">        lower(n[2], code, serial)</span>
+<span class="ln">        code.extend([("jmp", top), ("label", end)])               # 역점프는 조건 계산의 앞으로</span>
+<span class="ln">    return code</span>
+<span class="ln">def run(code, cells):</span>
+<span class="ln">    where = {ins[1]: pc for pc, ins in enumerate(code) if ins[0] == "label"}</span>
+<span class="ln">    stack, pc, visits = [], 0, {name: 0 for name in where}</span>
+<span class="ln">    while True:</span>
+<span class="ln">        op, *arg = code[pc]</span>
+<span class="ln">        pc += 1</span>
+<span class="ln">        if op == "label": visits[arg[0]] += 1</span>
+<span class="ln">        elif op == "const": stack.append(arg[0])</span>
+<span class="ln">        elif op == "load": stack.append(cells[arg[0]])</span>
+<span class="ln">        elif op == "store": cells[arg[0]] = stack.pop()</span>
+<span class="ln">        elif op == "jmp": pc = where[arg[0]]</span>
+<span class="ln">        elif op == "jz": pc = where[arg[0]] if stack.pop() == 0 else pc</span>
+<span class="ln">        elif op == "ret": return stack.pop(), visits, len(stack)</span>
+<span class="ln">        else:</span>
+<span class="ln">            right, left = stack.pop(), stack.pop()</span>
+<span class="ln">            stack.append({"add": left + right, "sub": left - right, "lt": int(left &lt; right), "gt": int(left &gt; right)}[op])</span>
+<span class="ln"> </span>
+<span class="ln">sum_code, fee_code = lower(SUM_TO, [], count()), lower(FEE, [], count())</span>
+<span class="ln">for name, code in (("sum_to", sum_code), ("fee", fee_code)):</span>
+<span class="ln">    print(f"[{name}] " + "; ".join(f"{pc:02} {' '.join(map(str, ins))}" for pc, ins in enumerate(code)))</span>
+<span class="ln">assert sum_code[2] == ("label", "B0") and sum_code[6] == ("jz", "B1") and sum_code[15:17] == [("jmp", "B0"), ("label", "B1")]</span>
+<span class="ln">assert [i for i in fee_code if i[0] in ("jz", "jmp", "label")] == [("jz", "B0"), ("jmp", "B1"), ("label", "B0"), ("label", "B1")]</span>
+<span class="ln">for n in (5, 0):</span>
+<span class="ln">    value, visits, left = run(sum_code, [n, None])</span>
+<span class="ln">    print(f"sum_to({n}) = {value}, 머리 B0 방문 {visits['B0']}회, 출구 B1 방문 {visits['B1']}회, 반환 뒤 스택 {left}")</span>
+<span class="ln">    assert (value, visits["B0"], visits["B1"], left) == (n * (n + 1) // 2, n + 1, 1, 0)</span>
+<span class="ln">fees = {age: run(fee_code, [age, None])[0] for age in (12, 13)}</span>
+<span class="ln">print("fee(12), fee(13) =", fees[12], fees[13])</span>
+<span class="ln">assert fees == {12: 3, 13: 5}</span>
+<span class="ln">print("PASS sum_to(5)=15 에서 머리 6회·출구 1회, sum_to(0)=0 은 본문 0회, if/else 는 B0(else)·B1(끝)")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[sum_to] 00 const 0; 01 store 1; 02 label B0; 03 load 0; 04 const 0; 05 gt; 06 jz B1; 07 load 1; 08 load 0; 09 add; 10 store 1; 11 load 0; 12 const 1; 13 sub; 14 store 0; 15 jmp B0; 16 label B1; 17 load 1; 18 ret
+[fee] 00 const 0; 01 store 1; 02 load 0; 03 const 13; 04 lt; 05 jz B0; 06 const 3; 07 store 1; 08 jmp B1; 09 label B0; 10 const 5; 11 store 1; 12 label B1; 13 load 1; 14 ret
+sum_to(5) = 15, 머리 B0 방문 6회, 출구 B1 방문 1회, 반환 뒤 스택 0
+sum_to(0) = 0, 머리 B0 방문 1회, 출구 B1 방문 1회, 반환 뒤 스택 0
+fee(12), fee(13) = 3 5
+PASS sum_to(5)=15 에서 머리 6회·출구 1회, sum_to(0)=0 은 본문 0회, if/else 는 B0(else)·B1(끝)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>SUM_TO</code>와 <code>FEE</code>의 원문(주석에 있다)을 종이에서 명령열로 내린다. 레이블을 발급하는 순서에 주의해 <code>B0</code>, <code>B1</code>을 붙이고, <code>sum_to(5)</code>가 머리와 출구를 몇 번 지나는지 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 명령열과 방문 횟수를 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>의 <code>lower</code>는 바인더를 지난 트리(이름 대신 슬롯 번호)를 튜플로 받는다. 선언과 대입은 둘 다 <code>store</code>로 적었다. <code>run</code>은 명령열을 실제로 실행하며 레이블 방문 횟수를 센다. <code>sum_to</code>의 출력은 <code>python3 -m minicc examples/sum.c --stage ir</code>의 명령열과 같다. 수업 폴더에서는 <code>student/minicc/ir.py</code>의 <code>Lower.statement</code>를 채우고 <code>python3 lab.py check 13 --student student</code>로 검사한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>else</code>가 없는 <code>fee</code>를 만든다: <code>int unit = 5; if (age &lt; 13) unit = 3; return unit;</code>. 명령열과 레이블 수를 예측하고, <code>fee(12)</code>와 <code>fee(13)</code>의 값을 확인한다.</li>
 <li><code>sum_to(3)</code>의 머리·출구 방문 횟수와 반환값을 먼저 계산한다. 이어서 종이에서, 머리 레이블을 <code>jz</code> 바로 앞으로 옮긴 명령열에 6주차의 <code>verify</code>를 적용하면 어느 PC에서 어떤 진단이 나는지 깊이를 적어 설명한다.</li>
 <li>중첩 반복 <code>int i = 0; int c = 0; while (i &lt; 3) { int j = 0; while (j &lt; 2) { c = c + 1; j = j + 1; } i = i + 1; } return c;</code>의 트리를 만든다(<code>i</code>=s0, <code>c</code>=s1, <code>j</code>=s2). 레이블 네 개가 놓이는 순서와 각 레이블의 방문 횟수를 예측하고 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1은 <code>const 5; store 1; load 0; const 13; lt; jz B0; const 3; store 1; label B0; load 1; ret</code>으로 레이블은 하나이고, 값은 3과 5다. 과제 2의 <code>sum_to(3)</code>은 6을 돌려주고 머리 4번, 출구 1번이다. 머리를 <code>jz</code> 앞으로 옮기면 그 레이블에 위에서는 깊이 1로, <code>jmp</code>에서는 깊이 0으로 도착해 <code>inconsistent join depth</code>다. 과제 3의 명령은 34개이고 제어 명령은 <code>label B0</code>, <code>jz B1</code>, <code>label B2</code>, <code>jz B3</code>, <code>jmp B2</code>, <code>label B3</code>, <code>jmp B0</code>, <code>label B1</code> 순이다. 방문 횟수는 <code>B0</code> 4번, <code>B2</code> 9번(바깥 한 바퀴마다 3번), <code>B3</code> 3번, <code>B1</code> 1번이고 반환값은 6이다. 기준 출력은 <code>sum_to(5)</code>=15(머리 6회), <code>sum_to(0)</code>=0(머리 1회), <code>fee</code>는 3과 5다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>구현한 <code>statement</code>의 <code>if</code>·<code>while</code> 분기와, 정상 종료(<code>sum_to</code>)·중첩 반복의 IR에 레이블별 방문 횟수를 적은 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="값 스택 IR 구현">← 12주차</a><a href="../week14/session2_lab.html" title="x86-64 백엔드 구현">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

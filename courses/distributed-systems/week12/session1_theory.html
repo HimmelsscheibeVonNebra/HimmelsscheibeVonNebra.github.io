@@ -1,35 +1,84 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · 파티셔닝과 일관된 해싱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 파티셔닝과 일관된 해싱 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · 파티셔닝과 일관된 해싱</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 범위 파티셔닝과 해시 파티셔닝, 재배치, 일관된 해싱과 가상 노드. 읽을거리: Karger 외, "Consistent Hashing and Random Trees"</p>
-<p>이번 주에 푸는 문제: 데이터가 한 노드에 다 들어가지 않는다. 어느 키를 어느 노드에 둘 것이며, 노드를 늘릴 때 얼마나 옮겨야 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="키 — hash(user-17) · 해시 링 — 시계 방향 첫 노드 · 노드 추가 — 키의 약 1/5 만 이동"><figcaption>키와 노드를 같은 원 위에 놓고 키에서 시계 방향으로 처음 만나는 노드에 맡기면, 노드를 더해도 그 앞 구간의 키만 옮겨집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>범위 파티셔닝과 해시 파티셔닝의 장단점을 질의 유형과 부하 쏠림으로 비교한다.</li>
-<li>나머지 연산 배치에서 노드 수가 바뀔 때 옮겨지는 키의 비율을 계산한다.</li>
-<li>일관된 해싱의 링에서 키의 담당 노드를 찾고, 가상 노드가 부하 균형에 주는 효과를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 파티셔닝</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="분산 트랜잭션: 2PC, 3PC, 사가">← 11주차</a><a href="../week13/session1_theory.html" title="가십·장애 감지와 CRDT">13주차 →</a></nav>
+    </div>
+    <h1>파티셔닝과 일관된 해싱</h1>
+    <div class="lead"><p><strong>범위</strong> — 범위 파티셔닝과 해시 파티셔닝, 재배치, 일관된 해싱과 가상 노드. 읽을거리: Karger 외, "Consistent Hashing and Random Trees"</p><p>이번 주에 푸는 문제: 데이터가 한 노드에 다 들어가지 않는다. 어느 키를 어느 노드에 둘 것이며, 노드를 늘릴 때 얼마나 옮겨야 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>범위 파티셔닝과 해시 파티셔닝의 장단점을 질의 유형과 부하 쏠림으로 비교한다.</li>
+        <li>나머지 연산 배치에서 노드 수가 바뀔 때 옮겨지는 키의 비율을 계산한다.</li>
+        <li>일관된 해싱의 링에서 키의 담당 노드를 찾고, 가상 노드가 부하 균형에 주는 효과를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="키 — hash(user-17) → 해시 링 — 시계 방향 첫 노드 → 노드 추가 — 키의 약 1/5 만 이동" loading="lazy">
+      <figcaption>키와 노드를 같은 원 위에 놓고 키에서 시계 방향으로 처음 만나는 노드에 맡기면, 노드를 더해도 그 앞 구간의 키만 옮겨집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 파티셔닝과 일관된 해싱" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-파티셔닝">이론 1교시 · 파티셔닝</h2>
 <p>복제(6주차)가 같은 데이터를 여러 곳에 두는 것이라면 <strong>파티셔닝</strong>(샤딩)은 데이터를 나누어 서로 다른 곳에 두는 것이다. 둘은 함께 쓴다. 데이터를 파티션으로 나누고 각 파티션을 여러 노드에 복제한다.</p>
 <p><strong>범위 파티셔닝</strong>은 키의 정렬 순서로 구간을 나눈다(a~f, g~m, …). 이웃한 키가 같은 파티션에 모이므로 범위 질의가 빠르다. 대신 키의 분포가 고르지 않으면 특정 구간에 부하가 몰린다. 시간순 키는 항상 마지막 파티션에만 쓴다. <strong>해시 파티셔닝</strong>은 키의 해시값으로 나눈다. 좋은 해시 함수는 키를 고르게 흩으므로 부하가 고르지만, 이웃한 키가 흩어져 범위 질의는 모든 파티션을 뒤져야 한다. 어느 방식이든 특정 키 하나에 요청이 몰리는 경우(인기 키)는 해결하지 못한다.</p>
 <p>해시값을 노드에 대응시키는 가장 단순한 방법은 <code>hash(key) % N</code> 이다. 문제는 N이 바뀔 때다. 노드가 4대에서 5대가 되면 키가 제자리에 남는 것은 해시값을 4로 나눈 나머지와 5로 나눈 나머지가 같을 때뿐이다. 20으로 나눈 나머지가 0, 1, 2, 3인 경우이므로 1/5만 남고 <strong>4/5가 옮겨진다.</strong> 노드 하나를 더하려고 데이터 대부분을 옮기는 것은 감당하기 어렵다.</p>
-<h2>이론 2교시 · 일관된 해싱</h2>
+<h2 id="이론-2교시-일관된-해싱">이론 2교시 · 일관된 해싱</h2>
 <p><strong>일관된 해싱</strong>은 해시값의 범위를 원(링)으로 본다. 노드도 이름을 해시해 링 위의 한 점에 놓는다. 키는 자기 해시값에서 시계 방향으로 가다 <strong>처음 만나는 노드</strong>가 맡는다. 노드를 하나 추가하면 새 노드의 점과 그 바로 앞 점 사이에 있던 키만 새 노드로 옮겨지고 나머지는 그대로다. 노드를 빼면 그 노드의 키가 다음 노드로 넘어갈 뿐이다. 키가 K개, 노드가 N대일 때 한 대를 더하면 평균 K/(N+1)개만 옮겨진다. 어차피 새 노드가 가져가야 할 몫이므로 이보다 줄일 수는 없다.</p>
 <p>점이 노드당 하나뿐이면 문제가 둘 있다. 점들이 링 위에 고르게 놓이지 않아 노드마다 맡는 구간의 크기가 크게 다르다. 또 노드가 빠지면 그 부하가 통째로 다음 노드 하나에 얹힌다. <strong>가상 노드</strong>는 노드 하나가 링 위에 여러 점(<code>A#0</code>, <code>A#1</code>, …)을 갖게 해 이를 푼다. 점이 많을수록 각 노드가 맡는 구간의 합이 평균에 가까워지고, 노드가 빠질 때 그 부하가 여러 노드로 나뉜다. 성능이 좋은 노드에 점을 더 많이 주어 몫을 조절할 수도 있다.</p>
 <p>Dynamo는 가상 노드를 쓰는 일관된 해싱으로 키를 배치하고, 복제는 키의 담당 노드에서 시계 방향으로 가며 만나는 <strong>서로 다른</strong> 노드 N개에 둔다(15주차). 일관된 해싱만이 답은 아니다. 파티션 수를 처음부터 노드 수보다 훨씬 크게 고정해 두고, 노드가 늘면 파티션을 통째로 옮겨 주는 방식도 널리 쓰인다. 어느 방식이든 "키 → 파티션"의 계산은 바뀌지 않게 하고 "파티션 → 노드"의 표만 바꾼다는 생각은 같다. 클라이언트의 요청을 담당 노드로 보내려면 이 표를 누군가 알고 있어야 하며, 그 표를 노드들이 서로 퍼뜨리는 방법이 다음 주의 가십이다.</p>
 <p>lab.py는 MD5 해시의 앞 4바이트를 링의 위치로 쓴다. 해시 함수를 고르는 기준은 보안이 아니라 "고르게 흩고, 실행할 때마다 같은 값을 낸다"는 점이다(파이썬 내장 <code>hash()</code> 는 문자열에 대해 실행마다 값이 달라 쓸 수 없다). 데이터를 실제로 옮기지는 않고 담당 노드가 바뀐 키의 수만 센다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>키 2000개(<code>user-0</code> ~ <code>user-1999</code>), 노드 A, B, C, D에 E를 추가한다.</p>
 <ol>
 <li>나머지 연산 배치에서는 1590개(79.5%)가 옮겨진다. 이론값 4/5에 가깝다.</li>
@@ -37,7 +86,26 @@
 <li>점이 1개일 때 추가 전의 키 수는 A 53, B 30, C 806, D 1111로 가장 많은 노드가 평균(500)의 2.22배를 맡는다. 점이 10개이면 1.64배, 100개이면 A 494, B 506, C 492, D 508로 1.02배다.</li>
 <li>점이 1개일 때 옮겨진 키는 343개(17.2%), 10개일 때는 479개(23.9%)다. 이동량 자체는 점의 수와 관계없이 평균 1/5 근처에 있고, 점이 적을수록 그때그때의 편차가 크다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-파티셔닝">이론 1교시 · 파티셔닝</a></li><li><a href="#이론-2교시-일관된-해싱">이론 2교시 · 일관된 해싱</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="분산 트랜잭션: 2PC, 3PC, 사가">← 11주차</a><a href="../week13/session1_theory.html" title="가십·장애 감지와 CRDT">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

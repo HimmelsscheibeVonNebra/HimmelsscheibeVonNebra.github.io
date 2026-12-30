@@ -1,45 +1,218 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · 수 표현: 정수, 2의 보수, 부동소수점 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 수 표현: 정수, 2의 보수, 부동소수점 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · 수 표현: 정수, 2의 보수, 부동소수점</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="컴퓨터의 언어: 비트, 2진수, 문자 인코딩">← 1주차</a><a href="../week03/session2_lab.html" title="조합 논리와 순차 논리">3주차 →</a></nav>
+    </div>
+    <h1>수 표현: 정수, 2의 보수, 부동소수점</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 실습: 고정 폭 정수(2의 보수, 캐리·오버플로)와 부동소수점 비트 구조</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">58줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 실습: 고정 폭 정수(2의 보수, 캐리·오버플로)와 부동소수점 비트 구조</span>
+<span class="ln">import struct</span>
+<span class="ln"> </span>
+<span class="ln">BITS = 8</span>
+<span class="ln">ADDITIONS = [(120, 20), (200, 100), (5, -9), (250, 10)]   # 바꿔 볼 덧셈</span>
+<span class="ln">MASK = (1 &lt;&lt; BITS) - 1</span>
+<span class="ln"> </span>
+<span class="ln">def encode(value):</span>
+<span class="ln">    """정수를 BITS 폭의 비트 패턴(부호 없는 수)으로 만든다."""</span>
+<span class="ln">    return value &amp; MASK</span>
+<span class="ln"> </span>
+<span class="ln">def decode_signed(pattern):</span>
+<span class="ln">    """최상위 비트의 자리값을 음수로 읽는다."""</span>
+<span class="ln">    return pattern - (1 &lt;&lt; BITS) if pattern &gt;&gt; (BITS - 1) else pattern</span>
+<span class="ln"> </span>
+<span class="ln">def add(a, b):</span>
+<span class="ln">    """BITS 폭 덧셈. (결과 패턴, 캐리 C, 부호 오버플로 V)"""</span>
+<span class="ln">    pa, pb = encode(a), encode(b)</span>
+<span class="ln">    total = pa + pb</span>
+<span class="ln">    result = total &amp; MASK</span>
+<span class="ln">    carry = total &gt;&gt; BITS</span>
+<span class="ln">    sa, sb, sr = pa &gt;&gt; (BITS - 1), pb &gt;&gt; (BITS - 1), result &gt;&gt; (BITS - 1)</span>
+<span class="ln">    overflow = int(sa == sb and sr != sa)</span>
+<span class="ln">    return result, carry, overflow</span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 8비트 2의 보수")</span>
+<span class="ln">for v in (13, -13, -1, -(1 &lt;&lt; BITS - 1), (1 &lt;&lt; BITS - 1) - 1):</span>
+<span class="ln">    p = encode(v)</span>
+<span class="ln">    assert decode_signed(p) == v</span>
+<span class="ln">    print(f"  {v:&gt;5} → {p:08b} (0x{p:02X})")</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 8비트 덧셈: 패턴은 하나, 해석은 둘")</span>
+<span class="ln">print("    a +  b     패턴      부호없음 부호있음 C V")</span>
+<span class="ln">for a, b in ADDITIONS:</span>
+<span class="ln">    r, c, v = add(a, b)</span>
+<span class="ln">    print(f"  {a:&gt;4} + {b:&gt;3}  {r:08b}  {r:&gt;7} {decode_signed(r):&gt;8} {c} {v}")</span>
+<span class="ln"> </span>
+<span class="ln">if BITS == 8:</span>
+<span class="ln">    assert add(120, 20) == (0b10001100, 0, 1) and decode_signed(0b10001100) == -116</span>
+<span class="ln">    assert add(200, 100) == (44, 1, 0) and add(250, 10) == (4, 1, 0)</span>
+<span class="ln">    assert decode_signed(add(5, -9)[0]) == -4</span>
+<span class="ln"> </span>
+<span class="ln">def float_fields(x):</span>
+<span class="ln">    """binary32의 (32비트 값, 부호, 지수 필드, 가수 필드)"""</span>
+<span class="ln">    word = struct.unpack("&gt;I", struct.pack("&gt;f", x))[0]</span>
+<span class="ln">    return word, word &gt;&gt; 31, (word &gt;&gt; 23) &amp; 0xFF, word &amp; 0x7FFFFF</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] binary32 필드")</span>
+<span class="ln">for x in (5.75, -2.5, 0.1):</span>
+<span class="ln">    word, s, e, f = float_fields(x)</span>
+<span class="ln">    value = (-1) ** s * (1 + f / 2 ** 23) * 2.0 ** (e - 127)</span>
+<span class="ln">    print(f"  {x:&gt;5}  0x{word:08X}  부호={s} 지수={e}(실제 {e - 127:+d}) 가수=0x{f:06X}  복원={value!r}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 0.1 + 0.2 =", repr(0.1 + 0.2), "| 0.3 =", repr(0.3))</span>
+<span class="ln">assert float_fields(5.75)[0] == 0x40B80000 and float_fields(-2.5)[0] == 0xC0200000</span>
+<span class="ln">assert 0.1 + 0.2 != 0.3 and abs(0.1 + 0.2 - 0.3) &lt; 1e-15</span>
+<span class="ln">assert 2.0 ** 53 + 1 == 2.0 ** 53</span>
+<span class="ln">print("PASS 2의 보수·캐리/오버플로 4건과 binary32 필드 검산 완료")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 8비트 2의 보수
+     13 → 00001101 (0x0D)
+    -13 → 11110011 (0xF3)
+     -1 → 11111111 (0xFF)
+   -128 → 10000000 (0x80)
+    127 → 01111111 (0x7F)
+[2] 8비트 덧셈: 패턴은 하나, 해석은 둘
+    a +  b     패턴      부호없음 부호있음 C V
+   120 +  20  10001100      140     -116 0 1
+   200 + 100  00101100       44       44 1 0
+     5 +  -9  11111100      252       -4 0 0
+   250 +  10  00000100        4        4 1 0
+[3] binary32 필드
+   5.75  0x40B80000  부호=0 지수=129(실제 +2) 가수=0x380000  복원=5.75
+   -2.5  0xC0200000  부호=1 지수=128(실제 +1) 가수=0x200000  복원=-2.5
+    0.1  0x3DCCCCCD  부호=0 지수=123(실제 -4) 가수=0x4CCCCD  복원=0.10000000149011612
+[4] 0.1 + 0.2 = 0.30000000000000004 | 0.3 = 0.3
+PASS 2의 보수·캐리/오버플로 4건과 binary32 필드 검산 완료</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제의 네 덧셈(120+20, 200+100, 5−9, 250+10)에서 결과 패턴과 C, V를 먼저 종이에 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교하고, binary32 필드 표에서 5.75와 −2.5의 부호·지수·가수를 확인한다. Python의 정수는 폭이 정해져 있지 않으므로 <code>lab.py</code>는 <code>&amp; 0xFF</code> 마스크로 8비트 레지스터를 흉내 낸다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>ADDITIONS</code>에 <code>(127, 1)</code>, <code>(-128, -1)</code>, <code>(100, -100)</code>, <code>(-100, -28)</code>을 추가한다. 실행 전에 패턴·C·V를 예측하고 결과와 다른 칸을 표시한다.</li>
 <li><code>[3]</code>의 값 목록에 0.5, 0.75, 1.0을 추가해 필드를 읽는다. 가수 필드가 0인 수와 아닌 수의 차이를 설명한다.</li>
 <li><code>0.1 * 3 == 0.3</code>과 <code>0.5 + 0.25 == 0.75</code>의 결과를 출력하고, 한쪽만 참인 이유를 적는다. <code>2.0 ** 53 + 1 == 2.0 ** 53</code>의 결과도 함께 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>127 + 1은 <code>10000000</code>으로 부호 있는 값 −128, C=0, V=1이다. −128 + (−1)은 <code>01111111</code>로 127, C=1, V=1이다. 100 + (−100)은 0, C=1, V=0이고 −100 + (−28)은 <code>10000000</code> = −128로 범위 안이므로 C=1, V=0이다. C=1이어도 부호 있는 결과는 옳을 수 있다. 0.5는 0x3F000000(지수 −1, 가수 0), 0.75는 0x3F400000, 1.0은 0x3F800000이다. <code>0.1 * 3</code>은 0.30000000000000004여서 0.3과 다르고, 0.5·0.25·0.75는 2의 거듭제곱의 합이라 정확히 저장되어 비교가 참이다. 2⁵³ 근처에서는 이웃한 float의 간격이 2여서 1을 더해도 값이 바뀌지 않으므로 마지막 비교도 참이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>덧셈 8건의 예측·결과 표, binary32 필드 표, 과제 3의 출력과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="컴퓨터의 언어: 비트, 2진수, 문자 인코딩">← 1주차</a><a href="../week03/session2_lab.html" title="조합 논리와 순차 논리">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

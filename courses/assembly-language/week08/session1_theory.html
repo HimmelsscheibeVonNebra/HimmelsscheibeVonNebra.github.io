@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 · 인라인 어셈블리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 인라인 어셈블리 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>8주차 · 인라인 어셈블리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 08장 「인라인 어셈블리」 · 예제 <code>basic</code>, <code>constraints</code>, <code>clobbers</code>, <code>syscall_c</code>, <code>cpuid_rdtsc</code>, <code>atomic</code> · 읽기 <code>musl/arch/i386/syscall_arch.h</code>, <code>musl/arch/i386/atomic_arch.h</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="제약 — &quot;a&quot;(4), &quot;b&quot;(1), &quot;c&quot;(buf) · 컴파일러 — eax=4, ebx=1, ecx=buf · 본문 — int $0x80 → &quot;=a&quot;(ret)"><figcaption>제약 글자는 C 의 값을 어느 레지스터에 실어 본문에 넘기고 결과를 어디서 받을지를 컴파일러에게 알려 줍니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>GCC 확장 인라인 어셈블리의 네 부분(본문, 출력, 입력, clobber)을 읽고 쓴다.</li>
-<li>레지스터 제약 글자가 가리키는 레지스터를 말하고 clobber 를 빠뜨렸을 때의 결과를 설명한다.</li>
-<li><code>lock cmpxchg</code> 와 <code>lock xadd</code> 의 동작을 값으로 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 확장 asm 의 문법</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>인라인 어셈블리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="C 와 링크하기">← 7주차</a><a href="../week09/session1_theory.html" title="시스템 콜과 vDSO">9주차 →</a></nav>
+    </div>
+    <h1>인라인 어셈블리</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 08장 「인라인 어셈블리」 · 예제 <code>basic</code>, <code>constraints</code>, <code>clobbers</code>, <code>syscall_c</code>, <code>cpuid_rdtsc</code>, <code>atomic</code> · 읽기 <code>musl/arch/i386/syscall_arch.h</code>, <code>musl/arch/i386/atomic_arch.h</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>GCC 확장 인라인 어셈블리의 네 부분(본문, 출력, 입력, clobber)을 읽고 쓴다.</li>
+        <li>레지스터 제약 글자가 가리키는 레지스터를 말하고 clobber 를 빠뜨렸을 때의 결과를 설명한다.</li>
+        <li><code>lock cmpxchg</code> 와 <code>lock xadd</code> 의 동작을 값으로 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="제약 — &quot;a&quot;(4), &quot;b&quot;(1), &quot;c&quot;(buf) → 컴파일러 — eax=4, ebx=1, ecx=buf → 본문 — int $0x80 → &quot;=a&quot;(ret)" loading="lazy">
+      <figcaption>제약 글자는 C 의 값을 어느 레지스터에 실어 본문에 넘기고 결과를 어디서 받을지를 컴파일러에게 알려 줍니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 인라인 어셈블리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-확장-asm-의-문법">이론 1교시 · 확장 asm 의 문법</h2>
 <pre><code class="language-c">int ret;
 asm volatile(&quot;int $0x80&quot;
              : &quot;=a&quot;(ret)                          /* 출력 */
@@ -58,19 +108,38 @@ asm volatile(&quot;int $0x80&quot;
 </tbody>
 </table></div>
 <p>컴파일러는 본문을 해석하지 않는다. 본문이 피연산자에 없는 레지스터를 바꾸거나 메모리에 쓴다면 clobber 목록에 그 레지스터 이름이나 <code>"memory"</code> 를 적어 알려야 한다. 빠뜨리면 컴파일러는 그 레지스터에 두었던 값이 그대로라고 믿고 코드를 만들므로, 최적화 수준에 따라 조용히 틀린 결과가 나온다(<code>clobbers</code> 예제). <code>volatile</code> 은 결과를 쓰지 않는 것처럼 보여도 이 asm 을 지우지 말라는 표시다.</p>
-<h2>이론 2교시 · 인라인 asm 으로만 할 수 있는 일</h2>
+<h2 id="이론-2교시-인라인-asm-으로만-할-수-있는-일">이론 2교시 · 인라인 asm 으로만 할 수 있는 일</h2>
 <p>시스템 콜은 C 문법으로는 쓸 수 없는 명령 <code>int $0x80</code> 이 필요하므로 libc 도 결국 인라인 어셈블리로 쓴다. 위의 코드는 musl 의 <code>syscall_arch.h</code> 에 있는 <code>__syscall3</code> 과 같은 모양이다. 번호와 인자를 제약 글자로 레지스터에 실으면 나머지 함수는 평범한 C 다.</p>
 <p><code>cpuid</code> 는 <code>eax</code> 에 넣은 번호에 따라 프로세서 정보를 <code>eax</code>·<code>ebx</code>·<code>ecx</code>·<code>edx</code> 에 돌려준다. 번호 0 이면 제조사 문자열 12글자가 <code>ebx</code>, <code>edx</code>, <code>ecx</code> 순서로 4글자씩 나온다. <code>rdtsc</code> 는 64비트 타임스탬프 카운터의 위 32비트를 <code>edx</code>, 아래 32비트를 <code>eax</code> 에 놓는다. 둘 다 결과가 여러 레지스터에 나뉘어 나오므로 출력 제약을 여러 개 쓴다.</p>
 <p><code>lock</code> 접두사는 메모리를 읽고 고쳐 쓰는 명령 하나를 다른 프로세서가 끼어들 수 없는 한 동작으로 만든다. <code>lock xadd [m], r</code> 은 <code>[m]</code> 에 <code>r</code> 을 더하고 더하기 전의 값을 <code>r</code> 에 돌려준다. <code>lock cmpxchg [m], r</code> 은 <code>eax</code> 와 <code>[m]</code> 을 견주어 같으면 <code>[m]</code> 에 <code>r</code> 을 쓰고 ZF=1, 다르면 <code>[m]</code> 의 값을 <code>eax</code> 로 읽어 오고 ZF=0 이다. "읽은 뒤로 아무도 바꾸지 않았을 때만 쓴다"는 이 명령으로 musl 의 <code>a_cas</code> 가 만들어지고, 실패하면 다시 시도하는 반복문이 그 위에 올라간다. 스레드에서의 쓰임은 16주차에 다시 본다.</p>
 <p>실습의 Python 모형은 제약 글자 → 레지스터 대응과 명령의 의미만 흉내 낸다. clobber 실험은 "컴파일러가 값을 둘 레지스터를 고른다"는 한 가지 결정만 단순화해 보여 준다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>"a"(4), "b"(1), "c"(buf), "d"(16)</code> 이면 <code>int $0x80</code> 직전에 <code>eax = 4</code>, <code>ebx = 1</code>, <code>ecx = buf</code>, <code>edx = 16</code> 이다. <code>write(1, buf, 16)</code> 과 같다.</li>
 <li>본문이 <code>ecx</code> 를 망가뜨리는데 clobber 에 없으면 컴파일러가 <code>x = 41</code> 을 <code>ecx</code> 에 둘 수 있고, 그러면 <code>x + 1</code> 은 42 가 아니라 <code>0xdead + 1 = 0xdeae</code> 가 된다. <code>"ecx"</code> 를 적으면 <code>x</code> 는 다른 레지스터에 놓여 42 다.</li>
 <li>카운터가 10 일 때 읽은 뒤 다른 흐름이 15 로 바꾸면, <code>eax = 10</code> 으로 한 <code>cmpxchg</code> 는 ZF=0 으로 실패하고 <code>eax = 15</code> 가 된다. 다시 <code>eax = 15</code>, 새 값 16 으로 시도하면 ZF=1 이고 카운터는 16 이다.</li>
 <li><code>rdtsc</code> 가 <code>edx = 0x12</code>, <code>eax = 0x9abcdef0</code> 을 내면 값은 <code>0x129abcdef0</code> 이다. <code>cpuid</code> 0 번이 <code>ebx = 0x756e6547</code>, <code>edx = 0x49656e69</code>, <code>ecx = 0x6c65746e</code> 를 내면 문자열은 <code>GenuineIntel</code> 이다.</li>
 </ol>
-<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-확장-asm-의-문법">이론 1교시 · 확장 asm 의 문법</a></li><li><a href="#이론-2교시-인라인-asm-으로만-할-수-있는-일">이론 2교시 · 인라인 asm 으로만 할 수 있는 일</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="C 와 링크하기">← 7주차</a><a href="../week09/session1_theory.html" title="시스템 콜과 vDSO">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,45 +1,239 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 질의 처리와 최적화 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 질의 처리와 최적화 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 질의 처리와 최적화</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>질의 처리와 최적화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="저장과 인덱스 개요">← 11주차</a><a href="../week13/session2_lab.html" title="트랜잭션과 직렬 가능성">13주차 →</a></nav>
+    </div>
+    <h1>질의 처리와 최적화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 조인 알고리즘의 페이지 입출력 횟수, 선택도 추정, 선택 내리기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">88줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 조인 알고리즘의 페이지 입출력 횟수, 선택도 추정, 선택 내리기</span>
+<span class="ln">from math import ceil</span>
+<span class="ln"> </span>
+<span class="ln">PAGE = 10                                                 # 페이지당 튜플 수</span>
+<span class="ln">BUFFER = 6                                                # 버퍼 페이지 수 B</span>
+<span class="ln">R = [(oid, oid * oid % 100) for oid in range(200)]        # 주문(oid, cid): cid 가 치우쳐 있다</span>
+<span class="ln">S = [(cid, cid % 5) for cid in range(100)]                # 고객(cid, city)</span>
+<span class="ln">M, N = ceil(len(R) / PAGE), ceil(len(S) / PAGE)           # 각 릴레이션의 페이지 수</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def pages(rel):</span>
+<span class="ln">    return [rel[i:i + PAGE] for i in range(0, len(rel), PAGE)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def block_nested_loop(r, s, block):</span>
+<span class="ln">    """바깥 r 을 block 페이지씩 읽고, 그때마다 안쪽 s 전체를 읽는다. block=1 이면 페이지 중첩 루프."""</span>
+<span class="ln">    out, reads, rp = [], 0, pages(r)</span>
+<span class="ln">    for i in range(0, len(rp), block):</span>
+<span class="ln">        chunk = [t for p in rp[i:i + block] for t in p]</span>
+<span class="ln">        reads += len(rp[i:i + block])</span>
+<span class="ln">        for sp in pages(s):</span>
+<span class="ln">            reads += 1</span>
+<span class="ln">            out += [(a, b, d) for a, b in chunk for c, d in sp if b == c]</span>
+<span class="ln">    return out, reads</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def grace_hash_join(r, s, parts):</span>
+<span class="ln">    """두 입력을 조인 속성의 해시로 parts 개로 나눠 쓴 뒤, 같은 번호의 분할끼리 해시 표로 조인한다."""</span>
+<span class="ln">    r_parts = [[t for t in r if t[1] % parts == i] for i in range(parts)]</span>
+<span class="ln">    s_parts = [[t for t in s if t[0] % parts == i] for i in range(parts)]</span>
+<span class="ln">    io = len(pages(r)) + len(pages(s))                    # 분할하며 읽기</span>
+<span class="ln">    io += sum(len(pages(p)) for p in r_parts + s_parts)   # 분할 결과 쓰기</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for rp, sp in zip(r_parts, s_parts):</span>
+<span class="ln">        assert len(pages(sp)) &lt;= BUFFER - 2, "분할이 메모리에 들어가지 않는다"</span>
+<span class="ln">        table = {}</span>
+<span class="ln">        for c, d in sp:</span>
+<span class="ln">            table.setdefault(c, []).append(d)</span>
+<span class="ln">        out += [(a, b, d) for a, b in rp for d in table.get(b, [])]</span>
+<span class="ln">        io += len(pages(rp)) + len(pages(sp))             # 분할을 다시 읽어 조인</span>
+<span class="ln">    return out, io</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sort_merge(r, s):</span>
+<span class="ln">    """조인 속성으로 정렬된 두 입력을 한 번씩 읽는다. s.cid 가 키이므로 되돌아가지 않는다."""</span>
+<span class="ln">    r, s, out, j = sorted(r, key=lambda t: t[1]), sorted(s), [], 0</span>
+<span class="ln">    for a, b in r:</span>
+<span class="ln">        while s[j][0] &lt; b:</span>
+<span class="ln">            j += 1</span>
+<span class="ln">        if s[j][0] == b:</span>
+<span class="ln">            out.append((a, b, s[j][1]))</span>
+<span class="ln">    return out, M + N</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sort_cost(n_pages):                                   # 외부 정렬: 패스마다 읽기와 쓰기 한 번씩</span>
+<span class="ln">    runs, passes = ceil(n_pages / BUFFER), 1              # 0번 패스: 버퍼 크기의 런을 만든다</span>
+<span class="ln">    while runs &gt; 1:</span>
+<span class="ln">        runs, passes = ceil(runs / (BUFFER - 1)), passes + 1   # (B−1)개씩 합병</span>
+<span class="ln">    return 2 * n_pages * passes</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"R {len(R)}튜플 {M}페이지, S {len(S)}튜플 {N}페이지, 버퍼 {BUFFER}페이지")</span>
+<span class="ln">page_nl, cost_page = block_nested_loop(R, S, 1)</span>
+<span class="ln">block_nl, cost_block = block_nested_loop(R, S, BUFFER - 2)</span>
+<span class="ln">hashed, cost_hash = grace_hash_join(R, S, BUFFER - 1)</span>
+<span class="ln">merged, cost_merge = sort_merge(R, S)</span>
+<span class="ln">cost_sm = sort_cost(M) + sort_cost(N) + cost_merge</span>
+<span class="ln">print(f"페이지 중첩 루프  M + M·N        = {cost_page}")</span>
+<span class="ln">print(f"블록 중첩 루프    M + ⌈M/(B−2)⌉·N = {cost_block}")</span>
+<span class="ln">print(f"정렬 합병         정렬 {sort_cost(M)} + {sort_cost(N)}, 합병 {cost_merge} = {cost_sm}")</span>
+<span class="ln">print(f"분할 해시 조인    3(M + N)       = {cost_hash}")</span>
+<span class="ln">assert sorted(page_nl) == sorted(block_nl) == sorted(hashed) == sorted(merged) and len(hashed) == 200</span>
+<span class="ln">assert (cost_page, cost_block, cost_sm, cost_hash) == (220, 70, 150, 90)</span>
+<span class="ln"> </span>
+<span class="ln">v_r, v_s = len({b for _, b in R}), len({c for c, _ in S})   # V(cid, R), V(cid, S): 서로 다른 값의 수</span>
+<span class="ln">est_join = len(R) * len(S) // max(v_r, v_s)</span>
+<span class="ln">est_sel, real_sel = len(R) / v_r, sum(b == 0 for _, b in R)</span>
+<span class="ln">print(f"V(cid,R) = {v_r}, V(cid,S) = {v_s}: 조인 크기 추정 {est_join}, 실제 {len(hashed)}")</span>
+<span class="ln">print(f"σ cid=0 (R): 추정 {est_sel:.1f}튜플, 실제 {real_sel}튜플 (균등 분포 가정이 깨진다)")</span>
+<span class="ln">assert (v_r, est_join, real_sel) == (22, 200, 20) and round(est_sel, 1) == 9.1</span>
+<span class="ln"> </span>
+<span class="ln"># σ city=0 (R ⋈ S) = R ⋈ σ city=0 (S): 선택을 먼저 하면 조인에 들어가는 튜플이 줄어든다</span>
+<span class="ln">late = [t for t in hashed if t[2] == 0]</span>
+<span class="ln">s_small = [t for t in S if t[1] == 0]</span>
+<span class="ln">early, _ = grace_hash_join(R, s_small, BUFFER - 1)</span>
+<span class="ln">print(f"선택을 나중에: 중간 결과 {len(hashed)}튜플 → {len(late)}튜플 / 먼저: S {len(S)}→{len(s_small)}튜플, 결과 {len(early)}튜플")</span>
+<span class="ln">assert sorted(late) == sorted(early) and (len(s_small), len(late)) == (20, 40)</span>
+<span class="ln">print("PASS 네 알고리즘의 결과가 같고 페이지 입출력은 220, 70, 150, 90 이다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">R 200튜플 20페이지, S 100튜플 10페이지, 버퍼 6페이지
+페이지 중첩 루프  M + M·N        = 220
+블록 중첩 루프    M + ⌈M/(B−2)⌉·N = 70
+정렬 합병         정렬 80 + 40, 합병 30 = 150
+분할 해시 조인    3(M + N)       = 90
+V(cid,R) = 22, V(cid,S) = 100: 조인 크기 추정 200, 실제 200
+σ cid=0 (R): 추정 9.1튜플, 실제 20튜플 (균등 분포 가정이 깨진다)
+선택을 나중에: 중간 결과 200튜플 → 40튜플 / 먼저: S 100→20튜플, 결과 40튜플
+PASS 네 알고리즘의 결과가 같고 페이지 입출력은 220, 70, 150, 90 이다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1–4의 비용을 공식으로 먼저 계산한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 알고리즘이 실제로 센 값과 대조한다. 네 알고리즘의 결과가 같은 튜플 200개인지 검사하는 <code>assert</code>를 코드에서 찾아본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>BUFFER</code>를 12로 바꾸어 실행한다. 네 비용이 각각 어떻게 변하는지 기록하고, 변하지 않는 것과 그 이유를 적는다(비용을 검사하는 <code>assert</code>는 새 값으로 고친다).</li>
 <li>바깥과 안쪽을 바꾸어 S를 바깥에 두면 페이지 중첩 루프와 블록 중첩 루프(B = 6)의 비용이 얼마인지 공식으로 계산한다. 어느 쪽을 바깥에 두는 것이 유리한지 일반적인 규칙을 적는다.</li>
 <li><code>sum(b == 1 for _, b in R)</code>와 <code>sum(b == 25 for _, b in R)</code>를 출력해 σ cid=1 (R)과 σ cid=25 (R)의 실제 크기를 구하고 추정값 9.1과 비교한다. 값별 건수를 알고 있다면 추정을 어떻게 고칠 수 있는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 페이지 중첩 루프는 버퍼를 쓰지 않으므로 220 그대로다. 블록 중첩 루프는 20 + ⌈20 / 10⌉ × 10 = 40, 정렬 합병은 R이 런 2개로 80, S가 런 1개로 20이 되어 합계 130이다. 분할 해시는 분할이 11개로 늘면서 덜 찬 페이지가 생겨 100이 된다. 3(M + N)은 분할의 페이지가 꽉 찰 때의 근삿값이다. 과제 2는 10 + 10 × 20 = 210과 10 + ⌈10 / 4⌉ × 20 = 70이다. 페이지 중첩 루프는 작은 쪽을 바깥에 두는 것이 유리하고, 블록 중첩 루프는 이 크기에서는 차이가 없다. 과제 3의 실제 크기는 8튜플과 20튜플이다. 값마다 건수를 적어 둔 히스토그램이 있으면 균등 분포 가정 대신 그 건수를 쓴다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>공식 계산과 실행 결과의 대조표, 과제 1–3의 값과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="저장과 인덱스 개요">← 11주차</a><a href="../week13/session2_lab.html" title="트랜잭션과 직렬 가능성">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

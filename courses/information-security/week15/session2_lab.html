@@ -1,45 +1,231 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 네트워크 보안 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 네트워크 보안 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 네트워크 보안</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>네트워크 보안</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="웹 보안">← 14주차</a><a href="../week16/session2_lab.html" title="사고 대응과 법·윤리, 총정리">16주차 →</a></nav>
+    </div>
+    <h1>네트워크 보안</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 실습: 첫 일치(first-match) 패킷 필터 규칙 평가기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 실습: 첫 일치(first-match) 패킷 필터 규칙 평가기</span>
+<span class="ln">from ipaddress import ip_address, ip_network</span>
+<span class="ln"> </span>
+<span class="ln">ANY = "0.0.0.0/0"</span>
+<span class="ln"># (동작, 프로토콜, 출발지, 목적지, 목적지 포트)  None 은 "아무 값"</span>
+<span class="ln">RULES = [</span>
+<span class="ln">    ("허용", "tcp", ANY, "203.0.113.10/32", 443),            # 0 웹 서버 공개</span>
+<span class="ln">    ("허용", "tcp", "198.51.100.0/24", "203.0.113.0/24", 22),  # 1 관리망에서만 SSH</span>
+<span class="ln">    ("거부", "tcp", ANY, "203.0.113.0/24", 22),              # 2 그 밖의 SSH</span>
+<span class="ln">    ("허용", "udp", "203.0.113.0/24", ANY, 53),              # 3 내부에서 나가는 DNS 질의</span>
+<span class="ln">    ("거부", None, "192.0.2.66/32", ANY, None),              # 4 차단 목록의 주소</span>
+<span class="ln">]</span>
+<span class="ln">DEFAULT = "거부"                                              # 어느 규칙에도 맞지 않으면</span>
+<span class="ln">PACKETS = [</span>
+<span class="ln">    ("tcp", "192.0.2.10", "203.0.113.10", 443),</span>
+<span class="ln">    ("tcp", "198.51.100.7", "203.0.113.20", 22),</span>
+<span class="ln">    ("tcp", "192.0.2.10", "203.0.113.20", 22),</span>
+<span class="ln">    ("udp", "203.0.113.20", "192.0.2.53", 53),</span>
+<span class="ln">    ("tcp", "192.0.2.66", "203.0.113.10", 443),</span>
+<span class="ln">    ("tcp", "192.0.2.10", "203.0.113.10", 80),</span>
+<span class="ln">    ("udp", "192.0.2.10", "203.0.113.20", 53),</span>
+<span class="ln">    ("tcp", "192.0.2.66", "203.0.113.20", 22),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matches(rule, packet):</span>
+<span class="ln">    _, proto, src, dst, port = rule</span>
+<span class="ln">    p_proto, p_src, p_dst, p_port = packet</span>
+<span class="ln">    return (proto in (None, p_proto) and ip_address(p_src) in ip_network(src)</span>
+<span class="ln">            and ip_address(p_dst) in ip_network(dst) and port in (None, p_port))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def decide(rules, packet):</span>
+<span class="ln">    """위에서부터 보다가 처음 맞는 규칙의 동작을 따른다."""</span>
+<span class="ln">    for number, rule in enumerate(rules):</span>
+<span class="ln">        if matches(rule, packet):</span>
+<span class="ln">            return rule[0], number</span>
+<span class="ln">    return DEFAULT, "기본"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def evaluate(title, rules):</span>
+<span class="ln">    print(title)</span>
+<span class="ln">    print("  프로토콜 출발지        목적지          포트  규칙  판정")</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for packet in PACKETS:</span>
+<span class="ln">        action, number = decide(rules, packet)</span>
+<span class="ln">        out.append(action)</span>
+<span class="ln">        print(f"  {packet[0]:&lt;6}   {packet[1]:&lt;13} {packet[2]:&lt;14} {packet[3]:&gt;4}  {number!s:&lt;4}  {action}")</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">first = evaluate("원래 순서", RULES)</span>
+<span class="ln">assert first == ["허용", "허용", "거부", "허용", "허용", "거부", "거부", "거부"]</span>
+<span class="ln">assert decide(RULES, PACKETS[4]) == ("허용", 0)          # 차단 목록의 주소가 규칙 0 에 먼저 걸려 통과한다</span>
+<span class="ln">used = {decide(RULES, p)[1] for p in PACKETS}</span>
+<span class="ln">print("  한 번도 선택되지 않은 규칙:", [i for i in range(len(RULES)) if i not in used])</span>
+<span class="ln">assert 4 not in used</span>
+<span class="ln"> </span>
+<span class="ln">fixed = [RULES[4]] + RULES[:4]                           # 차단 규칙을 맨 위로</span>
+<span class="ln">second = evaluate("\n차단 규칙을 맨 위로 옮긴 순서", fixed)</span>
+<span class="ln">changed = [i for i in range(len(PACKETS)) if first[i] != second[i]]</span>
+<span class="ln">print("  판정이 바뀐 패킷 번호:", changed)</span>
+<span class="ln">assert changed == [4] and second[4] == "거부"</span>
+<span class="ln">assert decide(fixed, PACKETS[5]) == ("거부", "기본")     # 기본 거부: 열어 준 것만 통과</span>
+<span class="ln">print(f"PASS 패킷 8개 중 허용 {first.count('허용')}개 -&gt; 규칙 순서를 고치면 {second.count('허용')}개, 바뀐 패킷은 4번")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">원래 순서
+  프로토콜 출발지        목적지          포트  규칙  판정
+  tcp      192.0.2.10    203.0.113.10    443  0     허용
+  tcp      198.51.100.7  203.0.113.20     22  1     허용
+  tcp      192.0.2.10    203.0.113.20     22  2     거부
+  udp      203.0.113.20  192.0.2.53       53  3     허용
+  tcp      192.0.2.66    203.0.113.10    443  0     허용
+  tcp      192.0.2.10    203.0.113.10     80  기본    거부
+  udp      192.0.2.10    203.0.113.20     53  기본    거부
+  tcp      192.0.2.66    203.0.113.20     22  2     거부
+  한 번도 선택되지 않은 규칙: [4]
 
-<h2>따라 하기 · 30분</h2>
+차단 규칙을 맨 위로 옮긴 순서
+  프로토콜 출발지        목적지          포트  규칙  판정
+  tcp      192.0.2.10    203.0.113.10    443  1     허용
+  tcp      198.51.100.7  203.0.113.20     22  2     허용
+  tcp      192.0.2.10    203.0.113.20     22  3     거부
+  udp      203.0.113.20  192.0.2.53       53  4     허용
+  tcp      192.0.2.66    203.0.113.10    443  0     거부
+  tcp      192.0.2.10    203.0.113.10     80  기본    거부
+  udp      192.0.2.10    203.0.113.20     53  기본    거부
+  tcp      192.0.2.66    203.0.113.20     22  0     거부
+  판정이 바뀐 패킷 번호: [4]
+PASS 패킷 8개 중 허용 4개 -&gt; 규칙 순서를 고치면 3개, 바뀐 패킷은 4번</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>규칙 표를 종이에 옮기고 패킷 8개를 위에서부터 견주어 적용되는 규칙 번호와 판정을 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "원래 순서" 표와 대조하고, "차단 규칙을 맨 위로 옮긴 순서"에서 무엇이 바뀌었는지 확인한다. 패킷은 프로그램 안의 튜플이며 실제 통신은 일어나지 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>웹 서버의 tcp 80도 열어야 한다. 규칙 하나를 추가해 192.0.2.10 → 203.0.113.10:80 이 허용되게 하되, 192.0.2.66 은 여전히 거부되는 위치에 넣는다. 고친 규칙 표와 판정 표를 기록한다.</li>
 <li>규칙 2(그 밖의 SSH 거부)를 지우고 다시 평가한다. 판정이 바뀌는 패킷이 있는지, 적용된 규칙 번호는 어떻게 달라지는지 기록한다. 판정이 같은데도 이 규칙을 남겨 둘 이유가 있는지 의견을 적는다.</li>
 <li>서버 대역에서 나간 DNS 질의(패킷 3)의 응답 <code>("udp", "192.0.2.53", "203.0.113.20", 53)</code>이 어떻게 판정되는지 확인한다(모형은 포트를 하나만 다루므로 응답도 포트 53으로 적는다). 나간 질의의 (프로토콜, 상대 주소, 내 주소)를 집합에 기억했다가 그 응답만 허용하는 상태 기반 검사를 <code>decide</code> 앞에 추가한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 판정은 허용, 허용, 거부, 허용, 허용, 거부, 거부, 거부이고, 차단 규칙을 맨 위로 옮기면 패킷 4만 거부로 바뀌어 허용이 4개에서 3개가 된다. 과제 1의 새 규칙은 차단 규칙 아래 어디에 두어도 되지만, 차단 규칙이 맨 위에 있어야 192.0.2.66 이 계속 거부된다. 과제 2에서 판정은 여덟 개 모두 그대로다. 관리망 밖에서 온 SSH는 기본 거부에 걸리고, 192.0.2.66 의 SSH는 차단 규칙에 걸린다. 다만 명시적인 거부 규칙은 의도를 문서로 남기고, 나중에 누가 아래에 넓은 허용 규칙을 추가해도 SSH가 열리지 않게 지켜 준다. 과제 3의 응답은 상태 없는 필터에서 기본 거부다. 그렇다고 "밖에서 오는 udp 53 허용" 규칙을 넣으면 응답이 아닌 패킷까지 들어온다. 연결을 기억하는 상태 기반 검사가 필요한 이유다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 규칙 표와 판정 표, 과제 3의 코드와 시험 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="웹 보안">← 14주차</a><a href="../week16/session2_lab.html" title="사고 대응과 법·윤리, 총정리">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

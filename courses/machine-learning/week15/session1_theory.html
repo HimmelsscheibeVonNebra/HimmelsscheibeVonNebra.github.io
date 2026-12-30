@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 · 모형 구축 절차와 책임 있는 사용 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 모형 구축 절차와 책임 있는 사용 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>15주차 · 모형 구축 절차와 책임 있는 사용</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 문제 정의에서 배포까지의 작업 순서, 데이터 누수, 자료와 모형의 편향, 집단별 지표, 문서화</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="잘못된 순서 — 전체로 특징 선택 뒤 분할 · 겉보기 성능 — 교차검증 정확도 0.75 · 바른 순서 — 겹 안에서 선택하면 0.50"><figcaption>검증에 쓸 자료가 학습 단계에 조금이라도 섞이면 쓸모없는 특징으로도 높은 점수가 나옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>모형을 만드는 작업 순서를 적고 각 단계에서 어느 자료를 쓸 수 있는지 구분한다.</li>
-<li>데이터 누수가 생기는 대표적인 경우를 들고 실험으로 그 효과를 보인다.</li>
-<li>전체 지표와 집단별 지표를 함께 계산해 차이를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 작업 순서와 데이터 누수</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="깊은 신경망의 학습과 CNN·순차 모형">← 14주차</a><a href="../week16/session1_theory.html" title="종합 복습과 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>모형 구축 절차와 책임 있는 사용</h1>
+    <div class="lead"><p><strong>범위</strong> — 문제 정의에서 배포까지의 작업 순서, 데이터 누수, 자료와 모형의 편향, 집단별 지표, 문서화</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>모형을 만드는 작업 순서를 적고 각 단계에서 어느 자료를 쓸 수 있는지 구분한다.</li>
+        <li>데이터 누수가 생기는 대표적인 경우를 들고 실험으로 그 효과를 보인다.</li>
+        <li>전체 지표와 집단별 지표를 함께 계산해 차이를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="잘못된 순서 — 전체로 특징 선택 뒤 분할 → 겉보기 성능 — 교차검증 정확도 0.75 → 바른 순서 — 겹 안에서 선택하면 0.50" loading="lazy">
+      <figcaption>검증에 쓸 자료가 학습 단계에 조금이라도 섞이면 쓸모없는 특징으로도 높은 점수가 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 모형 구축 절차와 책임 있는 사용" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-작업-순서와-데이터-누수">이론 1교시 · 작업 순서와 데이터 누수</h2>
 <p>모형 하나를 만드는 일은 알고리즘을 고르는 것보다 넓다. 순서는 대체로 다음과 같다.</p>
 <ol>
 <li>문제와 지표를 정한다. 무엇을 예측하고, 틀렸을 때 어떤 오류가 더 비싼지(5주차).</li>
@@ -31,7 +81,7 @@
 <li>결과와 한계를 문서로 남기고, 쓰는 동안 자료가 달라지는지 지켜본다.</li>
 </ol>
 <p>데이터 누수는 예측할 때 쓸 수 없는 정보가 학습에 흘러드는 것이다. 흔한 경우가 셋 있다. 첫째, 전처리를 나누기 전에 하는 것이다. 표준화의 평균·표준편차, 12주차의 주성분, 특징 선택을 전체 자료로 구하면 검증·시험 자료의 정보가 섞인다. 이런 계산은 모두 학습 쪽에서만 하고, 교차검증에서는 겹마다 다시 한다. 둘째, 정답의 결과로 생긴 특징을 쓰는 것이다. 진단을 예측하는데 진단 뒤에 내려진 처방이 특징에 들어 있는 경우다. 셋째, 같은 대상의 자료가 학습과 시험 양쪽에 들어가는 것이다. 한 사람의 여러 기록, 중복된 행이 그렇다. 누수가 있으면 평가 점수는 높은데 실제로 쓰면 그만큼 나오지 않는다. 점수가 믿기 어려울 만큼 좋으면 먼저 누수를 의심한다. 시험 집합을 여러 번 보며 설정을 고치는 것도 같은 문제를 만든다.</p>
-<h2>이론 2교시 · 편향, 집단별 지표, 문서화</h2>
+<h2 id="이론-2교시-편향-집단별-지표-문서화">이론 2교시 · 편향, 집단별 지표, 문서화</h2>
 <p>모형은 자료에 있는 것을 배운다. 자료가 어떤 집단을 적게 담았거나, 과거의 판단이 한쪽에 불리했거나, 정답을 재는 방식이 집단마다 달랐다면 모형도 그것을 그대로 따른다. 전체 정확도는 이런 차이를 가린다. 그래서 지표를 집단별로 나누어 본다.</p>
 <ul>
 <li>양성 예측 비율: 집단별로 양성 판정을 받은 비율</li>
@@ -40,14 +90,33 @@
 </ul>
 <p>어떤 차이를 줄여야 하는지는 쓰임새에 달려 있고 수식이 정해 주지 않는다. 또 집단마다 실제 양성의 비율이 다르면 이 지표들의 격차를 한꺼번에 없앨 수는 없다. 한쪽을 맞추면 다른 쪽이 벌어지는 것을 실습에서 확인한다. 민감한 속성을 특징에서 빼는 것만으로는 해결되지 않는다. 다른 특징들이 그 속성을 대신 알려 주는 경우가 많기 때문이다.</p>
 <p>문서화는 모형을 쓰는 사람이 판단할 근거를 남기는 일이다. 자료에 대해서는 출처, 수집 시기와 방법, 포함된 집단, 알려진 결함을 적는다. 모형에 대해서는 의도한 용도와 쓰면 안 되는 용도, 학습·평가 자료, 전체와 집단별 지표, 알려진 한계를 적는다(모델 카드). 실험은 난수 시드와 설정을 기록해 다시 돌릴 수 있게 한다. 예측이 사람에게 영향을 주는 곳에서는 사람이 결과를 확인하고 이의를 제기할 길을 둔다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>누수 실험: 표본 40개, 정답은 0 과 1 이 반반, 특징 200개는 정답과 무관한 동전 던지기다. 어떤 모형이든 참 정확도는 0.5 다.</li>
 <li>잘못된 순서: 전체 40개에서 정답과 가장 잘 맞는 특징을 고르면 35번 특징이 30개(0.750)와 맞는다. 이 특징으로 5-겹 교차검증을 하면 겹별 정확도가 0.625, 0.875, 0.750, 0.875, 0.625 로 평균 0.750 이다. 특징 200개 가운데 우연히 잘 맞는 것이 하나쯤 있기 마련이고, 그 우연을 검증 자료까지 보고 골랐기 때문이다.</li>
 <li>바른 순서: 겹마다 학습 쪽 32개로 특징을 고르면 겹별 정확도가 0.375, 0.500, 0.750, 0.250, 0.625 로 평균 0.500 이다.</li>
 <li>집단별 지표: 집단 "가" 는 TP 8, FN 2, FP 2, TN 8, 집단 "나" 는 TP 4, FN 6, FP 2, TN 8. 전체 정확도는 <code>28/40 = 0.70</code> 이다. TPR 은 "가" 0.80, "나" 0.40 으로 격차가 0.40 이고, FPR 은 둘 다 0.20 이다. 양성 예측 비율은 0.50 과 0.30 이다.</li>
 </ol>
-<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-작업-순서와-데이터-누수">이론 1교시 · 작업 순서와 데이터 누수</a></li><li><a href="#이론-2교시-편향-집단별-지표-문서화">이론 2교시 · 편향, 집단별 지표, 문서화</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="깊은 신경망의 학습과 CNN·순차 모형">← 14주차</a><a href="../week16/session1_theory.html" title="종합 복습과 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

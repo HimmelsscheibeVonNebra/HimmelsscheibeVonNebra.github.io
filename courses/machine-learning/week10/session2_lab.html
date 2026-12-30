@@ -1,47 +1,229 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 서포트 벡터 머신과 마진 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 서포트 벡터 머신과 마진 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 서포트 벡터 머신과 마진</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="앙상블: 배깅, 랜덤 포레스트, 부스팅">← 9주차</a><a href="../week11/session2_lab.html" title="군집화: k-평균과 계층적 군집화">11주차 →</a></nav>
+    </div>
+    <h1>서포트 벡터 머신과 마진</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 · 서포트 벡터 머신: 마진, 힌지 손실의 부분경사 하강, 커널 계산</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">64줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · 서포트 벡터 머신: 마진, 힌지 손실의 부분경사 하강, 커널 계산</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">POS = [(3.0, 3.0), (4.0, 3.0), (3.0, 5.0), (5.0, 2.0)]    # y = +1</span>
+<span class="ln">NEG = [(1.0, 1.0), (0.0, 1.0), (1.0, 0.0), (0.0, 0.0), (-1.0, 2.0)]   # y = −1</span>
+<span class="ln">DATA = [(p, 1) for p in POS] + [(p, -1) for p in NEG]</span>
+<span class="ln">LAM, STEPS = 0.01, 20000</span>
+<span class="ln">n = len(DATA)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def f(w, b, x):</span>
+<span class="ln">    return w[0] * x[0] + w[1] * x[1] + b</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def objective(w, b):                 # J = (λ/2)·‖w‖² + (1/n) Σ max(0, 1 − y·(w·x + b))</span>
+<span class="ln">    return LAM / 2 * (w[0] ** 2 + w[1] ** 2) + sum(max(0.0, 1 - y * f(w, b, x)) for x, y in DATA) / n</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># 1) 손으로 구한 최대 마진 해: 가장 가까운 두 점 (1,1) 과 (3,3) 이 서포트 벡터</span>
+<span class="ln">w_star, b_star = (0.5, 0.5), -2.0</span>
+<span class="ln">print("점           y   y·(w·x+b)   초평면까지 거리")</span>
+<span class="ln">norm = math.hypot(*w_star)</span>
+<span class="ln">for x, y in DATA:</span>
+<span class="ln">    m = y * f(w_star, b_star, x)</span>
+<span class="ln">    print(f"{str(x):&lt;12} {y:+d} {m:8.2f} {m / norm:12.3f}" + ("   &lt;- 서포트 벡터" if abs(m - 1) &lt; 1e-9 else ""))</span>
+<span class="ln">margins = [y * f(w_star, b_star, x) for x, y in DATA]</span>
+<span class="ln">print(f"‖w‖ = {norm:.4f}, 마진 폭 2/‖w‖ = {2 / norm:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln"># 2) 부분경사 하강: 마진이 1 보다 작은 점만 기울기에 −y·x 를 보탠다</span>
+<span class="ln">w, b = [0.0, 0.0], 0.0</span>
+<span class="ln">print("  반복     w1      w2       b      목적함수")</span>
+<span class="ln">for t in range(1, STEPS + 1):</span>
+<span class="ln">    eta = 1 / (1 + 0.01 * t)                              # 점점 줄어드는 학습률</span>
+<span class="ln">    gw, gb = [LAM * w[0], LAM * w[1]], 0.0</span>
+<span class="ln">    for x, y in DATA:</span>
+<span class="ln">        if y * f(w, b, x) &lt; 1:</span>
+<span class="ln">            gw[0] -= y * x[0] / n</span>
+<span class="ln">            gw[1] -= y * x[1] / n</span>
+<span class="ln">            gb -= y / n</span>
+<span class="ln">    w, b = [w[0] - eta * gw[0], w[1] - eta * gw[1]], b - eta * gb</span>
+<span class="ln">    if t in (1, 10, 100, 1000, STEPS):</span>
+<span class="ln">        print(f"{t:6d} {w[0]:7.3f} {w[1]:7.3f} {b:7.3f} {objective(w, b):10.5f}")</span>
+<span class="ln">print(f"손으로 구한 해의 목적함수 {objective(w_star, b_star):.5f}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># 3) 커널: 2차 다항 커널 (1 + x·z)² 은 6차원 특징 φ 의 내적과 같다</span>
+<span class="ln">def phi(x):</span>
+<span class="ln">    r = math.sqrt(2)</span>
+<span class="ln">    return (1.0, r * x[0], r * x[1], x[0] ** 2, x[1] ** 2, r * x[0] * x[1])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">x, z = (3.0, 5.0), (-1.0, 2.0)</span>
+<span class="ln">k_direct = (1 + x[0] * z[0] + x[1] * z[1]) ** 2</span>
+<span class="ln">k_phi = sum(a * c for a, c in zip(phi(x), phi(z)))</span>
+<span class="ln">print(f"K(x,z) = (1 + x·z)² = {k_direct:.1f},  φ(x)·φ(z) = {k_phi:.1f}")</span>
+<span class="ln">xor = [((-1, -1), -1), ((-1, 1), 1), ((1, -1), 1), ((1, 1), -1)]</span>
+<span class="ln">print("XOR 은 특징 x1·x2 하나로 갈린다:", [(p, -p[0] * p[1]) for p, _ in xor])</span>
+<span class="ln"> </span>
+<span class="ln">assert min(margins) == 1.0 and sum(abs(m - 1) &lt; 1e-9 for m in margins) == 2</span>
+<span class="ln">assert abs(2 / norm - math.dist((1, 1), (3, 3))) &lt; 1e-12  # 마진 폭 = 두 서포트 벡터 사이 거리 2√2</span>
+<span class="ln">assert abs(w[0] - 0.5) &lt; 0.02 and abs(w[1] - 0.5) &lt; 0.02 and abs(b + 2) &lt; 0.05</span>
+<span class="ln">assert all(y * f(w, b, p) &gt; 0 for p, y in DATA) and abs(k_direct - k_phi) &lt; 1e-9</span>
+<span class="ln">assert all(-p[0] * p[1] == y for p, y in xor)</span>
+<span class="ln">print(f"PASS 최대 마진 해 w={w_star}, b={b_star:g}, 마진 폭 {2 / norm:.3f}; 부분경사 하강 결과 w=({w[0]:.2f},{w[1]:.2f}), b={b:.2f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">점           y   y·(w·x+b)   초평면까지 거리
+(3.0, 3.0)   +1     1.00        1.414   &lt;- 서포트 벡터
+(4.0, 3.0)   +1     1.50        2.121
+(3.0, 5.0)   +1     2.00        2.828
+(5.0, 2.0)   +1     1.50        2.121
+(1.0, 1.0)   -1     1.00        1.414   &lt;- 서포트 벡터
+(0.0, 1.0)   -1     1.50        2.121
+(1.0, 0.0)   -1     1.50        2.121
+(0.0, 0.0)   -1     2.00        2.828
+(-1.0, 2.0)  -1     1.50        2.121
+‖w‖ = 0.7071, 마진 폭 2/‖w‖ = 2.8284
+  반복     w1      w2       b      목적함수
+     1   1.540   0.990  -0.110    1.12237
+    10   0.808   0.303  -2.137    0.00372
+   100   0.722   0.444  -2.379    0.00360
+  1000   0.556   0.505  -2.157    0.00282
+ 20000   0.502   0.500  -2.006    0.00251
+손으로 구한 해의 목적함수 0.00250
+K(x,z) = (1 + x·z)² = 64.0,  φ(x)·φ(z) = 64.0
+XOR 은 특징 x1·x2 하나로 갈린다: [((-1, -1), -1), ((-1, 1), 1), ((1, -1), 1), ((1, 1), -1)]
+PASS 최대 마진 해 w=(0.5, 0.5), b=-2, 마진 폭 2.828; 부분경사 하강 결과 w=(0.50,0.50), b=-2.01</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>9개의 점을 모눈종이에 찍고 직선 <code>x1 + x2 = 4</code> 와 양쪽 마진선 <code>x1 + x2 = 2</code>, <code>x1 + x2 = 6</code> 을 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 점마다의 <code>y·(w·x + b)</code> 와 거리를 비교한다. 이어지는 표는 <code>w = 0</code>, <code>b = 0</code> 에서 시작한 부분경사 하강이 손으로 구한 해에 가까워지는 과정이다. 20000번 뒤 <code>w = (0.502, 0.500)</code>, <code>b = −2.006</code> 이고 목적함수 0.00251 은 손으로 구한 해의 0.00250 과 거의 같다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>양성에 <code>(2, 2)</code> 를 추가한다. 새 서포트 벡터와 최대 마진 해를 손으로 구해 <code>w_star</code>, <code>b_star</code> 를 고치고, 부분경사 하강의 결과와 맞는지 확인한다.</li>
 <li>원래 자료에서 <code>LAM</code> 을 0.1 과 1.0 으로 바꿔 20000번 뒤의 <code>w</code>, <code>b</code> 와 마진 폭 <code>2/‖w‖</code> 를 기록한다. <code>λ</code> 가 커지면 무엇이 달라지는지 적는다. 수렴값을 검사하는 <code>assert</code> 는 지운다.</li>
 <li>음성에 <code>(3.5, 3.5)</code> 를 추가한다(양성 무리 안의 잡음). 직선으로 갈리지 않는 자료에서 부분경사 하강이 내놓는 <code>w</code>, <code>b</code> 를 기록하고, 마진을 어긴 점이 어느 것인지 <code>y·(w·x + b)</code> 로 찾는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>(2, 2)</code> 를 넣으면 가장 가까운 쌍이 <code>(1,1)</code> 과 <code>(2,2)</code> 가 된다. <code>w = (1, 1)</code>, <code>b = −3</code>, 마진 폭 <code>2/√2 = 1.4142</code> 이고, 부분경사 하강은 <code>w = (1.002, 1.000)</code>, <code>b = −3.004</code> 로 간다. 점 하나가 경계 근처에 들어오자 마진이 절반이 되었다.</p>
 <p><code>λ = 0.1</code> 에서는 <code>w = (0.501, 0.501)</code>, <code>b = −2.004</code> 로 거의 같다. <code>λ = 1.0</code> 에서는 <code>w = (0.335, 0.332)</code>, <code>b = −1.337</code>, 마진 폭 약 4.24 다. <code>‖w‖</code> 를 줄이는 쪽이 더 중요해져서, 서포트 벡터였던 두 점이 마진 안으로 들어오는 것(힌지 손실이 0 이 아닌 것)을 감수하고 마진을 넓힌다. 목적함수는 0.18530 으로, 손으로 구한 해를 같은 식에 넣은 0.25 보다 작다.</p>
 <p>잡음 점을 넣으면 <code>w = (0.502, 0.252)</code>, <code>b = −1.754</code> 가 된다. <code>(3.5, 3.5)</code> 는 <code>y·(w·x + b) = −0.885</code> 로 경계의 틀린 쪽에 있고, <code>(3,3)</code> 은 0.508 로 옳은 쪽이지만 마진 안에 있다. <code>(3.5, 3.5)</code> 는 양성 세 점 <code>(3,3)</code>, <code>(4,3)</code>, <code>(3,5)</code> 가 만드는 삼각형 안에 있어서 어떤 직선으로도 갈리지 않는다. 소프트 마진은 이 두 점의 벌점을 받아들이고 경계를 정한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>마진선을 그린 그림, <code>(2, 2)</code> 를 넣은 뒤의 손 계산, <code>λ</code> 별 결과표, 잡음 점을 넣은 실행 기록을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="앙상블: 배깅, 랜덤 포레스트, 부스팅">← 9주차</a><a href="../week11/session2_lab.html" title="군집화: k-평균과 계층적 군집화">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

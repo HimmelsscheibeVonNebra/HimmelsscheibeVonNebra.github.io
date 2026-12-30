@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 레시피: SRC_URI, 체크섬, 작업 디렉터리 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="BitBake 문법과 변수 연산자">← 3주차</a><a href="../week05/session2_lab.html" title="태스크와 태스크 의존성">5주차 →</a></nav>
+    </div>
+    <h1>레시피: SRC_URI, 체크섬, 작업 디렉터리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차: 레시피 해석기 — 파일 이름에서 PN·PV 를 얻고, SRC_URI 를 분류하고, 체크섬과 작업 디렉터리를 구한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차: 레시피 해석기 — 파일 이름에서 PN·PV 를 얻고, SRC_URI 를 분류하고, 체크섬과 작업 디렉터리를 구한다</span>
+<span class="ln">import hashlib</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">FILENAME = "hello_1.0.bb"</span>
+<span class="ln">TARBALL = b"hello-1.0 source archive\n"            # 내려받은 파일의 내용이라고 본다</span>
+<span class="ln">RECIPE = '''</span>
+<span class="ln">SUMMARY = "인사말을 출력하는 예제"</span>
+<span class="ln">LICENSE = "MIT"</span>
+<span class="ln">SRC_URI = "https://example.com/releases/hello-${PV}.tar.gz \\</span>
+<span class="ln">           file://0001-fix-greeting.patch \\</span>
+<span class="ln">           file://hello.conf"</span>
+<span class="ln">SRC_URI[sha256sum] = "5f6985d422ef602dd00d94be19403a8d14f3202d4e9d9513a17f188daedb5a4b"</span>
+<span class="ln">DEPENDS = "zlib"</span>
+<span class="ln">'''</span>
+<span class="ln">BASE = {"TMPDIR": "/build/tmp", "MULTIMACH_TARGET_SYS": "core2-64-poky-linux",</span>
+<span class="ln">        "WORKDIR": "${TMPDIR}/work/${MULTIMACH_TARGET_SYS}/${PN}/${PV}", "BP": "${PN}-${PV}",</span>
+<span class="ln">        "UNPACKDIR": "${WORKDIR}/sources", "S": "${UNPACKDIR}/${BP}", "B": "${S}", "D": "${WORKDIR}/image",</span>
+<span class="ln">        "T": "${WORKDIR}/temp"}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def parse(filename, text):</span>
+<span class="ln">    d = dict(BASE)</span>
+<span class="ln">    d["PN"], d["PV"] = filename.removesuffix(".bb").split("_")          # 이름_버전.bb</span>
+<span class="ln">    for var, flag, value in re.findall(r'^(\w+)(?:\[(\w+)\])?\s*=\s*"(.*?)"$', text.replace("\\\n", " "), re.M):</span>
+<span class="ln">        d[f"{var}[{flag}]" if flag else var] = " ".join(value.split())</span>
+<span class="ln">    return d</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def expand(d, name):</span>
+<span class="ln">    text = d[name]</span>
+<span class="ln">    while "${" in text:</span>
+<span class="ln">        text = re.sub(r"\$\{(\w+)\}", lambda m: d[m.group(1)], text)</span>
+<span class="ln">    return text</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def classify(uri):</span>
+<span class="ln">    """SRC_URI 한 항목을 어느 태스크가 어떻게 다루는가."""</span>
+<span class="ln">    scheme, rest = uri.split("://", 1)</span>
+<span class="ln">    if scheme == "file":</span>
+<span class="ln">        return "do_patch 가 적용" if rest.endswith((".patch", ".diff")) else "do_unpack 이 복사"</span>
+<span class="ln">    return "SRCREV 로 고정" if scheme == "git" else "체크섬 검사 뒤 do_unpack 이 풀기"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def do_fetch(d, data):</span>
+<span class="ln">    actual = hashlib.sha256(data).hexdigest()</span>
+<span class="ln">    return actual == d["SRC_URI[sha256sum]"], actual</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">d = parse(FILENAME, RECIPE)</span>
+<span class="ln">print(f"PN={d['PN']}  PV={d['PV']}  LICENSE={d['LICENSE']}  DEPENDS={d['DEPENDS']}")</span>
+<span class="ln">kinds = {}</span>
+<span class="ln">for uri in expand(d, "SRC_URI").split():</span>
+<span class="ln">    kinds[uri] = classify(uri)</span>
+<span class="ln">    print(f"  {uri:48} {kinds[uri]}")</span>
+<span class="ln">for name in ("WORKDIR", "S", "B", "D", "T"):</span>
+<span class="ln">    print(f"  {name:8} = {expand(d, name)}")</span>
+<span class="ln">ok, digest = do_fetch(d, TARBALL)</span>
+<span class="ln">bad, other = do_fetch(d, TARBALL + b"!")</span>
+<span class="ln">print(f"do_fetch 원본   : sha256 {digest[:12]}… 일치={ok}")</span>
+<span class="ln">print(f"do_fetch 변조본 : sha256 {other[:12]}… 일치={bad}")</span>
+<span class="ln"> </span>
+<span class="ln">assert (d["PN"], d["PV"]) == ("hello", "1.0")</span>
+<span class="ln">assert list(kinds) == ["https://example.com/releases/hello-1.0.tar.gz", "file://0001-fix-greeting.patch", "file://hello.conf"]</span>
+<span class="ln">assert list(kinds.values()) == ["체크섬 검사 뒤 do_unpack 이 풀기", "do_patch 가 적용", "do_unpack 이 복사"]</span>
+<span class="ln">assert expand(d, "S") == "/build/tmp/work/core2-64-poky-linux/hello/1.0/sources/hello-1.0"</span>
+<span class="ln">assert expand(d, "D") == "/build/tmp/work/core2-64-poky-linux/hello/1.0/image"</span>
+<span class="ln">assert ok and not bad and classify("git://git.example.com/hello.git;protocol=https;branch=main") == "SRCREV 로 고정"</span>
+<span class="ln">print("PASS hello_1.0.bb -&gt; PN=hello, PV=1.0, S 는 …/hello/1.0/sources/hello-1.0, 1바이트만 달라도 do_fetch 가 실패한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">PN=hello  PV=1.0  LICENSE=MIT  DEPENDS=zlib
+  https://example.com/releases/hello-1.0.tar.gz    체크섬 검사 뒤 do_unpack 이 풀기
+  file://0001-fix-greeting.patch                   do_patch 가 적용
+  file://hello.conf                                do_unpack 이 복사
+  WORKDIR  = /build/tmp/work/core2-64-poky-linux/hello/1.0
+  S        = /build/tmp/work/core2-64-poky-linux/hello/1.0/sources/hello-1.0
+  B        = /build/tmp/work/core2-64-poky-linux/hello/1.0/sources/hello-1.0
+  D        = /build/tmp/work/core2-64-poky-linux/hello/1.0/image
+  T        = /build/tmp/work/core2-64-poky-linux/hello/1.0/temp
+do_fetch 원본   : sha256 5f6985d422ef… 일치=True
+do_fetch 변조본 : sha256 988bc9755c84… 일치=False
+PASS hello_1.0.bb -&gt; PN=hello, PV=1.0, S 는 …/hello/1.0/sources/hello-1.0, 1바이트만 달라도 do_fetch 가 실패한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>lab.py</code>의 <code>RECIPE</code> 문자열과 <code>FILENAME</code>을 읽고 <code>PN</code>, <code>PV</code>, 확장된 <code>SRC_URI</code>, <code>S</code>와 <code>D</code>의 경로를 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 분류 결과, 경로, 체크섬 검사 결과와 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 <code>변수 = "값"</code>과 <code>변수[플래그] = "값"</code> 꼴의 줄만 읽고, 내려받기는 <code>TARBALL</code> 상수로 대신한다. 실제 BitBake는 셸·파이썬 함수, <code>inherit</code>, 연산자 전부를 해석하고 미러와 <code>DL_DIR</code>의 캐시도 쓴다. 리눅스 PC가 있으면 6주차에 만들 레이어에 같은 레시피를 두고 아래처럼 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">bitbake -c fetch hello        # 체크섬이 틀리면 올바른 값을 오류 메시지가 알려 준다
+bitbake -e hello | grep -E '^(PN|PV|WORKDIR|S|B|D)='
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>FILENAME</code>을 <code>hello_2.1.bb</code>로 바꾸고 <code>SRC_URI</code>의 첫 항목, <code>WORKDIR</code>, <code>S</code>를 기록한다. 레시피 본문을 고치지 않았는데 바뀐 것과 그대로인 것을 나눈다.</li>
+<li><code>TARBALL</code>을 <code>b"hello-1.0 source archive v2\n"</code>로 바꿔 <code>do_fetch</code>가 실패하는 것을 확인하고, 통과하도록 레시피의 체크섬을 고친다.</li>
+<li><code>RECIPE</code>에 <code>SRCREV = "…"</code> 줄과 <code>git://</code> 항목을 넣고, <code>parse()</code>가 <code>git://</code> 항목이 있는데 <code>SRCREV</code>가 없으면 <code>ValueError</code>를 내도록 고친다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 첫 항목은 <code>https://example.com/releases/hello-2.1.tar.gz</code>, <code>WORKDIR</code>은 <code>/build/tmp/work/core2-64-poky-linux/hello/2.1</code>, <code>S</code>는 그 아래 <code>sources/hello-2.1</code>이 된다. <code>${PV}</code>를 쓴 곳은 파일 이름만 바꿔도 따라 바뀐다. 버전을 올릴 때 레시피 파일 이름을 바꾸는 것으로 끝나게 하려는 것이다. 바뀌지 않는 것은 체크섬이다. 새 버전의 압축 파일은 내용이 다르므로 체크섬을 새로 적어야 한다. 2번의 새 값은 <code>372b662f51308c6e7132af26bd04816b14cc0de31e677c3881f95934cffb24f5</code>다. 실제 작업에서도 체크섬을 틀리게 둔 채 <code>bitbake -c fetch</code>를 돌려 오류 메시지가 알려 주는 값을 옮겨 적는다. 다만 그 값이 "내가 받으려던 그 파일"의 것인지는 상위 프로젝트가 공개한 체크섬과 대조해야 한다. 3번은 <code>git://</code> 항목이 어느 커밋인지 고정하지 않으면 빌드할 때마다 결과가 달라질 수 있다는 점을 코드로 막는 것이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 변수표, 과제 2의 고친 레시피, 과제 3의 코드와 실행 결과를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="BitBake 문법과 변수 연산자">← 3주차</a><a href="../week05/session2_lab.html" title="태스크와 태스크 의존성">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

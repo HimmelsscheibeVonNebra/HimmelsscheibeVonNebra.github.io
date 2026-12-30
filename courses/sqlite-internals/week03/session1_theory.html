@@ -1,32 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 쿼리 하나의 일생 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 쿼리 하나의 일생 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 쿼리 하나의 일생</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/shell.c.in</code>의 <code>shell_exec</code>, <code>src/prepare.c</code>의 <code>sqlite3_prepare_v2</code>·<code>sqlite3LockAndPrepare</code>·<code>sqlite3Prepare</code>, <code>src/vdbeapi.c</code>의 <code>sqlite3_step</code>, <code>src/vdbe.c</code>의 <code>sqlite3VdbeExec</code>(문턱까지), <code>src/vdbeaux.c</code>의 serial type 주석</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="쿼리 — SELECT b FROM t WHERE a=2 · 리프 셀 — 08 02 03 00 17 &#x27;world&#x27; · 결과 — b = &#x27;world&#x27;"><figcaption>텍스트로 시작한 쿼리는 계층을 내려가 리프 셀의 레코드에 닿고, 거기서 꺼낸 값이 결과 행으로 올라옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>예시 쿼리 <code>SELECT b FROM t WHERE a = 2</code>가 지나는 단계를 텍스트 → 토큰 → 트리 → 바이트코드 → 커서 → 페이지 → 파일 순서로 설명한다.</li>
-<li>prepare와 step의 호출 스택을 함수 이름으로 적는다.</li>
-<li>테이블 리프 셀의 바이트를 페이로드 길이, rowid, 레코드로 나누어 해독한다.</li>
-</ul>
-<h2>이론 1교시 · 컴파일하고 실행한다</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>쿼리 하나의 일생</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="코드베이스 지도: 공개 API와 8계층">← 2주차</a><a href="../week04/session1_theory.html" title="토크나이저">4주차 →</a></nav>
+    </div>
+    <h1>쿼리 하나의 일생</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/shell.c.in</code>의 <code>shell_exec</code>, <code>src/prepare.c</code>의 <code>sqlite3_prepare_v2</code>·<code>sqlite3LockAndPrepare</code>·<code>sqlite3Prepare</code>, <code>src/vdbeapi.c</code>의 <code>sqlite3_step</code>, <code>src/vdbe.c</code>의 <code>sqlite3VdbeExec</code>(문턱까지), <code>src/vdbeaux.c</code>의 serial type 주석</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>예시 쿼리 <code>SELECT b FROM t WHERE a = 2</code>가 지나는 단계를 텍스트 → 토큰 → 트리 → 바이트코드 → 커서 → 페이지 → 파일 순서로 설명한다.</li>
+        <li>prepare와 step의 호출 스택을 함수 이름으로 적는다.</li>
+        <li>테이블 리프 셀의 바이트를 페이로드 길이, rowid, 레코드로 나누어 해독한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="쿼리 — SELECT b FROM t WHERE a=2 → 리프 셀 — 08 02 03 00 17 &#x27;world&#x27; → 결과 — b = &#x27;world&#x27;" loading="lazy">
+      <figcaption>텍스트로 시작한 쿼리는 계층을 내려가 리프 셀의 레코드에 닿고, 거기서 꺼낸 값이 결과 행으로 올라옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 쿼리 하나의 일생" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-컴파일하고-실행한다">이론 1교시 · 컴파일하고 실행한다</h2>
 <p>15주 동안 쓰는 예시 쿼리는 <code>SELECT b FROM t WHERE a = 2</code>이고, 테이블은 <code>data/sample.db</code>의 <code>CREATE TABLE t(a INTEGER PRIMARY KEY, b TEXT)</code>다. SQLite는 SQL을 바로 실행하지 않고 먼저 바이트코드로 <strong>컴파일</strong>한 뒤 그것을 <strong>실행</strong>한다. 쉘은 특별한 존재가 아니라 공개 API의 사용자다. <code>shell_exec</code>가 <code>sqlite3_prepare_v2</code>와 <code>sqlite3_step</code>을 부른다.</p>
 <p>컴파일 쪽 호출은 <code>sqlite3_prepare_v2</code> → <code>sqlite3LockAndPrepare</code> → <code>sqlite3Prepare</code> → <code>sqlite3RunParser</code>로 내려간다. <code>sqlite3Prepare</code>는 <code>Parse</code> 객체를 준비하고 스키마가 메모리에 없으면 읽어 들인다. <code>sqlite3RunParser</code>는 토크나이저에서 토큰을 하나씩 받아 파서에 넣고, 파서의 규칙에 붙은 동작이 코드 생성기를 불러 명령어를 발행한다. 문장이 끝나면 <code>sqlite3FinishCoding</code>이 프로그램을 마무리한다. 산출물은 <code>sqlite3_stmt</code>, 곧 VDBE 프로그램이다.</p>
 <p>실행 쪽은 <code>sqlite3_step</code> → <code>sqlite3VdbeExec</code>다. <code>EXPLAIN</code>으로 본 예시 쿼리의 프로그램은 명령어 아홉 개다.</p>
 <pre><code>0 Init  1 OpenRead  2 Integer  3 SeekRowid  4 Column  5 ResultRow  6 Halt  7 Transaction  8 Goto
 </code></pre>
 <p><code>OpenRead</code>가 테이블 t의 루트 페이지(2번)에 커서를 열고, <code>SeekRowid</code>가 rowid 2인 행으로 커서를 옮기고, <code>Column</code>이 그 행의 컬럼 값을 레지스터에 싣고, <code>ResultRow</code>에서 <code>sqlite3_step</code>이 <code>SQLITE_ROW</code>로 돌아온다. 이 추적 경로가 4~12주의 목차다. 4~8주는 위에서 아래로, 9~12주는 아래에서 위로 같은 길을 다시 걷는다.</p>
-<h2>이론 2교시 · 여정의 끝: 셀과 레코드</h2>
+<h2 id="이론-2교시-여정의-끝-셀과-레코드">이론 2교시 · 여정의 끝: 셀과 레코드</h2>
 <p>커서가 가리키는 곳은 B-Tree 리프 페이지 안의 <strong>셀</strong>이다. 테이블 리프 셀은 varint 두 개로 시작한다. 첫째는 페이로드의 바이트 수, 둘째는 rowid다. 그 뒤에 페이로드, 곧 <strong>레코드</strong>가 온다.</p>
 <p>레코드는 헤더와 본문으로 나뉜다. 헤더는 헤더 자신의 길이를 적은 varint로 시작하고, 이어서 컬럼마다 serial type을 varint로 적는다. 본문에는 값들이 같은 순서로 붙는다. <code>src/vdbeaux.c</code> 주석의 표는 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -71,14 +120,33 @@
 </tbody>
 </table></div>
 <p>10과 11은 예약돼 있다. 값 0과 1은 본문을 쓰지 않고 type만으로 표현한다. <code>INTEGER PRIMARY KEY</code> 컬럼은 rowid의 별칭이므로 레코드에는 NULL(type 0)로 적히고, 값은 셀의 rowid에서 읽는다. <code>OP_Column</code>이 이 해독을 맡고, 값을 실제로 꺼내는 함수가 <code>sqlite3VdbeSerialGet</code>이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>sample.db</code> 2번 페이지에서 rowid 2의 셀은 <code>08 02 03 00 17 77 6f 72 6c 64</code>다. 페이로드 길이 8, rowid 2, 나머지 8바이트가 레코드다.</li>
 <li>레코드 <code>03 00 17 77 6f 72 6c 64</code>에서 헤더 길이는 3이고 serial type은 0과 23(<code>0x17</code>)이다. 23은 홀수이므로 텍스트이고 길이는 (23−13)/2=5다. 본문 5바이트가 <code>world</code>다.</li>
 <li>rowid 3의 셀은 페이로드 길이가 10이고 serial type이 27이다. (27−13)/2=7이므로 7글자 <code>dbeaver</code>다.</li>
 <li>값 <code>(NULL, 300, 1, 'ab')</code>를 레코드로 만들면 <code>05 00 02 09 11 01 2c 61 62</code>다. 300은 2바이트 정수(type 2), 1은 type 9로 본문이 없고, <code>'ab'</code>는 13+2×2=17(<code>0x11</code>)이다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-컴파일하고-실행한다">이론 1교시 · 컴파일하고 실행한다</a></li><li><a href="#이론-2교시-여정의-끝-셀과-레코드">이론 2교시 · 여정의 끝: 셀과 레코드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="코드베이스 지도: 공개 API와 8계층">← 2주차</a><a href="../week04/session1_theory.html" title="토크나이저">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

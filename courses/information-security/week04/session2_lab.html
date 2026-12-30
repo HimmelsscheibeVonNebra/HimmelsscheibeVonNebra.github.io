@@ -1,45 +1,214 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 실습 · 해시 함수 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 해시 함수 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>4주차 실습 · 해시 함수</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>해시 함수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="대칭 암호와 운용 모드">← 3주차</a><a href="../week05/session2_lab.html" title="메시지 인증 코드">5주차 →</a></nav>
+    </div>
+    <h1>해시 함수</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차 실습: 해시의 쇄도 효과와 생일 충돌</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">56줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 실습: 해시의 쇄도 효과와 생일 충돌</span>
+<span class="ln">import hashlib</span>
+<span class="ln"> </span>
+<span class="ln">MESSAGE = b"information security"</span>
+<span class="ln">BITS = 16            # 잘라 쓸 해시 길이(비트). 충돌 실험용</span>
+<span class="ln">TRIALS = 20</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def h(data):</span>
+<span class="ln">    return int.from_bytes(hashlib.sha256(data).digest(), "big")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def truncated(data, bits=BITS):</span>
+<span class="ln">    return h(data) &gt;&gt; (256 - bits)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># 1. 쇄도 효과: 입력 1비트를 뒤집으면 출력 256비트 중 몇 비트가 바뀌는가</span>
+<span class="ln">base = h(MESSAGE)</span>
+<span class="ln">distances = []</span>
+<span class="ln">for bit in range(len(MESSAGE) * 8):</span>
+<span class="ln">    flipped = bytearray(MESSAGE)</span>
+<span class="ln">    flipped[bit // 8] ^= 1 &lt;&lt; (bit % 8)</span>
+<span class="ln">    distances.append(bin(base ^ h(bytes(flipped))).count("1"))</span>
+<span class="ln">print("뒤집은 비트  바뀐 출력 비트")</span>
+<span class="ln">for bit in (0, 1, 2, 3):</span>
+<span class="ln">    print(f"{bit:&gt;8}     {distances[bit]}")</span>
+<span class="ln">mean = sum(distances) / len(distances)</span>
+<span class="ln">print(f"입력 비트 {len(distances)}개 평균 {mean:.1f} / 256, 최소 {min(distances)}, 최대 {max(distances)}")</span>
+<span class="ln">assert 120 &lt; mean &lt; 136 and min(distances) &gt; 90</span>
+<span class="ln"> </span>
+<span class="ln"># 2. 생일 충돌: 아무 두 입력이나 같은 해시가 되면 성공</span>
+<span class="ln">print(f"\n{BITS}비트 해시의 충돌 찾기")</span>
+<span class="ln">print("시도   첫 충돌까지 넣은 입력 수")</span>
+<span class="ln">counts = []</span>
+<span class="ln">for trial in range(TRIALS):</span>
+<span class="ln">    seen, i = {}, 0</span>
+<span class="ln">    while True:</span>
+<span class="ln">        t = truncated(f"t{trial}-m{i}".encode())</span>
+<span class="ln">        i += 1</span>
+<span class="ln">        if t in seen:</span>
+<span class="ln">            break</span>
+<span class="ln">        seen[t] = i</span>
+<span class="ln">    counts.append(i)</span>
+<span class="ln">    if trial &lt; 4:</span>
+<span class="ln">        print(f"{trial:&gt;3}    {i}")</span>
+<span class="ln">average = sum(counts) / TRIALS</span>
+<span class="ln">print(f"{TRIALS}회 평균 {average:.0f}개 (이론값 약 1.25 x 2^{BITS // 2} = {1.25 * 2 ** (BITS / 2):.0f})")</span>
+<span class="ln">assert 200 &lt; average &lt; 450</span>
+<span class="ln"> </span>
+<span class="ln"># 3. 역상: 정해진 해시값과 같아지는 입력 찾기</span>
+<span class="ln">target, tries = truncated(b"target"), 0</span>
+<span class="ln">while truncated(f"guess-{tries}".encode()) != target:</span>
+<span class="ln">    tries += 1</span>
+<span class="ln">print(f"정해진 값 {target:#06x}에 맞는 입력을 찾기까지 {tries + 1}번 (기대 횟수 2^{BITS} = {2 ** BITS})")</span>
+<span class="ln">assert tries + 1 &gt; 10 * average / 2</span>
+<span class="ln">print(f"PASS 쇄도 평균 {mean:.1f}비트, 충돌 평균 {average:.0f}개, 역상 {tries + 1}번")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">뒤집은 비트  바뀐 출력 비트
+       0     125
+       1     136
+       2     128
+       3     124
+입력 비트 160개 평균 128.4 / 256, 최소 109, 최대 160
 
-<h2>따라 하기 · 30분</h2>
+16비트 해시의 충돌 찾기
+시도   첫 충돌까지 넣은 입력 수
+  0    463
+  1    484
+  2    292
+  3    291
+20회 평균 285개 (이론값 약 1.25 x 2^8 = 320)
+정해진 값 0x34a0에 맞는 입력을 찾기까지 65877번 (기대 횟수 2^16 = 65536)
+PASS 쇄도 평균 128.4비트, 충돌 평균 285개, 역상 65877번</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>16비트 해시에서 충돌과 역상에 각각 몇 번쯤 걸릴지 먼저 계산해 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 쇄도 효과의 평균, 충돌까지의 입력 수, 역상까지의 시도 수를 예상과 비교한다. 충돌 실험은 표준 SHA-256의 앞 비트만 잘라 쓴 것이며, 잘라 내지 않은 SHA-256의 충돌을 찾는 것이 아니다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>BITS</code>를 12로 바꿔 충돌 평균과 역상 시도 수를 기록한다(범위를 검사하는 <code>assert</code>는 새 값에 맞게 고친다). 16비트 결과와 함께 표로 만들고 2^(n/2), 2^n 과 비교한다.</li>
 <li><code>MESSAGE</code>를 자기 이름으로 바꿔 쇄도 효과의 평균·최소·최대를 기록한다. 평균이 128 근처에 머무는 이유를 설명한다.</li>
 <li>생일 문제를 직접 계산한다. 365일 가운데 23명의 생일이 모두 다를 확률을 곱으로 구하는 코드를 세 줄로 추가하고, 충돌 확률이 처음으로 1/2를 넘는 인원을 찾는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 쇄도 평균 128.4비트, 16비트 충돌 평균 285개, 역상 65,877번이다. 과제 1에서 12비트는 충돌 평균 83개(이론값 80), 역상 3,309번(기댓값 4,096)이 나온다. 비트 수가 4 늘면 이론상 충돌 비용은 4배, 역상 비용은 16배가 되며 실험값도 그 근처다. 과제 3에서 23명이 모두 다를 확률은 약 0.493 이므로 충돌 확률은 약 0.507 이고, 22명에서는 아직 1/2에 못 미친다. 실험값은 시도마다 흩어지므로 평균과 이론값을 함께 적는다. 결론은 해시 길이를 정할 때 충돌 비용 2^(n/2) 를 기준으로 삼아야 한다는 것이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>12비트와 16비트의 비교 표, 과제 2의 측정값, 과제 3의 코드와 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="대칭 암호와 운용 모드">← 3주차</a><a href="../week05/session2_lab.html" title="메시지 인증 코드">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

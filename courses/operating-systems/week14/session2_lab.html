@@ -1,45 +1,217 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 파일 시스템 · 배치와 아이노드 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 파일 시스템 · 배치와 아이노드 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 파일 시스템 · 배치와 아이노드</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="입출력 장치와 디스크 스케줄링">← 13주차</a><a href="../week15/session2_lab.html" title="충돌 일관성과 저널링">15주차 →</a></nav>
+    </div>
+    <h1>파일 시스템 · 배치와 아이노드</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차 실습: 아이노드와 블록 할당 모형 (아주 작은 파일 시스템)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차 실습: 아이노드와 블록 할당 모형 (아주 작은 파일 시스템)</span>
+<span class="ln">BLOCK, NBLOCKS, FIRST_DATA = 1024, 64, 8          # 블록 0~7 은 슈퍼블록·비트맵·아이노드 표</span>
+<span class="ln">DIRECT, POINTERS = 4, BLOCK // 4                  # 직접 포인터 4개, 간접 블록 하나에 포인터 256개</span>
+<span class="ln">ROOT, FILE_BYTES = 2, 6000                        # 루트 디렉터리의 아이노드 번호, 쓸 바이트 수</span>
+<span class="ln"> </span>
+<span class="ln">block_used = [i &lt; FIRST_DATA for i in range(NBLOCKS)]         # 블록 비트맵</span>
+<span class="ln">inodes = {}                                                   # 번호 → 아이노드</span>
+<span class="ln"> </span>
+<span class="ln">def alloc_block():</span>
+<span class="ln">    block_used[number := block_used.index(False)] = True       # 가장 앞의 빈 블록</span>
+<span class="ln">    return number</span>
+<span class="ln"> </span>
+<span class="ln">def new_inode(number=None):</span>
+<span class="ln">    number = number or next(n for n in range(ROOT, NBLOCKS) if n not in inodes)</span>
+<span class="ln">    inodes[number] = {"links": 0, "size": 0, "direct": [], "indirect": None, "ptrs": [],</span>
+<span class="ln">                      "entries": {}}              # 모형: 디렉터리 항목을 아이노드 안에 둔다</span>
+<span class="ln">    return number</span>
+<span class="ln"> </span>
+<span class="ln">def namei(path):                                  # 경로 → (아이노드 번호, 읽은 아이노드 수)</span>
+<span class="ln">    number, reads = ROOT, 1</span>
+<span class="ln">    for name in filter(None, path.split("/")):</span>
+<span class="ln">        number, reads = inodes[number]["entries"][name], reads + 1</span>
+<span class="ln">    return number, reads</span>
+<span class="ln"> </span>
+<span class="ln">def link(number, path):                           # 디렉터리에 (이름 → 번호) 항목을 더한다</span>
+<span class="ln">    parent, _, name = path.rpartition("/")</span>
+<span class="ln">    inodes[namei(parent)[0]]["entries"][name] = number</span>
+<span class="ln">    inodes[number]["links"] += 1</span>
+<span class="ln">    return number</span>
+<span class="ln"> </span>
+<span class="ln">def write(path, nbytes):                          # 파일 끝에 nbytes 를 덧붙인다</span>
+<span class="ln">    node = inodes[namei(path)[0]]</span>
+<span class="ln">    node["size"] += nbytes</span>
+<span class="ln">    while (len(node["direct"]) + len(node["ptrs"])) * BLOCK &lt; node["size"]:</span>
+<span class="ln">        if len(node["direct"]) &lt; DIRECT:</span>
+<span class="ln">            node["direct"].append(alloc_block())</span>
+<span class="ln">            continue</span>
+<span class="ln">        if node["indirect"] is None:</span>
+<span class="ln">            node["indirect"] = alloc_block()      # 포인터만 담는 블록</span>
+<span class="ln">        assert len(node["ptrs"]) &lt; POINTERS, "파일 최대 크기 초과"</span>
+<span class="ln">        node["ptrs"].append(alloc_block())</span>
+<span class="ln"> </span>
+<span class="ln">def unlink(path):</span>
+<span class="ln">    parent, _, name = path.rpartition("/")</span>
+<span class="ln">    number = inodes[namei(parent)[0]]["entries"].pop(name)</span>
+<span class="ln">    node = inodes[number]</span>
+<span class="ln">    node["links"] -= 1</span>
+<span class="ln">    if node["links"] == 0:                        # 마지막 이름이 사라질 때에만 블록을 돌려준다</span>
+<span class="ln">        for b in node["direct"] + node["ptrs"] + [node["indirect"]] * (node["indirect"] is not None):</span>
+<span class="ln">            block_used[b] = False</span>
+<span class="ln">        del inodes[number]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">new_inode(ROOT)</span>
+<span class="ln">free0 = block_used.count(False)</span>
+<span class="ln">home = link(new_inode(), "/home")</span>
+<span class="ln">ino = link(new_inode(), "/home/a.txt")</span>
+<span class="ln">write("/home/a.txt", FILE_BYTES)</span>
+<span class="ln">node = inodes[ino]</span>
+<span class="ln">print(f"a.txt 아이노드 {ino}: 직접 {node['direct']}, 간접 블록 {node['indirect']} → {node['ptrs']}")</span>
+<span class="ln">print("경로 탐색 (아이노드 번호, 읽은 아이노드 수):", namei("/home/a.txt"), "| 빈 블록:", block_used.count(False))</span>
+<span class="ln">link(ino, "/home/b.txt"), unlink("/home/a.txt")</span>
+<span class="ln">after_first = block_used.count(False)</span>
+<span class="ln">print("a.txt 삭제 뒤 링크 수:", node["links"], "| 빈 블록:", after_first)</span>
+<span class="ln">unlink("/home/b.txt")</span>
+<span class="ln">print("b.txt 삭제 뒤 빈 블록:", block_used.count(False), "| 파일 최대 크기:", (DIRECT + POINTERS) * BLOCK, "바이트")</span>
+<span class="ln">assert node["direct"] == [8, 9, 10, 11] and node["indirect"] == 12 and node["ptrs"] == [13, 14]</span>
+<span class="ln">assert (home, ino) == (3, 4) and namei("/home") == (3, 2)</span>
+<span class="ln">assert after_first == free0 - 7 and block_used.count(False) == free0 == 56</span>
+<span class="ln">print("PASS 6000바이트 파일이 블록 7개(데이터 6 + 간접 1)를 쓰고, 링크 수 0에서 모두 반납")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">a.txt 아이노드 4: 직접 [8, 9, 10, 11], 간접 블록 12 → [13, 14]
+경로 탐색 (아이노드 번호, 읽은 아이노드 수): (4, 3) | 빈 블록: 49
+a.txt 삭제 뒤 링크 수: 1 | 빈 블록: 49
+b.txt 삭제 뒤 빈 블록: 56 | 파일 최대 크기: 266240 바이트
+PASS 6000바이트 파일이 블록 7개(데이터 6 + 간접 1)를 쓰고, 링크 수 0에서 모두 반납</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>블록 64칸짜리 표를 그리고 0~7을 메타데이터로 칠한다. <code>/home/a.txt</code> 에 6000바이트를 쓸 때 어느 블록이 어떤 용도로 할당되는지 칸에 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 포인터 목록과 빈 블록 수를 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>FILE_BYTES</code> 를 4096과 4097로 바꿔 각각 몇 블록이 할당되는지 기록한다. 1바이트 차이로 블록이 두 개 늘어나는 이유를 설명한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
 <li><code>/home/a.txt</code> 를 지우기 전에 <code>/tmp</code> 디렉터리와 <code>/tmp/c.txt</code>(2000바이트)를 만든다. 그 뒤 <code>a.txt</code> 와 <code>b.txt</code> 를 지우고, 이어서 <code>/tmp/d.txt</code> 에 3000바이트를 쓴다. <code>d.txt</code> 가 받는 블록 번호를 예측하고 확인한다. 실패하는 <code>assert</code> 는 관찰한 값으로 고친다.</li>
 <li>이중 간접 포인터 하나를 더 두면 최대 파일 크기가 얼마가 되는지 계산한다. 그 크기의 파일에서 마지막 블록을 읽으려면 데이터 블록 외에 블록을 몇 개 더 읽어야 하는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 6000바이트 파일은 데이터 6블록과 간접 1블록, 모두 7블록을 쓴다. 4096바이트는 직접 포인터 4개로 끝나 4블록이고, 4097바이트는 다섯 번째 데이터 블록과 그것을 가리킬 간접 블록이 함께 필요해 6블록이다. 과제 2에서 <code>c.txt</code> 는 15, 16번을 받고, <code>a.txt</code> 의 블록 8~14가 반납된 뒤 <code>d.txt</code> 는 가장 앞의 빈 블록인 8, 9, 10번을 받는다. 지우고 만들기를 반복하면 파일의 블록이 흩어지는 이유가 이 "가장 앞의 빈 블록" 정책에 있다. 이중 간접을 더하면 (4 + 256 + 256 × 256) × 1024 = 67375104바이트이고, 마지막 블록을 읽으려면 이중 간접 블록과 그 아래 간접 블록 두 개를 더 읽는다(아이노드는 별도).</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>블록 할당 그림, 과제 1의 블록 수 표, 과제 2의 블록 번호 예측과 결과, 과제 3의 계산을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="입출력 장치와 디스크 스케줄링">← 13주차</a><a href="../week15/session2_lab.html" title="충돌 일관성과 저널링">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

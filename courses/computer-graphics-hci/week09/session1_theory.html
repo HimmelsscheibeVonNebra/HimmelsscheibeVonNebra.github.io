@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 조명과 셰이딩 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 조명과 셰이딩 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 조명과 셰이딩</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 람베르트 확산 반사, 퐁·블린–퐁 반사 모형, 플랫·고로·퐁 셰이딩</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 법선 N, 광원 L, 시선 V · 반사 모형 — 주변 + 확산 + 정반사 · 세기 — 구 중심에서 0.4743"><figcaption>표면의 법선과 광원·시선 방향 사이의 각만으로 밝기를 계산하고, 그 계산을 면·꼭짓점·화소 중 어디에서 하느냐가 셰이딩 방식을 가릅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>법선, 광원 방향, 시선 방향에서 확산 항과 정반사 항을 계산한다.</li>
-<li>퐁 모형과 블린–퐁 모형의 정반사 항을 비교한다.</li>
-<li>플랫·고로·퐁 셰이딩이 같은 면에서 내는 밝기의 차이를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 반사 모형</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>조명과 셰이딩</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="텍스처 필터링과 베지에 곡선">10주차 →</a></nav>
+    </div>
+    <h1>조명과 셰이딩</h1>
+    <div class="lead"><p><strong>범위</strong> — 람베르트 확산 반사, 퐁·블린–퐁 반사 모형, 플랫·고로·퐁 셰이딩</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>법선, 광원 방향, 시선 방향에서 확산 항과 정반사 항을 계산한다.</li>
+        <li>퐁 모형과 블린–퐁 모형의 정반사 항을 비교한다.</li>
+        <li>플랫·고로·퐁 셰이딩이 같은 면에서 내는 밝기의 차이를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 법선 N, 광원 L, 시선 V → 반사 모형 — 주변 + 확산 + 정반사 → 세기 — 구 중심에서 0.4743" loading="lazy">
+      <figcaption>표면의 법선과 광원·시선 방향 사이의 각만으로 밝기를 계산하고, 그 계산을 면·꼭짓점·화소 중 어디에서 하느냐가 셰이딩 방식을 가릅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 조명과 셰이딩" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-반사-모형">이론 1교시 · 반사 모형</h2>
 <p>표면의 한 점에서 단위 벡터 세 개를 정한다. <strong>N</strong> 은 표면의 법선, <strong>L</strong> 은 그 점에서 광원으로 가는 방향, <strong>V</strong> 는 눈으로 가는 방향이다. 고전적인 <strong>퐁 반사 모형</strong>은 밝기를 세 항의 합으로 근사한다.</p>
 <pre><code>I = ka                       # 주변광: 어디서나 같은 바닥 밝기
   + kd · max(0, N·L)         # 확산 반사 (람베르트)
@@ -27,7 +77,7 @@
 </code></pre>
 <p><strong>확산 항</strong>은 람베르트의 코사인 법칙이다. 같은 빛다발이 비스듬히 닿을수록 넓은 면적에 퍼지므로 밝기가 N 과 L 사이 각의 코사인에 비례한다. 보는 방향과는 무관하다. N·L 이 음수이면 빛이 면의 뒤쪽에 있으므로 0 으로 자른다. <strong>정반사 항</strong>은 매끈한 표면의 반짝임을 흉내 낸다. R 은 L 을 법선에 대해 거울 반사한 방향이고, 시선 V 가 R 에 가까울수록 밝다. <strong>광택 지수</strong> α 가 클수록 하이라이트가 작고 날카롭다.</p>
 <p><strong>블린–퐁 모형</strong>은 R·V 대신 N·H 를 쓴다. H = normalize(L + V) 는 광원과 시선의 중간 방향이다. N 이 H 와 일치하면 R 이 V 와 일치하므로 하이라이트의 중심은 같다. N 과 H 사이의 각은 R 과 V 사이의 각보다 작으므로, 같은 α 에서는 블린–퐁의 하이라이트가 더 넓게 퍼진다. 세 계수와 α 는 물리 상수가 아니라 재질의 느낌을 조절하는 값이다. 색이 있는 빛과 표면에서는 R, G, B 각각에 같은 식을 적용하고, 1주차에서 본 대로 계산은 선형 값에서 한 뒤 마지막에 부호화한다.</p>
-<h2>이론 2교시 · 셰이딩 방식</h2>
+<h2 id="이론-2교시-셰이딩-방식">이론 2교시 · 셰이딩 방식</h2>
 <p>곡면을 삼각형으로 근사해 그릴 때 위의 식을 <strong>어디에서</strong> 계산하느냐에 세 가지 선택이 있다.</p>
 <ul>
 <li><strong>플랫 셰이딩</strong> — 면마다 법선 하나로 한 번 계산한다. 면 전체가 한 가지 밝기가 되어 각진 모습이 드러난다.</li>
@@ -35,14 +85,33 @@
 <li><strong>퐁 셰이딩</strong> — 화소마다 법선을 보간해 다시 정규화하고 그 법선으로 계산한다. 계산량이 가장 많고 하이라이트가 제대로 나온다.</li>
 </ul>
 <p>"퐁"이라는 이름이 반사 모형(밝기의 식)과 셰이딩 방식(법선 보간) 두 곳에 쓰이므로 구별한다. 오늘날의 GPU 에서는 화소 단위 계산이 기본이며, 이를 맡는 프로그램을 11주차에서 프래그먼트 셰이더라고 부른다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>ka = 0.1, kd = 0.6, ks = 0.3, α = 20. L = (−1, 1, 1)/√3, V = (0, 0, 1). 구의 중심에서 N = (0, 0, 1) 이고 N·L = 0.5774, 확산 항은 0.6·0.5774 = 0.3464 다.</li>
 <li>같은 점의 정반사: 퐁은 R·V = 0.5774 이고 0.5774²⁰ 은 0.0000 으로 반올림된다. 블린–퐁은 N·H = 0.8881 이므로 0.3·0.8881²⁰ = 0.0279. 세기는 0.1 + 0.3464 + 0.0279 = 0.4743 이다.</li>
 <li>N = L 인 점에서는 확산 항이 최대 0.6 이고 세기는 0.7279 다. N = H 인 점에서는 두 모형 모두 정반사가 최대 0.3 이고 세기는 0.1 + 0.5328 + 0.3 = 0.9328 이다. 빛을 등진 N = (1, −1, 0)/√2 에서는 주변광 0.1 만 남는다.</li>
 <li>변의 양 끝 법선이 (∓1, 0, 1)/√2 이고 빛과 눈이 모두 (0, 0, 1) 방향일 때, 끝점의 세기는 0.1 + 0.6·0.7071 + 0.3·0.7071²⁰ = 0.5246 이다. 변의 가운데에서 플랫과 고로는 0.5246, 퐁 셰이딩은 보간한 법선이 (0, 0, 1) 이 되어 1.0000 이다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-반사-모형">이론 1교시 · 반사 모형</a></li><li><a href="#이론-2교시-셰이딩-방식">이론 2교시 · 셰이딩 방식</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="텍스처 필터링과 베지에 곡선">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

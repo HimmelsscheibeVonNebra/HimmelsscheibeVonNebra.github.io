@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 이름 결속과 의미 검사 구현 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 이름 결속과 의미 검사 구현 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 이름 결속과 의미 검사 구현</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>weeks/week11.pdf</code> 기초 이론(이름 검사기를 한 번 따라가기, 함수 이름에 붙은 사용 약속), 실험 11.02·11.03·11.08 · <code>STUDENT.md</code>의 11주 항목, <code>minicc/bind.py</code>의 <code>Binder</code>·<code>returns</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — return price(12); · 검사 — 서명은 인자 2개, 호출은 1개 · bind 진단 — wrong arity for price"><figcaption>바인더는 이름과 함수 서명, 반환 경로를 검사해 문법은 맞지만 뜻이 서지 않는 프로그램을 실행 전에 거절합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>바인더의 상태(사전의 스택, 슬롯 수, 초기화 중인 슬롯, 함수 서명)가 언제 바뀌는지 추적한다.</li>
-<li>진단 문구를 보고 어느 검사가 어느 노드에서 실패했는지 말한다.</li>
-<li>모든 경로가 반환하는지를 트리의 구조만으로 판정한다.</li>
-</ul>
-<h2>이론 1교시 · 등록과 조회</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="식·문장 AST 파서 구현">← 10주차</a><a href="../week12/session1_theory.html" title="값 스택 IR 구현">12주차 →</a></nav>
+    </div>
+    <h1>이름 결속과 의미 검사 구현</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — <code>weeks/week11.pdf</code> 기초 이론(이름 검사기를 한 번 따라가기, 함수 이름에 붙은 사용 약속), 실험 11.02·11.03·11.08 · <code>STUDENT.md</code>의 11주 항목, <code>minicc/bind.py</code>의 <code>Binder</code>·<code>returns</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>바인더의 상태(사전의 스택, 슬롯 수, 초기화 중인 슬롯, 함수 서명)가 언제 바뀌는지 추적한다.</li>
+        <li>진단 문구를 보고 어느 검사가 어느 노드에서 실패했는지 말한다.</li>
+        <li>모든 경로가 반환하는지를 트리의 구조만으로 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — return price(12); → 검사 — 서명은 인자 2개, 호출은 1개 → bind 진단 — wrong arity for price" loading="lazy">
+      <figcaption>바인더는 이름과 함수 서명, 반환 경로를 검사해 문법은 맞지만 뜻이 서지 않는 프로그램을 실행 전에 거절합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 이름 결속과 의미 검사 구현" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-등록과-조회">이론 1교시 · 등록과 조회</h2>
 <p>5주차에는 바인더가 만든 슬롯 지도를 읽었다. 이번 주에는 그 지도를 만드는 <code>alloc</code>, <code>lookup</code>, <code>visit</code>와 반환 검사 <code>returns</code>를 구현하고, <code>python3 lab.py check 11 --student student</code>로 <code>bound</code> 출력을 검사한다.</p>
 <p>바인더는 함수 하나를 시작할 때 상태를 새로 만든다. 사전 하나가 든 스택, 슬롯 수 0, "초기화 중인 슬롯 없음"이다. 매개변수를 차례로 <code>alloc</code>해 바깥 사전에 넣고 본문의 항목을 방문한다.</p>
 <ul>
@@ -28,7 +78,7 @@
 <li>선언 <code>int x = 식;</code>은 <strong>먼저 <code>x</code>를 등록하고</strong> 그다음 초기값 식을 방문한다. 식을 방문하는 동안 "초기화 중인 슬롯"에 <code>x</code>의 번호를 적어 두고, 그 슬롯을 읽으려 하면 <code>self initialization</code>으로 거절한다. <code>int x = 1; { int x = x + 1; }</code>의 안쪽 선언도 거절된다. 안쪽 <code>x</code>가 이미 등록되어 바깥 <code>x</code>를 가리기 때문이다.</li>
 </ul>
 <p>블록을 나오며 사전을 버릴 때 슬롯 수는 줄이지 않는다. 본문 방문이 끝났을 때의 슬롯 수가 그 함수의 <code>nslots</code>가 되어 <code>bound</code> 출력의 <code>slots=</code>에 찍히고, 14주차에 프레임 크기를 정한다.</p>
-<h2>이론 2교시 · 함수 서명과 반환 경로</h2>
+<h2 id="이론-2교시-함수-서명과-반환-경로">이론 2교시 · 함수 서명과 반환 경로</h2>
 <p>함수 이름은 지역 이름과 다른 표에 둔다. 바인더는 시작할 때 모든 함수의 <strong>서명</strong>(이름 → 매개변수 수)을 모으면서 이름이 겹치는 함수, 매개변수가 여섯 개를 넘는 함수, <code>int main(void)</code>가 없는 프로그램을 거절한다. 함수를 방문하기 직전에 그 이름을 "보이는 함수" 집합에 넣는다. 호출 노드에서는 차례로 네 가지를 본다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -59,14 +109,33 @@
 <p>자기 이름은 본문을 방문하기 전에 집합에 들어가므로 재귀 호출은 허용되고, 뒤에 정의된 함수를 부르는 것은 거절된다. MiniC에는 함수 원형이 없기 때문이다.</p>
 <p>마지막으로 <code>returns</code>가 <strong>모든 경로가 <code>return</code>으로 끝나는지</strong>를 본다. <code>return</code>은 참, 블록은 항목 중 하나라도 참이면 참, <code>if</code>는 <code>else</code>가 있고 양쪽이 모두 참일 때만 참, 그 밖(대입, 선언, <code>while</code>, <code>else</code> 없는 <code>if</code>)은 거짓이다. 조건의 값은 계산하지 않는다. 그래서 <code>while (1) { return 1; }</code>로 끝나는 함수는 실제로는 항상 반환하지만 <code>function may fall through</code>로 거절된다. 검사가 보수적이라는 뜻이며, 거절된 프로그램이 반드시 틀린 것은 아니다. 반대로 통과한 프로그램은 반드시 반환한다.</p>
 <p>바인더는 첫 오류에서 멈춘다. 오류의 위치는 문제의 이름 토큰이고, 반환 누락의 위치는 함수 이름이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>examples/ticket.c</code>에서 <code>main</code>의 호출을 <code>price(12, 4)</code> 하나로 줄인 프로그램은 통과한다. <code>price</code>가 먼저 정의되었고 인자 수가 2로 맞다.</li>
 <li><code>int x = x;</code> → <code>self initialization of x</code>. <code>int a = 1; int a = 2;</code> → <code>duplicate local a</code>. 선언 없이 <code>y = 3;</code> → <code>unknown local y</code>.</li>
 <li><code>return price(12);</code> → <code>wrong arity for price</code>. <code>main</code>을 <code>price</code>보다 앞에 두면 → <code>function not yet defined: price</code>.</li>
 <li>본문이 <code>if (1) return 1;</code>뿐인 함수 → <code>function may fall through</code>. <code>if (1) return 1; else return 2;</code>는 통과한다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-등록과-조회">이론 1교시 · 등록과 조회</a></li><li><a href="#이론-2교시-함수-서명과-반환-경로">이론 2교시 · 함수 서명과 반환 경로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="식·문장 AST 파서 구현">← 10주차</a><a href="../week12/session1_theory.html" title="값 스택 IR 구현">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

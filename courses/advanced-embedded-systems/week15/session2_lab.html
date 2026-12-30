@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 라이선스 준수, SBOM, CVE 점검 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="SDK와 devtool 작업 흐름">← 14주차</a><a href="../week16/session2_lab.html" title="종합 프로젝트: OTA 갱신과 보안 강화">16주차 →</a></nav>
+    </div>
+    <h1>라이선스 준수, SBOM, CVE 점검</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차: 라이선스 매니페스트 거르기와 CVE 요약 — 이미지에 무엇이 들어가고, 무엇을 공개하고, 무엇이 남았는가</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차: 라이선스 매니페스트 거르기와 CVE 요약 — 이미지에 무엇이 들어가고, 무엇을 공개하고, 무엇이 남았는가</span>
+<span class="ln">from fnmatch import fnmatch</span>
+<span class="ln"> </span>
+<span class="ln">INCOMPATIBLE_LICENSE = "GPL-3.0* LGPL-3.0* AGPL-3.0*"</span>
+<span class="ln">LICENSE_FLAGS_ACCEPTED = ""                       # 예: "commercial"</span>
+<span class="ln">COPYLEFT = ["GPL*", "LGPL*", "AGPL*"]             # 소스를 함께 내놓아야 하는 라이선스</span>
+<span class="ln"># (패키지, LICENSE, LICENSE_FLAGS)</span>
+<span class="ln">PACKAGES = [</span>
+<span class="ln">    ("busybox", "GPL-2.0-only &amp; bzip2-1.0.4", ""), ("glibc", "GPL-2.0-only &amp; LGPL-2.1-or-later", ""),</span>
+<span class="ln">    ("zlib", "Zlib", ""), ("dropbear", "MIT &amp; BSD-3-Clause &amp; BSD-2-Clause &amp; PD", ""),</span>
+<span class="ln">    ("bash", "GPL-3.0-or-later", ""), ("readline", "GPL-3.0-or-later", ""),</span>
+<span class="ln">    ("libdual", "GPL-3.0-only | MIT", ""), ("hello", "MIT", ""), ("codec-x", "Proprietary", "commercial"),</span>
+<span class="ln">]</span>
+<span class="ln"># (패키지, 취약점 번호(가상), 상태, 점수)</span>
+<span class="ln">CVES = [("busybox", "CVE-A", "Patched", 7.5), ("busybox", "CVE-B", "Unpatched", 9.8), ("zlib", "CVE-C", "Unpatched", 5.3),</span>
+<span class="ln">        ("dropbear", "CVE-D", "Ignored", 8.1), ("bash", "CVE-E", "Unpatched", 7.8), ("glibc", "CVE-F", "Patched", 6.5)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matches(name, patterns):</span>
+<span class="ln">    return any(fnmatch(name, p) for p in patterns)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def usable_licenses(expression, incompatible):</span>
+<span class="ln">    """'|' 는 둘 중 하나를 고를 수 있고, '&amp;' 는 모두 지켜야 한다.  쓸 수 있는 선택지의 라이선스 목록을 돌려준다."""</span>
+<span class="ln">    for choice in expression.split("|"):</span>
+<span class="ln">        names = [n.strip() for n in choice.split("&amp;")]</span>
+<span class="ln">        if not any(matches(n, incompatible) for n in names):</span>
+<span class="ln">            return names</span>
+<span class="ln">    return None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def manifest(packages, incompatible, accepted):</span>
+<span class="ln">    kept, excluded = [], []</span>
+<span class="ln">    for name, expression, flags in packages:</span>
+<span class="ln">        licenses = usable_licenses(expression, incompatible.split())</span>
+<span class="ln">        if licenses is None:</span>
+<span class="ln">            excluded.append((name, "INCOMPATIBLE_LICENSE"))</span>
+<span class="ln">        elif flags and flags not in accepted.split():</span>
+<span class="ln">            excluded.append((name, f"LICENSE_FLAGS={flags}"))</span>
+<span class="ln">        else:</span>
+<span class="ln">            kept.append((name, licenses))</span>
+<span class="ln">    return kept, excluded</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">kept, excluded = manifest(PACKAGES, INCOMPATIBLE_LICENSE, LICENSE_FLAGS_ACCEPTED)</span>
+<span class="ln">print("PACKAGE NAME   LICENSE (고른 선택지)                       소스 공개")</span>
+<span class="ln">for name, licenses in kept:</span>
+<span class="ln">    print(f"{name:14} {' &amp; '.join(licenses):43} {'예' if any(matches(n, COPYLEFT) for n in licenses) else '-'}")</span>
+<span class="ln">print("제외:", excluded)</span>
+<span class="ln">names = [name for name, _ in kept]</span>
+<span class="ln">sources = [name for name, licenses in kept if any(matches(n, COPYLEFT) for n in licenses)]</span>
+<span class="ln">in_image = [c for c in CVES if c[0] in names]</span>
+<span class="ln">count = {status: sum(1 for c in in_image if c[2] == status) for status in ("Patched", "Unpatched", "Ignored")}</span>
+<span class="ln">todo = sorted((c for c in in_image if c[2] == "Unpatched"), key=lambda c: -c[3])</span>
+<span class="ln">print("CVE 요약:", count, "| 먼저 볼 것:", [(c[0], c[1], c[3]) for c in todo])</span>
+<span class="ln">with_flag, _ = manifest(PACKAGES, INCOMPATIBLE_LICENSE, "commercial")</span>
+<span class="ln">no_filter, _ = manifest(PACKAGES, "", "commercial")</span>
+<span class="ln">print(f"패키지 수: 기본 {len(kept)}, commercial 허용 {len(with_flag)}, 거르지 않으면 {len(no_filter)}")</span>
+<span class="ln"> </span>
+<span class="ln">assert names == ["busybox", "glibc", "zlib", "dropbear", "libdual", "hello"]</span>
+<span class="ln">assert excluded == [("bash", "INCOMPATIBLE_LICENSE"), ("readline", "INCOMPATIBLE_LICENSE"), ("codec-x", "LICENSE_FLAGS=commercial")]</span>
+<span class="ln">assert dict(kept)["libdual"] == ["MIT"] and sources == ["busybox", "glibc"]</span>
+<span class="ln">assert count == {"Patched": 2, "Unpatched": 2, "Ignored": 1} and [c[1] for c in todo] == ["CVE-B", "CVE-C"]</span>
+<span class="ln">assert (len(kept), len(with_flag), len(no_filter)) == (6, 7, 9) and dict(no_filter)["libdual"] == ["GPL-3.0-only"]</span>
+<span class="ln">print("PASS 9개 가운데 6개가 남고 bash·readline·codec-x 가 빠진다. 소스 공개 대상은 busybox 와 glibc, 남은 CVE 는 2건")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">PACKAGE NAME   LICENSE (고른 선택지)                       소스 공개
+busybox        GPL-2.0-only &amp; bzip2-1.0.4                  예
+glibc          GPL-2.0-only &amp; LGPL-2.1-or-later            예
+zlib           Zlib                                        -
+dropbear       MIT &amp; BSD-3-Clause &amp; BSD-2-Clause &amp; PD      -
+libdual        MIT                                         -
+hello          MIT                                         -
+제외: [('bash', 'INCOMPATIBLE_LICENSE'), ('readline', 'INCOMPATIBLE_LICENSE'), ('codec-x', 'LICENSE_FLAGS=commercial')]
+CVE 요약: {'Patched': 2, 'Unpatched': 2, 'Ignored': 1} | 먼저 볼 것: [('busybox', 'CVE-B', 9.8), ('zlib', 'CVE-C', 5.3)]
+패키지 수: 기본 6, commercial 허용 7, 거르지 않으면 9
+PASS 9개 가운데 6개가 남고 bash·readline·codec-x 가 빠진다. 소스 공개 대상은 busybox 와 glibc, 남은 CVE 는 2건</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>PACKAGES</code>의 아홉 패키지를 <code>INCOMPATIBLE_LICENSE</code>와 <code>LICENSE_FLAGS_ACCEPTED</code>로 걸러 남는 것과 빠지는 것을 먼저 나눈다. 남은 것 가운데 소스 공개 대상을 고르고 CVE 표를 상태별로 센 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 라이선스 식에서 괄호를 다루지 않고, 제외된 패키지에 의존하는 다른 패키지가 있는지 보지 않는다. 실제로는 그런 이미지는 빌드가 오류로 멈춘다. CVE 번호와 점수는 꾸민 값이다. 리눅스 PC가 있으면 실제 결과물을 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">bitbake core-image-minimal
+find tmp/deploy/licenses -name license.manifest | head -1 | xargs head -12
+find tmp/deploy -name '*.spdx.json' | head -3         # create-spdx 를 켰을 때
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>INCOMPATIBLE_LICENSE</code>에 <code>GPL-2.0*</code>을 더하고 남는 패키지와 CVE 요약을 기록한다. 이 설정으로 부팅하는 리눅스 이미지를 만들 수 있는지 쓴다.</li>
+<li><code>LICENSE_FLAGS_ACCEPTED</code>를 <code>"commercial"</code>로 두고 <code>CVE-B</code>의 상태를 <code>Patched</code>로 바꾼 뒤 매니페스트와 CVE 요약을 기록한다.</li>
+<li><code>INCOMPATIBLE_LICENSE</code>를 비우고 실행해 libdual에서 고른 선택지가 무엇인지 본다. 제외할 것이 없을 때는 <code>|</code>의 선택지 가운데 카피레프트가 아닌 것을 고르도록 <code>usable_licenses()</code>를 고친다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 busybox와 glibc까지 빠져 zlib, dropbear, libdual, hello의 4개가 남고, CVE는 Unpatched 1(zlib), Ignored 1이다. 리눅스 커널이 GPL-2.0이고 C 라이브러리와 BusyBox도 그 계열이므로 이 설정으로는 일반적인 이미지를 만들 수 없다. 흔히 문제가 되는 것은 GPL-3.0 계열이다. 2번은 codec-x가 들어와 7개가 되고 CVE는 Patched 3, Unpatched 1, Ignored 1이며 먼저 볼 것은 zlib의 것 하나다. 깃발을 받아들이는 것은 한 줄이지만 그 뒤에는 특허 사용료 같은 실제 의무가 있다. 3번에서 거르지 않으면 8개가 남고(codec-x만 제외) 모형은 libdual에서 앞에 적힌 <code>GPL-3.0-only</code>를 고른다. 이대로면 소스 공개 대상이 busybox, glibc, bash, readline, libdual의 다섯이 된다. 실제 빌드 시스템은 고르지 않고 식 전체를 매니페스트에 적으며, 어느 쪽을 택할지는 배포하는 쪽이 정해 기록한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 매니페스트와 CVE 요약, 과제 3의 코드를 제출한다. 종합 프로젝트 이미지의 <code>license.manifest</code>(또는 모형으로 만든 표)를 함께 낸다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="SDK와 devtool 작업 흐름">← 14주차</a><a href="../week16/session2_lab.html" title="종합 프로젝트: OTA 갱신과 보안 강화">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

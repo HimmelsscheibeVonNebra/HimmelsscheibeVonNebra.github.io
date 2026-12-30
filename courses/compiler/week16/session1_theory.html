@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 기말 실기: 발권기로 인수 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 기말 실기: 발권기로 인수 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>16주차 · 기말 실기: 발권기로 인수</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 9~15주 종합 · <code>weeks/week16.pdf</code> 기초 이론(발권기를 종이로 먼저 실행하기, 중간값을 잃지 않는 호출, 맞았다는 판단은 어디서 오는가), 실험 16.01·16.06·16.07·16.08 · <code>examples/ticket.c</code>, <code>SYLLABUS.md</code>의 기말 실기 안내</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="주문 — price(12,4) + price(20,2) · 요금표 — 3×4=12, 5×2=10 · 인수 판정 — 종료 상태 22, 13세 2장은 10"><figcaption>기말 실기에서는 발권 프로그램을 자기 컴파일러로 번역해 요금표, 경계값, 거절 진단을 근거와 함께 시연합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>요금 명세에서 손으로 요금표를 만들고 정상·경계·거절 입력을 고른다.</li>
-<li><code>examples/ticket.c</code>가 다섯 단계에서 어떤 모양인지, 첫 호출의 결과가 둘째 호출 동안 어디에 남는지 설명한다.</li>
-<li>결함이 있는 컴파일러를 가르는 입력을 근거와 함께 제시하고 다른 사람이 같은 명령으로 재현하게 한다.</li>
-</ul>
-<h2>이론 1교시 · 명세에서 요금표로</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="진단·회귀·차등 실행 시험">← 15주차</a></nav>
+    </div>
+    <h1>기말 실기: 발권기로 인수</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — 9~15주 종합 · <code>weeks/week16.pdf</code> 기초 이론(발권기를 종이로 먼저 실행하기, 중간값을 잃지 않는 호출, 맞았다는 판단은 어디서 오는가), 실험 16.01·16.06·16.07·16.08 · <code>examples/ticket.c</code>, <code>SYLLABUS.md</code>의 기말 실기 안내</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>요금 명세에서 손으로 요금표를 만들고 정상·경계·거절 입력을 고른다.</li>
+        <li><code>examples/ticket.c</code>가 다섯 단계에서 어떤 모양인지, 첫 호출의 결과가 둘째 호출 동안 어디에 남는지 설명한다.</li>
+        <li>결함이 있는 컴파일러를 가르는 입력을 근거와 함께 제시하고 다른 사람이 같은 명령으로 재현하게 한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="주문 — price(12,4) + price(20,2) → 요금표 — 3×4=12, 5×2=10 → 인수 판정 — 종료 상태 22, 13세 2장은 10" loading="lazy">
+      <figcaption>기말 실기에서는 발권 프로그램을 자기 컴파일러로 번역해 요금표, 경계값, 거절 진단을 근거와 함께 시연합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 기말 실기: 발권기로 인수" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-명세에서-요금표로">이론 1교시 · 명세에서 요금표로</h2>
 <p><strong>인수</strong>는 만든 것을 넘겨받는 쪽이 미리 정한 기준으로 확인하는 일이다. 기말 실기의 기준 입력은 <code>examples/ticket.c</code>다.</p>
 <pre><code class="language-c">int price(int age, int seats) {
     int unit = 5;
@@ -33,7 +83,7 @@ int main(void) {
 </code></pre>
 <p>명세는 한 줄이다. 13세 미만은 한 장에 3, 그 밖에는 5이고 요금은 단가 × 장수다. 컴퓨터를 켜기 전에 이 명세만 보고 요금표를 만든다. 기준 주문은 3 × 4 + 5 × 2 = 22다. 여기에 경계와 0을 더한다. 12세와 13세(경계의 양쪽), 14세, 장수 0과 1이다. 요금표는 손으로 쓴다. 컴파일러의 출력을 베껴 요금표를 만들면 컴파일러가 틀렸을 때 요금표도 같이 틀린다.</p>
 <p>실기에서 시연하는 것은 네 가지다. 기준 프로그램의 결과(22), 13세 경계, 수량 0, 그리고 인자를 빠뜨린 호출이 <strong>실행 전에</strong> 거절되는 것이다. <code>return price(12);</code>는 문법에는 맞으므로 <code>ast</code>까지 나오고 바인더가 <code>wrong arity for price</code>로 거절한다. 실행 파일은 만들어지지 않는다.</p>
-<h2>이론 2교시 · 중간 근거와 결함 가르기</h2>
+<h2 id="이론-2교시-중간-근거와-결함-가르기">이론 2교시 · 중간 근거와 결함 가르기</h2>
 <p>결과 22만으로는 점수의 일부만 받는다. 중간 단계의 근거를 함께 낸다.</p>
 <ul>
 <li><code>bound</code>: <code>price(age:s0, seats:s1) slots=3</code>. <code>unit</code>은 <code>s2</code>이고 대입 <code>unit = 3</code>과 읽기 <code>unit</code>이 같은 <code>s2</code>에 묶인다.</li>
@@ -43,14 +93,33 @@ int main(void) {
 </ul>
 <p>동료 평가에서는 <code>age &lt; 13</code>을 <code>age &lt;= 13</code>으로 잘못 바꾼 팀의 코드를 받는다. IR에서는 <code>lt</code>가 <code>le</code>로 바뀐 것 하나가 차이다. 이 결함은 <code>age</code>가 정확히 13일 때만 다른 단가를 고른다. 그리고 장수가 0이면 단가가 달라도 요금이 0으로 같아 드러나지 않는다. 따라서 가르는 입력은 "13세, 1장 이상"이고, 13세 2장이면 정상은 10, 결함은 6이다. 기준 주문(12세와 20세)은 이 결함을 통과시킨다.</p>
 <p>마지막으로 재현이다. 시연은 동료가 빈 작업 폴더에서 같은 명령을 입력해 같은 숫자를 얻을 때 끝난다. 그래서 제출물에는 결과만이 아니라 원문, 실행한 명령, 기대값을 정한 근거를 함께 적는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>main</code>을 실행하면 첫 <code>call price</code> 직전 스택은 <code>[12, 4]</code>(깊이 2), 직후는 <code>[12]</code>다. 둘째 <code>call price</code> 직전은 <code>[12, 20, 2]</code>(깊이 3), 직후는 <code>[12, 10]</code>이고 반환값은 22다.</li>
 <li>요금표: (12세, 4장) 12, (20세, 2장) 10, (13세, 2장) 10, (12세, 1장) 3, (13세, 0장) 0, (14세, 1장) 5.</li>
 <li><code>lt</code>를 <code>le</code>로 바꾼 결함 구현은 여섯 주문 중 (13세, 2장)에서만 6을 내어 요금표와 어긋난다. (13세, 0장)은 0으로 같아 구별하지 못한다.</li>
 <li><code>return price(12);</code>는 <code>bind: wrong arity for price</code>로 실행 전에 거절된다.</li>
 </ol>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-명세에서-요금표로">이론 1교시 · 명세에서 요금표로</a></li><li><a href="#이론-2교시-중간-근거와-결함-가르기">이론 2교시 · 중간 근거와 결함 가르기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="진단·회귀·차등 실행 시험">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

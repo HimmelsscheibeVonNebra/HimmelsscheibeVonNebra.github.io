@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 뷰잉과 투영 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 뷰잉과 투영 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 뷰잉과 투영</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — look-at(뷰) 행렬, 원근 투영 행렬, 원근 나눗셈, 뷰포트 변환</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="꼭짓점 — (1, 1, 1), 눈은 (0, 0, 3) · 뷰·투영 — 클립 w = 2 로 나눈다 · 화면 — NDC (0.5, 0.5) → 칸 (23, 3)"><figcaption>뷰 행렬로 카메라 좌표를 만들고 투영 행렬을 곱한 뒤 w로 나누면, 멀리 있는 점일수록 화면 가운데로 모입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>눈의 위치·바라보는 점·위쪽 방향에서 뷰 행렬을 구성한다.</li>
-<li>원근 투영 행렬을 곱하고 w 로 나누어 정규화 장치 좌표(NDC)를 계산한다.</li>
-<li>NDC 를 뷰포트의 화소 좌표로 바꾸고 깊이 값이 거리에 비례하지 않음을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 카메라 좌표: look-at</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>뷰잉과 투영</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="2D·3D 변환과 동차좌표">← 4주차</a><a href="../week06/session1_theory.html" title="클리핑">6주차 →</a></nav>
+    </div>
+    <h1>뷰잉과 투영</h1>
+    <div class="lead"><p><strong>범위</strong> — look-at(뷰) 행렬, 원근 투영 행렬, 원근 나눗셈, 뷰포트 변환</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>눈의 위치·바라보는 점·위쪽 방향에서 뷰 행렬을 구성한다.</li>
+        <li>원근 투영 행렬을 곱하고 w 로 나누어 정규화 장치 좌표(NDC)를 계산한다.</li>
+        <li>NDC 를 뷰포트의 화소 좌표로 바꾸고 깊이 값이 거리에 비례하지 않음을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="꼭짓점 — (1, 1, 1), 눈은 (0, 0, 3) → 뷰·투영 — 클립 w = 2 로 나눈다 → 화면 — NDC (0.5, 0.5) → 칸 (23, 3)" loading="lazy">
+      <figcaption>뷰 행렬로 카메라 좌표를 만들고 투영 행렬을 곱한 뒤 w로 나누면, 멀리 있는 점일수록 화면 가운데로 모입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 뷰잉과 투영" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-카메라-좌표-look-at">이론 1교시 · 카메라 좌표: look-at</h2>
 <p>꼭짓점은 모델 좌표 → 세계 좌표 → <strong>카메라 좌표</strong> → 클립 좌표 → NDC → 화면 좌표의 순서로 바뀐다. 카메라 좌표계에서 카메라는 원점에 있고 −z 방향을 보며 +y 가 위다. 세계 좌표를 카메라 좌표로 바꾸는 <strong>뷰 행렬</strong>은 눈의 위치 eye, 바라보는 점 target, 위쪽 방향 up 으로 정한다.</p>
 <pre><code>f = normalize(target − eye)        # 보는 방향
 s = normalize(f × up)              # 오른쪽
@@ -30,7 +80,7 @@ V = [[ s.x,  s.y,  s.z, −s·eye],
      [ 0,    0,    0,    1    ]]
 </code></pre>
 <p>행은 카메라의 세 축이고 넷째 열은 눈을 원점으로 옮기는 이동이다. 4주차에서 본 강체 변환의 역행렬 Rᵀ·T(−eye) 와 같은 꼴이다. 눈이 (0, 0, 3) 에서 원점을 보면 회전 부분은 단위행렬이고 z 에서 3 을 빼기만 한다.</p>
-<h2>이론 2교시 · 원근 투영, 나눗셈, 뷰포트</h2>
+<h2 id="이론-2교시-원근-투영-나눗셈-뷰포트">이론 2교시 · 원근 투영, 나눗셈, 뷰포트</h2>
 <p><strong>원근 투영</strong>은 눈에서 먼 것을 작게 그린다. 세로 시야각 fovy, 종횡비 aspect(가로/세로), 가까운 절단면 n, 먼 절단면 f(둘 다 양수인 거리)가 정하는 잘린 사각뿔(시야 절두체) 안만 보인다. t = 1 / tan(fovy/2) 일 때 투영 행렬은 다음과 같다.</p>
 <pre><code>P = [[t/aspect, 0,  0,            0          ],
      [0,        t,  0,            0          ],
@@ -40,7 +90,7 @@ V = [[ s.x,  s.y,  s.z, −s·eye],
 <p>P 를 곱한 결과가 <strong>클립 좌표</strong> (x, y, z, w) 다. 넷째 행 때문에 w = −z_카메라, 곧 눈에서 보는 방향으로 잰 거리가 된다. x, y, z 를 w 로 나누는 <strong>원근 나눗셈</strong>을 하면 <strong>NDC</strong> 가 되고, 절두체 안의 점은 세 좌표가 모두 −1 과 1 사이에 들어온다. 거리가 2배가 되면 x, y 가 절반이 된다. 이 행렬은 OpenGL 의 관례이고, NDC 의 z 범위를 0~1 로 잡는 API 도 있다.</p>
 <p>NDC 의 z 는 가까운 절단면에서 −1, 먼 절단면에서 +1 이지만 그 사이는 거리에 비례하지 않는다. 거리 d 인 점의 값은 (f+n)/(f−n) − 2fn/((f−n)·d) 로 1/d 꼴이어서, 가까운 쪽에 값의 범위 대부분이 몰린다. n 을 너무 작게 잡으면 먼 물체들의 깊이 값이 거의 같아져 7주차의 깊이 비교가 부정확해진다.</p>
 <p>마지막으로 <strong>뷰포트 변환</strong>이 NDC 를 화면에 맞춘다. 폭 W, 높이 H 인 화면에서 x_화면 = (x + 1)/2·W, y_화면 = (1 − y)/2·H 다. 화면의 y 는 아래로 증가하므로 뒤집는다. 실습에서는 이 값의 소수부를 버려 문자 칸 번호로 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>eye = (0, 0, 3), target = 원점, up = (0, 1, 0), fovy = 90°(t = 1), aspect = 1, n = 1, f = 10. 꼭짓점 (1, 1, 1) 의 카메라 좌표는 (1, 1, −2) 다.</li>
 <li>클립 좌표: z = (11/−9)(−2) + 20/(−9) = 2/9, w = 2. NDC = (0.5, 0.5, 0.1111).</li>
@@ -48,7 +98,26 @@ V = [[ s.x,  s.y,  s.z, −s·eye],
 <li>W = 31, H = 15 인 문자 화면에서 (0.5, 0.5) 는 (1.5/2·31, 0.5/2·15) = (23.25, 3.75) → 칸 (23, 3), (0.25, 0.25) 는 (19.375, 5.625) → 칸 (19, 5) 다.</li>
 <li>눈을 (3, 0, 0) 에 두고 원점을 보면 세계의 점 (1, 0, 0) 은 카메라 좌표 (0, 0, −2) 가 된다. 눈앞 정면, 거리 2 다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-카메라-좌표-look-at">이론 1교시 · 카메라 좌표: look-at</a></li><li><a href="#이론-2교시-원근-투영-나눗셈-뷰포트">이론 2교시 · 원근 투영, 나눗셈, 뷰포트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="2D·3D 변환과 동차좌표">← 4주차</a><a href="../week06/session1_theory.html" title="클리핑">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

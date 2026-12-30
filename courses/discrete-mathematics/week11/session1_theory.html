@@ -1,35 +1,107 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 그래프 모델링·연결성·너비 우선 탐색 · 이산수학</title>
-<link rel="stylesheet" href="/courses/course.css">
-<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 그래프 모델링·연결성·너비 우선 탐색 · 이산수학 · 알고리즘을 위한 수학</title>
+  <meta name="description" content="이산수학 · 알고리즘을 위한 수학 — 20주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
-<main>
-<h1 id="11주차-그래프-모델링-연결성-너비-우선-탐색">11주차 · 그래프 모델링·연결성·너비 우선 탐색</h1>
-<figure class="concept"><img src="concept.png" width="960" height="244" alt="정점과 간선 → 거리 층 → 경로"><figcaption>정점과 간선 → 거리 층 → 경로</figcaption></figure>
-<p><strong>교재 범위</strong> — 4장 §4.1 · 233쪽, CLRS Ch 20 응용</p>
-<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch11.html">후속 알고리즘 강의</a></p>
-<h2 id="학습-목표">학습 목표</h2>
-<ul>
-<li>정점과 간선의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
-<li>거리 층을 판서 예제에 적용하고 결과를 예측한다.</li>
-<li>경로의 근거를 반례나 계산 기록으로 설명한다.</li>
-</ul>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DM</span><span>이산수학 · 알고리즘을 위한 수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>그래프 모델링·연결성·너비 우선 탐색</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>명제·양화사와 알고리즘 명세</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>집합·함수와 표현의 정확성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>동치관계·분할과 서로소 집합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>합·곱의 법칙과 탐색 공간</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>이항계수와 포함배제</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>조건부확률·기댓값과 무작위 분석</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>수열·합과 점근 표기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>점화식·재귀 트리와 분할 정복</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>귀납·강한 귀납과 루프 불변식</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>증명 전략·반례와 경계 조건</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>그래프 모델링·연결성·너비 우선 탐색</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>유향 그래프·DFS와 위상 순서</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트리·절단과 최소 신장 트리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>가중 경로·완화와 최단 거리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평면성·색칠·오일러 순회</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>이분 그래프·Hall 조건·증가 경로</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>정수론·유클리드 알고리즘과 모듈러 역원</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>생성함수와 합성곱</span></a></li>
+          <li><a href="../week19/session1_theory.html"><span class="toc-num">19</span><span>결정 문제·증명서·다항 시간 환원</span></a></li>
+          <li><a href="../week20/session1_theory.html"><span class="toc-num">20</span><span>종합 프로젝트 · 정점 커버의 정확해와 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="증명 전략·반례와 경계 조건">← 10주차</a><a href="../week12/session1_theory.html" title="유향 그래프·DFS와 위상 순서">12주차 →</a></nav>
+    </div>
+    <h1>그래프 모델링·연결성·너비 우선 탐색</h1>
+    <div class="lead"><p><strong>교재 범위</strong> — 4장 §4.1 · 233쪽, CLRS Ch 20 응용</p><p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch11.html">후속 알고리즘 강의</a></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>정점과 간선의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+        <li>거리 층을 판서 예제에 적용하고 결과를 예측한다.</li>
+        <li>경로의 근거를 반례나 계산 기록으로 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="정점과 간선 → 거리 층 → 경로" loading="lazy">
+      
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 그래프 모델링·연결성·너비 우선 탐색" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
 <h2 id="이론-1교시-정점과-간선">이론 1교시 · 정점과 간선</h2>
 <p>그래프를 정의할 때 방향, 중복 간선, 가중치, 고립 정점을 명시한다. 무방향 단순 그래프에서는 간선 하나가 양 끝의 차수를 하나씩 늘리므로 차수의 합은 2|E|다. 인접 리스트는 그래프를 훑는 비용을 정점과 간선의 수로 설명하기 좋다.</p>
 <h2 id="이론-2교시-거리-층에서-경로까지">이론 2교시 · 거리 층에서 경로까지</h2>
 <p>BFS는 FIFO 큐를 사용하며 거리 d층을 거리 d+1층보다 앞에서 처리한다. 처음 방문한 경로가 최소 간선 수라는 성질은 간선 비용이 같을 때 성립한다. 부모 정보를 함께 저장하면 목표에서 출발까지 거슬러 올라갈 수 있다.</p>
 <h2 id="판서-예제">판서 예제</h2>
 <p>A에서 B,C가 거리 1이고 B와 C가 모두 D와 이웃이면 D는 거리 2다. B부터 큐에 넣으면 D의 부모가 B가 될 수 있다. 이웃 순서를 바꾸면 부모는 달라질 수 있으나 최소 거리는 그대로다.</p>
-<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<h2 id="증명서술-과제">증명·서술 과제</h2>
 <p>BFS에서 방문 표시를 큐에 넣을 때 해야 하는 이유를, 마름모 그래프의 D가 두 번 들어가는 경우로 설명하라. 인접 리스트의 정점과 간선당 처리 횟수도 적어라.</p>
 <p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
-<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 4개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a> · <a href="experiment-01.py" download>experiment-01.py</a> · <a href="experiment-02.py" download>experiment-02.py</a> · <a href="experiment-03.py" download>experiment-03.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-정점과-간선">이론 1교시 · 정점과 간선</a></li><li><a href="#이론-2교시-거리-층에서-경로까지">이론 2교시 · 거리 층에서 경로까지</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#증명서술-과제">증명·서술 과제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="증명 전략·반례와 경계 조건">← 10주차</a><a href="../week12/session1_theory.html" title="유향 그래프·DFS와 위상 순서">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    이산수학 · 알고리즘을 위한 수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

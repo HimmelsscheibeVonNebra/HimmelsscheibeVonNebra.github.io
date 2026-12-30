@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 종합 프로젝트: OTA 갱신과 보안 강화 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="라이선스 준수, SBOM, CVE 점검">← 15주차</a></nav>
+    </div>
+    <h1>종합 프로젝트: OTA 갱신과 보안 강화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차: A/B 갱신 상태 기계 — 비활성 슬롯에 쓰고, 검증하고, 부팅 횟수로 실패를 세어 되돌린다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">59줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차: A/B 갱신 상태 기계 — 비활성 슬롯에 쓰고, 검증하고, 부팅 횟수로 실패를 세어 되돌린다</span>
+<span class="ln">import hashlib</span>
+<span class="ln"> </span>
+<span class="ln">BOOTLIMIT = 3</span>
+<span class="ln">HEALTHY = {b"rootfs v1", b"rootfs v2"}             # 부팅해서 서비스까지 뜨는 이미지.  v3 은 뜨지 않는다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Device:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.slot = {"A": b"rootfs v1", "B": b""}</span>
+<span class="ln">        self.env = {"active": "A", "bootcount": 0, "upgrade_available": 0}     # U-Boot 환경 변수</span>
+<span class="ln"> </span>
+<span class="ln">    def other(self):</span>
+<span class="ln">        return "B" if self.env["active"] == "A" else "A"</span>
+<span class="ln"> </span>
+<span class="ln">    def install(self, image, digest, written=None):</span>
+<span class="ln">        """갱신 클라이언트: 비활성 슬롯에만 쓴다.  written 은 전원이 나가기 전까지 쓴 바이트 수."""</span>
+<span class="ln">        target = self.other()</span>
+<span class="ln">        self.slot[target] = image[:written]</span>
+<span class="ln">        if hashlib.sha256(self.slot[target]).hexdigest() != digest:</span>
+<span class="ln">            return f"슬롯 {target} 검증 실패 -&gt; 전환하지 않음"</span>
+<span class="ln">        self.env.update(active=target, bootcount=0, upgrade_available=1)</span>
+<span class="ln">        return f"슬롯 {target} 에 기록, 다음 부팅에 시험"</span>
+<span class="ln"> </span>
+<span class="ln">    def boot(self):</span>
+<span class="ln">        """부트로더: 시험 중이면 bootcount 를 올리고, bootlimit 를 넘으면 altbootcmd 로 이전 슬롯을 고른다."""</span>
+<span class="ln">        if self.env["upgrade_available"]:</span>
+<span class="ln">            self.env["bootcount"] += 1</span>
+<span class="ln">            if self.env["bootcount"] &gt; BOOTLIMIT:</span>
+<span class="ln">                self.env.update(active=self.other(), bootcount=0, upgrade_available=0)</span>
+<span class="ln">        ok = self.slot[self.env["active"]] in HEALTHY</span>
+<span class="ln">        if ok and self.env["upgrade_available"]:               # 사용자 공간의 상태 점검이 통과하면 확정한다</span>
+<span class="ln">            self.env.update(bootcount=0, upgrade_available=0)</span>
+<span class="ln">        return self.env["active"], ok</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def update(device, label, image, written=None):</span>
+<span class="ln">    digest = hashlib.sha256(image).hexdigest()                 # 서버가 서명해 보내는 값이라고 본다</span>
+<span class="ln">    print(f"[{label}] {device.install(image, digest, written)}")</span>
+<span class="ln">    boots = []</span>
+<span class="ln">    while True:</span>
+<span class="ln">        slot, ok = device.boot()</span>
+<span class="ln">        boots.append((slot, ok))</span>
+<span class="ln">        print(f"   부팅 {len(boots)}: 슬롯 {slot} {device.slot[slot].decode():10} {'정상' if ok else '실패'}  {device.env}")</span>
+<span class="ln">        if ok:</span>
+<span class="ln">            return boots</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">device = Device()</span>
+<span class="ln">good = update(device, "v2: 정상 이미지", b"rootfs v2")</span>
+<span class="ln">bad = update(device, "v3: 부팅하지 못하는 이미지", b"rootfs v3")</span>
+<span class="ln">cut = update(device, "v2 를 다시 쓰다 전원이 나감", b"rootfs v2 new", written=6)</span>
+<span class="ln"> </span>
+<span class="ln">assert good == [("B", True)]</span>
+<span class="ln">assert bad == [("A", False), ("A", False), ("A", False), ("B", True)]</span>
+<span class="ln">assert cut == [("B", True)] and device.slot["A"] == b"rootfs"</span>
+<span class="ln">assert device.env == {"active": "B", "bootcount": 0, "upgrade_available": 0}</span>
+<span class="ln">assert device.slot["B"] == b"rootfs v2"</span>
+<span class="ln">print("PASS 나쁜 이미지는 3번 실패한 뒤 4번째 부팅에서 슬롯 B 로 되돌아가고, 쓰다 만 이미지는 전환조차 되지 않는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[v2: 정상 이미지] 슬롯 B 에 기록, 다음 부팅에 시험
+   부팅 1: 슬롯 B rootfs v2  정상  {'active': 'B', 'bootcount': 0, 'upgrade_available': 0}
+[v3: 부팅하지 못하는 이미지] 슬롯 A 에 기록, 다음 부팅에 시험
+   부팅 1: 슬롯 A rootfs v3  실패  {'active': 'A', 'bootcount': 1, 'upgrade_available': 1}
+   부팅 2: 슬롯 A rootfs v3  실패  {'active': 'A', 'bootcount': 2, 'upgrade_available': 1}
+   부팅 3: 슬롯 A rootfs v3  실패  {'active': 'A', 'bootcount': 3, 'upgrade_available': 1}
+   부팅 4: 슬롯 B rootfs v2  정상  {'active': 'B', 'bootcount': 0, 'upgrade_available': 0}
+[v2 를 다시 쓰다 전원이 나감] 슬롯 A 검증 실패 -&gt; 전환하지 않음
+   부팅 1: 슬롯 B rootfs v2  정상  {'active': 'B', 'bootcount': 0, 'upgrade_available': 0}
+PASS 나쁜 이미지는 3번 실패한 뒤 4번째 부팅에서 슬롯 B 로 되돌아가고, 쓰다 만 이미지는 전환조차 되지 않는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>Device</code>의 <code>install()</code>과 <code>boot()</code>를 읽고 세 시나리오(정상 이미지, 부팅하지 못하는 이미지, 쓰다가 전원이 나감)에서 부팅마다 어느 슬롯이 선택되고 환경 변수가 어떻게 바뀌는지 표로 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 "부팅해서 서비스까지 뜨는가"를 <code>HEALTHY</code> 집합으로 정해 두고, 해시 비교로 서명 검증을 대신한다. 실제로는 U-Boot가 <code>bootcount</code>를 올리고 <code>altbootcmd</code>를 실행하며, 확정은 타깃의 서비스가 <code>fw_setenv</code>로 하고, 갱신 묶음은 공개 키로 서명을 검증한다. 리눅스 PC가 있으면 제품 설정을 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">bitbake -e product-image | grep -E '^(IMAGE_FEATURES|IMAGE_FSTYPES|INIT_MANAGER)='
+runqemu qemux86-64 nographic        # 타깃에서: touch /test 가 Read-only file system 으로 실패하는지
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<p>앞의 30분은 아래 과제를 하고, 뒤의 40분은 종합 프로젝트를 발표한다(기말 평가).</p>
+<ol>
+<li><code>BOOTLIMIT</code>을 1로 바꾸고 v3 시나리오의 부팅 기록을 적는다. 한도가 너무 작을 때와 너무 클 때의 문제를 각각 쓴다.</li>
+<li><code>HEALTHY</code>에 <code>b"rootfs v3"</code>을 넣어 v3이 정상이라고 하고 세 시나리오를 다시 돌린다. 마지막에 어느 슬롯에서 무엇이 도는지 기록한다.</li>
+<li>전원이 나가는 시나리오의 <code>written</code>을 13(전체 길이)으로 바꾼다. 검증은 통과하는데 부팅은 실패하는 이유를 찾고, 이것이 실제로는 어떤 상황에 해당하는지 쓴다.</li>
+</ol>
+<p>발표는 이론 교안의 점검표 순서로 한다. 자기 레이어의 파일 목록, 이미지의 패키지 목록과 크기, 부팅 로그(또는 모형으로 예측한 결과), 라이선스 매니페스트, 갱신·보안 설계를 보인다.</p>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 한도가 1이면 v3은 한 번 실패하고 두 번째 부팅에서 슬롯 B로 돌아간다. 한도가 작으면 일시적인 문제(느린 저장 장치, 한 번의 전원 불안정)에도 멀쩡한 갱신을 버리고, 크면 고장 난 이미지로 오래 헛돈다. 2번에서는 v3이 슬롯 A에서 확정되고, 이어진 전원 차단 시나리오는 슬롯 B에 쓰다 실패하므로 마지막 상태는 슬롯 A의 v3이다. 쓰는 대상은 언제나 "지금 돌고 있지 않은 쪽"이다. 3번에서 <code>rootfs v2 new</code>는 온전히 쓰여 해시가 맞지만 <code>HEALTHY</code>에 없어 세 번 실패한 뒤 슬롯 B로 돌아간다. 해시와 서명은 "보낸 것이 그대로 도착했는가"만 말해 주고 "그 이미지가 이 기기에서 동작하는가"는 말해 주지 않는다. 그래서 검증과 시험 부팅이 둘 다 필요하고, 내보내기 전에 같은 하드웨어에서 갱신 자체를 시험한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 부팅 기록과 설명, 종합 프로젝트의 레이어 전체와 발표 자료를 제출한다. 기말 평가로 채점한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="라이선스 준수, SBOM, CVE 점검">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

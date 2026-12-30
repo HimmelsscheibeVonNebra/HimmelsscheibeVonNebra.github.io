@@ -1,45 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 실습 · 슬롯 페이지와 직렬화 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 슬롯 페이지와 직렬화 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>4주차 실습 · 슬롯 페이지와 직렬화</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="레코드 형식과 레코드 식별자">← 3주차</a><a href="../week05/session2_lab.html" title="힙 파일과 정렬 파일의 검색">5주차 →</a></nav>
+    </div>
+    <h1>슬롯 페이지와 직렬화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차 · 슬롯 페이지: 헤더, 슬롯 디렉터리, 삭제 표시, 압축</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 · 슬롯 페이지: 헤더, 슬롯 디렉터리, 삭제 표시, 압축</span>
+<span class="ln">import struct</span>
+<span class="ln"> </span>
+<span class="ln">PAGE_SIZE = 64                      # 추적하기 쉽게 작은 페이지를 쓴다</span>
+<span class="ln">HEADER = "&lt;HHHH"                    # 페이지 유형, 슬롯 수, 빈 공간 끝, 예약 (8 B)</span>
+<span class="ln">SLOT = "&lt;HH"                        # 레코드 오프셋, 길이 (4 B). 오프셋 0 = 삭제 표시</span>
+<span class="ln">HDR, SLT = struct.calcsize(HEADER), struct.calcsize(SLOT)</span>
+<span class="ln"> </span>
+<span class="ln">def new_page():</span>
+<span class="ln">    page = bytearray(PAGE_SIZE)</span>
+<span class="ln">    struct.pack_into(HEADER, page, 0, 1, 0, PAGE_SIZE, 0)</span>
+<span class="ln">    return page</span>
+<span class="ln"> </span>
+<span class="ln">def slots(page):</span>
+<span class="ln">    n = struct.unpack_from(HEADER, page)[1]</span>
+<span class="ln">    return [struct.unpack_from(SLOT, page, HDR + i * SLT) for i in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln">def free_bytes(page):               # 슬롯 디렉터리 끝과 레코드 영역 사이의 연속 공간</span>
+<span class="ln">    _, n, free_end, _ = struct.unpack_from(HEADER, page)</span>
+<span class="ln">    return free_end - (HDR + n * SLT)</span>
+<span class="ln"> </span>
+<span class="ln">def insert(page, data):</span>
+<span class="ln">    _, n, free_end, _ = struct.unpack_from(HEADER, page)</span>
+<span class="ln">    dead = [i for i, (off, _) in enumerate(slots(page)) if off == 0]</span>
+<span class="ln">    slot = dead[0] if dead else n   # 삭제 표시된 슬롯 번호를 먼저 재사용한다</span>
+<span class="ln">    if len(data) + (0 if dead else SLT) &gt; free_bytes(page):</span>
+<span class="ln">        return None</span>
+<span class="ln">    free_end -= len(data)</span>
+<span class="ln">    page[free_end:free_end + len(data)] = data</span>
+<span class="ln">    struct.pack_into(SLOT, page, HDR + slot * SLT, free_end, len(data))</span>
+<span class="ln">    struct.pack_into(HEADER, page, 0, 1, max(n, slot + 1), free_end, 0)</span>
+<span class="ln">    return slot</span>
+<span class="ln"> </span>
+<span class="ln">def read(page, slot):</span>
+<span class="ln">    off, length = slots(page)[slot]</span>
+<span class="ln">    return bytes(page[off:off + length]) if off else None</span>
+<span class="ln"> </span>
+<span class="ln">def delete(page, slot):             # 공간은 그대로 두고 슬롯에 표시만 남긴다</span>
+<span class="ln">    struct.pack_into(SLOT, page, HDR + slot * SLT, 0, 0)</span>
+<span class="ln"> </span>
+<span class="ln">def compact(page):                  # 살아 있는 레코드를 끝으로 모은다. 슬롯 번호는 그대로다</span>
+<span class="ln">    live = [(i, read(page, i)) for i, (off, _) in enumerate(slots(page)) if off]</span>
+<span class="ln">    end = PAGE_SIZE</span>
+<span class="ln">    for i, data in live:</span>
+<span class="ln">        end -= len(data)</span>
+<span class="ln">        page[end:end + len(data)] = data</span>
+<span class="ln">        struct.pack_into(SLOT, page, HDR + i * SLT, end, len(data))</span>
+<span class="ln">    struct.pack_into("&lt;H", page, 4, end)   # 헤더의 빈 공간 끝만 고친다</span>
+<span class="ln"> </span>
+<span class="ln">def show(page, label):</span>
+<span class="ln">    print(f"{label:16s} 슬롯 {slots(page)}  연속 빈 공간 {free_bytes(page)} B")</span>
+<span class="ln"> </span>
+<span class="ln">page = new_page()</span>
+<span class="ln">show(page, "빈 페이지")</span>
+<span class="ln">a, b, c = (insert(page, x) for x in (b"A" * 10, b"B" * 12, b"C" * 8))</span>
+<span class="ln">show(page, "A,B,C 삽입")</span>
+<span class="ln">delete(page, b)</span>
+<span class="ln">show(page, "B 삭제")</span>
+<span class="ln">total_free = PAGE_SIZE - HDR - len(slots(page)) * SLT - sum(n for _, n in slots(page))</span>
+<span class="ln">print(f"전체 빈 공간 {total_free} B 이지만 20 B 레코드 삽입: {insert(page, b'D' * 20)}")</span>
+<span class="ln">compact(page)</span>
+<span class="ln">show(page, "압축")</span>
+<span class="ln">d = insert(page, b"D" * 20)</span>
+<span class="ln">show(page, "D 삽입")</span>
+<span class="ln"> </span>
+<span class="ln">assert (a, b, c, d) == (0, 1, 2, 1) and total_free == 26</span>
+<span class="ln">assert read(page, c) == b"C" * 8 and read(page, d) == b"D" * 20 and free_bytes(page) == 6</span>
+<span class="ln">print(f"4096 B 페이지, 헤더 96 B, 레코드 100 B: {4000 // 100}개 (슬롯 4 B 포함 시 {4000 // 104}개)")</span>
+<span class="ln">print("PASS 슬롯 번호를 유지한 삭제·압축·재삽입")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">빈 페이지            슬롯 []  연속 빈 공간 56 B
+A,B,C 삽입         슬롯 [(54, 10), (42, 12), (34, 8)]  연속 빈 공간 14 B
+B 삭제             슬롯 [(54, 10), (0, 0), (34, 8)]  연속 빈 공간 14 B
+전체 빈 공간 26 B 이지만 20 B 레코드 삽입: None
+압축               슬롯 [(54, 10), (0, 0), (46, 8)]  연속 빈 공간 26 B
+D 삽입             슬롯 [(54, 10), (26, 20), (46, 8)]  연속 빈 공간 6 B
+4096 B 페이지, 헤더 96 B, 레코드 100 B: 40개 (슬롯 4 B 포함 시 38개)
+PASS 슬롯 번호를 유지한 삭제·압축·재삽입</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>64 B 페이지를 모눈종이에 그리고 헤더 8 B, 슬롯, 레코드 영역을 표시한다. A, B, C 삽입 → B 삭제 → 압축 → D 삽입의 각 단계에서 슬롯 내용과 연속 빈 공간을 먼저 적은 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다. 슬롯은 (오프셋, 길이)로 출력되며 (0, 0)이 삭제 표시다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PAGE_SIZE</code>를 128로 바꿔 실행한다. B를 삭제한 뒤의 연속 빈 공간과 20 B 레코드의 삽입 결과를 기록하고, 압축이 필요 없었던 이유를 적는다. 이때 마지막 <code>assert</code>가 실패하는 까닭도 설명한다.</li>
 <li><code>PAGE_SIZE</code>를 64로 되돌리고 PASS 줄 앞에 <code>delete(page, a); compact(page); show(page, "A 삭제+압축")</code>을 넣어 슬롯과 연속 빈 공간을 기록한다.</li>
 <li>4,096 B 페이지, 헤더 96 B, 슬롯 4 B일 때 200 B 레코드와 50 B 레코드가 각각 몇 개 들어가는지 계산한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>128 B 페이지에서는 B를 삭제한 뒤에도 연속 빈 공간이 78 B여서 20 B 레코드가 압축 없이 슬롯 1에 들어간다. 그 뒤의 <code>insert</code>가 D를 한 번 더 넣어 슬롯 3을 새로 만들므로 <code>d == 1</code>을 기대한 <code>assert</code>가 실패한다. 과제 2의 결과는 슬롯 <code>[(0, 0), (44, 20), (36, 8)]</code>, 연속 빈 공간 16 B다. 슬롯 0은 삭제 표시로 남고 슬롯 디렉터리는 줄어들지 않는다. 과제 3은 <code>floor(4000/204) = 19</code>개와 <code>floor(4000/54) = 74</code>개다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>단계별 페이지 그림, 과제 1–2의 출력과 설명, 과제 3의 계산을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="레코드 형식과 레코드 식별자">← 3주차</a><a href="../week05/session2_lab.html" title="힙 파일과 정렬 파일의 검색">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

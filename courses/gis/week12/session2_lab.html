@@ -1,45 +1,227 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 래스터와 격자 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 래스터와 격자 분석 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 래스터와 격자 분석</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>래스터와 격자 분석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="데이터 교환">← 11주차</a><a href="../week13/session2_lab.html" title="지도 제작과 웹 지도">13주차 →</a></nav>
+    </div>
+    <h1>래스터와 격자 분석</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 래스터: 점을 격자로 세고(벡터→래스터), 지도 대수와 구역 통계를 계산한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 래스터: 점을 격자로 세고(벡터→래스터), 지도 대수와 구역 통계를 계산한다</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">ULX, ULY, CELL = 950000, 1955000, 1000   # 왼쪽 위 모서리와 칸 크기(m), EPSG:5179</span>
+<span class="ln">WIDTH, HEIGHT = 6, 4                     # 칸 수 (열, 행)</span>
+<span class="ln">STATIONS = [(953700, 1952600), (953800, 1951850), (954350, 1952450), (954300, 1952000), (954700, 1951400),</span>
+<span class="ln">            (953900, 1951150), (955100, 1952450), (955200, 1952000), (955650, 1952050), (951300, 1954400),</span>
+<span class="ln">            (952500, 1953500), (950400, 1952200), (955900, 1954100), (957000, 1952000)]</span>
+<span class="ln">BRANCHES = [(953807, 1952510), (954430, 1951710)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def world_to_cell(x, y):                 # ST_WorldToRasterCoord: (열, 행), 1 부터 센다. 행은 위에서 아래로</span>
+<span class="ln">    col, row = math.floor((x - ULX) / CELL) + 1, math.floor((ULY - y) / CELL) + 1</span>
+<span class="ln">    return (col, row) if 1 &lt;= col &lt;= WIDTH and 1 &lt;= row &lt;= HEIGHT else None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rasterize(points):                   # 칸마다 들어온 점의 수</span>
+<span class="ln">    grid = [[0] * WIDTH for _ in range(HEIGHT)]</span>
+<span class="ln">    outside = 0</span>
+<span class="ln">    for x, y in points:</span>
+<span class="ln">        cell = world_to_cell(x, y)</span>
+<span class="ln">        if cell:</span>
+<span class="ln">            grid[cell[1] - 1][cell[0] - 1] += 1</span>
+<span class="ln">        else:</span>
+<span class="ln">            outside += 1</span>
+<span class="ln">    return grid, outside</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def show(title, grid):</span>
+<span class="ln">    print(title)</span>
+<span class="ln">    for row in grid:</span>
+<span class="ln">        print("   " + " ".join(f"{v:&gt;2}" for v in row))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">station, outside = rasterize(STATIONS)</span>
+<span class="ln">branch, _ = rasterize(BRANCHES)</span>
+<span class="ln">show("역 수 래스터 (1 km 칸)", station)</span>
+<span class="ln">print(f"격자 밖의 점 {outside}개, 광화문점 근처 (953807, 1952510) → 칸 {world_to_cell(953807, 1952510)}")</span>
+<span class="ln">assert world_to_cell(953807, 1952510) == (4, 3) and world_to_cell(957000, 1952000) is None</span>
+<span class="ln">assert sum(map(sum, station)) + outside == len(STATIONS) and outside == 1</span>
+<span class="ln"> </span>
+<span class="ln">values = [v for row in station for v in row]         # ST_SummaryStats</span>
+<span class="ln">print(f"통계: 칸 {len(values)}개, 합 {sum(values)}, 평균 {sum(values) / len(values):.3f}, 최대 {max(values)}")</span>
+<span class="ln"> </span>
+<span class="ln"># 지도 대수(ST_MapAlgebra): 칸끼리 계산한다. 역이 2곳 이상인데 지점이 없는 칸 = 1</span>
+<span class="ln">gap = [[1 if s &gt;= 2 and b == 0 else 0 for s, b in zip(srow, brow)] for srow, brow in zip(station, branch)]</span>
+<span class="ln">show("역 &gt;= 2 이고 지점 = 0 인 칸", gap)</span>
+<span class="ln">gap_cells = [(c + 1, r + 1) for r in range(HEIGHT) for c in range(WIDTH) if gap[r][c]]</span>
+<span class="ln">print("  해당 칸 (열, 행):", gap_cells)</span>
+<span class="ln">assert gap_cells == [(6, 3), (4, 4)]</span>
+<span class="ln"> </span>
+<span class="ln"># 해상도를 2 km 로 낮춘다: 2x2 칸의 합. 칸 수는 1/4 이 되고 합계는 그대로다</span>
+<span class="ln">coarse = [[sum(station[r + i][c + j] for i in (0, 1) for j in (0, 1)) for c in range(0, WIDTH, 2)]</span>
+<span class="ln">          for r in range(0, HEIGHT, 2)]</span>
+<span class="ln">show("2 km 칸으로 다시 센 역 수", coarse)</span>
+<span class="ln">assert sum(map(sum, coarse)) == sum(values) and len(coarse) * len(coarse[0]) == len(values) // 4</span>
+<span class="ln"> </span>
+<span class="ln"># 구역 통계: 구역(칸의 열 범위)마다 역 수의 합과 밀도(곳/km²)</span>
+<span class="ln">zones = {"서쪽(1~3열)": range(0, 3), "동쪽(4~6열)": range(3, 6)}</span>
+<span class="ln">density = {}</span>
+<span class="ln">for name, cols in zones.items():</span>
+<span class="ln">    total = sum(station[r][c] for r in range(HEIGHT) for c in cols)</span>
+<span class="ln">    density[name] = total / (len(cols) * HEIGHT * (CELL / 1000) ** 2)</span>
+<span class="ln">    print(f"{name}: 역 {total}곳, 밀도 {density[name]:.2f}곳/km²")</span>
+<span class="ln">assert density["동쪽(4~6열)"] &gt; density["서쪽(1~3열)"]</span>
+<span class="ln">print("PASS 점 14개를 6x4 래스터로 바꾸고 지도 대수·재표본·구역 통계를 검산했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">역 수 래스터 (1 km 칸)
+    0  1  0  0  0  1
+    0  0  1  0  0  0
+    1  0  0  1  1  2
+    0  0  0  2  2  1
+격자 밖의 점 1개, 광화문점 근처 (953807, 1952510) → 칸 (4, 3)
+통계: 칸 24개, 합 13, 평균 0.542, 최대 2
+역 &gt;= 2 이고 지점 = 0 인 칸
+    0  0  0  0  0  0
+    0  0  0  0  0  0
+    0  0  0  0  0  1
+    0  0  0  1  0  0
+  해당 칸 (열, 행): [(6, 3), (4, 4)]
+2 km 칸으로 다시 센 역 수
+    1  1  1
+    1  3  6
+서쪽(1~3열): 역 3곳, 밀도 0.25곳/km²
+동쪽(4~6열): 역 10곳, 밀도 0.83곳/km²
+PASS 점 14개를 6x4 래스터로 바꾸고 지도 대수·재표본·구역 통계를 검산했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>모눈종이에 6열 × 4행 격자를 그리고 <code>STATIONS</code>의 앞쪽 점 다섯 개가 어느 칸에 드는지 식으로 계산해 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 역 수 래스터와 견준다. <code>lab.py</code>는 <code>ST_WorldToRasterCoord</code>의 칸 계산, 점을 칸마다 세는 격자 집계, <code>ST_MapAlgebra</code>의 칸끼리 계산, <code>ST_SummaryStats</code>를 이중 목록으로 흉내 낸다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>world_to_cell</code>로 네 점 (950000, 1955000), (955999, 1951001), (956000, 1951000), (952500, 1953500)의 칸을 구한다. 격자의 가장자리에 놓인 점이 어떻게 처리되는지 적는다.</li>
 <li>지도 대수의 조건을 "역이 1곳 이상이고 지점이 없는 칸"으로 바꿔 해당 칸의 수와 목록을 기록한다.</li>
 <li><code>CELL</code>을 2000, <code>WIDTH, HEIGHT</code>를 3, 2로 바꿔 처음부터 2 km 격자로 센다. 1 km 래스터를 2×2로 합친 결과와 같은지 견주고, 광화문점 근처의 점이 놓이는 칸을 기록한다. (<code>assert</code>는 값에 맞게 고친다.)</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>(950000, 1955000)은 왼쪽 위 모서리로 칸 (1, 1)에 든다. (955999, 1951001)은 마지막 칸 (6, 4)에 들고, (956000, 1951000)은 오른쪽·아래쪽 가장자리 위라 격자 밖(None)이다. 이 모형은 칸의 왼쪽·위쪽 변만 그 칸에 넣는다. (952500, 1953500)은 (3, 2)다. 조건을 "역 1곳 이상"으로 바꾸면 해당 칸은 8개다: (2, 1), (6, 1), (3, 2), (1, 3), (5, 3), (6, 3), (4, 4), (6, 4). 처음부터 2 km로 세면 윗줄 1, 1, 1과 아랫줄 1, 3, 6으로 2×2로 합친 결과와 같다. 두 격자의 원점이 같고 큰 칸의 경계가 작은 칸의 경계와 겹치기 때문이다. 광화문점 근처의 점은 칸 (2, 2)에 놓인다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>네 점의 칸 계산, 바꾼 조건의 결과 래스터, 1 km와 2 km 격자의 비교를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="데이터 교환">← 11주차</a><a href="../week13/session2_lab.html" title="지도 제작과 웹 지도">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

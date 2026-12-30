@@ -1,45 +1,207 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 실습 · 요구사항 도출과 사용자 스토리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 요구사항 도출과 사용자 스토리 · 소프트웨어공학</title>
+  <meta name="description" content="소프트웨어공학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>3주차 실습 · 요구사항 도출과 사용자 스토리</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SE</span><span>소프트웨어공학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소프트웨어공학과 프로세스 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>애자일, 스크럼, 칸반</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>유스케이스와 도메인 모델링</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>단위 시험과 시험 설계</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>구조 기반 시험과 커버리지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>통합·시스템 시험과 시험 대역</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>빌드 자동화와 CI/CD</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>추정과 일정 계획</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>소프트웨어 메트릭, 유지보수와 기술 부채</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>신뢰성, 안전, 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로젝트 회고와 출시 판정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="애자일, 스크럼, 칸반">← 2주차</a><a href="../week04/session2_lab.html" title="유스케이스와 도메인 모델링">4주차 →</a></nav>
+    </div>
+    <h1>요구사항 도출과 사용자 스토리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차 실습: 인수 기준(Given/When/Then)을 실행 가능한 표로 쓰고 스토리와의 추적성을 검사한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">51줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 실습: 인수 기준(Given/When/Then)을 실행 가능한 표로 쓰고 스토리와의 추적성을 검사한다</span>
+<span class="ln">OPEN, CLOSE, MAX_HOURS = 9, 22, 2        # 운영 시간 9~22시, 한 번에 최대 2시간</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def reserve(bookings, user, room, start, end):</span>
+<span class="ln">    """예약 요청을 판정한다. bookings 는 (사용자, 방, 시작, 끝) 목록, 시간은 [시작, 끝)"""</span>
+<span class="ln">    if not (OPEN &lt;= start &lt; end &lt;= CLOSE):</span>
+<span class="ln">        return "거절: 운영 시간 밖"</span>
+<span class="ln">    if end - start &gt; MAX_HOURS:</span>
+<span class="ln">        return "거절: 최대 시간 초과"</span>
+<span class="ln">    if any(r == room and s &lt; end and start &lt; e for _, r, s, e in bookings):</span>
+<span class="ln">        return "거절: 시간 겹침"</span>
+<span class="ln">    return "확정"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">STORIES = {</span>
+<span class="ln">    "US1": "학생으로서 빈 스터디룸을 예약해 모임 장소를 확보하고 싶다",</span>
+<span class="ln">    "US2": "학생으로서 이미 예약된 시간은 거절당해 이중 예약을 피하고 싶다",</span>
+<span class="ln">    "US3": "관리자로서 한 번에 2시간까지만 허용해 방을 고르게 쓰게 하고 싶다",</span>
+<span class="ln">    "US4": "학생으로서 예약을 취소해 다른 사람이 쓰게 하고 싶다",</span>
+<span class="ln">}</span>
+<span class="ln">EXISTING = [("kim", "A", 10, 12)]        # Given: 김이 A실 10~12시를 예약해 둔 상태</span>
+<span class="ln">CRITERIA = [                             # (기준, 스토리, When: 요청, Then: 기대 결과)</span>
+<span class="ln">    ("AC1", "US1", ("lee", "A", 13, 15), "확정"),</span>
+<span class="ln">    ("AC2", "US1", ("lee", "B", 10, 12), "확정"),</span>
+<span class="ln">    ("AC3", "US1", ("lee", "A", 8, 10), "거절: 운영 시간 밖"),</span>
+<span class="ln">    ("AC4", "US2", ("lee", "A", 11, 13), "거절: 시간 겹침"),</span>
+<span class="ln">    ("AC5", "US2", ("lee", "A", 12, 14), "확정"),</span>
+<span class="ln">    ("AC6", "US3", ("lee", "B", 13, 16), "거절: 최대 시간 초과"),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln">print("기준 | 스토리 | When (사용자, 방, 시작, 끝)  | Then 기대 → 실제")</span>
+<span class="ln">covered = {}</span>
+<span class="ln">for ac, story, request, expected in CRITERIA:</span>
+<span class="ln">    actual = reserve(EXISTING, *request)</span>
+<span class="ln">    ok = actual == expected</span>
+<span class="ln">    covered.setdefault(story, []).append(ok)</span>
+<span class="ln">    print(f"{ac}  | {story}    | {str(request):27s} | {expected} → {actual} {'OK' if ok else 'FAIL'}")</span>
+<span class="ln">    assert ok, ac</span>
+<span class="ln"> </span>
+<span class="ln">print("추적표: 스토리 → 인수 기준 수")</span>
+<span class="ln">untested = []</span>
+<span class="ln">for story, text in STORIES.items():</span>
+<span class="ln">    n = len(covered.get(story, []))</span>
+<span class="ln">    print(f"  {story} {n}개  {text}" + ("   &lt;- 기준 없음" if n == 0 else ""))</span>
+<span class="ln">    if n == 0:</span>
+<span class="ln">        untested.append(story)</span>
+<span class="ln">ratio = (len(STORIES) - len(untested)) / len(STORIES)</span>
+<span class="ln">print(f"인수 기준이 있는 스토리 {len(STORIES) - len(untested)}/{len(STORIES)} = {ratio:.0%}")</span>
+<span class="ln">assert untested == ["US4"] and ratio == 0.75</span>
+<span class="ln">print("PASS 인수 기준 6개 통과, 기준이 없는 스토리는 US4 하나(추적률 75%)")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">기준 | 스토리 | When (사용자, 방, 시작, 끝)  | Then 기대 → 실제
+AC1  | US1    | ('lee', 'A', 13, 15)        | 확정 → 확정 OK
+AC2  | US1    | ('lee', 'B', 10, 12)        | 확정 → 확정 OK
+AC3  | US1    | ('lee', 'A', 8, 10)         | 거절: 운영 시간 밖 → 거절: 운영 시간 밖 OK
+AC4  | US2    | ('lee', 'A', 11, 13)        | 거절: 시간 겹침 → 거절: 시간 겹침 OK
+AC5  | US2    | ('lee', 'A', 12, 14)        | 확정 → 확정 OK
+AC6  | US3    | ('lee', 'B', 13, 16)        | 거절: 최대 시간 초과 → 거절: 최대 시간 초과 OK
+추적표: 스토리 → 인수 기준 수
+  US1 3개  학생으로서 빈 스터디룸을 예약해 모임 장소를 확보하고 싶다
+  US2 2개  학생으로서 이미 예약된 시간은 거절당해 이중 예약을 피하고 싶다
+  US3 1개  관리자로서 한 번에 2시간까지만 허용해 방을 고르게 쓰게 하고 싶다
+  US4 0개  학생으로서 예약을 취소해 다른 사람이 쓰게 하고 싶다   &lt;- 기준 없음
+인수 기준이 있는 스토리 3/4 = 75%
+PASS 인수 기준 6개 통과, 기준이 없는 스토리는 US4 하나(추적률 75%)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>CRITERIA</code>의 여섯 줄을 Given/When/Then 문장으로 풀어 쓰고 각 줄의 결과를 먼저 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "기대 → 실제" 열과 추적표를 확인한다. <code>reserve</code>는 규칙을 위에서부터 차례로 검사하므로, 두 규칙을 동시에 어기는 요청은 먼저 걸린 사유만 돌려준다는 점도 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>운영 종료 시각의 경계를 검사하는 인수 기준 두 개를 US1에 추가한다. A실 20~22시와 A실 21~23시의 기대 결과를 먼저 적고 실행한다.</li>
 <li>US4를 위해 <code>cancel(bookings, user, room, start)</code> 함수를 만들고 인수 기준을 두 개 이상 쓴다(본인 예약 취소, 남의 예약 취소 시도). 추적률이 어떻게 바뀌는지 기록한다.</li>
 <li>새 스토리 US5 "관리자로서 한 사람이 같은 시간에 두 방을 잡지 못하게 하고 싶다"를 추가한다. 인수 기준(김이 B실 10~12시 요청 → 거절)을 <strong>먼저</strong> 넣고 실행해 실패를 확인한 뒤 <code>reserve</code>를 고쳐 통과시킨다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 기준 6개가 통과하고 추적률은 75%다. 과제 1의 기대 결과는 20~22시 "확정", 21~23시 "거절: 운영 시간 밖"이다. 과제 2에서 US4에 기준이 생기면 추적률은 4/4 = 100%가 된다. 과제 3에서 규칙을 넣기 전의 <code>reserve</code>는 김의 B실 10~12시 요청에 "확정"을 돌려주므로 새 기준은 <code>assert</code>에서 실패한다. 기준을 먼저 쓰면 규칙이 아직 없다는 사실이 실행으로 드러난다. 통과시킬 때는 사용자가 같고 시간이 겹치는 기존 예약이 있는지 검사하는 줄을 추가한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>추가한 인수 기준과 실행 결과, 고친 <code>reserve</code>·<code>cancel</code> 코드를 제출한다. 팀 프로젝트 팀은 첫 스프린트의 스토리마다 인수 기준을 두 개 이상 적어 낸다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="애자일, 스크럼, 칸반">← 2주차</a><a href="../week04/session2_lab.html" title="유스케이스와 도메인 모델링">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    소프트웨어공학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,25 +1,74 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · B-Tree와 파일 포맷 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · B-Tree와 파일 포맷 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · B-Tree와 파일 포맷</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/btreeInt.h</code>의 머리 주석(파일 포맷), <code>src/btree.c</code>의 <code>sqlite3BtreeCursor</code>·<code>moveToRoot</code>·<code>moveToChild</code>·<code>sqlite3BtreeTableMoveto</code>·<code>sqlite3BtreePayload</code>·<code>sqlite3BtreeNext</code>·<code>sqlite3BtreeInsert</code>·<code>insertCell</code>·<code>balance</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="삽입 — rowid 25 → 꽉 찬 리프 3번 · 분할 — [10,20,25] / [30,40,50] · 부모 — 구분 키 25, 50 추가"><figcaption>리프에 셀을 넣을 자리가 없으면 페이지를 나누고 부모에 구분 키와 자식 포인터를 더합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>100바이트 파일 헤더와 B-Tree 페이지 헤더의 필드를 실제 바이트에서 읽는다.</li>
-<li>페이지 안에서 셀 포인터 배열과 셀 내용 영역이 마주 보고 자라는 구조와 빈 공간 계산을 설명한다.</li>
-<li>rowid 탐색 경로와, 셀이 넘칠 때의 페이지 분할을 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 파일은 페이지의 배열이다</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="쿼리 플래너와 비용 모델">← 9주차</a><a href="../week11/session1_theory.html" title="Pager, 저널, WAL, 트랜잭션">11주차 →</a></nav>
+    </div>
+    <h1>B-Tree와 파일 포맷</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/btreeInt.h</code>의 머리 주석(파일 포맷), <code>src/btree.c</code>의 <code>sqlite3BtreeCursor</code>·<code>moveToRoot</code>·<code>moveToChild</code>·<code>sqlite3BtreeTableMoveto</code>·<code>sqlite3BtreePayload</code>·<code>sqlite3BtreeNext</code>·<code>sqlite3BtreeInsert</code>·<code>insertCell</code>·<code>balance</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>100바이트 파일 헤더와 B-Tree 페이지 헤더의 필드를 실제 바이트에서 읽는다.</li>
+        <li>페이지 안에서 셀 포인터 배열과 셀 내용 영역이 마주 보고 자라는 구조와 빈 공간 계산을 설명한다.</li>
+        <li>rowid 탐색 경로와, 셀이 넘칠 때의 페이지 분할을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="삽입 — rowid 25 → 꽉 찬 리프 3번 → 분할 — [10,20,25] / [30,40,50] → 부모 — 구분 키 25, 50 추가" loading="lazy">
+      <figcaption>리프에 셀을 넣을 자리가 없으면 페이지를 나누고 부모에 구분 키와 자식 포인터를 더합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: B-Tree와 파일 포맷" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-파일은-페이지의-배열이다">이론 1교시 · 파일은 페이지의 배열이다</h2>
 <p>데이터베이스 파일은 같은 크기의 <strong>페이지</strong>를 이어 놓은 것이다. 페이지 번호는 1부터 시작하고 0은 "없음"이다. 페이지 크기는 512에서 65536 사이의 2의 거듭제곱이며 3.54.1의 기본값은 4096이다. 파일 구조 과목에서 배운 블록 단위 입출력이 그대로 쓰인다.</p>
 <p>1번 페이지의 앞 100바이트가 <strong>파일 헤더</strong>다. <code>btreeInt.h</code> 주석의 표에서 자주 보는 필드는 다음과 같다. 정수는 모두 빅엔디언이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -75,18 +124,37 @@
 </table></div>
 <p>B-Tree 페이지는 세 부분이다. <strong>페이지 헤더</strong>(리프 8바이트, 내부 페이지 12바이트), 바로 뒤의 <strong>셀 포인터 배열</strong>(셀마다 2바이트, 키 순서로 정렬, 뒤쪽으로 자란다), 그리고 페이지 끝에서 앞쪽으로 자라는 <strong>셀 내용 영역</strong>이다. 둘 사이가 빈 공간이다. 포인터만 정렬해 두면 셀 내용은 옮기지 않아도 된다. 페이지 헤더의 첫 바이트는 플래그다. 1은 intkey, 2는 zerodata, 4는 leafdata, 8은 leaf다. 테이블 리프는 <code>0x0d</code>, 테이블 내부 페이지는 <code>0x05</code>, 인덱스 리프는 <code>0x0a</code>, 인덱스 내부 페이지는 <code>0x02</code>가 된다. 이어서 첫 프리블록 오프셋(2), 셀 수(2), 셀 내용 영역의 시작(2), 조각난 빈 바이트 수(1)가 오고, 내부 페이지에만 맨 오른쪽 자식 번호(4)가 붙는다.</p>
 <p>테이블과 인덱스는 같은 B-Tree 코드로 다룬다. 테이블 B-Tree는 키가 정수 rowid이고 데이터가 리프에만 있다. 인덱스 B-Tree는 키가 레코드이고 데이터가 따로 없다. 셀의 모양은 3주에 본 대로 varint와 레코드다. 내부 페이지의 셀에는 4바이트 왼쪽 자식 번호가 앞에 붙는다. 페이로드가 한 페이지에 두기에 크면 넘치는 부분이 오버플로 페이지의 연결 리스트로 나간다.</p>
-<h2>이론 2교시 · 읽기와 쓰기 경로</h2>
+<h2 id="이론-2교시-읽기와-쓰기-경로">이론 2교시 · 읽기와 쓰기 경로</h2>
 <p><code>OP_OpenRead</code>는 <code>sqlite3BtreeCursor</code>로 <code>BtCursor</code>를 만든다. <code>OP_SeekRowid</code>는 <code>sqlite3BtreeTableMoveto</code>를 부른다. <code>moveToRoot</code>로 루트 페이지에서 시작해, 페이지 안의 셀 포인터 배열을 이진 탐색하고, 내부 페이지면 <code>moveToChild</code>로 자식으로 내려가기를 리프에 닿을 때까지 반복한다. 트리 높이만큼의 페이지만 읽으면 된다. <code>OP_Column</code>은 <code>sqlite3BtreePayload</code> 계열 함수로 셀의 페이로드에 접근하고, <code>OP_Next</code>는 <code>sqlite3BtreeNext</code>로 다음 셀, 페이지가 끝나면 다음 리프로 옮긴다. 메모리 안에서 페이지 하나는 <code>MemPage</code>, 파일 하나의 공유 상태는 <code>BtShared</code>, 연결이 쥐는 핸들은 <code>Btree</code>다.</p>
 <p>쓰기는 <code>sqlite3BtreeInsert</code>가 커서를 삽입 위치로 옮긴 뒤 <code>insertCell</code>로 셀을 넣는다. 빈 공간이 모자라면 <code>balance</code>가 나선다. 경우가 셋이다. 맨 오른쪽 리프의 끝에 새 키가 붙는 흔한 경우는 <code>balance_quick</code>이 새 리프를 만들어 새 셀만 옮긴다. 루트가 넘치면 <code>balance_deeper</code>가 루트의 내용을 새 자식으로 내리고 루트를 내부 페이지로 만든다. 루트의 페이지 번호가 바뀌지 않으므로 스키마에 적힌 루트 번호가 계속 유효하다. 그 밖에는 <code>balance_nonroot</code>가 이웃 형제들과 셀을 다시 나눈다. 테이블 B-Tree에서 부모의 구분 키는 왼쪽 자식의 가장 큰 rowid다.</p>
 <p><code>INTEGER PRIMARY KEY</code>가 빠른 이유가 여기서 드러난다. 그 컬럼이 곧 테이블 B-Tree의 키이므로 인덱스를 거치지 않고 한 번의 탐색으로 행에 닿는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>sample.db</code>의 첫 바이트들: 오프셋 16의 <code>10 00</code>은 페이지 크기 4096, 오프셋 28의 <code>00 00 00 04</code>는 4페이지, 오프셋 40의 <code>00 00 00 03</code>은 스키마 쿠키 3이다. 7주의 <code>Transaction 0 0 3</code>의 P3가 이 값이다.</li>
 <li>2번 페이지는 <code>0d 00 00 00 03 0f e0 00</code>으로 시작한다. 테이블 리프, 셀 3개, 셀 내용 시작 <code>0x0fe0</code>(4064)이다. 셀 포인터는 <code>0ff6</code>, <code>0fec</code>, <code>0fe0</code>이고 둘째가 가리키는 4076에 3주의 rowid 2 셀이 있다.</li>
 <li>모형 페이지(128바이트, 페이로드 20바이트): 셀은 1+1+20 = 22바이트, 포인터를 더해 24바이트다. (128−8)/24 = 5셀이 들어간다. 셀 2개인 리프의 빈 공간은 128−8−4−44 = 72, 셀 내용 시작은 84다.</li>
 <li>10~50이 든 리프에 60을 넣으면 루트(2번)의 내용이 3번으로 내려가고 4번 리프에 60만 들어간다. 이어 25를 넣으면 꽉 찬 3번이 <code>[10, 20, 25]</code>와 새 5번 <code>[30, 40, 50]</code>으로 나뉘고, 루트의 자식은 3, 5, 4, 구분 키는 25, 50이 된다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-파일은-페이지의-배열이다">이론 1교시 · 파일은 페이지의 배열이다</a></li><li><a href="#이론-2교시-읽기와-쓰기-경로">이론 2교시 · 읽기와 쓰기 경로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="쿼리 플래너와 비용 모델">← 9주차</a><a href="../week11/session1_theory.html" title="Pager, 저널, WAL, 트랜잭션">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

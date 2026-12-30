@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 동시성 제어: 2PL, 교착, 타임스탬프, MVCC · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 동시성 제어: 2PL, 교착, 타임스탬프, MVCC · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 동시성 제어: 2PL, 교착, 타임스탬프, MVCC</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 공유·배타 잠금, 2단계 잠금과 엄격한 2단계 잠금, 교착의 탐지와 예방, 타임스탬프 순서 기법, 다중 버전 동시성 제어 개요</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — T1: X(B), T2: X(A) · 대기 그래프 — T1→T2→T1 사이클 · 처리 — T2 철회, T1이 B 획득"><figcaption>2단계 잠금은 직렬 가능성을 보장하지만 교착이 생길 수 있어 대기 그래프의 사이클을 찾아 풀어야 합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>잠금 요청의 열에 대해 양립성 규칙으로 획득과 대기를 판정한다.</li>
-<li>대기 그래프를 그려 교착을 찾고 희생자를 골라 푸는 과정을 추적한다.</li>
-<li>타임스탬프 순서 규칙과 MVCC의 스냅숏 가시성 규칙을 예에 적용한다.</li>
-</ul>
-<h2>이론 1교시 · 2단계 잠금과 교착</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="트랜잭션과 직렬 가능성">← 13주차</a><a href="../week15/session1_theory.html" title="회복: WAL과 ARIES 개요">15주차 →</a></nav>
+    </div>
+    <h1>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</h1>
+    <div class="lead"><p><strong>범위</strong> — 공유·배타 잠금, 2단계 잠금과 엄격한 2단계 잠금, 교착의 탐지와 예방, 타임스탬프 순서 기법, 다중 버전 동시성 제어 개요</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>잠금 요청의 열에 대해 양립성 규칙으로 획득과 대기를 판정한다.</li>
+        <li>대기 그래프를 그려 교착을 찾고 희생자를 골라 푸는 과정을 추적한다.</li>
+        <li>타임스탬프 순서 규칙과 MVCC의 스냅숏 가시성 규칙을 예에 적용한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — T1: X(B), T2: X(A) → 대기 그래프 — T1→T2→T1 사이클 → 처리 — T2 철회, T1이 B 획득" loading="lazy">
+      <figcaption>2단계 잠금은 직렬 가능성을 보장하지만 교착이 생길 수 있어 대기 그래프의 사이클을 찾아 풀어야 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 동시성 제어: 2PL, 교착, 타임스탬프, MVCC" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-2단계-잠금과-교착">이론 1교시 · 2단계 잠금과 교착</h2>
 <p>13주차의 선행 그래프는 끝난 스케줄을 판정한다. 동시성 제어는 실행 도중에 직렬 가능한 스케줄만 나오도록 연산을 늦추거나 거부한다. 가장 널리 쓰이는 방법이 잠금이다. 읽으려면 공유 잠금 S를, 쓰려면 배타 잠금 X를 먼저 얻는다. 한 항목에 여러 트랜잭션이 S를 함께 잡을 수 있지만 X는 다른 어떤 잠금과도 함께 잡을 수 없다.</p>
 <p>잠금을 쓰고 바로 푸는 것만으로는 직렬 가능성이 보장되지 않는다. <strong>2단계 잠금(2PL)</strong> 은 트랜잭션이 잠금을 하나라도 푼 뒤에는 새 잠금을 얻지 못하게 한다. 잠금을 얻기만 하는 확장 단계와 풀기만 하는 수축 단계로 나뉘며, 모든 트랜잭션이 이를 지키면 스케줄은 충돌 직렬 가능하다. 엄격한 2PL은 배타 잠금을 커밋이나 철회 때까지 쥐고 있어서, 다른 트랜잭션이 커밋되지 않은 값을 읽지 못하게 한다. 그러면 한 트랜잭션의 철회가 다른 트랜잭션의 철회로 번지지 않는다.</p>
 <p>잠금은 교착을 만든다. T1이 T2가 쥔 잠금을, T2가 T1이 쥔 잠금을 기다리면 둘 다 영원히 진행하지 못한다. 탐지 방식은 <strong>대기 그래프</strong>(기다리는 트랜잭션 → 막고 있는 트랜잭션)를 유지하다가 사이클이 생기면 그 안의 하나를 희생자로 골라 철회시킨다. 예방 방식은 트랜잭션의 시작 순서를 이용한다. wait-die에서는 오래된 쪽만 기다릴 수 있고 젊은 쪽은 스스로 철회한다. wound-wait에서는 오래된 쪽이 젊은 쪽을 철회시키고 젊은 쪽만 기다린다. 어느 쪽이든 기다림의 방향이 한쪽으로만 생기므로 사이클이 생기지 않는다.</p>
-<h2>이론 2교시 · 타임스탬프 순서와 MVCC</h2>
+<h2 id="이론-2교시-타임스탬프-순서와-mvcc">이론 2교시 · 타임스탬프 순서와 MVCC</h2>
 <p>타임스탬프 순서 기법은 잠금 없이, 시작할 때 받은 타임스탬프 순서의 직렬 실행과 같아지도록 한다. 항목마다 그것을 읽은 가장 큰 타임스탬프 RTS와 쓴 가장 큰 타임스탬프 WTS를 기록한다. 타임스탬프가 TS인 트랜잭션의 읽기는 TS &lt; WTS이면 거부되고(이미 미래의 값으로 덮였다), 쓰기는 TS &lt; RTS이거나 TS &lt; WTS이면 거부된다. 거부된 트랜잭션은 철회하고 새 타임스탬프로 다시 시작한다. 기다림이 없으므로 교착도 없지만 철회가 잦을 수 있다.</p>
 <p><strong>다중 버전 동시성 제어(MVCC)</strong> 는 쓰기가 값을 덮어쓰지 않고 새 버전을 만든다. 트랜잭션은 시작 시점의 스냅숏을 보며, 그 시각까지 커밋된 버전 가운데 가장 새 것을 읽는다. 읽기는 옛 버전을 보면 되므로 쓰기를 기다리지 않고, 쓰기도 읽기를 기다리지 않는다. 쓰기끼리의 충돌은 여전히 잠금이나 검증으로 처리한다. 스냅숏만으로 고립시키는 스냅숏 격리는 갱신 손실 등을 막지만 직렬 가능성을 완전히 보장하지는 않는다. 아무도 볼 수 없게 된 옛 버전은 나중에 정리해야 한다.</p>
 <p>실습 모형은 세 가지를 단순화했다. 잠금 관리자는 모든 잠금을 커밋이나 철회 때 한꺼번에 풀고, 대기자를 요청 순서가 아닌 이름 순서로 다시 시도한다. 타임스탬프 기법은 거부된 트랜잭션의 재시작을 다루지 않는다. MVCC 모형은 버전에 커밋 시각 하나만 붙였는데, 실제 시스템은 버전을 만든 트랜잭션과 지운 트랜잭션의 식별자를 기록하고 스냅숏과 비교한다(PostgreSQL에서의 실제 모습은 DB 마당의 격리 수준 실습 참고).</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>T1 S(A), T2 S(A)는 둘 다 획득한다(S와 S는 양립). T2 X(B), T3 S(C)도 획득한다.</li>
 <li>T1 X(B)는 T2가 B를 쥐고 있어 대기한다(T1 → T2). T2 X(A)는 T1이 A에 S를 쥐고 있어 대기한다(T2 → T1). 대기 그래프에 T1 → T2 → T1 사이클이 생겼다.</li>
@@ -35,7 +85,26 @@
 <li>타임스탬프 순서, 항목 A: TS 2의 읽기 허용(RTS = 2). TS 1의 쓰기는 1 &lt; RTS이므로 거부. TS 3의 쓰기 허용(WTS = 3). TS 2의 읽기는 2 &lt; WTS이므로 거부.</li>
 <li>A의 버전이 100(커밋 시각 0), 150(10), 180(20), 999(커밋 전)일 때 스냅숏 시각 5, 15, 25의 읽기는 각각 100, 150, 180이다. 999는 어느 스냅숏에도 보이지 않는다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-2단계-잠금과-교착">이론 1교시 · 2단계 잠금과 교착</a></li><li><a href="#이론-2교시-타임스탬프-순서와-mvcc">이론 2교시 · 타임스탬프 순서와 MVCC</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="트랜잭션과 직렬 가능성">← 13주차</a><a href="../week15/session1_theory.html" title="회복: WAL과 ARIES 개요">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 예외 처리와 테스트 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 예외 처리와 테스트 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 예외 처리와 테스트</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 11장 · <em>Core Java</em> 14판 I권 7.1~7.3, 7.6 · <em>Effective Java</em> 3판 아이템 9, 69~77 · JUnit·Gradle 사용자 가이드</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="발생 — parse 에서 예외 발생 · 스택 풀기 — finally 2번 실행 후 전파 · 도착 — main 의 catch 에서 처리"><figcaption>예외는 맞는 catch를 만날 때까지 호출 스택을 거슬러 올라가며, 지나가는 프레임의 finally는 모두 실행됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>예외가 호출 스택을 따라 전파되는 경로와 <code>catch</code>, <code>finally</code>의 실행 순서를 추적한다.</li>
-<li><code>try-with-resources</code>에서 자원이 닫히는 순서를 설명한다.</li>
-<li>규칙 위반을 사용자 정의 예외로 알리고, 그 규칙을 단위 테스트로 고정한다.</li>
-</ul>
-<h2>이론 1교시 · 예외의 전파와 처리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>예외 처리와 테스트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="인터페이스와 타입 설계">← 9주차</a><a href="../week11/session1_theory.html" title="제네릭과 List">11주차 →</a></nav>
+    </div>
+    <h1>예외 처리와 테스트</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 11장 · <em>Core Java</em> 14판 I권 7.1~7.3, 7.6 · <em>Effective Java</em> 3판 아이템 9, 69~77 · JUnit·Gradle 사용자 가이드</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>예외가 호출 스택을 따라 전파되는 경로와 <code>catch</code>, <code>finally</code>의 실행 순서를 추적한다.</li>
+        <li><code>try-with-resources</code>에서 자원이 닫히는 순서를 설명한다.</li>
+        <li>규칙 위반을 사용자 정의 예외로 알리고, 그 규칙을 단위 테스트로 고정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="발생 — parse 에서 예외 발생 → 스택 풀기 — finally 2번 실행 후 전파 → 도착 — main 의 catch 에서 처리" loading="lazy">
+      <figcaption>예외는 맞는 catch를 만날 때까지 호출 스택을 거슬러 올라가며, 지나가는 프레임의 finally는 모두 실행됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 예외 처리와 테스트" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-예외의-전파와-처리">이론 1교시 · 예외의 전파와 처리</h2>
 <p>반환값으로 실패를 알리면 호출하는 쪽이 검사를 잊기 쉽다. <strong>예외</strong>는 실패 지점에서 던져져, 처리할 수 있는 곳까지 호출 스택을 거슬러 올라간다. 모든 예외는 <code>Throwable</code>의 하위 타입이다. <code>RuntimeException</code>과 그 하위 타입(<code>NullPointerException</code>, <code>IllegalArgumentException</code>, <code>ArithmeticException</code> 등)은 <strong>비확인 예외</strong>이고, 그 밖의 <code>Exception</code>(<code>IOException</code> 등)은 <strong>확인 예외</strong>여서 잡거나 메서드에 <code>throws</code>로 선언해야 컴파일된다. 스택 트레이스는 첫 줄에 예외의 종류와 메시지를, 그 아래에 던진 곳부터 <code>main</code>까지의 호출 경로를 보여 준다.</p>
 <p><code>try</code> 블록에서 예외가 나면 <code>catch</code>를 위에서부터 검사해 <strong>처음 맞는 하나</strong>만 실행한다. 예외의 타입이 <code>catch</code>의 타입이거나 그 하위 타입이면 맞는다. 그래서 하위 타입의 <code>catch</code>를 먼저 쓴다. 상위 타입을 먼저 쓰면 뒤의 <code>catch</code>에 도달할 수 없어 컴파일 오류가 된다. <code>finally</code>는 정상 종료, 예외 처리, 예외 전파 어느 경우에도 실행된다. 맞는 <code>catch</code>가 없으면 그 메서드는 <code>finally</code>를 실행하고 끝나며, 예외는 호출한 메서드로 넘어간다. <code>main</code>까지 아무도 잡지 않으면 스택 트레이스를 출력하고 그 스레드가 끝난다.</p>
 <pre><code class="language-java">static int parse(String s) {
@@ -28,7 +78,7 @@
     finally { System.out.println(&quot;parse: finally&quot;); }
 }
 </code></pre>
-<h2>이론 2교시 · 자원 관리, 예외 설계, 테스트</h2>
+<h2 id="이론-2교시-자원-관리-예외-설계-테스트">이론 2교시 · 자원 관리, 예외 설계, 테스트</h2>
 <p>파일처럼 닫아야 하는 자원은 <code>try (자원 선언) { … }</code>으로 연다. <code>AutoCloseable</code>을 구현한 자원은 블록이 끝날 때 <strong>연 순서의 반대로</strong> 자동으로 닫히고, 본문에서 예외가 나도 닫힌다. 닫기는 <code>catch</code>와 <code>finally</code>보다 먼저 실행된다. 본문의 예외와 <code>close</code>의 예외가 함께 나면 본문의 예외가 전파되고 <code>close</code>의 예외는 억제된 예외로 붙는다(<code>getSuppressed()</code>).</p>
 <p>인자가 잘못되면 <code>IllegalArgumentException</code>, 객체의 상태가 맞지 않으면 <code>IllegalStateException</code>처럼 표준 예외를 먼저 쓴다. 호출한 쪽이 복구에 쓸 정보가 있으면 그 값을 필드로 담은 사용자 정의 예외를 만든다. 빈 <code>catch</code> 블록으로 예외를 삼키지 않는다. "없을 수 있는 결과"는 예외나 <code>null</code> 대신 <code>Optional</code>로 돌려주고 <code>orElse</code>, <code>orElseThrow</code>로 꺼낸다.</p>
 <pre><code class="language-java">class InsufficientFundsException extends Exception {     // 확인 예외
@@ -41,14 +91,33 @@
 }
 </code></pre>
 <p><strong>단위 테스트</strong>는 규칙을 코드로 적어 두고 반복해서 확인하는 방법이다. JUnit에서는 <code>@Test</code>가 붙은 메서드 안에서 <code>assertEquals(기댓값, 실제값)</code>과 <code>assertThrows(예외.class, () -&gt; 호출)</code>로 검사하며, 준비-실행-확인 순서로 쓴다. Gradle 프로젝트는 제품 코드를 <code>src/main/java</code>에, 테스트를 <code>src/test/java</code>에 둔다. 테스트 설계는 소프트웨어공학 과목에서 더 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>main → readAge → parse</code>로 호출된 상태에서 <code>parse</code>가 <code>NumberFormatException</code>을 던진다. <code>parse</code>의 <code>catch (ArithmeticException)</code>은 맞지 않으므로 <code>parse: finally</code> → <code>readAge: finally</code> 순으로 실행되고, <code>main</code>의 <code>catch (IllegalArgumentException)</code>에서 잡힌다. <code>NumberFormatException</code>이 <code>IllegalArgumentException</code>의 하위 타입이기 때문이다.</li>
 <li>같은 자리에서 <code>ArithmeticException</code>이 나면 <code>parse</code>의 <code>catch</code>가 잡고 <code>parse: finally</code> 뒤에 <code>parse</code>가 계속 실행된다. <code>IOException</code>이면 <code>main</code>의 두 번째 <code>catch (Exception)</code>까지 간다.</li>
 <li>자원 A, B를 차례로 열면 출력은 <code>open A, open B, body, close B, close A</code>다. 본문과 <code>close B</code>가 모두 예외를 내면 본문의 예외가 전파되고 <code>close B</code>의 예외는 억제된 예외가 된다.</li>
 <li>잔액 1,000원에서 1,500원을 출금하면 부족액 500원을 담은 <code>InsufficientFundsException</code>이 난다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-예외의-전파와-처리">이론 1교시 · 예외의 전파와 처리</a></li><li><a href="#이론-2교시-자원-관리-예외-설계-테스트">이론 2교시 · 자원 관리, 예외 설계, 테스트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="인터페이스와 타입 설계">← 9주차</a><a href="../week11/session1_theory.html" title="제네릭과 List">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

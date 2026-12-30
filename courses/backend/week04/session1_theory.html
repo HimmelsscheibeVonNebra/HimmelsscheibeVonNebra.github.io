@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 데이터베이스 연결 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 데이터베이스 연결 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 데이터베이스 연결</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 주교재 4장 4.1~4.2 (데이터베이스 개요, 구축). 부교재 10장 (데이터 계층)</p>
-<p>이번 주에 푸는 문제: 서버를 껐다 켜도 데이터가 남아 있으려면 어디에, 어떻게 저장해야 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="테이블 — 공연 · 좌석 · 예매 · 조인·집계 — 좌석 LEFT JOIN 예매 · 결과 — 레미제라블 남은 좌석 2"><figcaption>제약 조건이 틀린 데이터를 막고, 조인과 집계가 여러 테이블의 행을 묶어 공연별 남은 좌석 수를 만듭니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>메모리 저장의 한계를 설명하고 공연·좌석·예매를 기본 키·외래 키·유일 제약이 있는 테이블로 설계한다.</li>
-<li>조인과 집계가 결과 행을 만드는 순서를 추적해 공연별 남은 좌석 수를 계산한다.</li>
-<li>애플리케이션이 커넥션을 얻어 쿼리를 보내고 반납하는 흐름과 파라미터 바인딩을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 왜 데이터베이스인가, 관계형 모델</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>데이터베이스 연결</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="REST API 설계와 CRUD">← 3주차</a><a href="../week05/session1_theory.html" title="ORM과 마이그레이션">5주차 →</a></nav>
+    </div>
+    <h1>데이터베이스 연결</h1>
+    <div class="lead"><p><strong>범위</strong> — 주교재 4장 4.1~4.2 (데이터베이스 개요, 구축). 부교재 10장 (데이터 계층)</p><p>이번 주에 푸는 문제: 서버를 껐다 켜도 데이터가 남아 있으려면 어디에, 어떻게 저장해야 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>메모리 저장의 한계를 설명하고 공연·좌석·예매를 기본 키·외래 키·유일 제약이 있는 테이블로 설계한다.</li>
+        <li>조인과 집계가 결과 행을 만드는 순서를 추적해 공연별 남은 좌석 수를 계산한다.</li>
+        <li>애플리케이션이 커넥션을 얻어 쿼리를 보내고 반납하는 흐름과 파라미터 바인딩을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="테이블 — 공연 · 좌석 · 예매 → 조인·집계 — 좌석 LEFT JOIN 예매 → 결과 — 레미제라블 남은 좌석 2" loading="lazy">
+      <figcaption>제약 조건이 틀린 데이터를 막고, 조인과 집계가 여러 테이블의 행을 묶어 공연별 남은 좌석 수를 만듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 데이터베이스 연결" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-왜-데이터베이스인가-관계형-모델">이론 1교시 · 왜 데이터베이스인가, 관계형 모델</h2>
 <p>3주차의 딕셔너리는 서버 프로세스의 메모리에 있어서 재시작하면 사라지고, 서버를 두 대로 늘리면 서로 다른 데이터를 보게 된다. 데이터베이스는 데이터를 디스크에 남기고(영속성), 여러 요청이 같은 데이터를 동시에 읽고 쓰는 상황을 관리한다. 이 수업은 주교재와 같은 MySQL을 쓴다. 관계형 모델과 SQL 문법은 포털의 데이터베이스(DB 마당) 과목에서 더 깊이 다룬다.</p>
 <p>관계형 모델에서 데이터는 테이블의 행으로 저장된다. 기본 키는 행을 식별하고, 외래 키는 다른 테이블의 행을 가리키며, 유일 제약은 같은 값이 두 번 들어오지 못하게 한다. 제약 조건은 애플리케이션 코드에 버그가 있어도 틀린 데이터가 저장되지 않게 하는 마지막 방어선이다.</p>
 <pre><code class="language-sql">CREATE TABLE shows (
@@ -42,7 +91,7 @@ CREATE TABLE reservations (
 );
 </code></pre>
 <p>공연 하나에 좌석이 여러 개(일대다), 좌석 하나에 예매는 많아야 하나다. <code>reservations.seat_id</code> 의 유일 제약은 10주차에 중복 예매를 막는 수단으로 다시 나온다.</p>
-<h2>이론 2교시 · SQL 핵심과 DB 연결</h2>
+<h2 id="이론-2교시-sql-핵심과-db-연결">이론 2교시 · SQL 핵심과 DB 연결</h2>
 <p>조회는 <code>SELECT</code>, 삽입은 <code>INSERT</code>, 수정은 <code>UPDATE</code>, 삭제는 <code>DELETE</code> 다. 조인은 두 테이블의 행을 조건에 맞게 짝짓는다. <code>JOIN</code>(내부 조인)은 짝이 있는 행만 남기고, <code>LEFT JOIN</code> 은 왼쪽 행을 모두 남기되 짝이 없으면 오른쪽 컬럼을 NULL로 채운다. <code>GROUP BY</code> 는 조인 결과를 묶고 <code>COUNT</code> 같은 집계 함수가 묶음마다 값 하나를 만든다. <code>COUNT(컬럼)</code> 은 NULL을 세지 않는다.</p>
 <pre><code class="language-sql">SELECT s.id, s.title, COUNT(seat.id) AS total, COUNT(r.id) AS reserved
 FROM shows s
@@ -65,14 +114,33 @@ finally:
 </code></pre>
 <p><code>%s</code> 자리에 값을 따로 넘기는 것이 파라미터 바인딩이다. 값을 f-문자열로 SQL에 끼워 넣으면 입력이 SQL의 일부로 해석될 수 있다(13주차 SQL 인젝션).</p>
 <p>lab.py는 테이블과 제약 조건, 조인·집계를 파이썬 리스트와 반복문으로 옮긴 모형이다. 디스크에 저장하지 않으며 SQL 문장을 해석하지도 않는다. 주석에 적힌 SQL이 하는 일을 같은 순서의 파이썬 코드로 보여 준다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>좌석 1번이 이미 예매된 상태에서 <code>reservations</code> 에 <code>seat_id=1</code> 을 또 넣으면 유일 제약 위반으로 거부된다. <code>seat_id=99</code> 는 가리키는 좌석이 없어 외래 키 위반, <code>shows</code> 에 <code>id=1</code> 을 또 넣으면 기본 키 중복이다. 세 건 모두 저장되지 않는다.</li>
 <li>좌석 6개(레미제라블 A1~A4, 햄릿 B1~B2)와 예매 3건(A1 kim, A2 lee, B1 park)을 <code>LEFT JOIN</code> 하면 결과는 6행이고, 예매가 없는 A3·A4·B2의 예매자 칸은 NULL이다.</li>
 <li>공연별로 묶으면 레미제라블은 전체 4, 예매 2, 남음 2이고 햄릿은 전체 2, 예매 1, 남음 1이다. <code>COUNT(r.id)</code> 가 NULL을 세지 않기 때문에 예매 수가 맞게 나온다.</li>
 <li>같은 쿼리를 <code>LEFT JOIN</code> 대신 <code>JOIN</code> 으로 쓰면 예매된 좌석 3행만 남아 레미제라블이 전체 2, 남음 0으로 잘못 계산된다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-왜-데이터베이스인가-관계형-모델">이론 1교시 · 왜 데이터베이스인가, 관계형 모델</a></li><li><a href="#이론-2교시-sql-핵심과-db-연결">이론 2교시 · SQL 핵심과 DB 연결</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="REST API 설계와 CRUD">← 3주차</a><a href="../week05/session1_theory.html" title="ORM과 마이그레이션">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

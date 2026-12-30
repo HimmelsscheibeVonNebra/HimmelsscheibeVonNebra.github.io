@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 공간 연산 — GEOS 연동과 측정 함수 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 공간 연산 — GEOS 연동과 측정 함수 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 공간 연산 — GEOS 연동과 측정 함수</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>postgis/lwgeom_geos_predicates.c</code>, <code>postgis/lwgeom_geos.c</code>, <code>postgis/lwgeom_functions_basic.c</code>, <code>liblwgeom/lwgeom_geos.c</code>, <code>liblwgeom/measures.c</code>, <code>liblwgeom/lwgeodetic.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 폴리곤 1개 · 점 6개 · 단락 — 상자 검사 → 정밀 검사 · 결과 — 정밀 검사 4번 · 안쪽 2개"><figcaption>술어 함수는 값싼 상자 비교로 먼저 거르고, 남은 경우에만 비싼 정밀 계산을 합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>ST_Intersects</code>가 GEOS를 부르기 전에 거치는 단락 단계를 순서대로 적는다.</li>
-<li>술어는 GEOS에, 측정은 <code>liblwgeom</code>에 있다는 분담을 함수 예로 설명한다.</li>
-<li>점-폴리곤 판정과 두 선의 최소 거리를 손으로 계산하고 모형으로 검산한다.</li>
-</ul>
-<h2>이론 1교시 · 술어 함수의 단락 순서</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="liblwgeom — 지오메트리 모델과 직렬화">← 12주차</a><a href="../week14/session1_theory.html" title="공간 인덱스 — GiST·SP-GiST·BRIN">14주차 →</a></nav>
+    </div>
+    <h1>공간 연산 — GEOS 연동과 측정 함수</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>postgis/lwgeom_geos_predicates.c</code>, <code>postgis/lwgeom_geos.c</code>, <code>postgis/lwgeom_functions_basic.c</code>, <code>liblwgeom/lwgeom_geos.c</code>, <code>liblwgeom/measures.c</code>, <code>liblwgeom/lwgeodetic.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>ST_Intersects</code>가 GEOS를 부르기 전에 거치는 단락 단계를 순서대로 적는다.</li>
+        <li>술어는 GEOS에, 측정은 <code>liblwgeom</code>에 있다는 분담을 함수 예로 설명한다.</li>
+        <li>점-폴리곤 판정과 두 선의 최소 거리를 손으로 계산하고 모형으로 검산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 폴리곤 1개 · 점 6개 → 단락 — 상자 검사 → 정밀 검사 → 결과 — 정밀 검사 4번 · 안쪽 2개" loading="lazy">
+      <figcaption>술어 함수는 값싼 상자 비교로 먼저 거르고, 남은 경우에만 비싼 정밀 계산을 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공간 연산 — GEOS 연동과 측정 함수" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-술어-함수의-단락-순서">이론 1교시 · 술어 함수의 단락 순서</h2>
 <p><code>ST_Intersects(geometry, geometry)</code>의 SQL 정의는 <code>postgis.sql.in</code>에 있고 C 함수는 <code>postgis/lwgeom_geos_predicates.c</code>의 <code>ST_Intersects()</code>다. 본문은 비싼 일을 최대한 뒤로 미루는 순서로 짜여 있다.</p>
 <ol>
 <li><code>gserialized_error_if_srid_mismatch()</code>로 두 도형의 SRID가 같은지 확인한다.</li>
@@ -30,7 +80,7 @@
 </ol>
 <p>GEOS는 별도의 C++ 라이브러리이고 PostGIS는 C API로 부른다. GEOS는 자기 도형 표현을 쓰므로 호출 전에 변환이 필요하다. <code>liblwgeom/lwgeom_geos.c</code>의 <code>LWGEOM2GEOS()</code>와 <code>GEOS2LWGEOM()</code>이 양방향 변환이고, 접착층에는 직렬화된 값에서 바로 가는 <code>POSTGIS2GEOS()</code>(<code>postgis/lwgeom_geos.c</code>)가 있다. 변환과 호출이 비싸기 때문에 3번의 상자 검사가 값어치를 한다. 테이블 전체에 술어를 적용할 때 대부분의 행은 3번에서 끝난다. 상자는 11주차에 본 대로 직렬화된 값의 머리 바로 뒤에 있어 도형을 풀지 않고 읽을 수 있다.</p>
 <p>조인에서는 한쪽 도형이 바깥 행 하나에 대해 여러 번 인자로 온다. 가공한 도형과 판정용 보조 구조를 함수 호출 사이에 캐시로 들고 있다가, 메모리 컨텍스트가 지워질 때 함께 해제한다. 3주차의 컨텍스트가 외부 라이브러리의 자원 관리에도 쓰이는 예다.</p>
-<h2>이론 2교시 · 측정 함수</h2>
+<h2 id="이론-2교시-측정-함수">이론 2교시 · 측정 함수</h2>
 <p>거리·길이·넓이 같은 측정은 GEOS가 아니라 <code>liblwgeom</code>이 직접 한다. <code>ST_Distance(geometry, geometry)</code>의 C 함수는 <code>postgis/lwgeom_functions_basic.c</code>의 <code>ST_Distance()</code>이고 본문은 짧다.</p>
 <pre><code class="language-c">GSERIALIZED *geom1 = PG_GETARG_GSERIALIZED_P(0);
 GSERIALIZED *geom2 = PG_GETARG_GSERIALIZED_P(1);
@@ -42,14 +92,33 @@ mindist = lwgeom_mindistance2d(lwgeom1, lwgeom2);
 <p><code>lwgeom_mindistance2d()</code>는 <code>measures.c</code>의 <code>lw_dist2d_recursive()</code>로 들어가 컬렉션을 풀어 가며 도형 쌍마다 계산한다. 가장 단순한 방법(<code>lw_dist2d_distribute_bruteforce()</code>)은 한쪽의 모든 선분과 다른 쪽의 모든 선분을 짝지어 선분-선분 거리(<code>lw_dist2d_seg_seg()</code>)의 최솟값을 구한다. 선분-선분 거리는 두 선분이 만나면 0이고, 아니면 네 끝점에서 상대 선분까지의 점-선분 거리(<code>lw_dist2d_pt_seg()</code>) 가운데 최솟값이다. 점-선분 거리는 점에서 내린 수선의 발이 선분 위에 있으면 수선의 길이, 밖이면 가까운 끝점까지의 거리다.</p>
 <p><code>geometry</code>의 거리는 평면 좌표의 유클리드 거리다. 경위도 좌표에 그대로 쓰면 단위가 "도"가 된다. 지구 위의 거리는 <code>geography</code> 타입이나 회전타원체 계산(<code>lwgeodetic.c</code>의 <code>lwgeom_distance_spheroid()</code>)을 쓴다. 설계 문서의 수정 시연은 여기에 체비쇼프 거리(좌표 차의 절댓값 가운데 큰 쪽) 함수를 하나 추가하는 것으로, <code>measures.c</code>, <code>liblwgeom.h.in</code>, <code>lwgeom_functions_basic.c</code>, <code>postgis.sql.in</code>, 회귀 테스트를 함께 고쳐야 한다.</p>
 <p>이번 주 실습의 모형은 점-폴리곤 판정에 반직선 교차 세기를 쓰고 구멍과 경계 위의 점은 다루지 않는다. 거리는 무차별 방식만 구현한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>폴리곤 <code>(0 0, 6 0, 6 4, 3 7, 0 4, 0 0)</code>의 상자는 <code>(0, 0, 6, 7)</code>이다. 점 여섯 개 가운데 <code>(9, 1)</code>과 <code>(-2, -2)</code>는 상자 밖이므로 정밀 검사를 생략한다. 정밀 검사는 4번이다.</li>
 <li><code>(5.5, 6)</code>은 상자 안이지만 폴리곤 밖이다. 이 높이에서 폴리곤의 오른쪽 변은 <code>x = 4</code>이기 때문이다. <code>(3, 3)</code>과 <code>(3, 6.9)</code>는 안쪽이다. 결과는 안쪽 2개다.</li>
 <li>선 <code>(0 0, 4 0, 4 3)</code>과 선 <code>(1 5, 7 5, 7 1)</code>의 선분 쌍은 2×2 = 4개다. 최소 거리는 점 <code>(4, 3)</code>에서 선분 <code>(1 5)–(7 5)</code>까지의 2다.</li>
 <li><code>(3, 3)</code>과 <code>(9, 1)</code>의 유클리드 거리는 <code>√(36 + 4) ≈ 6.3246</code>, 체비쇼프 거리는 <code>max(6, 2) = 6</code>이다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-술어-함수의-단락-순서">이론 1교시 · 술어 함수의 단락 순서</a></li><li><a href="#이론-2교시-측정-함수">이론 2교시 · 측정 함수</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="liblwgeom — 지오메트리 모델과 직렬화">← 12주차</a><a href="../week14/session1_theory.html" title="공간 인덱스 — GiST·SP-GiST·BRIN">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

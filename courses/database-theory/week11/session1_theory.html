@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 저장과 인덱스 개요 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 저장과 인덱스 개요 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 저장과 인덱스 개요</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 페이지와 파일 조직, B+ 트리와 해시 인덱스의 개요, 클러스터드·비클러스터드 인덱스, 접근 경로별 비용</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="파일 — 100만 건, 25000페이지 · 접근 경로 — B+ 트리 높이 3, 해시 · 한 건 찾기 — 4회, 2회 (스캔 12500)"><figcaption>같은 질의라도 어떤 접근 경로를 쓰느냐에 따라 읽는 페이지 수가 크게 달라집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>레코드 수와 페이지 크기에서 데이터 페이지 수와 B+ 트리의 높이를 계산한다.</li>
-<li>한 건 찾기와 범위 검색의 비용을 전체 스캔, B+ 트리, 해시 인덱스에 대해 페이지 읽기 횟수로 비교한다.</li>
-<li>선택도에 따라 인덱스와 전체 스캔 가운데 어느 쪽이 싼지 판단한다.</li>
-</ul>
-<h2>이론 1교시 · 페이지, 파일, 인덱스</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>저장과 인덱스 개요</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="3NF 합성, 종속성 보존, 4NF 개요">← 10주차</a><a href="../week12/session1_theory.html" title="질의 처리와 최적화">12주차 →</a></nav>
+    </div>
+    <h1>저장과 인덱스 개요</h1>
+    <div class="lead"><p><strong>범위</strong> — 페이지와 파일 조직, B+ 트리와 해시 인덱스의 개요, 클러스터드·비클러스터드 인덱스, 접근 경로별 비용</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>레코드 수와 페이지 크기에서 데이터 페이지 수와 B+ 트리의 높이를 계산한다.</li>
+        <li>한 건 찾기와 범위 검색의 비용을 전체 스캔, B+ 트리, 해시 인덱스에 대해 페이지 읽기 횟수로 비교한다.</li>
+        <li>선택도에 따라 인덱스와 전체 스캔 가운데 어느 쪽이 싼지 판단한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="파일 — 100만 건, 25000페이지 → 접근 경로 — B+ 트리 높이 3, 해시 → 한 건 찾기 — 4회, 2회 (스캔 12500)" loading="lazy">
+      <figcaption>같은 질의라도 어떤 접근 경로를 쓰느냐에 따라 읽는 페이지 수가 크게 달라집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 저장과 인덱스 개요" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-페이지-파일-인덱스">이론 1교시 · 페이지, 파일, 인덱스</h2>
 <p>지금까지는 릴레이션을 튜플의 집합으로만 보았다. 실제로는 디스크의 <strong>페이지</strong>에 레코드로 저장되고, DBMS는 페이지 단위로 읽고 쓴다. 디스크 접근은 메모리 연산보다 훨씬 느리므로 질의의 비용은 주로 읽고 쓰는 페이지 수로 잰다. 레코드와 페이지의 배치, 버퍼 풀, B+ 트리의 분할과 병합, 동적 해싱의 자세한 동작은 <a href="/courses/file-structure/">파일 구조</a> 과목에서 다루고, 여기서는 다음 주의 질의 최적화에 필요한 비용 감각만 정리한다.</p>
 <p>레코드를 특별한 순서 없이 쌓은 파일이 힙 파일이다. 조건에 맞는 레코드를 찾으려면 모든 페이지를 읽어야 한다(전체 스캔). 유일한 키로 한 건을 찾는다면 평균 절반에서 멈춘다. 인덱스는 검색 키의 값에서 레코드 위치로 가는 보조 구조다.</p>
 <p><strong>B+ 트리</strong>는 균형 잡힌 탐색 트리다. 내부 노드는 분기 키와 자식 포인터를, 리프는 키와 레코드 위치를 담고, 리프끼리 순서대로 이어져 있다. 노드 하나가 페이지 하나이고 한 노드에 항목이 수백 개 들어가므로 높이가 매우 낮다. 한 건 찾기는 높이만큼의 페이지를 읽고, 범위 검색은 시작 키를 찾은 뒤 리프를 따라간다. <strong>해시 인덱스</strong>는 키의 해시 값으로 버킷을 바로 찾는다. 한 건 찾기는 더 빠르지만 키의 순서가 보존되지 않아 범위 검색에는 쓸 수 없다.</p>
-<h2>이론 2교시 · 클러스터링과 접근 경로의 선택</h2>
+<h2 id="이론-2교시-클러스터링과-접근-경로의-선택">이론 2교시 · 클러스터링과 접근 경로의 선택</h2>
 <p>인덱스로 찾은 레코드를 가져오려면 데이터 페이지를 읽어야 한다. 데이터가 인덱스의 키 순서대로 저장되어 있으면 클러스터드 인덱스이고, 범위에 드는 레코드가 이웃한 페이지에 모여 있다. 그렇지 않은 비클러스터드 인덱스에서는 결과 레코드마다 다른 페이지를 읽게 될 수 있다. 파일은 한 가지 순서로만 저장되므로 클러스터드 인덱스는 릴레이션마다 많아야 하나다.</p>
 <p>조건을 만족하는 튜플의 비율을 <strong>선택도</strong>라 한다. 선택도가 s이고 레코드가 n건이면 결과는 s·n건이다. 실습의 모형에서 범위 검색의 비용은 다음과 같다(h는 트리의 높이, f는 노드당 항목 수, p는 페이지당 레코드 수, 루트에서 첫 리프 직전까지 h − 1번).</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -50,7 +100,7 @@
 </table></div>
 <p>비클러스터드 인덱스의 마지막 항은 결과 한 건마다 페이지 하나를 읽는다는 최악의 가정이다. 이 때문에 선택도가 조금만 커져도 전체 스캔보다 비싸진다. 최적화기가 인덱스가 있는데도 전체 스캔을 고르는 것은 이 계산의 결과다.</p>
 <p>모형은 페이지 헤더와 노드의 빈 공간을 무시하고 모든 노드가 가득 찼다고 가정한다. 실제 B+ 트리의 노드는 일부가 비어 있으므로 노드 수가 더 많다. 버퍼에 이미 올라와 있는 페이지와 순차 읽기·임의 읽기의 속도 차이도 넣지 않았다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>레코드 100만 건, 페이지 4096 B, 레코드 100 B, 인덱스 항목 16 B(키 8 B, 포인터 8 B).</p>
 <ol>
 <li>페이지당 레코드는 ⌊4096 / 100⌋ = 40건, 데이터 페이지는 25000개다.</li>
@@ -60,7 +110,26 @@
 <li>선택도 1%(10000건)에서 비클러스터드는 10042로 아직 전체 스캔보다 싸지만, 2.5%(25000건)에서는 25100으로 전체 스캔보다 비싸다. 경계는 결과 24901건(약 2.49%)이다.</li>
 <li>1000건을 페이지당 10건씩 저장한 작은 모형에서 키 100–149의 50건은 키 순서로 저장하면 5페이지에, 키와 무관하게 흩어 놓으면 48페이지에 놓인다. 최악 가정 50에 가깝다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-페이지-파일-인덱스">이론 1교시 · 페이지, 파일, 인덱스</a></li><li><a href="#이론-2교시-클러스터링과-접근-경로의-선택">이론 2교시 · 클러스터링과 접근 경로의 선택</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="3NF 합성, 종속성 보존, 4NF 개요">← 10주차</a><a href="../week12/session1_theory.html" title="질의 처리와 최적화">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

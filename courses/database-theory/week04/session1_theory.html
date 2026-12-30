@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — SQL 질의의 다중집합(bag) 의미, SELECT 문의 논리적 평가 순서, 조인의 의미, GROUP BY·HAVING과 집계 함수</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="FROM·WHERE — Orders 10행 · GROUP BY — custid별 4그룹 · HAVING — 3건 이상: 고객 1, 3"><figcaption>SELECT 문은 FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY의 순서로 뜻이 정해집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>SELECT 문을 관계 대수식에 대응시키고 집합 의미와 다중집합 의미의 결과를 구분한다.</li>
-<li>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 질의 결과를 손으로 계산한다.</li>
-<li>조인 뒤의 집계에서 행이 중복 계산되는 경우를 찾아 고친다.</li>
-</ul>
-<h2>이론 1교시 · 다중집합과 평가 순서</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="조인·나눗셈과 관계 해석">← 3주차</a><a href="../week05/session1_theory.html" title="SQL의 의미 2: NULL, 3값 논리, 부속질의">5주차 →</a></nav>
+    </div>
+    <h1>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</h1>
+    <div class="lead"><p><strong>범위</strong> — SQL 질의의 다중집합(bag) 의미, SELECT 문의 논리적 평가 순서, 조인의 의미, GROUP BY·HAVING과 집계 함수</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>SELECT 문을 관계 대수식에 대응시키고 집합 의미와 다중집합 의미의 결과를 구분한다.</li>
+        <li>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 질의 결과를 손으로 계산한다.</li>
+        <li>조인 뒤의 집계에서 행이 중복 계산되는 경우를 찾아 고친다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="FROM·WHERE — Orders 10행 → GROUP BY — custid별 4그룹 → HAVING — 3건 이상: 고객 1, 3" loading="lazy">
+      <figcaption>SELECT 문은 FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY의 순서로 뜻이 정해집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SQL의 의미 1: 다중집합, 조인, 그룹과 집계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-다중집합과-평가-순서">이론 1교시 · 다중집합과 평가 순서</h2>
 <p>SQL 문법과 사용법은 <a href="/database/">DB 마당</a> 실습에서 익힌다. 이 과목은 같은 문장이 <strong>무엇을 뜻하는지</strong>를 대수로 따진다. 기본 꼴 <code>SELECT A FROM R, S WHERE p</code>는 π A (σ p (R × S))에 대응한다. 다만 SQL의 표는 집합이 아니라 같은 행이 여러 번 나올 수 있는 다중집합이다. 중복 제거에는 정렬이나 해싱이 들어 비용이 크기 때문에 <code>DISTINCT</code>를 쓸 때만 한다.</p>
 <p>다중집합에서는 행마다 중복도(나오는 횟수)를 센다. 한 행이 R에 m번, S에 n번 나오면 결과의 중복도는 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -49,11 +99,11 @@
 </tbody>
 </table></div>
 <p>절을 적는 순서와 뜻이 정해지는 순서는 다르다. 논리적으로는 FROM(곱과 조인) → WHERE(행 걸러내기) → GROUP BY(그룹 만들기) → HAVING(그룹 걸러내기) → SELECT(식 계산, DISTINCT) → ORDER BY 순서다. 그래서 WHERE에는 집계 함수를 쓸 수 없고, HAVING에는 쓸 수 있다. DBMS가 실제로 이 순서로 실행한다는 뜻은 아니다. 결과가 같다면 어떤 순서로든 실행한다(12주차).</p>
-<h2>이론 2교시 · 조인, 그룹, 집계</h2>
+<h2 id="이론-2교시-조인-그룹-집계">이론 2교시 · 조인, 그룹, 집계</h2>
 <p><code>R JOIN S ON θ</code>는 세타 조인, <code>LEFT OUTER JOIN</code>은 3주차의 외부 조인이다. FROM에 표를 쉼표로 나열하고 WHERE에 조인 조건을 쓰는 것과 <code>INNER JOIN … ON</code>은 뜻이 같다. 조인은 짝의 수만큼 행을 만든다. 한 행에 짝이 둘이면 그 행의 값이 결과에 두 번 나온다.</p>
 <p>GROUP BY는 그룹 속성의 값이 같은 행을 한 그룹으로 묶고, 그룹마다 결과 행 하나를 만든다. 그러므로 SELECT 목록에는 그룹 속성과 집계 함수(<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>)만 올 수 있다. 그룹 안에서 값이 여럿일 수 있는 속성은 한 행에 적을 수 없기 때문이다. WHERE는 그룹을 만들기 전에 행을 버리고 HAVING은 만든 뒤에 그룹을 버린다. 같은 조건처럼 보여도 어디에 두느냐에 따라 건수가 달라진다.</p>
 <p>조인한 결과에 집계를 하면 중복된 행이 그대로 더해진다. "팔린 책의 정가 합"을 <code>Book JOIN Orders</code>에서 <code>SUM(price)</code>로 구하면 두 번 팔린 책이 두 번 더해진다. 책마다 한 번만 세려면 <code>WHERE bookid IN (SELECT bookid FROM Orders)</code>처럼 행을 늘리지 않는 형태(세미 조인)로 쓴다. 실습 모형은 표를 딕셔너리의 리스트로 두고 위의 평가 순서를 함수 하나로 구현한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>SELECT publisher FROM Book</code>은 10행, <code>SELECT DISTINCT publisher FROM Book</code>은 6행이다. 굿스포츠의 중복도는 3이다.</li>
 <li>주문된 도서 번호(10행, 서로 다른 값 8개)와 정가 13000 이상인 도서 번호(6행)에 대해: <code>UNION ALL</code> 16행, <code>UNION</code> 9행, <code>INTERSECT</code> 5행, <code>EXCEPT</code> 3행, <code>EXCEPT ALL</code> 5행. 8번과 10번은 두 번씩 주문되어 <code>EXCEPT ALL</code>에서 한 번씩 남는다.</li>
@@ -61,7 +111,26 @@
 <li><code>WHERE saleprice &gt;= 8000</code>을 붙이면 그룹별 건수가 2, 1, 2, 2가 된다. <code>HAVING COUNT(*) &gt;= 3</code>을 붙이면 고객 1과 3의 두 그룹만 남는다.</li>
 <li><code>Book JOIN Orders</code>의 <code>SUM(price)</code>는 128000이고, 팔린 책 8권의 정가 합은 102000이다. 차이 26000은 두 번 팔린 8번과 10번의 정가 13000씩이다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-다중집합과-평가-순서">이론 1교시 · 다중집합과 평가 순서</a></li><li><a href="#이론-2교시-조인-그룹-집계">이론 2교시 · 조인, 그룹, 집계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="조인·나눗셈과 관계 해석">← 3주차</a><a href="../week05/session1_theory.html" title="SQL의 의미 2: NULL, 3값 논리, 부속질의">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

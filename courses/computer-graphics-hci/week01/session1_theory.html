@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 래스터 영상과 색 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 래스터 영상과 색 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 래스터 영상과 색</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 화소와 프레임버퍼, 8비트 RGB, sRGB 전달 함수(감마), 휘도</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="화소 — (255, 128, 0) · 선형화 — sRGB 부호값 → 빛의 세기 · 휘도 — Y = 0.3670"><figcaption>화소에 저장된 8비트 부호값은 빛의 세기와 비례하지 않으므로, 밝기를 계산할 때는 먼저 선형 값으로 바꿉니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>래스터 영상의 크기와 화소 형식에서 필요한 메모리를 계산한다.</li>
-<li>sRGB 부호값을 선형 빛의 세기로, 다시 부호값으로 바꾼다.</li>
-<li>선형 RGB 의 가중합으로 휘도를 계산하고 부호값 평균과 선형 평균의 차이를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 화소와 프레임버퍼</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>래스터 영상과 색</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="선과 원의 래스터화">2주차 →</a></nav>
+    </div>
+    <h1>래스터 영상과 색</h1>
+    <div class="lead"><p><strong>범위</strong> — 화소와 프레임버퍼, 8비트 RGB, sRGB 전달 함수(감마), 휘도</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>래스터 영상의 크기와 화소 형식에서 필요한 메모리를 계산한다.</li>
+        <li>sRGB 부호값을 선형 빛의 세기로, 다시 부호값으로 바꾼다.</li>
+        <li>선형 RGB 의 가중합으로 휘도를 계산하고 부호값 평균과 선형 평균의 차이를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="화소 — (255, 128, 0) → 선형화 — sRGB 부호값 → 빛의 세기 → 휘도 — Y = 0.3670" loading="lazy">
+      <figcaption>화소에 저장된 8비트 부호값은 빛의 세기와 비례하지 않으므로, 밝기를 계산할 때는 먼저 선형 값으로 바꿉니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 래스터 영상과 색" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-화소와-프레임버퍼">이론 1교시 · 화소와 프레임버퍼</h2>
 <p><strong>래스터 영상</strong>은 색 값을 담은 칸인 <strong>화소</strong>(픽셀)를 가로 W 개, 세로 H 개로 늘어놓은 2차원 배열이다. 화면에 내보낼 영상을 담아 두는 메모리를 <strong>프레임버퍼</strong>라고 한다. 이 과목에서 화소 좌표 (x, y) 는 정수이고 화소의 중심을 가리킨다. 왼쪽 위가 (0, 0) 이고 x 는 오른쪽으로, y 는 아래쪽으로 증가한다. 수학 시간의 좌표와 y 방향이 반대이므로 5주차의 뷰포트 변환에서 한 번 뒤집는다.</p>
 <p>색은 보통 빨강(R), 초록(G), 파랑(B) 세 성분의 세기로 저장한다. 성분마다 8비트(0~255)를 쓰면 한 화소가 24비트이고 2²⁴ = 16,777,216 가지 색을 나타낸다. 세 값을 한 정수로 묶을 때는 <code>(R &lt;&lt; 16) | (G &lt;&lt; 8) | B</code> 처럼 자리를 옮겨 합치고, 16진수 <code>#RRGGBB</code> 로 적는다. 640×480 영상을 화소당 3바이트로 저장하면 640·480·3 = 921,600 바이트가 든다. 투명도(알파)를 더한 RGBA 는 화소당 4바이트다.</p>
 <p>이 과목은 기하 정보(선분, 삼각형, 구)에서 이런 배열을 만들어 내는 과정을 다룬다. 이미 있는 영상을 필터링하거나 분석하는 일은 <a href="/image_processing/">영상처리</a> 과목의 주제다.</p>
-<h2>이론 2교시 · sRGB 와 감마, 휘도</h2>
+<h2 id="이론-2교시-srgb-와-감마-휘도">이론 2교시 · sRGB 와 감마, 휘도</h2>
 <p>화소에 저장된 0~255 는 빛의 세기 그 자체가 아니라 <strong>부호값</strong>이다. 사람의 눈은 어두운 쪽의 차이에 더 민감하므로, 한정된 8비트를 어두운 쪽에 더 촘촘히 배정하도록 비선형 함수로 부호화한다. 이를 흔히 <strong>감마 보정</strong>이라고 부른다. 대부분의 화면과 영상 파일이 따르는 sRGB 표준에서 부호값 c(0~1)를 선형 세기 v(0~1)로 바꾸는 식은 다음과 같다.</p>
 <pre><code>v = c / 12.92                      (c ≤ 0.04045)
 v = ((c + 0.055) / 1.055) ^ 2.4    (c &gt; 0.04045)
@@ -31,14 +81,33 @@ v = ((c + 0.055) / 1.055) ^ 2.4    (c &gt; 0.04045)
 <p>반대 방향은 v ≤ 0.0031308 이면 c = 12.92·v, 아니면 c = 1.055·v^(1/2.4) − 0.055 다. 전체 모양은 지수 2.2 인 거듭제곱 곡선과 비슷하다. 부호값 128(약 0.5)은 빛의 세기로는 0.2159 밖에 되지 않고, 세기 0.5 에 해당하는 부호값은 188 이다.</p>
 <p>빛을 더하거나 평균하는 계산은 <strong>선형 값에서</strong> 해야 한다. 검은 화소와 흰 화소를 반씩 섞으면 물리적으로는 세기 0.5 인 빛이 나오므로 부호값 188 이 맞고, 부호값을 그대로 평균한 128 은 너무 어둡다. 9주차의 조명 계산, 10주차의 텍스처 필터링도 같은 이유로 선형 값에서 한다.</p>
 <p><strong>휘도</strong> Y 는 사람이 느끼는 밝기에 대응하는 양으로, sRGB 의 원색 기준에서 선형 RGB 의 가중합 Y = 0.2126·R + 0.7152·G + 0.0722·B 다. 초록의 가중치가 가장 크고 파랑이 가장 작다. 15주차의 WCAG 대비율은 이 값으로 정의된다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>화소 (255, 128, 0) 을 한 정수로 묶으면 <code>0xFF8000</code> 이다. 640×480 영상은 화소당 3바이트일 때 921,600 바이트다.</li>
 <li>부호값 128 → 128/255 = 0.5020 → 선형 세기 0.2159. 부호값 188 → 0.7373 → 0.5029. 부호값 10 과 11 은 0.0392 와 0.0431 로, 경계 0.04045 의 양쪽에 있다.</li>
 <li>검정(0)과 흰색(255)을 1:1 로 섞는다. 부호값 평균은 128(선형 0.2159), 선형 평균 0.5 를 다시 부호화하면 188 이다.</li>
 <li>순수한 빨강·초록·파랑의 휘도는 0.2126, 0.7152, 0.0722 이고 같은 휘도의 회색 부호값은 127, 220, 76 이다. 주황 (255, 128, 0) 은 Y = 0.2126 + 0.7152·0.2159 = 0.3670, 회색 부호값 163 이다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-화소와-프레임버퍼">이론 1교시 · 화소와 프레임버퍼</a></li><li><a href="#이론-2교시-srgb-와-감마-휘도">이론 2교시 · sRGB 와 감마, 휘도</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="선과 원의 래스터화">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

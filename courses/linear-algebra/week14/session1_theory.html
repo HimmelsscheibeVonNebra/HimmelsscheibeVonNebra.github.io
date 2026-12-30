@@ -1,35 +1,85 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 대칭 행렬과 스펙트럼 정리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 대칭 행렬과 스펙트럼 정리 · 선형대수</title>
+  <meta name="description" content="선형대수 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 대칭 행렬과 스펙트럼 정리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 대칭 행렬의 고윳값과 고유벡터, 스펙트럼 정리 S = QΛQᵀ, 양의 정부호 행렬과 판정법, 레일리 몫, 야코비 회전</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="대칭 행렬 — S^T = S · 스펙트럼 정리 — S = Q D Q^T (D 는 대각) · 성질 — 실수 고윳값, 수직인 고유벡터"><figcaption>대칭 행렬은 서로 수직인 고유벡터로 언제나 대각화되고 고윳값이 모두 실수입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>대칭 행렬을 정규직교 고유벡터로 대각화한다.</li>
-<li>양의 정부호를 피벗, 고윳값, xᵀSx 로 판정한다.</li>
-<li>야코비 회전이 대각선 밖 성분을 줄여 가는 과정을 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 스펙트럼 정리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LA</span><span>선형대수</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>대칭 행렬과 스펙트럼 정리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>벡터와 선형결합</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>연립일차방정식과 가우스 소거</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>행렬 연산</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>역행렬과 LU 분해</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>벡터 공간과 부분공간</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>일차독립, 기저, 차원, 랭크</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>네 기본 부분공간</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>직교성과 사영</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>최소제곱</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>그람–슈미트와 QR 분해</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>행렬식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고윳값과 고유벡터</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>대각화와 거듭제곱</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>대칭 행렬과 스펙트럼 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>특잇값 분해와 저랭크 근사</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>응용 종합</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="대각화와 거듭제곱">← 13주차</a><a href="../week15/session1_theory.html" title="특잇값 분해와 저랭크 근사">15주차 →</a></nav>
+    </div>
+    <h1>대칭 행렬과 스펙트럼 정리</h1>
+    <div class="lead"><p><strong>범위</strong> — 대칭 행렬의 고윳값과 고유벡터, 스펙트럼 정리 S = QΛQᵀ, 양의 정부호 행렬과 판정법, 레일리 몫, 야코비 회전</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>대칭 행렬을 정규직교 고유벡터로 대각화한다.</li>
+        <li>양의 정부호를 피벗, 고윳값, xᵀSx 로 판정한다.</li>
+        <li>야코비 회전이 대각선 밖 성분을 줄여 가는 과정을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="대칭 행렬 — S^T = S → 스펙트럼 정리 — S = Q D Q^T (D 는 대각) → 성질 — 실수 고윳값, 수직인 고유벡터" loading="lazy">
+      <figcaption>대칭 행렬은 서로 수직인 고유벡터로 언제나 대각화되고 고윳값이 모두 실수입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 대칭 행렬과 스펙트럼 정리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-스펙트럼-정리">이론 1교시 · 스펙트럼 정리</h2>
 <p>실수 대칭 행렬 S (Sᵀ = S) 에는 두 가지 좋은 성질이 있다. 고윳값이 모두 실수이고, 서로 다른 고윳값의 고유벡터는 수직이다. 고윳값이 중복되어도 그 고유공간 안에서 수직인 고유벡터를 고를 수 있어, 대칭 행렬은 언제나 정규직교 고유벡터 n개를 가진다. 이것이 <strong>스펙트럼 정리</strong>다.</p>
 <pre><code>S = QΛQᵀ = λ₁q₁q₁ᵀ + … + λₙqₙqₙᵀ
 </code></pre>
 <p>Q 는 직교행렬이므로 Q⁻¹ = Qᵀ 이고, 13주차의 X⁻¹ 을 구할 필요가 없다. 오른쪽 식은 S 를 서로 수직인 직선 위로의 사영행렬 qᵢqᵢᵀ 에 고윳값을 곱해 더한 것으로 읽는다.</p>
 <p>0 이 아닌 x 에 대한 <strong>레일리 몫</strong> xᵀSx / xᵀx 는 언제나 가장 작은 고윳값과 가장 큰 고윳값 사이에 있고, x 가 고유벡터일 때 그 고윳값과 같다.</p>
-<h2>이론 2교시 · 양의 정부호와 야코비 회전</h2>
+<h2 id="이론-2교시-양의-정부호와-야코비-회전">이론 2교시 · 양의 정부호와 야코비 회전</h2>
 <p>대칭 행렬 S 가 0 이 아닌 모든 x 에 대해 xᵀSx &gt; 0 이면 <strong>양의 정부호</strong>라 한다. 다음은 모두 같은 조건이다. 고윳값이 모두 양수다. 행 교환 없는 소거의 피벗이 모두 양수다. 왼쪽 위 k×k 부분행렬의 행렬식이 모두 양수다. 일차독립인 열을 가진 A 로 S = AᵀA 라 쓸 수 있다. 피벗만 보면 되므로 고윳값을 구하지 않고 판정할 수 있다. 행 교환 없이 소거가 끝나는 대칭 행렬에서는 양수인 피벗의 수와 양수인 고윳값의 수가 같다.</p>
 <p>xᵀSx 는 x 에 대한 이차식이다. 양의 정부호이면 그 그래프가 그릇 모양이고 최솟점이 하나다. 9주차의 AᵀA 가 이 경우여서 경사 하강법이 한 점으로 수렴했다. 양수와 음수 고윳값이 섞여 있으면 안장 모양이며 <strong>부정부호</strong>라 한다.</p>
 <p><strong>야코비 회전법</strong>은 대칭 행렬의 고윳값을 반복으로 구한다. 대각선 밖 성분 하나 S[p][q] 를 골라, p축과 q축이 이루는 평면을 회전하는 직교행렬 J 로 S ← JᵀSJ 를 계산한다. 회전각 θ 를 tan 2θ = 2S[p][q] / (S[q][q] − S[p][p]) 로 잡으면 그 성분이 0 이 된다. 다른 성분이 다시 조금 살아나지만 대각선 밖 성분의 제곱합은 매번 줄어든다. 모든 (p, q) 쌍을 한 번씩 도는 것을 한 번 훑기라 하고, 몇 번 훑으면 대각 성분이 고윳값으로, 회전의 곱 Q 의 열이 고유벡터로 수렴한다. JᵀSJ 는 S 와 고윳값이 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>S = <code>[[2, -1, 0], [-1, 2, -1], [0, -1, 2]]</code> 의 고윳값은 2 − √2 ≈ 0.585786, 2, 2 + √2 ≈ 3.414214 이고, 고유벡터는 차례로 (1, √2, 1)/2, (−1, 0, 1)/√2, (1, −√2, 1)/2 방향이다. 서로 내적하면 0 이다.</li>
 <li>야코비 회전으로 훑을 때 대각선 밖 성분의 크기(제곱합의 제곱근)는 처음 2 에서 훑을 때마다 4.60×10⁻¹, 4.73×10⁻³, 7.67×10⁻¹² 로 줄어든다. 줄어드는 폭이 갈수록 커진다.</li>
@@ -37,7 +87,26 @@
 <li>x = (1, 1, 1) 이면 xᵀSx = 2, 레일리 몫은 2/3 ≈ 0.6667. x = (1, −1, 1) 이면 xᵀSx = 10, 레일리 몫은 10/3 ≈ 3.3333. 둘 다 0.5858 과 3.4142 사이에 있다.</li>
 <li><code>[[1, 2], [2, 1]]</code> 은 피벗이 1, −3, 고윳값이 3, −1 이다. x = (1, −1) 에서 xᵀSx = −2 이므로 양의 정부호가 아니다(부정부호).</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-스펙트럼-정리">이론 1교시 · 스펙트럼 정리</a></li><li><a href="#이론-2교시-양의-정부호와-야코비-회전">이론 2교시 · 양의 정부호와 야코비 회전</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="대각화와 거듭제곱">← 13주차</a><a href="../week15/session1_theory.html" title="특잇값 분해와 저랭크 근사">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    선형대수 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

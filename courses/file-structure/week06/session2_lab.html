@@ -1,45 +1,225 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 삽입·갱신·삭제와 작업 부하 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 삽입·갱신·삭제와 작업 부하 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 삽입·갱신·삭제와 작업 부하</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="힙 파일과 정렬 파일의 검색">← 5주차</a><a href="../week07/session2_lab.html" title="검색 키와 밀집·희소 인덱스">7주차 →</a></nav>
+    </div>
+    <h1>삽입·갱신·삭제와 작업 부하</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 · 삽입 위치, 크기가 바뀌는 갱신, 삭제, 선택도</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 · 삽입 위치, 크기가 바뀌는 갱신, 삭제, 선택도</span>
+<span class="ln">PAGE_BYTES = 100                    # 한 페이지에 레코드를 담을 수 있는 공간</span>
+<span class="ln">N_PAGES = 3</span>
+<span class="ln">SCAN_PAGES, N_RECORDS = 100, 1000   # 선택도 실험: 100페이지에 1000건</span>
+<span class="ln"> </span>
+<span class="ln">pages = [dict() for _ in range(N_PAGES)]      # 페이지 = {슬롯: 길이 또는 ("이동", 새 위치)}</span>
+<span class="ln">length = lambda v: v if isinstance(v, int) else 0</span>
+<span class="ln">free = lambda p: PAGE_BYTES - sum(length(v) for v in pages[p].values())</span>
+<span class="ln"> </span>
+<span class="ln">def insert(size):                   # 여유 공간 표를 앞에서부터 보고 처음 맞는 페이지에 넣는다</span>
+<span class="ln">    for p in range(N_PAGES):</span>
+<span class="ln">        if free(p) &gt;= size:</span>
+<span class="ln">            slot = len(pages[p])</span>
+<span class="ln">            pages[p][slot] = size</span>
+<span class="ln">            return (p, slot)</span>
+<span class="ln">    raise ValueError("빈 공간이 없다")</span>
+<span class="ln"> </span>
+<span class="ln">def update(rid, size):              # 제자리에 안 들어가면 옮기고 포워딩 주소를 남긴다</span>
+<span class="ln">    p, slot = rid</span>
+<span class="ln">    if size - pages[p][slot] &lt;= free(p):</span>
+<span class="ln">        pages[p][slot] = size</span>
+<span class="ln">        return "제자리"</span>
+<span class="ln">    pages[p][slot] = 0</span>
+<span class="ln">    pages[p][slot] = ("이동", insert(size))</span>
+<span class="ln">    return "이동"</span>
+<span class="ln"> </span>
+<span class="ln">def fetch(rid):                     # (실제 길이, 읽은 페이지 수)</span>
+<span class="ln">    p, slot = rid</span>
+<span class="ln">    value = pages[p][slot]</span>
+<span class="ln">    if isinstance(value, tuple):</span>
+<span class="ln">        q, s = value[1]</span>
+<span class="ln">        return pages[q][s], 2</span>
+<span class="ln">    return value, 1</span>
+<span class="ln"> </span>
+<span class="ln">def show(label):</span>
+<span class="ln">    print(f"{label:14s} 여유 공간 {[free(p) for p in range(N_PAGES)]}")</span>
+<span class="ln"> </span>
+<span class="ln">rids = [insert(size) for size in (40, 40, 30, 50, 20)]</span>
+<span class="ln">show("삽입 5건")</span>
+<span class="ln">print("  레코드 식별자:", rids)</span>
+<span class="ln">print("  30 -&gt; 35 갱신:", update(rids[2], 35), " / 40 -&gt; 70 갱신:", update(rids[0], 70))</span>
+<span class="ln">show("갱신 2건")</span>
+<span class="ln">print("  옛 식별자", rids[0], "로 읽기 (길이, 페이지 수) =", fetch(rids[0]))</span>
+<span class="ln">pages[rids[1][0]][rids[1][1]] = 0   # 삭제: 길이를 0으로 두어 공간을 돌려준다</span>
+<span class="ln">show("삭제 1건")</span>
+<span class="ln">print("  새 레코드 60 B 의 위치:", insert(60))</span>
+<span class="ln">assert rids == [(0, 0), (0, 1), (1, 0), (1, 1), (0, 2)] and pages[0][0] == ("이동", (2, 0))</span>
+<span class="ln">assert fetch(rids[0]) == (70, 2) and fetch(rids[2]) == (35, 1)</span>
+<span class="ln"> </span>
+<span class="ln"># 선택도: 조건에 맞는 레코드 비율. 보조 인덱스는 맞는 레코드마다 데이터 페이지 1번(최악)으로 센다.</span>
+<span class="ln">print()</span>
+<span class="ln">print("일치 건수  선택도   인덱스 사용  전체 스캔  유리한 쪽")</span>
+<span class="ln">for matches in (1, 20, 100, 300):</span>
+<span class="ln">    by_index = min(matches, N_RECORDS)</span>
+<span class="ln">    better = "인덱스" if by_index &lt; SCAN_PAGES else "스캔(같거나 유리)"</span>
+<span class="ln">    print(f"{matches:8d} {matches / N_RECORDS:7.1%} {by_index:10d} {SCAN_PAGES:10d}  {better}")</span>
+<span class="ln">assert 20 / N_RECORDS == 0.02</span>
+<span class="ln"> </span>
+<span class="ln"># 작업 부하: 연산 하나의 평균 페이지 I/O (5주차의 100페이지 파일에서 얻은 값과 가정)</span>
+<span class="ln">COST = {"힙 파일": {"조회": 50.5, "삽입": 2},       # 삽입 = 마지막 페이지 읽기 + 쓰기</span>
+<span class="ln">        "정렬 파일": {"조회": 8, "삽입": 108}}      # 삽입 = 위치 찾기 8 + 뒤쪽 평균 50페이지 읽고 쓰기</span>
+<span class="ln">print()</span>
+<span class="ln">for lookups in (0.9, 0.1):</span>
+<span class="ln">    mix = {name: lookups * c["조회"] + (1 - lookups) * c["삽입"] for name, c in COST.items()}</span>
+<span class="ln">    print(f"조회 {lookups:.0%}, 삽입 {1 - lookups:.0%}: " + ", ".join(f"{n} {v:.2f}" for n, v in mix.items()))</span>
+<span class="ln">print("PASS 포워딩으로 식별자를 유지한 갱신, 선택도와 작업 부하별 접근 비용")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">삽입 5건          여유 공간 [0, 20, 100]
+  레코드 식별자: [(0, 0), (0, 1), (1, 0), (1, 1), (0, 2)]
+  30 -&gt; 35 갱신: 제자리  / 40 -&gt; 70 갱신: 이동
+갱신 2건          여유 공간 [40, 15, 30]
+  옛 식별자 (0, 0) 로 읽기 (길이, 페이지 수) = (70, 2)
+삭제 1건          여유 공간 [80, 15, 30]
+  새 레코드 60 B 의 위치: (0, 3)
 
-<h2>따라 하기 · 30분</h2>
+일치 건수  선택도   인덱스 사용  전체 스캔  유리한 쪽
+       1    0.1%          1        100  인덱스
+      20    2.0%         20        100  인덱스
+     100   10.0%        100        100  스캔(같거나 유리)
+     300   30.0%        300        100  스캔(같거나 유리)
+
+조회 90%, 삽입 10%: 힙 파일 45.65, 정렬 파일 18.00
+조회 10%, 삽입 90%: 힙 파일 6.85, 정렬 파일 98.00
+PASS 포워딩으로 식별자를 유지한 갱신, 선택도와 작업 부하별 접근 비용</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>100 B 페이지 3개를 그리고 레코드 다섯 개의 삽입, 갱신 두 번, 삭제 한 번을 손으로 따라가며 단계마다 여유 공간을 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 여유 공간 목록과 식별자를 대조한다. 이어서 선택도 표와 작업 부하별 평균 I/O를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>선택도 부분 앞에 <code>print(update(rids[0], 90))</code>을 넣어 이미 옮겨진 레코드를 다시 갱신해 본다. 어떤 오류가 나는지 기록하고, 포워딩을 따라가 새 위치에서 갱신하도록 <code>update</code>를 고친다. 다시 옮겨야 할 때 포워딩이 두 단계로 늘지 않게 하는 방법을 적는다.</li>
 <li>선택도 표에 "클러스터된 인덱스" 열을 추가한다. 일치하는 레코드가 키 순서로 모여 있어 페이지당 10건씩 읽는다고 보고 <code>ceil(일치 건수 / 10)</code>으로 계산한다.</li>
 <li>조회 비율을 50%로 바꿔 두 파일의 평균 I/O를 구하고, 두 값이 같아지는 조회 비율을 식으로 구한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서는 슬롯에 길이 대신 포워딩 정보가 들어 있어 <code>size - pages[p][slot]</code>에서 <code>TypeError</code>가 난다. 포워딩된 위치의 레코드를 갱신하고, 그곳에도 들어가지 않으면 새 위치로 옮긴 뒤 처음 슬롯의 포워딩 주소를 새 위치로 고친다. 그러면 어떤 레코드든 최대 2페이지로 읽는다. 과제 2의 클러스터된 인덱스 비용은 일치 1, 20, 100, 300건에서 1, 2, 10, 30페이지로, 표의 모든 경우에 스캔 100페이지보다 작다. 과제 3은 조회 50%에서 힙 26.25, 정렬 58.00이다. <code>50.5p + 2(1 − p) = 8p + 108(1 − p)</code>를 풀면 <code>p = 106 / 148.5 ≈ 0.714</code>이므로 조회가 약 71%를 넘어야 정렬 파일이 유리하다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>단계별 여유 공간 표, 고친 <code>update</code> 함수, 확장한 선택도 표, 과제 3의 식과 값을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="힙 파일과 정렬 파일의 검색">← 5주차</a><a href="../week07/session2_lab.html" title="검색 키와 밀집·희소 인덱스">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

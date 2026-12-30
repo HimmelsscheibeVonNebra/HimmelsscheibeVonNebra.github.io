@@ -1,46 +1,213 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 위치를 보존하는 렉서 구현 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 위치를 보존하는 렉서 구현 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 위치를 보존하는 렉서 구현</h1>
-<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 실기: 결과의 근거">← 8주차</a><a href="../week10/session2_lab.html" title="식·문장 AST 파서 구현">10주차 →</a></nav>
+    </div>
+    <h1>위치를 보존하는 렉서 구현</h1>
+    <div class="lead"><p>실습 · <a href="session1_theory.html">이론 교안</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 렉서 구현: 정규식 하나로 &quot;커서에서 한 번 일치 -&gt; 분류 -&gt; 전진&quot; 을 반복한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 렉서 구현: 정규식 하나로 "커서에서 한 번 일치 -&gt; 분류 -&gt; 전진" 을 반복한다</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">KEYWORDS = {"int", "void", "if", "else", "while", "return"}</span>
+<span class="ln">HEAD = r"(?P&lt;space&gt;[ \t\r\n]+)|(?P&lt;line&gt;//[^\n]*)|(?P&lt;block&gt;/\*)|(?P&lt;word&gt;[A-Za-z_][A-Za-z_0-9]*)|(?P&lt;num&gt;[0-9]+)|"</span>
+<span class="ln">GOOD = re.compile(HEAD + r"(?P&lt;op&gt;==|!=|&lt;=|&gt;=|[(){};,=+*/%&lt;&gt;!\-])|(?P&lt;bad&gt;.)")     # 두 글자 연산자가 먼저</span>
+<span class="ln">WRONG = re.compile(HEAD + r"(?P&lt;op&gt;[(){};,=+*/%&lt;&gt;!\-]|==|!=|&lt;=|&gt;=)|(?P&lt;bad&gt;.)")    # 대안의 순서만 바꾼 것</span>
+<span class="ln">CASES = ["if2 == 0", "4 /* gap */ &gt;= 4", "a&lt;=b", "n = 2147483647;"]</span>
+<span class="ln">REJECT = ["x = 007;", "x = 2147483648;", "a = b $ c;", "1 /* open"]</span>
+<span class="ln"> </span>
+<span class="ln">class LexError(Exception): pass</span>
+<span class="ln"> </span>
+<span class="ln">def lex(source, pattern=GOOD):</span>
+<span class="ln">    i, line, col, tokens = 0, 1, 1, []</span>
+<span class="ln">    while i &lt; len(source):</span>
+<span class="ln">        m = pattern.match(source, i)             # 탐색이 아니라 커서 i 에서만 맞춘다</span>
+<span class="ln">        kind, text = m.lastgroup, m.group()</span>
+<span class="ln">        if kind == "block":</span>
+<span class="ln">            end = source.find("*/", i + 2)</span>
+<span class="ln">            if end &lt; 0: raise LexError(f"lex:{line}:{col}: unclosed comment")</span>
+<span class="ln">            text = source[i:end + 2]</span>
+<span class="ln">        if kind == "bad": raise LexError(f"lex:{line}:{col}: unexpected character {text!r}")</span>
+<span class="ln">        if kind == "num" and ((len(text) &gt; 1 and text[0] == "0") or len(text) &gt; 10 or int(text) &gt; 2147483647):</span>
+<span class="ln">            raise LexError(f"lex:{line}:{col}: expected decimal int in 0..2147483647 without leading zeros")</span>
+<span class="ln">        if kind == "word": kind = text if text in KEYWORDS else "id"   # 다 읽은 뒤에 예약어인지 본다</span>
+<span class="ln">        if kind == "op": kind = text</span>
+<span class="ln">        if kind not in ("space", "line", "block"):</span>
+<span class="ln">            tokens.append((kind, text, line, col))                     # 위치는 소비 전의 값</span>
+<span class="ln">        assert len(text) &gt; 0, "한 번 돌 때마다 적어도 한 글자를 소비해야 한다"</span>
+<span class="ln">        i += len(text)</span>
+<span class="ln">        if "\n" in text:</span>
+<span class="ln">            line, col = line + text.count("\n"), 1 + len(text.rsplit("\n", 1)[1])</span>
+<span class="ln">        else:</span>
+<span class="ln">            col += len(text)</span>
+<span class="ln">    tokens.append(("eof", "", line, col))        # 루프 밖에서 꼭 한 번</span>
+<span class="ln">    return tokens</span>
+<span class="ln"> </span>
+<span class="ln">def brief(tokens):</span>
+<span class="ln">    return " ".join(f"{kind}@{line}:{col}" for kind, _, line, col in tokens)</span>
+<span class="ln"> </span>
+<span class="ln">for source in CASES:</span>
+<span class="ln">    print(f"{source!r:&lt;22} {brief(lex(source))}")</span>
+<span class="ln">assert brief(lex("if2 == 0")) == "id@1:1 ==@1:5 num@1:8 eof@1:9"</span>
+<span class="ln">assert [t[0] for t in lex("4 /* gap */ &gt;= 4")] == ["num", "&gt;=", "num", "eof"]</span>
+<span class="ln">assert all(sum(t[0] == "eof" for t in lex(s)) == 1 for s in CASES + [""])</span>
+<span class="ln"> </span>
+<span class="ln">good, wrong = lex("a&lt;=b"), lex("a&lt;=b", WRONG)</span>
+<span class="ln">print("대안 순서 실험 a&lt;=b :", [t[1] for t in good[:-1]], "vs", [t[1] for t in wrong[:-1]])</span>
+<span class="ln">assert len(good) == 4 and [t[0] for t in wrong] == ["id", "&lt;", "=", "id", "eof"]</span>
+<span class="ln"> </span>
+<span class="ln">errors = []</span>
+<span class="ln">for source in REJECT:</span>
+<span class="ln">    try:</span>
+<span class="ln">        lex(source)</span>
+<span class="ln">        raise AssertionError(f"{source!r} 를 받아들였다")</span>
+<span class="ln">    except LexError as e:</span>
+<span class="ln">        errors.append(str(e).split(": ")[0])</span>
+<span class="ln">        print(f"{source!r:&lt;22} {e}")</span>
+<span class="ln">assert errors == ["lex:1:5", "lex:1:5", "lex:1:7", "lex:1:3"]</span>
+<span class="ln">print("PASS if2 는 id 하나, &lt;= 는 긴 대안이 먼저, eof 는 한 번, 오류 네 건은 첫 위치에서 거절")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">'if2 == 0'             id@1:1 ==@1:5 num@1:8 eof@1:9
+'4 /* gap */ &gt;= 4'     num@1:1 &gt;=@1:13 num@1:16 eof@1:17
+'a&lt;=b'                 id@1:1 &lt;=@1:2 id@1:4 eof@1:5
+'n = 2147483647;'      id@1:1 =@1:3 num@1:5 ;@1:15 eof@1:16
+대안 순서 실험 a&lt;=b : ['a', '&lt;=', 'b'] vs ['a', '&lt;', '=', 'b']
+'x = 007;'             lex:1:5: expected decimal int in 0..2147483647 without leading zeros
+'x = 2147483648;'      lex:1:5: expected decimal int in 0..2147483647 without leading zeros
+'a = b $ c;'           lex:1:7: unexpected character '$'
+'1 /* open'            lex:1:3: unclosed comment
+PASS if2 는 id 하나, &lt;= 는 긴 대안이 먼저, eof 는 한 번, 오류 네 건은 첫 위치에서 거절</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>CASES</code>의 네 원문에 대해 <code>종류@행:열</code> 꼴의 토큰열을 종이에 쓴다. <code>a&lt;=b</code>는 <code>GOOD</code>과 <code>WRONG</code> 두 정규식으로 각각 읽어 본다. <code>REJECT</code>의 네 원문은 오류 좌표를 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>의 <code>lex</code>는 <code>minicc/lex.py</code>와 같은 구조다. 다만 예약어는 여섯 개만 두고, 정규식에서 <code>++</code>, <code>--</code>, <code>&amp;&amp;</code>, <code>||</code>와 일부 공백 문자를 뺐으며, 토큰을 튜플로 적는다. 수업 폴더에서는 같은 일을 <code>student/minicc/lex.py</code>에 구현하고 <code>python3 lab.py check 09 --student student</code>로 검사한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>lex("x = 1;\n  y = x &lt;= 2; // end\n")</code>의 토큰열과 <code>eof</code>의 위치를 예측하고 <code>brief</code>로 확인한다. 줄바꿈으로 끝나는 원문에서 <code>eof</code>가 몇 행 몇 열인지 주목한다.</li>
 <li>예약어 판정을 <code>kind = next((k for k in KEYWORDS if text.startswith(k)), "id")</code>처럼 접두사 검사로 바꾸면 어떤 <code>assert</code>가 실패하는지 예측하고 확인한다. 원래대로 되돌린 뒤 <code>lex("else1 else")</code>의 종류 두 개를 기록한다.</li>
 <li>좌표 갱신에서 줄바꿈 분기를 지우고 항상 <code>col += len(text)</code>만 하도록 고친다. 과제 1의 원문에서 어느 토큰부터 좌표가 틀리는지 적고, 원래대로 되돌린다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1은 <code>id@1:1 =@1:3 num@1:5 ;@1:6 id@2:3 =@2:5 id@2:7 &lt;=@2:9 num@2:12 ;@2:13 eof@3:1</code>이다. 마지막 줄바꿈까지 소비했으므로 <code>eof</code>는 3행 1열이다. 과제 2에서는 <code>if2</code>가 <code>if</code>로 분류되어 <code>assert brief(lex("if2 == 0")) == …</code>가 실패한다. 올바른 구현에서 <code>else1 else</code>는 <code>id</code>와 <code>else</code>다. 과제 3에서는 첫 줄바꿈 뒤의 첫 토큰 <code>y</code>부터 틀린다(행이 1에 머물고 열이 계속 늘어난다). 기준 출력에서 <code>if2 == 0</code>은 <code>id@1:1 ==@1:5 num@1:8 eof@1:9</code>, 오류 네 건의 위치는 <code>1:5</code>, <code>1:5</code>, <code>1:7</code>, <code>1:3</code>이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>구현한 <code>lex</code> 함수와, 과제 1의 토큰 표, 대안 순서 실험(<code>a&lt;=b</code>)의 두 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 실기: 결과의 근거">← 8주차</a><a href="../week10/session2_lab.html" title="식·문장 AST 파서 구현">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

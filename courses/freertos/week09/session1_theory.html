@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 뮤텍스와 자원 관리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 뮤텍스와 자원 관리 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 뮤텍스와 자원 관리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 교재 설계서 9장(뮤텍스와 자원 관리) 9.1~9.11</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="태스크 — L(1) 잠금, H(3) 대기, M(2) · 상속 없음 — M 이 L 을 밀어낸다 · H 의 대기 — 8틱 (상속하면 3틱)"><figcaption>우선순위 상속은 잠금을 쥔 낮은 태스크를 대기자의 우선순위로 올려 중간 태스크가 끼어들지 못하게 합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>경쟁 조건이 생기는 조건을 설명하고 임계 구역·스케줄러 잠금·뮤텍스의 차이와 비용을 비교한다.</li>
-<li>우선순위 역전을 타임라인으로 그리고, 우선순위 상속이 대기 시간을 어떻게 묶는지 계산한다.</li>
-<li>데드락의 발생 조건과 예방 규칙을 설명하고 상황에 맞는 보호 수단을 고른다.</li>
-</ul>
-<h2>이론 1교시 · 경쟁 조건과 보호 수단</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="세마포어">← 8주차</a><a href="../week10/session1_theory.html" title="소프트웨어 타이머">10주차 →</a></nav>
+    </div>
+    <h1>뮤텍스와 자원 관리</h1>
+    <div class="lead"><p><strong>범위</strong> — 교재 설계서 9장(뮤텍스와 자원 관리) 9.1~9.11</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>경쟁 조건이 생기는 조건을 설명하고 임계 구역·스케줄러 잠금·뮤텍스의 차이와 비용을 비교한다.</li>
+        <li>우선순위 역전을 타임라인으로 그리고, 우선순위 상속이 대기 시간을 어떻게 묶는지 계산한다.</li>
+        <li>데드락의 발생 조건과 예방 규칙을 설명하고 상황에 맞는 보호 수단을 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="태스크 — L(1) 잠금, H(3) 대기, M(2) → 상속 없음 — M 이 L 을 밀어낸다 → H 의 대기 — 8틱 (상속하면 3틱)" loading="lazy">
+      <figcaption>우선순위 상속은 잠금을 쥔 낮은 태스크를 대기자의 우선순위로 올려 중간 태스크가 끼어들지 못하게 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 뮤텍스와 자원 관리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-경쟁-조건과-보호-수단">이론 1교시 · 경쟁 조건과 보호 수단</h2>
 <p><code>counter++</code> 는 읽고, 고치고, 쓰는 세 단계다. 한 태스크가 읽은 뒤 쓰기 전에 다른 태스크가 같은 변수를 고치면 한쪽의 증가가 사라진다. 여러 바이트로 된 값을 읽는 도중에 값이 바뀌는 것도 같은 문제다. 읽기만 하는 쪽도 보호가 필요하다. 시리얼 출력처럼 여러 번의 호출이 한 덩어리여야 하는 장치도 공유 자원이다. 포털의 운영체제 과목에서 다룬 임계 구역 문제가 그대로 나타난다.</p>
 <p>보호 수단은 넷이다. 첫째, <code>taskENTER_CRITICAL()</code> / <code>taskEXIT_CRITICAL()</code> 사이의 임계 구역은 인터럽트를 막는다. 가장 확실하지만 그동안 인터럽트 응답이 멈추므로 몇 줄짜리 접근에만 쓴다. 둘째, <code>vTaskSuspendAll()</code> / <code>xTaskResumeAll()</code> 은 스케줄러만 잠근다. 인터럽트는 살아 있으므로 ISR 과 공유하는 데이터는 보호하지 못한다. 셋째, 뮤텍스는 자원에 접근하려는 태스크끼리만 서로 기다리게 하고 나머지 시스템은 그대로 돌아간다. 넷째, 게이트키퍼 태스크는 자원을 한 태스크만 만지게 하고 다른 태스크는 큐로 요청을 보낸다.</p>
 <pre><code class="language-c">static SemaphoreHandle_t xLogMutex;           /* xLogMutex = xSemaphoreCreateMutex(); */
@@ -33,18 +83,37 @@ void log_line(const char *line, size_t len)
 }
 </code></pre>
 <p>뮤텍스는 소유자가 있는 잠금이다. take 한 태스크가 give 해야 한다. ISR 에서는 뮤텍스를 쓸 수 없다. ISR 은 블록할 수 없고 상속받을 태스크 우선순위도 없기 때문이다. 뮤텍스를 쥔 채로 오래 블록하면 기다리는 태스크가 모두 그만큼 늦어진다. 같은 태스크가 이미 쥔 뮤텍스를 다시 take 해야 하는 구조라면 재귀 뮤텍스(<code>xSemaphoreCreateRecursiveMutex()</code>)가 있지만, 대개는 함수 구조를 정리하는 편이 낫다.</p>
-<h2>이론 2교시 · 우선순위 역전, 상속, 데드락</h2>
+<h2 id="이론-2교시-우선순위-역전-상속-데드락">이론 2교시 · 우선순위 역전, 상속, 데드락</h2>
 <p>낮은 태스크 L 이 잠금을 쥐고 있을 때 높은 태스크 H 가 같은 잠금을 기다리면 H 는 L 이 끝낼 때까지 블록한다. 여기까지는 임계 구역의 길이만큼이라 피할 수 없다. 문제는 그 사이에 중간 우선순위 태스크 M 이 준비되는 경우다. M 은 L 보다 높으므로 L 을 선점하고, L 이 실행되지 못하니 H 도 계속 기다린다. H 가 자기보다 낮은 M 때문에 기다리는 것이 우선순위 역전이고, M 같은 태스크가 얼마든지 올 수 있으므로 기다림의 한계가 없다.</p>
 <p>FreeRTOS 의 뮤텍스는 우선순위 상속을 한다. 높은 태스크가 뮤텍스를 기다리기 시작하면 소유자의 우선순위를 그 태스크의 우선순위로 올리고, 소유자가 give 하면 원래대로 돌린다. 그러면 M 이 끼어들 수 없어 H 의 대기는 L 의 임계 구역 길이로 묶인다. 상속은 역전을 없애지 않고 줄일 뿐이다. 바이너리 세마포어에는 이 기능이 없으므로 자원 보호에 쓰면 안 된다.</p>
 <p>데드락은 두 태스크가 서로 상대가 쥔 잠금을 기다릴 때 생긴다. 태스크 1 이 A 를 쥐고 B 를 기다리고, 태스크 2 가 B 를 쥐고 A 를 기다리면 둘 다 영원히 블록한다. 모든 태스크가 잠금을 같은 순서로 take 하면 생기지 않는다. take 에 타임아웃을 두고 실패하면 쥔 잠금을 내려놓는 것도 방법이다. 보호 수단은 보호할 시간의 길이, ISR 이 접근하는지, 비용을 기준으로 고른다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>L(우선순위 1)이 0틱에 잠금을 take 하고 4틱 동안 쥔다. H(3)는 1틱에 도착해 1틱 실행한 뒤 2틱에 같은 잠금을 요청한다. M(2)은 2틱에 도착해 잠금 없이 5틱을 실행한다. 상속이 없으면 순서는 <code>LHMMMMMLLLHHL</code> 이고 H 는 2틱부터 10틱까지 8틱을 기다린다.</li>
 <li>우선순위 상속이 있으면 순서는 <code>LHLLLHHMMMMML</code> 이고 H 는 L 의 남은 임계 구역 3틱만 기다린다.</li>
 <li>M 의 실행 길이를 0, 5, 10, 20틱으로 바꾸면 상속이 없을 때 H 의 대기는 3, 8, 13, 23틱으로 따라 늘고, 상속이 있으면 늘 3틱이다.</li>
 <li>뮤텍스 둘을 한 태스크는 A → B, 다른 태스크는 B → A 순서로 take 하면 각자 하나씩 쥔 채 멈춘다. 둘 다 A → B 순서로 take 하면 멈추지 않는다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-경쟁-조건과-보호-수단">이론 1교시 · 경쟁 조건과 보호 수단</a></li><li><a href="#이론-2교시-우선순위-역전-상속-데드락">이론 2교시 · 우선순위 역전, 상속, 데드락</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="세마포어">← 8주차</a><a href="../week10/session1_theory.html" title="소프트웨어 타이머">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

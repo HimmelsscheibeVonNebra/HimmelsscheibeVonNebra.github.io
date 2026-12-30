@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 · 중간 실기: 결과의 근거 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 중간 실기: 결과의 근거 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>8주차 · 중간 실기: 결과의 근거</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 1~7주 복습 · <code>weeks/week08.pdf</code> 기초 이론(한 가지 차이로 원인을 찾기, 원문과 결과 사이의 증거, 맞았다는 판단은 어디서 오는가), 실험 08.01·08.03·08.05 · <code>SYLLABUS.md</code>의 중간 실기 안내</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="가설 — calc(4) 는 24 를 돌려준다 · (n, s) 추적 — (4,1) (3,4) (2,12) (1,24) · 판정 — 손계산 = 실행 = 24"><figcaption>중간 실기에서는 실행 전에 가설을 적고, 결과가 처음 갈리는 단계의 출력으로 그 가설을 방어합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>새 프로그램의 결과를 실행 전에 예측하고, 두 단계 이상의 중간 출력으로 근거를 댄다.</li>
-<li>두 구현을 가르는 최소한의 대조 입력(경계값)을 고른다.</li>
-<li>오류 입력이 처음 거절되는 단계를 분류하고, 종료 상태로 관측할 수 없는 차이를 가려낸다.</li>
-</ul>
-<h2>이론 1교시 · 가설, 가장 이른 차이, 독립 판정</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="프레임과 함수 호출 규약">← 7주차</a><a href="../week09/session1_theory.html" title="위치를 보존하는 렉서 구현">9주차 →</a></nav>
+    </div>
+    <h1>중간 실기: 결과의 근거</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — 1~7주 복습 · <code>weeks/week08.pdf</code> 기초 이론(한 가지 차이로 원인을 찾기, 원문과 결과 사이의 증거, 맞았다는 판단은 어디서 오는가), 실험 08.01·08.03·08.05 · <code>SYLLABUS.md</code>의 중간 실기 안내</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>새 프로그램의 결과를 실행 전에 예측하고, 두 단계 이상의 중간 출력으로 근거를 댄다.</li>
+        <li>두 구현을 가르는 최소한의 대조 입력(경계값)을 고른다.</li>
+        <li>오류 입력이 처음 거절되는 단계를 분류하고, 종료 상태로 관측할 수 없는 차이를 가려낸다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="가설 — calc(4) 는 24 를 돌려준다 → (n, s) 추적 — (4,1) (3,4) (2,12) (1,24) → 판정 — 손계산 = 실행 = 24" loading="lazy">
+      <figcaption>중간 실기에서는 실행 전에 가설을 적고, 결과가 처음 갈리는 단계의 출력으로 그 가설을 방어합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 중간 실기: 결과의 근거" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-가설-가장-이른-차이-독립-판정">이론 1교시 · 가설, 가장 이른 차이, 독립 판정</h2>
 <p>중간 실기는 <strong>누산 루프</strong>와 <strong>슬롯 가림</strong> 두 사례에 대해 ① 실행 전 가설 ② 결과가 갈리는 가장 이른 단계 ③ 그 단계를 만든 소스 함수 ④ 네이티브 실행 결과를 제출한다. 순서가 중요하다. 출력을 먼저 보고 가설을 맞추면 틀린 이해도 맞은 것처럼 보인다.</p>
 <p><strong>가장 이른 차이</strong>를 찾을 때는 원문 두 개(A와 B)를 같은 단계에서 나란히 본다. 원문이 다르면 토큰열은 당연히 다르다. 물어야 할 것은 그 차이가 어느 단계에서 <strong>의미의 차이</strong>가 되느냐다. 5주차의 A와 B는 <code>int</code> 토큰 하나 차이인데, <code>ast</code>에서는 <code>decl</code>이 <code>assign</code>으로 바뀌고 <code>bound</code>에서는 쓰는 칸이 <code>s1</code>에서 <code>s0</code>으로 바뀐다. 반환값이 1에서 3으로 달라지는 직접 원인은 이 슬롯의 차이다. 반대로 <code>2+3</code>과 <code>2 + 3</code>처럼 공백만 다른 원문은 토큰의 위치만 다르고 <code>ast</code>부터는 같다.</p>
 <p><strong>오라클</strong>은 기대값의 근거다. 손계산, 미리 정한 진단, 독립적인 시스템 C 컴파일러가 있다. MiniC와 시스템 C가 같은 값을 내더라도 둘이 같은 이유로 틀릴 수 있으므로 손계산을 함께 둔다. 시스템 C와 비교할 수 있는 것은 두 언어에서 뜻이 같은 <strong>정의된 입력</strong>뿐이다. 부호 있는 오버플로나 0으로 나누기가 들어간 입력은 비교 대상이 아니다.</p>
@@ -49,18 +99,37 @@
 </tr>
 </tbody>
 </table></div>
-<h2>이론 2교시 · 경계값과 관측의 한계</h2>
+<h2 id="이론-2교시-경계값과-관측의-한계">이론 2교시 · 경계값과 관측의 한계</h2>
 <p>두 구현 <code>age &lt; 13</code>과 <code>age &lt;= 13</code>은 대부분의 입력에서 같은 답을 낸다. 둘을 가르려면 <strong>경계에 정확히 놓인 값</strong>이 필요하다. 12와 14에서는 두 비교의 결과가 같고 13에서만 다르다. 구술에서 조건 경계를 하나 바꿔 경로를 다시 설명하라고 할 때도 같은 요령을 쓴다. 바뀐 조건이 처음으로 다른 값을 내는 입력을 찾고, 그 입력에서 IR의 <code>lt</code>와 <code>le</code> 중 어느 명령이 나왔는지를 근거로 든다.</p>
 <p>결과가 같다고 경로가 같은 것은 아니다. 누산 루프의 조건을 <code>n &gt; 1</code>에서 <code>n &gt; 0</code>으로 바꿔도 <code>calc(4)</code>는 24다. 마지막에 1을 한 번 더 곱할 뿐이기 때문이다. 이 차이는 종료 상태가 아니라 조건을 검사한 횟수에서 드러난다.</p>
 <p>관측 수단의 한계도 근거에 포함해야 한다. 종료 상태는 아래 8비트뿐이어서 −1과 255가 같게 보이고 0과 256이 같게 보인다. 부호를 확인하려면 <code>return (0 - 1) &lt; 0;</code>처럼 프로그램 안에서 비교해 0 또는 1을 돌려준다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>calc(int n) { int s = 1; while (n &gt; 1) { s = s * n; n = n - 1; } return s; }</code>에서 <code>calc(4)</code>가 조건을 검사하는 순간의 <code>(n, s)</code>는 <code>(4,1)</code> → <code>(3,4)</code> → <code>(2,12)</code> → <code>(1,24)</code>이고 반환값은 24다.</li>
 <li><code>int a = 2; { int a = 5; a = a + 1; } a = a * 3; return a;</code> — 안쪽 <code>a</code>는 6이 된 뒤 사라지고, 바깥 <code>a</code>는 2 × 3 = 6이 된다. 두 6은 서로 다른 칸의 값이다.</li>
 <li><code>age</code>가 12, 13, 14일 때 <code>age &lt; 13</code>은 1, 0, 0이고 <code>age &lt;= 13</code>은 1, 1, 0이다. 두 구현을 가르는 입력은 13 하나다.</li>
 <li>반환값 24, −1, 255, 256, 0의 종료 상태는 24, 255, 255, 0, 0이다.</li>
 </ol>
-<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-가설-가장-이른-차이-독립-판정">이론 1교시 · 가설, 가장 이른 차이, 독립 판정</a></li><li><a href="#이론-2교시-경계값과-관측의-한계">이론 2교시 · 경계값과 관측의 한계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="프레임과 함수 호출 규약">← 7주차</a><a href="../week09/session1_theory.html" title="위치를 보존하는 렉서 구현">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

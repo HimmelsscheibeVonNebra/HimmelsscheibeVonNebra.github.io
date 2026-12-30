@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · 강제 접근 통제 모델 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 강제 접근 통제 모델 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · 강제 접근 통제 모델</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 강제 접근 통제(MAC), 보안 레이블과 지배 관계, 벨-라파듈라 모델, 비바 모델</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="레이블 — 병장 (대외비, {작전}) · 지배 관계 — 작전계획 (비밀)에 못 미침 · BLP 판정 — 읽기 거부, 쓰기 허용"><figcaption>주체와 객체의 레이블을 견주어 정보가 높은 등급에서 낮은 등급으로 흐르지 않게 합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>임의 접근 통제와 강제 접근 통제의 차이를 "누가 규칙을 정하는가"로 설명한다.</li>
-<li>등급과 범주로 된 레이블의 지배 관계를 판정한다.</li>
-<li>벨-라파듈라와 비바의 규칙으로 읽기·쓰기 요청을 판정하고 두 모델의 목표를 비교한다.</li>
-</ul>
-<h2>이론 1교시 · 레이블과 벨-라파듈라</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>강제 접근 통제 모델</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="접근 통제 · DAC와 RBAC">← 11주차</a><a href="../week13/session1_theory.html" title="소프트웨어 보안">13주차 →</a></nav>
+    </div>
+    <h1>강제 접근 통제 모델</h1>
+    <div class="lead"><p><strong>범위</strong> — 강제 접근 통제(MAC), 보안 레이블과 지배 관계, 벨-라파듈라 모델, 비바 모델</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>임의 접근 통제와 강제 접근 통제의 차이를 "누가 규칙을 정하는가"로 설명한다.</li>
+        <li>등급과 범주로 된 레이블의 지배 관계를 판정한다.</li>
+        <li>벨-라파듈라와 비바의 규칙으로 읽기·쓰기 요청을 판정하고 두 모델의 목표를 비교한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="레이블 — 병장 (대외비, {작전}) → 지배 관계 — 작전계획 (비밀)에 못 미침 → BLP 판정 — 읽기 거부, 쓰기 허용" loading="lazy">
+      <figcaption>주체와 객체의 레이블을 견주어 정보가 높은 등급에서 낮은 등급으로 흐르지 않게 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 강제 접근 통제 모델" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-레이블과-벨-라파듈라">이론 1교시 · 레이블과 벨-라파듈라</h2>
 <p><strong>강제 접근 통제</strong>(MAC)에서는 시스템 전체의 정책이 접근을 정하고 소유자도 그것을 바꿀 수 없다. (메시지 인증 코드의 약자 MAC과 글자만 같다.) 주체와 객체에 <strong>보안 레이블</strong>을 붙이고 규칙은 레이블만 보고 판정한다. 리눅스의 SELinux가 이런 방식의 구현이다.</p>
 <p>레이블은 (등급, 범주 집합)이다. 등급은 공개 &lt; 대외비 &lt; 비밀처럼 순서가 있고, 범주는 "작전", "인사"처럼 알 필요가 있는 영역이다. 레이블 A가 B를 <strong>지배한다</strong>는 것은 A의 등급이 B 이상이고 A의 범주가 B의 범주를 모두 포함한다는 뜻이다. 등급이 높아도 범주가 없으면 지배하지 못하므로, 서로 견줄 수 없는 레이블 쌍이 생긴다.</p>
 <p><strong>벨-라파듈라</strong>(BLP) 모델의 목표는 기밀성이다.</p>
@@ -28,7 +78,7 @@
 <li><strong>*-속성</strong>(아래로 쓰지 않는다) — 주체는 자기 레이블을 지배하는 객체에만 쓸 수 있다.</li>
 </ul>
 <p>두 번째 규칙이 11주차에서 본 DAC의 약점을 막는다. 비밀 문서를 읽을 수 있는 사용자가 속아서 실행한 프로그램도 그 내용을 공개 게시판에 쓸 수 없다. 허용된 읽기와 쓰기를 아무리 이어도 정보는 같은 등급이나 위로만 흐른다.</p>
-<h2>이론 2교시 · 비바와 모델의 한계</h2>
+<h2 id="이론-2교시-비바와-모델의-한계">이론 2교시 · 비바와 모델의 한계</h2>
 <p>BLP는 무결성을 지키지 않는다. 낮은 등급의 주체가 높은 등급의 문서에 쓰는 것(위로 쓰기)이 허용되어, 믿을 수 없는 입력이 중요한 자료를 오염시킬 수 있다. <strong>비바</strong>(Biba) 모델은 레이블을 무결성 등급으로 읽고 방향을 뒤집는다.</p>
 <ul>
 <li><strong>아래를 읽지 않는다</strong> — 주체는 자기보다 무결성이 낮은 객체를 읽지 않는다(오염된 입력을 받아들이지 않는다).</li>
@@ -60,14 +110,33 @@
 </table></div>
 <p>같은 레이블 체계에 두 모델을 동시에 엄격히 적용하면 주체는 자기와 레이블이 똑같은 객체만 읽고 쓸 수 있다. 실제 시스템은 기밀성 레이블과 무결성 레이블을 따로 두거나, 등급을 낮춰 공개하는 일을 신뢰하는 주체에게만 절차를 두고 허용한다.</p>
 <p>모델에는 한계가 있다. 규칙은 정해진 읽기·쓰기 통로만 다룬다. 처리 시간이나 자원 사용량처럼 정보 전달용이 아닌 통로로 정보가 새는 <strong>은닉 채널</strong>은 규칙 밖이다. 레이블을 누가 어떻게 붙이고 바꾸는지도 모델 바깥의 운영 문제다. 그래도 "정보가 어디에서 어디로 흐를 수 있는가"를 규칙으로 적고 검사한다는 생각은 웹의 출처 정책(14주차)까지 이어진다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>병장 (대외비, {작전})과 인사기록 (대외비, {인사})은 등급은 같지만 범주가 달라 어느 쪽도 지배하지 않는다. BLP와 비바 모두 읽기와 쓰기를 거부한다.</li>
 <li>BLP에서 소령 (비밀, {작전, 인사})은 작전계획 (비밀, {작전})을 읽을 수 있고, 병장은 읽을 수 없다(위로 읽기). 소령은 게시판 (공개)에 쓸 수 없고(아래로 쓰기), 방문자 (공개)는 작전계획에 쓸 수 있다.</li>
 <li>비바에서는 반대다. 방문자는 작전계획을 읽을 수 있지만 쓸 수 없고, 소령은 게시판에 쓸 수 있지만 읽을 수 없다.</li>
 <li>주체 3 × 객체 4 × 연산 2 = 24건 가운데 BLP 허용은 13건, 비바 허용은 13건, 둘 다 허용은 4건이다. 그 4건은 레이블이 같은 병장–훈련일정, 방문자–게시판의 읽기와 쓰기다. BLP 아래에서 "읽은 뒤 더 낮은 곳에 쓰기"가 되는 조합은 0건이다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-레이블과-벨-라파듈라">이론 1교시 · 레이블과 벨-라파듈라</a></li><li><a href="#이론-2교시-비바와-모델의-한계">이론 2교시 · 비바와 모델의 한계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="접근 통제 · DAC와 RBAC">← 11주차</a><a href="../week13/session1_theory.html" title="소프트웨어 보안">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

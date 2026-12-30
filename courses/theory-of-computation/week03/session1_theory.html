@@ -1,42 +1,111 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 비결정적 유한 오토마타와 부분집합 구성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 비결정적 유한 오토마타와 부분집합 구성 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 비결정적 유한 오토마타와 부분집합 구성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — NFA의 정의, ε-전이와 ε-폐포, 부분집합 구성, 접합과 스타에 대한 닫힘</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="NFA — 상태 4개, 추측으로 전이 · 부분집합 구성 — 상태 집합을 한 상태로 · DFA — 도달 가능한 상태 8개"><figcaption>비결정적 유한 오토마타가 있을 수 있는 상태의 집합을 통째로 따라가면 결정적 유한 오토마타가 됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>NFA의 전이 함수가 DFA와 어떻게 다른지 설명하고, 입력에 대한 상태 집합의 변화를 추적한다.</li>
-<li>ε-폐포를 계산하고 부분집합 구성으로 NFA를 DFA로 바꾼다.</li>
-<li>NFA를 써서 정규 언어가 접합과 스타에 닫혀 있음을 보인다.</li>
-</ul>
-<h2>이론 1교시 · NFA</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="결정적 유한 오토마타">← 2주차</a><a href="../week04/session1_theory.html" title="정규 표현식과 유한 오토마타의 동치">4주차 →</a></nav>
+    </div>
+    <h1>비결정적 유한 오토마타와 부분집합 구성</h1>
+    <div class="lead"><p><strong>범위</strong> — NFA의 정의, ε-전이와 ε-폐포, 부분집합 구성, 접합과 스타에 대한 닫힘</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>NFA의 전이 함수가 DFA와 어떻게 다른지 설명하고, 입력에 대한 상태 집합의 변화를 추적한다.</li>
+        <li>ε-폐포를 계산하고 부분집합 구성으로 NFA를 DFA로 바꾼다.</li>
+        <li>NFA를 써서 정규 언어가 접합과 스타에 닫혀 있음을 보인다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="NFA — 상태 4개, 추측으로 전이 → 부분집합 구성 — 상태 집합을 한 상태로 → DFA — 도달 가능한 상태 8개" loading="lazy">
+      <figcaption>비결정적 유한 오토마타가 있을 수 있는 상태의 집합을 통째로 따라가면 결정적 유한 오토마타가 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 비결정적 유한 오토마타와 부분집합 구성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-nfa">이론 1교시 · NFA</h2>
 <p><strong>비결정적 유한 오토마타(NFA)</strong> 는 N = (Q, Σ, δ, q0, F)이고, 전이 함수가 δ : Q × (Σ ∪ {ε}) → P(Q)이다(P(Q)는 Q의 멱집합). 한 상태에서 같은 기호로 갈 수 있는 상태가 없을 수도, 여럿일 수도 있고, 입력을 읽지 않고 움직이는 ε-전이도 허용한다.</p>
 <p>N이 w를 수락한다는 것은 w를 다 읽고 수락 상태에 이르는 계산 경로가 <strong>하나라도</strong> 있다는 뜻이다. 경로가 막히거나 수락하지 않는 상태에서 끝나는 경로가 있어도 상관없다. 그래서 NFA의 수락 상태를 뒤집는다고 여집합이 되지는 않는다.</p>
 <p>예 N1: "뒤에서 세 번째 기호가 1"인 문자열. 상태 a에서 0과 1로 a에 머물고, 1을 읽으면 b로도 갈 수 있다("지금 읽은 1이 뒤에서 세 번째일 것"이라는 추측). b에서 아무 기호로 c, c에서 아무 기호로 d, 수락 상태는 d이며 d에서 나가는 전이는 없다. 예 N2: 상태 p에서 0으로 p, p에서 ε으로 q, q에서 1로 q, 수락 상태 q. 이것은 <code>0*1*</code>를 인식한다.</p>
-<h2>이론 2교시 · 부분집합 구성</h2>
+<h2 id="이론-2교시-부분집합-구성">이론 2교시 · 부분집합 구성</h2>
 <p>상태 집합 S의 <strong>ε-폐포</strong> E(S)는 S에서 ε-전이만 0번 이상 따라가 닿는 상태 전부다.</p>
 <p><strong>정리.</strong> 모든 NFA에는 같은 언어를 인식하는 DFA가 있다. 따라서 NFA가 인식하는 언어는 정확히 정규 언어다.</p>
 <p>증명(구성). DFA의 상태를 Q의 부분집합으로 잡는다. 시작 상태는 E({q0}), 전이는 δ'(S, a) = E(S의 각 상태에서 a로 갈 수 있는 상태의 합집합), 수락 상태는 F의 원소를 하나라도 포함하는 집합이다. |w|에 대한 귀납법으로, DFA가 w를 읽은 뒤의 상태가 "NFA가 w를 읽고 있을 수 있는 상태 전체"와 같음을 보인다.</p>
 <p>NFA의 상태가 n개이면 DFA의 상태는 많아야 2^n개이고, 도달 가능한 것만 만들면 보통 훨씬 적다. 그러나 지수적 증가를 피할 수 없는 경우가 있다. "뒤에서 k번째 기호가 1"은 k+1개 상태의 NFA로 인식되지만, DFA는 마지막 k개 기호를 모두 기억해야 하므로 상태가 적어도 2^k개 필요하다(엄밀한 증명은 5주차의 구별 가능성 논증으로 한다).</p>
 <p>NFA를 쓰면 닫힘 성질의 증명이 쉬워진다. 접합 A·B는 A를 인식하는 기계의 수락 상태에서 B를 인식하는 기계의 시작 상태로 ε-전이를 달고, 스타 A*는 수락 상태인 새 시작 상태를 만들어 원래 시작 상태로 ε-전이를 달고, 원래의 수락 상태들에서도 원래 시작 상태로 ε-전이를 단다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>N1이 0110을 읽을 때 상태 집합은 {a} → {a} → {a,b} → {a,b,c} → {a,c,d}로 바뀐다. 마지막 집합에 d가 있으므로 수락한다(뒤에서 세 번째 기호가 1).</li>
 <li>N1의 부분집합 구성: 도달 가능한 상태는 {a}, {a,b}, {a,c}, {a,b,c}, {a,d}, {a,b,d}, {a,c,d}, {a,b,c,d}의 8개이고 d를 포함한 4개가 수락 상태다. 예: {a,b}에서 0 → {a,c}, 1 → {a,b,c}.</li>
 <li>N2: E({p}) = {p,q}가 시작 상태다. {p,q}에서 0 → {p,q}, 1 → {q}; {q}에서 0 → ∅, 1 → {q}; ∅는 0과 1 모두 ∅로 가는 죽은 상태다. DFA 상태는 3개다.</li>
 <li>N1은 상태 4개, DFA는 2^3 = 8개다. 일반적으로 k+1개와 2^k개다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-nfa">이론 1교시 · NFA</a></li><li><a href="#이론-2교시-부분집합-구성">이론 2교시 · 부분집합 구성</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="결정적 유한 오토마타">← 2주차</a><a href="../week04/session1_theory.html" title="정규 표현식과 유한 오토마타의 동치">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

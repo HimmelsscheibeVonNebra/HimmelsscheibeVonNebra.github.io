@@ -1,45 +1,241 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 정규형과 BCNF 분해, 무손실 조인 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 정규형과 BCNF 분해, 무손실 조인 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 정규형과 BCNF 분해, 무손실 조인</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습">← 8주차</a><a href="../week10/session2_lab.html" title="3NF 합성, 종속성 보존, 4NF 개요">10주차 →</a></nav>
+    </div>
+    <h1>정규형과 BCNF 분해, 무손실 조인</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 정규형 판정, BCNF 분해, 추적(chase)으로 무손실 조인 검사</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">86줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 정규형 판정, BCNF 분해, 추적(chase)으로 무손실 조인 검사</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"> </span>
+<span class="ln">CASES = [                                                 # (이름, 스키마, 함수 종속)</span>
+<span class="ln">    ("R1", "ABCD", [("AB", "C"), ("A", "D")]),            # 부분 종속</span>
+<span class="ln">    ("R2", "ABC", [("A", "B"), ("B", "C")]),              # 이행 종속</span>
+<span class="ln">    ("R3", "SJT", [("SJ", "T"), ("T", "J")]),             # 학생 S, 과목 J, 교수 T</span>
+<span class="ln">    ("R4", "ABC", [("A", "BC")]),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def closure(attrs, fds):</span>
+<span class="ln">    result = set(attrs)</span>
+<span class="ln">    while True:</span>
+<span class="ln">        new = {a for l, r in fds if set(l) &lt;= result for a in r} - result</span>
+<span class="ln">        if not new:</span>
+<span class="ln">            return result</span>
+<span class="ln">        result |= new</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def subsets(attrs):</span>
+<span class="ln">    return [set(c) for n in range(1, len(attrs)) for c in combinations(sorted(attrs), n)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def keys_of(schema, fds):</span>
+<span class="ln">    supers = [x for x in subsets(schema) + [set(schema)] if closure(x, fds) &gt;= set(schema)]</span>
+<span class="ln">    return [k for k in supers if not any(s &lt; k for s in supers)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def normal_form(schema, fds):</span>
+<span class="ln">    keys = keys_of(schema, fds)</span>
+<span class="ln">    prime = set().union(*keys)</span>
+<span class="ln">    single = [(set(l), a) for l, r in fds for a in r if a not in l]</span>
+<span class="ln">    if all(closure(l, fds) &gt;= set(schema) for l, _ in single):</span>
+<span class="ln">        return "BCNF"</span>
+<span class="ln">    if all(closure(l, fds) &gt;= set(schema) or a in prime for l, a in single):</span>
+<span class="ln">        return "3NF"</span>
+<span class="ln">    partial = any((closure(x, fds) - x) - prime for k in keys for x in subsets(k))</span>
+<span class="ln">    return "1NF" if partial else "2NF"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def bcnf_decompose(schema, fds):</span>
+<span class="ln">    """위반 X→Y 를 찾아 (X⁺ ∩ R) 과 (R − X⁺) ∪ X 로 나누기를 되풀이한다."""</span>
+<span class="ln">    for x in subsets(schema):</span>
+<span class="ln">        inside = closure(x, fds) &amp; set(schema)</span>
+<span class="ln">        if inside != x and inside != set(schema):         # X 가 무언가를 결정하지만 수퍼키는 아니다</span>
+<span class="ln">            return bcnf_decompose(inside, fds) + bcnf_decompose((set(schema) - inside) | x, fds)</span>
+<span class="ln">    return ["".join(sorted(schema))]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def lossless(schema, parts, fds, show=False):</span>
+<span class="ln">    """추적 표: 행 = 분해된 릴레이션, 그 릴레이션에 있는 속성은 'a', 없으면 'b행번호'."""</span>
+<span class="ln">    rows = [{c: "a" if c in p else f"b{i}" for c in schema} for i, p in enumerate(parts, start=1)]</span>
+<span class="ln">    changed = True</span>
+<span class="ln">    while changed:</span>
+<span class="ln">        changed = False</span>
+<span class="ln">        for lhs, rhs in fds:</span>
+<span class="ln">            for r1, r2 in combinations(rows, 2):</span>
+<span class="ln">                if all(r1[c] == r2[c] for c in lhs):</span>
+<span class="ln">                    for c in rhs:</span>
+<span class="ln">                        if r1[c] != r2[c]:                # 두 기호를 같게 만든다. 'a' 가 있으면 'a' 로</span>
+<span class="ln">                            new, old = sorted([r1[c], r2[c]])</span>
+<span class="ln">                            for r in rows:</span>
+<span class="ln">                                r[c] = new if r[c] == old else r[c]</span>
+<span class="ln">                            changed = True</span>
+<span class="ln">    if show:</span>
+<span class="ln">        print("         " + "   ".join(schema))</span>
+<span class="ln">        for p, r in zip(parts, rows):</span>
+<span class="ln">            print(f"    {p:4s} " + " ".join(f"{r[c]:3s}" for c in schema))</span>
+<span class="ln">    return any(all(v == "a" for v in r.values()) for r in rows)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, schema, fds in CASES:</span>
+<span class="ln">    keys = sorted("".join(c for c in schema if c in k) for k in keys_of(schema, fds))</span>
+<span class="ln">    parts = bcnf_decompose(schema, fds)</span>
+<span class="ln">    results[name] = (normal_form(schema, fds), parts)</span>
+<span class="ln">    print(f"{name}({schema}) 키 {keys}  정규형 {results[name][0]}  BCNF 분해 {parts}")</span>
+<span class="ln">    assert lossless(schema, parts, fds) and all(bcnf_decompose(p, fds) == [p] for p in parts)</span>
+<span class="ln">print("R3 의 분해 {JT, ST} 추적 표:")</span>
+<span class="ln">assert lossless("SJT", ["JT", "ST"], CASES[2][2], show=True)</span>
+<span class="ln">print("R(ABC), A→B 를 {AB, BC} 로 나눈 추적 표:")</span>
+<span class="ln">assert not lossless("ABC", ["AB", "BC"], [("A", "B")], show=True)</span>
+<span class="ln">assert [results[n][0] for n in ("R1", "R2", "R3", "R4")] == ["1NF", "2NF", "3NF", "BCNF"]</span>
+<span class="ln">assert results["R1"][1] == ["AD", "ABC"] and results["R2"][1] == ["BC", "AB"] and results["R3"][1] == ["JT", "ST"]</span>
+<span class="ln">print("PASS R1 1NF, R2 2NF, R3 3NF, R4 BCNF — BCNF 분해는 모두 무손실이다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">R1(ABCD) 키 ['AB']  정규형 1NF  BCNF 분해 ['AD', 'ABC']
+R2(ABC) 키 ['A']  정규형 2NF  BCNF 분해 ['BC', 'AB']
+R3(SJT) 키 ['SJ', 'ST']  정규형 3NF  BCNF 분해 ['JT', 'ST']
+R4(ABC) 키 ['A']  정규형 BCNF  BCNF 분해 ['ABC']
+R3 의 분해 {JT, ST} 추적 표:
+         S   J   T
+    JT   b1  a   a  
+    ST   a   a   a  
+R(ABC), A→B 를 {AB, BC} 로 나눈 추적 표:
+         A   B   C
+    AB   a   a   b1 
+    BC   b2  a   a  
+PASS R1 1NF, R2 2NF, R3 3NF, R4 BCNF — BCNF 분해는 모두 무손실이다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1–4의 릴레이션마다 후보 키와 주요 속성을 먼저 구하고 정규형을 판정한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 키, 정규형, BCNF 분해 결과와 두 추적 표의 마지막 상태를 대조한다. 출력되는 추적 표는 더 바뀌지 않게 된 뒤의 표다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>CASES</code>에 7주차의 <code>("R5", "ABCDE", [("A", "BC"), ("CD", "E"), ("B", "D"), ("E", "A")])</code>를 추가한다. 정규형과 분해 결과를 기록하고, 모든 속성이 주요 속성인데도 BCNF가 아닌 이유를 적는다(마지막의 정규형 <code>assert</code>는 그대로 통과한다).</li>
 <li>R1을 {ABC, CD}로 나눈 분해와 {ABC, AD}로 나눈 분해를 <code>lossless("ABCD", […], CASES[0][2], show=True)</code>로 각각 검사한다. 결과가 다른 이유를 공통 속성으로 설명한다.</li>
 <li>R(A, B, C)의 인스턴스 {(1, 1, 1), (2, 1, 2)}를 AB와 BC로 추출한 뒤 자연 조인한다. 결과 튜플을 모두 적고 가짜 튜플을 표시한다. 이 인스턴스는 A → B를 만족하는가?</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1의 R5는 3NF다. B → D에서 B는 수퍼키가 아니지만 D가 주요 속성이라 3NF 조건은 통과하고 BCNF 조건은 통과하지 못한다. 분해 결과는 {BD, ABCE}다. 과제 2에서 {ABC, CD}는 손실, {ABC, AD}는 무손실이다. 앞의 공통 속성 C는 어느 쪽의 수퍼키도 아니고, 뒤의 공통 속성 A는 AD의 키다. 과제 3의 조인 결과는 (1, 1, 1), (1, 1, 2), (2, 1, 1), (2, 1, 2)의 4튜플이고 가운데 둘이 가짜다. 인스턴스는 A → B를 만족하지만, 공통 속성 B가 AB의 키도 BC의 키도 아니어서 손실이 생긴다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>릴레이션별 키·정규형 판정 표, 과제 2의 추적 표 두 개, 과제 3의 조인 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습">← 8주차</a><a href="../week10/session2_lab.html" title="3NF 합성, 종속성 보존, 4NF 개요">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

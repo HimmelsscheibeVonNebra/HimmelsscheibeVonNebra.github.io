@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 가상 머신과 컨테이너(복습), 클라우드의 특성과 서비스 모델, 탄력성, 부하 분산 정책, 오토스케일링</p>
-<p>이번 주에 푸는 문제: 지금까지 배운 원리 위에서, 필요할 때 서버를 빌려 쓰고 부하에 맞춰 늘리고 줄이는 일은 어떻게 이루어지는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — 긴 것과 짧은 것이 섞임 · 부하 분산 — 라운드 로빈 / 최소 연결 · 오토스케일링 — 대수 × CPU ÷ 목표"><figcaption>부하 분산기가 요청을 서버들에 나누고, 오토스케일러는 평균 사용률이 목표에 오도록 서버 대수를 다시 계산합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>가상 머신과 컨테이너의 격리 방식을 비교하고, 클라우드의 특성과 서비스 모델(IaaS, PaaS, SaaS)을 구분한다.</li>
-<li>라운드 로빈과 최소 연결 정책에서 요청이 서버에 배정되는 과정을 추적하고 서버별 부하를 비교한다.</li>
-<li>목표 추적 방식의 식으로 필요한 서버 대수를 계산하고 스케일링의 지연과 진동을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 가상화와 클라우드 서비스 모델</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="가십·장애 감지와 CRDT">← 13주차</a><a href="../week15/session1_theory.html" title="클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스">15주차 →</a></nav>
+    </div>
+    <h1>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</h1>
+    <div class="lead"><p><strong>범위</strong> — 가상 머신과 컨테이너(복습), 클라우드의 특성과 서비스 모델, 탄력성, 부하 분산 정책, 오토스케일링</p><p>이번 주에 푸는 문제: 지금까지 배운 원리 위에서, 필요할 때 서버를 빌려 쓰고 부하에 맞춰 늘리고 줄이는 일은 어떻게 이루어지는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>가상 머신과 컨테이너의 격리 방식을 비교하고, 클라우드의 특성과 서비스 모델(IaaS, PaaS, SaaS)을 구분한다.</li>
+        <li>라운드 로빈과 최소 연결 정책에서 요청이 서버에 배정되는 과정을 추적하고 서버별 부하를 비교한다.</li>
+        <li>목표 추적 방식의 식으로 필요한 서버 대수를 계산하고 스케일링의 지연과 진동을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — 긴 것과 짧은 것이 섞임 → 부하 분산 — 라운드 로빈 / 최소 연결 → 오토스케일링 — 대수 × CPU ÷ 목표" loading="lazy">
+      <figcaption>부하 분산기가 요청을 서버들에 나누고, 오토스케일러는 평균 사용률이 목표에 오도록 서버 대수를 다시 계산합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-가상화와-클라우드-서비스-모델">이론 1교시 · 가상화와 클라우드 서비스 모델</h2>
 <p>클라우드는 물리 서버를 여러 사용자가 나누어 쓰는 데서 출발한다. 나누는 방법은 두 가지다. <strong>가상 머신</strong>은 하이퍼바이저가 하드웨어를 흉내 내고 그 위에 손님 운영체제가 통째로 올라간다. 커널까지 따로 가지므로 격리가 강하고 무겁다. <strong>컨테이너</strong>는 호스트의 커널을 함께 쓰면서, 프로세스가 볼 수 있는 범위를 나누고(namespace) 쓸 수 있는 자원의 양을 제한한다(cgroup). 가볍고 빨리 뜨지만 커널을 공유한다. 가상 머신의 원리는 <a href="/courses/operating-systems/">운영체제</a> 16주차, 컨테이너의 내부는 <a href="/courses/docker/">Docker</a> 과목이 다루므로 여기서는 결과만 쓴다. 중요한 것은 서버 한 대가 "몇 초에서 몇 분 안에 만들고 지울 수 있는 것"이 됐다는 점이다.</p>
 <p>클라우드 컴퓨팅의 특성으로 흔히 다섯 가지를 든다. 사용자가 직접 요청해 바로 쓰는 주문형 셀프서비스, 네트워크를 통한 접근, 여러 사용자가 자원 풀을 나누어 쓰는 자원 공유, 수요에 따라 빠르게 늘리고 줄이는 탄력성, 쓴 만큼 재는 계량이다. 서비스 모델은 제공자가 어디까지 맡는지로 나눈다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -50,7 +99,7 @@
 </tbody>
 </table></div>
 <p>코드를 함수 단위로 올리면 요청이 올 때만 실행하고 실행한 만큼 과금하는 서버리스(FaaS)는 PaaS를 더 밀고 나간 형태다. <strong>확장성</strong>은 자원을 더하면 처리량이 따라 느는 성질이고, <strong>탄력성</strong>은 그 일을 수요에 맞춰 자동으로 빠르게 하는 능력이다. 한 대를 더 큰 것으로 바꾸는 수직 확장은 한계가 있으므로 대수를 늘리는 수평 확장이 기본이 된다. 수평 확장이 쉬우려면 서버가 상태를 갖지 않아야 한다. 어느 서버가 받아도 같은 답을 하도록 상태는 뒤쪽의 저장소로 민다. 그 저장소가 6~13주에서 다룬 복제·파티셔닝·합의 위에 서 있다.</p>
-<h2>이론 2교시 · 부하 분산과 오토스케일링</h2>
+<h2 id="이론-2교시-부하-분산과-오토스케일링">이론 2교시 · 부하 분산과 오토스케일링</h2>
 <p><strong>부하 분산기</strong>는 클라이언트와 서버 여러 대 사이에서 요청을 나눈다. 연결 단위로 나누는 방식(4계층)과 HTTP 요청의 경로나 헤더까지 보고 나누는 방식(7계층)이 있다. 주기적으로 상태를 검사해 응답 없는 서버를 대상에서 뺀다. 13주차의 장애 감지가 그대로 쓰인다. 어디로 보낼지는 정책이 정한다.</p>
 <ul>
 <li><strong>라운드 로빈</strong>: 차례대로 돌아가며 보낸다. 상태가 필요 없고 요청 수는 고르게 나뉜다. 요청마다 걸리는 시간이 크게 다르면 요청 수는 같아도 일의 양은 한쪽에 몰릴 수 있다.</li>
@@ -61,14 +110,33 @@
 <p>원하는 대수 = ⌈ 현재 대수 × 현재 지표 ÷ 목표 지표 ⌉ (최소·최대 대수 사이로 자른다)</p>
 <p>평균 CPU 사용률의 목표가 60%인데 4대가 120%에 해당하는 부하를 받고 있다면 4 × 120 ÷ 60 = 8대가 필요하다. 주의할 점은 셋이다. 새 서버가 떠서 요청을 받기까지 시간이 걸리므로 그동안은 과부하다(목표를 100%보다 넉넉히 낮게 잡는 이유). 지표가 출렁일 때마다 늘렸다 줄였다 하면 진동하므로 줄이는 쪽은 천천히 한다. 그리고 대수를 늘려도 뒤쪽의 데이터베이스가 병목이면 소용이 없다.</p>
 <p>lab.py의 부하 분산 모형은 요청이 1틱에 하나씩 도착하고 정해진 시간 동안 연결을 차지한다고 본다. 서버의 처리 능력 한계와 대기열은 없다. 오토스케일링 모형은 새 서버가 다음 구간에 바로 쓸 수 있게 된다고 가정하며, 부하 100이 서버 한 대의 CPU 100%에 해당한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>요청 30개가 1틱마다 하나씩 오고, 세 번째마다(0, 3, 6, …) 12틱짜리 긴 요청, 나머지는 2틱짜리다. 서버는 3대다. 라운드 로빈은 서버마다 10개씩 고르게 보내지만 긴 요청 10개가 모두 서버 0으로 간다. 작업량은 [120, 20, 20]틱, 최대 동시 연결은 [4, 1, 1]이다.</li>
 <li>최소 연결은 요청 수가 [7, 9, 14]로 달라지는 대신 작업량이 [64, 58, 38]틱, 최대 동시 연결이 [2, 2, 2]가 된다.</li>
 <li>목표 60%, 2~10대, 구간별 부하가 100, 100, 240, 480, 480, 900, 300, 120, 120일 때 다음 구간의 대수는 2, 2, 4, 8, 8, 10, 5, 2, 2다. 부하 240을 2대가 받으면 평균 120%이므로 2 × 120 ÷ 60 = 4대, 900을 8대가 받으면 112.5%이므로 8 × 112.5 ÷ 60 = 15대가 필요하지만 상한 10대에서 잘린다.</li>
 <li>이 과정에서 평균 사용률이 100%를 넘는 구간은 세 번(부하 240, 480, 900이 처음 들어온 구간)이다. 늘어난 서버는 다음 구간부터 일하므로 급증하는 순간은 막지 못한다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-가상화와-클라우드-서비스-모델">이론 1교시 · 가상화와 클라우드 서비스 모델</a></li><li><a href="#이론-2교시-부하-분산과-오토스케일링">이론 2교시 · 부하 분산과 오토스케일링</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="가십·장애 감지와 CRDT">← 13주차</a><a href="../week15/session1_theory.html" title="클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

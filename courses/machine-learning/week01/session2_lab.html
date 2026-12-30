@@ -1,47 +1,203 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 실습 · 학습이란 무엇인가: 분할과 일반화 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 학습이란 무엇인가: 분할과 일반화 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>1주차 실습 · 학습이란 무엇인가: 분할과 일반화</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="선형 회귀와 경사하강법">2주차 →</a></nav>
+    </div>
+    <h1>학습이란 무엇인가: 분할과 일반화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차 · 학습/검증/시험 분할과 일반화: 평균, 외우기, 직선 세 모형을 비교한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">51줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · 학습/검증/시험 분할과 일반화: 평균, 외우기, 직선 세 모형을 비교한다</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">SEED, N, NOISE = 7, 30, 1.0          # 값을 바꿔 다시 실행해 본다</span>
+<span class="ln">TRUE_W, TRUE_B = 2.0, 1.0            # 데이터를 만든 규칙 y = 2x + 1 + 잡음</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">xs = [v / 10 for v in rng.sample(range(100), N)]          # 겹치지 않는 x 30개 (0.0 ~ 9.9)</span>
+<span class="ln">data = [(x, round(TRUE_W * x + TRUE_B + rng.gauss(0, NOISE), 2)) for x in xs]</span>
+<span class="ln">rng.shuffle(data)</span>
+<span class="ln">train, val, test = data[:18], data[18:24], data[24:]      # 60% / 20% / 20%</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fit_mean(rows):                  # 기준선: 입력을 보지 않고 평균만 답한다</span>
+<span class="ln">    m = sum(y for _, y in rows) / len(rows)</span>
+<span class="ln">    return lambda x: m</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fit_memorize(rows):              # 외우기: 가장 가까운 학습 예제의 답을 그대로 돌려준다</span>
+<span class="ln">    return lambda x: min(rows, key=lambda r: abs(r[0] - x))[1]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fit_line(rows):                  # 직선: 최소제곱 w = Sxy / Sxx, b = ȳ − w·x̄</span>
+<span class="ln">    n = len(rows)</span>
+<span class="ln">    mx, my = sum(x for x, _ in rows) / n, sum(y for _, y in rows) / n</span>
+<span class="ln">    w = sum((x - mx) * (y - my) for x, y in rows) / sum((x - mx) ** 2 for x, _ in rows)</span>
+<span class="ln">    return lambda x: w * x + (my - w * mx)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def mse(model, rows):</span>
+<span class="ln">    return sum((model(x) - y) ** 2 for x, y in rows) / len(rows)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"분할: 학습 {len(train)}개, 검증 {len(val)}개, 시험 {len(test)}개")</span>
+<span class="ln">print("모형      학습 MSE   검증 MSE")</span>
+<span class="ln">scores = {}</span>
+<span class="ln">for name, fit in (("평균", fit_mean), ("외우기", fit_memorize), ("직선", fit_line)):</span>
+<span class="ln">    model = fit(train)               # 학습 집합만 보고 만든다</span>
+<span class="ln">    scores[name] = (mse(model, train), mse(model, val), model)</span>
+<span class="ln">    print(f"{name:&lt;6} {scores[name][0]:9.3f} {scores[name][1]:10.3f}")</span>
+<span class="ln"> </span>
+<span class="ln">best = min(scores, key=lambda k: scores[k][1])            # 검증 오차로 모형을 고른다</span>
+<span class="ln">test_mse = mse(scores[best][2], test)                     # 시험 집합은 마지막에 한 번만 쓴다</span>
+<span class="ln">print(f"검증 오차가 가장 작은 모형: {best} -&gt; 시험 MSE {test_mse:.3f}")</span>
+<span class="ln">gap = scores["외우기"][1] - scores["외우기"][0]</span>
+<span class="ln">print(f"외우기 모형의 일반화 격차(검증 − 학습): {gap:.3f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert not (set(train) &amp; set(test)) and not (set(train) &amp; set(val))</span>
+<span class="ln">assert scores["외우기"][0] == 0.0                         # 학습 오차 0 이 좋은 모형을 뜻하지 않는다</span>
+<span class="ln">assert best == "직선" and scores["직선"][1] &lt; scores["외우기"][1] &lt; scores["평균"][1]</span>
+<span class="ln">print(f"PASS 학습 오차 0인 외우기보다 직선이 검증에서 낫다: 시험 MSE {test_mse:.3f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">분할: 학습 18개, 검증 6개, 시험 6개
+모형      학습 MSE   검증 MSE
+평균        30.474     48.218
+외우기        0.000      1.854
+직선         1.155      0.848
+검증 오차가 가장 작은 모형: 직선 -&gt; 시험 MSE 0.512
+외우기 모형의 일반화 격차(검증 − 학습): 1.854
+PASS 학습 오차 0인 외우기보다 직선이 검증에서 낫다: 시험 MSE 0.512</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>먼저 예측을 적는다. 학습 자료를 그대로 외운 모형, 평균만 답하는 모형, 직선 모형 가운데 학습 오차가 가장 작은 것과 검증 오차가 가장 작은 것은 각각 무엇인가. 그다음 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 비교한다. 코드에서 <code>fit_…</code> 함수가 학습 집합만 받는다는 점, 시험 집합은 모형을 고른 뒤 한 번만 쓰인다는 점을 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SEED</code> 를 1, 2, 3 으로 바꿔 세 모형의 학습·검증 MSE 와 시험 MSE 를 표로 기록한다. 직선이 매번 고른 모형인지, 시험 MSE 가 얼마나 달라지는지 적는다.</li>
 <li><code>NOISE</code> 를 0.0 으로 바꾼다. 외우기 모형의 검증 MSE 가 0 이 되지 않는 까닭을 설명한다. 이어서 <code>NOISE</code> 를 3.0 으로 바꾸면 어떤 <code>assert</code> 가 실패하는지, 왜 그런지 적는다.</li>
 <li><code>NOISE</code> 를 1.0 으로 되돌리고 학습 집합을 <code>data[:4]</code> 로 줄인다. 세 모형의 검증 MSE 를 기록하고 학습 자료의 수가 주는 영향을 한 문장으로 쓴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>SEED</code> 1, 2, 3 에서 직선의 검증 MSE 는 0.160, 2.043, 1.692, 외우기는 0.623, 3.366, 4.034 로 매번 직선이 선택된다. 시험 MSE 는 1.076, 1.872, 0.182 로 크게 흔들린다. 6개짜리 집합의 평균이기 때문이다.</p>
 <p>잡음이 0 이어도 외우기의 검증 MSE 는 0.693 이다. 가장 가까운 학습 예제의 <code>x</code> 가 조금 다르고 기울기가 2 이므로 그만큼 틀린다. 직선은 학습·검증·시험 모두 0.000 이다. <code>NOISE = 3.0</code> 에서는 검증 MSE 가 외우기 7.063, 직선 7.655 로 뒤집혀 "직선이 선택된다"는 <code>assert</code> 가 실패한다. 규칙은 여전히 직선인데 검증 자료 6개가 우연히 외우기에 유리했던 것이고, 이렇게 고른 외우기의 시험 MSE 는 15.709 다.</p>
 <p>학습 자료를 4개로 줄이면 검증 MSE 는 평균 57.009, 외우기 10.127, 직선 2.399 가 된다. 자료가 적으면 모든 모형이 나빠지지만 외우기가 훨씬 크게 나빠진다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 표와, "학습 오차 0 이 좋은 모형을 뜻하지 않는 이유"를 자기 실행 결과의 숫자로 설명한 세 문장을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="선형 회귀와 경사하강법">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 문장 파서: 경계와 분기 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 문장 파서: 경계와 분기 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 문장 파서: 경계와 분기</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>weeks/week04.pdf</code> 기초 이론(값을 만드는 식, 일을 시키는 문장 · 조건과 갈림길 · 되풀이를 한 바퀴씩 읽기), 실험 04.02·04.05·04.08 · <code>SPEC.md</code>의 <code>block</code>·<code>stmt</code> 문법, <code>minicc/parse.py</code>의 <code>block</code>·<code>statement</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — if(1) if(0) x=1; else x=2; · 트리 — 안쪽 if 가 자식 3개 · 실행 — x = 2 (else 는 안쪽 것)"><figcaption>문장 파서는 세미콜론과 중괄호로 문장의 범위를 정하고, else 를 가장 가까운 if 의 셋째 자식으로 붙입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>블록·선언·대입·반환·<code>if</code>·<code>while</code>이 각각 어느 토큰에서 시작해 어디서 끝나는지 설명한다.</li>
-<li><code>else</code>가 어느 <code>if</code>의 자식이 되는지 트리로 그린다.</li>
-<li>트리의 자식 범위에서 실제 실행 경로와 결과를 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 문장의 시작과 끝</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="식 파서: 우선순위와 결합">← 3주차</a><a href="../week05/session1_theory.html" title="바인더: 이름과 슬롯">5주차 →</a></nav>
+    </div>
+    <h1>문장 파서: 경계와 분기</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — <code>weeks/week04.pdf</code> 기초 이론(값을 만드는 식, 일을 시키는 문장 · 조건과 갈림길 · 되풀이를 한 바퀴씩 읽기), 실험 04.02·04.05·04.08 · <code>SPEC.md</code>의 <code>block</code>·<code>stmt</code> 문법, <code>minicc/parse.py</code>의 <code>block</code>·<code>statement</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>블록·선언·대입·반환·<code>if</code>·<code>while</code>이 각각 어느 토큰에서 시작해 어디서 끝나는지 설명한다.</li>
+        <li><code>else</code>가 어느 <code>if</code>의 자식이 되는지 트리로 그린다.</li>
+        <li>트리의 자식 범위에서 실제 실행 경로와 결과를 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="원문 — if(1) if(0) x=1; else x=2; → 트리 — 안쪽 if 가 자식 3개 → 실행 — x = 2 (else 는 안쪽 것)" loading="lazy">
+      <figcaption>문장 파서는 세미콜론과 중괄호로 문장의 범위를 정하고, else 를 가장 가까운 if 의 셋째 자식으로 붙입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 문장 파서: 경계와 분기" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-문장의-시작과-끝">이론 1교시 · 문장의 시작과 끝</h2>
 <p>식은 값을 만들고 문장은 일을 시킨다. MiniC의 문장은 다섯 가지이고, 블록 안에는 선언도 올 수 있다.</p>
 <pre><code class="language-ebnf">block = '{' { decl | stmt } '}' ;
 decl  = 'int' id '=' expr ';' ;
@@ -30,21 +80,40 @@ stmt  = block | id '=' expr ';' | 'return' expr ';'
 <p>파서는 <strong>첫 토큰</strong>을 보고 어떤 문장인지 정한다. <code>{</code>이면 블록, <code>return</code>·<code>if</code>·<code>while</code>이면 그 문장, 이름이면 대입이다. 블록 안에서 <code>int</code>로 시작하면 선언이고, 선언에는 초기값이 꼭 있어야 한다. 그 밖의 토큰에서는 <code>parse:행:열: expected statement</code>로 거절한다.</p>
 <p>세미콜론은 선언·대입·반환, 곧 단순 문장의 끝에만 온다. <code>if</code>와 <code>while</code>은 세미콜론을 직접 요구하지 않고 본문 문장이 끝나는 곳에서 끝난다. 블록은 <code>}</code>에서 끝난다. 트리에는 세미콜론과 중괄호가 남지 않고 <code>block</code> 노드의 자식 순서로만 남는다. 이 순서가 실행 순서다.</p>
 <p>MiniC에는 대입식이 없다. <code>x = 1</code>은 문장의 일부일 뿐 값이 아니므로 조건 자리에 <code>if (x = 1)</code>을 쓸 수 없고, 같음 비교는 <code>==</code>로 쓴다.</p>
-<h2>이론 2교시 · 본문은 문장 하나, else 는 가장 가까운 if</h2>
+<h2 id="이론-2교시-본문은-문장-하나-else-는-가장-가까운-if">이론 2교시 · 본문은 문장 하나, else 는 가장 가까운 if</h2>
 <p><code>if</code>와 <code>while</code>은 조건 뒤에서 <strong>문장을 정확히 하나</strong> 받는다. 여러 문장을 조건 아래에 두려면 블록으로 묶는다.</p>
 <pre><code class="language-c">while (x &lt; 10) x = x + 4; x = x + 1;
 </code></pre>
 <p>들여쓰기와 상관없이 반복되는 것은 첫 대입뿐이고, 둘째 대입은 반복이 끝난 뒤 한 번 실행된다. <code>while</code>은 본문에 들어가기 <strong>전에</strong> 조건을 검사하므로 처음부터 거짓이면 본문은 한 번도 실행되지 않는다.</p>
 <p><code>if</code> 노드의 자식은 조건, 참일 때의 문장, 그리고 <code>else</code>가 있으면 거짓일 때의 문장이다. 본문 하나를 다 읽은 직후의 토큰이 <code>else</code>이면 그 <code>if</code>가 <code>else</code>를 가져간다. 안쪽 <code>if</code>가 먼저 끝나므로 <code>else</code>는 항상 <strong>가장 가까운 미완성 <code>if</code></strong>에 붙는다. 바깥 <code>if</code>에 붙이려면 안쪽 <code>if</code>를 중괄호로 닫아야 한다.</p>
 <p>파서는 구조만 정한다. 모든 경로가 <code>return</code>으로 끝나는지, 이름이 선언되어 있는지는 다음 단계인 바인더가 검사한다(5주차, 11주차).</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p><code>x</code>가 3인 상태에서 다음 블록을 실행한다.</p>
 <ol>
 <li><code>{ if (1) if (0) x = 1; else x = 2; }</code> — 바깥 <code>if</code>의 자식은 2개(조건, 안쪽 <code>if</code>), 안쪽 <code>if</code>의 자식은 3개다. 안쪽 조건이 0이므로 <code>else</code> 쪽이 실행되어 <code>x</code>는 2가 된다.</li>
 <li><code>{ if (1) { if (0) x = 1; } else x = 2; }</code> — 중괄호 때문에 바깥 <code>if</code>의 자식이 3개(조건, 블록, 대입)가 된다. 바깥 조건이 참이라 <code>else</code>는 실행되지 않고 <code>x</code>는 3 그대로다.</li>
 <li><code>{ while (x &lt; 10) x = x + 4; x = x + 1; }</code> — <code>while</code>의 자식은 조건과 대입 하나다. <code>x</code>는 3 → 7 → 11로 반복을 마치고, 그 뒤의 대입으로 12가 된다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-문장의-시작과-끝">이론 1교시 · 문장의 시작과 끝</a></li><li><a href="#이론-2교시-본문은-문장-하나-else-는-가장-가까운-if">이론 2교시 · 본문은 문장 하나, else 는 가장 가까운 if</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="식 파서: 우선순위와 결합">← 3주차</a><a href="../week05/session1_theory.html" title="바인더: 이름과 슬롯">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

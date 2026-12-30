@@ -1,45 +1,235 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 소프트웨어 보안 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 소프트웨어 보안 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 소프트웨어 보안</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>소프트웨어 보안</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="강제 접근 통제 모델">← 12주차</a><a href="../week14/session2_lab.html" title="웹 보안">14주차 →</a></nav>
+    </div>
+    <h1>소프트웨어 보안</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 실습: 경계 검사 없는 복사의 스택 모형, 문자열 이어 붙이기와 매개변수 바인딩</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">78줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 실습: 경계 검사 없는 복사의 스택 모형, 문자열 이어 붙이기와 매개변수 바인딩</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">USERS = [{"name": "alice", "pw": "wonderland"}, {"name": "bob", "pw": "builder"}, {"name": "o'neil", "pw": "clover"}]</span>
+<span class="ln">CRAFTED = "x' OR 'a' = 'a"       # 따옴표로 문자열을 끝내고 조건을 덧붙이는 입력</span>
+<span class="ln">TOKEN = re.compile(r"\s*(?:'([^']*)'|(\w+)|(=)|(\?))")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def copy_into_frame(data, size=8, checked=False):</span>
+<span class="ln">    """스택 프레임 모형: 버퍼 8칸 바로 뒤에 카나리와 복귀 주소가 놓인다."""</span>
+<span class="ln">    frame = ["."] * size + ["CANARY", "RET:main+5"]</span>
+<span class="ln">    if checked:</span>
+<span class="ln">        data = data[:size]                      # 경계 검사: 버퍼 크기까지만 복사</span>
+<span class="ln">    for i, ch in enumerate(data):</span>
+<span class="ln">        frame[i] = ch</span>
+<span class="ln">    return frame</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def tokenize(text):</span>
+<span class="ln">    tokens, pos = [], 0</span>
+<span class="ln">    while pos &lt; len(text.rstrip()):</span>
+<span class="ln">        m = TOKEN.match(text, pos)</span>
+<span class="ln">        if not m:</span>
+<span class="ln">            raise ValueError("문법 오류: 닫히지 않은 따옴표")</span>
+<span class="ln">        string, word, _, _ = m.groups()</span>
+<span class="ln">        kind = "문자열" if string is not None else "자리" if m.group(4) else "=" if m.group(3) else \</span>
+<span class="ln">            "연산" if word.upper() in ("AND", "OR") else "열"</span>
+<span class="ln">        tokens.append((kind, string if string is not None else m.group(m.lastindex)))</span>
+<span class="ln">        pos = m.end()</span>
+<span class="ln">    return tokens</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def parse(text):</span>
+<span class="ln">    """조건식 -&gt; OR 로 나뉜 묶음들. 묶음 안의 비교 (왼쪽, 오른쪽) 는 AND 로 이어진다."""</span>
+<span class="ln">    tokens, groups = tokenize(text), [[]]</span>
+<span class="ln">    for i in range(0, len(tokens), 4):</span>
+<span class="ln">        left, eq, right = tokens[i:i + 3]</span>
+<span class="ln">        assert eq[0] == "="</span>
+<span class="ln">        groups[-1].append((left, right))</span>
+<span class="ln">        if tokens[i + 3:i + 4] and tokens[i + 3][1].upper() == "OR":</span>
+<span class="ln">            groups.append([])</span>
+<span class="ln">    return groups</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(groups, params=()):</span>
+<span class="ln">    params = iter(params)</span>
+<span class="ln">    bound = [[tuple(("문자열", next(params)) if t[0] == "자리" else t for t in cmp) for cmp in g] for g in groups]</span>
+<span class="ln">    value = lambda t, row: row[t[1]] if t[0] == "열" else t[1]</span>
+<span class="ln">    return [row["name"] for row in USERS if any(all(value(a, row) == value(b, row) for a, b in g) for g in bound)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def shape(groups):</span>
+<span class="ln">    return f"OR 묶음 {len(groups)}개, 비교 {sum(len(g) for g in groups)}개"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("입력 길이  검사   프레임(버퍼 8칸 | 카나리 | 복귀 주소)        판정")</span>
+<span class="ln">for data, checked in (("hello", False), ("AAAAAAAAAA", False), ("AAAAAAAAAA", True)):</span>
+<span class="ln">    frame = copy_into_frame(data, checked=checked)</span>
+<span class="ln">    intact = frame[8:] == ["CANARY", "RET:main+5"]</span>
+<span class="ln">    print(f"{len(data):&gt;6}   {'있음' if checked else '없음'}   {''.join(frame[:8])} | {frame[8]} | {frame[9]}   {'정상' if intact else '카나리 훼손 -&gt; 중단'}")</span>
+<span class="ln">assert copy_into_frame("AAAAAAAAAA")[8:] == ["A", "A"] and copy_into_frame("AAAAAAAAAA", checked=True)[8] == "CANARY"</span>
+<span class="ln"> </span>
+<span class="ln">print("\n입력(name, pw)                  방식    조건식의 모양            결과")</span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, pw in (("alice", "wonderland"), ("alice", "wrong"), ("alice", CRAFTED), ("o'neil", "clover")):</span>
+<span class="ln">    for label, text, params in (("이어붙임", f"name = '{name}' AND pw = '{pw}'", ()), ("바인딩", "name = ? AND pw = ?", (name, pw))):</span>
+<span class="ln">        try:</span>
+<span class="ln">            tree = parse(text)</span>
+<span class="ln">            results[name, pw, label] = run(tree, params)</span>
+<span class="ln">            print(f"{name + ', ' + pw:&lt;28} {label}  {shape(tree)}  {results[name, pw, label]}")</span>
+<span class="ln">        except ValueError as e:</span>
+<span class="ln">            results[name, pw, label] = "오류"</span>
+<span class="ln">            print(f"{name + ', ' + pw:&lt;28} {label}  {e}")</span>
+<span class="ln">assert results["alice", "wonderland", "이어붙임"] == results["alice", "wonderland", "바인딩"] == ["alice"]</span>
+<span class="ln">assert results["alice", CRAFTED, "이어붙임"] == ["alice", "bob", "o'neil"]      # 입력이 조건식의 구조를 바꿨다</span>
+<span class="ln">assert results["alice", CRAFTED, "바인딩"] == []                               # 입력은 끝까지 값으로만 쓰인다</span>
+<span class="ln">assert results["o'neil", "clover", "이어붙임"] == "오류" and results["o'neil", "clover", "바인딩"] == ["o'neil"]</span>
+<span class="ln">print("PASS 경계 검사가 프레임을 지키고, 바인딩은 조건식을 'OR 묶음 1개, 비교 2개'로 고정한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">입력 길이  검사   프레임(버퍼 8칸 | 카나리 | 복귀 주소)        판정
+     5   없음   hello... | CANARY | RET:main+5   정상
+    10   없음   AAAAAAAA | A | A   카나리 훼손 -&gt; 중단
+    10   있음   AAAAAAAA | CANARY | RET:main+5   정상
 
-<h2>따라 하기 · 30분</h2>
+입력(name, pw)                  방식    조건식의 모양            결과
+alice, wonderland            이어붙임  OR 묶음 1개, 비교 2개  ['alice']
+alice, wonderland            바인딩  OR 묶음 1개, 비교 2개  ['alice']
+alice, wrong                 이어붙임  OR 묶음 1개, 비교 2개  []
+alice, wrong                 바인딩  OR 묶음 1개, 비교 2개  []
+alice, x' OR 'a' = 'a        이어붙임  OR 묶음 2개, 비교 3개  ['alice', 'bob', "o'neil"]
+alice, x' OR 'a' = 'a        바인딩  OR 묶음 1개, 비교 2개  []
+o'neil, clover               이어붙임  문법 오류: 닫히지 않은 따옴표
+o'neil, clover               바인딩  OR 묶음 1개, 비교 2개  ["o'neil"]
+PASS 경계 검사가 프레임을 지키고, 바인딩은 조건식을 'OR 묶음 1개, 비교 2개'로 고정한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>프레임 모형에 5글자와 10글자를 복사한 결과를 먼저 그린다. 이어서 질의 모형의 네 가지 입력에 대해 이어 붙인 조건식을 손으로 써 보고 어디서 문자열이 끝나는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 "조건식의 모양" 열을 대조한다. 질의 모형은 <code>name = '…' AND pw = '…'</code> 꼴만 이해하는 순수 Python 해석기이고 사용자 목록도 프로그램 안의 가짜 자료다. 실제 데이터베이스나 서비스에는 시험하지 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>copy_into_frame</code>에 8글자와 9글자를 넣어 프레임을 출력한다. 9글자에서 무엇이 바뀌고 무엇이 그대로인지 기록하고, 카나리가 복귀 주소보다 버퍼 쪽에 놓이는 이유를 설명한다.</li>
 <li>이름을 검사하는 <code>valid_name</code>을 작성한다(영문 소문자와 <code>'</code>만, 1~16자). <code>o'neil</code>이 검증을 통과하는데도 이어 붙이기에서는 오류가 나는 것을 보이고, 입력 검증만으로는 부족한 이유를 적는다.</li>
 <li><code>run</code>이 자리 표시자의 수와 넘겨받은 값의 수가 다르면 <code>ValueError</code>를 내도록 고친다. 값 하나만 넘긴 경우와 셋을 넘긴 경우를 시험한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 이어 붙이기는 조작된 입력에 세 사용자를 모두 돌려주고 <code>o'neil</code>에서 문법 오류를 내며, 바인딩은 두 경우 모두 "OR 묶음 1개, 비교 2개"를 유지해 각각 빈 결과와 <code>o'neil</code> 한 명을 돌려준다. 과제 1에서 8글자는 버퍼를 꼭 채우고 두 칸은 그대로다. 9글자는 카나리만 바뀌고 복귀 주소는 그대로다. 넘침은 버퍼에서 시작해 차례로 번지므로 카나리가 먼저 덮이고, 복귀 주소를 쓰기 전에 검사해 중단할 수 있다. 과제 2는 정당한 값에도 따옴표가 들어갈 수 있어, 검증을 통과한 값도 반드시 바인딩으로 넘겨야 함을 보인다. 과제 3은 구조와 값의 개수가 맞지 않는 실수를 조용히 넘기지 않게 한다. 정리하면 메모리 오류는 경계 검사와 메모리 안전 언어로, 주입은 자료와 코드의 분리로 막는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 프레임 출력과 설명, 과제 2·3의 함수와 시험 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="강제 접근 통제 모델">← 12주차</a><a href="../week14/session2_lab.html" title="웹 보안">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

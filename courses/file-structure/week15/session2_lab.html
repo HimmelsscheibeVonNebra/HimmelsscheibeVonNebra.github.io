@@ -1,46 +1,213 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 장애와 로그, 선행 기록 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 장애와 로그, 선행 기록 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 장애와 로그, 선행 기록</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="외부 정렬의 비용과 병합 우선순위">← 14주차</a><a href="../week16/session2_lab.html" title="재실행·취소와 복구 연습">16주차 →</a></nav>
+    </div>
+    <h1>장애와 로그, 선행 기록</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · 장애, 원자성·지속성, 로그 레코드, 선행 기록(WAL)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 장애, 원자성·지속성, 로그 레코드, 선행 기록(WAL)</span>
+<span class="ln">INITIAL = {"A": 10, "B": 5}         # 디스크에 있는 데이터 페이지의 값</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Store:</span>
+<span class="ln">    def __init__(self, wal=True):</span>
+<span class="ln">        self.wal = wal</span>
+<span class="ln">        self.disk = dict(INITIAL)   # 안정 저장소의 데이터 페이지</span>
+<span class="ln">        self.buffer = {}            # 메모리: 페이지 -&gt; (값, 그 페이지를 마지막으로 바꾼 LSN)</span>
+<span class="ln">        self.log = []               # 메모리의 로그 꼬리까지 포함한 전체 로그</span>
+<span class="ln">        self.flushed = 0            # 안정 저장소에 기록된 로그 레코드 수 (= 마지막으로 안전한 LSN)</span>
+<span class="ln"> </span>
+<span class="ln">    def update(self, tx, page, new):</span>
+<span class="ln">        old = self.buffer.get(page, (self.disk[page], 0))[0]</span>
+<span class="ln">        self.log.append((len(self.log) + 1, tx, page, old, new))   # (LSN, 트랜잭션, 페이지, 이전 값, 새 값)</span>
+<span class="ln">        self.buffer[page] = (new, len(self.log))</span>
+<span class="ln"> </span>
+<span class="ln">    def commit(self, tx):</span>
+<span class="ln">        self.log.append((len(self.log) + 1, tx, "확정", None, None))</span>
+<span class="ln">        self.flushed = len(self.log)        # 확정 레코드까지 로그를 안정 저장소에 쓴다</span>
+<span class="ln"> </span>
+<span class="ln">    def flush_page(self, page):</span>
+<span class="ln">        value, page_lsn = self.buffer[page]</span>
+<span class="ln">        if self.wal:                        # 선행 기록: 페이지보다 관련 로그가 먼저</span>
+<span class="ln">            self.flushed = max(self.flushed, page_lsn)</span>
+<span class="ln">        self.disk[page] = value</span>
+<span class="ln"> </span>
+<span class="ln">    def crash(self):                        # 메모리의 버퍼와 로그 꼬리를 잃는다</span>
+<span class="ln">        self.buffer, self.log = {}, self.log[:self.flushed]</span>
+<span class="ln"> </span>
+<span class="ln">    def explained(self):                    # 디스크의 모든 값에 근거(초기값 또는 로그의 새 값)가 있는가</span>
+<span class="ln">        return all(v == INITIAL[p] or any(r[2] == p and r[4] == v for r in self.log)</span>
+<span class="ln">                   for p, v in self.disk.items())</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def scenario(wal):</span>
+<span class="ln">    s = Store(wal)</span>
+<span class="ln">    s.update("T1", "A", 20)</span>
+<span class="ln">    s.commit("T1")                  # T1 확정: 로그만 안전하고 A 페이지는 아직 메모리에 있다</span>
+<span class="ln">    s.update("T2", "B", 7)</span>
+<span class="ln">    s.flush_page("B")               # T2 확정 전에 B 페이지가 디스크로 나간다</span>
+<span class="ln">    s.crash()</span>
+<span class="ln">    return s</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">for wal in (True, False):</span>
+<span class="ln">    s = scenario(wal)</span>
+<span class="ln">    print(f"선행 기록 {'지킴' if wal else '어김'}: 장애 뒤 디스크 {s.disk}")</span>
+<span class="ln">    for record in s.log:</span>
+<span class="ln">        print("   남은 로그", record)</span>
+<span class="ln">    committed = {r[1] for r in s.log if r[2] == "확정"}</span>
+<span class="ln">    losers = {r[1] for r in s.log} - committed</span>
+<span class="ln">    print(f"   확정 {sorted(committed)}, 미완료 {sorted(losers)}, 디스크 값의 근거가 모두 있는가: {s.explained()}")</span>
+<span class="ln"> </span>
+<span class="ln">good, bad = scenario(True), scenario(False)</span>
+<span class="ln">assert good.disk == bad.disk == {"A": 10, "B": 7}       # 디스크 상태는 같지만</span>
+<span class="ln">assert len(good.log) == 3 and good.explained()          # 로그가 있으면 B=7 을 5로 되돌릴 수 있고</span>
+<span class="ln">assert len(bad.log) == 2 and not bad.explained()        # 없으면 B=7 이 어디서 왔는지 알 수 없다</span>
+<span class="ln">assert good.log[0] == (1, "T1", "A", 10, 20)            # 확정된 T1 의 변경은 로그로 다시 만들 수 있다</span>
+<span class="ln">print("PASS 선행 기록을 지킬 때만 장애 뒤의 디스크 상태를 로그로 설명할 수 있음")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">선행 기록 지킴: 장애 뒤 디스크 {'A': 10, 'B': 7}
+   남은 로그 (1, 'T1', 'A', 10, 20)
+   남은 로그 (2, 'T1', '확정', None, None)
+   남은 로그 (3, 'T2', 'B', 5, 7)
+   확정 ['T1'], 미완료 ['T2'], 디스크 값의 근거가 모두 있는가: True
+선행 기록 어김: 장애 뒤 디스크 {'A': 10, 'B': 7}
+   남은 로그 (1, 'T1', 'A', 10, 20)
+   남은 로그 (2, 'T1', '확정', None, None)
+   확정 ['T1'], 미완료 [], 디스크 값의 근거가 모두 있는가: False
+PASS 선행 기록을 지킬 때만 장애 뒤의 디스크 상태를 로그로 설명할 수 있음</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>디스크, 버퍼, 로그(안정 저장소에 쓴 부분과 메모리의 꼬리)를 세 칸으로 그린다. <code>scenario</code>의 다섯 단계를 따라가며 각 칸의 내용을 적고, 장애에서 무엇이 지워지는지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 선행 기록을 지킨 경우와 어긴 경우의 남은 로그를 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <p>시나리오를 바꾸면 끝부분의 <code>assert</code>가 실패한다. 결과를 기록한 뒤 <code>assert</code>를 새 상태에 맞게 고친다.</p>
 <ol>
 <li><code>scenario</code>에서 <code>s.flush_page("B")</code> 줄을 지우고 실행한다. 두 경우의 디스크와 로그를 기록하고, T2의 로그 레코드가 사라졌는데도 문제가 없는 이유를 적는다.</li>
 <li>원래 코드에서 <code>s.commit("T1")</code>을 <code>s.flush_page("A")</code>로 바꾼다(T1이 확정하지 않은 채 A 페이지가 디스크로 나간다). 두 경우의 디스크, 남은 로그, 미완료 트랜잭션을 기록한다.</li>
 <li>확정할 때 로그만 쓰고 데이터 페이지는 쓰지 않는 방식의 장점을 1주차의 순차·임의 접근 비용과 연결해 서너 문장으로 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서는 두 경우 모두 디스크가 A = 10, B = 5이고 로그는 T1의 레코드 2개다. T2의 변경은 버퍼와 로그 꼬리에만 있다가 함께 사라졌고 디스크에는 T2의 흔적이 없으므로 되돌릴 것이 없다. 과제 2에서 선행 기록을 지키면 디스크는 A = 20, B = 7, 로그는 <code>(1, T1, A, 10, 20)</code>과 <code>(2, T2, B, 5, 7)</code>이고 T1과 T2가 모두 미완료다. 두 변경 모두 이전 값이 로그에 있어 되돌릴 수 있다. 어기면 디스크는 같지만 로그가 비어 있어 어느 값도 설명할 수 없다. 과제 3: 로그는 끝에 덧붙이는 순차 쓰기여서 확정 한 번의 비용이 작다. 바뀐 데이터 페이지는 파일 곳곳에 흩어져 있어 확정 때마다 쓰면 임의 쓰기가 된다. 데이터 페이지는 나중에 모아서 쓰고, 그 사이의 장애는 로그로 메운다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>단계별 세 칸 그림, 과제 1–2의 출력과 설명, 과제 3의 서술을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="외부 정렬의 비용과 병합 우선순위">← 14주차</a><a href="../week16/session2_lab.html" title="재실행·취소와 복구 연습">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

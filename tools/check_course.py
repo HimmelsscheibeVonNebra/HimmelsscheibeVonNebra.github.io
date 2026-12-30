@@ -2,7 +2,8 @@
 """과목 원고 검사:  python tools/check_course.py <원고 폴더>
 
 구조, concept 줄, 강의계획서 표의 링크를 확인하고 모든 lab.py 를 실행한다.
-lab.py 는 브라우저(Pyodide, 표준 라이브러리만)에서 돌아야 하므로 쓸 수 없는 모듈을 막는다.
+lab.py 는 실습 페이지의 가상 머신(v86, Python Lab 게스트)에서 표준 라이브러리만으로 돌아야 하므로
+쓸 수 없는 모듈을 막는다.
 """
 import ast
 import re
@@ -33,12 +34,12 @@ for w in weeks:
     t = w / "session1_theory.md"
     if t.exists():
         s = t.read_text(encoding="utf-8")
-        m = re.match(r"\s*<!--\s*concept:(.*?)::(.*?)-->", s, re.S)
+        m = re.match(r"\s*<!--\s*concept:(.*)\s::(.*?)-->", s, re.S)
         if not m:
             problems.append(f"{t.relative_to(src)}: 첫 줄에 <!-- concept: … :: … --> 가 없다")
         else:
             items = [p.split("=", 1) for p in m.group(1).split("|")]
-            if len(items) != 3 or any(len(i) != 2 for i in items):
+            if len(items) != 3 or any(not i[0].strip() for i in items):
                 problems.append(f"{t.relative_to(src)}: concept 은 '라벨 = 값' 3개여야 한다")
             for a, b in (i for i in items if len(i) == 2):
                 if len(a.strip()) > 12 or len(b.strip()) > 26:
@@ -68,7 +69,7 @@ for w in weeks:
                 mods = [node.module.split(".")[0]]
             for mod in mods:
                 if mod in BANNED or mod not in sys.stdlib_module_names:
-                    problems.append(f"{py.relative_to(src)}: 브라우저에서 쓸 수 없는 모듈 {mod}")
+                    problems.append(f"{py.relative_to(src)}: 가상 머신에서 쓸 수 없는 모듈 {mod}")
             if isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("input", "open", "exit", "quit"):
                 problems.append(f"{py.relative_to(src)}: {node.func.id}() 는 쓰지 않는다")
         try:

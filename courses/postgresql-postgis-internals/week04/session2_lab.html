@@ -1,46 +1,227 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 실습 · 파서와 쿼리 트리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 파서와 쿼리 트리 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>4주차 실습 · 파서와 쿼리 트리</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>파서와 쿼리 트리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="메모리 컨텍스트·공유 메모리·IPC">← 3주차</a><a href="../week05/session2_lab.html" title="재작성기와 플래너 I — 경로 생성">5주차 →</a></nav>
+    </div>
+    <h1>파서와 쿼리 트리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차: 어휘 분석 → 재귀 하강 파서(원시 파스 트리) → 분석(이름을 Var 로 바꾼 쿼리 트리)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">76줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차: 어휘 분석 → 재귀 하강 파서(원시 파스 트리) → 분석(이름을 Var 로 바꾼 쿼리 트리)</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">CATALOG = {"parcels": [("id", "int4"), ("name", "text"), ("area", "int4")]}</span>
+<span class="ln">SQL = "SELECT name, area + 10 FROM parcels WHERE area &lt; 500"</span>
+<span class="ln">KEYWORDS = {"SELECT", "FROM", "WHERE"}</span>
+<span class="ln"> </span>
+<span class="ln">def lex(sql):                                   # scan.l 의 역할: 문자열 → (종류, 값) 토큰</span>
+<span class="ln">    kind = lambda w: ("KEYWORD" if w in KEYWORDS else "ICONST" if w.isdigit()</span>
+<span class="ln">                      else "IDENT" if w[0].isalpha() else "OP")</span>
+<span class="ln">    return [(kind(w), w) for w in re.findall(r"[A-Za-z_]\w*|\d+|[+&lt;&gt;=,]", sql)] + [("EOF", "")]</span>
+<span class="ln"> </span>
+<span class="ln">class Parser:                                   # gram.y 의 역할: 문법 규칙으로 트리를 만든다</span>
+<span class="ln">    def __init__(self, tokens):</span>
+<span class="ln">        self.t, self.i = tokens, 0</span>
+<span class="ln">    def peek(self):</span>
+<span class="ln">        return self.t[self.i][1]</span>
+<span class="ln">    def take(self, value=None):</span>
+<span class="ln">        kind, v = self.t[self.i]</span>
+<span class="ln">        assert value is None or v == value, f'syntax error at or near "{v}"'</span>
+<span class="ln">        self.i += 1</span>
+<span class="ln">        return kind, v</span>
+<span class="ln">    def primary(self):</span>
+<span class="ln">        kind, v = self.take()</span>
+<span class="ln">        return ("A_Const", int(v)) if kind == "ICONST" else ("ColumnRef", v)</span>
+<span class="ln">    def expr(self, ops=("&lt;&gt;=", "+")):           # 뒤쪽 연산자일수록 먼저 묶인다: '+' 가 '&lt;' 보다 우선</span>
+<span class="ln">        if not ops:</span>
+<span class="ln">            return self.primary()</span>
+<span class="ln">        left = self.expr(ops[1:])</span>
+<span class="ln">        while self.peek() and self.peek() in ops[0]:</span>
+<span class="ln">            left = ("A_Expr", self.take()[1], left, self.expr(ops[1:]))</span>
+<span class="ln">        return left</span>
+<span class="ln">    def select(self):</span>
+<span class="ln">        self.take("SELECT")</span>
+<span class="ln">        targets = [self.expr()]</span>
+<span class="ln">        while self.peek() == ",":</span>
+<span class="ln">            self.take()</span>
+<span class="ln">            targets.append(self.expr())</span>
+<span class="ln">        self.take("FROM")</span>
+<span class="ln">        rel = self.take()[1]</span>
+<span class="ln">        self.take("WHERE")</span>
+<span class="ln">        return {"targetList": targets, "fromClause": rel, "whereClause": self.expr()}</span>
+<span class="ln"> </span>
+<span class="ln">def transform(node, cols):                      # analyze.c · parse_expr.c 의 역할, 마지막 원소가 타입</span>
+<span class="ln">    if node[0] == "A_Const":</span>
+<span class="ln">        return ("Const", node[1], "int4")</span>
+<span class="ln">    if node[0] == "ColumnRef":</span>
+<span class="ln">        names = [c for c, _ in cols]</span>
+<span class="ln">        assert node[1] in names, f'column "{node[1]}" does not exist'</span>
+<span class="ln">        return ("Var", 1, names.index(node[1]) + 1, cols[names.index(node[1])][1])</span>
+<span class="ln">    left, right = transform(node[2], cols), transform(node[3], cols)</span>
+<span class="ln">    assert left[-1] == right[-1] == "int4", f"operator does not exist: {left[-1]} {node[1]} {right[-1]}"</span>
+<span class="ln">    return ("OpExpr", node[1], left, right, "bool" if node[1] in "&lt;&gt;=" else "int4")</span>
+<span class="ln"> </span>
+<span class="ln">tokens = lex(SQL)</span>
+<span class="ln">raw = Parser(tokens).select()</span>
+<span class="ln">cols = CATALOG[raw["fromClause"]]</span>
+<span class="ln">query = {"targetList": [transform(t, cols) for t in raw["targetList"]], "qual": transform(raw["whereClause"], cols)}</span>
+<span class="ln">print("토큰", len(tokens) - 1, "개:", " ".join(v for _, v in tokens[:-1]))</span>
+<span class="ln">for key in ("targetList", "whereClause"):</span>
+<span class="ln">    print(f"원시 트리 {key:11s}:", raw[key])</span>
+<span class="ln">for key in ("targetList", "qual"):</span>
+<span class="ln">    print(f"쿼리 트리 {key:11s}:", query[key])</span>
+<span class="ln">assert len(tokens) - 1 == 12</span>
+<span class="ln">assert raw["targetList"][1] == ("A_Expr", "+", ("ColumnRef", "area"), ("A_Const", 10))</span>
+<span class="ln">assert query["targetList"][0] == ("Var", 1, 2, "text")</span>
+<span class="ln">assert query["qual"] == ("OpExpr", "&lt;", ("Var", 1, 3, "int4"), ("Const", 500, "int4"), "bool")</span>
+<span class="ln">errors = []</span>
+<span class="ln">for bad in (("ColumnRef", "owner"), ("A_Expr", "+", ("ColumnRef", "name"), ("A_Const", 1))):</span>
+<span class="ln">    try:</span>
+<span class="ln">        transform(bad, cols)</span>
+<span class="ln">    except AssertionError as e:</span>
+<span class="ln">        errors.append(str(e))</span>
+<span class="ln">        print("분석 단계 오류:", e)</span>
+<span class="ln">assert len(errors) == 2</span>
+<span class="ln">print("PASS 토큰 12개, area → Var(varno=1, varattno=3), 없는 열과 text + int4 는 분석 단계에서 거부")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">토큰 12 개: SELECT name , area + 10 FROM parcels WHERE area &lt; 500
+원시 트리 targetList : [('ColumnRef', 'name'), ('A_Expr', '+', ('ColumnRef', 'area'), ('A_Const', 10))]
+원시 트리 whereClause: ('A_Expr', '&lt;', ('ColumnRef', 'area'), ('A_Const', 500))
+쿼리 트리 targetList : [('Var', 1, 2, 'text'), ('OpExpr', '+', ('Var', 1, 3, 'int4'), ('Const', 10, 'int4'), 'int4')]
+쿼리 트리 qual       : ('OpExpr', '&lt;', ('Var', 1, 3, 'int4'), ('Const', 500, 'int4'), 'bool')
+분석 단계 오류: column "owner" does not exist
+분석 단계 오류: operator does not exist: text + int4
+PASS 토큰 12개, area → Var(varno=1, varattno=3), 없는 열과 text + int4 는 분석 단계에서 거부</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>SELECT name, area + 10 FROM parcels WHERE area &lt; 500</code>의 토큰을 손으로 세고, WHERE 절의 원시 트리와 쿼리 트리를 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 다섯 줄의 출력과 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>모형의 <code>lex</code>는 <code>scan.l</code>, <code>Parser</code>는 <code>gram.y</code>, <code>transform</code>은 <code>analyze.c</code>와 <code>parse_expr.c</code>의 역할을 한다. 실제 파서는 Bison이 만든 표 기반(LALR) 파서이고, 모형은 손으로 쓴 재귀 하강 파서다. 받아들이는 문법도 <code>SELECT 식, … FROM 테이블 WHERE 식</code> 하나뿐이다. 모형의 타입 규칙은 "양쪽이 모두 <code>int4</code>일 때만 연산자가 있다"로 줄였다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SQL</code>을 <code>SELECT id FROM parcels WHERE area + 10 &lt; 500</code>으로 바꾸고 토큰 수와 <code>qual</code> 트리를 기록한다. <code>+</code>가 <code>&lt;</code>보다 먼저 묶이는지 확인한다.</li>
 <li><code>SQL</code>에서 <code>FROM</code>을 지워 <code>SELECT name parcels WHERE area &lt; 500</code>으로 만들고, 오류가 어느 함수에서 어떤 메시지로 나는지 기록한다. 판서 예제 4의 오류와 단계가 어떻게 다른지 적는다.</li>
 <li><code>Parser.expr</code>의 연산자 등급에 <code>*</code>를 추가해 <code>+</code>보다 먼저 묶이게 하고(<code>lex</code>의 정규식도 고친다), <code>area + 2 * 3</code>의 원시 트리로 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1의 토큰은 10개이고 <code>qual</code>은 <code>OpExpr(&lt;, OpExpr(+, Var(1,3), Const(10)), Const(500))</code>이다. 안쪽 <code>OpExpr</code>의 타입은 <code>int4</code>, 바깥은 <code>bool</code>이다. 과제 2는 <code>Parser.take</code>에서 <code>syntax error at or near "parcels"</code>로 실패한다. 이것은 문법 단계의 오류이므로 카탈로그와 무관하다. 과제 3은 <code>expr</code>의 기본 인자를 <code>("&lt;&gt;=", "+", "*")</code>로 늘리면 되고, 트리는 <code>A_Expr(+, ColumnRef(area), A_Expr(*, A_Const(2), A_Const(3)))</code>이 된다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 트리, 과제 2의 오류 메시지와 설명, 과제 3에서 고친 코드와 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="메모리 컨텍스트·공유 메모리·IPC">← 3주차</a><a href="../week05/session2_lab.html" title="재작성기와 플래너 I — 경로 생성">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

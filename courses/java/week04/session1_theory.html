@@ -1,43 +1,112 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 메서드와 배열 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 메서드와 배열 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 메서드와 배열</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 5.6~5.11, 6.8 · <em>Core Java</em> 14판 I권 3.10, 4.5, 5.5</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="호출 — swap(x, y), bump(nums) · 전달 — 값 복사, 참조 값 복사 · 결과 — x, y 그대로 · 배열은 바뀜"><figcaption>인자는 항상 복사되어 전달되지만, 배열 변수의 복사본은 같은 배열을 가리킵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>메서드 호출에서 스택 프레임과 인자 복사를 그림으로 추적한다.</li>
-<li>기본 타입 인자와 배열 인자의 차이를 "값 전달" 하나로 설명한다.</li>
-<li>선택 정렬의 비교와 교환 횟수를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 메서드와 값 전달</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>메서드와 배열</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="제어 흐름">← 3주차</a><a href="../week05/session1_theory.html" title="클래스와 객체 I: 캡슐화">5주차 →</a></nav>
+    </div>
+    <h1>메서드와 배열</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 5.6~5.11, 6.8 · <em>Core Java</em> 14판 I권 3.10, 4.5, 5.5</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>메서드 호출에서 스택 프레임과 인자 복사를 그림으로 추적한다.</li>
+        <li>기본 타입 인자와 배열 인자의 차이를 "값 전달" 하나로 설명한다.</li>
+        <li>선택 정렬의 비교와 교환 횟수를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="호출 — swap(x, y), bump(nums) → 전달 — 값 복사, 참조 값 복사 → 결과 — x, y 그대로 · 배열은 바뀜" loading="lazy">
+      <figcaption>인자는 항상 복사되어 전달되지만, 배열 변수의 복사본은 같은 배열을 가리킵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 메서드와 배열" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-메서드와-값-전달">이론 1교시 · 메서드와 값 전달</h2>
 <p>메서드는 이름, 매개변수 목록, 반환 타입으로 선언한다. 호출할 때마다 <strong>스택 프레임</strong>이 하나 생기고, 매개변수와 지역 변수는 그 프레임 안에 있다가 <code>return</code>과 함께 사라진다. 이름이 같고 매개변수 목록이 다른 메서드를 여러 개 두는 것이 오버로딩이며, 어느 것을 부를지는 인자의 타입으로 컴파일할 때 정해진다.</p>
 <p>Java는 <strong>항상 값을 복사해</strong> 전달한다. <code>swap(x, y)</code>를 부르면 <code>x</code>, <code>y</code>의 값이 <code>a</code>, <code>b</code>에 복사되고, <code>swap</code> 안에서 <code>a</code>, <code>b</code>를 바꿔도 호출한 쪽의 <code>x</code>, <code>y</code>는 그대로다. 배열 변수에 들어 있는 값은 배열 자체가 아니라 힙에 있는 배열을 가리키는 <strong>참조</strong>다. <code>bump(nums)</code>는 이 참조를 복사하므로 <code>arr</code>와 <code>nums</code>가 같은 배열을 가리키고, <code>arr[0]++</code>은 호출한 쪽에서도 보인다. 반대로 메서드 안에서 <code>arr = new int[]{0, 0}</code>으로 매개변수에 새 배열을 대입하면 복사본만 바뀌므로 호출한 쪽에는 영향이 없다.</p>
 <pre><code class="language-java">void swap(int a, int b) { int t = a; a = b; b = t; }      // 복사본만 바뀐다
 void bump(int[] arr)    { arr[0]++; }                      // 같은 배열을 고친다
 void replace(int[] arr) { arr = new int[] {0, 0}; }        // 복사된 참조만 바뀐다
 </code></pre>
-<h2>이론 2교시 · 배열과 알고리즘</h2>
+<h2 id="이론-2교시-배열과-알고리즘">이론 2교시 · 배열과 알고리즘</h2>
 <p><code>new int[5]</code>는 원소 다섯 개를 0으로 채운 배열을 만든다(<code>boolean</code>은 <code>false</code>, 참조 타입은 <code>null</code>). 인덱스는 0부터 <code>length - 1</code>까지이고, 벗어나면 <code>ArrayIndexOutOfBoundsException</code>이 난다. 배열의 길이는 만든 뒤에 바꿀 수 없다. 값을 읽기만 하는 순회에는 향상된 <code>for</code>(<code>for (int v : arr)</code>)를 쓴다.</p>
 <p>합계, 최댓값, 선형 탐색은 3주의 누적 패턴과 순회의 결합이다. 선형 탐색은 못 찾으면 −1을 돌려주는 것이 관례다. <strong>선택 정렬</strong>은 <code>i</code>번째 자리부터 끝까지에서 최솟값을 찾아 <code>i</code>번째와 바꾼다. 원소가 n개면 비교는 항상 n(n−1)/2번이고 교환은 많아야 n−1번이다. 실제 코드에서는 <code>Arrays.sort</code>, <code>Arrays.toString</code>, <code>Arrays.copyOf</code>를 쓴다.</p>
 <p>2차원 배열은 "배열의 배열"이다(<code>int[][] grid = new int[3][3]</code>). <code>int... values</code>는 인자를 배열로 묶어 받는다. 재귀는 호출마다 프레임이 쌓이므로, 끝나는 조건이 없으면 <code>StackOverflowError</code>가 난다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>x = 1, y = 2, nums = {7, 8}</code>에서 <code>swap(x, y)</code>, <code>bump(nums)</code>, <code>replace(nums)</code>를 차례로 부르면 <code>x</code>, <code>y</code>는 1, 2 그대로이고 <code>nums</code>는 <code>[8, 8]</code>이다. <code>replace</code>가 만든 <code>[0, 0]</code>은 가리키는 변수 없이 힙에 남는다.</li>
 <li><code>swap</code> 안의 프레임은 <code>a = 2, b = 1</code>로 바뀌지만 <code>main</code>의 프레임은 건드리지 않는다.</li>
 <li><code>[50, 20, 40, 10, 30]</code>의 선택 정렬은 <code>[10, 20, 40, 50, 30]</code> → (교환 없음) → <code>[10, 20, 30, 50, 40]</code> → <code>[10, 20, 30, 40, 50]</code>이다. 비교 10번(5×4/2), 교환 3번이다.</li>
 <li><code>factorial(5)</code>는 120이고 가장 깊을 때 프레임이 5개 쌓인다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-메서드와-값-전달">이론 1교시 · 메서드와 값 전달</a></li><li><a href="#이론-2교시-배열과-알고리즘">이론 2교시 · 배열과 알고리즘</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="제어 흐름">← 3주차</a><a href="../week05/session1_theory.html" title="클래스와 객체 I: 캡슐화">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

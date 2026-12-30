@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 고정소수점, volatile 과 const, 링 버퍼 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="SPI 와 I2C">← 11주차</a><a href="../week13/session1_theory.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">13주차 →</a></nav>
+    </div>
+    <h1>고정소수점, volatile 과 const, 링 버퍼</h1>
+    <div class="lead"><p><strong>범위</strong> — 고정소수점 표현(Q 형식)과 포화 연산, <code>volatile</code> 과 <code>const</code> 의 뜻과 쓰임, 인터럽트 핸들러와 main 사이의 링 버퍼</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>실수를 Q15 로 바꾸고 곱셈·덧셈의 결과와 포화 여부를 계산한다.</li>
+        <li><code>volatile</code> 과 <code>const</code> 가 컴파일러와 링커에 무엇을 지시하는지 설명한다.</li>
+        <li>링 버퍼의 head 와 tail 을 추적하고, 생산자와 소비자가 하나씩일 때 잠금 없이 안전한 이유를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="Q15 — 0.5 는 16384 → 곱셈 — 곱한 뒤 15비트 내림 → 결과 — 0.5 x 0.25 는 4096" loading="lazy">
+      <figcaption>소수를 정수에 2의 15제곱을 곱한 값으로 두면 부동소수점 장치 없이도 곱셈과 덧셈을 정수 연산으로 할 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 고정소수점, volatile 과 const, 링 버퍼" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-고정소수점">이론 1교시 · 고정소수점</h2>
+<p>작은 MCU 에는 부동소수점 장치(FPU)가 없는 것이 많다. FPU 가 없으면 <code>float</code> 연산은 소프트웨어 라이브러리로 처리되어 느리고 코드가 커진다. 고정소수점은 소수점의 위치를 약속해 두고 정수로 계산하는 방법이다. Q15 는 16비트 부호 있는 정수에 실제 값 × 2^15 를 담는다. 나타낼 수 있는 범위는 −1 이상 1 미만이고 한 단계는 2^−15, 약 0.0000305 다. +1 은 나타낼 수 없다.</p>
+<p>덧셈은 정수 덧셈 그대로다. 곱셈은 두 값을 32비트로 곱하면 소수부가 30비트가 되므로 15비트를 내려 맞춘다. 결과가 범위를 넘을 때 그대로 두면 부호가 뒤집혀(wrap) 큰 양수가 큰 음수가 된다. 신호 처리와 제어에서는 이것이 치명적이므로 끝값에 붙이는 포화(saturation)를 쓴다. 시프트는 내림이므로 곱셈마다 최대 한 단계의 오차가 생기고, 시프트 전에 2^14 를 더하면 반올림이 된다. 0.1 처럼 2진수로 딱 떨어지지 않는 값은 바꾸는 순간부터 오차가 있다.</p>
+<pre><code class="language-c">typedef int16_t q15_t;
+static inline q15_t sat16(int32_t v) { return (q15_t)(v &gt; 32767 ? 32767 : (v &lt; -32768 ? -32768 : v)); }
+static inline q15_t q15_mul(q15_t a, q15_t b) { return sat16(((int32_t)a * b) &gt;&gt; 15); }
+static inline q15_t q15_add(q15_t a, q15_t b) { return sat16((int32_t)a + b); }
+</code></pre>
+<h2 id="이론-2교시-volatile-const-링-버퍼">이론 2교시 · volatile, const, 링 버퍼</h2>
+<p><code>volatile</code> 은 "이 변수는 컴파일러가 모르는 사이에 바뀔 수 있으니 읽기와 쓰기를 소스에 적힌 대로 하라"는 뜻이다. 하드웨어 레지스터와, 인터럽트 핸들러와 main 이 함께 쓰는 변수에 붙인다. 붙이지 않으면 최적화된 코드에서 <code>while (!flag) { }</code> 가 flag 를 한 번만 읽고 무한 루프가 될 수 있다. <code>volatile</code> 은 원자성을 주지 않는다. <code>count++</code> 는 여전히 읽고-고치고-쓰기다. <code>const</code> 는 값을 바꾸지 않겠다는 약속이고, 전역 <code>const</code> 데이터는 <code>.rodata</code> 에 놓여 RAM 을 쓰지 않는다(3주차). 읽기 전용 상태 레지스터처럼 둘을 함께 쓰는 <code>const volatile</code> 도 있다.</p>
+<p>인터럽트 핸들러는 짧아야 하므로 받은 데이터를 버퍼에 넣기만 하고, 처리는 main 이 한다. 이때 쓰는 것이 링 버퍼다. 배열 하나와 인덱스 둘로 이루어진다. head 는 다음에 쓸 자리, tail 은 다음에 읽을 자리이고 끝에 닿으면 처음으로 돌아간다.</p>
+<pre><code class="language-c">#define SIZE 8u                                   /* 2 의 거듭제곱 */
+static volatile uint8_t buf[SIZE];  static volatile uint32_t head, tail;
+bool rb_put(uint8_t byte)                         /* 핸들러만 부른다: head 만 고친다 */
+{
+    uint32_t next = (head + 1u) &amp; (SIZE - 1u);
+    if (next == tail) return false;               /* 가득 참 */
+    buf[head] = byte;  head = next;               /* 데이터를 쓴 뒤에 인덱스를 옮긴다 */
+    return true;
+}
+bool rb_get(uint8_t *byte)                        /* main 만 부른다: tail 만 고친다 */
+{
+    if (head == tail) return false;               /* 비어 있음 */
+    *byte = buf[tail];  tail = (tail + 1u) &amp; (SIZE - 1u);
+    return true;
+}
+</code></pre>
+<p>head == tail 을 "비어 있음"으로 쓰기 때문에 한 칸은 늘 비워 둔다. 크기 8 이면 7개까지 담는다. 크기가 2 의 거듭제곱이면 나머지 연산 대신 AND 로 돌아갈 수 있다. 쓰는 쪽은 head 만, 읽는 쪽은 tail 만 고치고, 32비트 MCU 에서 워드 하나의 쓰기는 중간에 끊기지 않으므로 생산자와 소비자가 하나씩이면 인터럽트를 막지 않아도 된다. 버퍼의 크기는 main 이 꺼내지 못하는 가장 긴 시간 동안 들어올 수 있는 양으로 정한다(16주차). 실습 모형은 핸들러와 main 의 호출을 차례로 실행한다. 실제처럼 한쪽이 다른 쪽의 중간에 끼어드는 상황은 흉내 내지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>0.5 는 16384(0x4000), 0.25 는 8192(0x2000), −1 은 −32768(0x8000)이다. 0.1 은 3277(0x0CCD)이고 되돌리면 0.100006 이다.</li>
+<li>0.5 × 0.25 는 (16384 × 8192) &gt;&gt; 15 = 4096, 곧 0.125 다.</li>
+<li>0.75 + 0.5 는 24576 + 16384 = 40960 으로 범위를 넘는다. 포화하면 32767(0.99997), 포화하지 않으면 −24576(−0.75)이 된다. (−1) × (−1) 도 32767 로 포화한다.</li>
+<li>크기 8 인 링 버퍼에 5개를 넣으면 head 5, tail 0 이다. 3개를 꺼내면 tail 3, 들어 있는 수 2 다. 6개를 더 넣으려 하면 5개만 들어가 head 2, 들어 있는 수 7 이 되고 1개를 버린다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-고정소수점">이론 1교시 · 고정소수점</a></li><li><a href="#이론-2교시-volatile-const-링-버퍼">이론 2교시 · volatile, const, 링 버퍼</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="SPI 와 I2C">← 11주차</a><a href="../week13/session1_theory.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,25 +1,77 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 · runc 2: cgroup과 보안 경계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · runc 2: cgroup과 보안 경계 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>15주차 · runc 2: cgroup과 보안 경계</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 14장 · <code>runc/vendor/github.com/opencontainers/cgroups/</code>(<code>fs2/</code>, <code>systemd/</code>), <code>runc/libcontainer/process_linux.go</code>, <code>moby/daemon/oci_linux.go</code>, <code>moby/daemon/seccomp_linux.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="플래그 — --memory 64m --cpus 0.5 · 파일 — memory.max, cpu.max · 결과 — 한도 안에서만 실행"><figcaption>자원 한도는 스펙의 숫자가 cgroup 파일에 쓰이면서 집행됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>cgroup v2에서 메모리, CPU, 프로세스 수 제한이 파일 쓰기로 적용되는 과정을 추적한다.</li>
-<li><code>cpu.max</code>와 <code>memory.max</code>의 값에서 실행 결과를 계산한다.</li>
-<li>namespace, cgroup, capability, seccomp, LSM이 각각 무엇을 막는지 구분한다.</li>
-</ul>
-<h2>이론 1교시 · cgroup v2: 숫자가 파일이 되기까지</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="runc 1: namespace와 init">← 14주차</a><a href="../week16/session1_theory.html" title="미니 런타임 발표: 권한 축소">16주차 →</a></nav>
+    </div>
+    <h1>runc 2: cgroup과 보안 경계</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 14장 · <code>runc/vendor/github.com/opencontainers/cgroups/</code>(<code>fs2/</code>, <code>systemd/</code>), <code>runc/libcontainer/process_linux.go</code>, <code>moby/daemon/oci_linux.go</code>, <code>moby/daemon/seccomp_linux.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>cgroup v2에서 메모리, CPU, 프로세스 수 제한이 파일 쓰기로 적용되는 과정을 추적한다.</li>
+        <li><code>cpu.max</code>와 <code>memory.max</code>의 값에서 실행 결과를 계산한다.</li>
+        <li>namespace, cgroup, capability, seccomp, LSM이 각각 무엇을 막는지 구분한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="플래그 — --memory 64m --cpus 0.5 → 파일 — memory.max, cpu.max → 결과 — 한도 안에서만 실행" loading="lazy">
+      <figcaption>자원 한도는 스펙의 숫자가 cgroup 파일에 쓰이면서 집행됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: runc 2: cgroup과 보안 경계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-cgroup-v2-숫자가-파일이-되기까지">이론 1교시 · cgroup v2: 숫자가 파일이 되기까지</h2>
 <p>namespace는 무엇이 보이는지를 나누고, cgroup은 얼마나 쓸 수 있는지를 제한한다. <code>--memory 64m</code>은 <code>withCgroups()</code>와 <code>WithResources()</code>를 거쳐 스펙의 <code>linux.resources</code>에 67108864로 들어가고, runc가 이를 내부 설정으로 바꾼 뒤 cgroup 관리자의 <code>Manager.Apply()</code>로 프로세스를 cgroup에 넣고 <code>Manager.Set()</code>으로 파일에 쓴다. cgroup v2 구현은 <code>fs2/</code> 아래에 컨트롤러별 파일(<code>memory.go</code>, <code>cpu.go</code>, <code>pids.go</code>)로 나뉘어 있다. 부모가 자식을 cgroup에 넣는 것은 자식이 namespace를 만들기 전이므로, 사용자 프로그램이 제한 밖에서 실행되는 순간은 없다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -48,7 +100,7 @@
 </tbody>
 </table></div>
 <p><code>--cpus 0.5</code>는 주기 100000마이크로초에 할당량 50000이라는 뜻으로 <code>cpu.max</code>에 <code>50000 100000</code>이 쓰인다. cgroup은 계층이어서 한도는 자신과 모든 조상에서 함께 검사된다. 드라이버는 두 가지다. cgroupfs 드라이버는 파일시스템에 직접 쓰고, systemd 드라이버는 systemd에 단위를 만들어 달라고 요청하며 cgroup 경로의 모양이 달라진다. cgroup v1은 다루지 않는다. CPU 스케줄링과 메모리 관리의 기초는 운영체제 과목을 참고한다.</p>
-<h2>이론 2교시 · 한 계층이 다른 계층을 대신하지 않는다</h2>
+<h2 id="이론-2교시-한-계층이-다른-계층을-대신하지-않는다">이론 2교시 · 한 계층이 다른 계층을 대신하지 않는다</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
 <tr>
@@ -92,14 +144,33 @@
 </table></div>
 <p>컨테이너 안의 root는 user namespace를 쓰지 않는 한 호스트의 root와 같은 uid 0이다. 그래서 root 권한을 capability 단위로 쪼개 기본 목록만 남기고, 남은 권한으로 부를 수 있는 시스템 콜도 seccomp 필터로 다시 거른다. 메모리 한도를 건다고 <code>mount</code>가 막히지 않고, seccomp을 건다고 메모리 독점이 막히지 않는다. <code>--privileged</code>는 이 계층 여러 개를 한꺼번에 푼다(모든 capability, seccomp과 LSM 프로파일 해제, 장치 접근). 무엇이 풀리는지는 <code>oci_linux.go</code>의 옵션 함수에서 <code>Privileged</code> 분기를 찾아 확인한다. capability와 seccomp의 평가는 16주차 실습에서 다룬다.</p>
 <p>OCI 런타임 규약과 shim 규약 덕분에 runc 자리에 다른 구현을 넣을 수 있다. crun, youki는 runc와 같은 방식의 구현이고, gVisor와 Kata Containers는 호스트 커널을 그대로 공유하지 않는 방식이다. 런타임이 선택되는 지점은 <code>moby/daemon/runtime_unix.go</code>다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>--cpus 0.5</code>는 <code>cpu.max</code>가 <code>50000 100000</code>이다. 쉬지 않고 CPU를 쓰려는 작업은 1초(10주기) 동안 500000마이크로초만 쓰고 10주기 모두 throttled된다.</li>
 <li><code>--cpus 1.5</code>에서 주기마다 200000마이크로초를 쓰려는 작업은 1초에 1500000을 쓴다. 주기마다 30000만 쓰는 작업은 <code>--cpus 0.5</code>에서도 throttled가 0이다.</li>
 <li><code>--memory 64m</code>의 <code>memory.max</code>는 67108864다. 16MiB씩 요구하면 네 번째까지 성공해 <code>memory.current</code>가 67108864가 되고, 다섯 번째에서 한도에 걸린다.</li>
 <li><code>pids.max</code>가 5이면 여섯 번째 프로세스 생성이 실패한다. 부모 cgroup의 한도가 96MiB이고 형제가 이미 64MiB를 쓰고 있으면, 자기 한도가 64MiB여도 세 번째 16MiB에서 부모의 한도에 걸린다.</li>
 </ol>
-<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-cgroup-v2-숫자가-파일이-되기까지">이론 1교시 · cgroup v2: 숫자가 파일이 되기까지</a></li><li><a href="#이론-2교시-한-계층이-다른-계층을-대신하지-않는다">이론 2교시 · 한 계층이 다른 계층을 대신하지 않는다</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="runc 1: namespace와 init">← 14주차</a><a href="../week16/session1_theory.html" title="미니 런타임 발표: 권한 축소">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

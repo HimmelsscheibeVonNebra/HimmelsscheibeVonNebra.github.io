@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 역행렬과 LU 분해 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 역행렬과 LU 분해 · 선형대수</title>
+  <meta name="description" content="선형대수 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 역행렬과 LU 분해</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 역행렬의 정의와 존재 조건, 가우스–조르당 소거, A = LU, 전진 대입과 후진 대입, 행 교환이 있는 경우</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="행렬 A — 소거의 피벗 2, 1, 4 · 분해 — A = LU (L 에 승수 2, -1, 1) · 풀이 — Lc = b 다음 Ux = c"><figcaption>소거 과정을 L 과 U 두 삼각행렬로 저장해 두면 우변이 바뀔 때마다 대입 두 번으로 풉니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>가우스–조르당 소거로 역행렬을 구하고 AA⁻¹ = I 로 검산한다.</li>
-<li>소거의 승수로 L 을 채워 A = LU 를 만들고, 대입 두 번으로 Ax = b 를 푼다.</li>
-<li>역행렬을 직접 구하는 것보다 분해를 쓰는 이유를 비용으로 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 역행렬</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LA</span><span>선형대수</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>역행렬과 LU 분해</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>벡터와 선형결합</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>연립일차방정식과 가우스 소거</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>행렬 연산</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>역행렬과 LU 분해</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>벡터 공간과 부분공간</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>일차독립, 기저, 차원, 랭크</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>네 기본 부분공간</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>직교성과 사영</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>최소제곱</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>그람–슈미트와 QR 분해</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>행렬식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고윳값과 고유벡터</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>대각화와 거듭제곱</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>대칭 행렬과 스펙트럼 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>특잇값 분해와 저랭크 근사</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>응용 종합</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="행렬 연산">← 3주차</a><a href="../week05/session1_theory.html" title="벡터 공간과 부분공간">5주차 →</a></nav>
+    </div>
+    <h1>역행렬과 LU 분해</h1>
+    <div class="lead"><p><strong>범위</strong> — 역행렬의 정의와 존재 조건, 가우스–조르당 소거, A = LU, 전진 대입과 후진 대입, 행 교환이 있는 경우</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>가우스–조르당 소거로 역행렬을 구하고 AA⁻¹ = I 로 검산한다.</li>
+        <li>소거의 승수로 L 을 채워 A = LU 를 만들고, 대입 두 번으로 Ax = b 를 푼다.</li>
+        <li>역행렬을 직접 구하는 것보다 분해를 쓰는 이유를 비용으로 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="행렬 A — 소거의 피벗 2, 1, 4 → 분해 — A = LU (L 에 승수 2, -1, 1) → 풀이 — Lc = b 다음 Ux = c" loading="lazy">
+      <figcaption>소거 과정을 L 과 U 두 삼각행렬로 저장해 두면 우변이 바뀔 때마다 대입 두 번으로 풉니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 역행렬과 LU 분해" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-역행렬">이론 1교시 · 역행렬</h2>
 <p>정사각 행렬 A 에 대해 A⁻¹A = AA⁻¹ = I 인 행렬 A⁻¹ 이 있으면 A 는 <strong>가역</strong>이다. 가역이면 Ax = b 의 해는 x = A⁻¹b 하나뿐이다. n×n 행렬이 가역인 것과 소거에서 피벗이 n개 나오는 것은 같은 조건이다. 0 이 아닌 x 에 대해 Ax = 0 이면 A 는 가역이 아니다.</p>
 <p>2×2 행렬 <code>[[a, b], [c, d]]</code> 의 역행렬은 ad − bc ≠ 0 일 때 (1/(ad − bc))·<code>[[d, -b], [-c, a]]</code> 이다. 곱의 역행렬은 (AB)⁻¹ = B⁻¹A⁻¹ 로 순서가 뒤집힌다. 양말을 신고 신발을 신었으면 신발부터 벗는 것과 같다.</p>
 <p><strong>가우스–조르당 소거</strong>는 [A | I] 에 행 연산을 해 왼쪽을 I 로 만든다. 그러면 오른쪽이 A⁻¹ 이다. A⁻¹ 의 j열은 Ax = eⱼ 의 해이므로(eⱼ 는 I 의 j열), 우변 n개를 한꺼번에 푸는 셈이다.</p>
-<h2>이론 2교시 · A = LU</h2>
+<h2 id="이론-2교시-a-lu">이론 2교시 · A = LU</h2>
 <p>행 교환 없이 소거가 끝나면 A = LU 로 쓸 수 있다. U 는 소거 결과인 상삼각 행렬이고, L 은 대각선이 1 인 하삼각 행렬이며 (i, j) 자리에 "행 i 에서 행 j 를 뺄 때 쓴 승수"가 그대로 들어간다. 소거 행렬들의 역을 곱하면 승수가 섞이지 않고 제자리에 놓이기 때문이다.</p>
 <p>분해해 두면 Ax = b 는 L(Ux) = b 이므로 Lc = b 를 위에서 아래로(<strong>전진 대입</strong>), Ux = c 를 아래에서 위로(<strong>후진 대입</strong>) 푼다. 분해는 n³ 에 비례하는 일을 한 번만 하고, 우변이 바뀔 때마다 n² 에 비례하는 대입만 하면 된다. 그래서 수치 계산에서는 A⁻¹ 을 만들어 곱하는 대신 분해해서 푸는 것이 보통이다.</p>
 <p>피벗 자리에 0 이 나와 행 교환이 필요하면 A 자체는 LU 로 분해되지 않는다. 행을 미리 바꿔 주는 치환행렬 P 를 써서 PA = LU 로 쓴다. 실습 코드의 <code>lu</code> 는 행 교환을 하지 않는 단순한 모형이고, 피벗이 0 이면 멈춘다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>A = <code>[[2, 4, -2], [4, 9, -3], [-2, -3, 7]]</code> 의 소거에서 승수는 2, −1, 1 이었다. L = <code>[[1, 0, 0], [2, 1, 0], [-1, 1, 1]]</code>, U = <code>[[2, 4, -2], [0, 1, 1], [0, 0, 4]]</code> 이고 LU = A 다.</li>
 <li>b = (2, 8, 10): Lc = b 에서 c₁ = 2, c₂ = 8 − 2·2 = 4, c₃ = 10 + 2 − 4 = 8. Ux = c 에서 x = (−1, 2, 2).</li>
@@ -35,7 +85,26 @@
 <li>A⁻¹ = (1/4)·<code>[[27, -11, 3], [-11, 5, -1], [3, -1, 1]]</code>. 첫 열 (27/4, −11/4, 3/4) 는 Ax = (1, 0, 0) 의 해다.</li>
 <li><code>[[2, 1], [5, 3]]</code> 은 ad − bc = 1 이므로 역행렬이 <code>[[3, -1], [-5, 2]]</code> 이다. <code>[[1, 2], [2, 4]]</code> 는 ad − bc = 0 이라 역행렬이 없다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-역행렬">이론 1교시 · 역행렬</a></li><li><a href="#이론-2교시-a-lu">이론 2교시 · A = LU</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="행렬 연산">← 3주차</a><a href="../week05/session1_theory.html" title="벡터 공간과 부분공간">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    선형대수 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

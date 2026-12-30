@@ -1,46 +1,229 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 실습 · 성능: 인덱스, 페이지네이션, 캐시 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · 성능: 인덱스, 페이지네이션, 캐시 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>11주차 실습 · 성능: 인덱스, 페이지네이션, 캐시</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="트랜잭션과 동시성">← 10주차</a><a href="../week12/session2_lab.html" title="비동기와 백그라운드 작업">12주차 →</a></nav>
+    </div>
+    <h1>성능: 인덱스, 페이지네이션, 캐시</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차 · 전체 탐색 대 인덱스, 오프셋 대 커서 페이지네이션, 만료 시간이 있는 캐시</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 · 전체 탐색 대 인덱스, 오프셋 대 커서 페이지네이션, 만료 시간이 있는 캐시</span>
+<span class="ln">N = 100_000</span>
+<span class="ln">rows = [{"id": i, "title": f"공연{i:06d}"} for i in range(1, N + 1)]       # 공연 10만 건</span>
+<span class="ln">TARGET = "공연087654"</span>
+<span class="ln">PAGE_SIZE, DEEP_OFFSET, TTL = 10, 90_000, 60</span>
+<span class="ln"> </span>
+<span class="ln"># 1) 인덱스: title 로 한 건 찾기</span>
+<span class="ln">def full_scan(title):                                # 인덱스 없음: 앞에서부터 한 행씩 비교</span>
+<span class="ln">    for compared, row in enumerate(rows, 1):</span>
+<span class="ln">        if row["title"] == title:</span>
+<span class="ln">            return row["id"], compared</span>
+<span class="ln"> </span>
+<span class="ln">title_index = sorted((r["title"], r["id"]) for r in rows)   # 정렬된 (키, 행 위치) 목록. 실제는 B-트리</span>
+<span class="ln"> </span>
+<span class="ln">def index_lookup(title):                             # 이분 탐색: 한 번 비교할 때마다 범위가 절반</span>
+<span class="ln">    low, high, compared = 0, len(title_index) - 1, 0</span>
+<span class="ln">    while low &lt;= high:</span>
+<span class="ln">        mid = (low + high) // 2</span>
+<span class="ln">        compared += 1</span>
+<span class="ln">        if title_index[mid][0] == title:</span>
+<span class="ln">            return title_index[mid][1], compared</span>
+<span class="ln">        low, high = (mid + 1, high) if title_index[mid][0] &lt; title else (low, mid - 1)</span>
+<span class="ln"> </span>
+<span class="ln">scan, lookup = full_scan(TARGET), index_lookup(TARGET)</span>
+<span class="ln">print(f"전체 탐색: id={scan[0]}, 비교 {scan[1]:,}회")</span>
+<span class="ln">print(f"인덱스   : id={lookup[0]}, 비교 {lookup[1]}회")</span>
+<span class="ln"> </span>
+<span class="ln"># 2) 페이지네이션: 같은 10건을 가져오는 두 방법이 읽는 행 수</span>
+<span class="ln">def offset_page(offset):                             # ORDER BY id LIMIT 10 OFFSET n : 앞의 n 행도 읽고 버린다</span>
+<span class="ln">    return rows[offset:offset + PAGE_SIZE], offset + PAGE_SIZE</span>
+<span class="ln"> </span>
+<span class="ln">def cursor_page(after_id):                           # WHERE id &gt; ? ORDER BY id LIMIT 10 : 인덱스로 바로 건너뛴다</span>
+<span class="ln">    start = after_id                                 # id 가 1부터 연속이라 위치를 바로 안다 (실제는 인덱스 탐색)</span>
+<span class="ln">    return rows[start:start + PAGE_SIZE], PAGE_SIZE</span>
+<span class="ln"> </span>
+<span class="ln">page_a, read_a = offset_page(DEEP_OFFSET)</span>
+<span class="ln">page_b, read_b = cursor_page(after_id=DEEP_OFFSET)</span>
+<span class="ln">print(f"\n오프셋 {DEEP_OFFSET:,}: 읽은 행 {read_a:,}  /  커서 id&gt;{DEEP_OFFSET:,}: 읽은 행 {read_b}")</span>
+<span class="ln">print(f"첫 페이지는 오프셋 방식도 {offset_page(0)[1]}행만 읽는다. 다음 커서는 {page_b[-1]['id']}")</span>
+<span class="ln"> </span>
+<span class="ln"># 3) 캐시: 조회 시 채우기(cache-aside) + 만료 시간 + 수정 시 삭제</span>
+<span class="ln">cache, stats = {}, {"hit": 0, "miss": 0, "db": 0}</span>
+<span class="ln"> </span>
+<span class="ln">def top_shows(now):</span>
+<span class="ln">    entry = cache.get("shows:top")</span>
+<span class="ln">    if entry and now &lt; entry[1]:</span>
+<span class="ln">        stats["hit"] += 1</span>
+<span class="ln">        return "hit"</span>
+<span class="ln">    stats["miss"] += 1</span>
+<span class="ln">    stats["db"] += 1                                 # 느린 집계 쿼리를 실행했다고 본다</span>
+<span class="ln">    cache["shows:top"] = (["레미제라블", "캣츠"], now + TTL)</span>
+<span class="ln">    return "miss"</span>
+<span class="ln"> </span>
+<span class="ln">EVENTS = [(0, "get"), (10, "get"), (59, "get"), (60, "get"), (70, "update"), (71, "get"), (80, "get")]</span>
+<span class="ln">print("\n시각  동작    결과")</span>
+<span class="ln">trace = []</span>
+<span class="ln">for now, action in EVENTS:</span>
+<span class="ln">    if action == "get":</span>
+<span class="ln">        outcome = top_shows(now)</span>
+<span class="ln">    else:</span>
+<span class="ln">        cache.pop("shows:top", None)                 # 공연이 수정되면 캐시를 지운다</span>
+<span class="ln">        outcome = "캐시 삭제"</span>
+<span class="ln">    trace.append(outcome)</span>
+<span class="ln">    print(f"{now:&gt;3}   {action:&lt;7} {outcome}")</span>
+<span class="ln">print("통계", stats, f"적중률 {stats['hit'] / (stats['hit'] + stats['miss']):.0%}")</span>
+<span class="ln"> </span>
+<span class="ln">assert scan == (87654, 87654) and lookup[0] == 87654 and lookup[1] &lt;= 17</span>
+<span class="ln">assert page_a == page_b and (read_a, read_b) == (90_010, 10)</span>
+<span class="ln">assert trace == ["miss", "hit", "hit", "miss", "캐시 삭제", "miss", "hit"] and stats["db"] == 3</span>
+<span class="ln">print(f"PASS 비교 87,654회 대 {lookup[1]}회, 읽은 행 90,010 대 10, 조회 6번에 DB 3번")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">전체 탐색: id=87654, 비교 87,654회
+인덱스   : id=87654, 비교 17회
 
-<h2>따라 하기 · 30분</h2>
+오프셋 90,000: 읽은 행 90,010  /  커서 id&gt;90,000: 읽은 행 10
+첫 페이지는 오프셋 방식도 10행만 읽는다. 다음 커서는 90010
+
+시각  동작    결과
+  0   get     miss
+ 10   get     hit
+ 59   get     hit
+ 60   get     miss
+ 70   update  캐시 삭제
+ 71   get     miss
+ 80   get     hit
+통계 {'hit': 3, 'miss': 3, 'db': 3} 적중률 50%
+PASS 비교 87,654회 대 17회, 읽은 행 90,010 대 10, 조회 6번에 DB 3번</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>10만 건에서 한 건을 찾을 때 전체 탐색과 이분 탐색의 비교 횟수, 오프셋 90,000과 커서 방식이 읽는 행 수, 캐시 조회 6번의 hit·miss를 먼저 계산한다. 위의 실행 버튼으로 lab.py를 돌려 세 부분의 출력과 비교한다. <code>EVENTS</code> 의 시각과 <code>TTL</code> 로 각 조회가 hit인지 miss인지 판단하는 줄을 <code>top_shows</code> 에서 찾는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>자기 프로젝트에서는 공연 10만 건을 채워 목록·검색 응답 시간을 재고, <code>EXPLAIN</code> 으로 실행 계획을 본 뒤 인덱스를 추가해 전후를 비교하고, 목록 API에 두 페이지네이션 방식을 모두 구현하고, 인기 공연 조회에 Redis 캐시를 붙인다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>TARGET</code> 을 <code>공연000001</code>, <code>공연050000</code>, <code>공연100000</code> 으로 바꿔 가며 두 방식의 비교 횟수를 표로 기록한다. 전체 탐색이 인덱스보다 유리한 경우가 있는지, 그것이 무엇을 뜻하는지 쓴다.</li>
 <li><code>DEEP_OFFSET</code> 을 0, 1,000, 50,000, 99,990으로 바꿔 두 방식이 읽는 행 수를 기록한다.</li>
 <li><code>TTL</code> 을 30과 5로 바꿔 hit·miss 순서와 DB 호출 수를 기록한다. 그다음 <code>TTL</code> 을 60으로 되돌리고 캐시를 지우는 줄을 없애면 시각 71의 조회가 어떻게 되는지 확인하고, 그 결과의 문제를 설명한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 비교 87,654회 대 17회, 읽은 행 90,010 대 10, 조회 6번에 DB 3번이다. 과제 1의 비교 횟수는 <code>공연000001</code> 이 1회 대 16회, <code>공연050000</code> 이 50,000회 대 1회, <code>공연100000</code> 이 100,000회 대 17회다. 전체 탐색은 찾는 행의 위치에 따라 1회에서 10만 회까지 달라지고, 인덱스는 항상 17회 이하다. 맨 앞의 행은 전체 탐색이 더 빠르지만, 성능은 운이 좋은 경우가 아니라 나쁜 경우와 평균으로 판단한다. 과제 2에서 오프셋 방식은 10, 1,010, 50,010, 100,000행을 읽고 커서 방식은 항상 10행이다. 과제 3에서 TTL 30은 miss·hit·miss·hit·(삭제)·miss·hit로 DB 3번, TTL 5는 miss·miss·miss·hit·(삭제)·miss·miss로 DB 5번이다. TTL이 짧으면 캐시가 거의 일을 하지 않는다. 무효화를 없애면 시각 71이 hit가 되어 DB는 2번으로 줄지만, 수정 전의 낡은 목록을 돌려준 것이다. 적중률이 높다고 옳은 것은 아니다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 표와 설명을 제출한다. 프로젝트 저장소에는 인덱스 추가 전후의 실행 계획, 두 방식의 페이지네이션, 인기 공연 캐시를 올린다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="트랜잭션과 동시성">← 10주차</a><a href="../week12/session2_lab.html" title="비동기와 백그라운드 작업">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

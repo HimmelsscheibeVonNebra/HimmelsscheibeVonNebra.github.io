@@ -1,32 +1,82 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 · AI와 하드웨어: GPU, 양자화, 한계와 윤리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · AI와 하드웨어: GPU, 양자화, 한계와 윤리 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>15주차 · AI와 하드웨어: GPU, 양자화, 한계와 윤리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 강의 슬라이드 week15 · 2주차(부동소수점), 5주차(캐시와 메모리 계층)와 연결</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="float32 — 0.82 · 간격 0.01 — 정수 82 (int8) · 저장량 — 4바이트 → 1바이트"><figcaption>가중치를 더 적은 비트의 정수 격자로 옮기면 저장량이 줄고, 그 대가로 작은 오차가 생깁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>행렬 곱의 연산 수를 세고 GPU가 신경망 계산에 유리한 이유를 설명한다.</li>
-<li>실수 가중치를 int8로 양자화하고 반올림 오차와 클리핑 오차를 계산한다.</li>
-<li>환각, 편향, 개인정보 문제를 구별하고 각각에 맞는 점검 방법을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 계산과 메모리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="LLM: 토큰화, 사전학습, 생성">← 14주차</a><a href="../week16/session1_theory.html" title="기말고사: 9~15주 복습과 모의문제">16주차 →</a></nav>
+    </div>
+    <h1>AI와 하드웨어: GPU, 양자화, 한계와 윤리</h1>
+    <div class="lead"><p><strong>범위</strong> — 강의 슬라이드 week15 · 2주차(부동소수점), 5주차(캐시와 메모리 계층)와 연결</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>행렬 곱의 연산 수를 세고 GPU가 신경망 계산에 유리한 이유를 설명한다.</li>
+        <li>실수 가중치를 int8로 양자화하고 반올림 오차와 클리핑 오차를 계산한다.</li>
+        <li>환각, 편향, 개인정보 문제를 구별하고 각각에 맞는 점검 방법을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="float32 — 0.82 → 간격 0.01 — 정수 82 (int8) → 저장량 — 4바이트 → 1바이트" loading="lazy">
+      <figcaption>가중치를 더 적은 비트의 정수 격자로 옮기면 저장량이 줄고, 그 대가로 작은 오차가 생깁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: AI와 하드웨어: GPU, 양자화, 한계와 윤리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-계산과-메모리">이론 1교시 · 계산과 메모리</h2>
 <p>신경망의 계산은 대부분 행렬 곱이다. (m×k) 행렬과 (k×n) 행렬을 곱하면 출력 m·n칸마다 곱셈 k번과 덧셈 k − 1번이 든다. 출력의 각 칸은 다른 칸의 결과를 기다리지 않고 계산할 수 있다. CPU는 복잡한 일을 빠르게 처리하는 소수의 코어를 갖고, GPU는 단순한 계산을 동시에 수행하는 많은 연산 장치를 갖는다. 서로 독립적인 같은 계산이 대량으로 반복되는 행렬 곱은 GPU에 잘 맞는다. 반대로 작은 계산은 데이터를 GPU로 옮기는 비용이 더 커서 이득이 없을 수 있다.</p>
 <p>계산만큼 중요한 것이 메모리다. 가중치는 연산 장치 가까운 메모리에 올라와 있어야 하고, 모델이 그 용량보다 크면 실행할 수 없다. 5주차에서 본 것처럼 데이터를 가져오는 속도가 계산 속도를 따라가지 못하면 연산 장치는 기다린다. 큰 모델에서는 가중치를 읽어 오는 양이 속도를 좌우하는 경우가 많다. 그래서 가중치를 작게 저장하는 방법이 저장 공간뿐 아니라 속도에도 영향을 준다.</p>
-<h2>이론 2교시 · 양자화, 그리고 한계와 책임</h2>
+<h2 id="이론-2교시-양자화-그리고-한계와-책임">이론 2교시 · 양자화, 그리고 한계와 책임</h2>
 <p>2주차에서 float32는 32비트, 즉 4바이트였다. 양자화는 가중치를 더 적은 비트의 정수로 바꿔 저장하는 것이다. 대칭 int8 양자화는 표현할 최대 절댓값 r을 정하고 간격 s = r / 127로 실수 축에 격자를 놓는다. 가중치 w는 정수 q = round(w / s)로 저장하고, 쓸 때는 q·s로 되돌린다. q는 −127~127로 자른다.</p>
 <p>오차는 두 종류다. 범위 안의 값은 가장 가까운 격자점으로 옮겨지므로 오차가 간격의 절반 이하다(반올림 오차). 범위 밖의 값은 끝값으로 잘려 큰 오차가 난다(클리핑 오차). 범위를 넓히면 클리핑은 줄지만 간격이 넓어져 모든 값의 반올림 오차가 커진다. 저장량은 float32의 4분의 1이 되지만, 파일에는 가중치 외의 정보도 들어 있어 실제 크기 비율이 정확히 4배가 되지는 않는다. 정확도 변화는 같은 테스트 데이터로 직접 재야 알 수 있다. 판정 경계에 가까운 입력부터 결과가 바뀐다.</p>
 <p>모델의 한계는 계산 자원과 별개다. 언어 모델은 그럴듯한 다음 토큰을 내도록 학습되었으므로 사실이 아닌 내용을 유창하게 쓸 수 있다(환각). 주장마다 출처를 확인하는 절차가 필요하다. 학습 데이터의 치우침은 출력의 치우침으로 이어지고(편향), 전체 정확도 하나만 보면 특정 집단에서의 낮은 성능이 가려진다. 입력에 넣은 개인정보는 저장되거나 출력에 다시 나타날 수 있으므로 필요한 것만 넣는다. 공개된 자료라도 이용 조건은 따로 확인해야 한다. 양자화 같은 효율 기법은 이런 문제를 해결하지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>2×3 행렬과 3×2 행렬의 곱은 출력 4칸, 곱셈 4 × 3 = 12번, 덧셈 4 × 2 = 8번이다.</li>
 <li>범위 r = 1.27이면 간격은 0.01이다. 가중치 0.82, −0.41, 0.05, −1.27, 0.33은 정수 82, −41, 5, −127, 33이 된다. 1.9는 190이어야 하지만 127로 잘려 1.27로 복원되고 오차는 0.63이다.</li>
@@ -34,7 +84,26 @@
 <li>가중치 100만 개는 float32로 4,000,000바이트, int8로 1,000,000바이트다.</li>
 <li>가중치 (0.6, −0.58), 편향 −0.01인 분류기를 양자화하면 다섯 점 중 네 점의 판정이 같다. 달라지는 점 (2.0, 2.05)의 점수는 +0.0010에서 −0.0007로 바뀐다.</li>
 </ol>
-<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-계산과-메모리">이론 1교시 · 계산과 메모리</a></li><li><a href="#이론-2교시-양자화-그리고-한계와-책임">이론 2교시 · 양자화, 그리고 한계와 책임</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="LLM: 토큰화, 사전학습, 생성">← 14주차</a><a href="../week16/session1_theory.html" title="기말고사: 9~15주 복습과 모의문제">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

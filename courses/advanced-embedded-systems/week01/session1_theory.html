@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 임베디드 리눅스의 구조와 빌드 시스템 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="Yocto Project와 빌드 디렉터리">2주차 →</a></nav>
+    </div>
+    <h1>임베디드 리눅스의 구조와 빌드 시스템</h1>
+    <div class="lead"><p><strong>범위</strong> — Yocto Project Overview and Concepts Manual의 도입부 · 임베디드 리눅스의 네 구성 요소와 교차 빌드</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>부트로더, 커널, 디바이스 트리, 루트 파일시스템의 역할과 부팅 순서를 설명한다.</li>
+        <li>저장 장치에 이미지를 배치하고 파티션의 시작 오프셋과 크기를 계산한다.</li>
+        <li>손으로 하는 교차 빌드의 문제를 들어 빌드 시스템이 필요한 이유를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="저장 장치 — SPL, U-Boot, 커널, rootfs → 부트 체인 — ROM → SPL → U-Boot → 커널 → 결과 — init 이 서비스를 띄운다" loading="lazy">
+      <figcaption>임베디드 리눅스는 부트로더, 커널, 디바이스 트리, 루트 파일시스템이 차례로 다음 단계를 메모리에 올리며 시작합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 임베디드 리눅스의 구조와 빌드 시스템" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-네-가지-구성-요소와-부트-체인">이론 1교시 · 네 가지 구성 요소와 부트 체인</h2>
+<p>입문 과목에서 다룬 MCU 펌웨어는 실행 파일 하나가 플래시의 정해진 주소에서 곧바로 실행된다. 임베디드 리눅스는 그렇지 않다. 전원이 들어오면 SoC 안의 ROM 코드가 저장 장치에서 작은 1단계 부트로더(U-Boot의 SPL)를 읽어 내부 RAM에서 실행한다. SPL은 DDR 메모리를 초기화하고 본체 부트로더(U-Boot)를 올린다. U-Boot는 커널 이미지와 디바이스 트리 블롭(dtb)을 메모리에 올리고 커널 인자를 넘긴 뒤 커널로 뛴다. 커널은 루트 파일시스템을 마운트하고 첫 프로세스 init을 실행한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>구성 요소</th>
+<th>하는 일</th>
+<th>흔한 구현</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>부트로더</td>
+<td>메모리 초기화, 커널과 dtb 적재, 갱신·복구</td>
+<td>U-Boot(SPL 포함)</td>
+</tr>
+<tr>
+<td>커널</td>
+<td>프로세스, 메모리, 파일시스템, 드라이버</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>디바이스 트리</td>
+<td>보드에 어떤 장치가 어느 주소에 있는지 기술한 자료</td>
+<td><code>.dts</code>를 컴파일한 <code>.dtb</code></td>
+</tr>
+<tr>
+<td>루트 파일시스템</td>
+<td>C 라이브러리, init, 셸, 응용, 설정</td>
+<td>glibc 또는 musl, BusyBox, systemd</td>
+</tr>
+</tbody>
+</table></div>
+<p>디바이스 트리가 따로 있는 이유는 ARM이나 RISC-V 보드에는 PC의 ACPI처럼 장치를 스스로 알려 주는 수단이 없기 때문이다. 커널 바이너리는 같아도 dtb를 바꾸면 다른 보드에서 부팅한다. 저장 장치에서는 이 이미지들이 파티션으로 나뉜다. 날(raw) 플래시에서는 지움 블록 경계에 맞춰 배치하고, 커널에는 <code>mtdparts=</code> 인자로 배치를 알려 준다. eMMC나 SD 카드에서는 파티션 테이블을 쓴다.</p>
+<pre><code class="language-text">mtdparts=flash:64k(spl),640k(u-boot),64k(env),5248k(kernel),64k(dtb),-(rootfs)
+</code></pre>
+<h2 id="이론-2교시-교차-빌드와-빌드-시스템이-필요한-이유">이론 2교시 · 교차 빌드와 빌드 시스템이 필요한 이유</h2>
+<p>타깃 보드는 느리고 저장 공간이 작으므로 개발 PC(빌드 호스트)에서 타깃용 바이너리를 만든다. 이것이 교차 빌드다. 교차 컴파일러, 타깃용 C 라이브러리, 타깃용 헤더와 라이브러리를 모아 둔 디렉터리(sysroot)가 한 벌 있어야 한다. 손으로 하면 순서는 대략 이렇다: 교차 툴체인을 만들고, 그것으로 C 라이브러리를 빌드하고, U-Boot와 커널을 각각의 설정으로 빌드하고, BusyBox와 응용이 쓰는 라이브러리를 의존 순서대로 빌드해 한 디렉터리에 설치하고, 그 디렉터리를 파일시스템 이미지로 만든다.</p>
+<p>구성 요소가 수백 개가 되면 손으로는 유지할 수 없다. 어느 버전의 소스를 어디서 받았는지, 어떤 패치를 적용했는지, 어떤 옵션으로 빌드했는지, 무엇이 무엇에 의존하는지, 각 소스의 라이선스가 무엇인지가 기록으로 남아야 하고, 한 줄을 바꿨을 때 필요한 것만 다시 빌드되어야 하며, 다른 사람의 PC에서도 같은 결과가 나와야 한다. 빌드 시스템은 이 기록을 사람이 읽는 메타데이터로 받고 실행은 도구가 맡게 한다.</p>
+<p>대표적인 빌드 시스템은 Buildroot와 Yocto Project다. Buildroot는 Makefile과 Kconfig로 루트 파일시스템 이미지를 간단하게 만든다. Yocto Project는 레이어로 메타데이터를 나누고, 패키지 단위로 결과물을 만들고, 빌드 결과를 캐시해 재사용한다. 배울 것이 많은 대신 여러 보드와 여러 제품을 오래 유지하는 데 맞다. 이 과목은 Yocto Project를 쓴다. 다음 주부터 다룰 낱말을 미리 맞춰 둔다: 레시피는 소프트웨어 하나를 빌드하는 방법, 레이어는 레시피와 설정의 묶음, 머신은 대상 보드, 배포판(distro)은 정책, 이미지는 최종 결과물이다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>32MiB 플래시의 지움 블록이 64KiB일 때 48K짜리 SPL은 64K 파티션(오프셋 0x0), 600K짜리 U-Boot는 640K 파티션(0x10000), 8K짜리 환경 변수는 64K 파티션(0xb0000)을 차지한다.</li>
+<li>5200K 커널은 블록 82개인 5248K 파티션(0xc0000)에, 40K dtb는 64K 파티션(0x5e0000)에 놓인다. 루트 파일시스템은 0x5f0000에서 시작해 남은 26688K를 모두 쓴다.</li>
+<li>20MiB(20480K) 루트 파일시스템 이미지를 넣으면 6208K가 남는다. 28MiB(28672K) 이미지는 26688K 파티션에 들어가지 않는다.</li>
+<li>부트 체인은 ROM → spl → u-boot → kernel+dtb → rootfs다. U-Boot가 커널과 dtb를 함께 올리고, 환경 변수 파티션은 누구도 "실행"하지 않는다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-네-가지-구성-요소와-부트-체인">이론 1교시 · 네 가지 구성 요소와 부트 체인</a></li><li><a href="#이론-2교시-교차-빌드와-빌드-시스템이-필요한-이유">이론 2교시 · 교차 빌드와 빌드 시스템이 필요한 이유</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="Yocto Project와 빌드 디렉터리">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

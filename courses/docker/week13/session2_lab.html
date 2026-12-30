@@ -1,46 +1,224 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · containerd 2: shim과 task · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · containerd 2: shim과 task · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · containerd 2: shim과 task</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>containerd 2: shim과 task</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="containerd 1: 플러그인과 서비스">← 12주차</a><a href="../week14/session2_lab.html" title="runc 1: namespace와 init">14주차 →</a></nav>
+    </div>
+    <h1>containerd 2: shim과 task</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 실습: 프로세스 표로 보는 재부모화, subreaper, 종료 수거 (모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 실습: 프로세스 표로 보는 재부모화, subreaper, 종료 수거 (모형)</span>
+<span class="ln">class Table:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.procs = {1: {"name": "init", "parent": 0, "subreaper": False, "zombie": False, "status": None}}</span>
+<span class="ln"> </span>
+<span class="ln">    def spawn(self, pid, name, parent, subreaper=False):</span>
+<span class="ln">        self.procs[pid] = {"name": name, "parent": parent, "subreaper": subreaper, "zombie": False, "status": None}</span>
+<span class="ln"> </span>
+<span class="ln">    def reaper_for(self, pid):             # 고아를 넘겨받을 프로세스: 가장 가까운 subreaper 조상, 없으면 1</span>
+<span class="ln">        current = self.procs[pid]["parent"]</span>
+<span class="ln">        while current != 1 and not self.procs[current]["subreaper"]:</span>
+<span class="ln">            current = self.procs[current]["parent"]</span>
+<span class="ln">        return current</span>
+<span class="ln"> </span>
+<span class="ln">    def exit(self, pid, status):           # 종료한 프로세스는 부모가 수거할 때까지 좀비로 남는다</span>
+<span class="ln">        heir = self.reaper_for(pid)</span>
+<span class="ln">        for child in self.procs.values():</span>
+<span class="ln">            if child["parent"] == pid:</span>
+<span class="ln">                child["parent"] = heir</span>
+<span class="ln">        self.procs[pid].update(zombie=True, status=status)</span>
+<span class="ln"> </span>
+<span class="ln">    def wait(self, parent):                # wait4: 부모가 좀비 자식의 종료 상태를 가져간다</span>
+<span class="ln">        done = [(pid, p["status"]) for pid, p in self.procs.items() if p["parent"] == parent and p["zombie"]]</span>
+<span class="ln">        for pid, _ in done:</span>
+<span class="ln">            del self.procs[pid]</span>
+<span class="ln">        return done</span>
+<span class="ln"> </span>
+<span class="ln">    def show(self, title):</span>
+<span class="ln">        print(title)</span>
+<span class="ln">        for pid, p in sorted(self.procs.items()):</span>
+<span class="ln">            flags = (" subreaper" if p["subreaper"] else "") + (f" 좀비({p['status']})" if p["zombie"] else "")</span>
+<span class="ln">            print(f"  PID {pid:3} 부모 {p['parent']:3} {p['name']}{flags}")</span>
+<span class="ln"> </span>
+<span class="ln">def start_container(shim_is_subreaper):</span>
+<span class="ln">    """shim 이 runc create 를 실행하고, runc 는 init 을 남기고 끝난다."""</span>
+<span class="ln">    table = Table()</span>
+<span class="ln">    table.spawn(100, "containerd", 1)</span>
+<span class="ln">    table.spawn(200, "containerd-shim-runc-v2", 1, subreaper=shim_is_subreaper)</span>
+<span class="ln">    table.spawn(250, "runc create", 200)</span>
+<span class="ln">    table.spawn(300, "runc init", 250)     # 세 단계가 형제이므로 init 의 부모는 runc create 다</span>
+<span class="ln">    table.exit(250, 0)</span>
+<span class="ln">    events = [("runc create 종료", table.wait(200))]</span>
+<span class="ln">    return table, events</span>
+<span class="ln"> </span>
+<span class="ln">table, events = start_container(shim_is_subreaper=True)</span>
+<span class="ln">table.show("runc create 가 끝난 뒤 (shim 이 subreaper)")</span>
+<span class="ln">assert table.procs[300]["parent"] == 200 and events[0][1] == [(250, 0)]</span>
+<span class="ln"> </span>
+<span class="ln">table.procs[300]["name"] = "nginx"         # runc start: execve 는 PID 를 바꾸지 않는다</span>
+<span class="ln">table.exit(100, 0)                         # containerd 가 죽거나 재시작된다</span>
+<span class="ln">table.wait(1)</span>
+<span class="ln">print("containerd 종료 뒤 nginx 의 부모:", table.procs[300]["parent"], "· 살아 있는 PID:", sorted(table.procs))</span>
+<span class="ln">assert 100 not in table.procs and table.procs[300]["zombie"] is False</span>
+<span class="ln"> </span>
+<span class="ln">table.exit(300, 137)                       # SIGKILL 로 끝남: 128 + 9</span>
+<span class="ln">table.show("nginx 종료 직후")</span>
+<span class="ln">reaped = table.wait(200)</span>
+<span class="ln">task_exit = {"id": "web", "pid": reaped[0][0], "exit_status": reaped[0][1]}</span>
+<span class="ln">print("shim 이 수거해 발행하는 이벤트: TaskExit", task_exit)</span>
+<span class="ln">assert reaped == [(300, 137)] and 300 not in table.procs and task_exit["exit_status"] == 128 + 9</span>
+<span class="ln"> </span>
+<span class="ln">plain, _ = start_container(shim_is_subreaper=False)</span>
+<span class="ln">plain.exit(300, 1)</span>
+<span class="ln">print("subreaper 가 아니면 init 의 부모:", plain.procs[300]["parent"], "· shim 의 wait 결과:", plain.wait(200))</span>
+<span class="ln">assert plain.procs[300]["parent"] == 1 and plain.wait(200) == [] and plain.wait(1) == [(300, 1)]</span>
+<span class="ln">print("PASS runc 가 끝나면 init 은 shim(200)의 자식이 되고, 종료 코드 137 은 shim 이 수거한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">runc create 가 끝난 뒤 (shim 이 subreaper)
+  PID   1 부모   0 init
+  PID 100 부모   1 containerd
+  PID 200 부모   1 containerd-shim-runc-v2 subreaper
+  PID 300 부모 200 runc init
+containerd 종료 뒤 nginx 의 부모: 200 · 살아 있는 PID: [1, 200, 300]
+nginx 종료 직후
+  PID   1 부모   0 init
+  PID 200 부모   1 containerd-shim-runc-v2 subreaper
+  PID 300 부모 200 nginx 좀비(137)
+shim 이 수거해 발행하는 이벤트: TaskExit {'id': 'web', 'pid': 300, 'exit_status': 137}
+subreaper 가 아니면 init 의 부모: 1 · shim 의 wait 결과: []
+PASS runc 가 끝나면 init 은 shim(200)의 자식이 되고, 종료 코드 137 은 shim 이 수거한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>PID, 부모 PID, 이름의 세 칸짜리 표를 그린다. init(1), containerd(100), shim(200), <code>runc create</code>(250), <code>runc init</code>(300)을 적고, <code>runc create</code>가 끝난 뒤 300의 부모 칸을 고친다. 이어서 containerd 종료, nginx 종료를 차례로 반영한 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>의 <code>Table</code>은 프로세스 표와 세 가지 규칙(고아는 가장 가까운 subreaper 조상에게, 종료하면 좀비, 부모가 <code>wait</code>하면 사라짐)만 가진 모형이다. PID namespace, 프로세스 그룹, 시그널 전달 과정은 없고 PID는 설명용 숫자다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>docker exec</code>를 흉내 낸다. <code>start_container(True)</code> 뒤에 <code>spawn(260, "runc exec", 200)</code>, <code>spawn(310, "sh", 260)</code>을 하고 260을 종료시킨다. 310의 부모와, 그 뒤 310이 종료했을 때 shim의 <code>wait</code> 결과를 기록한다.</li>
 <li>nginx가 살아 있는 상태에서 shim(200)을 종료 상태 137로 끝내고 nginx의 부모가 누구로 바뀌는지 기록한다. 이때 종료 코드를 containerd에 알려 줄 프로세스가 남아 있는지 적는다.</li>
 <li><code>SIGTERM</code>(15번)으로 끝난 프로세스의 종료 코드를 계산하고, 5주차의 <code>docker stop</code> 유예 시간과 연결해 137과 어떻게 구별되는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>runc exec</code>가 끝나면 310의 부모는 200이 되고 shim은 <code>(260, 0)</code>을 수거한다. 310이 끝나면 <code>(310, 0)</code>을 수거하며, 이 종료는 주 프로세스가 아니므로 컨테이너 상태를 바꾸지 않는다. shim이 죽으면 nginx의 부모는 1이 된다. 프로세스는 살아 있지만 종료를 수거해 이벤트로 올려 줄 주체가 없으므로, 모형만으로는 이후 동작을 말할 수 없고 실제 환경에서 관찰해야 한다. <code>SIGTERM</code>으로 끝나면 128 + 15 = 143이다. 유예 시간 안에 스스로 끝나면 143이나 프로그램이 정한 코드가, 유예가 지나 <code>SIGKILL</code>을 맞으면 137이 남는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 시점의 프로세스 표, 과제별 출력, "컨테이너 프로세스의 부모가 runc가 아닌 이유"를 설명하는 문단을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="containerd 1: 플러그인과 서비스">← 12주차</a><a href="../week14/session2_lab.html" title="runc 1: namespace와 init">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

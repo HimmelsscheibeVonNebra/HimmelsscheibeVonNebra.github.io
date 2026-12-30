@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · MCU 구조와 메모리 맵 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="임베디드 시스템의 정의와 제약">← 1주차</a><a href="../week03/session1_theory.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">3주차 →</a></nav>
+    </div>
+    <h1>MCU 구조와 메모리 맵</h1>
+    <div class="lead"><p><strong>범위</strong> — Cortex-M 프로그래머 모델(레지스터, 동작 모드), 메모리 맵, 바이트 순서, 리셋 동작. Arm 의 Cortex-M 일반 사용자 안내서(Generic User Guide)의 해당 장</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>MCU 의 구성 요소와 Cortex-M 코어의 레지스터 구성을 설명한다.</li>
+        <li>주어진 주소가 메모리 맵의 어느 영역에 속하는지, 실제 메모리가 있는지 판정한다.</li>
+        <li>리틀 엔디언의 바이트 배치를 쓰고 리셋 직후의 SP 와 PC 값을 벡터 테이블에서 읽는다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="주소 — 0x20002000 → 해석 — SRAM 영역, RAM 은 8 KB → 결과 — RAM 끝 다음, 초기 SP 값" loading="lazy">
+      <figcaption>Cortex-M 은 4 GB 주소 공간을 용도별 영역으로 나누고, 리셋하면 벡터 테이블의 첫 두 워드에서 SP 와 PC 를 읽습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: MCU 구조와 메모리 맵" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-mcu-와-cortex-m-코어">이론 1교시 · MCU 와 Cortex-M 코어</h2>
+<p>MCU 안에는 CPU 코어, 플래시, RAM, 주변 장치가 버스로 묶여 있다. 코어는 플래시에서 명령어를 읽어 실행하고, RAM 에 변수를 두고, 주변 장치의 레지스터를 읽고 써서 핀과 바깥 세계를 다룬다. 이 과목의 예시 코어는 Arm Cortex-M 이다. 여러 제조사가 같은 코어에 서로 다른 메모리와 주변 장치를 붙여 MCU 를 만들기 때문에, 코어에 대해 배운 것은 제조사가 달라도 그대로 쓸 수 있다.</p>
+<p>Cortex-M 은 32비트 코어이고 Thumb 명령어 집합만 실행한다. 레지스터는 범용 레지스터 R0~R12, 스택 포인터 SP(R13), 링크 레지스터 LR(R14), 프로그램 카운터 PC(R15), 상태 레지스터 xPSR 이다. LR 은 함수 호출의 복귀 주소를 담는다. 스택은 높은 주소에서 낮은 주소로 자란다. 코어는 보통의 코드를 실행하는 스레드 모드와 예외(인터럽트)를 처리하는 핸들러 모드를 오간다(7주차).</p>
+<p>값을 메모리에 둘 때 Cortex-M MCU 는 보통 리틀 엔디언을 쓴다. 여러 바이트로 된 값의 가장 낮은 바이트가 가장 낮은 주소에 놓인다.</p>
+<pre><code class="language-c">uint32_t word = 0x20002000u;
+uint8_t *p = (uint8_t *)&amp;word;     /* p[0] = 0x00, p[1] = 0x20, p[2] = 0x00, p[3] = 0x20 */
+</code></pre>
+<h2 id="이론-2교시-메모리-맵과-리셋">이론 2교시 · 메모리 맵과 리셋</h2>
+<p>Cortex-M 은 4 GB 주소 공간을 용도별로 나눠 둔다. 코드, 데이터, 주변 장치가 모두 한 주소 공간에 있으므로 포인터 하나로 무엇이든 가리킬 수 있다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>주소 범위</th>
+<th>영역</th>
+<th>쓰임</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x00000000 ~ 0x1FFFFFFF</td>
+<td>Code</td>
+<td>플래시, 벡터 테이블</td>
+</tr>
+<tr>
+<td>0x20000000 ~ 0x3FFFFFFF</td>
+<td>SRAM</td>
+<td>변수, 스택</td>
+</tr>
+<tr>
+<td>0x40000000 ~ 0x5FFFFFFF</td>
+<td>Peripheral</td>
+<td>제조사의 주변 장치 레지스터</td>
+</tr>
+<tr>
+<td>0x60000000 ~ 0xDFFFFFFF</td>
+<td>External RAM, External Device</td>
+<td>외부 메모리와 장치</td>
+</tr>
+<tr>
+<td>0xE0000000 ~ 0xE00FFFFF</td>
+<td>Private Peripheral Bus</td>
+<td>코어의 장치(SysTick, NVIC, SCB)</td>
+</tr>
+</tbody>
+</table></div>
+<p>영역은 0.5 GB 씩이지만 실제 MCU 는 그 일부만 채운다. 플래시가 64 KB 이면 Code 영역의 앞 64 KB 에만 메모리가 있다. 메모리가 없는 주소를 읽거나 쓰면 버스 폴트가 난다(15주차). Private Peripheral Bus 의 레지스터는 코어가 정한 것이어서 주소가 모든 Cortex-M 에서 같다. SysTick 제어 레지스터는 0xE000E010 에 있다.</p>
+<pre><code class="language-c">extern uint32_t _estack;                       /* 링커 스크립트가 정하는 RAM 의 끝 */
+__attribute__((section(&quot;.isr_vector&quot;)))
+void (* const vector_table[])(void) = {
+    (void (*)(void))&amp;_estack,                  /* 벡터 0: 초기 SP */
+    Reset_Handler,                             /* 벡터 1: 리셋 핸들러 */
+    /* NMI, HardFault, … */
+};
+</code></pre>
+<p>리셋하면 코어는 벡터 테이블의 첫 워드를 SP 에, 둘째 워드를 PC 에 넣고 실행을 시작한다. 벡터에 적힌 주소의 비트 0 은 Thumb 상태를 뜻하는 1 이고 실제 실행 주소는 그 비트를 뺀 값이다. 실습의 교육용 MCU 는 플래시 64 KB 를 0x00000000 에, RAM 8 KB 를 0x20000000 에 둔 가상의 부품이다. 실제 MCU 는 플래시의 주소가 제조사마다 다르고, 모형은 주변 장치 영역에 레지스터가 실제로 있는지는 판정하지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>주소 0x00000004 와 0x0000FFFF 는 Code 영역이고 64 KB 플래시 안에 있다. 0x00010000 은 Code 영역이지만 플래시가 끝난 다음이라 메모리가 없다.</li>
+<li>0x20001FFC 는 8 KB RAM 의 마지막 워드다. 0x20002000 은 SRAM 영역이지만 RAM 의 끝 바로 다음 주소여서 메모리가 없다. 스택이 아래로 자라므로 이 값이 초기 SP 가 된다.</li>
+<li>0x40000000 은 Peripheral 영역, 0xE000E010 은 Private Peripheral Bus 영역이다.</li>
+<li>플래시의 처음 8바이트가 <code>00 20 00 20 C1 00 00 00</code> 이면 리틀 엔디언으로 읽어 벡터 0 은 0x20002000, 벡터 1 은 0x000000C1 이다. 리셋 직후 SP = 0x20002000, PC = 0x000000C0, Thumb 비트 = 1 이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-mcu-와-cortex-m-코어">이론 1교시 · MCU 와 Cortex-M 코어</a></li><li><a href="#이론-2교시-메모리-맵과-리셋">이론 2교시 · 메모리 맵과 리셋</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="임베디드 시스템의 정의와 제약">← 1주차</a><a href="../week03/session1_theory.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

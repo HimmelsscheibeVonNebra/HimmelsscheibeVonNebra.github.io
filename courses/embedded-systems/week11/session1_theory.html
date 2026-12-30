@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · SPI 와 I2C · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>SPI 와 I2C</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="UART">← 10주차</a><a href="../week12/session1_theory.html" title="고정소수점, volatile 과 const, 링 버퍼">12주차 →</a></nav>
+    </div>
+    <h1>SPI 와 I2C</h1>
+    <div class="lead"><p><strong>범위</strong> — 동기식 직렬 버스. SPI 의 신호 네 가닥과 모드(CPOL, CPHA), I2C 의 오픈 드레인 버스, START·STOP, 주소와 ACK. I2C 는 NXP 의 I2C-bus 규격 문서(UM10204)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>SPI 전송을 시프트 레지스터의 교환으로 설명하고 클록마다의 레지스터 값을 추적한다.</li>
+        <li>I2C 쓰기 트랜잭션을 START 부터 STOP 까지 바이트와 ACK 단위로 쓴다.</li>
+        <li>선의 수, 속도, 장치 수, 오류 확인 방법을 기준으로 UART, SPI, I2C 를 비교해 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="SPI — 0xA5 와 0x3C, 8 클록 → I2C — 주소 0x48 쓰기는 0x90 → 결과 — 맞교환, S 90 A 01 A 60 A P" loading="lazy">
+      <figcaption>SPI 는 클록마다 양쪽이 한 비트씩 맞바꾸고, I2C 는 두 선 위에서 주소로 상대를 고르고 바이트마다 ACK 로 확인합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SPI 와 I2C" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-spi">이론 1교시 · SPI</h2>
+<p>SPI 는 마스터가 클록을 내는 동기식 버스다. 신호는 클록 SCLK, 마스터에서 슬레이브로 가는 MOSI, 슬레이브에서 마스터로 오는 MISO, 슬레이브를 고르는 CS(칩 선택, 보통 0 일 때 선택) 넷이다. 슬레이브마다 CS 선이 하나씩 필요하다. 클록을 함께 보내므로 양쪽의 속도를 맞출 필요가 없고 수 MHz 이상으로 빠르다.</p>
+<p>마스터와 슬레이브에는 시프트 레지스터가 하나씩 있고 둘이 고리처럼 이어져 있다. 클록 한 번에 마스터는 한 비트를 MOSI 로 내보내고 동시에 MISO 에서 한 비트를 받는다. 여덟 번의 클록이 지나면 두 레지스터의 내용이 맞바뀐다. 보내기만 하거나 받기만 하는 전송은 없다. 읽기만 필요하면 아무 값(더미 바이트)을 보내고, 쓰기만 필요하면 받은 값을 버린다.</p>
+<pre><code class="language-c">uint8_t spi_transfer(uint8_t out)
+{
+    while (!(SPI1-&gt;SR &amp; SPI_SR_TXE)) { }
+    SPI1-&gt;DR = out;                           /* 쓰면 8 클록이 나간다 */
+    while (!(SPI1-&gt;SR &amp; SPI_SR_RXNE)) { }
+    return (uint8_t)SPI1-&gt;DR;                 /* 그동안 들어온 바이트 */
+}
+cs_low();                                     /* 전송 시작: 슬레이브 선택 */
+spi_transfer(CMD_READ_ID);                    /* 명령 바이트 (장치의 데이터시트가 정한다) */
+uint8_t id = spi_transfer(0x00);              /* 더미를 보내며 응답을 받는다 */
+cs_high();
+</code></pre>
+<p>클록의 쉬는 값(CPOL)과 데이터를 읽는 에지(CPHA)에 따라 모드가 넷이다. 모드 0(CPOL 0, CPHA 0)과 모드 3(1, 1)은 상승 에지에서, 모드 1(0, 1)과 모드 2(1, 0)는 하강 에지에서 읽는다. 마스터와 슬레이브의 모드와 비트 순서(대개 최상위 비트 먼저)가 같아야 한다. SPI 에는 주소도 ACK 도 없어서, 슬레이브가 없어도 마스터는 알지 못한다. <code>SPI1</code> 과 레지스터 이름은 교육용 MCU 의 가상 장치다.</p>
+<h2 id="이론-2교시-i2c">이론 2교시 · I2C</h2>
+<p>I2C 는 데이터 SDA 와 클록 SCL 두 선에 여러 장치를 함께 단다. 두 선은 오픈 드레인이고 풀업 저항으로 1 을 만든다. 어느 장치든 0 을 내면 선은 0 이 된다(wired-AND). 그래서 두 장치가 동시에 구동해도 충돌로 망가지지 않는다. 표준 모드(Standard-mode)는 100 kHz, 패스트 모드(Fast-mode)는 400 kHz 다.</p>
+<p>SDA 는 SCL 이 0 인 동안에만 바뀐다. 예외가 둘 있다. SCL 이 1 인 동안 SDA 가 1 에서 0 으로 떨어지면 START, 0 에서 1 로 올라가면 STOP 이다. 마스터는 START 뒤에 7비트 주소와 방향 비트(0 은 쓰기, 1 은 읽기)를 한 바이트로 보낸다. 바이트는 최상위 비트부터 나가고, 바이트마다 아홉 번째 클록에서 받은 쪽이 SDA 를 0 으로 당겨 ACK 를 낸다. 아무도 당기지 않으면 선이 1 로 남아 NACK 가 된다. 주소에 응답하는 장치가 없다는 것을 마스터가 알 수 있다.</p>
+<pre><code class="language-c">i2c_start();
+if (!i2c_write_byte((0x48u &lt;&lt; 1) | 0u)) {         /* 주소 0x48 + 쓰기 = 0x90, ACK 이면 참 */
+    i2c_stop();  return -1;                       /* NACK: 장치가 없다 */
+}
+i2c_write_byte(reg);  i2c_write_byte(value);      /* 바이트마다 ACK 를 확인한다 */
+i2c_stop();
+</code></pre>
+<p><code>i2c_start()</code> 같은 함수는 MCU 의 I2C 장치를 감싼 가상의 드라이버 함수다. 레지스터를 읽을 때는 쓰기 방향으로 레지스터 번호를 보낸 뒤 STOP 없이 START 를 다시 내고(반복 START) 읽기 방향의 주소를 보낸다. 읽는 동안에는 마스터가 ACK 를 내고, 마지막 바이트에 NACK 를 내어 끝을 알린다. 슬레이브는 준비가 안 됐을 때 SCL 을 0 으로 붙잡아 마스터를 기다리게 할 수 있다(클록 스트레칭). 실습 모형은 비트 단위의 SPI 교환과 바이트 단위의 I2C 흐름만 다룬다. 선의 전기적 상승 시간, 클록 스트레칭, 버스 중재는 흉내 내지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>마스터에 0xA5(1010 0101), 슬레이브에 0x3C(0011 1100)가 있다. 첫 클록에 MOSI = 1, MISO = 0 이 오가고 마스터 레지스터는 0100 1010, 슬레이브 레지스터는 0111 1001 이 된다.</li>
+<li>8 클록 뒤 마스터는 0x3C, 슬레이브는 0xA5 를 갖는다.</li>
+<li>I2C 주소 0x48 의 주소 바이트는 쓰기 0x90, 읽기 0x91 이다. 0x48 에 0x01, 0x60 을 쓰는 트랜잭션은 <code>S 90 A 01 A 60 A P</code> 다. 세 바이트에 클록이 27개 들고 100 kHz 에서 270 us 다.</li>
+<li>장치가 없는 주소 0x50 에 쓰면 <code>S A0 N P</code> 로 끝나고 데이터는 한 바이트도 나가지 않는다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-spi">이론 1교시 · SPI</a></li><li><a href="#이론-2교시-i2c">이론 2교시 · I2C</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="UART">← 10주차</a><a href="../week12/session1_theory.html" title="고정소수점, volatile 과 const, 링 버퍼">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

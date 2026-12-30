@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 파일 시스템 · 배치와 아이노드 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 파일 시스템 · 배치와 아이노드 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 파일 시스템 · 배치와 아이노드</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 파일과 디렉터리, 디스크 배치, 아이노드, 다단계 색인, 링크</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="경로 — /home/a.txt · 디렉터리 탐색 — 아이노드 2 → 3 → 4 · 아이노드 4 — 직접 8~11, 간접 12"><figcaption>이름은 디렉터리에서 아이노드 번호로 바뀌고, 아이노드가 파일의 블록 위치를 알려 줍니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>파일 시스템이 디스크를 슈퍼블록, 비트맵, 아이노드 표, 데이터 블록으로 나누는 이유를 설명한다.</li>
-<li>경로 이름이 아이노드 번호로 바뀌는 과정과 하드 링크·심볼릭 링크의 차이를 설명한다.</li>
-<li>직접·간접 포인터 구성에서 최대 파일 크기와 필요한 블록 수를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 파일, 디렉터리, 아이노드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="입출력 장치와 디스크 스케줄링">← 13주차</a><a href="../week15/session1_theory.html" title="충돌 일관성과 저널링">15주차 →</a></nav>
+    </div>
+    <h1>파일 시스템 · 배치와 아이노드</h1>
+    <div class="lead"><p><strong>범위</strong> — 파일과 디렉터리, 디스크 배치, 아이노드, 다단계 색인, 링크</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>파일 시스템이 디스크를 슈퍼블록, 비트맵, 아이노드 표, 데이터 블록으로 나누는 이유를 설명한다.</li>
+        <li>경로 이름이 아이노드 번호로 바뀌는 과정과 하드 링크·심볼릭 링크의 차이를 설명한다.</li>
+        <li>직접·간접 포인터 구성에서 최대 파일 크기와 필요한 블록 수를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="경로 — /home/a.txt → 디렉터리 탐색 — 아이노드 2 → 3 → 4 → 아이노드 4 — 직접 8~11, 간접 12" loading="lazy">
+      <figcaption>이름은 디렉터리에서 아이노드 번호로 바뀌고, 아이노드가 파일의 블록 위치를 알려 줍니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 파일 시스템 · 배치와 아이노드" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-파일-디렉터리-아이노드">이론 1교시 · 파일, 디렉터리, 아이노드</h2>
 <p>파일 시스템은 블록 번호로만 읽고 쓸 수 있는 디스크 위에 <strong>파일</strong>(이름 없는 바이트열과 그 속성)과 <strong>디렉터리</strong>(이름을 파일에 대응시키는 표)를 만든다. 유닉스 계열에서 파일의 실체는 <strong>아이노드</strong>다. 아이노드에는 종류, 크기, 소유자와 권한, 시각, 링크 수, 데이터 블록의 위치가 들어 있고 이름은 들어 있지 않다. 이름은 디렉터리가 갖는다. 디렉터리는 (이름, 아이노드 번호) 쌍의 목록을 내용으로 하는 파일이다.</p>
 <p><code>/home/a.txt</code> 를 열면 커널은 루트 디렉터리의 아이노드에서 시작해, 그 내용에서 <code>home</code> 의 아이노드 번호를 찾고, 다시 그 디렉터리에서 <code>a.txt</code> 의 번호를 찾는다. 경로의 요소마다 아이노드 하나와 디렉터리 블록을 읽어야 하므로 커널은 최근 결과를 캐시에 둔다.</p>
 <p><strong>하드 링크</strong>는 같은 아이노드를 가리키는 디렉터리 항목을 하나 더 만드는 것이다. 아이노드의 링크 수가 1 늘고, 어느 이름이 원본인지 구별이 없다. <code>unlink</code> 는 이름 하나를 지우고 링크 수를 1 줄이며, 링크 수가 0이 되고 열어 둔 프로세스도 없을 때 블록과 아이노드를 반납한다. <strong>심볼릭 링크</strong>는 대상의 경로를 내용으로 담은 별개의 파일이어서 대상이 사라지면 끊어진다.</p>
-<h2>이론 2교시 · 디스크 배치와 색인</h2>
+<h2 id="이론-2교시-디스크-배치와-색인">이론 2교시 · 디스크 배치와 색인</h2>
 <p>단순한 파일 시스템은 디스크를 다음처럼 나눈다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -53,14 +103,33 @@
 </table></div>
 <p>아이노드는 크기가 고정이므로 큰 파일의 블록 위치를 모두 담을 수 없다. 그래서 <strong>직접 포인터</strong> 몇 개와, 포인터만 가득 든 블록을 가리키는 <strong>간접 포인터</strong>를 둔다. 작은 파일은 직접 포인터만으로 빠르게 접근하고, 큰 파일만 간접 블록을 거친다. 블록이 B 바이트, 포인터가 4바이트이면 간접 블록 하나가 B/4 개의 블록을 가리킨다. 이중 간접은 그 제곱이다. 연속한 블록의 시작과 길이를 기록하는 익스텐트 방식을 쓰는 파일 시스템도 많다.</p>
 <p>실습 모형은 블록 1024바이트, 직접 포인터 4개, 단일 간접 포인터 1개를 쓴다. 디렉터리 항목을 데이터 블록이 아니라 아이노드 객체 안에 두고, 디렉터리에는 블록을 할당하지 않는다. 실제 구현은 Linux 0.11 소스 분석의 "파일 시스템: inode와 경로 탐색" 회차와 MINIX Lab 의 "MINIX 파일 시스템(MFS)" 장에서, 사용자 프로그램 쪽은 시스템 프로그래밍의 "리눅스 파일 시스템" 주차에서 본다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>루트의 아이노드가 2번일 때 <code>/home</code> 을 만들면 3번, <code>/home/a.txt</code> 를 만들면 4번이 배정된다. <code>/home/a.txt</code> 의 경로 탐색은 아이노드 2, 3, 4 세 개를 읽는다.</li>
 <li>6000바이트를 쓰면 데이터 블록이 6개 필요하다. 직접 포인터가 블록 8~11을 가리키고, 12번이 간접 블록이 되어 그 안의 포인터가 13, 14를 가리킨다. 모두 7블록을 쓰므로 빈 블록은 56에서 49로 줄어든다.</li>
 <li><code>b.txt</code> 로 하드 링크를 만들고 <code>a.txt</code> 를 지우면 링크 수는 1이고 빈 블록은 49 그대로다. <code>b.txt</code> 까지 지우면 링크 수가 0이 되어 빈 블록이 56으로 돌아온다.</li>
 <li>최대 파일 크기는 (4 + 256) × 1024 = 266240바이트다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-파일-디렉터리-아이노드">이론 1교시 · 파일, 디렉터리, 아이노드</a></li><li><a href="#이론-2교시-디스크-배치와-색인">이론 2교시 · 디스크 배치와 색인</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="입출력 장치와 디스크 스케줄링">← 13주차</a><a href="../week15/session1_theory.html" title="충돌 일관성과 저널링">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

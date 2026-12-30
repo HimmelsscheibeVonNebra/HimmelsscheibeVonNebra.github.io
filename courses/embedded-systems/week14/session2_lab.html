@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 저전력 모드와 배터리 예산 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">← 13주차</a><a href="../week15/session2_lab.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">15주차 →</a></nav>
+    </div>
+    <h1>저전력 모드와 배터리 예산</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차: 저전력 모드와 배터리 예산 — 평균 전류와 수명을 계산한다 (전류 값은 가상의 교육용 MCU)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">48줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차: 저전력 모드와 배터리 예산 — 평균 전류와 수명을 계산한다 (전류 값은 가상의 교육용 MCU)</span>
+<span class="ln">BATTERY_MAH = 220          # 배터리 용량</span>
+<span class="ln">USABLE = 0.8               # 실제로 꺼내 쓸 수 있는 비율</span>
+<span class="ln"># 주기마다 하는 일: (이름, 전류 mA, 시간 ms)</span>
+<span class="ln">ACTIVE = [("측정", 12.0, 20), ("무선 송신", 25.0, 5)]</span>
+<span class="ln"># 나머지 시간에 머무는 모드: (이름, 전류 mA, 깨어나는 시간 us)</span>
+<span class="ln">MODES = [("Run 유지", 12.0, 0), ("Sleep", 2.0, 5), ("Stop", 0.005, 100), ("Standby", 0.001, 5000)]</span>
+<span class="ln">PERIOD_S = 10              # 깨어나는 주기</span>
+<span class="ln">PERIODS = [1, 10, 60, 600]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def average_ma(period_s, idle_ma):</span>
+<span class="ln">    """평균 전류 = (각 구간의 전류 * 시간)의 합 / 주기."""</span>
+<span class="ln">    period_ms = period_s * 1000</span>
+<span class="ln">    active_ms = sum(ms for _, _, ms in ACTIVE)</span>
+<span class="ln">    charge = sum(ma * ms for _, ma, ms in ACTIVE) + idle_ma * (period_ms - active_ms)   # mA * ms</span>
+<span class="ln">    return charge / period_ms</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def life_hours(avg_ma):</span>
+<span class="ln">    return BATTERY_MAH * USABLE / avg_ma</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">active_ms = sum(ms for _, _, ms in ACTIVE)</span>
+<span class="ln">active_charge = sum(ma * ms for _, ma, ms in ACTIVE) / 1000          # mA * s</span>
+<span class="ln">print(f"주기 {PERIOD_S} s 중 활동 {active_ms} ms (듀티 {active_ms / (PERIOD_S * 1000):.2%}), 활동 전하 {active_charge:.3f} mA*s")</span>
+<span class="ln">print("쉬는 모드   전류(mA)  깨어남(us)  평균 전류(mA)  수명(시간)   수명(일)")</span>
+<span class="ln">life = {}</span>
+<span class="ln">for name, idle_ma, wake_us in MODES:</span>
+<span class="ln">    avg = average_ma(PERIOD_S, idle_ma)</span>
+<span class="ln">    life[name] = life_hours(avg)</span>
+<span class="ln">    print(f"{name:&lt;9} {idle_ma:&gt;8.3f} {wake_us:&gt;9} {avg:&gt;13.5f} {life[name]:&gt;11.1f} {life[name] / 24:&gt;9.1f}")</span>
+<span class="ln">stop_ma = dict((n, ma) for n, ma, _ in MODES)["Stop"]</span>
+<span class="ln">avg_stop = average_ma(PERIOD_S, stop_ma)</span>
+<span class="ln">share = stop_ma * (PERIOD_S * 1000 - active_ms) / 1000 / (avg_stop * PERIOD_S)</span>
+<span class="ln">print(f"Stop 모드: 평균 {avg_stop * 1000:.2f} uA 중 쉬는 구간의 몫 {share:.1%}")</span>
+<span class="ln">print("주기(s)  평균 전류(uA)  수명(일)   (Stop 모드)")</span>
+<span class="ln">days = {}</span>
+<span class="ln">for p in PERIODS:</span>
+<span class="ln">    days[p] = life_hours(average_ma(p, stop_ma)) / 24</span>
+<span class="ln">    print(f"{p:&gt;6} {average_ma(p, stop_ma) * 1000:&gt;13.2f} {days[p]:&gt;9.1f}")</span>
+<span class="ln">floor_days = life_hours(stop_ma) / 24</span>
+<span class="ln">print(f"한 번도 깨어나지 않을 때의 상한: {floor_days:.0f} 일 (Stop 전류 {stop_ma * 1000:.0f} uA 만 흐른다)")</span>
+<span class="ln"> </span>
+<span class="ln">assert abs(active_charge - 0.365) &lt; 1e-9 and abs(avg_stop - 0.0414875) &lt; 1e-9</span>
+<span class="ln">assert round(life["Run 유지"], 1) == 14.7 and round(life["Sleep"], 1) == 86.6</span>
+<span class="ln">assert round(life["Stop"] / 24, 1) == 176.8 and round(days[1], 1) == 19.8 and round(days[600], 1) == 1307.6</span>
+<span class="ln">print("PASS 10 s 주기에서 평균 전류 41.49 uA, 수명은 Run 유지 14.7 시간 → Stop 모드 176.8 일")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">주기 10 s 중 활동 25 ms (듀티 0.25%), 활동 전하 0.365 mA*s
+쉬는 모드   전류(mA)  깨어남(us)  평균 전류(mA)  수명(시간)   수명(일)
+Run 유지      12.000         0      12.00650        14.7       0.6
+Sleep        2.000         5       2.03150        86.6       3.6
+Stop         0.005       100       0.04149      4242.2     176.8
+Standby      0.001      5000       0.03750      4693.6     195.6
+Stop 모드: 평균 41.49 uA 중 쉬는 구간의 몫 12.0%
+주기(s)  평균 전류(uA)  수명(일)   (Stop 모드)
+     1        369.88      19.8
+    10         41.49     176.8
+    60         11.08     661.8
+   600          5.61    1307.6
+한 번도 깨어나지 않을 때의 상한: 1467 일 (Stop 전류 5 uA 만 흐른다)
+PASS 10 s 주기에서 평균 전류 41.49 uA, 수명은 Run 유지 14.7 시간 → Stop 모드 176.8 일</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>10 s 주기에서 활동 구간의 전하(mA·ms)를 구하고, 쉬는 모드가 Stop 일 때의 평균 전류와 수명을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 모드별 표와 주기별 표를 대조한다. 전류 값은 가상의 것이고, 깨어나는 시간 열은 기본 계산에 쓰이지 않는다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>ACTIVE</code> 에서 무선 송신을 빼고(측정만 한다) Stop 모드의 평균 전류와 수명을 기록한다. 송신이 수명에서 차지하는 몫을 계산한다.</li>
+<li>Standby 는 깨어날 때 Run 전류로 5 ms 를 더 쓴다고 보고 <code>ACTIVE</code> 에 <code>("깨어남", 12.0, 5)</code> 를 넣어 Standby 의 수명을 구한다. 깨어나는 비용이 없는 기본 실행의 Stop 수명과 비교해 10 s 주기에서 어느 모드가 나은지 판단한다.</li>
+<li><code>BATTERY_MAH</code> 를 1000 으로 바꿔 주기별 수명을 기록하고, 600 s 주기의 결과를 그대로 믿기 어려운 이유를 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 Stop 모드의 평균 전류는 41.49 uA, 수명은 176.8 일이다. 송신을 빼면 평균 28.99 uA, 수명 253.0 일이 된다. 5 ms 의 송신이 수명의 30 % 가량을 쓰고 있었다. 깨어나는 비용 5 ms 를 넣으면 Standby 의 평균 전류는 43.50 uA, 수명은 168.6 일로, 비용이 거의 없는 Stop 의 176.8 일보다 짧다. 잠든 전류가 1 uA 로 더 작아도 깨어날 때 쓰는 60 mA·ms 가 10 s 동안 아낀 40 mA·ms 보다 크기 때문이다. 주기가 길어질수록 Standby 가 유리해진다. 1000 mAh 배터리에서 주기별 수명은 90.1, 803.5, 3008.1, 5943.8 일이다. 5943.8 일은 16 년이 넘는데, 그 기간이면 배터리의 자기 방전과 부품의 누설 전류가 계산에 넣은 전류보다 커진다. 평균 전류가 작아질수록 모형에 넣지 않은 항이 결과를 정한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2의 계산과 판단, 과제 3의 표와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">← 13주차</a><a href="../week15/session2_lab.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

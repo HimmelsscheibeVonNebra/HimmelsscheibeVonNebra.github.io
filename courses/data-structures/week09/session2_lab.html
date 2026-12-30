@@ -1,47 +1,222 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 이진 탐색 트리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 이진 탐색 트리 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 이진 탐색 트리</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>이진 탐색 트리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간고사">← 8주차</a><a href="../week10/session2_lab.html" title="균형 트리와 B+ 트리">10주차 →</a></nav>
+    </div>
+    <h1>이진 탐색 트리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 이진 탐색 트리의 탐색·삽입·삭제와 높이 실험</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 이진 탐색 트리의 탐색·삽입·삭제와 높이 실험</span>
+<span class="ln">from functools import reduce</span>
+<span class="ln">KEYS = [8, 3, 10, 1, 6]             # 넣는 순서</span>
+<span class="ln">COUNT = 1023                        # 높이 실험에 쓰는 키 수 (1 ~ COUNT)</span>
+<span class="ln"> </span>
+<span class="ln">class Node:</span>
+<span class="ln">    def __init__(self, key):</span>
+<span class="ln">        self.key, self.left, self.right = key, None, None</span>
+<span class="ln"> </span>
+<span class="ln">def bst_insert(root, key):          # 탐색이 실패한 자리에 단다 (반복문 버전)</span>
+<span class="ln">    if root is None:</span>
+<span class="ln">        return Node(key)</span>
+<span class="ln">    cur = root</span>
+<span class="ln">    while True:</span>
+<span class="ln">        side = "left" if key &lt; cur.key else "right"</span>
+<span class="ln">        if getattr(cur, side) is None:</span>
+<span class="ln">            setattr(cur, side, Node(key))</span>
+<span class="ln">            return root</span>
+<span class="ln">        cur = getattr(cur, side)</span>
+<span class="ln"> </span>
+<span class="ln">def bst_find(root, key):            # (찾았는가, 비교한 노드 수)</span>
+<span class="ln">    cur, count = root, 0</span>
+<span class="ln">    while cur is not None:</span>
+<span class="ln">        count += 1</span>
+<span class="ln">        if key == cur.key:</span>
+<span class="ln">            return True, count</span>
+<span class="ln">        cur = cur.left if key &lt; cur.key else cur.right</span>
+<span class="ln">    return False, count</span>
+<span class="ln"> </span>
+<span class="ln">def bst_min(root):                  # 왼쪽 끝까지 내려간다</span>
+<span class="ln">    while root.left is not None:</span>
+<span class="ln">        root = root.left</span>
+<span class="ln">    return root.key</span>
+<span class="ln">def bst_inorder(root):              # 중위 순회하면 정렬 순서로 나온다</span>
+<span class="ln">    return [] if root is None else bst_inorder(root.left) + [root.key] + bst_inorder(root.right)</span>
+<span class="ln"> </span>
+<span class="ln">def bst_erase(root, key):           # 새 루트를 돌려주고, 호출한 쪽이 다시 연결한다</span>
+<span class="ln">    if root is None:</span>
+<span class="ln">        return None</span>
+<span class="ln">    if key &lt; root.key:</span>
+<span class="ln">        root.left = bst_erase(root.left, key)</span>
+<span class="ln">    elif key &gt; root.key:</span>
+<span class="ln">        root.right = bst_erase(root.right, key)</span>
+<span class="ln">    elif root.left is None or root.right is None:       # 자식이 없거나 하나</span>
+<span class="ln">        return root.left or root.right</span>
+<span class="ln">    else:                                               # 자식이 둘: 오른쪽의 최솟값으로 대체</span>
+<span class="ln">        root.key = bst_min(root.right)</span>
+<span class="ln">        root.right = bst_erase(root.right, root.key)</span>
+<span class="ln">    return root</span>
+<span class="ln"> </span>
+<span class="ln">def bst_height(root):               # 간선 수. 한 층씩 내려가며 센다</span>
+<span class="ln">    level, h = [root] if root else [], -1</span>
+<span class="ln">    while level:</span>
+<span class="ln">        level, h = [c for n in level for c in (n.left, n.right) if c], h + 1</span>
+<span class="ln">    return h</span>
+<span class="ln"> </span>
+<span class="ln">root = reduce(bst_insert, KEYS, None)                   # 빈 트리에 차례로 넣는다</span>
+<span class="ln">print(f"{KEYS} 삽입 -&gt; 중위 순회 {bst_inorder(root)}, 최솟값 {bst_min(root)}, 높이 {bst_height(root)}")</span>
+<span class="ln">print(f"6 탐색 {bst_find(root, 6)}, 7 탐색 {bst_find(root, 7)}")</span>
+<span class="ln">assert bst_inorder(root) == sorted(KEYS) and bst_find(root, 6) == (True, 3) and bst_find(root, 7) == (False, 3)</span>
+<span class="ln">for step, key in (("잎 1 삭제", 1), ("자식 하나인 3 삭제", 3), ("11 삽입", 11), ("자식 둘인 루트 8 삭제", 8)):</span>
+<span class="ln">    root = bst_insert(root, key) if "삽입" in step else bst_erase(root, key)</span>
+<span class="ln">    print(f"  {step} -&gt; 루트 {root.key}, 중위 {bst_inorder(root)}")</span>
+<span class="ln">assert (root.key, root.left.key, root.right.key) == (10, 6, 11)</span>
+<span class="ln">ordered = list(range(1, COUNT + 1))</span>
+<span class="ln">mixed = [(k * 389) % (COUNT + 1) for k in ordered]      # 389 는 홀수이므로 1 ~ 1023 을 뒤섞은 순열이 된다</span>
+<span class="ln">h_sorted, h_mixed = bst_height(reduce(bst_insert, ordered, None)), bst_height(reduce(bst_insert, mixed, None))</span>
+<span class="ln">print(f"키 {COUNT}개: 정렬된 순서로 넣으면 높이 {h_sorted}, 섞어서 넣으면 높이 {h_mixed}, 가능한 최소 {COUNT.bit_length() - 1}")</span>
+<span class="ln">assert sorted(mixed) == ordered and h_sorted == COUNT - 1 and COUNT.bit_length() - 1 &lt;= h_mixed &lt; h_sorted</span>
+<span class="ln">print(f"PASS 탐색 비교 3번, 삭제 후 루트 10, 높이 {h_sorted} 대 {h_mixed}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[8, 3, 10, 1, 6] 삽입 -&gt; 중위 순회 [1, 3, 6, 8, 10], 최솟값 1, 높이 2
+6 탐색 (True, 3), 7 탐색 (False, 3)
+  잎 1 삭제 -&gt; 루트 8, 중위 [3, 6, 8, 10]
+  자식 하나인 3 삭제 -&gt; 루트 8, 중위 [6, 8, 10]
+  11 삽입 -&gt; 루트 8, 중위 [6, 8, 10, 11]
+  자식 둘인 루트 8 삭제 -&gt; 루트 10, 중위 [6, 10, 11]
+키 1023개: 정렬된 순서로 넣으면 높이 1022, 섞어서 넣으면 높이 15, 가능한 최소 9
+PASS 탐색 비교 3번, 삭제 후 루트 10, 높이 1022 대 15</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>빈 트리에 8, 3, 10, 1, 6을 넣은 모양을 종이에 그린다. 이어서 1 삭제, 3 삭제, 11 삽입, 8 삭제를 차례로 적용한 트리를 한 장씩 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 단계별 루트와 중위 순회를 그림과 비교한다. <code>bst_erase</code>의 세 갈래가 이론의 세 경우와 어떻게 대응하는지, <code>root.left = bst_erase(root.left, key)</code>가 왜 결과를 다시 받아 넣는지 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>KEYS</code>를 <code>[1, 3, 6, 8, 10]</code>으로 바꿔 트리의 높이와 10을 찾는 비교 횟수를 구한다. 어느 <code>assert</code>가 실패하는지 확인한 뒤 두 <code>assert</code>를 주석으로 막고 삭제 단계의 출력을 기록한다. 같은 키인데 결과가 다른 이유를 적는다.</li>
 <li><code>KEYS</code>를 원래대로 돌린 뒤, 파일 끝에서 새 트리를 만들어 다른 삭제 없이 루트 8을 바로 지운다. 새 루트와 중위 순회를 출력하고, 후속자가 어느 경우로 지워졌는지 적는다.</li>
 <li><code>COUNT</code>를 511로 바꿔 두 높이와 가능한 최소 높이를 기록한다. 1,023개일 때와 비교해 정렬된 순서의 높이와 섞은 순서의 높이가 각각 어떻게 변했는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>정렬된 순서 <code>[1, 3, 6, 8, 10]</code>으로 넣으면 오른쪽으로만 이어져 높이 4가 되고, 10을 찾는 데 5번 비교한다. 원래 순서에서는 높이 2였다. 7을 찾는 비교도 4번으로 늘어 첫 <code>assert</code>부터 실패한다. <code>assert</code>를 막고 보면 삭제 단계의 루트는 3, 6, 6, 6으로, 원래의 8, 8, 8, 10과 다르다.</p>
 <p>원래 트리에서 루트 8을 바로 지우면 후속자는 오른쪽 부분 트리의 최솟값 10이다. 10은 자식이 없으므로 첫째 경우로 지워지고, 루트 10, 중위 순회 1 3 6 10이 된다. 오른쪽 부분 트리는 비게 된다.</p>
 <p>키 511개에서는 정렬된 순서의 높이가 510, 섞은 순서가 17, 최소가 8이다. 1,023개에서는 1,022, 15, 9였다. 정렬된 순서의 높이는 키 수에 비례하고, 섞은 순서의 높이는 키 수가 두 배가 되어도 거의 변하지 않는다. 섞은 순서의 높이는 순서에 따라 조금씩 달라서 키가 적은 쪽이 더 높게 나올 수도 있다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>단계별 트리 그림, 세 과제의 실행 결과와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간고사">← 8주차</a><a href="../week10/session2_lab.html" title="균형 트리와 B+ 트리">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

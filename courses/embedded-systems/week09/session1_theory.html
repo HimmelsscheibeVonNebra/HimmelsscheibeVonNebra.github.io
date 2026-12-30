@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · ADC 와 DAC: 샘플링과 양자화 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 정리">← 8주차</a><a href="../week10/session1_theory.html" title="UART">10주차 →</a></nav>
+    </div>
+    <h1>ADC 와 DAC: 샘플링과 양자화</h1>
+    <div class="lead"><p><strong>범위</strong> — 아날로그-디지털 변환(분해능, 기준 전압, 양자화 오차), 샘플링 정리와 에일리어싱, 센서 값 환산, 디지털-아날로그 변환</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>분해능과 기준 전압에서 1 LSB 의 크기를 구하고 전압과 코드를 서로 환산한다.</li>
+        <li>샘플링 주파수와 신호 주파수의 관계에서 에일리어싱이 생기는 조건과 보이는 주파수를 계산한다.</li>
+        <li>ADC 코드를 정수 연산만으로 물리량으로 바꾸는 코드를 쓴다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 0.75 V (온도 25 도) → 변환 — 12비트, VREF 3.3 V → 결과 — 코드 930, 24.93 도" loading="lazy">
+      <figcaption>ADC 는 전압을 2의 N 제곱 단계 중 하나로 바꾸므로, 한 단계의 크기만큼 값을 잃고 샘플링 주파수의 절반보다 빠른 신호는 구별하지 못합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: ADC 와 DAC: 샘플링과 양자화" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-양자화">이론 1교시 · 양자화</h2>
+<p>센서는 온도, 빛, 압력을 전압으로 바꾼다. ADC 는 그 전압을 정수로 바꾼다. N 비트 ADC 는 0 V 에서 기준 전압 VREF 까지를 2^N 단계로 나누고, 입력이 어느 단계에 속하는지를 코드로 낸다.</p>
+<p>코드 = floor(Vin / VREF × 2^N),  1 LSB = VREF / 2^N</p>
+<p>12비트에 VREF 가 3.3 V 이면 4096 단계이고 1 LSB 는 약 0.806 mV 다. 한 단계 안의 전압은 구별되지 않으므로 최대 1 LSB 의 정보를 잃는다. 이것이 양자화 오차다. 가장 큰 코드는 2^N − 1 이어서 VREF 와 같거나 큰 입력은 모두 최댓값으로 잘린다. 이상적인 N 비트 변환기가 최대 진폭의 사인파를 변환할 때 신호 대 양자화 잡음비는 약 6.02 N + 1.76 dB 다. 비트 하나에 약 6 dB 씩 는다. 실제 변환기는 잡음과 비선형성 때문에 이보다 낮다. 코드에서 전압을 되돌릴 때 VREF 가 흔들리면 결과도 그만큼 흔들리므로 기준 전압의 정확도가 측정의 정확도를 정한다.</p>
+<pre><code class="language-c">uint16_t adc_read(uint8_t channel)
+{
+    ADC1-&gt;CHSEL = channel;                    /* 채널 선택 */
+    ADC1-&gt;CR |= ADC_CR_START;                 /* 변환 시작 */
+    while (!(ADC1-&gt;SR &amp; ADC_SR_EOC)) { }      /* 변환이 끝날 때까지 기다린다 */
+    return (uint16_t)ADC1-&gt;DR;
+}
+
+uint16_t code = adc_read(2);                              /* 예: 930 */
+uint32_t mv = (uint32_t)code * 3300u / 4096u;             /* 749 mV */
+int32_t  temp_x10 = (int32_t)mv - 500;                    /* 10 mV/도, 0 도에서 500 mV → 249 = 24.9 도 */
+</code></pre>
+<p><code>ADC1</code> 과 그 레지스터는 교육용 MCU 의 가상 장치이고, 센서도 출력이 0.5 V + 10 mV × 온도인 가상의 온도 센서다. 환산은 부동소수점 없이 한다. 곱셈을 먼저 하고 나눗셈을 나중에 해야 정밀도를 잃지 않으며, 중간 값이 넘치지 않도록 32비트로 넓힌다.</p>
+<h2 id="이론-2교시-샘플링-에일리어싱-dac">이론 2교시 · 샘플링, 에일리어싱, DAC</h2>
+<p>ADC 는 정해진 간격으로 값을 읽는다. 샘플링 주파수 fs 로 읽은 값에서 원래 신호를 구별할 수 있는 것은 fs / 2(나이퀴스트 주파수)보다 낮은 성분뿐이다. 그보다 높은 성분은 사라지지 않고 낮은 주파수로 접혀 나타난다. 이것이 에일리어싱이다. 주파수 f 의 신호는 fs 의 가장 가까운 정수배와의 차이 |f − k × fs| 로 보인다. 샘플링한 뒤에는 진짜 신호와 접힌 신호를 구별할 방법이 없다. 그래서 ADC 앞에 fs / 2 위쪽을 깎는 아날로그 저역 통과 필터를 두고, 샘플링은 타이머로 정확한 간격에 맞춰 일으킨다.</p>
+<p>변환에는 시간이 든다. 흔히 쓰는 축차 비교형(SAR) ADC 는 입력을 커패시터에 붙잡아 둔 뒤 최상위 비트부터 한 비트씩 정한다. 신호원의 출력 저항이 크면 붙잡는 시간을 길게 잡아야 한다.</p>
+<p>DAC 는 반대 방향이다. N 비트 코드를 Vout = 코드 / 2^N × VREF 의 전압으로 낸다. DAC 가 없는 MCU 에서는 PWM 출력을 저역 통과 필터에 통과시켜 평균 전압을 얻기도 한다(6주차). 실습 모형은 잡음과 비선형성이 없는 이상적인 변환기이고, 에일리어싱은 주파수 계산만 한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>12비트, VREF 3.3 V 에서 1 LSB = 0.8057 mV 다. 입력 0.5 V 의 코드는 620 이고 되돌린 전압은 0.4995 V, 오차는 0.4883 mV 다. 1.0 V 는 1241 이다.</li>
+<li>3.2999 V 와 3.3 V 는 둘 다 4095 다. 3.3 V 는 계산하면 4096 이지만 최댓값으로 잘린다.</li>
+<li>이상적인 SQNR 은 8, 10, 12비트에서 49.92, 61.96, 74.00 dB 다.</li>
+<li>fs = 1000 Hz 이면 나이퀴스트 주파수는 500 Hz 다. 100 Hz 와 400 Hz 는 그대로 보이고, 600 Hz 는 400 Hz 로, 900 Hz 와 1100 Hz 는 100 Hz 로 보인다.</li>
+<li>온도 25 도는 0.750 V 이고 코드는 930, 되돌리면 24.93 도다. 한 단계는 0.0806 도다. 8비트였다면 코드는 58, 한 단계는 1.29 도다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-양자화">이론 1교시 · 양자화</a></li><li><a href="#이론-2교시-샘플링-에일리어싱-dac">이론 2교시 · 샘플링, 에일리어싱, DAC</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 정리">← 8주차</a><a href="../week10/session1_theory.html" title="UART">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

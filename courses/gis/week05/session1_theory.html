@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 공간 관계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 공간 관계 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 공간 관계</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 내부·경계·외부, DE-9IM, 교차·포함·인접 술어 · <code>ST_Relate</code>, <code>ST_Intersects</code>, <code>ST_Contains</code>, <code>ST_Within</code>, <code>ST_Covers</code>, <code>ST_Touches</code>, <code>ST_Crosses</code>, <code>ST_Overlaps</code>, <code>ST_Equals</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 도형 — 구역(면)과 경계 위의 점 · 행렬 — ST_Relate → F0FFFF212 · 술어 — Covers 참, Contains 거짓"><figcaption>두 도형의 관계는 내부·경계·외부가 만나는 방식 아홉 칸으로 적으며, 이름 붙은 술어는 그 행렬의 특정 무늬입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>도형의 내부·경계·외부를 구별하고 DE-9IM 행렬을 읽는다.</li>
-<li>질문에 맞는 술어를 골라 질의한다.</li>
-<li>경계 위의 점에서 <code>ST_Contains</code>와 <code>ST_Covers</code>의 답이 갈리는 까닭을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 내부·경계·외부와 DE-9IM</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>공간 관계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="측정">← 4주차</a><a href="../week06/session1_theory.html" title="공간 인덱스">6주차 →</a></nav>
+    </div>
+    <h1>공간 관계</h1>
+    <div class="lead"><p><strong>범위</strong> — 내부·경계·외부, DE-9IM, 교차·포함·인접 술어 · <code>ST_Relate</code>, <code>ST_Intersects</code>, <code>ST_Contains</code>, <code>ST_Within</code>, <code>ST_Covers</code>, <code>ST_Touches</code>, <code>ST_Crosses</code>, <code>ST_Overlaps</code>, <code>ST_Equals</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>도형의 내부·경계·외부를 구별하고 DE-9IM 행렬을 읽는다.</li>
+        <li>질문에 맞는 술어를 골라 질의한다.</li>
+        <li>경계 위의 점에서 <code>ST_Contains</code>와 <code>ST_Covers</code>의 답이 갈리는 까닭을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="두 도형 — 구역(면)과 경계 위의 점 → 행렬 — ST_Relate → F0FFFF212 → 술어 — Covers 참, Contains 거짓" loading="lazy">
+      <figcaption>두 도형의 관계는 내부·경계·외부가 만나는 방식 아홉 칸으로 적으며, 이름 붙은 술어는 그 행렬의 특정 무늬입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공간 관계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-내부경계외부와-de-9im">이론 1교시 · 내부·경계·외부와 DE-9IM</h2>
 <p>모든 도형은 평면을 내부, 경계, 외부 셋으로 나눈다. 면의 경계는 고리(테두리와 구멍의 테두리)이고 내부는 그 안쪽이다. 선의 경계는 양 끝점이고 내부는 나머지다. 점은 경계가 없고 점 자체가 내부다.</p>
 <p>DE-9IM은 두 도형 a, b의 내부(I)·경계(B)·외부(E)가 서로 만나는 부분의 차원을 3×3 표로 적는다. 칸의 값은 만나지 않으면 F, 점으로 만나면 0, 선으로 만나면 1, 면으로 만나면 2다. 표를 행 순서로 이어 붙인 9글자가 <code>ST_Relate(a, b)</code>의 결과다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -53,7 +103,7 @@
 </tbody>
 </table></div>
 <p>점 a가 면 b의 내부에 있으면 <code>0FFFFF212</code>다. 점의 내부(점 자체)가 면의 내부와 0차원으로 만나고(첫 글자 0), 점에는 경계가 없어 둘째 줄은 FFF이며, 점의 바깥에는 면의 내부(2)·경계(1)·외부(2)가 모두 남는다. 점이 면의 경계 위에 있으면 <code>F0FFFF212</code>, 바깥에 있으면 <code>FF0FFF212</code>다.</p>
-<h2>이론 2교시 · 이름 붙은 술어</h2>
+<h2 id="이론-2교시-이름-붙은-술어">이론 2교시 · 이름 붙은 술어</h2>
 <p>자주 쓰는 무늬에는 이름이 있다.</p>
 <ul>
 <li><code>ST_Intersects(a, b)</code> — 한 점이라도 함께 가진다. <code>ST_Disjoint</code>의 반대다.</li>
@@ -72,14 +122,33 @@ FROM country a JOIN country b ON a.name &lt; b.name AND ST_Touches(a.geom, b.geo
 </code></pre>
 <p>경계 위의 점은 <code>ST_Contains</code>로는 어느 면에도 들지 않고 <code>ST_Covers</code>로는 닿은 면 모두에 든다. 무엇이 맞는지는 질문이 정한다. 또 실제 자료에서는 이웃한 나라의 경계선이 조금 어긋나 겹치거나 떨어져 있을 수 있고, 그러면 <code>ST_Touches</code>가 거짓이 된다. 술어의 답이 현실과 다르면 정의와 자료를 함께 의심한다.</p>
 <p><code>lab.py</code>는 점과 면의 위치를 광선 투사로 판정하고, 면과 면은 축에 나란한 직사각형만 다룬다. 임의의 도형 쌍에 대한 DE-9IM 계산은 구현하지 않았다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>구역은 (0 0)–(8 6) 직사각형이고 구멍은 (3 2)–(5 4)다. 점 (2, 3)은 내부(<code>0FFFFF212</code>), 점 (8, 3)은 경계(<code>F0FFFF212</code>), 점 (9, 9)는 외부(<code>FF0FFF212</code>)다.</li>
 <li>점 (4, 3)은 구멍 안이므로 면의 외부이고, 점 (3, 3)은 구멍의 테두리 위이므로 면의 경계다.</li>
 <li>경계 위의 점 (8, 3)에 대해 <code>ST_Covers(면, 점)</code>은 참, <code>ST_Contains(면, 점)</code>과 <code>ST_Within(점, 면)</code>은 거짓, <code>ST_Intersects</code>는 참이다.</li>
 <li>직사각형 A (0 0)–(4 4)와 B (4 0)–(8 4)는 변을 맞대어 Touches, A와 C (4 4)–(6 6)은 꼭짓점 하나로 Touches, A와 D (2 2)–(6 6)은 Overlaps, A와 E (1 1)–(2 2)는 A가 Contains다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-내부경계외부와-de-9im">이론 1교시 · 내부·경계·외부와 DE-9IM</a></li><li><a href="#이론-2교시-이름-붙은-술어">이론 2교시 · 이름 붙은 술어</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="측정">← 4주차</a><a href="../week06/session1_theory.html" title="공간 인덱스">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

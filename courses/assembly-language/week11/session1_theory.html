@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 구조체와 배열 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 구조체와 배열 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 구조체와 배열</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 11장 「구조체와 배열」 · 예제 <code>struc</code>, <code>padding</code>, <code>arrays</code>, <code>list</code>, <code>interop</code>, <code>regs_struct</code> · 읽기 <code>linux/include/uapi/linux/elf.h</code> 의 <code>Elf32_Ehdr</code>, <code>musl/arch/i386/bits/user.h</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="선언 — char a; int b; short c; · 오프셋 — a 0, b 4, c 8 · 크기 — 12바이트 (여백 5바이트)"><figcaption>필드는 자기 크기의 배수 자리에 놓이고 전체 크기는 가장 큰 정렬 단위의 배수로 올려집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>C 구조체의 필드 오프셋, 여백, 전체 크기를 i386 의 규칙으로 계산한다.</li>
-<li>배열, 2차원 배열, 구조체 배열의 요소 주소를 <code>기저 + 첨자 × 보폭 + 오프셋</code> 으로 구한다.</li>
-<li>포인터로 이어진 연결 리스트를 주소로 따라가는 코드를 읽는다.</li>
-</ul>
-<h2>이론 1교시 · 구조체의 배치</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>구조체와 배열</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="문자열과 버퍼">← 10주차</a><a href="../week12/session1_theory.html" title="ELF, 재배치와 PIC">12주차 →</a></nav>
+    </div>
+    <h1>구조체와 배열</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 11장 「구조체와 배열」 · 예제 <code>struc</code>, <code>padding</code>, <code>arrays</code>, <code>list</code>, <code>interop</code>, <code>regs_struct</code> · 읽기 <code>linux/include/uapi/linux/elf.h</code> 의 <code>Elf32_Ehdr</code>, <code>musl/arch/i386/bits/user.h</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>C 구조체의 필드 오프셋, 여백, 전체 크기를 i386 의 규칙으로 계산한다.</li>
+        <li>배열, 2차원 배열, 구조체 배열의 요소 주소를 <code>기저 + 첨자 × 보폭 + 오프셋</code> 으로 구한다.</li>
+        <li>포인터로 이어진 연결 리스트를 주소로 따라가는 코드를 읽는다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="선언 — char a; int b; short c; → 오프셋 — a 0, b 4, c 8 → 크기 — 12바이트 (여백 5바이트)" loading="lazy">
+      <figcaption>필드는 자기 크기의 배수 자리에 놓이고 전체 크기는 가장 큰 정렬 단위의 배수로 올려집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 구조체와 배열" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-구조체의-배치">이론 1교시 · 구조체의 배치</h2>
 <p>기계어에는 구조체가 없다. 있는 것은 시작 주소와 <strong>오프셋</strong>뿐이고 <code>p-&gt;b</code> 는 <code>[eax+4]</code> 같은 주소 지정으로 바뀐다. 오프셋을 정하는 규칙은 C 컴파일러와 어셈블리 코드가 똑같이 알고 있어야 한다.</p>
 <p>i386 에서 <code>char</code> 는 1바이트, <code>short</code> 는 2바이트, <code>int</code> 와 포인터는 4바이트이고 각각 자기 크기의 배수인 오프셋에 놓인다(정렬). 필요한 만큼 앞에 <strong>여백</strong>(padding)이 들어간다. 구조체 전체의 크기도 가장 큰 정렬 단위의 배수로 올린다. 배열로 늘어놓았을 때 다음 요소의 필드도 정렬되게 하기 위해서다. 필드의 순서만 바꾸어도 크기가 달라진다.</p>
 <pre><code class="language-nasm">struc   loose                   ; C: struct loose { char a; int b; short c; };
@@ -31,7 +81,7 @@
 endstruc
 </code></pre>
 <p>NASM 의 <code>struc</code> 은 오프셋 상수(<code>loose.b</code> = 4)와 크기 상수(<code>loose_size</code> = 12)를 만들어 줄 뿐 여백을 스스로 넣지 않는다. <code>alignb</code> 를 빠뜨리면 <code>.b</code> 가 오프셋 1 에 놓여 C 와 어긋난다(<code>padding</code> 예제). 값을 채운 구조체는 <code>istruc</code> / <code>at</code> / <code>iend</code> 로 만든다.</p>
-<h2>이론 2교시 · 배열과 연결 리스트</h2>
+<h2 id="이론-2교시-배열과-연결-리스트">이론 2교시 · 배열과 연결 리스트</h2>
 <p>배열의 <code>i</code> 번째 요소는 <code>기저 + i × 요소 크기</code> 에 있다. 요소 크기가 1·2·4·8 이면 배율로 한 번에 쓸 수 있다: <code>[arr+ecx*4]</code>. C 의 2차원 배열 <code>int g[3][4]</code> 는 행 우선으로 놓이므로 <code>g[r][c]</code> 는 <code>기저 + r×16 + c×4</code> 다. 구조체 배열의 <code>v[i].c</code> 는 <code>기저 + i × 구조체 크기 + 오프셋</code> 이고, 크기가 12 처럼 배율로 쓸 수 없는 값이면 먼저 <code>imul</code> 이나 <code>lea</code> 로 <code>i × 12</code> 를 만든 뒤 <code>[ebx+eax+loose.c]</code> 로 접근한다.</p>
 <pre><code class="language-nasm">        mov     ebx, head       ; 첫 노드의 주소
         xor     eax, eax
@@ -44,14 +94,33 @@ endstruc
 </code></pre>
 <p>연결 리스트의 노드는 값과 다음 노드의 주소를 가진 구조체다. 노드들이 메모리의 어디에 어떤 순서로 놓였는지는 상관없고 <code>next</code> 에 든 주소만 따라간다. 끝은 주소 0 으로 표시한다. C 가 만든 구조체를 어셈블리 함수가 받을 때도 포인터와 오프셋 상수만 맞으면 된다(<code>interop</code> 예제).</p>
 <p>실습의 Python 모형은 <code>char</code>·<code>short</code>·<code>int</code>·포인터 네 타입만 다룬다. 이 네 타입은 i386 에서 크기와 정렬 단위가 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>struct loose { char a; int b; short c; }</code> 는 오프셋 0, 4, 8, 크기 12 다. 필드의 합은 7바이트이므로 여백이 5바이트다.</li>
 <li>같은 필드를 <code>int b; short c; char a;</code> 로 놓은 <code>tight</code> 는 오프셋 0, 4, 6, 크기 8(여백 1)이다. <code>char a; char b; short c; int d;</code> 인 <code>exact</code> 는 크기 8 이고 여백이 없다.</li>
 <li>기저가 <code>0x804a000</code> 일 때 <code>int a[10]</code> 의 <code>a[5]</code> 는 <code>0x804a014</code>, <code>int g[3][4]</code> 의 <code>g[2][3]</code> 은 <code>0x804a02c</code>, <code>struct loose v[4]</code> 의 <code>v[3].c</code> 는 <code>0x804a000 + 36 + 8 = 0x804a02c</code> 다.</li>
 <li>노드가 <code>0x804a000</code>(값 7), <code>0x804a018</code>(값 5), <code>0x804a008</code>(값 30) 순서로 이어져 있으면 합은 42 다. 놓인 순서와 지나가는 순서는 다르다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-구조체의-배치">이론 1교시 · 구조체의 배치</a></li><li><a href="#이론-2교시-배열과-연결-리스트">이론 2교시 · 배열과 연결 리스트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="문자열과 버퍼">← 10주차</a><a href="../week12/session1_theory.html" title="ELF, 재배치와 PIC">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

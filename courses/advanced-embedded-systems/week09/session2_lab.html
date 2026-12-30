@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 이미지와 배포판 설정 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>이미지와 배포판 설정</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 점검: 빌드 디버깅">← 8주차</a><a href="../week10/session2_lab.html" title="머신 설정과 BSP 레이어">10주차 →</a></nav>
+    </div>
+    <h1>이미지와 배포판 설정</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차: 이미지 조립 — IMAGE_INSTALL 과 IMAGE_FEATURES 를 RDEPENDS 로 닫고 루트 파일시스템 크기를 구한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차: 이미지 조립 — IMAGE_INSTALL 과 IMAGE_FEATURES 를 RDEPENDS 로 닫고 루트 파일시스템 크기를 구한다</span>
+<span class="ln">IMAGE_INSTALL = ["packagegroup-core-boot", "hello"]</span>
+<span class="ln">IMAGE_FEATURES = ["ssh-server-dropbear"]</span>
+<span class="ln">IMAGE_ROOTFS_SIZE = 8192            # KiB.  core-image-minimal 이 정하는 값</span>
+<span class="ln">IMAGE_OVERHEAD_FACTOR = 1.3</span>
+<span class="ln">IMAGE_ROOTFS_EXTRA_SPACE = 0        # KiB</span>
+<span class="ln">FEATURE_PACKAGES = {"ssh-server-dropbear": ["packagegroup-core-ssh-dropbear"]}</span>
+<span class="ln"># 패키지: (설치 크기 KiB, RDEPENDS)</span>
+<span class="ln">PACKAGES = {</span>
+<span class="ln">    "packagegroup-core-boot": (0, ["base-files", "base-passwd", "busybox", "netbase"]),</span>
+<span class="ln">    "packagegroup-core-ssh-dropbear": (0, ["dropbear"]),</span>
+<span class="ln">    "base-files": (60, []), "base-passwd": (20, []), "netbase": (16, []),</span>
+<span class="ln">    "glibc": (2900, []), "busybox": (640, ["glibc"]), "zlib": (90, ["glibc"]),</span>
+<span class="ln">    "dropbear": (240, ["glibc", "zlib"]), "libfoo": (180, ["glibc", "zlib"]), "hello": (24, ["glibc", "libfoo"]),</span>
+<span class="ln">}</span>
+<span class="ln"># 레시피: DEPENDS (빌드할 때 필요한 것)</span>
+<span class="ln">DEPENDS = {"hello": ["libfoo", "cmake-native", "pkgconfig-native"], "libfoo": ["zlib", "cmake-native"],</span>
+<span class="ln">           "zlib": [], "cmake-native": [], "pkgconfig-native": []}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def closure(roots, edges):</span>
+<span class="ln">    """roots 에서 간선을 따라 닿는 모든 이름 (처음 만난 순서)."""</span>
+<span class="ln">    seen, stack = [], list(reversed(roots))</span>
+<span class="ln">    while stack:</span>
+<span class="ln">        name = stack.pop()</span>
+<span class="ln">        if name not in seen:</span>
+<span class="ln">            seen.append(name)</span>
+<span class="ln">            stack.extend(reversed(edges(name)))</span>
+<span class="ln">    return seen</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rootfs_size(du, base=IMAGE_ROOTFS_SIZE, factor=IMAGE_OVERHEAD_FACTOR, extra=IMAGE_ROOTFS_EXTRA_SPACE):</span>
+<span class="ln">    """참조 매뉴얼의 식: 내용물 x 여유 배율이 기본 크기보다 작으면 기본 크기를 쓴다."""</span>
+<span class="ln">    return (base if du * factor &lt; base else int(du * factor)) + extra</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def assemble(install, features):</span>
+<span class="ln">    roots = install + [p for f in features for p in FEATURE_PACKAGES[f]]</span>
+<span class="ln">    packages = closure(roots, lambda name: PACKAGES[name][1])</span>
+<span class="ln">    return packages, sum(PACKAGES[p][0] for p in packages)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">sizes = {}</span>
+<span class="ln">for label, install, features in (("부팅만", IMAGE_INSTALL[:1], []), ("+ ssh", IMAGE_INSTALL[:1], IMAGE_FEATURES),</span>
+<span class="ln">                                 ("+ ssh + hello", IMAGE_INSTALL, IMAGE_FEATURES)):</span>
+<span class="ln">    packages, du = assemble(install, features)</span>
+<span class="ln">    sizes[label] = (len(packages), du, rootfs_size(du), rootfs_size(du, base=4096))</span>
+<span class="ln">    print(f"{label:14} 패키지 {len(packages):&gt;2}개  내용물 {du:&gt;5}K  x1.3 = {int(du * 1.3):&gt;5}K  "</span>
+<span class="ln">          f"rootfs {sizes[label][2]}K (기본 크기 4096K 라면 {sizes[label][3]}K)")</span>
+<span class="ln">packages, du = assemble(IMAGE_INSTALL, IMAGE_FEATURES)</span>
+<span class="ln">print("설치 순서로 본 패키지:", " ".join(packages))</span>
+<span class="ln">build = closure(["hello"], lambda name: DEPENDS[name])</span>
+<span class="ln">only_build = [r for r in build if r not in packages]</span>
+<span class="ln">print("hello 의 DEPENDS 닫힘:", " ".join(build), "| 이미지에 없는 것:", " ".join(only_build))</span>
+<span class="ln"> </span>
+<span class="ln">assert sizes == {"부팅만": (6, 3636, 8192, 4726), "+ ssh": (9, 3966, 8192, 5155), "+ ssh + hello": (11, 4170, 8192, 5421)}</span>
+<span class="ln">assert "glibc" in packages and "glibc" not in IMAGE_INSTALL</span>
+<span class="ln">assert only_build == ["cmake-native", "pkgconfig-native"]</span>
+<span class="ln">assert rootfs_size(7000) == 9100 and rootfs_size(4170, extra=1024) == 9216</span>
+<span class="ln">print("PASS 패키지 11개 4170K -&gt; 5421K 가 8192K 보다 작아 rootfs 는 8192K, cmake-native 는 빌드에만 쓰이고 이미지에 없다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">부팅만            패키지  6개  내용물  3636K  x1.3 =  4726K  rootfs 8192K (기본 크기 4096K 라면 4726K)
++ ssh          패키지  9개  내용물  3966K  x1.3 =  5155K  rootfs 8192K (기본 크기 4096K 라면 5155K)
++ ssh + hello  패키지 11개  내용물  4170K  x1.3 =  5421K  rootfs 8192K (기본 크기 4096K 라면 5421K)
+설치 순서로 본 패키지: packagegroup-core-boot base-files base-passwd busybox glibc netbase hello libfoo zlib packagegroup-core-ssh-dropbear dropbear
+hello 의 DEPENDS 닫힘: hello libfoo zlib cmake-native pkgconfig-native | 이미지에 없는 것: cmake-native pkgconfig-native
+PASS 패키지 11개 4170K -&gt; 5421K 가 8192K 보다 작아 rootfs 는 8192K, cmake-native 는 빌드에만 쓰이고 이미지에 없다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>PACKAGES</code> 표의 <code>RDEPENDS</code>를 따라가 <code>IMAGE_INSTALL</code>과 <code>IMAGE_FEATURES</code>가 몇 개의 패키지로 닫히는지, 내용물이 몇 K인지 먼저 계산한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 구성의 패키지 수, 크기, rootfs 크기와 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형의 패키지 크기와 의존 표는 꾸민 값이고, 패키지 그룹은 서너 개의 패키지만 가진다. 실제 <code>packagegroup-core-boot</code>는 init, udev, 커널 모듈 등 더 많은 것을 끌어오고, 크기 계산에는 파일시스템 종류에 따른 정렬과 오버헤드가 더 들어간다. 리눅스 PC가 있으면 실제 결과를 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">bitbake core-image-minimal
+ls -lh tmp/deploy/images/qemux86-64/            # 이미지 파일과 .manifest
+wc -l tmp/deploy/images/qemux86-64/core-image-minimal-qemux86-64*.manifest
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>PACKAGES</code>에 <code>"python3-core": (9000, ["glibc", "zlib"])</code>을 추가하고 <code>IMAGE_INSTALL</code>에 넣는다. 패키지 수, 내용물 크기, rootfs 크기를 기록하고 크기 규칙의 어느 갈래가 쓰였는지 쓴다.</li>
+<li>원래 구성(4170K)에서 <code>rootfs_size(4170, factor=1.5, extra=2048)</code>과 <code>rootfs_size(4170, base=4096, factor=1.5, extra=2048)</code>을 구한다.</li>
+<li><code>IMAGE_FEATURES</code>에 <code>dev-pkgs</code>를 흉내 내는 기능을 추가한다. 설치된 패키지마다 <code>이름-dev</code> 패키지가 표에 있으면 함께 넣도록 <code>assemble()</code>을 고치고, <code>libfoo-dev</code>(13K)와 <code>zlib-dev</code>(40K)를 표에 넣어 확인한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 12개 13170K이고 ×1.3이 17121K로 8192K를 넘으므로 rootfs는 17121K다. 내용물이 작을 때는 <code>IMAGE_ROOTFS_SIZE</code>가, 클 때는 여유 배율이 크기를 정한다. 2번은 10240K와 8303K다. 첫째는 4170 × 1.5 = 6255K가 8192K보다 작아 8192 + 2048, 둘째는 4096K보다 커서 6255 + 2048이다. 현장에서 로그와 데이터가 쌓일 공간은 배율보다 <code>IMAGE_ROOTFS_EXTRA_SPACE</code>나 별도의 데이터 파티션으로 확보한다. 3번에서 <code>dev-pkgs</code>를 켜면 libfoo-dev와 zlib-dev가 더해져 13개 4223K가 된다. 개발용 이미지와 제품 이미지를 같은 레시피에서 기능 하나로 갈라 만들 수 있다. 그리고 패키지를 하나 더할 때 늘어나는 크기는 그 패키지의 크기가 아니라 닫힘의 크기다. <code>hello</code>는 24K지만 <code>libfoo</code>를 끌어와 204K를 더했다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 결과표와 과제 3의 코드를 제출한다. 실제 빌드를 한 학생은 매니페스트의 줄 수를 덧붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 점검: 빌드 디버깅">← 8주차</a><a href="../week10/session2_lab.html" title="머신 설정과 BSP 레이어">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

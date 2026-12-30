@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · GPIO 입력과 디바운싱 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="메모리 맵 I/O 와 레지스터 비트 조작">← 4주차</a><a href="../week06/session2_lab.html" title="클록, 타이머, PWM">6주차 →</a></nav>
+    </div>
+    <h1>GPIO 입력과 디바운싱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차: 버튼 바운싱과 카운터 방식 디바운스 필터 (1 ms 마다 핀을 읽는다고 본다). 1 ms 간격으로 읽은 핀 값.  누를 때 7 ms, 뗄 때 7 ms 동안 튄다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">44줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차: 버튼 바운싱과 카운터 방식 디바운스 필터 (1 ms 마다 핀을 읽는다고 본다)</span>
+<span class="ln"># 1 ms 간격으로 읽은 핀 값.  누를 때 7 ms, 뗄 때 7 ms 동안 튄다</span>
+<span class="ln">RAW = "0000" + "1100101" + "1" * 12 + "0011010" + "0" * 10</span>
+<span class="ln">N_STABLE = 5               # 같은 값이 연속 5번 읽혀야 상태를 바꾼다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def edges(wave):</span>
+<span class="ln">    return sum(1 for a, b in zip(wave, wave[1:]) if a != b)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def debounce(raw, n):</span>
+<span class="ln">    """확정 상태와 다른 값이 n 번 연속 읽히면 상태를 바꾼다.  (확정 파형, 상태가 바뀐 시각들)"""</span>
+<span class="ln">    state, count, out, changes = raw[0], 0, "", []</span>
+<span class="ln">    for t, sample in enumerate(raw):</span>
+<span class="ln">        if sample != state:</span>
+<span class="ln">            count += 1</span>
+<span class="ln">            if count &gt;= n:</span>
+<span class="ln">                state, count = sample, 0</span>
+<span class="ln">                changes.append(t)</span>
+<span class="ln">        else:</span>
+<span class="ln">            count = 0                              # 튀어서 되돌아오면 처음부터 다시 센다</span>
+<span class="ln">        out += state</span>
+<span class="ln">    return out, changes</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">clean, changes = debounce(RAW, N_STABLE)</span>
+<span class="ln">print("시각(ms) ", "".join(str(t % 10) for t in range(len(RAW))))</span>
+<span class="ln">print("원시 입력", RAW, f" 에지 {edges(RAW)}개")</span>
+<span class="ln">print("디바운스 ", clean, f" 에지 {edges(clean)}개")</span>
+<span class="ln">press_raw, release_raw = RAW.index("1"), RAW.index("0", 23)</span>
+<span class="ln">print(f"누름: 첫 접촉 {press_raw} ms → 확정 {changes[0]} ms (지연 {changes[0] - press_raw} ms)")</span>
+<span class="ln">print(f"뗌  : 첫 분리 {release_raw} ms → 확정 {changes[1]} ms (지연 {changes[1] - release_raw} ms)")</span>
+<span class="ln">print("N   확정 에지 수")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for n in (1, 2, 3, 5, 8):</span>
+<span class="ln">    table[n] = edges(debounce(RAW, n)[0])</span>
+<span class="ln">    print(f"{n:&lt;4}{table[n]}")</span>
+<span class="ln">rising_raw = sum(1 for a, b in zip(RAW, RAW[1:]) if (a, b) == ("0", "1"))</span>
+<span class="ln">print(f"디바운스 없이 상승 에지를 세면 버튼 한 번이 {rising_raw}번으로 세어진다")</span>
+<span class="ln"> </span>
+<span class="ln">assert edges(RAW) == 10 and edges(clean) == 2</span>
+<span class="ln">assert changes == [14, 33] and (press_raw, release_raw) == (4, 23)</span>
+<span class="ln">assert table == {1: 10, 2: 6, 3: 2, 5: 2, 8: 2} and rising_raw == 5</span>
+<span class="ln">print("PASS 원시 에지 10개가 N = 5 필터를 거쳐 2개가 된다 (누름 확정 14 ms, 뗌 확정 33 ms)")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">시각(ms)  0123456789012345678901234567890123456789
+원시 입력 0000110010111111111111100110100000000000  에지 10개
+디바운스  0000000000000011111111111111111110000000  에지 2개
+누름: 첫 접촉 4 ms → 확정 14 ms (지연 10 ms)
+뗌  : 첫 분리 23 ms → 확정 33 ms (지연 10 ms)
+N   확정 에지 수
+1   10
+2   6
+3   2
+5   2
+8   2
+디바운스 없이 상승 에지를 세면 버튼 한 번이 5번으로 세어진다
+PASS 원시 에지 10개가 N = 5 필터를 거쳐 2개가 된다 (누름 확정 14 ms, 뗌 확정 33 ms)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>RAW</code> 의 샘플 40개를 종이에 옮겨 적고 에지를 센다. N = 5 일 때 카운터 값이 샘플마다 어떻게 변하는지 표로 따라가 상태가 바뀌는 시각 두 개를 찾는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 파형과 확정 시각을 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>N_STABLE</code> 을 8 과 13 으로 바꿔 확정 시각과 지연을 기록한다. 13 일 때 뗌이 확정되지 않는 이유를 입력의 길이로 설명한다.</li>
+<li>최근 8개의 샘플을 시프트 레지스터에 모아 <code>0xFF</code> 이면 눌림, <code>0x00</code> 이면 뗌으로 확정하는 <code>debounce_shift()</code> 를 만들고, 카운터 방식 N = 8 과 확정 시각이 같은지 비교한다.</li>
+<li>눌림이 확정된 뒤 1초(1000 샘플) 넘게 유지되면 "길게 누름" 사건을 한 번 내는 기능을 어디에 넣을지 설계하고, 필요한 변수와 조건을 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 원시 에지 10개가 2개로 줄고, 확정 시각은 14 ms 와 33 ms, 지연은 둘 다 10 ms 다. N = 8 이면 17 ms 와 36 ms 로 지연이 13 ms 다. N = 13 이면 누름은 22 ms 에 확정되지만, 뗀 뒤 안정된 0 이 29 ms 부터 39 ms 까지 11개뿐이어서 뗌은 입력이 끝날 때까지 확정되지 않는다. 시프트 레지스터 방식은 최근 8개가 모두 같아야 하므로 카운터 방식 N = 8 과 같은 시각에 확정된다. 변수 하나와 비교 한 번으로 끝나 코드가 짧다. 길게 누름은 확정 상태가 1 인 동안 별도의 카운터를 올리고, 1000 에 닿는 순간 한 번만 사건을 내며, 상태가 0 으로 바뀔 때 카운터를 지운다. 디바운스의 값은 스위치의 바운싱 시간보다 길고 사람이 느끼는 지연보다 짧게 고른다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 표, 과제 2의 함수와 비교 결과, 과제 3의 설계를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="메모리 맵 I/O 와 레지스터 비트 조작">← 4주차</a><a href="../week06/session2_lab.html" title="클록, 타이머, PWM">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,28 +1,80 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 네트워킹 1: libnetwork와 bridge · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 네트워킹 1: libnetwork와 bridge · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 네트워킹 1: libnetwork와 bridge</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 9장 · <code>moby/daemon/libnetwork/controller.go</code>, <code>moby/daemon/libnetwork/endpoint.go</code>, <code>moby/daemon/libnetwork/drivers/bridge/bridge_linux.go</code>, <code>moby/daemon/libnetwork/osl/</code>, <code>moby/daemon/container_operations.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="컨테이너 — eth0 172.17.0.2 · 연결 — veth 쌍과 docker0 · 상대 — eth0 172.17.0.3"><figcaption>veth 쌍의 한쪽은 컨테이너의 eth0이 되고 다른 쪽은 호스트의 브리지에 꽂힙니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>libnetwork의 Network, Endpoint, Sandbox와 드라이버 인터페이스의 관계를 설명한다.</li>
-<li><code>docker0</code> 브리지, veth 쌍, IPAM이 컨테이너의 <code>eth0</code>과 주소를 만드는 순서를 추적한다.</li>
-<li>네트워크 namespace를 누가 만들고 언제 인터페이스가 그 안으로 옮겨지는지 설명한다.</li>
-</ul>
-<h2>이론 1교시 · CNM의 세 객체와 기본 네트워크</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="중간 점검: 시퀀스 다시 그리기와 OCI 스펙">← 9주차</a><a href="../week11/session1_theory.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">11주차 →</a></nav>
+    </div>
+    <h1>네트워킹 1: libnetwork와 bridge</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 9장 · <code>moby/daemon/libnetwork/controller.go</code>, <code>moby/daemon/libnetwork/endpoint.go</code>, <code>moby/daemon/libnetwork/drivers/bridge/bridge_linux.go</code>, <code>moby/daemon/libnetwork/osl/</code>, <code>moby/daemon/container_operations.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>libnetwork의 Network, Endpoint, Sandbox와 드라이버 인터페이스의 관계를 설명한다.</li>
+        <li><code>docker0</code> 브리지, veth 쌍, IPAM이 컨테이너의 <code>eth0</code>과 주소를 만드는 순서를 추적한다.</li>
+        <li>네트워크 namespace를 누가 만들고 언제 인터페이스가 그 안으로 옮겨지는지 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="컨테이너 — eth0 172.17.0.2 → 연결 — veth 쌍과 docker0 → 상대 — eth0 172.17.0.3" loading="lazy">
+      <figcaption>veth 쌍의 한쪽은 컨테이너의 eth0이 되고 다른 쪽은 호스트의 브리지에 꽂힙니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 네트워킹 1: libnetwork와 bridge" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-cnm의-세-객체와-기본-네트워크">이론 1교시 · CNM의 세 객체와 기본 네트워크</h2>
 <p>libnetwork는 Container Network Model(CNM)을 구현한다. Network는 서로 통신할 수 있는 범위, Endpoint는 컨테이너가 네트워크에 붙는 접점, Sandbox는 컨테이너 하나의 네트워크 환경(인터페이스, 경로, DNS 설정)이다. 실제 장치를 만드는 일은 드라이버가 하고, 드라이버가 구현할 인터페이스는 <code>moby/daemon/libnetwork/driverapi/</code>에 있다.</p>
 <p>데몬이 시작할 때 <code>Daemon.initNetworkController()</code>가 <code>libnetwork.New()</code>로 컨트롤러를 만들고 <code>none</code>, <code>host</code>, <code>bridge</code> 세 네트워크를 만든다. <code>bridge</code> 네트워크의 실체가 리눅스 브리지 <code>docker0</code>이다. bridge 드라이버의 <code>CreateNetwork()</code>가 브리지 장치를 만들고 주소를 설정하고 IP 포워딩을 켠다. 주소는 IPAM(<code>moby/daemon/libnetwork/ipams/defaultipam/</code>)이 서브넷에서 할당한다. 기본 설정에서 흔히 보는 값은 서브넷 <code>172.17.0.0/16</code>, 브리지 주소 <code>172.17.0.1</code>이다. 브리지와 IP 서브넷의 원리는 컴퓨터 네트워크 과목을 참고한다.</p>
-<h2>이론 2교시 · veth 쌍이 연결되는 순서</h2>
+<h2 id="이론-2교시-veth-쌍이-연결되는-순서">이론 2교시 · veth 쌍이 연결되는 순서</h2>
 <p>veth는 항상 쌍으로 만들어지는 가상 인터페이스로, 한쪽에 들어간 패킷이 다른 쪽에서 나온다. 컨테이너 하나가 붙는 순서는 다음과 같다.</p>
 <ol>
 <li>시작 전반부에 <code>Daemon.initializeNetworking()</code>이 <code>Controller.NewSandbox()</code>로 샌드박스를 만든다. 아직 논리적인 객체다.</li>
@@ -32,14 +84,33 @@
 <li><code>Endpoint.Join()</code>이 다른 쪽을 컨테이너 namespace로 옮겨 <code>eth0</code>으로 이름을 바꾸고 주소와 기본 경로를 설정한다(<code>moby/daemon/libnetwork/osl/</code>).</li>
 </ol>
 <p>같은 브리지의 두 컨테이너는 브리지를 통해 2계층에서 직접 통신한다. 서브넷 밖으로 가는 패킷은 기본 경로를 따라 브리지 주소(게이트웨이)로 가고 호스트가 라우팅한다(11주차). 네트워크 모드에 따라 스펙이 달라진다. <code>--network none</code>은 namespace는 새로 만들지만 엔드포인트가 없어 <code>lo</code>만 있고, <code>--network host</code>는 namespace를 새로 만들지 않으며, <code>--network container:&lt;id&gt;</code>는 다른 컨테이너의 namespace에 들어간다. IPv6, macvlan, ipvlan은 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>172.17.0.0/16</code>에서 브리지가 <code>172.17.0.1</code>, 첫 컨테이너 web이 <code>172.17.0.2</code>, 둘째 db가 <code>172.17.0.3</code>을 받는다. 남은 주소는 65531개다.</li>
 <li>web에서 <code>172.17.0.3</code>으로 가는 패킷은 <code>web:eth0</code> → <code>veth1</code> → <code>docker0</code> → <code>veth2</code> → <code>db:eth0</code>의 다섯 장치를 지난다.</li>
 <li>web에서 <code>192.0.2.50</code>으로 가는 패킷은 <code>web:eth0</code> → <code>veth1</code> → <code>docker0</code>까지 간 뒤 호스트 라우팅으로 넘어간다.</li>
 <li>네트워크 없이 만든 job은 인터페이스가 <code>lo</code>뿐이라 <code>172.17.0.2</code>로 갈 길이 없다. 다른 브리지(<code>172.18.0.0/16</code>)의 api로 가는 패킷은 모형에서 차단된다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-cnm의-세-객체와-기본-네트워크">이론 1교시 · CNM의 세 객체와 기본 네트워크</a></li><li><a href="#이론-2교시-veth-쌍이-연결되는-순서">이론 2교시 · veth 쌍이 연결되는 순서</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="중간 점검: 시퀀스 다시 그리기와 OCI 스펙">← 9주차</a><a href="../week11/session1_theory.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

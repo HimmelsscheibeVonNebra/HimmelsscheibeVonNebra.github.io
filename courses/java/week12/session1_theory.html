@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · Set, Map, Queue · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · Set, Map, Queue · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · Set, Map, Queue</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 15.3~15.8 · <em>Core Java</em> 14판 I권 9.3~9.6</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="키 — &quot;be&quot; → hashCode 3139 · 버킷 — 3139 &amp; 15 = 3번 칸 · 충돌 — &quot;or&quot; 도 3번, equals 로 구분"><figcaption>HashMap은 키의 해시 코드로 버킷을 고르고, 같은 버킷 안에서는 equals로 키를 찾습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>키의 해시 코드에서 버킷 번호를 계산하고 충돌과 크기 조정을 추적한다.</li>
-<li><code>Map</code>의 주요 메서드로 세기와 묶기 문제를 푼다.</li>
-<li>필요한 연산(조회, 순서, 꺼내는 순서)에 맞는 컬렉션을 고른다.</li>
-</ul>
-<h2>이론 1교시 · 해시 기반 컬렉션과 Map</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>Set, Map, Queue</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="제네릭과 List">← 11주차</a><a href="../week13/session1_theory.html" title="람다와 스트림">13주차 →</a></nav>
+    </div>
+    <h1>Set, Map, Queue</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 15.3~15.8 · <em>Core Java</em> 14판 I권 9.3~9.6</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>키의 해시 코드에서 버킷 번호를 계산하고 충돌과 크기 조정을 추적한다.</li>
+        <li><code>Map</code>의 주요 메서드로 세기와 묶기 문제를 푼다.</li>
+        <li>필요한 연산(조회, 순서, 꺼내는 순서)에 맞는 컬렉션을 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="키 — &quot;be&quot; → hashCode 3139 → 버킷 — 3139 &amp; 15 = 3번 칸 → 충돌 — &quot;or&quot; 도 3번, equals 로 구분" loading="lazy">
+      <figcaption>HashMap은 키의 해시 코드로 버킷을 고르고, 같은 버킷 안에서는 equals로 키를 찾습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: Set, Map, Queue" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-해시-기반-컬렉션과-map">이론 1교시 · 해시 기반 컬렉션과 Map</h2>
 <p><code>HashMap</code>은 버킷의 배열이다. 키의 <code>hashCode()</code>에서 위쪽 16비트를 아래쪽에 섞은 뒤(<code>h ^ (h &gt;&gt;&gt; 16)</code>), 표 크기 n이 2의 거듭제곱이므로 <code>(n - 1) &amp; hash</code>로 버킷 번호를 구한다. 서로 다른 키가 같은 버킷에 들어가는 것이 <strong>충돌</strong>이고, 같은 버킷 안에서는 해시 값과 <code>equals</code>로 키를 구분한다. 6주의 <code>equals</code>·<code>hashCode</code> 계약이 여기서 쓰인다. 레코드와 <code>String</code>은 두 메서드가 값 기준으로 정의되어 있어 키로 쓰기 안전하다. 키로 넣은 객체의 내용을 바꾸면 다른 버킷을 찾게 되므로 키는 불변이어야 한다. <code>HashSet</code>은 값 없이 키만 쓰는 <code>HashMap</code>이다.</p>
 <p>기본 표 크기는 16, 적재율은 0.75다. 원소 수가 <code>16 × 0.75 = 12</code>를 넘으면 표를 두 배로 늘리고 원소를 다시 배치한다. 크기가 두 배가 되면 버킷 번호에 비트 하나가 더 쓰이므로, 각 원소는 제자리에 남거나 정확히 이전 크기만큼 뒤로 간다. OpenJDK는 한 버킷이 아주 길어지면 그 버킷을 트리로 바꾸지만 이 과목에서는 다루지 않는다.</p>
 <pre><code class="language-java">Map&lt;String, Integer&gt; freq = new TreeMap&lt;&gt;();
@@ -29,7 +79,7 @@ for (String word : text.split(&quot;\\s+&quot;)) {
 loans.computeIfAbsent(member, k -&gt; new ArrayList&lt;&gt;()).add(loan);
 </code></pre>
 <p><code>get</code>은 키가 없으면 <code>null</code>을 돌려주므로 <code>getOrDefault</code>나 <code>merge</code>, <code>computeIfAbsent</code>를 쓴다. 전체 순회는 <code>entrySet()</code>으로 한다.</p>
-<h2>이론 2교시 · 순서, 큐, 자료구조 선택</h2>
+<h2 id="이론-2교시-순서-큐-자료구조-선택">이론 2교시 · 순서, 큐, 자료구조 선택</h2>
 <p><code>HashMap</code>의 순회 순서는 버킷 순서여서 넣은 순서와도 정렬 순서와도 다르다. 이 순서에 기대는 코드를 쓰면 안 된다. 넣은 순서가 필요하면 <code>LinkedHashMap</code>, 키의 정렬 순서가 필요하면 <code>TreeMap</code>을 쓴다(<code>TreeSet</code>도 같다). 정렬 기준은 키의 <code>Comparable</code>이나 생성자에 넘긴 <code>Comparator</code>다(9주).</p>
 <p><code>Deque</code>는 양쪽 끝에서 넣고 뺄 수 있다. <code>ArrayDeque</code>를 <code>push</code>/<code>pop</code>으로 쓰면 스택(LIFO), <code>offer</code>/<code>poll</code>로 쓰면 큐(FIFO)다. <code>PriorityQueue</code>는 넣은 순서와 상관없이 가장 작은(우선순위가 높은) 원소부터 꺼낸다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -67,14 +117,33 @@ loans.computeIfAbsent(member, k -&gt; new ArrayList&lt;&gt;()).add(loan);
 </tbody>
 </table></div>
 <p>밖으로 내주는 컬렉션은 <code>List.copyOf(…)</code>로 복사하거나 수정 불가 뷰로 감싸 내부 상태를 보호한다. 각 구조의 내부와 비용 분석은 자료구조 과목에서 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>"to".hashCode()</code>는 116 × 31 + 111 = 3707이고 <code>3707 &amp; 15 = 11</code>번 버킷이다. <code>"be"</code>는 3139, <code>"or"</code>는 3555로 둘 다 3번 버킷에서 충돌한다. <code>"not"</code>은 109267이고 위쪽 비트를 섞으면 2번 버킷이다.</li>
 <li><code>to be or not to be</code>의 빈도는 <code>{be=2, not=1, or=1, to=2}</code>다. <code>TreeMap</code>은 이 순서(알파벳순)로, <code>put</code>으로 넣은 <code>HashMap</code>은 버킷 순서인 <code>not, be, or, to</code>로 순회한다.</li>
 <li>16칸 표에 키 12개까지는 그대로이고, 13번째 키를 넣는 순간 32칸으로 늘어난다. 이때 각 키는 원래 번호에 남거나 16을 더한 번호로 옮겨 간다.</li>
 <li>스택으로 괄호를 검사하면 <code>{[()]}</code>는 통과, <code>([)]</code>는 닫는 괄호가 스택 위와 짝이 맞지 않아 실패, <code>(()</code>는 스택이 비지 않아 실패다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-해시-기반-컬렉션과-map">이론 1교시 · 해시 기반 컬렉션과 Map</a></li><li><a href="#이론-2교시-순서-큐-자료구조-선택">이론 2교시 · 순서, 큐, 자료구조 선택</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="제네릭과 List">← 11주차</a><a href="../week13/session1_theory.html" title="람다와 스트림">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

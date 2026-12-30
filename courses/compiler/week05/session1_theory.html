@@ -1,28 +1,78 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 바인더: 이름과 슬롯 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 바인더: 이름과 슬롯 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 바인더: 이름과 슬롯</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>weeks/week05.pdf</code> 기초 이론(이름, 저장 칸, 값 · 이름이 보이는 범위 · 선언 전후의 시점), 실험 05.02·05.05·05.07 · <code>minicc/bind.py</code>의 <code>alloc</code>·<code>lookup</code>·<code>visit</code>, <code>examples/bad_scope.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — int x=1; {int x=2; x=x+1;} · 슬롯 지도 — 바깥 x -&gt; s0, 안쪽 x -&gt; s1 · 결과 — return x 는 s0 을 읽어 1"><figcaption>바인더는 이름의 사용마다 가장 가까운 선언을 찾아 함수 안의 저장 칸 번호를 붙입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>이름, 저장 칸(슬롯), 값을 구별하고 선언·읽기·쓰기에 슬롯 번호를 붙인다.</li>
-<li>중첩 블록에서 같은 철자의 이름이 어느 선언에 묶이는지 설명한다.</li>
-<li>파서는 통과하지만 바인더가 거절하는 입력을 가려낸다.</li>
-</ul>
-<h2>이론 1교시 · 이름, 저장 칸, 값</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="문장 파서: 경계와 분기">← 4주차</a><a href="../week06/session1_theory.html" title="스택 IR과 경로의 깊이">6주차 →</a></nav>
+    </div>
+    <h1>바인더: 이름과 슬롯</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — <code>weeks/week05.pdf</code> 기초 이론(이름, 저장 칸, 값 · 이름이 보이는 범위 · 선언 전후의 시점), 실험 05.02·05.05·05.07 · <code>minicc/bind.py</code>의 <code>alloc</code>·<code>lookup</code>·<code>visit</code>, <code>examples/bad_scope.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>이름, 저장 칸(슬롯), 값을 구별하고 선언·읽기·쓰기에 슬롯 번호를 붙인다.</li>
+        <li>중첩 블록에서 같은 철자의 이름이 어느 선언에 묶이는지 설명한다.</li>
+        <li>파서는 통과하지만 바인더가 거절하는 입력을 가려낸다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="원문 — int x=1; {int x=2; x=x+1;} → 슬롯 지도 — 바깥 x -&gt; s0, 안쪽 x -&gt; s1 → 결과 — return x 는 s0 을 읽어 1" loading="lazy">
+      <figcaption>바인더는 이름의 사용마다 가장 가까운 선언을 찾아 함수 안의 저장 칸 번호를 붙입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 바인더: 이름과 슬롯" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이름-저장-칸-값">이론 1교시 · 이름, 저장 칸, 값</h2>
 <p>변수에는 세 가지가 얽혀 있다. <strong>이름</strong>은 원문의 철자이고, <strong>저장 칸</strong>은 실행 중에 값을 담는 자리이며, <strong>값</strong>은 그 자리에 지금 들어 있는 정수다. 파서가 만든 트리에는 이름만 있다. <strong>바인더</strong>는 선언마다 함수 안에서 0부터 차례로 번호를 매긴 칸, 곧 <strong>슬롯</strong>을 주고, 이름의 읽기와 쓰기마다 그 번호를 붙인다. <code>--stage bound</code>의 출력에서 <code>var x -&gt; s0</code>의 <code>s0</code>은 칸의 번호이지 정수값 0이 아니다. 슬롯 0은 "첫째 칸"이라는 뜻이며 실패 표시가 아니다.</p>
 <p>매개변수가 먼저 번호를 받는다. <code>price(int age, int seats)</code>에서 <code>age</code>는 <code>s0</code>, <code>seats</code>는 <code>s1</code>이고 본문의 첫 선언이 <code>s2</code>다. 번호는 함수마다 0부터 새로 시작한다. 이후 단계(IR, 백엔드)는 철자를 더 이상 보지 않고 슬롯 번호만 쓴다.</p>
-<h2>이론 2교시 · 유효범위와 가림</h2>
+<h2 id="이론-2교시-유효범위와-가림">이론 2교시 · 유효범위와 가림</h2>
 <p>변수의 유효범위는 <strong>선언한 자리부터 그 블록의 끝까지</strong>다. 바인더는 이것을 사전의 스택으로 구현한다. 블록에 들어갈 때 빈 사전을 쌓고, 선언을 만나면 맨 위 사전에 <code>이름 → 슬롯</code>을 적고, 블록을 나올 때 맨 위 사전을 버린다. 이름을 쓸 때는 맨 위 사전부터 아래로 찾아 처음 나온 것을 택한다. 매개변수와 함수 본문의 가장 바깥은 같은 사전을 쓴다.</p>
 <pre><code class="language-c">int x = 1;            // 선언 x -&gt; s0
 { int x = 2;          // 선언 x -&gt; s1  (바깥 x 를 가린다)
@@ -32,13 +82,32 @@ return x;             // 읽기 s0
 <p>안쪽 블록의 <code>x</code>는 3이 되지만 블록이 끝나면 그 이름은 사라지고, <code>return x</code>는 바깥 칸 <code>s0</code>의 1을 읽는다. 안쪽 선언에서 <code>int</code> 하나를 지우면 같은 줄이 선언이 아니라 바깥 <code>x</code>에 대한 <strong>대입</strong>이 되어 칸은 하나뿐이고 결과는 3으로 바뀐다. 철자는 같은데 결과가 다른 까닭을 <code>bound</code> 출력의 슬롯 번호가 보여 준다.</p>
 <p>사전을 버려도 슬롯 번호는 되돌리지 않는다. 형제 블록 <code>{ int a = 1; } { int b = 2; }</code>에서 <code>a</code>는 <code>s0</code>, <code>b</code>는 <code>s1</code>이고 함수의 슬롯 수는 2다. 이름이 보이는 범위와 칸의 개수는 다른 문제다.</p>
 <p>바인더가 거절하는 대표적인 경우는 이름을 찾지 못할 때(<code>unknown local</code>)와 같은 사전에 같은 이름을 두 번 선언할 때(<code>duplicate local</code>)다. <code>examples/bad_scope.c</code>는 <code>{ int inside = 4; } return inside;</code>인데, 문법에는 맞으므로 <code>ast</code>까지는 나오고 <code>bind:3:12: unknown local inside</code>로 거절된다. 초기화와 함수 호출에 관한 나머지 검사는 11주차에 구현하면서 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>A <code>int x = 1; { int x = 2; x = x + 1; } return x;</code> — 슬롯 2개. 지도는 선언 <code>s0</code>, 선언 <code>s1</code>, 쓰기 <code>s1</code>, 읽기 <code>s1</code>, 읽기 <code>s0</code>. 끝났을 때 칸은 <code>[1, 3]</code>이고 반환값은 1이다.</li>
 <li>B (안쪽 <code>int</code>를 지움) <code>int x = 1; { x = 2; x = x + 1; } return x;</code> — 슬롯 1개. 모든 사용이 <code>s0</code>. 칸은 <code>[3]</code>, 반환값은 3이다.</li>
 <li>C <code>{ int inside = 4; } return inside;</code> — <code>inside</code>가 <code>s0</code>을 받지만 블록이 끝나며 사전에서 사라진다. <code>return</code>의 읽기에서 <code>bind: unknown local inside</code>.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이름-저장-칸-값">이론 1교시 · 이름, 저장 칸, 값</a></li><li><a href="#이론-2교시-유효범위와-가림">이론 2교시 · 유효범위와 가림</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="문장 파서: 경계와 분기">← 4주차</a><a href="../week06/session1_theory.html" title="스택 IR과 경로의 깊이">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

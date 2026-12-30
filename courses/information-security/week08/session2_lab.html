@@ -1,46 +1,211 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 실습 · 디피-헬먼 키 교환 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · 디피-헬먼 키 교환 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>8주차 실습 · 디피-헬먼 키 교환</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>디피-헬먼 키 교환</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="공개키 암호 RSA">← 7주차</a><a href="../week09/session2_lab.html" title="전자서명·인증서와 TLS">9주차 →</a></nav>
+    </div>
+    <h1>디피-헬먼 키 교환</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차 실습: 작은 소수의 디피-헬먼, 중간자 모형, 서명으로 막기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">53줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 실습: 작은 소수의 디피-헬먼, 중간자 모형, 서명으로 막기</span>
+<span class="ln">P, G = 23, 5</span>
+<span class="ln">ALICE_SECRET, BOB_SECRET, MALLORY_SECRET = 6, 15, 13</span>
+<span class="ln">BOB_RSA = (3233, 17, 2753)      # 7주차의 장난감 RSA 키 (n, e, d). 앨리스는 (n, e) 를 미리 안다.</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def public(secret):</span>
+<span class="ln">    return pow(G, secret, P)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def shared(their_public, my_secret):</span>
+<span class="ln">    return pow(their_public, my_secret, P)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sign(value, key):</span>
+<span class="ln">    n, _, d = key</span>
+<span class="ln">    return pow(value, d, n)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def verify(value, signature, key):</span>
+<span class="ln">    n, e, _ = key</span>
+<span class="ln">    return pow(signature, e, n) == value</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">A, B = public(ALICE_SECRET), public(BOB_SECRET)</span>
+<span class="ln">print(f"공개 매개변수 p={P}, g={G}")</span>
+<span class="ln">print(f"앨리스: 비밀 {ALICE_SECRET} -&gt; 보내는 값 A = {G}^{ALICE_SECRET} mod {P} = {A}")</span>
+<span class="ln">print(f"밥    : 비밀 {BOB_SECRET} -&gt; 보내는 값 B = {G}^{BOB_SECRET} mod {P} = {B}")</span>
+<span class="ln">k_alice, k_bob = shared(B, ALICE_SECRET), shared(A, BOB_SECRET)</span>
+<span class="ln">print(f"공유 비밀: 앨리스 {B}^{ALICE_SECRET} = {k_alice}, 밥 {A}^{BOB_SECRET} = {k_bob}")</span>
+<span class="ln">assert (A, B, k_alice, k_bob) == (8, 19, 2, 2)</span>
+<span class="ln"> </span>
+<span class="ln"># p 가 작으면 엿들은 A 에서 비밀 지수를 전수 조사로 찾는다</span>
+<span class="ln">found = next(x for x in range(1, P) if pow(G, x, P) == A)</span>
+<span class="ln">print(f"전수 조사: {G}^x mod {P} = {A} 인 x = {found} ({found}번 시도)")</span>
+<span class="ln">assert found == ALICE_SECRET</span>
+<span class="ln"> </span>
+<span class="ln">print("\n인증 없는 교환에 중간자가 끼어든 모형")</span>
+<span class="ln">M = public(MALLORY_SECRET)                  # 맬러리가 A, B 대신 자기 값을 넘긴다</span>
+<span class="ln">k_alice_m, k_bob_m = shared(M, ALICE_SECRET), shared(M, BOB_SECRET)</span>
+<span class="ln">print(f"맬러리의 값 M = {M}")</span>
+<span class="ln">print(f"앨리스가 계산한 비밀 {k_alice_m} = 맬러리가 A 로 계산한 비밀 {shared(A, MALLORY_SECRET)}")</span>
+<span class="ln">print(f"밥이 계산한 비밀     {k_bob_m} = 맬러리가 B 로 계산한 비밀 {shared(B, MALLORY_SECRET)}")</span>
+<span class="ln">assert k_alice_m == shared(A, MALLORY_SECRET) and k_bob_m == shared(B, MALLORY_SECRET)</span>
+<span class="ln">assert k_alice_m != k_bob_m                 # 두 사람은 서로 다른 비밀을 갖고도 모른다</span>
+<span class="ln">assert (M, k_alice_m, k_bob_m) == (21, 18, 7)</span>
+<span class="ln"> </span>
+<span class="ln">print("\n대책: 밥이 자기 값에 서명하고, 앨리스가 미리 아는 공개키로 검증")</span>
+<span class="ln">sig = sign(B, BOB_RSA)</span>
+<span class="ln">print(f"밥의 서명 sign({B}) = {sig}")</span>
+<span class="ln">print(f"진짜 값 {B} 검증: {verify(B, sig, BOB_RSA)},  바꿔치기한 값 {M} 검증: {verify(M, sig, BOB_RSA)}")</span>
+<span class="ln">assert verify(B, sig, BOB_RSA) and not verify(M, sig, BOB_RSA)</span>
+<span class="ln">print(f"PASS A={A}, B={B}, 공유 비밀 {k_alice}; 중간자 모형에서는 {k_alice_m}과 {k_bob_m}로 갈리고 서명 검증이 막는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">공개 매개변수 p=23, g=5
+앨리스: 비밀 6 -&gt; 보내는 값 A = 5^6 mod 23 = 8
+밥    : 비밀 15 -&gt; 보내는 값 B = 5^15 mod 23 = 19
+공유 비밀: 앨리스 19^6 = 2, 밥 8^15 = 2
+전수 조사: 5^x mod 23 = 8 인 x = 6 (6번 시도)
 
-<h2>따라 하기 · 30분</h2>
+인증 없는 교환에 중간자가 끼어든 모형
+맬러리의 값 M = 21
+앨리스가 계산한 비밀 18 = 맬러리가 A 로 계산한 비밀 18
+밥이 계산한 비밀     7 = 맬러리가 B 로 계산한 비밀 7
+
+대책: 밥이 자기 값에 서명하고, 앨리스가 미리 아는 공개키로 검증
+밥의 서명 sign(19) = 412
+진짜 값 19 검증: True,  바꿔치기한 값 21 검증: False
+PASS A=8, B=19, 공유 비밀 2; 중간자 모형에서는 18과 7로 갈리고 서명 검증이 막는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>p = 23, g = 5, a = 6, b = 15 로 A, B, 공유 비밀을 손으로 계산한다(6주차의 제곱-곱을 쓴다). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 값을 대조하고, 중간자 모형의 출력에서 누가 어떤 값을 알고 있는지 표로 정리한다. 중간자 부분은 변수 세 개로 된 계산 모형이며 통신을 하지 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>비밀을 a = 4, b = 3 으로 바꿔 A, B, 공유 비밀을 기록하고 값이 고정된 <code>assert</code>를 고친다.</li>
 <li>1부터 22까지의 지수에 대해 g = 5, g = 2, g = 22 의 거듭제곱이 만드는 서로 다른 값의 개수를 세는 코드를 추가한다. 어느 g가 생성원으로 적절한지 이유와 함께 적는다.</li>
 <li>앨리스도 자기 값 A에 서명하도록 모형을 넓힌다(앨리스의 장난감 RSA 키는 7주차 과제 1의 것을 쓴다). 양쪽 검증이 모두 통과하는 경우와 맬러리의 값이 거부되는 경우를 <code>assert</code>로 남긴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 값은 A = 8, B = 19, 공유 비밀 2, 중간자 모형의 두 비밀 18과 7, 서명 412 다. 과제 1은 A = 4, B = 10, 공유 비밀 18 이다(10^4 mod 23 = 4^3 mod 23 = 18). 과제 2에서 g = 5 는 22가지 값을 모두 만들고, g = 2 는 11가지, g = 22 는 1과 22 두 가지만 만든다. 값의 가짓수가 적으면 공유 비밀의 후보가 그만큼 줄어든다. 과제 3에서는 한쪽만 서명하면 서명하지 않은 쪽을 가장할 수 있다는 점을 확인한다. 정리하면 디피-헬먼은 엿듣기를 막고, 서명은 끼어들기를 막으며, 서명을 믿으려면 공개키의 주인을 확인하는 방법이 필요하다.</p>
 <p>중간 평가는 1~8주차 범위에서, 판서 예제와 같은 형식의 계산 문제와 "이 설계에서 빠진 통제는 무엇인가"를 묻는 서술 문제로 낸다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 값, 과제 2의 개수 표, 과제 3의 코드와 검사 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="공개키 암호 RSA">← 7주차</a><a href="../week09/session2_lab.html" title="전자서명·인증서와 TLS">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

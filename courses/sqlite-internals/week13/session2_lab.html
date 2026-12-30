@@ -1,45 +1,247 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 확장: 가상 테이블, FTS5, JSON · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 확장: 가상 테이블, FTS5, JSON · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 확장: 가상 테이블, FTS5, JSON</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="OS 인터페이스와 VFS">← 12주차</a><a href="../week14/session2_lab.html" title="코드는 역사다: 테스트 전략과 커밋 읽기">14주차 →</a></nav>
+    </div>
+    <h1>확장: 가상 테이블, FTS5, JSON</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 실습: 가상 테이블 모형 — generate_series 를 커서 메서드 표로 구현한다 (ext/misc/series.c 를 줄인 것). 아래 PROGRAM 은 SQLite 3.54.1 이 SELECT value FROM generate_series(1,10,3) 에 내놓은 EXPLAIN 출력이다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">95줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 실습: 가상 테이블 모형 — generate_series 를 커서 메서드 표로 구현한다 (ext/misc/series.c 를 줄인 것)</span>
+<span class="ln"># 아래 PROGRAM 은 SQLite 3.54.1 이 SELECT value FROM generate_series(1,10,3) 에 내놓은 EXPLAIN 출력이다.</span>
+<span class="ln">PROGRAM = [("Init", 0, 12, 0), ("VOpen", 0, 0, 0), ("Integer", 1, 3, 0), ("Integer", 10, 4, 0),</span>
+<span class="ln">           ("Integer", 3, 5, 0), ("Integer", 7, 1, 0), ("Integer", 3, 2, 0), ("VFilter", 0, 11, 1),</span>
+<span class="ln">           ("VColumn", 0, 0, 6), ("ResultRow", 6, 1, 0), ("VNext", 0, 8, 0), ("Halt", 0, 0, 0),</span>
+<span class="ln">           ("Transaction", 0, 0, 0), ("Goto", 0, 1, 0)]</span>
+<span class="ln">COLUMNS = ["value", "start", "stop", "step"]          # start, stop, step 은 숨은 컬럼(함수 인수)</span>
+<span class="ln">calls = []                                            # 불린 메서드 기록</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class SeriesModule:</span>
+<span class="ln">    """sqlite3_module 의 메서드 가운데 읽기에 쓰는 것들."""</span>
+<span class="ln"> </span>
+<span class="ln">    def x_best_index(self, usable):</span>
+<span class="ln">        """usable: 등치 제약이 걸린 숨은 컬럼 이름들. (idxNum, 추정 비용, 추정 행 수)를 돌려준다."""</span>
+<span class="ln">        idx_num = sum(bit for name, bit in (("start", 1), ("stop", 2), ("step", 4)) if name in usable)</span>
+<span class="ln">        if not idx_num &amp; 1:</span>
+<span class="ln">            raise ValueError('first argument to "generate_series()" missing or unusable')</span>
+<span class="ln">        if idx_num &amp; 3 == 3:</span>
+<span class="ln">            return idx_num, 2 - (1 if idx_num &amp; 4 else 0), 1000</span>
+<span class="ln">        return idx_num, None, 2147483647               # 끝이 없으면 아주 비싸게 보이게 한다</span>
+<span class="ln"> </span>
+<span class="ln">    def x_open(self):</span>
+<span class="ln">        calls.append("xOpen")</span>
+<span class="ln">        return {"value": 0, "start": 0, "stop": 0, "step": 1, "rowid": 0}</span>
+<span class="ln"> </span>
+<span class="ln">    def x_filter(self, cur, idx_num, args):</span>
+<span class="ln">        calls.append("xFilter")</span>
+<span class="ln">        args = list(args)</span>
+<span class="ln">        for name, bit in (("start", 1), ("stop", 2), ("step", 4)):</span>
+<span class="ln">            if idx_num &amp; bit:</span>
+<span class="ln">                cur[name] = args.pop(0)</span>
+<span class="ln">        cur["value"], cur["rowid"] = cur["start"], 1</span>
+<span class="ln"> </span>
+<span class="ln">    def x_eof(self, cur):</span>
+<span class="ln">        calls.append("xEof")</span>
+<span class="ln">        return cur["value"] &gt; cur["stop"]</span>
+<span class="ln"> </span>
+<span class="ln">    def x_next(self, cur):</span>
+<span class="ln">        calls.append("xNext")</span>
+<span class="ln">        cur["value"] += cur["step"]</span>
+<span class="ln">        cur["rowid"] += 1</span>
+<span class="ln"> </span>
+<span class="ln">    def x_column(self, cur, i):</span>
+<span class="ln">        calls.append("xColumn")</span>
+<span class="ln">        return cur[COLUMNS[i]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(program, module):</span>
+<span class="ln">    reg, cursors, rows, pc = {}, {}, [], 0</span>
+<span class="ln">    while True:</span>
+<span class="ln">        op, p1, p2, p3 = program[pc]</span>
+<span class="ln">        pc += 1</span>
+<span class="ln">        if op in ("Init", "Goto"):</span>
+<span class="ln">            pc = p2</span>
+<span class="ln">        elif op == "Integer":</span>
+<span class="ln">            reg[p2] = p1</span>
+<span class="ln">        elif op == "VOpen":</span>
+<span class="ln">            cursors[p1] = module.x_open()</span>
+<span class="ln">        elif op == "VFilter":                          # r[P3]=idxNum, r[P3+1]=인수 개수, 그 뒤가 인수</span>
+<span class="ln">            argc = reg[p3 + 1]</span>
+<span class="ln">            module.x_filter(cursors[p1], reg[p3], [reg[p3 + 2 + k] for k in range(argc)])</span>
+<span class="ln">            if module.x_eof(cursors[p1]):</span>
+<span class="ln">                pc = p2</span>
+<span class="ln">        elif op == "VColumn":</span>
+<span class="ln">            reg[p3] = module.x_column(cursors[p1], p2)</span>
+<span class="ln">        elif op == "ResultRow":</span>
+<span class="ln">            rows.append(reg[p1])</span>
+<span class="ln">            print(f"행 {len(rows)}: value={reg[p1]}  지금까지 호출 {len(calls)}회")</span>
+<span class="ln">        elif op == "VNext":</span>
+<span class="ln">            module.x_next(cursors[p1])</span>
+<span class="ln">            if not module.x_eof(cursors[p1]):</span>
+<span class="ln">                pc = p2</span>
+<span class="ln">        elif op == "Halt":</span>
+<span class="ln">            return rows</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">series = SeriesModule()</span>
+<span class="ln">print("xBestIndex 협상:")</span>
+<span class="ln">for usable in (["start", "stop", "step"], ["start", "stop"], ["start"]):</span>
+<span class="ln">    print(f"  제약 {usable} -&gt; (idxNum, 비용, 행 수) = {series.x_best_index(usable)}")</span>
+<span class="ln">rows = run(PROGRAM, series)</span>
+<span class="ln">count = {name: calls.count(name) for name in ("xOpen", "xFilter", "xEof", "xNext", "xColumn")}</span>
+<span class="ln">print("메서드 호출 수:", count)</span>
+<span class="ln"> </span>
+<span class="ln">assert series.x_best_index(["start", "stop", "step"]) == (7, 1, 1000) and PROGRAM[5][1] == 7</span>
+<span class="ln">assert series.x_best_index(["start", "stop"]) == (3, 2, 1000)</span>
+<span class="ln">assert rows == [1, 4, 7, 10]</span>
+<span class="ln">assert count == {"xOpen": 1, "xFilter": 1, "xEof": 5, "xNext": 4, "xColumn": 4}</span>
+<span class="ln">try:</span>
+<span class="ln">    series.x_best_index(["stop"])</span>
+<span class="ln">    raise AssertionError("start 가 없으면 거절해야 한다")</span>
+<span class="ln">except ValueError as e:</span>
+<span class="ln">    print("거절:", e)</span>
+<span class="ln">print(f"PASS generate_series(1,10,3) = {rows}, B-트리 없이 메서드 {len(calls)}회 호출로 4행")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">xBestIndex 협상:
+  제약 ['start', 'stop', 'step'] -&gt; (idxNum, 비용, 행 수) = (7, 1, 1000)
+  제약 ['start', 'stop'] -&gt; (idxNum, 비용, 행 수) = (3, 2, 1000)
+  제약 ['start'] -&gt; (idxNum, 비용, 행 수) = (1, None, 2147483647)
+행 1: value=1  지금까지 호출 4회
+행 2: value=4  지금까지 호출 7회
+행 3: value=7  지금까지 호출 10회
+행 4: value=10  지금까지 호출 13회
+메서드 호출 수: {'xOpen': 1, 'xFilter': 1, 'xEof': 5, 'xNext': 4, 'xColumn': 4}
+거절: first argument to "generate_series()" missing or unusable
+PASS generate_series(1,10,3) = [1, 4, 7, 10], B-트리 없이 메서드 15회 호출로 4행</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>ext/misc/series.c</code>에서 <code>seriesFilter</code>, <code>seriesNext</code>, <code>seriesEof</code>, <code>seriesColumn</code>을 찾아 읽는다. <code>PROGRAM</code> 14줄을 종이에서 실행하며 어느 명령어가 어느 메서드를 부르는지 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 호출 수와 대조한다. <code>lab.py</code>는 <code>series.c</code>를 줄인 모형이다. 양의 step으로 올라가는 정수 수열만 다루고, <code>value</code>에 대한 제약, <code>ORDER BY</code>, <code>LIMIT</code> 처리는 없다. 끝이 없는 계획의 비용은 <code>None</code>으로 두었는데, 실제 코드는 그 경우 비용 칸을 채우지 않아 기본값이 쓰인다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PROGRAM</code>의 인수를 (1, 10, 1)로 바꿔 행 수와 메서드별 호출 수를 예상하고 실행한다. 끝의 <code>assert</code>는 고친다.</li>
 <li>인수를 (10, 1, 3)으로 바꾸면 어떤 메서드가 몇 번 불리고 프로그램이 어느 명령어에서 어디로 뛰는지 기록한다.</li>
 <li><code>PROGRAM</code>에 <code>start</code> 컬럼(1번)을 읽는 <code>VColumn</code>을 하나 더 넣어 <code>(value, start)</code> 두 컬럼을 내보내게 고친다. <code>run</code>의 <code>ResultRow</code>도 여러 레지스터를 한 행으로 묶게 고친다. <code>ResultRow</code>의 P1·P2와 점프 주소를 어떻게 바꿨는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1: 10행이 나오고 <code>xOpen</code> 1, <code>xFilter</code> 1, <code>xEof</code> 11, <code>xNext</code> 10, <code>xColumn</code> 10으로 33번이다. 과제 2: 첫 값 10이 이미 stop 1보다 크므로 <code>xFilter</code> 직후의 <code>xEof</code>가 참이고 <code>VFilter</code>가 P2인 11번 <code>Halt</code>로 뛴다. 호출은 <code>xOpen</code>, <code>xFilter</code>, <code>xEof</code> 한 번씩 세 번, 행은 없다. 7주에서 <code>Rewind</code>가 빈 테이블을 만났을 때와 같은 모양이다. 과제 3: <code>VColumn 0 1 7</code>을 <code>VColumn 0 0 6</code> 뒤에 넣고 <code>ResultRow 6 2</code>로 바꾼다. 명령어가 하나 늘었으므로 루프 뒤를 가리키는 점프 주소(<code>Init</code>과 <code>VFilter</code>의 P2)도 하나씩 밀어야 한다. <code>VNext</code>의 P2는 루프의 첫 명령어인 8번 그대로다. 6주의 레이블이 왜 필요한지 다시 확인된다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>명령어와 메서드의 대응표, 과제 1·2의 호출 수, 과제 3에서 고친 프로그램을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="OS 인터페이스와 VFS">← 12주차</a><a href="../week14/session2_lab.html" title="코드는 역사다: 테스트 전략과 커밋 읽기">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

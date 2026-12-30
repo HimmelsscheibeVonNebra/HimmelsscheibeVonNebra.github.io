@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · ADC 와 DAC: 샘플링과 양자화 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 정리">← 8주차</a><a href="../week10/session2_lab.html" title="UART">10주차 →</a></nav>
+    </div>
+    <h1>ADC 와 DAC: 샘플링과 양자화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차: ADC 양자화(분해능, LSB, 오차)와 샘플링(에일리어싱), 센서 값 환산</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">51줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차: ADC 양자화(분해능, LSB, 오차)와 샘플링(에일리어싱), 센서 값 환산</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">VREF = 3.3                 # 기준 전압 (V)</span>
+<span class="ln">BITS = 12                  # ADC 분해능</span>
+<span class="ln">INPUTS = [0.0, 0.5, 1.0, 3.2999, 3.3]       # 입력 전압 (V)</span>
+<span class="ln">FS = 1000                  # 샘플링 주파수 (Hz)</span>
+<span class="ln">TONES = [100, 400, 600, 900, 1100]          # 입력 신호 주파수 (Hz)</span>
+<span class="ln">TEMP_C = 25.0              # 가상의 온도 센서: V = 0.5 + 0.01 * T  (10 mV/도, 0 도에서 0.5 V)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def adc(volt, bits=BITS):</span>
+<span class="ln">    levels = 1 &lt;&lt; bits</span>
+<span class="ln">    return max(0, min(levels - 1, int(volt / VREF * levels)))     # 내림하고, 범위 밖은 잘라 낸다</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def to_volt(code, bits=BITS):</span>
+<span class="ln">    return code * VREF / (1 &lt;&lt; bits)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def alias(f, fs):</span>
+<span class="ln">    return abs(f - round(f / fs) * fs)             # 샘플링한 뒤에 보이는 주파수</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">lsb_mv = VREF / (1 &lt;&lt; BITS) * 1000</span>
+<span class="ln">print(f"{BITS}비트, VREF {VREF} V: 단계 {1 &lt;&lt; BITS}개, 1 LSB = {lsb_mv:.4f} mV")</span>
+<span class="ln">print("입력(V)    코드   되돌린 전압(V)  오차(mV)")</span>
+<span class="ln">codes = {}</span>
+<span class="ln">for v in INPUTS:</span>
+<span class="ln">    codes[v] = adc(v)</span>
+<span class="ln">    print(f"{v:&lt;8} {codes[v]:&gt;6} {to_volt(codes[v]):&gt;12.4f} {(v - to_volt(codes[v])) * 1000:&gt;10.4f}")</span>
+<span class="ln">print("비트  1 LSB(mV)  이상적인 SQNR(dB) = 6.02 N + 1.76")</span>
+<span class="ln">sqnr = {}</span>
+<span class="ln">for bits in (8, 10, 12):</span>
+<span class="ln">    sqnr[bits] = 6.02 * bits + 1.76</span>
+<span class="ln">    print(f"{bits:&gt;3} {VREF / (1 &lt;&lt; bits) * 1000:&gt;9.3f} {sqnr[bits]:&gt;12.2f}")</span>
+<span class="ln">print(f"fs = {FS} Hz (나이퀴스트 주파수 {FS // 2} Hz)")</span>
+<span class="ln">seen = {f: alias(f, FS) for f in TONES}</span>
+<span class="ln">for f in TONES:</span>
+<span class="ln">    print(f"  입력 {f:&gt;5} Hz → 보이는 주파수 {seen[f]:&gt;4} Hz", "" if f &lt;= FS / 2 else " (에일리어싱)")</span>
+<span class="ln">code_t = adc(0.5 + 0.01 * TEMP_C)</span>
+<span class="ln">temp_back = (to_volt(code_t) - 0.5) / 0.01</span>
+<span class="ln">step_c = lsb_mv / 10</span>
+<span class="ln">print(f"온도 {TEMP_C} 도 → {0.5 + 0.01 * TEMP_C:.3f} V → 코드 {code_t} → {temp_back:.2f} 도 (한 단계 = {step_c:.4f} 도)")</span>
+<span class="ln">print(f"8비트였다면 코드 {adc(0.75, 8)}, 한 단계 = {VREF / 256 * 100:.2f} 도")</span>
+<span class="ln"> </span>
+<span class="ln">assert [codes[v] for v in INPUTS] == [0, 620, 1241, 4095, 4095]</span>
+<span class="ln">assert abs(lsb_mv - 0.8057) &lt; 1e-4 and abs(sqnr[12] - 74.0) &lt; 1e-9</span>
+<span class="ln">assert seen == {100: 100, 400: 400, 600: 400, 900: 100, 1100: 100}</span>
+<span class="ln">assert code_t == 930 and adc(0.75, 8) == 58 and math.isclose(temp_back, 24.93, abs_tol=0.005)</span>
+<span class="ln">print("PASS 1 LSB = 0.8057 mV, 0.5 V → 620, 900 Hz 는 100 Hz 로 보이고, 25 도는 코드 930 이다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">12비트, VREF 3.3 V: 단계 4096개, 1 LSB = 0.8057 mV
+입력(V)    코드   되돌린 전압(V)  오차(mV)
+0.0           0       0.0000     0.0000
+0.5         620       0.4995     0.4883
+1.0        1241       0.9998     0.1709
+3.2999     4095       3.2992     0.7057
+3.3        4095       3.2992     0.8057
+비트  1 LSB(mV)  이상적인 SQNR(dB) = 6.02 N + 1.76
+  8    12.891        49.92
+ 10     3.223        61.96
+ 12     0.806        74.00
+fs = 1000 Hz (나이퀴스트 주파수 500 Hz)
+  입력   100 Hz → 보이는 주파수  100 Hz 
+  입력   400 Hz → 보이는 주파수  400 Hz 
+  입력   600 Hz → 보이는 주파수  400 Hz  (에일리어싱)
+  입력   900 Hz → 보이는 주파수  100 Hz  (에일리어싱)
+  입력  1100 Hz → 보이는 주파수  100 Hz  (에일리어싱)
+온도 25.0 도 → 0.750 V → 코드 930 → 24.93 도 (한 단계 = 0.0806 도)
+8비트였다면 코드 58, 한 단계 = 1.29 도
+PASS 1 LSB = 0.8057 mV, 0.5 V → 620, 900 Hz 는 100 Hz 로 보이고, 25 도는 코드 930 이다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>12비트, VREF 3.3 V 에서 1 LSB 를 구하고 <code>INPUTS</code> 의 다섯 전압을 손으로 코드로 바꾼다. fs = 1000 Hz 일 때 <code>TONES</code> 의 다섯 주파수가 각각 몇 Hz 로 보이는지 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>BITS</code> 를 10 으로 바꿔 다섯 입력의 코드, 온도 25 도의 코드와 되돌린 온도, 한 단계의 온도를 기록한다. 온도를 0.1 도 단위로 표시해야 한다면 몇 비트가 필요한지 판단한다.</li>
+<li><code>FS</code> 를 800 으로 바꿔 다섯 주파수가 어떻게 보이는지 기록하고, 600 Hz 까지의 신호를 측정하려면 fs 와 앞단 필터를 어떻게 정해야 하는지 쓴다.</li>
+<li>내림 대신 반올림하는 <code>adc_round()</code> 를 추가해 0.5 V 와 1.0 V 의 오차를 비교하고, 코드를 mV 로 바꾸는 정수 식 <code>code * 3300 / 4096</code> 을 파이썬의 <code>//</code> 로 옮겨 코드 930 의 결과를 확인한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 1 LSB 는 0.8057 mV, 코드는 0, 620, 1241, 4095, 4095 이고 25 도는 코드 930(24.93 도)이다. 10비트로 바꾸면 1 LSB 는 3.2227 mV, 코드는 0, 155, 310, 1023, 1023 이고 25 도는 코드 232, 되돌린 온도는 24.77 도, 한 단계는 0.3223 도다. 0.1 도 단위 표시에는 한 단계가 0.0806 도인 12비트가 필요하다. fs = 800 Hz 이면 나이퀴스트 주파수가 400 Hz 가 되어 600 Hz 는 200 Hz, 900 Hz 는 100 Hz, 1100 Hz 는 300 Hz 로 보인다. 600 Hz 까지 측정하려면 fs 가 1200 Hz 보다 커야 하고, 필터가 완만하게 깎이므로 실제로는 그보다 넉넉히 높게 잡고 fs / 2 위쪽을 필터로 막는다. 반올림하면 오차의 범위가 0 ~ 1 LSB 에서 ±0.5 LSB 로 바뀐다. 정수 식의 결과는 930 × 3300 // 4096 = 749 mV 다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2의 표와 판단, 과제 3의 함수와 결과를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 정리">← 8주차</a><a href="../week10/session2_lab.html" title="UART">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

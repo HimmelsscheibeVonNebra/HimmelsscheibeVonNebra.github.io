@@ -1,45 +1,217 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 인증과 비밀번호 저장 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 인증과 비밀번호 저장 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 인증과 비밀번호 저장</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>인증과 비밀번호 저장</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="전자서명·인증서와 TLS">← 9주차</a><a href="../week11/session2_lab.html" title="접근 통제 · DAC와 RBAC">11주차 →</a></nav>
+    </div>
+    <h1>인증과 비밀번호 저장</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 실습: 솔트를 넣은 느린 해시(PBKDF2), 엔트로피 계산, 일회용 코드</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">61줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 실습: 솔트를 넣은 느린 해시(PBKDF2), 엔트로피 계산, 일회용 코드</span>
+<span class="ln">import hashlib</span>
+<span class="ln">import hmac</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">ITERATIONS = 1000                # 실습용으로 낮춘 값. 실제 서비스는 훨씬 크게 잡는다.</span>
+<span class="ln">USERS = [("alice", "sunflower42", bytes.fromhex("a1b2c3d4e5f60718")),</span>
+<span class="ln">         ("bob", "sunflower42", bytes.fromhex("0f1e2d3c4b5a6978"))]   # 솔트는 실제로는 secrets.token_bytes(16)</span>
+<span class="ln">GUESSES_PER_SECOND = 10 ** 10    # 빠른 해시를 오프라인으로 추측하는 속도의 가정값</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def pbkdf2(password, salt, iterations, length=32):</span>
+<span class="ln">    """PBKDF2-HMAC-SHA256 의 첫 블록: U1 = HMAC(pw, salt||1), Ui = HMAC(pw, U(i-1)), 모두 XOR"""</span>
+<span class="ln">    u = hmac.new(password, salt + (1).to_bytes(4, "big"), hashlib.sha256).digest()</span>
+<span class="ln">    out = int.from_bytes(u, "big")</span>
+<span class="ln">    for _ in range(iterations - 1):</span>
+<span class="ln">        u = hmac.new(password, u, hashlib.sha256).digest()</span>
+<span class="ln">        out ^= int.from_bytes(u, "big")</span>
+<span class="ln">    return out.to_bytes(32, "big")[:length]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def check(password, salt, stored):</span>
+<span class="ln">    return hmac.compare_digest(pbkdf2(password.encode(), salt, ITERATIONS), stored)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def entropy_bits(alphabet, length):</span>
+<span class="ln">    """무작위로 고른 비밀번호의 엔트로피 = 길이 x log2(가짓수)"""</span>
+<span class="ln">    return length * math.log2(alphabet)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def hotp(secret, counter, digits=6):</span>
+<span class="ln">    """HMAC 기반 일회용 코드(RFC 4226)"""</span>
+<span class="ln">    mac = hmac.new(secret, counter.to_bytes(8, "big"), hashlib.sha1).digest()</span>
+<span class="ln">    offset = mac[-1] &amp; 0x0F</span>
+<span class="ln">    return f"{(int.from_bytes(mac[offset:offset + 4], 'big') &amp; 0x7FFFFFFF) % 10 ** digits:0{digits}d}"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">assert pbkdf2(b"password", b"salt", 1).hex().startswith("120fb6cffcf8b32c")      # 공개된 시험 벡터</span>
+<span class="ln">print("사용자  솔트               저장되는 해시(앞 8바이트)")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for user, password, salt in USERS:</span>
+<span class="ln">    table[user] = (salt, pbkdf2(password.encode(), salt, ITERATIONS))</span>
+<span class="ln">    print(f"{user:&lt;6} {salt.hex()}  {table[user][1][:8].hex()}")</span>
+<span class="ln">assert table["alice"][1] != table["bob"][1]          # 같은 비밀번호라도 솔트가 다르면 해시가 다르다</span>
+<span class="ln">assert check("sunflower42", *table["alice"]) and not check("sunflower43", *table["alice"])</span>
+<span class="ln">print("alice 로그인: 맞는 비밀번호", check("sunflower42", *table["alice"]), " 틀린 비밀번호", check("sunflower43", *table["alice"]))</span>
+<span class="ln">print(f"추측 1회의 비용: 빠른 해시 1번 -&gt; HMAC {ITERATIONS}번 (공격자의 속도가 1/{ITERATIONS}로 준다)")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n만드는 방법                  엔트로피   빠른 해시 전수 조사  PBKDF2 적용 시")</span>
+<span class="ln">rows = [("소문자 8자", 26, 8), ("94종 문자 8자", 94, 8), ("94종 문자 12자", 94, 12), ("7776단어 중 4개", 7776, 4)]</span>
+<span class="ln">bits = {}</span>
+<span class="ln">for name, alphabet, length in rows:</span>
+<span class="ln">    bits[name] = entropy_bits(alphabet, length)</span>
+<span class="ln">    seconds = 2 ** bits[name] / GUESSES_PER_SECOND</span>
+<span class="ln">    print(f"{name:&lt;16} {bits[name]:6.1f}비트  {seconds:12.3g}초  {seconds * ITERATIONS / 86400:12.3g}일")</span>
+<span class="ln">assert [round(b, 1) for b in bits.values()] == [37.6, 52.4, 78.7, 51.7]</span>
+<span class="ln"> </span>
+<span class="ln">codes = [hotp(b"12345678901234567890", c) for c in range(3)]</span>
+<span class="ln">print("\n일회용 코드(카운터 0, 1, 2):", codes)</span>
+<span class="ln">assert codes == ["755224", "287082", "359152"]       # RFC 4226 의 시험 벡터</span>
+<span class="ln">print("PASS 같은 비밀번호의 해시가 솔트마다 다름, 엔트로피 37.6/52.4/78.7/51.7비트, HOTP 시험 벡터 일치")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">사용자  솔트               저장되는 해시(앞 8바이트)
+alice  a1b2c3d4e5f60718  eb29e09221f1cb64
+bob    0f1e2d3c4b5a6978  5da5d50c5f09327d
+alice 로그인: 맞는 비밀번호 True  틀린 비밀번호 False
+추측 1회의 비용: 빠른 해시 1번 -&gt; HMAC 1000번 (공격자의 속도가 1/1000로 준다)
 
-<h2>따라 하기 · 30분</h2>
+만드는 방법                  엔트로피   빠른 해시 전수 조사  PBKDF2 적용 시
+소문자 8자             37.6비트          20.9초         0.242일
+94종 문자 8자          52.4비트       6.1e+05초      7.06e+03일
+94종 문자 12자         78.7비트      4.76e+13초      5.51e+11일
+7776단어 중 4개        51.7비트      3.66e+05초      4.23e+03일
+
+일회용 코드(카운터 0, 1, 2): ['755224', '287082', '359152']
+PASS 같은 비밀번호의 해시가 솔트마다 다름, 엔트로피 37.6/52.4/78.7/51.7비트, HOTP 시험 벡터 일치</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>소문자 8자와 낱말 4개의 엔트로피를 먼저 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 사용자 표, 로그인 결과, 엔트로피 표, 일회용 코드를 확인한다. <code>pbkdf2</code> 함수는 표준의 첫 블록 계산을 그대로 옮긴 것이고, 공개된 시험 벡터와 RFC 4226의 시험 벡터로 검사한다. 솔트를 상수로 둔 것은 출력을 교안과 맞추기 위해서이며 실제로는 <code>secrets.token_bytes(16)</code>으로 뽑는다. 추측 속도 10^10 은 계산을 위한 가정값이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>ITERATIONS</code>를 10000으로 바꾼다. alice의 저장값이 어떻게 달라지는지, 소문자 8자의 "PBKDF2 적용 시" 시간이 얼마가 되는지 기록한다. 반복 횟수를 저장값과 함께 기록해 둬야 하는 이유를 설명한다.</li>
 <li>엔트로피 표에 "숫자 6자리"와 "7776단어 중 5개"를 추가한다. 숫자 6자리가 온라인 추측에는 쓸 수 있어도(시도 제한이 있을 때) 오프라인 추측에는 견디지 못하는 이유를 수치로 설명한다.</li>
 <li><code>hotp</code>로 카운터 3의 코드를 구하고, 서버가 카운터 c부터 c+2까지만 받아 주는 검증 함수를 작성한다. 한 번 쓴 코드가 다시 통과하지 않도록 카운터를 올리는 것까지 <code>assert</code>로 보인다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 저장값은 <code>eb29e09221f1cb64…</code>, <code>5da5d50c5f09327d…</code>, 엔트로피는 37.6, 52.4, 78.7, 51.7비트, 일회용 코드는 755224, 287082, 359152 다. 과제 1에서 alice의 저장값은 <code>07bcbffc75f94210…</code>로 바뀌고 소문자 8자의 시간은 약 2.42일이 된다. 반복 횟수를 모르면 로그인 때 같은 값을 다시 계산할 수 없고, 횟수를 올릴 때 옛 기록과 새 기록을 구별할 수도 없다. 과제 2에서 숫자 6자리는 19.9비트(100만 가지), 낱말 5개는 64.6비트다. 100만 가지는 시도를 몇 번으로 제한하면 맞히기 어렵지만, 오프라인에서는 느린 해시를 써도 금방 끝난다. 과제 3의 카운터 3 코드는 969429 다. 정리하면 저장은 솔트와 느린 해시로, 추측은 횟수 제한으로, 유출은 다중 인증으로 대비한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 표와 설명, 과제 3의 검증 함수와 검사 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="전자서명·인증서와 TLS">← 9주차</a><a href="../week11/session2_lab.html" title="접근 통제 · DAC와 RBAC">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,46 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 식·문장 AST 파서 구현 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 식·문장 AST 파서 구현 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 식·문장 AST 파서 구현</h1>
-<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="위치를 보존하는 렉서 구현">← 9주차</a><a href="../week11/session2_lab.html" title="이름 결속과 의미 검사 구현">11주차 →</a></nav>
+    </div>
+    <h1>식·문장 AST 파서 구현</h1>
+    <div class="lead"><p>실습 · <a href="session1_theory.html">이론 교안</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 · 파서 구현: 우선순위 문턱(floor)으로 식을 묶고, 자기 것이 아닌 토큰은 호출자에게 남긴다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · 파서 구현: 우선순위 문턱(floor)으로 식을 묶고, 자기 것이 아닌 토큰은 호출자에게 남긴다</span>
+<span class="ln">import re</span>
+<span class="ln">PRECEDENCE = {"==": 1, "!=": 1, "&lt;": 2, "&lt;=": 2, "&gt;": 2, "&gt;=": 2, "+": 3, "-": 3, "*": 4, "/": 4, "%": 4}</span>
+<span class="ln">VALUES = {"a": 20, "b": 8, "c": 3}</span>
+<span class="ln"> </span>
+<span class="ln">class Parser:</span>
+<span class="ln">    def __init__(self, text, bump=1):</span>
+<span class="ln">        self.tokens = re.findall(r"[A-Za-z_]\w*|\d+|==|!=|&lt;=|&gt;=|[-+*/%&lt;&gt;!(),;]", text) + ["eof"]</span>
+<span class="ln">        self.i, self.bump, self.log = 0, bump, []</span>
+<span class="ln">    def peek(self):</span>
+<span class="ln">        return self.tokens[self.i]</span>
+<span class="ln">    def take(self, expected=None):</span>
+<span class="ln">        assert expected in (None, self.peek()), f"expected {expected}, got {self.peek()}"</span>
+<span class="ln">        self.i += 1</span>
+<span class="ln">        return self.tokens[self.i - 1]</span>
+<span class="ln">    def expr(self, floor=1):</span>
+<span class="ln">        left = self.prefix()</span>
+<span class="ln">        while PRECEDENCE.get(self.peek(), 0) &gt;= floor:      # 문턱보다 약한 연산자는 건드리지 않는다</span>
+<span class="ln">            op = self.take()</span>
+<span class="ln">            self.log.append(f"문턱 {floor}: {op} 소비 -&gt; 오른쪽은 문턱 {PRECEDENCE[op] + self.bump}")</span>
+<span class="ln">            right = self.expr(PRECEDENCE[op] + self.bump)   # 한 단계 높여야 동순위가 왼쪽으로 묶인다</span>
+<span class="ln">            left = (op, left, right)</span>
+<span class="ln">        return left</span>
+<span class="ln">    def prefix(self):</span>
+<span class="ln">        t = self.take()</span>
+<span class="ln">        if t in ("+", "-", "!"):</span>
+<span class="ln">            return (t, self.prefix())</span>
+<span class="ln">        if t == "(":</span>
+<span class="ln">            inner = self.expr()</span>
+<span class="ln">            self.take(")")</span>
+<span class="ln">            return inner</span>
+<span class="ln">        if t.isdigit():</span>
+<span class="ln">            return int(t)</span>
+<span class="ln">        if self.peek() != "(":</span>
+<span class="ln">            return t                                        # 변수</span>
+<span class="ln">        self.take("(")</span>
+<span class="ln">        args = [] if self.peek() == ")" else [self.expr()]</span>
+<span class="ln">        while self.peek() == ",":                           # 쉼표는 식이 남긴 것을 호출 규칙이 소비한다</span>
+<span class="ln">            args.append(self.take() and self.expr())</span>
+<span class="ln">        self.take(")")</span>
+<span class="ln">        return ("call", t, *args)</span>
+<span class="ln"> </span>
+<span class="ln">def show(n):</span>
+<span class="ln">    if not isinstance(n, tuple): return str(n)</span>
+<span class="ln">    if n[0] == "call": return f"{n[1]}({', '.join(show(k) for k in n[2:])})"</span>
+<span class="ln">    return f"({n[0]}{show(n[1])})" if len(n) == 2 else f"({show(n[1])} {n[0]} {show(n[2])})"</span>
+<span class="ln"> </span>
+<span class="ln">def value(n):</span>
+<span class="ln">    if not isinstance(n, tuple): return VALUES[n] if isinstance(n, str) else n</span>
+<span class="ln">    if len(n) == 2: return -value(n[1]) if n[0] == "-" else value(n[1])</span>
+<span class="ln">    a, b = value(n[1]), value(n[2])</span>
+<span class="ln">    return {"+": a + b, "-": a - b, "*": a * b, "/": a // b}[n[0]]     # 예제는 양수 나눗셈만 쓴다</span>
+<span class="ln"> </span>
+<span class="ln">right_way, wrong_way = Parser("a - b - c"), Parser("a - b - c", bump=0)</span>
+<span class="ln">for name, p in (("rank+1", right_way), ("rank  ", wrong_way)):</span>
+<span class="ln">    tree = p.expr()</span>
+<span class="ln">    print(f"[{name}] {show(tree)} = {value(tree)}")</span>
+<span class="ln">    for line in p.log: print("    " + line)</span>
+<span class="ln">assert show(Parser("a - b - c").expr()) == "((a - b) - c)" and value(Parser("a - b - c").expr()) == 9</span>
+<span class="ln">assert show(Parser("a - b - c", 0).expr()) == "(a - (b - c))" and value(Parser("a - b - c", 0).expr()) == 15</span>
+<span class="ln"> </span>
+<span class="ln">p = Parser("16 / (2 + 2) - 1 ; x")</span>
+<span class="ln">tree = p.expr()</span>
+<span class="ln">print(f"{show(tree)} = {value(tree)}, 남긴 토큰 {p.peek()!r}")</span>
+<span class="ln">assert tree == ("-", ("/", 16, ("+", 2, 2)), 1) and value(tree) == 3 and p.peek() == ";"</span>
+<span class="ln">call = Parser("f(1, 2 + 3 * 4)").expr()</span>
+<span class="ln">print(f"{show(call)}: 인자 {len(call) - 2}개")</span>
+<span class="ln">assert call == ("call", "f", 1, ("+", 2, ("*", 3, 4)))</span>
+<span class="ln">print("PASS rank+1 이면 (a-b)-c=9, rank 그대로면 a-(b-c)=15, 16/(2+2)-1=3 뒤에 ; 를 남긴다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[rank+1] ((a - b) - c) = 9
+    문턱 1: - 소비 -&gt; 오른쪽은 문턱 4
+    문턱 1: - 소비 -&gt; 오른쪽은 문턱 4
+[rank  ] (a - (b - c)) = 15
+    문턱 1: - 소비 -&gt; 오른쪽은 문턱 3
+    문턱 3: - 소비 -&gt; 오른쪽은 문턱 3
+((16 / (2 + 2)) - 1) = 3, 남긴 토큰 ';'
+f(1, (2 + (3 * 4))): 인자 2개
+PASS rank+1 이면 (a-b)-c=9, rank 그대로면 a-(b-c)=15, 16/(2+2)-1=3 뒤에 ; 를 남긴다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>a - b - c</code>를 <code>expr(1)</code>로 읽는 과정을 종이에 적는다. 호출마다 문턱, 소비한 연산자, 오른쪽에 넘긴 문턱, 돌아왔을 때의 <code>left</code>를 한 줄씩 쓴다. <code>bump=0</code>(문턱을 높이지 않는 잘못된 구현)일 때도 같은 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 기록과 트리를 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>의 <code>Parser</code>는 식만 읽는다. 토큰은 글자열 그대로 쓰고 위치가 없으며, 오류는 <code>assert</code>로 대신한다. <code>bump</code>는 실험용 손잡이로 실제 코드에는 없다. 수업 폴더에서는 <code>student/minicc/parse.py</code>의 <code>prefix</code>·<code>expr</code>·<code>statement</code>를 채우고 <code>python3 lab.py check 10 --student student</code>로 <code>ast</code> 출력을 검사한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>Parser("a - b * c")</code>의 소비 기록과 트리, 값을 예측하고 확인한다. <code>*</code>를 소비한 호출의 문턱이 얼마였는지 적는다.</li>
 <li><code>bump=0</code>으로 <code>a * b - c</code>와 <code>a - b * c</code>를 읽어 올바른 구현과 트리가 같은지 확인한다. 이 결함을 드러내는 식의 조건을 한 문장으로 정리하고, 그런 식을 하나 더 만들어 두 구현의 값을 비교한다.</li>
 <li><code>Parser("a + b ) c")</code>에서 <code>expr()</code>이 돌아온 뒤 <code>peek()</code>이 무엇인지, <code>Parser("a - (b")</code>는 어떤 메시지로 실패하는지 기록한다. 각각 어느 메서드가 그 토큰을 책임지는지 답한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>a - b * c</code>는 "문턱 1: <code>-</code> 소비 → 오른쪽 문턱 4", "문턱 4: <code>*</code> 소비 → 오른쪽 문턱 5"이고 트리는 <code>(a - (b * c))</code>, 값은 20 − 24 = −4다. 과제 2의 두 식은 <code>bump=0</code>에서도 <code>((a * b) - c)</code> = 157, <code>(a - (b * c))</code> = −4로 올바른 구현과 같다. 결함은 <strong>같은 순위이고 묶는 방향에 따라 값이 달라지는 연산</strong>(뺄셈, 나눗셈, 나머지)이 이어질 때만 드러난다. 예: <code>a / b / c</code>. 과제 3에서 <code>peek()</code>은 <code>)</code>다. 식은 <code>)</code>를 소비하지 않고, 짝이 되는 <code>(</code>를 읽은 <code>prefix</code>가 없으므로 그대로 남는다. <code>a - (b</code>는 <code>expected ), got eof</code>이고 책임은 <code>(</code>를 소비한 <code>prefix</code>에 있다. 기준 출력은 9, 15, 3이고 <code>f(1, 2 + 3 * 4)</code>의 인자는 2개다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>구현한 파서의 세 메서드와, <code>a - b - c</code>의 호출 추적표 두 개(<code>rank + 1</code>과 <code>rank</code>)를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="위치를 보존하는 렉서 구현">← 9주차</a><a href="../week11/session2_lab.html" title="이름 결속과 의미 검사 구현">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

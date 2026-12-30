@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 해시 함수 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 해시 함수 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 해시 함수</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 암호학적 해시의 성질, 생일 한계, SHA-2(FIPS 180-4)와 SHA-3 개요, 해시의 쓰임</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 메시지에서 1비트 반전 · SHA-256 — 256비트 중 평균 128비트 변화 · 충돌 — 16비트 해시면 약 320개"><figcaption>해시는 입력이 조금만 달라도 출력이 크게 바뀌며, n비트 해시의 충돌은 약 2^(n/2)번 만에 나옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>역상 저항성, 제2역상 저항성, 충돌 저항성을 구별해 설명한다.</li>
-<li>n비트 해시에서 역상과 충돌을 찾는 데 드는 시도 횟수를 계산한다.</li>
-<li>쇄도 효과를 측정하고 해시가 쓰이는 곳과 쓰면 안 되는 곳을 구분한다.</li>
-</ul>
-<h2>이론 1교시 · 해시의 성질</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>해시 함수</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="대칭 암호와 운용 모드">← 3주차</a><a href="../week05/session1_theory.html" title="메시지 인증 코드">5주차 →</a></nav>
+    </div>
+    <h1>해시 함수</h1>
+    <div class="lead"><p><strong>범위</strong> — 암호학적 해시의 성질, 생일 한계, SHA-2(FIPS 180-4)와 SHA-3 개요, 해시의 쓰임</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>역상 저항성, 제2역상 저항성, 충돌 저항성을 구별해 설명한다.</li>
+        <li>n비트 해시에서 역상과 충돌을 찾는 데 드는 시도 횟수를 계산한다.</li>
+        <li>쇄도 효과를 측정하고 해시가 쓰이는 곳과 쓰면 안 되는 곳을 구분한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 메시지에서 1비트 반전 → SHA-256 — 256비트 중 평균 128비트 변화 → 충돌 — 16비트 해시면 약 320개" loading="lazy">
+      <figcaption>해시는 입력이 조금만 달라도 출력이 크게 바뀌며, n비트 해시의 충돌은 약 2^(n/2)번 만에 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 해시 함수" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-해시의-성질">이론 1교시 · 해시의 성질</h2>
 <p><strong>해시 함수</strong> H는 임의 길이의 입력을 고정 길이의 값으로 바꾼다. 키가 없고 누구나 계산할 수 있다. 암호학적 해시에는 세 가지 성질을 요구한다.</p>
 <ul>
 <li><strong>역상 저항성</strong> — 해시값 h가 주어졌을 때 H(m) = h 인 m을 찾기 어렵다.</li>
@@ -28,18 +78,37 @@
 </ul>
 <p>입력은 무한하고 출력은 유한하므로 충돌은 반드시 있다. 요구하는 것은 찾기가 어렵다는 것이다. 좋은 해시는 입력 한 비트만 바꿔도 출력 비트의 절반가량이 바뀐다(<strong>쇄도 효과</strong>). 출력이 입력의 통계를 전혀 드러내지 않아야 하기 때문이다.</p>
 <p>해시는 파일과 메시지의 무결성 확인, 전자서명에서 긴 메시지를 짧게 줄이는 단계(9주차), 메시지 인증(5주차), 비밀번호 저장(10주차)의 재료로 쓰인다. 주의할 점이 있다. 해시값을 자료와 같은 통로로 보내면 변조한 사람이 해시도 다시 계산할 수 있다. 키 없는 해시만으로는 "누가 만들었는가"를 보장하지 못한다.</p>
-<h2>이론 2교시 · 생일 한계와 해시의 수명</h2>
+<h2 id="이론-2교시-생일-한계와-해시의-수명">이론 2교시 · 생일 한계와 해시의 수명</h2>
 <p>n비트 해시에서 정해진 값의 역상을 무작위로 찾으려면 평균 2^n 번쯤 시도해야 한다. 충돌은 훨씬 쉽다. k개의 입력을 모으면 짝이 약 k²/2 개 생기고 각 짝이 충돌할 확률이 1/2^n 이므로, k가 2^(n/2) 근처가 되면 충돌이 하나쯤 나온다. 23명이 모이면 생일이 같은 두 사람이 있을 확률이 절반을 넘는 <strong>생일 문제</strong>와 같은 계산이다. 첫 충돌까지 필요한 입력 수의 기댓값은 약 1.25 × 2^(n/2) 이다.</p>
 <p>그래서 해시의 충돌 안전성은 출력 길이의 절반으로 본다. SHA-256의 충돌 비용은 약 2^128 이다. MD5(128비트)와 SHA-1(160비트)은 생일 한계보다 빠르게 충돌을 만드는 방법이 알려졌고 실제 충돌이 공개되어, 충돌 저항성이 필요한 곳에는 쓰지 않는다. 지금은 SHA-2 계열(SHA-256, SHA-512 등)과 SHA-3를 쓴다.</p>
 <p>SHA-2는 메시지를 블록으로 잘라 내부 상태에 차례로 섞는 머클-담고르 구조다. 최종 해시값이 곧 마지막 내부 상태라는 점이 다음 주의 길이 확장 문제로 이어진다. SHA-3는 스펀지 구조여서 이 문제가 없다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>information security</code>(160비트)의 비트를 하나씩 뒤집어 SHA-256을 다시 계산하면 바뀐 출력 비트는 평균 128.4개(256비트의 절반), 최소 109개, 최대 160개다. 0~3번 비트를 뒤집었을 때는 125, 136, 128, 124개다.</li>
 <li>SHA-256의 앞 16비트만 쓰는 해시에서 첫 충돌까지 넣은 입력 수는 시도마다 463, 484, 292, 291, … 로 흩어지고 20회 평균은 285개다. 이론값은 1.25 × 2^8 = 320 이다.</li>
 <li>같은 16비트 해시에서 정해진 값 <code>0x34a0</code>의 역상은 65,877번째 시도에서 나왔다. 기댓값은 2^16 = 65,536 이다. 충돌보다 200배 넘게 든다.</li>
 <li>출력이 256비트면 충돌 약 2^128, 역상 약 2^256 번이다. 16비트 실험에서 본 비율이 지수에 그대로 들어간다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-해시의-성질">이론 1교시 · 해시의 성질</a></li><li><a href="#이론-2교시-생일-한계와-해시의-수명">이론 2교시 · 생일 한계와 해시의 수명</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="대칭 암호와 운용 모드">← 3주차</a><a href="../week05/session1_theory.html" title="메시지 인증 코드">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

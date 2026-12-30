@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 클래스와 객체 II: 값, 불변, 열거 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 클래스와 객체 II: 값, 불변, 열거 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 클래스와 객체 II: 값, 불변, 열거</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 5.12, 6.7, 6.10~6.11, 12.3, 12.5~12.6 · <em>Core Java</em> 14판 I권 4.4, 4.6~4.7, 5.2, 5.4, 5.7 · <em>Effective Java</em> 3판 아이템 10, 11, 17, 34</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="넣는 값 — 1/2 과 2/4 (약분 1/2) · HashSet 판정 — 해시 같고 equals 참 · 크기 — 둘 다 구현 1 · 아니면 2"><figcaption>HashSet은 해시 코드로 버킷을 고른 뒤 equals로 확인하므로 두 메서드를 함께 구현해야 같은 값으로 봅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>생성자 연쇄와 <code>static</code> 멤버를 써서 불변 값 클래스를 작성한다.</li>
-<li><code>equals</code>와 <code>hashCode</code> 계약을 설명하고, 어겼을 때 해시 컬렉션에서 생기는 증상을 예측한다.</li>
-<li>값 타입은 <code>record</code>로, 정해진 상수 집합은 <code>enum</code>으로 표현한다.</li>
-</ul>
-<h2>이론 1교시 · 생성자, static, 동등성</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="클래스와 객체 I: 캡슐화">← 5주차</a><a href="../week07/session1_theory.html" title="상속과 다형성">7주차 →</a></nav>
+    </div>
+    <h1>클래스와 객체 II: 값, 불변, 열거</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 5.12, 6.7, 6.10~6.11, 12.3, 12.5~12.6 · <em>Core Java</em> 14판 I권 4.4, 4.6~4.7, 5.2, 5.4, 5.7 · <em>Effective Java</em> 3판 아이템 10, 11, 17, 34</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>생성자 연쇄와 <code>static</code> 멤버를 써서 불변 값 클래스를 작성한다.</li>
+        <li><code>equals</code>와 <code>hashCode</code> 계약을 설명하고, 어겼을 때 해시 컬렉션에서 생기는 증상을 예측한다.</li>
+        <li>값 타입은 <code>record</code>로, 정해진 상수 집합은 <code>enum</code>으로 표현한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="넣는 값 — 1/2 과 2/4 (약분 1/2) → HashSet 판정 — 해시 같고 equals 참 → 크기 — 둘 다 구현 1 · 아니면 2" loading="lazy">
+      <figcaption>HashSet은 해시 코드로 버킷을 고른 뒤 equals로 확인하므로 두 메서드를 함께 구현해야 같은 값으로 봅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 클래스와 객체 II: 값, 불변, 열거" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-생성자-static-동등성">이론 1교시 · 생성자, static, 동등성</h2>
 <p>생성자도 오버로딩할 수 있고, <code>this(...)</code>로 같은 클래스의 다른 생성자를 부를 수 있다. 검증과 초기화를 한 생성자에 모으고 나머지는 그쪽으로 넘기면 규칙이 한 곳에만 있게 된다. <code>static</code> 필드와 메서드는 객체가 아니라 클래스에 속하므로 <code>this</code>를 쓸 수 없다. 객체의 상태를 쓰지 않는 도우미(<code>gcd</code>)나 상수(<code>static final</code>)에 쓴다. 필드를 모두 <code>final</code>로 두고 바꾸는 메서드를 두지 않으면 <strong>불변 객체</strong>가 된다. 불변 객체는 별칭이 생겨도 안전하다(5주).</p>
 <p><code>equals</code>를 재정의하지 않으면 <code>Object</code>의 것이 쓰여 <code>==</code>와 같다. 값이 같은 두 객체를 같다고 보려면 <code>equals</code>를 재정의하고, <strong><code>equals</code>가 참인 두 객체는 <code>hashCode</code>도 같아야 한다</strong>는 계약에 따라 <code>hashCode</code>도 함께 재정의한다. <code>HashSet</code>과 <code>HashMap</code>은 먼저 해시 코드로 버킷을 고르고, 그 버킷 안에서 해시 값이 같은 원소에 대해서만 <code>equals</code>를 부른다. <code>hashCode</code>를 빼먹으면 값이 같은 두 객체가 서로 다른 버킷에 들어가 <code>equals</code>가 불릴 기회조차 없다.</p>
 <pre><code class="language-java">final class Fraction {
@@ -39,7 +89,7 @@
     @Override public String toString() { return num + &quot;/&quot; + den; }
 }
 </code></pre>
-<h2>이론 2교시 · 레코드, 열거형, 래퍼</h2>
+<h2 id="이론-2교시-레코드-열거형-래퍼">이론 2교시 · 레코드, 열거형, 래퍼</h2>
 <p>값을 담기만 하는 타입은 <strong>레코드</strong>로 쓴다. <code>record Card(Rank rank, Suit suit) {}</code> 한 줄이 <code>private final</code> 필드, 생성자, 접근 메서드 <code>rank()</code>와 <code>suit()</code>, 그리고 모든 구성 요소를 비교하는 <code>equals</code>, <code>hashCode</code>, <code>toString</code>을 만든다. 검증은 매개변수 목록을 생략한 간결한 생성자에 쓴다.</p>
 <pre><code class="language-java">record Isbn(String value) {
     Isbn {
@@ -49,14 +99,33 @@
 }
 </code></pre>
 <p><strong>열거형</strong>은 정해진 상수의 집합이다. 상수마다 객체가 하나씩만 있으므로 <code>==</code>로 비교해도 된다. 필드와 생성자, 메서드를 가질 수 있고 <code>values()</code>로 모든 상수를 순회하며, <code>switch</code>와 함께 쓴다. <code>Integer</code> 같은 래퍼는 기본 타입 값을 객체로 감싼 것이고 컴파일러가 자동으로 감싸고 푼다(오토박싱). 래퍼끼리의 비교도 <code>equals</code>로 한다. 반복문에서 문자열을 계속 이어 붙일 때는 <code>StringBuilder</code>를 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>new Fraction(2, 4)</code>는 약분되어 <code>1/2</code>, <code>new Fraction(3)</code>은 <code>this(3, 1)</code>로 <code>3/1</code>, <code>new Fraction(-2, 4)</code>는 <code>-1/2</code>다. <code>new Fraction(1, 0)</code>은 예외로 거부된다.</li>
 <li><code>Objects.hash(1, 2)</code>는 31 × (31 × 1 + 1) + 2 = 994이고, 버킷이 16개면 <code>994 &amp; 15 = 2</code>번 버킷이다.</li>
 <li><code>1/2</code>와 <code>2/4</code>를 <code>HashSet</code>에 넣으면, <code>equals</code>와 <code>hashCode</code>를 둘 다 구현했을 때만 크기가 1이고 <code>contains(new Fraction(1, 2))</code>가 <code>true</code>다.</li>
 <li><code>hashCode</code>만 구현하면 두 객체가 같은 2번 버킷에 들어가지만 <code>equals</code>가 <code>==</code>라서 크기 2다. <code>equals</code>만 구현하면 해시 값이 달라 <code>equals</code>가 불리지 않으므로 역시 크기 2다. 세 경우 모두 <code>contains</code>는 <code>false</code>다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-생성자-static-동등성">이론 1교시 · 생성자, static, 동등성</a></li><li><a href="#이론-2교시-레코드-열거형-래퍼">이론 2교시 · 레코드, 열거형, 래퍼</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="클래스와 객체 I: 캡슐화">← 5주차</a><a href="../week07/session1_theory.html" title="상속과 다형성">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,41 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · DFA 최소화와 Myhill–Nerode 정리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · DFA 최소화와 Myhill–Nerode 정리 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · DFA 최소화와 Myhill–Nerode 정리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 상태의 구별 가능성, 표 채우기 알고리즘, Myhill–Nerode 정리, 최소 DFA의 유일성</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="DFA — 상태 6개 (mod 6 나머지) · 표 채우기 — 15쌍 중 12쌍 구별 · 최소 DFA — 동치류 3개"><figcaption>어떤 접미사로도 구별되지 않는 상태끼리 합치면 가장 작은 결정적 유한 오토마타가 됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>두 상태가 구별된다는 것을 정의하고 구별 문자열을 찾는다.</li>
-<li>표 채우기 알고리즘으로 DFA를 최소화한다.</li>
-<li>Myhill–Nerode 정리를 써서 최소 상태 수의 하한과 비정규성을 증명한다.</li>
-</ul>
-<h2>이론 1교시 · 구별 가능성과 표 채우기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="정규 표현식과 유한 오토마타의 동치">← 4주차</a><a href="../week06/session1_theory.html" title="정규 언어의 펌핑 보조정리와 닫힘 성질">6주차 →</a></nav>
+    </div>
+    <h1>DFA 최소화와 Myhill–Nerode 정리</h1>
+    <div class="lead"><p><strong>범위</strong> — 상태의 구별 가능성, 표 채우기 알고리즘, Myhill–Nerode 정리, 최소 DFA의 유일성</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>두 상태가 구별된다는 것을 정의하고 구별 문자열을 찾는다.</li>
+        <li>표 채우기 알고리즘으로 DFA를 최소화한다.</li>
+        <li>Myhill–Nerode 정리를 써서 최소 상태 수의 하한과 비정규성을 증명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="DFA — 상태 6개 (mod 6 나머지) → 표 채우기 — 15쌍 중 12쌍 구별 → 최소 DFA — 동치류 3개" loading="lazy">
+      <figcaption>어떤 접미사로도 구별되지 않는 상태끼리 합치면 가장 작은 결정적 유한 오토마타가 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: DFA 최소화와 Myhill–Nerode 정리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-구별-가능성과-표-채우기">이론 1교시 · 구별 가능성과 표 채우기</h2>
 <p>DFA의 두 상태 p, q가 <strong>구별된다</strong>는 것은 어떤 문자열 z가 있어서 δ^(p, z)와 δ^(q, z) 중 정확히 하나만 수락 상태라는 뜻이다. 그런 z가 없으면 p와 q는 <strong>동치</strong>다. 동치는 동치 관계이며, 동치인 상태는 하나로 합쳐도 언어가 변하지 않는다.</p>
 <p><strong>표 채우기 알고리즘.</strong> (0) 시작 상태에서 도달할 수 없는 상태를 지운다. (1) 한쪽만 수락 상태인 쌍을 모두 표시한다(ε으로 구별된다). (2) 표시되지 않은 쌍 (p, q)에 대해, 어떤 기호 a에서 (δ(p, a), δ(q, a))가 이미 표시되어 있으면 (p, q)도 표시한다. (3) 새로 표시되는 쌍이 없을 때까지 (2)를 반복한다. 끝까지 표시되지 않은 쌍이 동치인 쌍이다.</p>
 <p>옳은 이유: 표시된 쌍은 구별 문자열이 실제로 있다(다음 쌍의 구별 문자열 앞에 a를 붙인다). 거꾸로 길이 k인 문자열로 구별되는 쌍은 k번째 라운드까지는 표시됨을 k에 대한 귀납법으로 보인다. 동치류를 상태로, 대표의 전이를 전이로 삼은 몫 DFA가 최소 DFA다.</p>
-<h2>이론 2교시 · Myhill–Nerode 정리</h2>
+<h2 id="이론-2교시-myhillnerode-정리">이론 2교시 · Myhill–Nerode 정리</h2>
 <p>언어 L에 대해 문자열 x, y가 <strong>L-동치</strong>(x ≡_L y)라는 것은 모든 z에 대해 xz ∈ L ⇔ yz ∈ L이라는 뜻이다. 이 정의에는 오토마타가 나오지 않는다.</p>
 <p><strong>정리(Myhill–Nerode).</strong> L이 정규인 것과 ≡_L의 동치류가 유한 개인 것은 동치다. 이때 동치류의 수가 L을 인식하는 DFA의 최소 상태 수이고, 상태 수가 최소인 DFA는 상태 이름을 바꾸는 것을 빼면 하나뿐이다.</p>
 <p>증명 스케치. (⇒) DFA에서 같은 상태에 도착하는 두 문자열은 L-동치이므로 동치류의 수는 상태 수 이하다. (⇐) 동치류를 상태로, [x]에서 a를 읽으면 [xa]로 가도록 정의하면(대표의 선택과 무관함을 확인한다) L을 인식하는 DFA가 된다.</p>
 <p>쓰임 두 가지. 첫째, 서로 L-동치가 아닌 문자열 k개를 제시하면 "L을 인식하는 DFA는 상태가 k개 이상"이 증명된다. 둘째, 서로 동치가 아닌 문자열이 무한히 많으면 L은 정규가 아니다. 예: L = {0^n 1^n | n ≥ 0}에서 i ≠ j이면 0^i와 0^j는 z = 1^i로 구별된다(0^i 1^i ∈ L, 0^j 1^i ∉ L). 동치류가 무한하므로 L은 정규가 아니다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>상태 0..5, δ(r, b) = (2r + b) mod 6, 시작 0, 수락 {0, 3}인 DFA는 3의 배수를 인식한다(6으로 나눈 나머지가 0 또는 3). 모든 상태가 도달 가능하다. 상태 쌍은 15개다.</li>
 <li>0라운드: 수락 2개 × 비수락 4개 = 8쌍 표시. 1라운드: (1,2), (1,5), (2,4), (4,5)의 4쌍이 기호 1로 표시된다. 예를 들어 (1,2)는 1을 읽으면 (3,5)가 되고 3만 수락 상태다. 2라운드에는 새 쌍이 없다.</li>
 <li>표시되지 않은 (0,3), (1,4), (2,5)가 동치이고 동치류는 {0,3}, {1,4}, {2,5}다. 몫 DFA는 [0]에서 0 → [0], 1 → [1]; [1]에서 0 → [2], 1 → [0]; [2]에서 0 → [1], 1 → [2]로, 2주차의 M3와 같다.</li>
 <li>대표 문자열 ε, 1, 10은 서로 L-동치가 아니다. ε과 1, ε과 10은 접미사 ε으로, 1과 10은 접미사 1로 구별된다(11 = 3은 수락, 101 = 5는 거부). 따라서 3의 배수를 인식하는 DFA는 상태가 3개 이상 필요하다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-구별-가능성과-표-채우기">이론 1교시 · 구별 가능성과 표 채우기</a></li><li><a href="#이론-2교시-myhillnerode-정리">이론 2교시 · Myhill–Nerode 정리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="정규 표현식과 유한 오토마타의 동치">← 4주차</a><a href="../week06/session1_theory.html" title="정규 언어의 펌핑 보조정리와 닫힘 성질">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

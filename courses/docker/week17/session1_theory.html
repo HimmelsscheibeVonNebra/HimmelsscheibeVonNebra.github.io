@@ -1,29 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>17주차 · 빌드: Dockerfile에서 LLB까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17주차 · 빌드: Dockerfile에서 LLB까지 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>17주차 · 빌드: Dockerfile에서 LLB까지</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 15장 · <code>cli/cmd/docker/builder.go</code>, <code>moby/daemon/internal/builder-next/</code>, <code>buildkit/frontend/dockerfile/</code>, <code>buildkit/client/llb/</code>, <code>buildkit/solver/</code>, <code>buildkit/executor/runcexecutor/executor.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — Dockerfile 5줄 · 변환 — LLB 그래프와 캐시 키 · 결과 — 바뀐 곳부터 다시 실행"><figcaption>Dockerfile은 내용 주소 그래프로 바뀌고, 키가 같은 단계는 실행하지 않습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>docker build</code>가 CLI, buildx 플러그인, 데몬에 내장된 BuildKit으로 이어지는 경로를 설명한다.</li>
-<li>Dockerfile이 파싱, 명령 구조체, LLB 그래프로 바뀌는 세 단계를 추적한다.</li>
-<li>캐시 키가 무엇으로 계산되는지 설명하고, 변경에 따라 다시 실행되는 단계를 예측한다.</li>
-</ul>
-<h2>이론 1교시 · Dockerfile에서 LLB로</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html" aria-current="page"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">17주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session1_theory.html" title="미니 런타임 발표: 권한 축소">← 16주차</a><a href="../week18/session1_theory.html" title="Docker 밖에서 본 Docker와 종합 과제">18주차 →</a></nav>
+    </div>
+    <h1>빌드: Dockerfile에서 LLB까지</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 15장 · <code>cli/cmd/docker/builder.go</code>, <code>moby/daemon/internal/builder-next/</code>, <code>buildkit/frontend/dockerfile/</code>, <code>buildkit/client/llb/</code>, <code>buildkit/solver/</code>, <code>buildkit/executor/runcexecutor/executor.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>docker build</code>가 CLI, buildx 플러그인, 데몬에 내장된 BuildKit으로 이어지는 경로를 설명한다.</li>
+        <li>Dockerfile이 파싱, 명령 구조체, LLB 그래프로 바뀌는 세 단계를 추적한다.</li>
+        <li>캐시 키가 무엇으로 계산되는지 설명하고, 변경에 따라 다시 실행되는 단계를 예측한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — Dockerfile 5줄 → 변환 — LLB 그래프와 캐시 키 → 결과 — 바뀐 곳부터 다시 실행" loading="lazy">
+      <figcaption>Dockerfile은 내용 주소 그래프로 바뀌고, 키가 같은 단계는 실행하지 않습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 빌드: Dockerfile에서 LLB까지" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-dockerfile에서-llb로">이론 1교시 · Dockerfile에서 LLB로</h2>
 <p><code>docker build .</code>는 CLI가 <code>docker-buildx</code> 플러그인을 실행하는 것으로 시작한다(<code>cli/cmd/docker/builder.go</code>). 플러그인은 데몬의 gRPC 통로로 BuildKit 컨트롤러에 접속해 세션을 연다. 세션은 빌드 중에 클라이언트의 파일, 비밀값을 데몬에 제공하는 양방향 채널이다. 데몬에 BuildKit을 내장하는 접착 코드는 <code>moby/daemon/internal/builder-next/</code>에 있다.</p>
 <p><code>Controller.Solve()</code>가 프런트엔드(<code>dockerfile.v0</code>)를 고르면 변환이 세 단계로 진행된다. <code>parser.Parse()</code>가 텍스트를 AST로, <code>instructions.Parse()</code>가 AST를 스테이지와 명령 구조체로, <code>Dockerfile2LLB()</code>가 스테이지별 <code>dispatch()</code>를 거쳐 LLB로 바꾼다. LLB는 연산을 정점으로 하는 방향 비순환 그래프(DAG)이고, 연산의 종류는 이미지나 컨텍스트를 가져오는 source, 명령을 실행하는 exec, 파일을 복사하는 file 등이다. 컴파일러의 중간 표현과 같은 자리다. 솔버는 LLB만 알고 Dockerfile을 모른다. <code># syntax=</code> 지시어로 프런트엔드를 바꿀 수 있는 이유다.</p>
 <p>그래프이므로 얻는 것이 둘 있다. 최종 결과에서 닿지 않는 스테이지는 빌드되지 않고, 서로 의존하지 않는 스테이지는 병렬로 실행된다.</p>
-<h2>이론 2교시 · 캐시 키와 실행</h2>
+<h2 id="이론-2교시-캐시-키와-실행">이론 2교시 · 캐시 키와 실행</h2>
 <p>솔버(<code>buildkit/solver/</code>)는 간선마다 캐시 키를 계산하고 캐시를 조회한다. 적중하면 건너뛰고, 아니면 입력을 먼저 푼 뒤 실행한다. 키에 들어가는 것은 연산의 정의와 입력의 식별자다. 그래서 어느 단계가 바뀌면 그 결과를 입력으로 받는 모든 아래 단계의 키가 함께 바뀐다. 명령의 순서를 바꾸면 캐시가 깨지는 이유다.</p>
 <p>연산마다 키의 재료가 다르다. <code>FROM</code>은 태그가 아니라 태그가 가리키는 다이제스트로 정해진다. <code>COPY</code>는 복사할 파일의 내용 해시를 쓴다(<code>buildkit/cache/contenthash/</code>). 수정 시각만 바뀐 파일은 캐시를 깨지 않는다. <code>RUN</code>은 명령 문자열과 입력 상태로 정해지고, 명령이 바깥 세계에서 무엇을 가져오는지는 보지 않는다. <code>RUN apt-get update</code>가 며칠 뒤에도 캐시에서 나오는 것은 이 때문이며, 올바른지는 사용자가 판단할 몫이다.</p>
 <p><code>RUN</code> 한 줄의 실행은 컨테이너 실행이다. <code>buildkit/solver/llbsolver/ops/exec.go</code>가 입력 스냅샷을 마운트하고 <code>runcExecutor.Run()</code>이 runc로 명령을 실행한 뒤 결과 스냅샷을 commit한다. 8주차의 <code>Prepare</code>와 <code>Commit</code>, 13~14주차의 경로가 그대로 쓰인다. 마지막으로 결과가 layer와 manifest로 내보내져 이미지 스토어에 들어간다. 원격 캐시, 증명(provenance, SBOM), 멀티 플랫폼은 이름만 알아 둔다.</p>
@@ -33,14 +85,33 @@ RUN pip install -r requirements.txt
 COPY app.py .
 RUN python -m compileall .
 </code></pre>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>위 Dockerfile의 첫 빌드는 5단계를 모두 실행한다. 그대로 다시 빌드하면 실행 0단계, 5단계 모두 <code>CACHED</code>다.</li>
 <li><code>app.py</code>의 수정 시각만 바꾸면 실행 0단계다. 내용을 바꾸면 <code>COPY app.py .</code>와 그 아래 <code>RUN</code>의 2단계만 실행하고 위의 3단계는 <code>CACHED</code>다.</li>
 <li><code>COPY app.py .</code>를 <code>requirements.txt</code> 복사보다 앞에 둔 Dockerfile에서는 같은 변경에 4단계(두 <code>COPY</code>, <code>pip install</code>, <code>compileall</code>)를 다시 실행한다.</li>
 <li><code>python:3.12</code> 태그가 새 다이제스트를 가리키게 되면 5단계를 모두 다시 실행한다.</li>
 </ol>
-<p><a href="../week16/session1_theory.html">← 16주차</a> · <a href="../">강의계획서</a> · <a href="../week18/session1_theory.html">18주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-dockerfile에서-llb로">이론 1교시 · Dockerfile에서 LLB로</a></li><li><a href="#이론-2교시-캐시-키와-실행">이론 2교시 · 캐시 키와 실행</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session1_theory.html" title="미니 런타임 발표: 권한 축소">← 16주차</a><a href="../week18/session1_theory.html" title="Docker 밖에서 본 Docker와 종합 과제">18주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

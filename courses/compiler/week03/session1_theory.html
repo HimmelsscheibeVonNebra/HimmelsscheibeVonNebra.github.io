@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 식 파서: 우선순위와 결합 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 식 파서: 우선순위와 결합 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 식 파서: 우선순위와 결합</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>weeks/week03.pdf</code> 기초 이론(식에 가족관계를 그리기, 어떤 계산을 먼저 묶을까), 실험 03.02·03.04·03.07 · <code>SPEC.md</code>의 <code>expr</code> 문법, <code>minicc/parse.py</code>의 <code>expr</code>·<code>prefix</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — 20-8-3 · 트리 — ((20-8)-3), 루트는 둘째 - · 값 — 9 (오른쪽부터 묶으면 15)"><figcaption>파서는 우선순위와 결합 방향에 따라 연산자의 부모와 자식을 정하고, 그 구조가 계산 순서가 됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>식을 완전 괄호식과 트리로 바꿔 쓰고 루트 연산자를 가려낸다.</li>
-<li>우선순위와 왼쪽 결합이 문법 규칙의 어느 부분에서 나오는지 설명한다.</li>
-<li>트리를 자식부터 계산해 값을 구한다.</li>
-</ul>
-<h2>이론 1교시 · 식에 부모와 자식을 정하기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="렉서: 토큰 경계와 위치">← 2주차</a><a href="../week04/session1_theory.html" title="문장 파서: 경계와 분기">4주차 →</a></nav>
+    </div>
+    <h1>식 파서: 우선순위와 결합</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — <code>weeks/week03.pdf</code> 기초 이론(식에 가족관계를 그리기, 어떤 계산을 먼저 묶을까), 실험 03.02·03.04·03.07 · <code>SPEC.md</code>의 <code>expr</code> 문법, <code>minicc/parse.py</code>의 <code>expr</code>·<code>prefix</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>식을 완전 괄호식과 트리로 바꿔 쓰고 루트 연산자를 가려낸다.</li>
+        <li>우선순위와 왼쪽 결합이 문법 규칙의 어느 부분에서 나오는지 설명한다.</li>
+        <li>트리를 자식부터 계산해 값을 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="원문 — 20-8-3 → 트리 — ((20-8)-3), 루트는 둘째 - → 값 — 9 (오른쪽부터 묶으면 15)" loading="lazy">
+      <figcaption>파서는 우선순위와 결합 방향에 따라 연산자의 부모와 자식을 정하고, 그 구조가 계산 순서가 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 식 파서: 우선순위와 결합" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-식에-부모와-자식을-정하기">이론 1교시 · 식에 부모와 자식을 정하기</h2>
 <p><strong>AST(추상 구문 트리)</strong>는 글자의 위치가 아니라 연산의 부모와 자식을 적는다. <code>2+3*4</code>의 루트는 <code>+</code>이고 <code>*</code>는 그 오른쪽 자식이다. 계산은 자식부터 하므로 트리의 모양이 곧 계산 순서다. 괄호는 묶는 범위를 정하고 나면 할 일이 끝나므로 트리에 남지 않는다.</p>
 <p>MiniC의 식 문법은 층으로 되어 있다.</p>
 <pre><code class="language-ebnf">eq     = rel  { ('==' | '!=') rel } ;
@@ -30,19 +80,38 @@ prefix = ('+' | '-' | '!') prefix | atom ;
 atom   = number | id | id '(' [expr {',' expr}] ')' | '(' expr ')' ;
 </code></pre>
 <p><strong>우선순위</strong>는 층의 깊이다. <code>sum</code>은 <code>prod</code>를 재료로 삼으므로 곱셈이 먼저 묶여 덧셈의 자식이 된다. 같음(<code>==</code>)이 가장 바깥, 그 안에 관계(<code>&lt;</code>), 덧셈, 곱셈, 단항 연산 순이다. 그래서 <code>1+2&lt;4==1</code>은 <code>((1+2)&lt;4)==1</code>이다.</p>
-<h2>이론 2교시 · 같은 순위는 왼쪽부터</h2>
+<h2 id="이론-2교시-같은-순위는-왼쪽부터">이론 2교시 · 같은 순위는 왼쪽부터</h2>
 <p><strong>결합 방향</strong>은 규칙의 반복 <code>{ … }</code>에서 나온다. <code>sum</code>은 <code>prod</code> 하나를 읽은 뒤, 다음 토큰이 <code>+</code>나 <code>-</code>인 동안 <code>prod</code>를 하나씩 더 읽어 지금까지의 결과를 왼쪽 자식으로 삼는다. 따라서 <code>20-8-3</code>은 <code>(20-8)-3</code>이고 값은 9다. 오른쪽부터 묶은 <code>20-(8-3)</code>은 15다. 덧셈과 곱셈은 어느 쪽으로 묶어도 값이 같아 차이가 드러나지 않으므로, 결합 방향을 시험할 때는 뺄셈이나 나눗셈을 쓴다.</p>
 <p>단항 연산은 <code>prefix</code>가 자기 자신을 다시 불러 처리한다. <code>-2*3</code>은 <code>(-2)*3</code>이고, <code>- -5</code>처럼 여러 개가 이어질 수 있다. <code>atom</code>의 괄호는 가장 낮은 층 <code>expr</code>로 되돌아가므로 괄호 안에서는 순위가 처음부터 다시 시작한다.</p>
 <p>값을 구하는 규칙도 <code>SPEC.md</code>를 따른다. 비교와 <code>!</code>의 결과는 0 또는 1이다. 나눗셈은 0 쪽으로 버리고 나머지는 <code>a - (a/b)*b</code>다. 따라서 <code>-13/4</code>는 −3이고 <code>-13%4</code>는 −1이다.</p>
 <p>각 층의 함수는 자기 연산자가 아닌 토큰을 만나면 소비하지 않고 돌아간다. <code>)</code>, <code>,</code>, <code>;</code>는 식의 어느 층에도 속하지 않으므로 식은 그 앞에서 끝나고, 그 토큰은 식을 부른 쪽이 처리한다. 이 약속은 10주차에 파서를 직접 구현할 때 다시 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>20-8-3</code> → <code>((20-8)-3)</code> = 9. <code>20-(8-3)</code> → <code>(20-(8-3))</code> = 15. 두 트리 모두 루트는 <code>-</code>지만 자식이 다르다.</li>
 <li><code>8-3*2</code> → <code>(8-(3*2))</code> = 2. 루트는 <code>-</code>다. <code>18/3*2</code> → <code>((18/3)*2)</code> = 12. 루트는 <code>*</code>다.</li>
 <li><code>1+2&lt;4==1</code> → <code>(((1+2)&lt;4)==1)</code> = 1. 루트는 <code>==</code>다.</li>
 <li><code>-2*3</code> → <code>((-2)*3)</code> = −6. <code>7%4-(-13/4)</code> → <code>((7%4)-((-13)/4))</code> = 3 − (−3) = 6.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-식에-부모와-자식을-정하기">이론 1교시 · 식에 부모와 자식을 정하기</a></li><li><a href="#이론-2교시-같은-순위는-왼쪽부터">이론 2교시 · 같은 순위는 왼쪽부터</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="렉서: 토큰 경계와 위치">← 2주차</a><a href="../week04/session1_theory.html" title="문장 파서: 경계와 분기">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

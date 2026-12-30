@@ -1,45 +1,229 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 부동소수점과 SIMD · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 부동소수점과 SIMD · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 부동소수점과 SIMD</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>부동소수점과 SIMD</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="gdb 와 스택 보호">← 13주차</a><a href="../week15/session2_lab.html" title="시그널과 비지역 분기">15주차 →</a></nav>
+    </div>
+    <h1>부동소수점과 SIMD</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차: IEEE 754 비트, x87 레지스터 스택, 정수 변환의 반올림, SSE 묶음 덧셈 (단순화한 모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차: IEEE 754 비트, x87 레지스터 스택, 정수 변환의 반올림, SSE 묶음 덧셈 (단순화한 모형)</span>
+<span class="ln">import math</span>
+<span class="ln">import struct</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def bits32(x):                            # float 의 32비트: dd 1.0 이 메모리에 놓는 값</span>
+<span class="ln">    return struct.unpack("&lt;I", struct.pack("&lt;f", x))[0]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def as_float(x):                          # 단정밀도로 한 번 저장했다 읽은 값</span>
+<span class="ln">    return struct.unpack("&lt;f", struct.pack("&lt;f", x))[0]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("1) 단정밀도 비트: 부호 1 | 지수 8 | 가수 23")</span>
+<span class="ln">seen = {}</span>
+<span class="ln">for x in (1.0, -2.5, 0.1, math.inf):</span>
+<span class="ln">    b = bits32(x)</span>
+<span class="ln">    sign, exp, frac = b &gt;&gt; 31, b &gt;&gt; 23 &amp; 0xFF, b &amp; 0x7FFFFF</span>
+<span class="ln">    seen[x] = b</span>
+<span class="ln">    print(f"   {x:&gt;5}: {b:#010x}  바이트 {struct.pack('&lt;f', x).hex(' ')}  부호 {sign} 지수 {exp} ({exp - 127:+d}) 가수 {frac:#08x}")</span>
+<span class="ln">assert seen == {1.0: 0x3F800000, -2.5: 0xC0200000, 0.1: 0x3DCCCCCD, math.inf: 0x7F800000}</span>
+<span class="ln">print(f"   0.1 을 float 로 저장했다 읽으면 {as_float(0.1)!r}")</span>
+<span class="ln">assert as_float(0.1) != 0.1 and as_float(2.5) == 2.5</span>
+<span class="ln"> </span>
+<span class="ln">print("2) x87 스택으로 (1.5 + 2.25) * 4")</span>
+<span class="ln">st = []                                   # st[0] 이 꼭대기(st0)</span>
+<span class="ln">def fld(x): st.insert(0, x)               # 넣는다: 이전 st0 은 st1 이 된다</span>
+<span class="ln">def faddp(): st[1] += st[0]; st.pop(0)    # st1 &lt;- st1 + st0, 그리고 꺼낸다</span>
+<span class="ln">def fmulp(): st[1] *= st[0]; st.pop(0)</span>
+<span class="ln">def fstp(): return st.pop(0)              # st0 을 메모리에 저장하고 꺼낸다</span>
+<span class="ln">for name, op, arg in [("fld 1.5", fld, 1.5), ("fld 2.25", fld, 2.25), ("faddp", faddp, None),</span>
+<span class="ln">                      ("fld 4.0", fld, 4.0), ("fmulp", fmulp, None)]:</span>
+<span class="ln">    op(arg) if arg is not None else op()</span>
+<span class="ln">    print(f"   {name:&lt;9} 스택(st0 부터) {st}")</span>
+<span class="ln">result = fstp()</span>
+<span class="ln">assert result == 15.0 and st == []</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def to_int_nearest(x):                    # fistp, cvtss2si: 기본 반올림 방식 = 가장 가까운 짝수로</span>
+<span class="ln">    return round(x)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def to_int_truncate(x):                   # fisttp, cvttss2si: 0 쪽으로 버림 (C 의 (int)x)</span>
+<span class="ln">    return math.trunc(x)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("3) 실수 -&gt; 정수")</span>
+<span class="ln">print("   값     가까운 짝수로  버림")</span>
+<span class="ln">table = {x: (to_int_nearest(x), to_int_truncate(x)) for x in (2.5, 3.5, -2.5, 2.7, -2.7)}</span>
+<span class="ln">for x, (near, cut) in table.items():</span>
+<span class="ln">    print(f"   {x:&gt;5} {near:&gt;8} {cut:&gt;10}")</span>
+<span class="ln">assert table == {2.5: (2, 2), 3.5: (4, 3), -2.5: (-2, -2), 2.7: (3, 2), -2.7: (-3, -2)}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def addps(a, b):                          # xmm 레지스터 하나에 float 네 개: 같은 자리끼리 더한다</span>
+<span class="ln">    return [as_float(x + y) for x, y in zip(a, b)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("4) addps 로 네 개씩 더하기")</span>
+<span class="ln">data = [as_float(0.5 * i) for i in range(8)]           # 0.0, 0.5, ... 3.5</span>
+<span class="ln">acc = addps(data[0:4], data[4:8])</span>
+<span class="ln">total = as_float(as_float(acc[0] + acc[1]) + as_float(acc[2] + acc[3]))</span>
+<span class="ln">print(f"   앞 묶음 {data[0:4]} + 뒤 묶음 {data[4:8]} = {acc}, 가로 합 {total}")</span>
+<span class="ln">assert acc == [2.0, 3.0, 4.0, 5.0] and total == 14.0 == sum(data)</span>
+<span class="ln">print("PASS float 네 값의 비트, x87 스택 계산 15.0, 반올림 두 방식, addps 묶음 합 14.0 을 확인했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">1) 단정밀도 비트: 부호 1 | 지수 8 | 가수 23
+     1.0: 0x3f800000  바이트 00 00 80 3f  부호 0 지수 127 (+0) 가수 0x000000
+    -2.5: 0xc0200000  바이트 00 00 20 c0  부호 1 지수 128 (+1) 가수 0x200000
+     0.1: 0x3dcccccd  바이트 cd cc cc 3d  부호 0 지수 123 (-4) 가수 0x4ccccd
+     inf: 0x7f800000  바이트 00 00 80 7f  부호 0 지수 255 (+128) 가수 0x000000
+   0.1 을 float 로 저장했다 읽으면 0.10000000149011612
+2) x87 스택으로 (1.5 + 2.25) * 4
+   fld 1.5   스택(st0 부터) [1.5]
+   fld 2.25  스택(st0 부터) [2.25, 1.5]
+   faddp     스택(st0 부터) [3.75]
+   fld 4.0   스택(st0 부터) [4.0, 3.75]
+   fmulp     스택(st0 부터) [15.0]
+3) 실수 -&gt; 정수
+   값     가까운 짝수로  버림
+     2.5        2          2
+     3.5        4          3
+    -2.5       -2         -2
+     2.7        3          2
+    -2.7       -3         -2
+4) addps 로 네 개씩 더하기
+   앞 묶음 [0.0, 0.5, 1.0, 1.5] + 뒤 묶음 [2.0, 2.5, 3.0, 3.5] = [2.0, 3.0, 4.0, 5.0], 가로 합 14.0
+PASS float 네 값의 비트, x87 스택 계산 15.0, 반올림 두 방식, addps 묶음 합 14.0 을 확인했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>1.0</code> 과 <code>-2.5</code> 의 32비트를 손으로 만든다: 2진수로 쓰고, <code>1.xxx × 2^e</code> 꼴로 고치고, 세 필드를 채워 16진수로 옮긴다. 이어서 (1.5 + 2.25) × 4 의 x87 스택을 명령마다 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 모형은 단정밀도 비트와 스택·묶음 덧셈의 의미만 흉내 낸 단순화한 것이다. 실제 실행은 Assembly Lab 14장의 <code>float_bits</code>·<code>x87</code>·<code>conversion</code>·<code>simd</code> 예제에서 한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>bits32()</code> 로 0.5, −0.0, 2.0 의 비트를 예측하고 확인한다. 이어서 <code>as_float(16777217.0)</code> 의 결과를 보고 그 까닭을 가수의 비트 수로 설명한다.</li>
 <li><code>fld</code>·<code>faddp</code>·<code>fmulp</code> 로 (2.0 × 3.0) + (4.0 × 5.0) 을 계산하는 명령 열을 쓰고, 명령마다의 스택과 가장 깊었을 때의 칸 수를 기록한다.</li>
 <li>0.5, 1.5, −0.5, −1.5 를 두 방식으로 정수로 바꾼 표를 만들고, "가까운 짝수로"가 <code>2.5 → 2</code>, <code>3.5 → 4</code> 가 되는 규칙을 한 문장으로 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1: 0.5 는 <code>0x3f000000</code>, −0.0 은 <code>0x80000000</code>(부호 비트만 1), 2.0 은 <code>0x40000000</code> 이다. 16777217(= 2²⁴ + 1)은 유효 숫자 25비트가 필요한데 단정밀도는 24비트(숨은 1 과 가수 23비트)뿐이어서 16777216.0(<code>0x4b800000</code>)으로 저장된다. 과제 2: <code>fld 2.0</code>, <code>fld 3.0</code>, <code>fmulp</code> → [6.0], <code>fld 4.0</code>, <code>fld 5.0</code> → [5.0, 4.0, 6.0] (가장 깊을 때 3칸), <code>fmulp</code> → [20.0, 6.0], <code>faddp</code> → [26.0]. 과제 3: 가까운 짝수로는 0, 2, 0, −2 이고 버림으로는 0, 1, 0, −1 이다. 정확히 중간인 값은 두 이웃 정수 가운데 짝수 쪽으로 간다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>두 실수의 비트 계산 과정, x87 스택 추적 두 개, 변환 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="gdb 와 스택 보호">← 13주차</a><a href="../week15/session2_lab.html" title="시그널과 비지역 분기">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

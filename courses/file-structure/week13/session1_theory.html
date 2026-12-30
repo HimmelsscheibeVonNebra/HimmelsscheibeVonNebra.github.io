@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 외부 정렬: 초기 런과 다중 경로 병합 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 외부 정렬: 초기 런과 다중 경로 병합 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 외부 정렬: 초기 런과 다중 경로 병합</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 7장 외부 정렬과 병합 · 7.1 외부 정렬, 7.2 초기 런, 7.3 병합, 7.4 다중 경로 병합, 7.5 패스</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 24페이지, 버퍼 3페이지 · 패스 0 — 3페이지짜리 런 8개 · 병합 패스 — 런 8 → 4 → 2 → 1"><figcaption>메모리에 들어가는 만큼씩 정렬해 런을 만들고, 런들을 여러 패스에 걸쳐 병합해 하나로 만듭니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>파일 크기와 버퍼 크기에서 초기 런의 수를 계산한다.</li>
-<li>정렬된 런 여러 개를 병합하는 절차를 추적한다.</li>
-<li>한 번에 병합할 수 있는 런 수에서 필요한 병합 패스 수를 구한다.</li>
-</ul>
-<h2>이론 1교시 · 외부 정렬, 초기 런, 병합</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="정적 해싱과 확장·선형 해싱">← 12주차</a><a href="../week14/session1_theory.html" title="외부 정렬의 비용과 병합 우선순위">14주차 →</a></nav>
+    </div>
+    <h1>외부 정렬: 초기 런과 다중 경로 병합</h1>
+    <div class="lead"><p><strong>범위</strong> — 7장 외부 정렬과 병합 · 7.1 외부 정렬, 7.2 초기 런, 7.3 병합, 7.4 다중 경로 병합, 7.5 패스</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>파일 크기와 버퍼 크기에서 초기 런의 수를 계산한다.</li>
+        <li>정렬된 런 여러 개를 병합하는 절차를 추적한다.</li>
+        <li>한 번에 병합할 수 있는 런 수에서 필요한 병합 패스 수를 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 24페이지, 버퍼 3페이지 → 패스 0 — 3페이지짜리 런 8개 → 병합 패스 — 런 8 → 4 → 2 → 1" loading="lazy">
+      <figcaption>메모리에 들어가는 만큼씩 정렬해 런을 만들고, 런들을 여러 패스에 걸쳐 병합해 하나로 만듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 외부 정렬: 초기 런과 다중 경로 병합" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-외부-정렬-초기-런-병합">이론 1교시 · 외부 정렬, 초기 런, 병합</h2>
 <p>데이터가 메모리에 들어가지 않으면 메모리 안에서 쓰는 정렬 알고리즘을 그대로 쓸 수 없다. 외부 정렬은 일부씩 읽어 정렬한 조각을 만들고 그 조각들을 병합한다. 정렬된 파일(5주차)을 만들 때, 인덱스를 한꺼번에 쌓을 때(9주차) 이 절차가 필요하다.</p>
 <p>첫 단계에서는 메모리에 들어오는 만큼 읽어 정렬한 뒤 디스크에 쓴다. 이렇게 만들어지는 각각의 정렬된 파일을 런이라 한다. 파일이 N페이지이고 버퍼가 B페이지이면 단순 모델에서 초기 런은 <code>ceil(N / B)</code>개다. 파일 100페이지, 메모리 10페이지면 초기 런은 10개다.</p>
 <p>병합은 정렬된 여러 입력의 현재 값 가운데 가장 작은 값을 출력하고, 그 입력에서 다음 값을 가져오는 일을 반복한다. <code>[1, 4, 7]</code>과 <code>[2, 3, 8]</code>을 병합하면 <code>[1, 2, 3, 4, 7, 8]</code>이 된다. 각 입력을 앞에서부터 한 번씩만 읽으므로 입력 전체를 메모리에 올릴 필요가 없다. 입력마다 지금 읽고 있는 페이지 하나만 있으면 된다.</p>
-<h2>이론 2교시 · 다중 경로 병합과 패스</h2>
+<h2 id="이론-2교시-다중-경로-병합과-패스">이론 2교시 · 다중 경로 병합과 패스</h2>
 <p>다중 경로 병합은 입력 런마다 버퍼 페이지를 하나씩 두고 출력용 버퍼를 따로 하나 둔다. 버퍼가 B개면 단순 모델에서 최대 B − 1개 런을 한 번에 병합한다. 입력 버퍼가 비면 그 런의 다음 페이지를 읽고, 출력 버퍼가 차면 디스크에 쓴다.</p>
 <p>한 패스는 런 집합 전체를 읽고 다음 단계의 런을 만든다. 초기 런을 만드는 단계를 패스 0이라 부른다. 병합 패스를 한 번 거치면 런의 수는 <code>ceil(런 수 / (B − 1))</code>로 줄고 런 하나의 길이는 그만큼 늘어난다. 런이 하나가 되면 정렬이 끝난다. 한 번에 합칠 수 있는 런 수가 많으면 필요한 패스가 줄어든다. 초기 런 25개를 5방향으로 병합하면 첫 병합 뒤 5개, 두 번째 병합 뒤 1개가 된다.</p>
 <p>패스마다 파일 전체를 읽고 쓰므로 I/O가 주요 비용이다. 비용 계산은 다음 주에 자세히 다룬다. 실습 모형은 런을 Python 리스트로 두고 병합 함수가 리스트 전체에 접근한다. 버퍼 페이지 단위로 읽고 쓰는 과정은 흉내 내지 않고, 패스마다 파일 전체를 한 번 읽고 한 번 쓴다고 보아 I/O를 센다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>[1, 4, 7]</code>과 <code>[2, 3, 8]</code>의 병합: 1, 2, 3, 4, 7, 8 순으로 출력한다.</li>
 <li>24페이지 파일(페이지당 2건), 버퍼 3페이지. 패스 0에서 3페이지(6건)씩 정렬해 런 <code>ceil(24/3) = 8</code>개를 만든다. 첫 런은 <code>[7, 8, 17, 27, 36, 46]</code>이다.</li>
@@ -35,7 +85,26 @@
 <li>패스마다 24페이지를 읽고 24페이지를 쓰므로 48 I/O이고, 패스 0을 포함한 4패스의 합은 192 I/O다.</li>
 <li>100페이지 파일: 버퍼 10페이지면 초기 런 10개를 9개씩 병합해 10 → 2 → 1로 병합 패스가 2번이다. 버퍼 11페이지면 초기 런 10개를 한 번에 병합해 1번이다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-외부-정렬-초기-런-병합">이론 1교시 · 외부 정렬, 초기 런, 병합</a></li><li><a href="#이론-2교시-다중-경로-병합과-패스">이론 2교시 · 다중 경로 병합과 패스</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="정적 해싱과 확장·선형 해싱">← 12주차</a><a href="../week14/session1_theory.html" title="외부 정렬의 비용과 병합 우선순위">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

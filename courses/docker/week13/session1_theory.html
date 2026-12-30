@@ -1,39 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · containerd 2: shim과 task · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · containerd 2: shim과 task · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · containerd 2: shim과 task</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 12장 · <code>containerd/core/runtime/v2/</code>, <code>containerd/pkg/shim/</code>, <code>containerd/cmd/containerd-shim-runc-v2/</code>, <code>containerd/plugins/services/tasks/local.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — ttrpc Create, Start · 실행 — runc create, runc start · 종료 — shim이 수거해 이벤트로"><figcaption>shim은 runc를 실행하고, runc가 사라진 뒤에도 컨테이너의 부모로 남아 종료를 수거합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>containerd와 runc 사이에 shim이 있어야 하는 이유 세 가지를 설명한다.</li>
-<li>task 생성 요청이 번들 생성, shim 기동, <code>runc create</code> 실행으로 이어지는 순서를 추적한다.</li>
-<li>프로세스의 재부모화와 종료 수거를 프로세스 표로 계산한다.</li>
-</ul>
-<h2>이론 1교시 · shim이 필요한 이유와 기동 절차</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>containerd 2: shim과 task</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="containerd 1: 플러그인과 서비스">← 12주차</a><a href="../week14/session1_theory.html" title="runc 1: namespace와 init">14주차 →</a></nav>
+    </div>
+    <h1>containerd 2: shim과 task</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 12장 · <code>containerd/core/runtime/v2/</code>, <code>containerd/pkg/shim/</code>, <code>containerd/cmd/containerd-shim-runc-v2/</code>, <code>containerd/plugins/services/tasks/local.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>containerd와 runc 사이에 shim이 있어야 하는 이유 세 가지를 설명한다.</li>
+        <li>task 생성 요청이 번들 생성, shim 기동, <code>runc create</code> 실행으로 이어지는 순서를 추적한다.</li>
+        <li>프로세스의 재부모화와 종료 수거를 프로세스 표로 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — ttrpc Create, Start → 실행 — runc create, runc start → 종료 — shim이 수거해 이벤트로" loading="lazy">
+      <figcaption>shim은 runc를 실행하고, runc가 사라진 뒤에도 컨테이너의 부모로 남아 종료를 수거합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: containerd 2: shim과 task" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-shim이-필요한-이유와-기동-절차">이론 1교시 · shim이 필요한 이유와 기동 절차</h2>
 <p>runc는 컨테이너를 만들고 나면 끝나는 명령이다. 그 뒤에 누군가 남아서 세 가지를 해야 한다. 데몬이 재시작되어도 컨테이너가 유지되게 하고, 컨테이너 프로세스의 종료 상태를 수거하고, 표준 입출력을 붙들고 있어야 한다. 이 일을 컨테이너마다 하나씩 뜨는 <code>containerd-shim-runc-v2</code>가 맡는다. containerd가 그 역할을 직접 하면 containerd를 재시작할 때 컨테이너도 함께 영향을 받는다.</p>
 <p>task 생성은 <code>containerd/plugins/services/tasks/local.go</code>의 <code>Create()</code>에서 <code>TaskManager.Create()</code>로 넘어간다. <code>NewBundle()</code>이 번들 디렉터리를 만들고 스펙을 <code>config.json</code>으로 기록한다. 번들은 런타임이 컨테이너 하나를 실행하는 데 필요한 것(<code>config.json</code>과 rootfs)을 모은 디렉터리다. 이어서 <code>ShimManager.Start()</code> → <code>ShimManager.startShim()</code> → <code>binary.Start()</code>가 shim 실행 파일을 <code>start</code> 동작으로 실행한다. 그 프로세스는 자신을 한 번 더 실행해 오래 살 본체를 분리해 띄우고, 접속할 소켓 주소를 표준 출력으로 내놓고 끝난다(<code>manager/manager_linux.go</code>). containerd는 그 주소에 ttrpc로 접속한다. ttrpc는 gRPC에서 HTTP/2를 걷어낸 가벼운 프로토콜이다. containerd가 재시작되면 저장해 둔 접속 정보로 기존 shim을 다시 찾는다(<code>shim_load.go</code>).</p>
-<h2>이론 2교시 · runc 호출과 종료 수거</h2>
+<h2 id="이론-2교시-runc-호출과-종료-수거">이론 2교시 · runc 호출과 종료 수거</h2>
 <p><code>shimTask.Create()</code>가 ttrpc로 보낸 요청은 shim의 <code>task/service.go</code>에 있는 <code>Create()</code>가 받는다. <code>runc/container.go</code>의 <code>NewContainer()</code>를 거쳐 <code>process/init.go</code>의 <code>Init.Create()</code>가 <code>runc create --bundle &lt;번들&gt; --pid-file &lt;파일&gt; &lt;ID&gt;</code>를 실행하고, 끝나면 pid 파일에서 init의 PID를 읽는다. 명령줄은 go-runc 라이브러리가 만든다. Start 요청은 같은 길로 <code>Init.Start()</code>에 닿아 <code>runc start</code>를 실행한다.</p>
 <p>여기서 프로세스 관계가 중요하다. 14주차에서 보듯 컨테이너 init은 <code>runc create</code>의 자식으로 태어난다. <code>runc create</code>가 끝나면 init은 고아가 되고, 커널은 고아를 가장 가까운 subreaper 조상에게, 없으면 PID 1에게 넘긴다. shim은 시작할 때 자신을 subreaper로 등록해 두므로(<code>containerd/pkg/shim/</code>) init은 shim의 자식이 된다. 그래서 통신 지도(containerd → shim)와 프로세스 트리(shim → 컨테이너 프로세스)는 다른 그림이다.</p>
 <p>종료한 프로세스는 부모가 <code>wait</code>로 상태를 가져갈 때까지 좀비로 남는다. 컨테이너 프로세스가 끝나면 shim이 <code>SIGCHLD</code>를 받아 종료 상태를 수거하고, 종료 코드를 기록해 이벤트를 발행하며, 이벤트는 containerd를 거쳐 dockerd의 <code>Daemon.ProcessEvent()</code>에 닿는다(5주차). 시그널로 죽은 프로세스의 종료 코드는 관례상 128에 시그널 번호를 더한 값으로 보고된다. <code>SIGKILL</code>이면 137이다. 프로세스와 시그널, <code>wait</code>의 기초는 운영체제, 시스템 프로그래밍 과목을 참고한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>shim(200)이 <code>runc create</code>(250)를 실행하고 runc가 init(300)을 남기고 끝나면, shim이 subreaper이므로 init의 부모는 250에서 200으로 바뀐다. shim은 <code>wait</code>로 <code>(250, 0)</code>을 수거한다.</li>
 <li>containerd(100)가 종료해도 nginx(300)의 부모는 200 그대로이고, 살아 있는 PID는 1, 200, 300이다.</li>
 <li>nginx가 <code>SIGKILL</code>로 끝나면 종료 상태 137의 좀비가 되고, shim이 수거해 <code>TaskExit</code> 이벤트(<code>pid</code> 300, <code>exit_status</code> 137)를 만든다.</li>
 <li>shim이 subreaper가 아니라면 init의 부모는 1이 되고, shim의 <code>wait</code>는 아무것도 돌려받지 못한다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-shim이-필요한-이유와-기동-절차">이론 1교시 · shim이 필요한 이유와 기동 절차</a></li><li><a href="#이론-2교시-runc-호출과-종료-수거">이론 2교시 · runc 호출과 종료 수거</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="containerd 1: 플러그인과 서비스">← 12주차</a><a href="../week14/session1_theory.html" title="runc 1: namespace와 init">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

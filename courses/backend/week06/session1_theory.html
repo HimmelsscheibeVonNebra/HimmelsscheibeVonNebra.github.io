@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 구조화: 계층과 의존성 주입 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 구조화: 계층과 의존성 주입 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 구조화: 계층과 의존성 주입</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 주교재 5장 5.3 (라우터 구조화), 7장 7.2 (의존성 주입). 부교재 6장, 8~10장. 『아키텍처 패턴』 2장·4장</p>
-<p>이번 주에 푸는 문제: 코드가 길어져도 어디를 고쳐야 할지 바로 알 수 있으려면 어떻게 나눠야 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="라우터 — 입력을 받고 응답을 만든다 · 서비스 — 예매 가능 여부 규칙 · 저장소 — 좌석 조회와 저장"><figcaption>요청은 라우터에서 서비스, 저장소로 내려가고, 각 계층이 쓸 것은 의존성 주입으로 밖에서 받습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>웹(라우터)·서비스·데이터(저장소) 계층의 책임을 구분하고 코드를 그에 맞게 나눈다.</li>
-<li>의존성 주입이 풀리는 순서와 요청이 끝날 때의 뒷정리를 추적한다.</li>
-<li>설정을 환경 변수에서 읽고, 서비스 계층의 예외를 한곳에서 HTTP 응답으로 바꾼다.</li>
-</ul>
-<h2>이론 1교시 · 몰린 코드의 문제와 3계층 구조</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="ORM과 마이그레이션">← 5주차</a><a href="../week07/session1_theory.html" title="인증과 인가">7주차 →</a></nav>
+    </div>
+    <h1>구조화: 계층과 의존성 주입</h1>
+    <div class="lead"><p><strong>범위</strong> — 주교재 5장 5.3 (라우터 구조화), 7장 7.2 (의존성 주입). 부교재 6장, 8~10장. 『아키텍처 패턴』 2장·4장</p><p>이번 주에 푸는 문제: 코드가 길어져도 어디를 고쳐야 할지 바로 알 수 있으려면 어떻게 나눠야 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>웹(라우터)·서비스·데이터(저장소) 계층의 책임을 구분하고 코드를 그에 맞게 나눈다.</li>
+        <li>의존성 주입이 풀리는 순서와 요청이 끝날 때의 뒷정리를 추적한다.</li>
+        <li>설정을 환경 변수에서 읽고, 서비스 계층의 예외를 한곳에서 HTTP 응답으로 바꾼다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="라우터 — 입력을 받고 응답을 만든다 → 서비스 — 예매 가능 여부 규칙 → 저장소 — 좌석 조회와 저장" loading="lazy">
+      <figcaption>요청은 라우터에서 서비스, 저장소로 내려가고, 각 계층이 쓸 것은 의존성 주입으로 밖에서 받습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 구조화: 계층과 의존성 주입" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-몰린-코드의-문제와-3계층-구조">이론 1교시 · 몰린 코드의 문제와 3계층 구조</h2>
 <p><code>main.py</code> 하나에 경로 함수, 규칙, SQL이 섞여 있으면 "예매 가능 조건"을 바꾸려 해도 HTTP 코드와 쿼리 사이를 뒤져야 하고, 한 곳을 고치면 다른 곳이 깨진다. 규칙만 따로 테스트할 수도 없다. 서버를 띄우고 DB를 채워야 규칙 한 줄을 확인할 수 있기 때문이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -49,7 +98,7 @@
 </tbody>
 </table></div>
 <p>의존 방향은 라우터 → 서비스 → 저장소 한쪽으로만 흐른다. 서비스는 "좌석 없음" 같은 자기 예외를 던질 뿐 409라는 숫자를 모른다. 폴더도 <code>routers/</code>, <code>services/</code>, <code>repositories/</code>, <code>models/</code>, <code>schemas/</code> 로 나누고, 앱은 <code>app.include_router(shows.router)</code> 로 라우터를 모은다.</p>
-<h2>이론 2교시 · 의존성 주입, 설정과 예외 처리</h2>
+<h2 id="이론-2교시-의존성-주입-설정과-예외-처리">이론 2교시 · 의존성 주입, 설정과 예외 처리</h2>
 <p>의존성 주입은 함수나 객체가 필요한 것을 안에서 직접 만들지 않고 밖에서 받는다는 생각이다. 서비스가 저장소를 직접 만들면 항상 진짜 DB가 필요하지만, 밖에서 받으면 테스트할 때 가짜 저장소를 넘길 수 있다(9주차). FastAPI는 <code>Depends</code> 로 이를 지원한다. 경로 함수의 인자에 <code>Depends(get_db)</code> 라고 적으면 요청마다 <code>get_db</code> 를 먼저 실행해 그 결과를 넣어 준다. 의존성이 다른 의존성을 가질 수 있고, FastAPI가 안쪽부터 차례로 푼다.</p>
 <pre><code class="language-python">from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -85,13 +134,32 @@ async def seat_unavailable_handler(request: Request, exc: SeatUnavailable):
     return JSONResponse(status_code=409, content={&quot;detail&quot;: &quot;이미 예매된 좌석입니다&quot;})
 </code></pre>
 <p>lab.py는 <code>Depends</code> 를 푸는 해석기를 <code>inspect</code> 로 직접 만든 모형이다. 함수 인자의 기본값이 <code>Depends</code> 이면 그 함수를 먼저 실행해 넣고, 제너레이터면 <code>yield</code> 한 값을 넣은 뒤 요청 끝에 닫는다. FastAPI는 여기에 더해 타입 검증, 같은 요청 안에서의 결과 재사용, 비동기 처리까지 맡는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>reserve_seat(seat_id=1)</code> 을 요청하면 실행 순서는 세션 열림 → 저장소 생성 → 라우터 실행 → 서비스 규칙 → 세션 닫힘이고 결과는 201이다. 의존성은 안쪽(<code>get_session</code>)부터 풀린다.</li>
 <li>같은 좌석을 다시 요청하면 서비스가 <code>SeatUnavailable</code> 을 던지고 처리기가 409로 바꾼다. 이때에도 순서의 마지막은 세션 닫힘이다.</li>
 <li><code>OVERRIDES[get_repository]</code> 에 가짜 저장소를 등록하면 <code>get_session</code> 은 호출되지 않아 순서가 라우터 실행 → 서비스 규칙뿐이고 결과는 201이다. 라우터와 서비스 코드는 한 줄도 바꾸지 않았다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-몰린-코드의-문제와-3계층-구조">이론 1교시 · 몰린 코드의 문제와 3계층 구조</a></li><li><a href="#이론-2교시-의존성-주입-설정과-예외-처리">이론 2교시 · 의존성 주입, 설정과 예외 처리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="ORM과 마이그레이션">← 5주차</a><a href="../week07/session1_theory.html" title="인증과 인가">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

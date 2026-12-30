@@ -1,33 +1,82 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 큐 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 큐 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 큐</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Horowitz 3장(큐, 원형 큐) · 천인국 5장</p>
-<p><strong>이번 주의 질문</strong> — 줄 서기를 배열로 표현하면 어떤 문제가 생기는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="배열 — 4칸, front와 rear · 넣고 빼기 — (위치 + 1) % 4 · 결과 — 3 다음에 0으로 돌아온다"><figcaption>나머지 연산으로 배열의 끝과 처음을 이으면 앞쪽 빈칸을 다시 쓸 수 있습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>원형 큐를 구현하고 <code>front</code>와 <code>rear</code>의 변화를 추적한다.</li>
-<li>빈 큐와 가득 찬 큐를 구별하는 조건을 설명한다.</li>
-<li>큐로 대기 줄을 모의실험해 대기 시간을 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 큐와 원형 큐</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>큐</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="스택">← 4주차</a><a href="../week06/session1_theory.html" title="연결 리스트">6주차 →</a></nav>
+    </div>
+    <h1>큐</h1>
+    <div class="lead"><p><strong>범위</strong> — Horowitz 3장(큐, 원형 큐) · 천인국 5장</p><p><strong>이번 주의 질문</strong> — 줄 서기를 배열로 표현하면 어떤 문제가 생기는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>원형 큐를 구현하고 <code>front</code>와 <code>rear</code>의 변화를 추적한다.</li>
+        <li>빈 큐와 가득 찬 큐를 구별하는 조건을 설명한다.</li>
+        <li>큐로 대기 줄을 모의실험해 대기 시간을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="배열 — 4칸, front와 rear → 넣고 빼기 — (위치 + 1) % 4 → 결과 — 3 다음에 0으로 돌아온다" loading="lazy">
+      <figcaption>나머지 연산으로 배열의 끝과 처음을 이으면 앞쪽 빈칸을 다시 쓸 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 큐" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-큐와-원형-큐">이론 1교시 · 큐와 원형 큐</h2>
 <p>큐는 먼저 넣은 것이 먼저 나오는(FIFO) 자료구조다. 뒤에 넣는 연산이 <code>enqueue</code>, 앞에서 꺼내는 연산이 <code>dequeue</code>다. 1, 2, 3을 넣고 세 번 꺼내면 1, 2, 3이 나온다. 스택과 순서가 반대다. 인쇄 대기열, 키보드 입력 버퍼처럼 온 순서대로 처리해야 하는 곳에 쓴다.</p>
 <p>배열로 만들 때 <code>front</code>를 다음에 꺼낼 곳, <code>rear</code>를 다음에 넣을 곳으로 둔다. 두 위치를 앞으로만 움직이면 꺼낸 자리가 배열 앞쪽에 빈 채로 남고, <code>rear</code>가 끝에 닿으면 빈칸이 있어도 더 넣을 수 없다. 꺼낼 때마다 전체를 앞으로 당기면 O(n)이 든다. 해법은 배열을 원처럼 쓰는 것이다. 끝 다음 칸을 처음 칸으로 본다.</p>
 <pre><code class="language-c">q-&gt;data[q-&gt;rear] = x;
 q-&gt;rear = (q-&gt;rear + 1) % q-&gt;m;     /* 끝에서 처음으로 돌아간다 */
 </code></pre>
 <p>칸 수가 m이면 위치는 <code>(위치 + 1) % m</code>으로 움직인다. 4칸에서는 3 다음이 0이다. 넣기와 꺼내기 모두 O(1)이다.</p>
-<h2>이론 2교시 · 빈 큐와 가득 찬 큐, 덱과 모의실험</h2>
+<h2 id="이론-2교시-빈-큐와-가득-찬-큐-덱과-모의실험">이론 2교시 · 빈 큐와 가득 찬 큐, 덱과 모의실험</h2>
 <p>원형 큐에서 비어 있을 때 <code>front == rear</code>다. 그런데 m칸을 모두 채워도 <code>rear</code>가 한 바퀴 돌아 <code>front == rear</code>가 된다. 한 조건이 두 상태를 뜻하면 구별할 수 없다. 흔한 해법은 한 칸을 비워 두는 것이다. 다음에 넣을 칸의 다음이 <code>front</code>이면 가득 찼다고 본다. 그래서 m칸 배열에는 m − 1개까지만 들어간다.</p>
 <pre><code class="language-c">bool queue_empty(const Queue *q) { return q-&gt;front == q-&gt;rear; }
 bool queue_full(const Queue *q)  { return (q-&gt;rear + 1) % q-&gt;m == q-&gt;front; }
@@ -36,13 +85,32 @@ int  queue_size(const Queue *q)  { return (q-&gt;rear - q-&gt;front + q-&gt;m) %
 <p><code>queue_size</code>에서 m을 더하는 것은 <code>rear</code>가 <code>front</code>보다 작을 때 음수가 되지 않게 하려는 것이다.</p>
 <p>덱(deque)은 양쪽 끝 모두에서 넣고 뺄 수 있는 큐다. 원형 배열에서 위치를 <code>(위치 − 1 + m) % m</code>으로 뒤로 움직이면 앞쪽 삽입도 O(1)이다.</p>
 <p>큐는 대기 줄의 모의실험에 쓴다. 은행 창구를 생각하자. 고객은 도착 시각과 업무 시간을 가진다. 도착한 고객은 큐 뒤에 서고, 창구가 비면 큐 앞에서 한 명이 나온다. 대기 시간은 업무를 시작한 시각에서 도착 시각을 뺀 값이다. 창구마다 "언제 비는가"를 배열에 적어 두면 된다. 실습의 모형은 시각을 1씩 올리면서 그 시각에 도착한 고객과 빈 창구를 처리한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>4칸 원형 큐에 1, 2, 3, 4를 넣으면 세 번째까지 성공하고 네 번째는 실패한다. 이때 크기는 3이고 가득 찬 상태다. 세 번 꺼내면 1, 2, 3이 나오고 <code>front</code>와 <code>rear</code>는 둘 다 3이다.</li>
 <li>빈 4칸 큐에서 "하나 넣고 하나 꺼내기"를 여섯 번 반복하면 <code>front</code>와 <code>rear</code>는 1, 2, 3, 0, 1, 2로 움직인다. 네 번째에 0으로 돌아온다.</li>
 <li>고객 네 명의 (도착 시각, 업무 시간)이 (0, 3), (1, 3), (2, 2), (3, 2)이고 창구가 2개다. 고객 0은 시각 0에 창구 0에서, 고객 1은 시각 1에 창구 1에서 바로 시작한다. 고객 2는 시각 3에, 고객 3은 시각 4에 시작한다. 대기 시간은 0, 0, 1, 1이고 평균은 0.5다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-큐와-원형-큐">이론 1교시 · 큐와 원형 큐</a></li><li><a href="#이론-2교시-빈-큐와-가득-찬-큐-덱과-모의실험">이론 2교시 · 빈 큐와 가득 찬 큐, 덱과 모의실험</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="스택">← 4주차</a><a href="../week06/session1_theory.html" title="연결 리스트">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

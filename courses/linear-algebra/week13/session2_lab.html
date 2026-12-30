@@ -1,46 +1,216 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 대각화와 거듭제곱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 대각화와 거듭제곱 · 선형대수</title>
+  <meta name="description" content="선형대수 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 대각화와 거듭제곱</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LA</span><span>선형대수</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>대각화와 거듭제곱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>벡터와 선형결합</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>연립일차방정식과 가우스 소거</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>행렬 연산</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>역행렬과 LU 분해</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>벡터 공간과 부분공간</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>일차독립, 기저, 차원, 랭크</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>네 기본 부분공간</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>직교성과 사영</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>최소제곱</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>그람–슈미트와 QR 분해</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>행렬식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고윳값과 고유벡터</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>대각화와 거듭제곱</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>대칭 행렬과 스펙트럼 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>특잇값 분해와 저랭크 근사</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>응용 종합</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="고윳값과 고유벡터">← 12주차</a><a href="../week14/session2_lab.html" title="대칭 행렬과 스펙트럼 정리">14주차 →</a></nav>
+    </div>
+    <h1>대각화와 거듭제곱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 대각화와 거듭제곱 (피보나치, 마르코프 연쇄, 페이지랭크)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 대각화와 거듭제곱 (피보나치, 마르코프 연쇄, 페이지랭크)</span>
+<span class="ln">from fractions import Fraction as F</span>
+<span class="ln">from math import sqrt</span>
+<span class="ln"> </span>
+<span class="ln">FIB_N = 30</span>
+<span class="ln">MARKOV = [[F(8, 10), F(3, 10)],</span>
+<span class="ln">          [F(2, 10), F(7, 10)]]                         # 열의 합이 1 인 전이행렬</span>
+<span class="ln">START = [F(1), F(0)]</span>
+<span class="ln">LINKS = {0: [1, 2], 1: [2], 2: [0], 3: [2]}             # 쪽 -&gt; 그 쪽이 가리키는 쪽들</span>
+<span class="ln">DAMPING = 0.85</span>
+<span class="ln"> </span>
+<span class="ln">def matmul(P, Q):</span>
+<span class="ln">    return [[sum(P[i][k] * Q[k][j] for k in range(len(Q))) for j in range(len(Q[0]))] for i in range(len(P))]</span>
+<span class="ln"> </span>
+<span class="ln">def power(M, k):</span>
+<span class="ln">    """반복 제곱으로 M^k 를 구한다. 행렬 곱셈 횟수도 센다."""</span>
+<span class="ln">    result, count = [[int(i == j) for j in range(len(M))] for i in range(len(M))], 0</span>
+<span class="ln">    while k:</span>
+<span class="ln">        if k &amp; 1:</span>
+<span class="ln">            result, count = matmul(result, M), count + 1</span>
+<span class="ln">        M, k, count = matmul(M, M), k &gt;&gt; 1, count + (k &gt; 1)</span>
+<span class="ln">    return result, count</span>
+<span class="ln"> </span>
+<span class="ln">Fk, count = power([[1, 1], [1, 0]], FIB_N)</span>
+<span class="ln">phi, psi = (1 + sqrt(5)) / 2, (1 - sqrt(5)) / 2         # [[1,1],[1,0]] 의 두 고윳값</span>
+<span class="ln">binet = (phi ** FIB_N - psi ** FIB_N) / sqrt(5)</span>
+<span class="ln">print(f"피보나치 F({FIB_N}) = {Fk[0][1]} (행렬 곱셈 {count}회), 고윳값 공식 {binet:.3f}")</span>
+<span class="ln">assert Fk[0][1] == 832040 == round(binet) and count &lt; FIB_N</span>
+<span class="ln"> </span>
+<span class="ln">print("마르코프 연쇄 u_k = M^k u_0")</span>
+<span class="ln">u, history = START, []</span>
+<span class="ln">for k in range(6):</span>
+<span class="ln">    history.append(u)</span>
+<span class="ln">    formula = [F(3, 5) + F(2, 5) * F(1, 2) ** k, F(2, 5) - F(2, 5) * F(1, 2) ** k]</span>
+<span class="ln">    print(f"   k = {k}: u = ({float(u[0]):.5f}, {float(u[1]):.5f})   정상 상태와의 차 {float(u[0] - F(3, 5)):.5f}")</span>
+<span class="ln">    assert u == formula                                 # u_k = (0.6, 0.4) + 0.5^k (0.4, -0.4)</span>
+<span class="ln">    u = [sum(m * x for m, x in zip(row, u)) for row in MARKOV]</span>
+<span class="ln">steady = [F(3, 5), F(2, 5)]</span>
+<span class="ln">assert [sum(m * x for m, x in zip(row, steady)) for row in MARKOV] == steady     # 고윳값 1 의 고유벡터</span>
+<span class="ln">X, L, Xinv = [[3, 1], [2, -1]], [[1, 0], [0, F(1, 2)]], [[F(1, 5), F(1, 5)], [F(2, 5), F(-3, 5)]]</span>
+<span class="ln">assert matmul(matmul(X, L), Xinv) == MARKOV             # M = X Λ X^-1</span>
+<span class="ln">assert history[1] == [F(4, 5), F(1, 5)] and history[2] == [F(7, 10), F(3, 10)]</span>
+<span class="ln"> </span>
+<span class="ln">n = len(LINKS)</span>
+<span class="ln">G = [[(1 - DAMPING) / n + (DAMPING / len(LINKS[i]) if j in LINKS[i] else 0) for i in range(n)] for j in range(n)]</span>
+<span class="ln">rank, steps = [1 / n] * n, 0</span>
+<span class="ln">while True:</span>
+<span class="ln">    new = [sum(g * r for g, r in zip(row, rank)) for row in G]</span>
+<span class="ln">    steps += 1</span>
+<span class="ln">    change = sum(abs(a - b) for a, b in zip(new, rank))</span>
+<span class="ln">    rank = new</span>
+<span class="ln">    if steps &lt;= 3:</span>
+<span class="ln">        print(f"   {steps}회: " + "  ".join(f"{r:.4f}" for r in rank))</span>
+<span class="ln">    if change &lt; 1e-12:</span>
+<span class="ln">        break</span>
+<span class="ln">print(f"페이지랭크 ({steps}회 반복): " + "  ".join(f"쪽 {i} = {r:.4f}" for i, r in enumerate(rank)))</span>
+<span class="ln">assert abs(sum(rank) - 1) &lt; 1e-9 and rank[2] &gt; rank[0] &gt; rank[1] &gt; rank[3]</span>
+<span class="ln">assert abs(rank[3] - (1 - DAMPING) / n) &lt; 1e-12         # 들어오는 링크가 없는 쪽</span>
+<span class="ln">assert all(abs(sum(g * r for g, r in zip(row, rank)) - x) &lt; 1e-9 for row, x in zip(G, rank))    # G r = r</span>
+<span class="ln">print("PASS F(30) = 832040, 마르코프 정상 상태 (0.6, 0.4), 페이지랭크 순위 2 &gt; 0 &gt; 1 &gt; 3")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">피보나치 F(30) = 832040 (행렬 곱셈 8회), 고윳값 공식 832040.000
+마르코프 연쇄 u_k = M^k u_0
+   k = 0: u = (1.00000, 0.00000)   정상 상태와의 차 0.40000
+   k = 1: u = (0.80000, 0.20000)   정상 상태와의 차 0.20000
+   k = 2: u = (0.70000, 0.30000)   정상 상태와의 차 0.10000
+   k = 3: u = (0.65000, 0.35000)   정상 상태와의 차 0.05000
+   k = 4: u = (0.62500, 0.37500)   정상 상태와의 차 0.02500
+   k = 5: u = (0.61250, 0.38750)   정상 상태와의 차 0.01250
+   1회: 0.2500  0.1438  0.5687  0.0375
+   2회: 0.5209  0.1438  0.2978  0.0375
+   3회: 0.2906  0.2589  0.4130  0.0375
+페이지랭크 (56회 반복): 쪽 0 = 0.3725  쪽 1 = 0.1958  쪽 2 = 0.3941  쪽 3 = 0.0375
+PASS F(30) = 832040, 마르코프 정상 상태 (0.6, 0.4), 페이지랭크 순위 2 &gt; 0 &gt; 1 &gt; 3</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 2–3의 M 을 손으로 대각화하고 u₁, u₂, u₃ 를 공식과 직접 곱셈 두 가지로 구한다. 네 쪽짜리 웹 그래프를 그리고 페이지랭크의 첫 반복을 손으로 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 마르코프 연쇄는 분수로, 페이지랭크는 부동소수점으로 계산한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>FIB_N</code> 을 50, 80 으로 바꾼다. 행렬로 구한 정수와 고윳값 공식의 값이 일치하는지 기록하고, 어긋난다면 이유를 적는다.</li>
 <li><code>MARKOV</code> 를 <code>[[0.9, 0.2], [0.1, 0.8]]</code> (분수로 9/10, 2/10, 1/10, 8/10) 로 바꾼다. 고윳값, 정상 상태, uₖ 의 공식을 손으로 구해 <code>formula</code> 와 <code>steady</code>, <code>X</code>, <code>L</code>, <code>Xinv</code> 를 고친다.</li>
 <li><code>DAMPING</code> 을 0.5 로 바꿔 점수와 반복 횟수를 기록한다. 다시 0.85 로 돌리고 <code>LINKS</code> 의 쪽 2 를 <code>[0, 3]</code> 으로 바꿔 순위가 어떻게 달라지는지 본다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>1번에서 F₅₀ = 12586269025 는 두 방법이 일치한다. F₈₀ = 23416728348467685 는 정수 계산이 정확하지만 고윳값 공식의 부동소수점 값은 23416728348467744 로 어긋난다. 배정밀도 실수는 유효 숫자가 약 16자리이기 때문이다. 2번은 고윳값이 1, 0.7, 정상 상태가 (2/3, 1/3), uₖ = (2/3, 1/3) + 0.7ᵏ·(1/3, −1/3) 이다. X = <code>[[2, 1], [1, -1]]</code>, X⁻¹ = (1/3)·<code>[[1, 1], [1, -2]]</code> 로 둘 수 있다. 둘째 고윳값이 0.5 에서 0.7 로 커져 수렴이 느려진다. 3번에서 d = 0.5 이면 점수가 (0.3077, 0.2019, 0.3654, 0.1250) 으로 고르게 퍼지고 반복 횟수는 원래의 절반 정도로 준다. 쪽 2 가 쪽 3 도 가리키게 하면 (0.2199, 0.1310, 0.4292, 0.2199) 가 되어 쪽 0 과 쪽 3 의 점수가 같아지고, 순위 검사에서 멈춘다.</p>
 <p>원래 값에서 프로그램은 F₃₀ = 832040, uₖ 의 공식, M = XΛX⁻¹, 정상 상태 (0.6, 0.4), 페이지랭크의 합 1, Gr = r, 순위 2 &gt; 0 &gt; 1 &gt; 3 을 확인한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 한 대각화와 uₖ 표, 과제 1의 비교, 과제 2의 고친 코드, 과제 3의 점수표와 그래프를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="고윳값과 고유벡터">← 12주차</a><a href="../week14/session2_lab.html" title="대칭 행렬과 스펙트럼 정리">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    선형대수 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

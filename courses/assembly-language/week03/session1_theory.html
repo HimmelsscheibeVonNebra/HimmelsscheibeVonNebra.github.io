@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 메모리와 주소 지정 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 메모리와 주소 지정 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 메모리와 주소 지정</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 03장 「메모리와 주소 지정」 · 예제 <code>sections</code>, <code>addressing</code>, <code>endian</code>, <code>sizes</code>, <code>pointers</code>, <code>layout</code> · 읽기 <code>linux/fs/binfmt_elf.c</code> 의 <code>load_elf_binary</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="주소식 — [arr + ebx*4], ebx = 2 · 유효 주소 — 0x804a010 + 8 · 읽은 값 — dword 30"><figcaption>대괄호 안의 식이 주소가 되고, 그 주소에서 적힌 크기만큼 리틀 엔디언으로 읽습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>여러 바이트 값이 메모리에 놓이는 순서(리틀 엔디언)를 바이트 단위로 적는다.</li>
-<li><code>[기저 + 첨자*배율 + 변위]</code> 의 유효 주소를 계산한다.</li>
-<li>주소 자체(<code>mov eax, ptr</code>)와 그 주소에 든 값(<code>mov eax, [ptr]</code>)을 구별한다.</li>
-</ul>
-<h2>이론 1교시 · 섹션, 바이트, 크기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>메모리와 주소 지정</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="레지스터와 데이터 이동">← 2주차</a><a href="../week04/session1_theory.html" title="산술 연산과 플래그">4주차 →</a></nav>
+    </div>
+    <h1>메모리와 주소 지정</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 03장 「메모리와 주소 지정」 · 예제 <code>sections</code>, <code>addressing</code>, <code>endian</code>, <code>sizes</code>, <code>pointers</code>, <code>layout</code> · 읽기 <code>linux/fs/binfmt_elf.c</code> 의 <code>load_elf_binary</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>여러 바이트 값이 메모리에 놓이는 순서(리틀 엔디언)를 바이트 단위로 적는다.</li>
+        <li><code>[기저 + 첨자*배율 + 변위]</code> 의 유효 주소를 계산한다.</li>
+        <li>주소 자체(<code>mov eax, ptr</code>)와 그 주소에 든 값(<code>mov eax, [ptr]</code>)을 구별한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="주소식 — [arr + ebx*4], ebx = 2 → 유효 주소 — 0x804a010 + 8 → 읽은 값 — dword 30" loading="lazy">
+      <figcaption>대괄호 안의 식이 주소가 되고, 그 주소에서 적힌 크기만큼 리틀 엔디언으로 읽습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 메모리와 주소 지정" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-섹션-바이트-크기">이론 1교시 · 섹션, 바이트, 크기</h2>
 <p>32비트 리눅스의 사용자 프로그램은 0 부터 시작하는 주소 하나로 메모리의 바이트를 가리킨다. 프로그램의 내용은 섹션으로 나뉜다. <code>.text</code> 는 기계어, <code>.rodata</code> 는 읽기 전용 데이터, <code>.data</code> 는 초깃값이 있는 변수, <code>.bss</code> 는 0 으로 시작하는 변수다. NASM 에서 <code>db</code>·<code>dw</code>·<code>dd</code> 는 1·2·4바이트 값을 놓고, <code>.bss</code> 에서는 <code>resb</code>·<code>resw</code>·<code>resd</code> 로 자리만 잡는다. 레이블은 그 자리의 주소에 붙인 이름이다.</p>
 <p>x86 은 <strong>리틀 엔디언</strong>이다. <code>dd 0x11223344</code> 는 낮은 주소부터 <code>44 33 22 11</code> 로 놓인다. 따라서 같은 주소에서 1바이트를 읽으면 <code>0x44</code>, 2바이트를 읽으면 <code>0x3344</code> 다.</p>
 <p>메모리 피연산자는 크기를 스스로 알려 주지 않는다. <code>mov eax, [var]</code> 는 <code>eax</code> 가 32비트이므로 4바이트를 읽지만, <code>mov [buf], 1</code> 에는 크기를 정할 근거가 없다. <code>mov byte [buf], 1</code>, <code>mov word [buf], 1</code>, <code>mov dword [buf], 1</code> 처럼 항상 크기를 적는다. Assembly Lab 의 NASM 은 크기를 적지 않은 <code>mov [buf], 1</code> 을 경고 없이 1바이트 저장으로 조립한다(<code>sizes</code> 예제).</p>
-<h2>이론 2교시 · 주소 지정과 포인터</h2>
+<h2 id="이론-2교시-주소-지정과-포인터">이론 2교시 · 주소 지정과 포인터</h2>
 <p>대괄호 안에 쓸 수 있는 식의 일반형은 <code>기저 + 첨자*배율 + 변위</code> 다. 기저와 첨자는 레지스터, 배율은 1·2·4·8, 변위는 상수(레이블 포함)다. 빠진 항은 없는 것으로 친다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -57,14 +107,33 @@
 </table></div>
 <p>NASM 에서 대괄호 없는 레이블은 <strong>주소 값</strong>이고 대괄호가 있으면 그 주소의 <strong>내용</strong>이다. <code>ptr: dd var</code> 로 <code>var</code> 의 주소를 저장해 두었다면 <code>mov eax, ptr</code> 은 <code>ptr</code> 의 주소, <code>mov eax, [ptr]</code> 은 <code>var</code> 의 주소, 이어서 <code>mov eax, [eax]</code> 는 <code>var</code> 의 값이다. C 의 <code>&amp;p</code>, <code>p</code>, <code>*p</code> 와 같다.</p>
 <p>접근 권한은 섹션마다 다르다. <code>.rodata</code> 나 <code>.text</code> 에 쓰려고 하면 프로그램은 <code>Segmentation fault</code> 로 끝난다(<code>readonly</code> 예제). 실습의 Python 모형은 64바이트짜리 <code>.data</code> 하나만 흉내 내며 주소 <code>0x804a000</code> 은 모형이 정한 값이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>var: dd 0x11223344</code> 의 4바이트는 <code>44 33 22 11</code> 이고 <code>word [var+1]</code> 은 <code>0x2233</code> 이다.</li>
 <li><code>buf</code> 가 <code>ff ff ff ff</code> 일 때 <code>mov byte [buf], 1</code> 뒤의 <code>dword [buf]</code> 는 <code>0xffffff01</code>, <code>mov dword [buf], 1</code> 뒤는 <code>0x00000001</code> 이다.</li>
 <li><code>arr: dd 10, 20, 30, 40</code> 이 <code>0x804a010</code> 에 있고 <code>ebx = 2</code> 이면 <code>[arr+ebx*4]</code> 의 유효 주소는 <code>0x804a018</code> 이고 값은 30 이다. <code>eax = arr</code> 일 때 <code>[eax+ebx*4+4]</code> 는 <code>0x804a01c</code> 의 40 이다.</li>
 <li><code>ptr</code>(주소 <code>0x804a008</code>)에 <code>var</code> 의 주소 <code>0x804a000</code> 이 들어 있으면 <code>mov eax, [ptr]</code> 뒤 <code>eax = 0x804a000</code>, <code>mov eax, [eax]</code> 뒤 <code>eax = 0x11223344</code> 다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-섹션-바이트-크기">이론 1교시 · 섹션, 바이트, 크기</a></li><li><a href="#이론-2교시-주소-지정과-포인터">이론 2교시 · 주소 지정과 포인터</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="레지스터와 데이터 이동">← 2주차</a><a href="../week04/session1_theory.html" title="산술 연산과 플래그">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

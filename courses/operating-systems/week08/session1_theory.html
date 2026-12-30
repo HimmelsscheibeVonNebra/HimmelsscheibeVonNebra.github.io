@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 · 중간 복습 · 프로세스에서 동기화까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 중간 복습 · 프로세스에서 동기화까지 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>8주차 · 중간 복습 · 프로세스에서 동기화까지</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 1~7주 복습</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="프로세스 — A: CPU 3, 입출력 2, CPU 2 · RR 할당량 2 — 준비 큐와 대기 집합 갱신 · 결과 — A 는 시각 11 에 완료"><figcaption>상태 전이와 라운드 로빈을 한 시간표에 겹치면 완료 시각과 CPU 사용률이 나옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>시스템 콜, 상태 전이, 스케줄링, 동기화가 한 번의 실행 안에서 어떻게 이어지는지 설명한다.</li>
-<li>CPU 구간과 입출력 구간이 섞인 프로세스들의 시간표를 그려 완료 시각과 CPU 사용률을 계산한다.</li>
-<li>끼어들기 분석과 세마포어 해법에서 자주 하는 실수를 찾아 고친다.</li>
-</ul>
-<h2>이론 1교시 · 프로세스와 스케줄링 정리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="동기화 2 · 세마포어·모니터와 고전 문제">← 7주차</a><a href="../week09/session1_theory.html" title="교착 상태">9주차 →</a></nav>
+    </div>
+    <h1>중간 복습 · 프로세스에서 동기화까지</h1>
+    <div class="lead"><p><strong>범위</strong> — 1~7주 복습</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>시스템 콜, 상태 전이, 스케줄링, 동기화가 한 번의 실행 안에서 어떻게 이어지는지 설명한다.</li>
+        <li>CPU 구간과 입출력 구간이 섞인 프로세스들의 시간표를 그려 완료 시각과 CPU 사용률을 계산한다.</li>
+        <li>끼어들기 분석과 세마포어 해법에서 자주 하는 실수를 찾아 고친다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="프로세스 — A: CPU 3, 입출력 2, CPU 2 → RR 할당량 2 — 준비 큐와 대기 집합 갱신 → 결과 — A 는 시각 11 에 완료" loading="lazy">
+      <figcaption>상태 전이와 라운드 로빈을 한 시간표에 겹치면 완료 시각과 CPU 사용률이 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 중간 복습 · 프로세스에서 동기화까지" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-프로세스와-스케줄링-정리">이론 1교시 · 프로세스와 스케줄링 정리</h2>
 <p>지금까지의 내용은 한 장면으로 이어진다. 프로세스가 <code>read</code> 를 부르면 트랩으로 커널에 들어가고(1주), 자료가 아직 없으면 RUNNING 에서 BLOCKED 로 바뀐다(2주). 커널은 레지스터를 저장하고 준비 큐에서 다른 흐름을 골라 복원한다(3주). 무엇을 고를지가 스케줄링 정책이다(4~5주). 장치가 인터럽트로 완료를 알리면 기다리던 프로세스는 READY 로 돌아가 다시 차례를 기다린다.</p>
 <p>계산 문제에서 확인할 것은 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -54,7 +104,7 @@
 </tbody>
 </table></div>
 <p>입출력이 섞이면 시간표에 "실행, 준비, 대기" 세 칸이 필요하다. 프로세스가 입출력을 시작하면 그 시각에 CPU 가 비므로 할당량이 남았더라도 다음 프로세스가 바로 실행된다. 실습 모형에서는 입출력이 끝난 프로세스가 준비 큐의 맨 뒤로 들어가고, 같은 시각에 할당량을 다 쓴 프로세스는 그 뒤에 선다. 모든 프로세스가 대기 중이면 CPU 는 쉰다.</p>
-<h2>이론 2교시 · 동기화 정리</h2>
+<h2 id="이론-2교시-동기화-정리">이론 2교시 · 동기화 정리</h2>
 <p>동기화 문제는 세 질문으로 점검한다. 공유 자료가 무엇인가, 어느 구간이 원자적이어야 하는가, 기다림은 무엇이 끝내 주는가.</p>
 <ul>
 <li>끼어들기의 수: 각각 m, n 단계인 두 스레드가 섞이는 순서는 (m+n) 개 자리에서 m 개를 고르는 수다. 3단계 둘이면 20가지다.</li>
@@ -64,7 +114,7 @@
 <li>조건 변수: 깨어난 뒤 조건을 <code>while</code> 로 다시 검사한다.</li>
 </ul>
 <p>중간 평가는 이 표와 목록의 범위에서 낸다. 간트 차트 그리기, 상태 전이 판정, 끼어들기 순서에서 최종 값 구하기, 틀린 동기화 코드 고치기의 네 유형이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>프로세스는 A(CPU 3, 입출력 2, CPU 2), B(CPU 2, 입출력 4, CPU 1), C(CPU 2) 이고 모두 시각 0에 준비 큐에 A, B, C 순으로 있다. RR 의 할당량은 2다.</p>
 <ol>
 <li>시각 0~1에 A, 2~3에 B 가 실행된다. B 는 CPU 구간을 마치고 시각 4부터 입출력을 시작해 8에 준비 상태로 돌아온다.</li>
@@ -72,7 +122,26 @@
 <li>시각 7에는 A 와 B 가 모두 대기 중이어서 CPU 가 쉰다. 8에 B 가 실행되어 9에 끝나고, 9~10에 A 가 실행되어 11에 끝난다.</li>
 <li>전체 11단위 가운데 CPU 가 일한 시간은 10단위이므로 사용률은 10/11, dispatch 는 6회다.</li>
 </ol>
-<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프로세스와-스케줄링-정리">이론 1교시 · 프로세스와 스케줄링 정리</a></li><li><a href="#이론-2교시-동기화-정리">이론 2교시 · 동기화 정리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="동기화 2 · 세마포어·모니터와 고전 문제">← 7주차</a><a href="../week09/session1_theory.html" title="교착 상태">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 성능: 렌더링 경로와 캐시 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 성능: 렌더링 경로와 캐시 · 웹·모바일 프로그래밍</title>
+  <meta name="description" content="웹·모바일 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EWP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 성능: 렌더링 경로와 캐시</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — RFC 9111(HTTP 캐시), WHATWG HTML 표준의 <code>script</code> 요소(<code>async</code>, <code>defer</code>). MDN "중요 렌더링 경로", "HTTP 캐싱"</p>
-<p>이번 주에 푸는 문제: 첫 화면이 늦게 뜨는 이유는 무엇이고, 두 번째 방문은 어떻게 더 빠르게 만드는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="자원 — api/shows · max-age=60 · 판정 — 30초 신선 · 90초 재검증 · 전송 — 600kB → 184kB"><figcaption>브라우저는 응답의 Cache-Control로 저장한 사본을 그대로 쓸지, 서버에 바뀌었는지 물을지, 새로 받을지를 정합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>HTML 수신부터 첫 화면까지의 단계를 설명하고 렌더링을 막는 자원을 찾아낸다.</li>
-<li><code>Cache-Control</code> 과 <code>ETag</code> 로 저장된 응답의 신선도와 재검증 결과를 판정한다.</li>
-<li>자원의 성격에 맞는 캐시 정책을 고르고 전송량의 차이를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 중요 렌더링 경로</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">WP</span><span>웹·모바일 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>웹은 어떻게 동작하는가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTML의 의미 구조와 접근성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CSS 캐스케이드와 박스 모델</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>배치와 반응형 디자인</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>자바스크립트 언어의 핵심</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>DOM과 이벤트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>비동기 자바스크립트</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>폼 검증과 클라이언트 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>컴포넌트와 선언적 렌더링</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPA 라우팅과 빌드 도구</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>클라이언트에서 보는 웹 보안</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>모바일 앱 모델과 생명주기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인과 서비스 워커</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="클라이언트에서 보는 웹 보안">← 12주차</a><a href="../week14/session1_theory.html" title="모바일 앱 모델과 생명주기">14주차 →</a></nav>
+    </div>
+    <h1>성능: 렌더링 경로와 캐시</h1>
+    <div class="lead"><p><strong>범위</strong> — RFC 9111(HTTP 캐시), WHATWG HTML 표준의 <code>script</code> 요소(<code>async</code>, <code>defer</code>). MDN "중요 렌더링 경로", "HTTP 캐싱"</p><p>이번 주에 푸는 문제: 첫 화면이 늦게 뜨는 이유는 무엇이고, 두 번째 방문은 어떻게 더 빠르게 만드는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>HTML 수신부터 첫 화면까지의 단계를 설명하고 렌더링을 막는 자원을 찾아낸다.</li>
+        <li><code>Cache-Control</code> 과 <code>ETag</code> 로 저장된 응답의 신선도와 재검증 결과를 판정한다.</li>
+        <li>자원의 성격에 맞는 캐시 정책을 고르고 전송량의 차이를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="자원 — api/shows · max-age=60 → 판정 — 30초 신선 · 90초 재검증 → 전송 — 600kB → 184kB" loading="lazy">
+      <figcaption>브라우저는 응답의 Cache-Control로 저장한 사본을 그대로 쓸지, 서버에 바뀌었는지 물을지, 새로 받을지를 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 성능: 렌더링 경로와 캐시" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-중요-렌더링-경로">이론 1교시 · 중요 렌더링 경로</h2>
 <p>브라우저가 받은 바이트를 화면의 점으로 바꾸는 과정은 다음 순서다. HTML을 해석해 <strong>DOM</strong>을 만들고, CSS를 해석해 <strong>CSSOM</strong>을 만들고, 둘을 합쳐 보이는 요소만 담은 렌더 트리를 만들고, 각 상자의 크기와 위치를 계산하고(<strong>배치</strong>), 그린다(<strong>페인트</strong>). 이 순서에서 두 가지가 첫 화면을 늦춘다.</p>
 <ul>
 <li><strong>CSS는 렌더링을 막는다.</strong> 스타일 없이 그렸다가 다시 그리는 것을 피하려고, 브라우저는 <code>head</code> 의 스타일시트가 모두 도착할 때까지 첫 화면을 그리지 않는다.</li>
@@ -33,7 +82,7 @@
 </code></pre>
 <p>DOM이 필요한 스크립트는 <code>defer</code>(또는 5주차의 <code>type="module"</code>)로, 다른 코드와 무관한 통계 스크립트는 <code>async</code> 로 읽는다. 이미지는 렌더링을 막지 않지만 크기를 모르면 도착했을 때 주변을 밀어내므로 <code>width</code> 와 <code>height</code> 를 적어 자리를 잡아 두고, 화면 밖의 이미지는 <code>loading="lazy"</code> 로 미룬다. 첫 화면에 필요한 CSS가 작다면 HTML 안에 넣어 요청 하나를 줄이는 방법도 있다. 무엇보다 보내는 양을 줄인다. 압축, 알맞은 크기의 이미지, 11주차의 코드 분할이 여기에 든다.</p>
 <p>그린 뒤에도 비용이 든다. 요소의 크기나 위치를 바꾸면 배치부터 다시 하고, 색만 바꾸면 페인트만 다시 한다. <code>transform</code> 과 <code>opacity</code> 의 변화는 대개 배치와 페인트 없이 합성 단계에서 처리되어 움직임에 알맞다. 성능은 짐작하지 말고 잰다. 개발자 도구의 네트워크 탭에서 요청의 폭포 그림을, 성능 탭에서 긴 작업을 보고, 느린 네트워크를 흉내 내는 설정으로 다시 잰다.</p>
-<h2>이론 2교시 · HTTP 캐시</h2>
+<h2 id="이론-2교시-http-캐시">이론 2교시 · HTTP 캐시</h2>
 <p>가장 빠른 요청은 보내지 않는 요청이다. 브라우저는 받은 응답을 저장해 두고, 응답의 <code>Cache-Control</code> 헤더에 따라 다음 요청에서 어떻게 할지 정한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -64,14 +113,33 @@
 <p>신선한 기간이 지난(또는 <code>no-cache</code> 인) 사본은 버리지 않고 <strong>재검증</strong>한다. 서버가 응답에 붙여 준 <code>ETag</code>(내용의 식별자)를 <code>If-None-Match</code> 헤더에 실어 조건부 요청을 보내고, 바뀌지 않았으면 서버는 본문 없는 <code>304 Not Modified</code> 로 답한다. 브라우저는 사본을 다시 신선한 것으로 치고 쓴다. 요청은 한 번 오가지만 본문을 다시 받지 않는다. 바뀌었으면 <code>200</code> 과 새 본문이 온다.</p>
 <p>정책은 자원의 성격으로 정한다. 이름에 내용 해시가 든 파일(<code>app.3f9a.js</code>)은 내용이 바뀌면 이름이 바뀌므로 <code>max-age=31536000, immutable</code> 로 길게 둔다. 그 파일들을 가리키는 <code>index.html</code> 은 <code>no-cache</code> 로 매번 확인해야 배포한 새 판이 바로 보인다. HTML에 긴 <code>max-age</code> 를 주면 사용자는 그 시간 동안 옛 화면을 보게 되고, 서버에서 되돌릴 방법이 없다. 자주 바뀌는 API 응답은 짧은 <code>max-age</code>, 개인 정보가 든 응답은 <code>no-store</code> 로 한다. 이 헤더를 붙이는 쪽은 서버다(포털의 <a href="/courses/backend/">백엔드 프로그래밍</a>과 <a href="/courses/computer-network/">컴퓨터 네트워크</a> 참고). 15주차의 서비스 워커는 이 HTTP 캐시와 별개로, 스크립트가 직접 다루는 캐시를 하나 더 둔다.</p>
 <p>lab.py의 렌더링 모형은 HTML이 도착한 뒤 나머지 자원을 동시에 받기 시작하고 해석·실행 시간은 0이라고 본다. 캐시 모형은 사본의 나이를 "저장한 뒤 흐른 시간"으로만 계산하고, <code>304</code> 응답의 헤더 크기는 0으로 친다. 시간과 크기는 정해 둔 값이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>HTML 200ms, CSS 300ms, 스크립트 400ms, 이미지 900ms일 때 CSS와 스크립트를 <code>head</code> 에 그대로 두면 첫 렌더링은 200 + max(300, 400) = 600ms다. 스크립트에 <code>defer</code> 를 붙이면 200 + 300 = 500ms, 첫 화면의 CSS까지 HTML에 넣으면 200ms다. 모든 자원이 도착하는 시각은 세 경우 모두 1100ms다.</li>
 <li><code>api/shows</code>(<code>max-age=60</code>, 20kB)를 0, 30, 90, 200초에 요청하면 새로 받음, 신선한 캐시, 재검증 304, 재검증 200이다. 90초에는 60초가 지났지만 내용이 그대로이고, 내용은 100초에 바뀐다.</li>
 <li><code>app.3f9a.js</code> 는 처음 한 번만 받고, <code>index.html</code>(<code>no-cache</code>)은 매번 확인해 304, 304, 200을 받으며, <code>api/me</code>(<code>no-store</code>)는 매번 새로 받는다.</li>
 <li>자원 4개를 4번씩 요청한 16번 가운데 네트워크를 쓰는 것은 12번이고, 전송한 본문은 184kB다. 캐시가 없으면 600kB다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-중요-렌더링-경로">이론 1교시 · 중요 렌더링 경로</a></li><li><a href="#이론-2교시-http-캐시">이론 2교시 · HTTP 캐시</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="클라이언트에서 보는 웹 보안">← 12주차</a><a href="../week14/session1_theory.html" title="모바일 앱 모델과 생명주기">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    웹·모바일 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

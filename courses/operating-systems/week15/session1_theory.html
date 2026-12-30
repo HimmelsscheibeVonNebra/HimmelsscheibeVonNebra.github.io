@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 · 충돌 일관성과 저널링 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 충돌 일관성과 저널링 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>15주차 · 충돌 일관성과 저널링</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 충돌 일관성 문제, fsck, 미리 쓰기 로그, 체크포인트와 복구</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="갱신 — 비트맵, 아이노드, 데이터 · 저널 — TxB, 세 블록, TxE 를 먼저 · 복구 — 커밋된 것만 다시 쓴다"><figcaption>제자리에 쓰기 전에 저널에 먼저 적어 두면, 충돌 뒤에도 전부 반영되거나 전혀 반영되지 않습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>파일에 블록 하나를 덧붙일 때 필요한 쓰기들을 나열하고, 일부만 반영됐을 때의 결과를 분류한다.</li>
-<li>저널링의 기록, 커밋, 체크포인트, 복구 단계를 순서대로 설명한다.</li>
-<li>충돌 지점마다 복구 뒤의 상태가 옛 상태인지 새 상태인지 판정한다.</li>
-</ul>
-<h2>이론 1교시 · 충돌 일관성 문제</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>충돌 일관성과 저널링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="파일 시스템 · 배치와 아이노드">← 14주차</a><a href="../week16/session1_theory.html" title="보호·가상 머신과 종합 정리">16주차 →</a></nav>
+    </div>
+    <h1>충돌 일관성과 저널링</h1>
+    <div class="lead"><p><strong>범위</strong> — 충돌 일관성 문제, fsck, 미리 쓰기 로그, 체크포인트와 복구</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>파일에 블록 하나를 덧붙일 때 필요한 쓰기들을 나열하고, 일부만 반영됐을 때의 결과를 분류한다.</li>
+        <li>저널링의 기록, 커밋, 체크포인트, 복구 단계를 순서대로 설명한다.</li>
+        <li>충돌 지점마다 복구 뒤의 상태가 옛 상태인지 새 상태인지 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="갱신 — 비트맵, 아이노드, 데이터 → 저널 — TxB, 세 블록, TxE 를 먼저 → 복구 — 커밋된 것만 다시 쓴다" loading="lazy">
+      <figcaption>제자리에 쓰기 전에 저널에 먼저 적어 두면, 충돌 뒤에도 전부 반영되거나 전혀 반영되지 않습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 충돌 일관성과 저널링" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-충돌-일관성-문제">이론 1교시 · 충돌 일관성 문제</h2>
 <p>파일 끝에 블록 하나를 덧붙이는 일은 디스크 쓰기 세 번이다. <strong>데이터 비트맵</strong>(블록을 사용 중으로 표시), <strong>아이노드</strong>(크기와 포인터 갱신), <strong>데이터 블록</strong>(내용). 디스크는 이 셋을 한 번에 쓰지 못한다. 그 사이에 전원이 나가거나 커널이 멈추면 일부만 반영된 상태가 남는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -56,7 +106,7 @@
 </tbody>
 </table></div>
 <p>예전 방식은 충돌을 내버려 두고 부팅 때 <strong>fsck</strong> 로 디스크 전체를 훑어 불일치를 고쳤다. 비트맵을 아이노드에 맞추는 식으로 메타데이터는 맞출 수 있지만, 쓰레기 데이터는 알아낼 수 없고 디스크가 커질수록 검사가 오래 걸린다.</p>
-<h2>이론 2교시 · 저널링</h2>
+<h2 id="이론-2교시-저널링">이론 2교시 · 저널링</h2>
 <p><strong>저널링</strong>(미리 쓰기 로그)은 제자리에 쓰기 전에, 무엇을 쓸지를 디스크의 저널 영역에 먼저 적는다.</p>
 <ol>
 <li><strong>저널 기록</strong>: 트랜잭션 시작 표시(TxB)와 갱신할 블록들을 저널에 쓴다.</li>
@@ -67,13 +117,32 @@
 <p>충돌 뒤 복구는 저널만 읽는다. TxE 가 없는 트랜잭션은 버리고, TxE 가 있는 트랜잭션은 블록들을 제자리에 다시 쓴다(<strong>재생</strong>). 체크포인트 도중에 충돌했다면 이미 쓴 블록을 한 번 더 쓰게 되지만 같은 내용을 덮어쓰는 것이라 해롭지 않다. 복구 시간은 디스크 크기가 아니라 저널 크기에 비례한다.</p>
 <p>데이터까지 저널에 쓰면 모든 데이터를 두 번 쓰게 된다. 그래서 메타데이터만 저널에 쓰되, 데이터 블록을 먼저 제자리에 쓴 다음 메타데이터 트랜잭션을 커밋하는 <strong>순서 저널링</strong>이 널리 쓰인다. 이 순서 덕분에 아이노드가 쓰레기 블록을 가리키는 일이 없다. 저널을 두는 대신 블록을 절대 덮어쓰지 않고 새 위치에 쓰는 기록 후 복사 방식의 파일 시스템도 있다.</p>
 <p>실습 모형은 데이터까지 저널에 쓰는 방식이고, 쓰기 하나하나는 원자적이며 정해진 순서대로 디스크에 닿는다고 가정한다. 실제 디스크는 쓰기 순서를 바꿀 수 있어서 파일 시스템이 TxE 를 따로, 나중에 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>저널 없이 쓰기 셋 중 디스크에 닿은 것의 조합은 8가지다. 일관된 것은 3가지(없음, 데이터만, 셋 모두), 불일치가 4가지, 메타데이터는 맞지만 쓰레기 데이터인 것이 1가지(비트맵과 아이노드)다.</li>
 <li>저널의 쓰기 순서는 TxB, 비트맵 기록, 아이노드 기록, 데이터 기록, TxE, 제자리 쓰기 셋, 해제로 모두 9번이다. 쓰기 k 개 뒤에 충돌하는 경우는 k = 0 ~ 9 의 10가지다.</li>
 <li>k 가 0~4이면 TxE 가 없어 재생하지 않고 옛 상태로 남는다. k 가 5~8이면 재생해서 새 상태가 된다. k = 6 처럼 제자리 쓰기가 비트맵 하나만 끝난 경우에도 재생이 나머지를 채운다. k = 9 이면 저널은 비었고 제자리 쓰기가 이미 끝나 새 상태다.</li>
 </ol>
-<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-충돌-일관성-문제">이론 1교시 · 충돌 일관성 문제</a></li><li><a href="#이론-2교시-저널링">이론 2교시 · 저널링</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="파일 시스템 · 배치와 아이노드">← 14주차</a><a href="../week16/session1_theory.html" title="보호·가상 머신과 종합 정리">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 성능: 인덱스, 페이지네이션, 캐시 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 성능: 인덱스, 페이지네이션, 캐시 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 성능: 인덱스, 페이지네이션, 캐시</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 『데이터 중심 애플리케이션 설계』 저장소와 인덱스 장. MySQL·Redis 공식 문서</p>
-<p>이번 주에 푸는 문제: 데이터와 사용자가 늘어도 응답이 느려지지 않게 하려면 무엇부터 손대야 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="인덱스 — 비교 87,654회 → 17회 · 커서 — 읽은 행 90,010 → 10 · 캐시 — 조회 6번에 DB 3번"><figcaption>인덱스는 찾는 비교를, 커서 페이지네이션은 읽고 버리는 행을, 캐시는 DB를 부르는 횟수를 줄입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>응답 시간을 측정해 병목을 찾고, 추측이 아니라 측정값으로 개선 전후를 비교한다.</li>
-<li>인덱스가 조회를 빠르게 하는 원리와 그 비용을 설명하고 실행 계획에서 인덱스 사용 여부를 읽는다.</li>
-<li>오프셋과 커서 페이지네이션, 조회 시 채우는 캐시와 만료·무효화를 구현한다.</li>
-</ul>
-<h2>이론 1교시 · 측정이 먼저, 인덱스와 실행 계획</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="트랜잭션과 동시성">← 10주차</a><a href="../week12/session1_theory.html" title="비동기와 백그라운드 작업">12주차 →</a></nav>
+    </div>
+    <h1>성능: 인덱스, 페이지네이션, 캐시</h1>
+    <div class="lead"><p><strong>범위</strong> — 『데이터 중심 애플리케이션 설계』 저장소와 인덱스 장. MySQL·Redis 공식 문서</p><p>이번 주에 푸는 문제: 데이터와 사용자가 늘어도 응답이 느려지지 않게 하려면 무엇부터 손대야 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>응답 시간을 측정해 병목을 찾고, 추측이 아니라 측정값으로 개선 전후를 비교한다.</li>
+        <li>인덱스가 조회를 빠르게 하는 원리와 그 비용을 설명하고 실행 계획에서 인덱스 사용 여부를 읽는다.</li>
+        <li>오프셋과 커서 페이지네이션, 조회 시 채우는 캐시와 만료·무효화를 구현한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="인덱스 — 비교 87,654회 → 17회 → 커서 — 읽은 행 90,010 → 10 → 캐시 — 조회 6번에 DB 3번" loading="lazy">
+      <figcaption>인덱스는 찾는 비교를, 커서 페이지네이션은 읽고 버리는 행을, 캐시는 DB를 부르는 횟수를 줄입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 성능: 인덱스, 페이지네이션, 캐시" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-측정이-먼저-인덱스와-실행-계획">이론 1교시 · 측정이 먼저, 인덱스와 실행 계획</h2>
 <p>느리다고 느껴질 때 먼저 할 일은 측정이다. 어느 요청이 느린지, 그 요청 안에서 시간이 어디에 쓰이는지를 잰 다음 가장 큰 덩어리부터 줄인다. 요청마다 처리 시간을 기록하는 미들웨어를 둔다.</p>
 <pre><code class="language-python">import time
 from fastapi import Request
@@ -37,7 +86,7 @@ async def add_process_time(request: Request, call_next):
 CREATE INDEX idx_shows_title ON shows (title);
 </code></pre>
 <p><code>EXPLAIN</code> 은 쿼리를 실행하지 않고 실행 계획을 보여 준다. MySQL에서는 <code>type</code> 이 <code>ALL</code> 이면 전체 탐색이고, <code>key</code> 에 사용한 인덱스 이름이, <code>rows</code> 에 읽을 것으로 예상하는 행 수가 나온다. 인덱스를 만들기 전과 후의 계획을 비교한다.</p>
-<h2>이론 2교시 · 페이지네이션과 캐시</h2>
+<h2 id="이론-2교시-페이지네이션과-캐시">이론 2교시 · 페이지네이션과 캐시</h2>
 <p>목록을 한 번에 다 돌려주면 응답이 커지므로 나눠서 준다. 오프셋 방식은 <code>ORDER BY id LIMIT 10 OFFSET 90000</code> 처럼 건너뛸 개수를 준다. 구현이 쉽고 "몇 쪽"으로 바로 갈 수 있지만, DB는 건너뛸 행도 읽고 나서 버리므로 뒤쪽 페이지일수록 느려진다. 커서 방식은 마지막으로 본 행의 키를 넘겨 <code>WHERE id &gt; 90000 ORDER BY id LIMIT 10</code> 으로 조회한다. 인덱스로 그 위치를 바로 찾으므로 어느 페이지든 필요한 만큼만 읽는다. 대신 임의의 쪽으로 건너뛸 수 없고, 정렬 기준에 유일한 키가 있어야 한다.</p>
 <p>캐시는 만드는 데 오래 걸리는 결과를 가까운 곳(메모리)에 보관해 다시 쓰는 것이다. 가장 흔한 전략은 조회할 때 채우는 방식이다. 캐시를 먼저 보고, 없으면 DB에서 읽어 캐시에 넣는다.</p>
 <pre><code class="language-python">import json
@@ -59,14 +108,33 @@ def update_show(db, show_id, changes):
 </code></pre>
 <p>캐시의 어려움은 낡은 값이다. 만료 시간(TTL)은 "길어야 이만큼 낡을 수 있다"는 상한을 정하고, 데이터를 수정할 때 캐시를 지우는 무효화는 그보다 빨리 새 값을 보이게 한다. 지우는 것을 한 곳이라도 빠뜨리면 TTL이 끝날 때까지 낡은 값이 나간다. 자주 읽히고 드물게 바뀌며 조금 낡아도 되는 데이터(인기 공연 목록)가 캐시에 알맞다. 남은 좌석 수처럼 틀리면 안 되는 값은 신중해야 한다.</p>
 <p>lab.py는 세 가지를 횟수로 세는 모형이다. B-트리 대신 정렬된 리스트의 이분 탐색, Redis 대신 딕셔너리와 가짜 시계를 쓴다. 시간을 재지 않고 비교 횟수·읽은 행 수·DB 호출 수를 세므로 어느 컴퓨터에서나 같은 값이 나온다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>공연 10만 건에서 제목 <code>공연087654</code> 를 찾는다. 전체 탐색은 앞에서부터 87,654번 비교하고, 정렬된 인덱스의 이분 탐색은 17번 비교한다.</li>
 <li>90,001번째부터 10건을 가져온다. 오프셋 90,000은 90,010행을 읽고 90,000행을 버리며, 커서 <code>id &gt; 90000</code> 은 10행만 읽는다. 결과 10건은 같고 다음 커서는 90010이다. 첫 페이지는 오프셋 방식도 10행만 읽는다.</li>
 <li>TTL 60초인 캐시에 시각 0, 10, 59, 60에 조회가 오면 결과는 miss, hit, hit, miss다. 시각 0에 넣은 값은 60이 되는 순간 만료된다.</li>
 <li>시각 70에 공연이 수정되어 캐시를 지우면 71의 조회는 miss, 80의 조회는 hit다. 조회 6번 가운데 DB를 부른 것은 3번이고 적중률은 50%다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-측정이-먼저-인덱스와-실행-계획">이론 1교시 · 측정이 먼저, 인덱스와 실행 계획</a></li><li><a href="#이론-2교시-페이지네이션과-캐시">이론 2교시 · 페이지네이션과 캐시</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="트랜잭션과 동시성">← 10주차</a><a href="../week12/session1_theory.html" title="비동기와 백그라운드 작업">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

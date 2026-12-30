@@ -1,46 +1,220 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · docker run 한 줄의 여정 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · docker run 한 줄의 여정 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · docker run 한 줄의 여정</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>docker run 한 줄의 여정</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="저장소 지도와 읽기 환경">← 1주차</a><a href="../week03/session2_lab.html" title="CLI: 명령이 HTTP 요청이 되기까지">3주차 →</a></nav>
+    </div>
+    <h1>docker run 한 줄의 여정</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 실습: docker run 의 호출 사슬을 &quot;필요한 것 -&gt; 만드는 것&quot;으로 실행해 보는 모형</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">56줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 실습: docker run 의 호출 사슬을 "필요한 것 -&gt; 만드는 것"으로 실행해 보는 모형</span>
+<span class="ln">STEPS = [  # (단계 번호, 프로세스, 하는 일, 필요한 것, 만드는 것)</span>
+<span class="ln">    (3, "docker", "POST /containers/create", set(), {"create 요청"}),</span>
+<span class="ln">    (5, "dockerd", "Daemon.create()", {"create 요청"}, {"컨테이너 ID", "쓰기 계층"}),</span>
+<span class="ln">    (6, "docker", "POST /containers/{id}/start", {"컨테이너 ID"}, {"start 요청"}),</span>
+<span class="ln">    (8, "dockerd", "initializeNetworking()", {"start 요청"}, {"샌드박스"}),</span>
+<span class="ln">    (9, "dockerd", "createSpec()", {"start 요청", "쓰기 계층"}, {"OCI 스펙"}),</span>
+<span class="ln">    (10, "dockerd", "NewContainer(), NewTask()", {"OCI 스펙"}, {"task 요청"}),</span>
+<span class="ln">    (12, "containerd", "NewBundle(), ShimManager.Start()", {"task 요청"}, {"config.json", "shim"}),</span>
+<span class="ln">    (14, "shim", "Init.Create(): runc create", {"shim", "config.json"}, {"runc create"}),</span>
+<span class="ln">    (16, "runc init", "nsexec()", {"runc create"}, {"netns", "PID"}),</span>
+<span class="ln">    (17, "runc init", "Init(): exec FIFO 에서 대기", {"netns"}, {"대기 중인 init"}),</span>
+<span class="ln">    (18, "dockerd", "initializeCreatedTask()", {"PID", "netns", "샌드박스"}, {"eth0", "포트 매핑"}),</span>
+<span class="ln">    (19, "shim", "Init.Start(): runc start", {"대기 중인 init"}, {"nginx"}),</span>
+<span class="ln">    (20, "dockerd", "SetRunning(), 이벤트 기록", {"nginx"}, {"상태 running"}),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln">def run(steps, show=False):</span>
+<span class="ln">    """단계를 순서대로 실행한다. 필요한 것이 아직 없으면 ValueError."""</span>
+<span class="ln">    world, crossings, prev, seen_at_exec = set(), 0, None, None</span>
+<span class="ln">    for number, proc, what, needs, makes in steps:</span>
+<span class="ln">        if needs - world:</span>
+<span class="ln">            raise ValueError(f"{number}단계에 필요한 것이 없다: {sorted(needs - world)}")</span>
+<span class="ln">        if "nginx" in makes:</span>
+<span class="ln">            seen_at_exec = "eth0" in world          # execve 순간에 eth0 이 있는가</span>
+<span class="ln">        world |= makes</span>
+<span class="ln">        crossings += prev is not None and prev != proc</span>
+<span class="ln">        prev = proc</span>
+<span class="ln">        if show:</span>
+<span class="ln">            print(f"  {number:2} {proc:10} {what:34} -&gt; {', '.join(sorted(makes))}")</span>
+<span class="ln">    return world, crossings, seen_at_exec</span>
+<span class="ln"> </span>
+<span class="ln">def reorder(first, second):</span>
+<span class="ln">    """second 단계를 first 단계 바로 앞으로 옮긴 순서를 만든다."""</span>
+<span class="ln">    rest = [s for s in STEPS if s[0] != second]</span>
+<span class="ln">    at = next(i for i, s in enumerate(rest) if s[0] == first)</span>
+<span class="ln">    return rest[:at] + [s for s in STEPS if s[0] == second] + rest[at:]</span>
+<span class="ln"> </span>
+<span class="ln">print("정상 순서")</span>
+<span class="ln">world, crossings, seen = run(STEPS, show=True)</span>
+<span class="ln">print("프로세스가 바뀐 횟수:", crossings, "· execve 때 eth0 존재:", seen)</span>
+<span class="ln">assert "상태 running" in world and seen is True and crossings == 9</span>
+<span class="ln"> </span>
+<span class="ln">_, _, seen_swapped = run(reorder(18, 19))            # 19(runc start)를 18 앞으로</span>
+<span class="ln">print("19단계를 18단계 앞으로 옮기면 execve 때 eth0 존재:", seen_swapped)</span>
+<span class="ln">assert seen_swapped is False                         # 실행은 되지만 nginx 가 eth0 없이 시작한다</span>
+<span class="ln"> </span>
+<span class="ln">try:</span>
+<span class="ln">    run(reorder(16, 18))                             # 18(인터페이스 연결)을 16 앞으로</span>
+<span class="ln">    raise AssertionError("실패해야 한다")</span>
+<span class="ln">except ValueError as error:</span>
+<span class="ln">    print("18단계를 16단계 앞으로 옮기면:", error)</span>
+<span class="ln">create_only, _, _ = run(STEPS[:2])</span>
+<span class="ln">print("Docker create 까지만 실행하면 생기는 것:", sorted(create_only))</span>
+<span class="ln">assert "PID" not in create_only and "shim" not in create_only</span>
+<span class="ln">print("PASS 인터페이스 연결(18)은 namespace 생성(16) 뒤, runc start(19) 앞에 있어야 한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">정상 순서
+   3 docker     POST /containers/create            -&gt; create 요청
+   5 dockerd    Daemon.create()                    -&gt; 쓰기 계층, 컨테이너 ID
+   6 docker     POST /containers/{id}/start        -&gt; start 요청
+   8 dockerd    initializeNetworking()             -&gt; 샌드박스
+   9 dockerd    createSpec()                       -&gt; OCI 스펙
+  10 dockerd    NewContainer(), NewTask()          -&gt; task 요청
+  12 containerd NewBundle(), ShimManager.Start()   -&gt; config.json, shim
+  14 shim       Init.Create(): runc create         -&gt; runc create
+  16 runc init  nsexec()                           -&gt; PID, netns
+  17 runc init  Init(): exec FIFO 에서 대기            -&gt; 대기 중인 init
+  18 dockerd    initializeCreatedTask()            -&gt; eth0, 포트 매핑
+  19 shim       Init.Start(): runc start           -&gt; nginx
+  20 dockerd    SetRunning(), 이벤트 기록               -&gt; 상태 running
+프로세스가 바뀐 횟수: 9 · execve 때 eth0 존재: True
+19단계를 18단계 앞으로 옮기면 execve 때 eth0 존재: False
+18단계를 16단계 앞으로 옮기면: 18단계에 필요한 것이 없다: ['PID', 'netns']
+Docker create 까지만 실행하면 생기는 것: ['create 요청', '쓰기 계층', '컨테이너 ID']
+PASS 인터페이스 연결(18)은 namespace 생성(16) 뒤, runc start(19) 앞에 있어야 한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>20단계 표를 보지 않고 "create 요청 → 컨테이너 ID → start 요청 → 스펙 → task → shim → runc create → 대기 중인 init → eth0 → nginx" 순서를 종이에 적는다. 각 줄 옆에 프로세스 이름을 쓴 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>는 단계마다 "필요한 것"과 "만드는 것"을 적어 두고 순서대로 실행하는 모형이다. 20단계 중 13개만 담았고, 함수 내부나 실패 시의 정리(<code>defer</code>)는 다루지 않는다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>run(STEPS[:10])</code>으로 17단계까지만 실행하고 그때 존재하는 것을 기록한다. <code>eth0</code>과 <code>nginx</code>가 있는지 확인한다.</li>
 <li><code>run(reorder(9, 10))</code>으로 <code>NewTask()</code>를 <code>createSpec()</code> 앞으로 옮겼을 때의 오류 메시지를 기록한다.</li>
 <li>13개 단계를 프로세스별로 세어 표로 만들고, <code>dockerd</code>가 맡은 단계의 번호를 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>17단계까지 실행하면 PID, netns, 대기 중인 init, config.json, shim, OCI 스펙, 샌드박스 등 13가지가 있지만 <code>eth0</code>과 <code>nginx</code>는 없다. <code>runc create</code>가 끝난 직후의 상태가 이것이다. <code>reorder(9, 10)</code>은 <code>10단계에 필요한 것이 없다: ['OCI 스펙']</code>으로 실패한다. 스펙은 dockerd가 조립해 containerd에 넘기기 때문이다. 프로세스별 단계 수는 dockerd 6(5, 8, 9, 10, 18, 20), docker 2, shim 2, runc init 2, containerd 1이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>직접 그린 시퀀스 다이어그램(실선은 요청, 점선은 응답과 이벤트)과 과제 세 개의 출력을 제출한다. 이 그림은 9주차와 18주차에 다시 그린다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="저장소 지도와 읽기 환경">← 1주차</a><a href="../week03/session2_lab.html" title="CLI: 명령이 HTTP 요청이 되기까지">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,32 +1,199 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 람다와 스트림 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 람다와 스트림 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 람다와 스트림</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>람다와 스트림</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="Set, Map, Queue">← 12주차</a><a href="../week14/session2_lab.html" title="파일 입출력과 날짜">14주차 →</a></nav>
+    </div>
+    <h1>람다와 스트림</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 모형: 스트림은 지연 평가되는 파이프라인이다 파이썬 제너레이터로 &quot;최종 연산이 한 원소씩 끌어당기는&quot; 동작을 흉내 낸다. 병렬 스트림은 다루지 않는다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 모형: 스트림은 지연 평가되는 파이프라인이다</span>
+<span class="ln"># 파이썬 제너레이터로 "최종 연산이 한 원소씩 끌어당기는" 동작을 흉내 낸다. 병렬 스트림은 다루지 않는다.</span>
+<span class="ln">STUDENTS = [("kim", "CS", 3.9), ("lee", "EE", 3.2), ("park", "CS", 3.6), ("choi", "EE", 3.8), ("han", "CS", 2.9)]</span>
+<span class="ln">log = []</span>
+<span class="ln"> </span>
+<span class="ln">class Stream:</span>
+<span class="ln">    def __init__(self, source):</span>
+<span class="ln">        self.source = source                       # 아직 아무것도 실행하지 않는다</span>
+<span class="ln"> </span>
+<span class="ln">    def filter(self, pred, tag="filter"):</span>
+<span class="ln">        def gen(up=self.source):</span>
+<span class="ln">            for x in up:</span>
+<span class="ln">                log.append(f"{tag}({x[0] if isinstance(x, tuple) else x})")</span>
+<span class="ln">                if pred(x):</span>
+<span class="ln">                    yield x</span>
+<span class="ln">        return Stream(gen())</span>
+<span class="ln"> </span>
+<span class="ln">    def map(self, fn):</span>
+<span class="ln">        def gen(up=self.source):</span>
+<span class="ln">            for x in up:</span>
+<span class="ln">                log.append(f"map({x[0]})")</span>
+<span class="ln">                yield fn(x)</span>
+<span class="ln">        return Stream(gen())</span>
+<span class="ln"> </span>
+<span class="ln">    def sorted(self):                              # 상태가 있는 연산: 앞 단계를 모두 끌어온 뒤 내보낸다</span>
+<span class="ln">        def gen(up=self.source):</span>
+<span class="ln">            yield from sorted(up)</span>
+<span class="ln">        return Stream(gen())</span>
+<span class="ln"> </span>
+<span class="ln">    def limit(self, n):                            # 단락 연산: n 개를 채우면 더 끌어오지 않는다</span>
+<span class="ln">        def gen(up=self.source):</span>
+<span class="ln">            if n &gt; 0:</span>
+<span class="ln">                for count, x in enumerate(up, 1):</span>
+<span class="ln">                    yield x</span>
+<span class="ln">                    if count == n:</span>
+<span class="ln">                        return</span>
+<span class="ln">        return Stream(gen())</span>
+<span class="ln"> </span>
+<span class="ln">    def to_list(self):                             # 최종 연산</span>
+<span class="ln">        return list(self.source)</span>
+<span class="ln"> </span>
+<span class="ln">pipeline = Stream(iter(STUDENTS)).filter(lambda s: s[2] &gt;= 3.5).map(lambda s: s[0]).sorted()</span>
+<span class="ln">print("최종 연산 전의 기록:", log)</span>
+<span class="ln">assert log == []                                   # 중간 연산만으로는 아무 일도 일어나지 않는다</span>
+<span class="ln">names = pipeline.to_list()</span>
+<span class="ln">print("toList() 뒤의 기록 :", " ".join(log))</span>
+<span class="ln">print("평점 3.5 이상, 이름순:", names)</span>
+<span class="ln">assert names == ["choi", "kim", "park"] and log[:3] == ["filter(kim)", "map(kim)", "filter(lee)"]</span>
+<span class="ln"> </span>
+<span class="ln">log.clear()</span>
+<span class="ln">first_two = Stream(iter(STUDENTS)).filter(lambda s: s[1] == "CS").map(lambda s: s[0]).limit(2).to_list()</span>
+<span class="ln">print("CS 학생 앞의 2명    :", first_two, "/ 기록:", " ".join(log))</span>
+<span class="ln">assert first_two == ["kim", "park"] and len([e for e in log if e.startswith("filter")]) == 3</span>
+<span class="ln"> </span>
+<span class="ln">loop = []                                          # 같은 일을 하는 반복문 (결과가 같아야 한다)</span>
+<span class="ln">for name, dept, gpa in STUDENTS:</span>
+<span class="ln">    if gpa &gt;= 3.5:</span>
+<span class="ln">        loop.append(name)</span>
+<span class="ln">assert sorted(loop) == names</span>
+<span class="ln"> </span>
+<span class="ln">groups = {}                                        # groupingBy(Stu::dept, averagingDouble(Stu::gpa))</span>
+<span class="ln">for name, dept, gpa in STUDENTS:</span>
+<span class="ln">    groups.setdefault(dept, []).append(gpa)</span>
+<span class="ln">average = {dept: round(sum(g) / len(g), 2) for dept, g in sorted(groups.items())}</span>
+<span class="ln">split = {flag: sum(1 for s in STUDENTS if (s[2] &gt;= 3.0) == flag) for flag in (False, True)}</span>
+<span class="ln">best = max(STUDENTS, key=lambda s: s[2])</span>
+<span class="ln">print("학과별 평균:", average, "/ 3.0 기준 인원:", split, "/ 최고 평점:", best[0])</span>
+<span class="ln">assert average == {"CS": 3.47, "EE": 3.5} and split == {False: 1, True: 4} and best[0] == "kim"</span>
+<span class="ln">print("PASS 최종 연산 전 기록 0건, limit(2) 는 filter 를 3번만 호출, 결과 [choi, kim, park]")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">최종 연산 전의 기록: []
+toList() 뒤의 기록 : filter(kim) map(kim) filter(lee) filter(park) map(park) filter(choi) map(choi) filter(han)
+평점 3.5 이상, 이름순: ['choi', 'kim', 'park']
+CS 학생 앞의 2명    : ['kim', 'park'] / 기록: filter(kim) map(kim) filter(lee) filter(park) map(park)
+학과별 평균: {'CS': 3.47, 'EE': 3.5} / 3.0 기준 인원: {False: 1, True: 4} / 최고 평점: kim
+PASS 최종 연산 전 기록 0건, limit(2) 는 filter 를 3번만 호출, 결과 [choi, kim, park]</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 2의 실행 기록을 먼저 손으로 적는다. <code>filter</code>를 다섯 번 다 한 뒤 <code>map</code>을 한다고 예상했다면 어디서 달라지는지 본다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 기록과 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>는 <strong>파이썬 모형</strong>이다. 파이썬 제너레이터로 "최종 연산이 원소를 하나씩 끌어당긴다"는 동작을 흉내 냈다. Java 스트림의 내부 구현은 이와 다르고, 병렬 스트림은 모형에 없다. 같은 기록을 JDK 25에서 확인한다.</p>
@@ -51,17 +218,22 @@ public class Lazy {
     }
 }
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>첫 파이프라인에서 <code>sorted()</code>를 <code>map</code> 앞으로 옮긴다(<code>filter → sorted → map</code>). 실행 기록이 어떻게 달라지는지 예상하고 <code>lab.py</code>에서 확인한다. 튜플은 이름, 학과, 평점 순으로 비교된다.</li>
 <li><code>limit(2)</code>를 <code>limit(1)</code>과 <code>limit(0)</code>으로 바꿔 <code>filter</code>가 호출된 횟수를 기록한다.</li>
 <li><code>Lazy.java</code>에 학과별 평균 평점(<code>groupingBy</code>와 <code>averagingDouble</code>)과 최고 평점 학생(<code>max</code>와 <code>Comparator.comparingDouble</code>)을 추가한다. <code>pipeline.toList()</code>를 한 번 더 호출했을 때의 예외도 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>sorted</code>를 앞으로 옮기면 <code>filter</code>가 다섯 번 모두 끝난 뒤에야 <code>map</code>이 시작된다. 기록은 <code>filter(kim) filter(lee) filter(park) filter(choi) filter(han) map(choi) map(kim) map(park)</code>이고 결과는 같다. <code>sorted</code>가 앞 단계의 원소를 전부 모아야 첫 원소를 내보낼 수 있기 때문이다. <code>limit(1)</code>은 첫 원소 kim이 통과하자마자 멈추므로 <code>filter</code>는 1번, <code>limit(0)</code>은 0번이다. Java에서 학과별 평균은 <code>{EE=3.5, CS=3.466666666666667}</code>처럼 반올림 없이 출력되고(<code>HashMap</code>이라 순서는 보장되지 않는다), 최고 평점은 kim이다. 스트림을 다시 쓰면 <code>IllegalStateException</code>이 난다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 파이프라인의 실행 기록, <code>limit</code> 실험표, 집계를 추가한 <code>Lazy.java</code>와 실행 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="Set, Map, Queue">← 12주차</a><a href="../week14/session2_lab.html" title="파일 입출력과 날짜">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

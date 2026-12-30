@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 관측성과 신뢰성, 학기 정리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 관측성과 신뢰성, 학기 정리 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>16주차 · 관측성과 신뢰성, 학기 정리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 지표·로그·추적, SLI·SLO·SLA와 오류 예산, 가용성 계산(직렬·병렬, 9의 개수), 1~15주 정리와 기말 프로젝트</p>
-<p>이번 주에 푸는 문제: 우리 서비스는 얼마나 믿을 만한가를 숫자로 말하고, 그 숫자를 구성에서 계산할 수 있는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="SLO — 30일 성공률 99.9% · 오류 예산 — 0.1% → 43.2분 · 구성 — 직렬은 곱, 병렬은 보완"><figcaption>목표 가용성에서 허용되는 중단 시간을 구하고, 부품의 가용성을 직렬과 병렬로 합쳐 전체가 목표에 닿는지 따집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>분산 시스템에서 관측성의 세 자료(지표, 로그, 추적)가 각각 답하는 질문을 구분한다.</li>
-<li>SLO에서 오류 예산과 허용 중단 시간을 계산하고 소진 속도를 해석한다.</li>
-<li>직렬·병렬 구성과 정족수 구성의 가용성을 계산하고, 독립 가정이 깨지는 경우를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 관측성, SLO, 가용성 계산</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스">← 15주차</a></nav>
+    </div>
+    <h1>관측성과 신뢰성, 학기 정리</h1>
+    <div class="lead"><p><strong>범위</strong> — 지표·로그·추적, SLI·SLO·SLA와 오류 예산, 가용성 계산(직렬·병렬, 9의 개수), 1~15주 정리와 기말 프로젝트</p><p>이번 주에 푸는 문제: 우리 서비스는 얼마나 믿을 만한가를 숫자로 말하고, 그 숫자를 구성에서 계산할 수 있는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>분산 시스템에서 관측성의 세 자료(지표, 로그, 추적)가 각각 답하는 질문을 구분한다.</li>
+        <li>SLO에서 오류 예산과 허용 중단 시간을 계산하고 소진 속도를 해석한다.</li>
+        <li>직렬·병렬 구성과 정족수 구성의 가용성을 계산하고, 독립 가정이 깨지는 경우를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="SLO — 30일 성공률 99.9% → 오류 예산 — 0.1% → 43.2분 → 구성 — 직렬은 곱, 병렬은 보완" loading="lazy">
+      <figcaption>목표 가용성에서 허용되는 중단 시간을 구하고, 부품의 가용성을 직렬과 병렬로 합쳐 전체가 목표에 닿는지 따집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 관측성과 신뢰성, 학기 정리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-관측성-slo-가용성-계산">이론 1교시 · 관측성, SLO, 가용성 계산</h2>
 <p>요청 하나가 부하 분산기, 여러 서비스, 저장소를 거치는 시스템에서는 "느리다"는 신고만으로 어디가 문제인지 알 수 없다. <strong>지표</strong>는 수를 시간에 따라 모은 것으로 "얼마나"에 답한다(요청 수, 오류율, 지연의 분포). <strong>로그</strong>는 개별 사건의 기록으로 "무슨 일이"에 답한다. <strong>분산 추적</strong>은 요청에 고유 번호를 붙여 거쳐 가는 모든 서비스에 전달하고, 구간별 시작과 끝을 기록해 "어디서 시간이 갔는가"에 답한다. 서버 한 대의 로그와 지표는 <a href="/courses/backend/">백엔드 프로그래밍</a> 15주차에서 다루었다. 분산 시스템에서 새로 필요한 것은 여러 노드의 기록을 한 요청으로 묶는 일이며, 노드마다 시계가 다르므로(3주차) 시각만으로는 묶을 수 없어 번호를 전달한다.</p>
 <p>신뢰성 목표는 세 낱말로 정리한다. <strong>SLI</strong>는 측정하는 지표(성공한 요청의 비율, 300 ms 안에 응답한 비율), <strong>SLO</strong>는 그 지표의 목표(30일 동안 99.9%), <strong>SLA</strong>는 목표를 어겼을 때의 보상까지 정한 계약이다. SLO가 99.9%라면 나머지 0.1%는 실패해도 되는 양이고 이를 <strong>오류 예산</strong>이라 한다. 예산이 남아 있으면 새 기능을 배포하고, 다 써 가면 안정화에 힘을 돌린다는 식으로 판단의 근거가 된다. 예산을 기간에 고르게 쓸 때의 몇 배 속도로 쓰고 있는지가 소진 속도다. 100%를 목표로 삼지 않는 이유도 여기 있다. 사용자와 서비스 사이의 네트워크부터 100%가 아니고, 9를 하나 더할 때마다 비용이 크게 뛴다.</p>
 <p><strong>가용성</strong>은 서비스가 동작하는 시간의 비율이다. 고장까지의 평균 시간을 MTTF, 복구에 걸리는 평균 시간을 MTTR이라 하면 가용성은 MTTF ÷ (MTTF + MTTR)이다. 고장을 줄이는 것만큼 빨리 복구하는 것이 효과가 있다. 부품을 합칠 때의 계산은 두 가지다.</p>
@@ -30,7 +79,7 @@
 <li><strong>정족수</strong>(n개 중 k개 이상 살아 있어야 동작): 이항 분포로 k개 이상 살아 있을 확률을 더한다.</li>
 </ul>
 <p>이 계산은 모두 고장이 서로 <strong>독립</strong>이라고 가정한다. 1주차에서 본 대로 실제 고장은 같은 전원, 같은 배포, 같은 버그로 함께 일어난다. 그래서 복제본을 서로 다른 랙과 구역에 두고 배포를 조금씩 나누어 한다. 계산값은 상한으로 읽어야 한다.</p>
-<h2>이론 2교시 · 학기 정리와 기말 프로젝트</h2>
+<h2 id="이론-2교시-학기-정리와-기말-프로젝트">이론 2교시 · 학기 정리와 기말 프로젝트</h2>
 <p>1주차의 계산을 다시 본다. 노드 하나의 고장 확률이 작아도 대수가 많으면 어딘가는 항상 고장 나 있다. 이번 주의 직렬 계산은 같은 사실을 반대쪽에서 말한다. 부품을 늘어놓을수록 전체는 약해지고, 그것을 병렬과 정족수로 되돌리는 것이 복제다. 한 학기의 내용은 그 복제를 <strong>옳게</strong> 하기 위한 것이었다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -86,7 +135,7 @@
 <p>되풀이된 생각은 셋이다. 타임아웃은 사실이 아니라 의심이다. 과반수 두 개는 반드시 겹친다. 같은 일을 다시 해도 결과가 같게 만들면 고장은 재시도로 견딜 수 있다. 그리고 선택의 축도 되풀이됐다. 강한 일관성을 고르면 기다려야 하고 갈린 쪽은 멈춘다. 가용성과 속도를 고르면 어긋난 것을 나중에 맞춰야 한다.</p>
 <p>기말 프로젝트는 강의계획서의 안내대로 주차 실습의 모형 하나를 확장한다. 발표에서는 세 가지를 보인다. 지키려는 성질을 한 문장으로 정확히 쓴 것(예: "한 임기에 리더는 많아야 하나"), 그 성질을 깨려고 넣은 고장 시나리오, 시나리오마다 성질을 검사하는 <code>assert</code> 와 실행 기록이다. 모형이 실제 시스템과 다른 점을 스스로 밝히는 것도 평가에 들어간다.</p>
 <p>lab.py의 가용성 계산은 고장이 독립이고 부품의 가용성이 주어진 값으로 일정하다고 가정한다. 값들은 계산 연습을 위한 것이며 특정 제품의 수치가 아니다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>99.9%가 허용하는 중단은 1년(365일)에 0.001 × 525,600분 = 525.6분(8.76시간), 30일에 43.2분이다. 99%는 30일에 432분, 99.99%는 4.32분, 99.999%는 1년에 5.26분이다.</li>
 <li>부하 분산기 0.9999, 앱 서버 0.99, 데이터베이스 0.9995를 직렬로 이으면 0.9894다. 가장 약한 부품(0.99)보다 낮고 1년에 92.8시간의 중단에 해당한다.</li>
@@ -94,7 +143,26 @@
 <li>가용성 0.99인 노드로 정족수를 구성하면 3대 중 2대 이상 살아 있을 확률은 0.999702, 5대 중 3대 이상은 0.999990이다.</li>
 <li>SLO 99.9%, 30일 요청 2,000,000건이면 오류 예산은 2000건이다. 10일 동안 1200건을 썼다면 예산의 60%를 기간의 1/3에 쓴 것이므로 소진 속도는 1.8배이고, 이대로면 16.7일째에 예산이 바닥난다.</li>
 </ol>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-관측성-slo-가용성-계산">이론 1교시 · 관측성, SLO, 가용성 계산</a></li><li><a href="#이론-2교시-학기-정리와-기말-프로젝트">이론 2교시 · 학기 정리와 기말 프로젝트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

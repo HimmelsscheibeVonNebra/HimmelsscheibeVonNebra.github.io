@@ -1,46 +1,222 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 실습 · 메모리 컨텍스트·공유 메모리·IPC · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 메모리 컨텍스트·공유 메모리·IPC · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>3주차 실습 · 메모리 컨텍스트·공유 메모리·IPC</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="프로세스 모델과 postmaster">← 2주차</a><a href="../week04/session2_lab.html" title="파서와 쿼리 트리">4주차 →</a></nav>
+    </div>
+    <h1>메모리 컨텍스트·공유 메모리·IPC</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차: AllocSet 의 청크 크기 올림·자유 목록·블록 배증, 그리고 일반 락의 충돌표</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차: AllocSet 의 청크 크기 올림·자유 목록·블록 배증, 그리고 일반 락의 충돌표</span>
+<span class="ln">ALLOC_MINBITS, INIT_BLOCK, MAX_BLOCK, CHUNK_LIMIT, CHUNK_HDR = 3, 8192, 8 * 1024 * 1024, 8192, 8</span>
+<span class="ln">REQUESTS = (20, 100, 3000, 3000, 3000, 3000, 9000)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class AllocSet:</span>
+<span class="ln">    def __init__(self, name):</span>
+<span class="ln">        self.name, self.freelist = name, {}          # 크기 등급 → 반납된 청크 수</span>
+<span class="ln">        self.blocks, self.room, self.next_block = [INIT_BLOCK], INIT_BLOCK, INIT_BLOCK</span>
+<span class="ln"> </span>
+<span class="ln">    def alloc(self, size):</span>
+<span class="ln">        if size &gt; CHUNK_LIMIT:                       # 큰 요청은 전용 블록 한 개</span>
+<span class="ln">            self.blocks.append(size + CHUNK_HDR)</span>
+<span class="ln">            return "전용 블록", size</span>
+<span class="ln">        chunk = max(1 &lt;&lt; ALLOC_MINBITS, 1 &lt;&lt; (size - 1).bit_length())   # 2의 거듭제곱으로 올림</span>
+<span class="ln">        if self.freelist.get(chunk):</span>
+<span class="ln">            self.freelist[chunk] -= 1</span>
+<span class="ln">            return "자유 목록", chunk</span>
+<span class="ln">        if self.room &lt; chunk + CHUNK_HDR:            # 새 블록, 다음 블록 크기는 두 배</span>
+<span class="ln">            self.blocks.append(self.next_block)</span>
+<span class="ln">            self.room = self.next_block</span>
+<span class="ln">            self.next_block = min(self.next_block * 2, MAX_BLOCK)</span>
+<span class="ln">        self.room -= chunk + CHUNK_HDR</span>
+<span class="ln">        return "블록에서", chunk</span>
+<span class="ln"> </span>
+<span class="ln">    def pfree(self, chunk):</span>
+<span class="ln">        self.freelist[chunk] = self.freelist.get(chunk, 0) + 1</span>
+<span class="ln"> </span>
+<span class="ln">    def reset(self):                                 # 청크를 하나씩 풀지 않고 블록째 반납</span>
+<span class="ln">        self.blocks, self.room, self.next_block, self.freelist = [INIT_BLOCK], INIT_BLOCK, INIT_BLOCK, {}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">ctx = AllocSet("ExecutorState")</span>
+<span class="ln">print("요청  방식        청크  블록 목록")</span>
+<span class="ln">for size in REQUESTS:</span>
+<span class="ln">    how, chunk = ctx.alloc(size)</span>
+<span class="ln">    print(f"{size:5d} {how:9s} {chunk:5d}  {ctx.blocks}")</span>
+<span class="ln">assert ctx.blocks == [8192, 8192, 16384, 9008]</span>
+<span class="ln">ctx.pfree(32)</span>
+<span class="ln">assert ctx.alloc(30) == ("자유 목록", 32)</span>
+<span class="ln">ctx.reset()</span>
+<span class="ln">assert ctx.blocks == [8192]</span>
+<span class="ln">print("pfree(32) 뒤 30바이트 요청 → 자유 목록 재사용 · reset 뒤 블록", ctx.blocks)</span>
+<span class="ln"> </span>
+<span class="ln">MODES = ["AccessShare", "RowShare", "RowExclusive", "ShareUpdateExclusive",</span>
+<span class="ln">         "Share", "ShareRowExclusive", "Exclusive", "AccessExclusive"]</span>
+<span class="ln">CONFLICT = {                                         # lock.c 의 LockConflicts 표와 같은 내용</span>
+<span class="ln">    "AccessShare": {7}, "RowShare": {6, 7}, "RowExclusive": {4, 5, 6, 7},</span>
+<span class="ln">    "ShareUpdateExclusive": {3, 4, 5, 6, 7}, "Share": {2, 3, 5, 6, 7},</span>
+<span class="ln">    "ShareRowExclusive": {2, 3, 4, 5, 6, 7}, "Exclusive": {1, 2, 3, 4, 5, 6, 7},</span>
+<span class="ln">    "AccessExclusive": {0, 1, 2, 3, 4, 5, 6, 7}}</span>
+<span class="ln">print("보유 \\ 요청          " + " ".join(str(i) for i in range(8)) + "  충돌 수")</span>
+<span class="ln">for i, m in enumerate(MODES):</span>
+<span class="ln">    marks = " ".join("X" if j in CONFLICT[m] else "." for j in range(8))</span>
+<span class="ln">    print(f"{i} {m:21s}{marks}  {len(CONFLICT[m])}")</span>
+<span class="ln">assert all((j in CONFLICT[a]) == (i in CONFLICT[MODES[j]]) for i, a in enumerate(MODES) for j in range(8))</span>
+<span class="ln">assert 0 not in CONFLICT["RowExclusive"]          # SELECT 와 INSERT 는 함께 간다</span>
+<span class="ln">assert 3 in CONFLICT["ShareUpdateExclusive"]      # 자기 자신과 충돌 (VACUUM 둘은 못 겹친다)</span>
+<span class="ln">assert 4 not in CONFLICT["Share"]                 # Share 끼리는 함께 잡을 수 있다</span>
+<span class="ln">print("PASS 블록 8K·8K·16K 와 전용 블록 9008, 락 충돌표 대칭, 충돌 수 1·2·4·5·5·6·7·8")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">요청  방식        청크  블록 목록
+   20 블록에서         32  [8192]
+  100 블록에서        128  [8192]
+ 3000 블록에서       4096  [8192]
+ 3000 블록에서       4096  [8192, 8192]
+ 3000 블록에서       4096  [8192, 8192, 16384]
+ 3000 블록에서       4096  [8192, 8192, 16384]
+ 9000 전용 블록      9000  [8192, 8192, 16384, 9008]
+pfree(32) 뒤 30바이트 요청 → 자유 목록 재사용 · reset 뒤 블록 [8192]
+보유 \ 요청          0 1 2 3 4 5 6 7  충돌 수
+0 AccessShare          . . . . . . . X  1
+1 RowShare             . . . . . . X X  2
+2 RowExclusive         . . . . X X X X  4
+3 ShareUpdateExclusive . . . X X X X X  5
+4 Share                . . X X . X X X  5
+5 ShareRowExclusive    . . X X X X X X  6
+6 Exclusive            . X X X X X X X  7
+7 AccessExclusive      X X X X X X X X  8
+PASS 블록 8K·8K·16K 와 전용 블록 9008, 락 충돌표 대칭, 충돌 수 1·2·4·5·5·6·7·8</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>REQUESTS</code>의 일곱 요청이 각각 몇 바이트 청크가 되고 어느 블록에 들어가는지 먼저 손으로 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 블록 목록의 변화를 확인한다. 이어서 락 충돌표에서 <code>X</code>의 위치가 대각선에 대해 대칭인지 눈으로 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>모형은 블록 헤더의 크기를 세지 않고, 블록이 모자랄 때 남은 자투리를 버린다. 실제 <code>AllocSetAlloc()</code>은 블록 헤더만큼 공간이 줄고, 남은 자투리도 작은 청크로 잘라 자유 목록에 넣는다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>요청 크기 1, 9, 33, 1025바이트의 청크 크기를 예측하고 <code>alloc</code>으로 확인한다.</li>
 <li>작은 컨텍스트용 설정(<code>ALLOCSET_SMALL_INITSIZE</code> 1KB, <code>ALLOCSET_SMALL_MAXSIZE</code> 8KB)을 흉내 내어 <code>INIT_BLOCK</code>을 1024, <code>MAX_BLOCK</code>을 8192, <code>CHUNK_LIMIT</code>를 1024로 바꾼다. <code>REQUESTS</code>를 <code>(1, 9, 33, 1025, 500, 500, 500)</code>으로 두고 블록 목록을 기록한다.</li>
 <li>다음 세 쌍이 같은 테이블에서 동시에 진행될 수 있는지 충돌표로 판정한다. (가) <code>CREATE INDEX</code>와 <code>INSERT</code> (나) <code>VACUUM</code>과 <code>INSERT</code> (다) <code>SELECT</code>와 <code>DROP TABLE</code>.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>청크 크기는 8, 16, 64, 2048이다. 작은 설정에서 1025바이트는 한도 1024를 넘어 1033바이트 전용 블록을 받고, 500바이트 요청 셋은 512바이트 청크가 되어 블록 목록이 1024, 1033, 1024, 2048로 끝난다. 첫 500은 처음 블록의 남은 자리에, 둘째는 새 1024 블록에, 셋째는 새 2048 블록에 들어간다. (가)는 <code>ShareLock</code>과 <code>RowExclusiveLock</code>이 충돌하므로 한쪽이 기다린다. (나)는 <code>ShareUpdateExclusiveLock</code>과 <code>RowExclusiveLock</code>이 충돌하지 않으므로 함께 진행된다. (다)는 <code>AccessExclusiveLock</code>이 모든 모드와 충돌하므로 기다린다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 청크·블록 표와 과제 3의 판정 근거(표의 어느 칸을 읽었는지)를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="프로세스 모델과 postmaster">← 2주차</a><a href="../week04/session2_lab.html" title="파서와 쿼리 트리">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

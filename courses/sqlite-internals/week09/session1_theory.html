@@ -1,40 +1,108 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 쿼리 플래너와 비용 모델 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 쿼리 플래너와 비용 모델 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 쿼리 플래너와 비용 모델</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/where.c</code>의 <code>sqlite3WhereBegin</code>·<code>whereLoopAddAll</code>·<code>whereLoopAddBtree</code>·<code>wherePathSolver</code>, <code>src/whereInt.h</code>의 <code>WhereTerm</code>·<code>WhereLoop</code>, <code>src/util.c</code>의 <code>sqlite3LogEst</code>·<code>sqlite3LogEstAdd</code>, <code>src/build.c</code>의 <code>sqlite3DefaultRowEst</code>, <code>src/wherecode.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="후보 — 전체 스캔 / 인덱스 탐색 · 비용(LogEst) — 216 대 61 · 선택 — SEARCH … USING INDEX"><figcaption>플래너는 후보마다 비용을 로그 눈금으로 어림해 가장 싼 쪽을 고르고, 그 선택이 프로그램의 모양을 정합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>플래너가 WHERE 절을 항으로 나누고 후보 루프를 만들어 비용으로 고르는 흐름을 설명한다.</li>
-<li>LogEst 값을 계산하고 전체 스캔과 인덱스 탐색의 비용을 비교한다.</li>
-<li><code>EXPLAIN QUERY PLAN</code>의 <code>SCAN</code>, <code>SEARCH</code>, <code>COVERING INDEX</code>를 프로그램 모양과 연결한다.</li>
-</ul>
-<h2>이론 1교시 · 후보를 만들고 고른다</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 정리와 첫 변경: SQL 함수 추가">← 8주차</a><a href="../week10/session1_theory.html" title="B-Tree와 파일 포맷">10주차 →</a></nav>
+    </div>
+    <h1>쿼리 플래너와 비용 모델</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/where.c</code>의 <code>sqlite3WhereBegin</code>·<code>whereLoopAddAll</code>·<code>whereLoopAddBtree</code>·<code>wherePathSolver</code>, <code>src/whereInt.h</code>의 <code>WhereTerm</code>·<code>WhereLoop</code>, <code>src/util.c</code>의 <code>sqlite3LogEst</code>·<code>sqlite3LogEstAdd</code>, <code>src/build.c</code>의 <code>sqlite3DefaultRowEst</code>, <code>src/wherecode.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>플래너가 WHERE 절을 항으로 나누고 후보 루프를 만들어 비용으로 고르는 흐름을 설명한다.</li>
+        <li>LogEst 값을 계산하고 전체 스캔과 인덱스 탐색의 비용을 비교한다.</li>
+        <li><code>EXPLAIN QUERY PLAN</code>의 <code>SCAN</code>, <code>SEARCH</code>, <code>COVERING INDEX</code>를 프로그램 모양과 연결한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="후보 — 전체 스캔 / 인덱스 탐색 → 비용(LogEst) — 216 대 61 → 선택 — SEARCH … USING INDEX" loading="lazy">
+      <figcaption>플래너는 후보마다 비용을 로그 눈금으로 어림해 가장 싼 쪽을 고르고, 그 선택이 프로그램의 모양을 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 쿼리 플래너와 비용 모델" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-후보를-만들고-고른다">이론 1교시 · 후보를 만들고 고른다</h2>
 <p>6주의 코드 생성은 전체 스캔만 냈다. 실제로는 같은 결과를 내는 방법이 여럿이다. 테이블을 처음부터 끝까지 읽을 수도, 인덱스에서 조건에 맞는 항목만 찾아 테이블로 건너갈 수도 있다. 조인이면 어느 테이블을 바깥 루프에 둘지도 정해야 한다. <code>where.c</code>가 이 선택을 맡는다. 가능한 순서를 모두 따져 보는 것은 테이블이 늘면 감당할 수 없으므로 플래너는 <strong>추정</strong> 비용으로 충분히 좋은 계획을 고른다. 데이터베이스체제 과목의 질의 최적화와 같은 문제다.</p>
 <p><code>sqlite3WhereBegin</code>의 흐름은 이렇다. 먼저 WHERE 식을 <code>AND</code>로 이어진 항(<code>WhereTerm</code>)들로 나눈다. 다음으로 <code>whereLoopAddAll</code>이 테이블마다 후보 <code>WhereLoop</code>를 만든다. 테이블 하나에 대해 <code>whereLoopAddBtree</code>가 "전체 스캔"과 "쓸 수 있는 인덱스마다 하나씩"을 후보로 올린다. <code>WhereLoop</code>에는 준비 비용 <code>rSetup</code>, 실행 비용 <code>rRun</code>, 나올 행 수 <code>nOut</code>이 적힌다. 마지막으로 <code>wherePathSolver</code>가 후보들을 이어 가장 싼 경로를 고르고, <code>wherecode.c</code>가 고른 루프의 명령어를 낸다. 예시 쿼리처럼 rowid 등치 하나뿐인 단순한 경우는 <code>whereShortCut</code>이 후보 탐색을 건너뛴다.</p>
 <p>결과는 프로그램의 모양으로 나타난다. 전체 스캔이면 <code>Rewind … Next</code> 루프가, 인덱스 탐색이면 인덱스 커서에 대한 <code>SeekGE … IdxGT … DeferredSeek … Next</code>가 나온다. <code>EXPLAIN QUERY PLAN</code>은 같은 선택을 한 줄로 요약한다. <code>sample.db</code>에서 <code>SCAN u</code>는 전체 스캔이다. <code>SEARCH … USING INDEX</code>는 인덱스 탐색이고, <code>SEARCH t USING COVERING INDEX i1 (b=?)</code>의 <code>COVERING</code>은 필요한 컬럼이 모두 인덱스에 있어 테이블로 건너가지 않는다는 뜻, <code>USING INTEGER PRIMARY KEY (rowid=?)</code>는 테이블 B-Tree 자체를 rowid로 탐색한다는 뜻이다.</p>
-<h2>이론 2교시 · LogEst와 비용 식</h2>
+<h2 id="이론-2교시-logest와-비용-식">이론 2교시 · LogEst와 비용 식</h2>
 <p>비용과 행 수는 <code>LogEst</code>라는 16비트 정수로 적는다. 값 x를 10·log₂(x)로 어림한 것이다. 2배가 +10, 10배가 약 +33이다. 로그 눈금이므로 곱셈이 덧셈이 되고, 아주 큰 수도 작은 정수에 들어간다. <code>sqlite3LogEst(1048576)</code>은 200, <code>sqlite3LogEst(10)</code>은 33이다. 두 양을 더할 때는 <code>sqlite3LogEstAdd</code>가 차이에 따른 보정값 표를 쓴다. 같은 값 둘을 더하면 +10이다.</p>
 <p>통계가 없을 때의 기본 가정은 소스에 박혀 있다. 테이블의 행 수는 <code>nRowLogEst = 200</code>(약 백만 행)이고, <code>sqlite3DefaultRowEst</code>는 인덱스 첫 컬럼의 등치 조건에 맞는 행을 LogEst 33(10행)으로 본다. <code>ANALYZE</code>를 돌리면 <code>sqlite_stat1</code> 테이블에 실제 통계가 저장돼 이 값을 대신한다.</p>
 <p><code>whereLoopAddBtree</code>에서 핵심 식만 뽑으면 다음과 같다. 전체 스캔은 <code>rRun = rSize + 16</code>이다. <code>rSize</code>는 테이블 행 수의 LogEst이고, +16(약 3배)은 추정이 틀렸을 때 인덱스 쪽이 최악의 경우에 더 안전하므로 전체 스캔에 얹는 벌점이라고 주석이 설명한다. 인덱스 등치 탐색은 세 부분의 합이다. 키를 한 번 찾는 비용(<code>rLogSize</code>), 인덱스에서 <code>nOut</code>개 항목을 차례로 읽는 비용(<code>nOut + 1 + 15×szIdxRow/szTabRow</code>), 그리고 커버링 인덱스가 아니면 행마다 테이블을 다시 탐색하는 비용(<code>nOut + 16</code>)이다. 합은 <code>sqlite3LogEstAdd</code>로 구한다. 통계가 낡았거나 컬럼끼리 상관이 있으면 추정이 빗나가 느린 계획이 골라질 수 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>LogEst: 1 → 0, 2 → 10, 10 → 33, 20 → 43, 1000 → 99, 1048576 → 200. 10과 10의 합(20)은 <code>sqlite3LogEstAdd(33, 33)</code> = 43이다.</li>
 <li>약 백만 행(rSize=200)의 전체 스캔 비용은 200+16 = 216이다.</li>
 <li>같은 테이블에서 키 하나에 10행(nOut=33)이 걸리는 인덱스 탐색: 인덱스 읽기 33+1+9 = 43, 키 탐색 43과 합쳐 53, 테이블 재탐색 33+16 = 49와 합쳐 61이다. 커버링 인덱스면 53에서 끝난다. 61 &lt; 216이므로 인덱스를 고른다.</li>
 <li>키 값이 둘뿐이어서 절반(nOut=190)이 걸려도 인덱스 213 &lt; 전체 스캔 216으로 인덱스가 이긴다. 모든 행이 같은 키(nOut=200)이면 223 &gt; 216으로 전체 스캔이 이긴다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-후보를-만들고-고른다">이론 1교시 · 후보를 만들고 고른다</a></li><li><a href="#이론-2교시-logest와-비용-식">이론 2교시 · LogEst와 비용 식</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 정리와 첫 변경: SQL 함수 추가">← 8주차</a><a href="../week10/session1_theory.html" title="B-Tree와 파일 포맷">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

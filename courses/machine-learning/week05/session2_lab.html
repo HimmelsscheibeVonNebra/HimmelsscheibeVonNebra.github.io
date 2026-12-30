@@ -1,47 +1,228 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 실습 · 평가 지표와 교차검증 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 평가 지표와 교차검증 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>5주차 실습 · 평가 지표와 교차검증</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>평가 지표와 교차검증</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="로지스틱 회귀와 교차 엔트로피">← 4주차</a><a href="../week06/session2_lab.html" title="k-최근접 이웃과 차원의 저주">6주차 →</a></nav>
+    </div>
+    <h1>평가 지표와 교차검증</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 · 평가 지표와 교차검증: 혼동 행렬, ROC/AUC, k-겹 교차검증</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · 평가 지표와 교차검증: 혼동 행렬, ROC/AUC, k-겹 교차검증</span>
+<span class="ln">SCORES = [0.95, 0.85, 0.80, 0.70, 0.55, 0.45, 0.40, 0.30, 0.20, 0.10]   # 모형이 준 양성 점수</span>
+<span class="ln">LABELS = [1, 1, 0, 1, 1, 0, 1, 0, 0, 0]                                 # 실제 정답</span>
+<span class="ln">THRESHOLD, K = 0.5, 5</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def confusion(scores, labels, th):</span>
+<span class="ln">    tp = sum(s &gt;= th and y == 1 for s, y in zip(scores, labels))</span>
+<span class="ln">    fp = sum(s &gt;= th and y == 0 for s, y in zip(scores, labels))</span>
+<span class="ln">    fn = sum(s &lt; th and y == 1 for s, y in zip(scores, labels))</span>
+<span class="ln">    tn = sum(s &lt; th and y == 0 for s, y in zip(scores, labels))</span>
+<span class="ln">    return tp, fp, fn, tn</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">tp, fp, fn, tn = confusion(SCORES, LABELS, THRESHOLD)</span>
+<span class="ln">precision, recall = tp / (tp + fp), tp / (tp + fn)</span>
+<span class="ln">f1 = 2 * precision * recall / (precision + recall)</span>
+<span class="ln">accuracy = (tp + tn) / len(LABELS)</span>
+<span class="ln">print(f"임계값 {THRESHOLD}: TP={tp} FP={fp} FN={fn} TN={tn}")</span>
+<span class="ln">print(f"정확도 {accuracy:.2f}  정밀도 {precision:.2f}  재현율 {recall:.2f}  F1 {f1:.2f}")</span>
+<span class="ln"> </span>
+<span class="ln"># ROC: 임계값을 높은 점수부터 내려 가며 (FPR, TPR) 점을 찍는다</span>
+<span class="ln">P, N = sum(LABELS), len(LABELS) - sum(LABELS)</span>
+<span class="ln">roc = [(0.0, 0.0)]</span>
+<span class="ln">print("임계값   FPR   TPR")</span>
+<span class="ln">for th in sorted(set(SCORES), reverse=True):</span>
+<span class="ln">    a, b, _, _ = confusion(SCORES, LABELS, th)</span>
+<span class="ln">    roc.append((b / N, a / P))</span>
+<span class="ln">    print(f"  {th:.2f}  {b / N:.1f}   {a / P:.1f}")</span>
+<span class="ln">auc = sum((x1 - x0) * (y0 + y1) / 2 for (x0, y0), (x1, y1) in zip(roc, roc[1:]))   # 사다리꼴 넓이</span>
+<span class="ln"> </span>
+<span class="ln"># AUC 의 다른 뜻: 양성 하나와 음성 하나를 뽑았을 때 양성의 점수가 더 높을 비율</span>
+<span class="ln">pos = [s for s, y in zip(SCORES, LABELS) if y == 1]</span>
+<span class="ln">neg = [s for s, y in zip(SCORES, LABELS) if y == 0]</span>
+<span class="ln">wins = sum((p &gt; q) + 0.5 * (p == q) for p in pos for q in neg)</span>
+<span class="ln">print(f"AUC(사다리꼴) = {auc:.2f},  순서가 맞는 쌍 {wins:.0f}/{P * N} = {wins / (P * N):.2f}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># k-겹 교차검증: 학습 겹에서 임계값(두 클래스 평균 점수의 중간)을 정하고 남은 겹에서 평가한다</span>
+<span class="ln">def learn_threshold(idx):</span>
+<span class="ln">    m1 = [SCORES[i] for i in idx if LABELS[i] == 1]</span>
+<span class="ln">    m0 = [SCORES[i] for i in idx if LABELS[i] == 0]</span>
+<span class="ln">    return (sum(m1) / len(m1) + sum(m0) / len(m0)) / 2</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">fold_acc = []</span>
+<span class="ln">print("겹  검증 번호   학습한 임계값  검증 정확도")</span>
+<span class="ln">for k in range(K):</span>
+<span class="ln">    val_idx = [i for i in range(len(SCORES)) if i % K == k]</span>
+<span class="ln">    train_idx = [i for i in range(len(SCORES)) if i % K != k]</span>
+<span class="ln">    th = learn_threshold(train_idx)</span>
+<span class="ln">    acc = sum((SCORES[i] &gt;= th) == (LABELS[i] == 1) for i in val_idx) / len(val_idx)</span>
+<span class="ln">    fold_acc.append(acc)</span>
+<span class="ln">    print(f"{k}   {val_idx}      {th:.4f}        {acc:.1f}")</span>
+<span class="ln">cv = sum(fold_acc) / K</span>
+<span class="ln">print(f"{K}-겹 교차검증 정확도 = {cv:.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert (tp, fp, fn, tn) == (4, 1, 1, 4)</span>
+<span class="ln">assert abs(precision - 0.8) &lt; 1e-12 and abs(recall - 0.8) &lt; 1e-12 and abs(f1 - 0.8) &lt; 1e-12</span>
+<span class="ln">assert abs(auc - 0.84) &lt; 1e-12 and abs(wins / (P * N) - auc) &lt; 1e-12</span>
+<span class="ln">assert sorted(i for k in range(K) for i in range(len(SCORES)) if i % K == k) == list(range(10))</span>
+<span class="ln">print(f"PASS 정밀도·재현율 {precision:.1f}, AUC {auc:.2f}, {K}-겹 교차검증 정확도 {cv:.2f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">임계값 0.5: TP=4 FP=1 FN=1 TN=4
+정확도 0.80  정밀도 0.80  재현율 0.80  F1 0.80
+임계값   FPR   TPR
+  0.95  0.0   0.2
+  0.85  0.0   0.4
+  0.80  0.2   0.4
+  0.70  0.2   0.6
+  0.55  0.2   0.8
+  0.45  0.4   0.8
+  0.40  0.4   1.0
+  0.30  0.6   1.0
+  0.20  0.8   1.0
+  0.10  1.0   1.0
+AUC(사다리꼴) = 0.84,  순서가 맞는 쌍 21/25 = 0.84
+겹  검증 번호   학습한 임계값  검증 정확도
+0   [0, 5]      0.4875        1.0
+1   [1, 6]      0.5517        0.5
+2   [2, 7]      0.4700        0.5
+3   [3, 8]      0.5500        1.0
+4   [4, 9]      0.5813        0.5
+5-겹 교차검증 정확도 = 0.70
+PASS 정밀도·재현율 0.8, AUC 0.84, 5-겹 교차검증 정확도 0.70</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제의 점수 10개로 ROC 곡선을 모눈종이에 그리고 넓이를 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 <code>(FPR, TPR)</code> 표와 AUC 0.84 를 비교한다. 이어지는 교차검증 표에서 겹마다 "학습한 임계값"이 조금씩 다른 것을 확인한다. 검증에 쓸 두 개를 뺀 나머지 여덟 개로만 임계값(두 클래스 평균 점수의 중간)을 정했기 때문이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>THRESHOLD</code> 를 0.35 와 0.75 로 바꿔 혼동 행렬과 네 지표를 기록한다. 임계값을 내릴 때와 올릴 때 정밀도와 재현율이 어떻게 움직이는지 적는다.</li>
 <li><code>LABELS</code> 를 <code>[1, 1, 1, 1, 1, 0, 0, 0, 0, 0]</code> 으로, 다시 <code>[0, 0, 1, 0, 0, 1, 0, 1, 1, 1]</code>(원래 정답을 뒤집은 것)로 바꿔 AUC 를 기록한다. 0.5 보다 작은 AUC 가 무엇을 뜻하는지 설명한다.</li>
 <li><code>K</code> 를 2 와 10 으로 바꿔 교차검증 정확도를 기록한다. <code>K = 10</code> 일 때 틀린 자료의 번호와 그 까닭을 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>임계값 0.35 에서는 TP 5, FP 2, FN 0, TN 3 으로 정밀도 0.71, 재현율 1.00, F1 0.83, 정확도 0.80 이다. 0.75 에서는 TP 2, FP 1, FN 3, TN 4 로 정밀도 0.67, 재현율 0.40, F1 0.50, 정확도 0.60 이다. 임계값을 내리면 재현율이 오른다. 정밀도는 대체로 반대로 움직이지만 0.75 의 예처럼 항상 그런 것은 아니다.</p>
 <p>완벽한 순서에서는 AUC 가 1.00, 정답을 뒤집으면 <code>1 − 0.84 = 0.16</code> 이다. 0.5 보다 작은 AUC 는 점수의 방향이 거꾸로라는 뜻이고, 판정을 뒤집으면 0.84 짜리 모형이 된다.</p>
 <p>교차검증 정확도는 <code>K = 5</code> 에서 0.70, <code>K = 2</code> 와 <code>K = 10</code> 에서 0.80 이다. <code>K = 10</code> 에서 틀리는 것은 2번(점수 0.80 인 음성)과 6번(점수 0.40 인 양성)으로, 어떤 임계값으로도 함께 맞힐 수 없는 자료다. 자료가 10개뿐이어서 묶는 방식에 따라 0.1 이 오르내린다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 그린 ROC 곡선, 임계값 세 개의 지표 표, <code>K</code> 별 교차검증 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="로지스틱 회귀와 교차 엔트로피">← 4주차</a><a href="../week06/session2_lab.html" title="k-최근접 이웃과 차원의 저주">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

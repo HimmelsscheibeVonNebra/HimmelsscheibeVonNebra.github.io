@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 저장 계층과 저장 장치 접근 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 저장 계층과 저장 장치 접근 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 저장 계층과 저장 장치 접근</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 1장 저장 장치와 I/O · 1.1 저장 계층, 1.2 휘발성과 지속성, 1.3 HDD 접근, 1.4 SSD 접근, 1.5 블록</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — 블록 100개 읽기 · 접근 방식 — 임의 접근 또는 순차 접근 · 비용 — 헤드 이동과 회전 대기"><figcaption>같은 양의 데이터를 읽어도 저장 장치에 접근하는 방식에 따라 걸리는 시간이 크게 달라집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>저장 계층의 각 단계가 맡는 역할과 휘발성·지속성의 차이를 설명한다.</li>
-<li>HDD의 임의 접근과 순차 접근 시간을 단순 모델로 계산한다.</li>
-<li>블록 크기와 파일 크기에서 필요한 블록 수와 남는 공간을 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 저장 계층, 휘발성과 지속성</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="페이지, I/O 횟수와 버퍼 풀">2주차 →</a></nav>
+    </div>
+    <h1>저장 계층과 저장 장치 접근</h1>
+    <div class="lead"><p><strong>범위</strong> — 1장 저장 장치와 I/O · 1.1 저장 계층, 1.2 휘발성과 지속성, 1.3 HDD 접근, 1.4 SSD 접근, 1.5 블록</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>저장 계층의 각 단계가 맡는 역할과 휘발성·지속성의 차이를 설명한다.</li>
+        <li>HDD의 임의 접근과 순차 접근 시간을 단순 모델로 계산한다.</li>
+        <li>블록 크기와 파일 크기에서 필요한 블록 수와 남는 공간을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — 블록 100개 읽기 → 접근 방식 — 임의 접근 또는 순차 접근 → 비용 — 헤드 이동과 회전 대기" loading="lazy">
+      <figcaption>같은 양의 데이터를 읽어도 저장 장치에 접근하는 방식에 따라 걸리는 시간이 크게 달라집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 저장 계층과 저장 장치 접근" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-저장-계층-휘발성과-지속성">이론 1교시 · 저장 계층, 휘발성과 지속성</h2>
 <p>레지스터와 메모리는 빠르고 용량이 작으며, 보조 저장 장치는 더 많은 데이터를 오래 보관한다. 계층이 내려갈수록 대체로 용량은 커지고 접근 지연도 커진다. 레지스터는 현재 연산의 값을, 주기억장치는 실행 중인 프로그램과 데이터를, 보조 저장 장치는 프로그램이 끝난 뒤에도 남아야 하는 데이터를 담는다. 메모리와 장치 사이의 속도 차이를 줄이려고 자주 쓰는 데이터를 버퍼에 둔다.</p>
 <p>휘발성 메모리는 전원이 끊어지면 내용을 잃는다. 메모리만 수정하고 저장하지 않으면 프로그램 종료나 전원 장애로 변경을 잃을 수 있다. 파일 쓰기 호출이 돌아왔다고 해서 항상 전원 장애에도 안전하다는 뜻은 아니다. 운영체제 캐시에 기록된 데이터는 아직 장치에 반영되지 않았을 수 있으므로, 필요한 내구성 수준에 따라 동기화 인터페이스와 파일 시스템의 보장을 확인한다.</p>
 <p>지속 저장 장치도 고장 날 수 있다. 그래서 백업과 복구 절차가 필요하며, 이 주제는 15–16주차에 다시 다룬다. 메모리보다 큰 파일은 한 번에 적재하지 않고 청크나 페이지 단위로 나누어 처리한다. 이 과목의 나머지는 그 "나누어 읽고 쓰는 단위"를 어떻게 배치하느냐에 관한 것이다.</p>
-<h2>이론 2교시 · HDD 접근, SSD 접근, 블록</h2>
+<h2 id="이론-2교시-hdd-접근-ssd-접근-블록">이론 2교시 · HDD 접근, SSD 접근, 블록</h2>
 <p>HDD의 임의 접근에는 헤드 이동(탐색)과 회전 대기가 관여한다. 헤드가 목표 트랙으로 옮겨 간 뒤 원하는 위치가 헤드 아래로 돌아올 때까지 기다린다. 회전 대기는 평균적으로 반 바퀴로 잡는다. 인접 블록을 이어서 읽는 순차 접근은 이 두 비용을 처음 한 번만 치르므로 여러 번의 임의 접근보다 유리한 경우가 많다.</p>
 <p>SSD는 플래시 메모리에 데이터를 저장하며 기계적인 헤드 이동이 없다. 대신 쓰기 단위와 지우기 단위가 다를 수 있다. 이미 쓴 자리를 바로 덮어쓰지 못하고 더 큰 단위로 지운 뒤에 써야 하므로, 장치 내부에서 유효한 데이터를 다른 곳으로 옮기는 작업이 생긴다. 따라서 SSD에서도 작은 쓰기를 여러 번 하는 비용은 0이 아니다.</p>
 <p>파일 시스템은 저장 공간을 블록 단위로 할당한다. 파일 크기가 블록 크기의 배수가 아니면 마지막 블록의 일부가 남는다. 필요한 블록 수는 <code>ceil(파일 크기 / 블록 크기)</code>이고, 이 계산에서 메타데이터는 제외한다. 실습의 시간 모형은 탐색 시간·회전 속도·전송 시간을 상수로 가정한 것이며 실제 장치의 캐시, 명령 큐, 병렬 처리는 반영하지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>블록 4 KiB, 파일 6 KiB: <code>ceil(6/4) = 2</code>블록, 할당량 8 KiB, 마지막 블록에 2 KiB가 남는다. 9 KiB 파일은 3블록, 할당량 12 KiB, 3 KiB가 남는다.</li>
 <li>7200 rpm 디스크는 한 바퀴에 <code>60000 / 7200 = 8.33</code> ms가 걸리고, 평균 회전 대기는 그 절반인 4.17 ms다.</li>
 <li>탐색 8 ms, 블록 전송 0.05 ms를 가정하면 임의 접근 100블록은 <code>100 × (8 + 4.17 + 0.05) = 1221.67</code> ms, 순차 접근 100블록은 <code>8 + 4.17 + 100 × 0.05 = 17.17</code> ms다. 비율은 71.2배다.</li>
 <li>SSD의 블록 읽기를 0.1 ms로 가정하면 임의 접근 100블록은 10.00 ms다. 위치에 따른 차이를 두지 않는 모형이므로 순서를 바꿔도 값이 같다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-저장-계층-휘발성과-지속성">이론 1교시 · 저장 계층, 휘발성과 지속성</a></li><li><a href="#이론-2교시-hdd-접근-ssd-접근-블록">이론 2교시 · HDD 접근, SSD 접근, 블록</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="페이지, I/O 횟수와 버퍼 풀">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

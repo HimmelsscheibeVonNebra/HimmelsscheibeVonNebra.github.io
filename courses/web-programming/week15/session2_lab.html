@@ -1,32 +1,202 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 오프라인과 서비스 워커 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 오프라인과 서비스 워커 · 웹·모바일 프로그래밍</title>
+  <meta name="description" content="웹·모바일 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EWP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 오프라인과 서비스 워커</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">WP</span><span>웹·모바일 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>오프라인과 서비스 워커</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>웹은 어떻게 동작하는가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTML의 의미 구조와 접근성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CSS 캐스케이드와 박스 모델</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>배치와 반응형 디자인</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>자바스크립트 언어의 핵심</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>DOM과 이벤트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>비동기 자바스크립트</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>폼 검증과 클라이언트 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>컴포넌트와 선언적 렌더링</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPA 라우팅과 빌드 도구</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>클라이언트에서 보는 웹 보안</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>모바일 앱 모델과 생명주기</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>오프라인과 서비스 워커</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="모바일 앱 모델과 생명주기">← 14주차</a><a href="../week16/session2_lab.html" title="기말 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>오프라인과 서비스 워커</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · 서비스 워커의 캐시 전략 비교 — fetch 이벤트에서 캐시와 네트워크 중 무엇을 먼저 볼지 정하는 모형</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 서비스 워커의 캐시 전략 비교 — fetch 이벤트에서 캐시와 네트워크 중 무엇을 먼저 볼지 정하는 모형</span>
+<span class="ln">PRECACHE = {"/offline.html": "오프라인 안내"}       # install 때 미리 넣어 두는 자원</span>
+<span class="ln">TIMELINE = [                                         # (시각, 온라인인가, 서버의 /shows 판, 요청 주소)</span>
+<span class="ln">    (1, True, "v1", "/shows"), (2, True, "v2", "/shows"), (3, False, "v2", "/shows"),</span>
+<span class="ln">    (4, False, "v2", "/shows/9"), (5, True, "v2", "/shows"),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln">def network(online, version, counter):               # 실패하면 None (fetch 가 거부되는 경우)</span>
+<span class="ln">    counter["요청"] += 1</span>
+<span class="ln">    if not online:</span>
+<span class="ln">        counter["실패"] += 1</span>
+<span class="ln">        return None</span>
+<span class="ln">    return version</span>
+<span class="ln"> </span>
+<span class="ln">def cache_first(url, online, version, cache, counter):</span>
+<span class="ln">    if url in cache:</span>
+<span class="ln">        return cache[url], "캐시"</span>
+<span class="ln">    fresh = network(online, version, counter)</span>
+<span class="ln">    if fresh:</span>
+<span class="ln">        cache[url] = fresh</span>
+<span class="ln">    return fresh, "네트워크"</span>
+<span class="ln"> </span>
+<span class="ln">def network_first(url, online, version, cache, counter):</span>
+<span class="ln">    fresh = network(online, version, counter)</span>
+<span class="ln">    if fresh:</span>
+<span class="ln">        cache[url] = fresh</span>
+<span class="ln">        return fresh, "네트워크"</span>
+<span class="ln">    return cache.get(url), "캐시"</span>
+<span class="ln"> </span>
+<span class="ln">def stale_while_revalidate(url, online, version, cache, counter):</span>
+<span class="ln">    cached = cache.get(url)</span>
+<span class="ln">    fresh = network(online, version, counter)        # 응답은 캐시로 바로 주고, 뒤에서 캐시를 새로 채운다</span>
+<span class="ln">    if fresh:</span>
+<span class="ln">        cache[url] = fresh</span>
+<span class="ln">    return (cached, "캐시") if cached else (fresh, "네트워크")</span>
+<span class="ln"> </span>
+<span class="ln">def network_only(url, online, version, cache, counter):</span>
+<span class="ln">    return network(online, version, counter), "네트워크"</span>
+<span class="ln"> </span>
+<span class="ln">def simulate(strategy):</span>
+<span class="ln">    cache, counter, rows = dict(PRECACHE), {"요청": 0, "실패": 0}, []</span>
+<span class="ln">    for t, online, version, url in TIMELINE:</span>
+<span class="ln">        body, source = strategy(url, online, version, cache, counter)</span>
+<span class="ln">        if body is None:                             # 캐시에도 없고 네트워크도 안 되면 미리 넣어 둔 안내 화면</span>
+<span class="ln">            body, source = (cache["/offline.html"], "대체") if strategy is not network_only else ("오류", "실패")</span>
+<span class="ln">        rows.append((t, body, source, body in ("v1", "v2") and body != version))</span>
+<span class="ln">    return rows, counter</span>
+<span class="ln"> </span>
+<span class="ln">STRATEGIES = {"cache-first": cache_first, "network-first": network_first,</span>
+<span class="ln">              "stale-while-revalidate": stale_while_revalidate, "network-only": network_only}</span>
+<span class="ln">print("시각별 응답 (서버의 /shows: t=1 v1, t=2 부터 v2 · t=3, 4 는 오프라인 · t=4 는 처음 보는 /shows/9)")</span>
+<span class="ln">summary = {}</span>
+<span class="ln">for name, strategy in STRATEGIES.items():</span>
+<span class="ln">    rows, counter = simulate(strategy)</span>
+<span class="ln">    stale = sum(old for _, _, _, old in rows)</span>
+<span class="ln">    summary[name] = ([body for _, body, _, _ in rows], counter["요청"], stale)</span>
+<span class="ln">    print(f"{name:&lt;23}", "  ".join(f"t{t}:{body}({source})" for t, body, source, _ in rows))</span>
+<span class="ln">print(f"\n{'전략':&lt;22} 네트워크 시도  낡은 응답  오프라인에서 /shows")</span>
+<span class="ln">for name, (bodies, requests, stale) in summary.items():</span>
+<span class="ln">    print(f"{name:&lt;24} {requests:^10} {stale:^9} {bodies[2]}")</span>
+<span class="ln"> </span>
+<span class="ln">assert summary["cache-first"] == (["v1", "v1", "v1", "오프라인 안내", "v1"], 2, 3)</span>
+<span class="ln">assert summary["network-first"] == (["v1", "v2", "v2", "오프라인 안내", "v2"], 5, 0)</span>
+<span class="ln">assert summary["stale-while-revalidate"] == (["v1", "v1", "v2", "오프라인 안내", "v2"], 5, 1)</span>
+<span class="ln">assert summary["network-only"][0] == ["v1", "v2", "오류", "오류", "v2"]</span>
+<span class="ln">print("PASS cache-first 는 요청 2번에 낡은 응답 3번, network-first 는 5번에 0번, SWR 은 5번에 1번; 캐시를 쓰는 전략은 오프라인에서도 응답했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">시각별 응답 (서버의 /shows: t=1 v1, t=2 부터 v2 · t=3, 4 는 오프라인 · t=4 는 처음 보는 /shows/9)
+cache-first             t1:v1(네트워크)  t2:v1(캐시)  t3:v1(캐시)  t4:오프라인 안내(대체)  t5:v1(캐시)
+network-first           t1:v1(네트워크)  t2:v2(네트워크)  t3:v2(캐시)  t4:오프라인 안내(대체)  t5:v2(네트워크)
+stale-while-revalidate  t1:v1(네트워크)  t2:v1(캐시)  t3:v2(캐시)  t4:오프라인 안내(대체)  t5:v2(캐시)
+network-only            t1:v1(네트워크)  t2:v2(네트워크)  t3:오류(실패)  t4:오류(실패)  t5:v2(네트워크)
 
-<h2>따라 하기 · 30분</h2>
+전략                     네트워크 시도  낡은 응답  오프라인에서 /shows
+cache-first                  2          3     v1
+network-first                5          0     v2
+stale-while-revalidate       5          1     v2
+network-only                 5          0     오류
+PASS cache-first 는 요청 2번에 낡은 응답 3번, network-first 는 5번에 0번, SWR 은 5번에 1번; 캐시를 쓰는 전략은 오프라인에서도 응답했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>lab.py는 서비스 워커의 <code>fetch</code> 처리기가 캐시와 네트워크 가운데 무엇을 쓸지 정하는 부분만 줄인 파이썬 <strong>모형</strong>이다. 실제 캐시와 네트워크 대신 사전과 "온라인 여부" 값으로 계산한다. <code>TIMELINE</code> 의 요청 다섯 개에 대해 네 전략이 각각 무엇을 어디서 가져와 응답할지 표로 예측한 뒤, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>실제 브라우저에서는 폴더에 <code>index.html</code>, <code>offline.html</code>, <code>app.css</code>, <code>app.js</code>, <a href="session1_theory.html">이론 교안</a>의 <code>sw.js</code> 를 두고 <code>python3 -m http.server</code> 로 띄워 <code>http://localhost:8000/</code> 을 연다. <code>index.html</code> 에서 서비스 워커를 등록한다.</p>
@@ -37,17 +207,22 @@
 &lt;/script&gt;
 </code></pre>
 <p>개발자 도구의 애플리케이션 탭에서 서비스 워커의 상태와 Cache Storage의 내용을 본다. 콘솔에서 <code>await caches.keys()</code> 와 <code>await (await caches.open("shows-v1")).keys()</code> 로도 확인한다. 네트워크 탭에서 "오프라인"을 켜고 새로 고침해 페이지가 뜨는지, 캐시에 없는 주소로 가면 <code>offline.html</code> 이 나오는지 본다. 실습이 끝나면 애플리케이션 탭에서 서비스 워커를 등록 해제한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>시각 5도 오프라인으로 바꾸면 네 전략의 응답이 어떻게 되는지 예측하고 확인한다. 시각 1을 오프라인으로 바꾸면(첫 방문이 오프라인) 어떻게 되는가?</li>
 <li><code>TIMELINE</code> 을 "온라인에서 <code>/shows</code> 를 100번 요청, 서버는 계속 v1"으로 바꿔 전략별 네트워크 시도 수를 비교한다. 캐시 우선이 맞는 자원의 조건을 쓴다.</li>
 <li><code>PRECACHE</code> 를 비우면 어떤 오류가 나는지 확인하고, 대체 화면이 없을 때 사용자에게 무엇이 보일지 설명한다. 프로젝트에 매니페스트와 서비스 워커를 추가하고, 자원 종류별로 전략을 정해 표로 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 시각 5가 오프라인이면 캐시 우선은 그대로 v1, 네트워크 우선과 stale-while-revalidate는 캐시의 v2, 네트워크만은 오류다. 시각 1이 오프라인이면 캐시를 쓰는 세 전략 모두 첫 응답이 오프라인 안내이고 그 뒤로는 <code>v2, v2, 오프라인 안내, v2</code> 다. 캐시 우선도 시각 2에 처음 저장한 것이 v2라서 낡은 응답이 없다. 한 번도 방문하지 않은 화면은 어떤 전략으로도 보여 줄 수 없으므로 꼭 필요한 것은 설치할 때 미리 넣는다. 과제 2는 캐시 우선 1번, 나머지 세 전략은 100번이다. 내용이 바뀌지 않거나, 바뀌면 주소가 바뀌는 자원이라면 캐시 우선이 요청을 가장 많이 줄인다. 과제 3에서 모형은 <code>KeyError: '/offline.html'</code> 을 낸다. 실제 서비스 워커라면 응답 없이 실패해 브라우저의 기본 오류 화면이 나온다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 예측과 결과, 오프라인에서 열린 페이지와 Cache Storage의 화면, 프로젝트의 자원별 전략 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="모바일 앱 모델과 생명주기">← 14주차</a><a href="../week16/session2_lab.html" title="기말 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    웹·모바일 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

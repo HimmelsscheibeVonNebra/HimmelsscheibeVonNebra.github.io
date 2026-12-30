@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 메모리 관리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 메모리 관리 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 메모리 관리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 교재 설계서 14장(메모리 관리) 14.1~14.6, 14.10~14.12</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="힙 — 1024바이트, 248 × 4 할당 · 해제 — 이웃한 블록 a, b 반납 · 병합 — 496 블록, 400 요청 성공"><figcaption>heap_4 는 해제된 블록이 이웃한 가용 블록과 맞닿아 있으면 하나로 합쳐 큰 요청을 받을 수 있게 합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>임베디드 시스템에서 동적 할당이 위험한 이유(단편화, 비결정성, 할당 실패)를 설명한다.</li>
-<li>힙 구현 다섯 가지의 특성을 비교하고, 병합이 있는 할당기의 가용 리스트 변화를 추적한다.</li>
-<li>커널 객체를 정적으로 할당하는 방법을 알고 메모리 예산표를 작성한다.</li>
-</ul>
-<h2>이론 1교시 · 동적 할당과 힙 구현</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>메모리 관리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="프로젝트 2 · 디지털 도어락">← 12주차</a><a href="../week14/session1_theory.html" title="스택 점검과 디버깅·트레이스">14주차 →</a></nav>
+    </div>
+    <h1>메모리 관리</h1>
+    <div class="lead"><p><strong>범위</strong> — 교재 설계서 14장(메모리 관리) 14.1~14.6, 14.10~14.12</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>임베디드 시스템에서 동적 할당이 위험한 이유(단편화, 비결정성, 할당 실패)를 설명한다.</li>
+        <li>힙 구현 다섯 가지의 특성을 비교하고, 병합이 있는 할당기의 가용 리스트 변화를 추적한다.</li>
+        <li>커널 객체를 정적으로 할당하는 방법을 알고 메모리 예산표를 작성한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="힙 — 1024바이트, 248 × 4 할당 → 해제 — 이웃한 블록 a, b 반납 → 병합 — 496 블록, 400 요청 성공" loading="lazy">
+      <figcaption>heap_4 는 해제된 블록이 이웃한 가용 블록과 맞닿아 있으면 하나로 합쳐 큰 요청을 받을 수 있게 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 메모리 관리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-동적-할당과-힙-구현">이론 1교시 · 동적 할당과 힙 구현</h2>
 <p>지금까지 힙은 "충분히 크게" 잡고 넘어갔다. 커널은 태스크의 TCB 와 스택, 큐의 저장 영역, 타이머와 세마포어 같은 객체를 만들 때 <code>pvPortMalloc()</code> 으로 힙을 쓰고 지울 때 <code>vPortFree()</code> 로 돌려준다. 동적 할당에는 세 가지 문제가 있다. 할당과 해제를 반복하면 가용 공간이 작은 조각으로 흩어져, 합계는 충분한데 큰 요청을 받지 못하는 단편화가 생긴다. 가용 블록을 찾는 시간이 그때그때 달라 실행 시간을 예측하기 어렵다. 그리고 할당은 실패할 수 있다. 몇 년씩 켜 두는 장치에서는 셋 다 치명적이다.</p>
 <p>FreeRTOS 는 힙 구현을 다섯 가지 제공하고, 프로젝트에 하나만 넣는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -54,7 +104,7 @@
 </table></div>
 <p><code>heap_4</code> 는 가용 블록을 주소 순 리스트로 관리한다. 요청이 오면 리스트 앞에서부터 충분히 큰 첫 블록을 고르고(최초 적합), 남는 부분이 쓸 만하면 쪼개 리스트에 남긴다. 해제된 블록이 앞뒤 가용 블록과 맞닿아 있으면 하나로 합친다. 병합은 단편화를 줄이지만 없애지는 못한다. 쓰는 블록이 사이에 끼어 있으면 양쪽을 합칠 수 없기 때문이다.</p>
 <p><code>xPortGetFreeHeapSize()</code> 는 지금 남은 크기를, <code>xPortGetMinimumEverFreeHeapSize()</code> 는 지금까지 가장 적게 남았던 크기를 돌려준다. <code>configUSE_MALLOC_FAILED_HOOK</code> 을 1 로 두면 할당이 실패할 때 <code>vApplicationMallocFailedHook()</code> 이 불린다. 표준 <code>malloc()</code> 과 <code>pvPortMalloc()</code> 을 섞어 쓰면 안 된다.</p>
-<h2>이론 2교시 · 정적 할당과 메모리 예산</h2>
+<h2 id="이론-2교시-정적-할당과-메모리-예산">이론 2교시 · 정적 할당과 메모리 예산</h2>
 <p>할당 실패를 실행 중에 만나지 않는 가장 확실한 방법은 동적 할당을 쓰지 않는 것이다. <code>configSUPPORT_STATIC_ALLOCATION</code> 을 1 로 두면 이름이 <code>Static</code> 으로 끝나는 생성 함수를 쓸 수 있고, 메모리는 응용이 변수로 제공한다. 크기가 빌드할 때 정해지므로 링커 맵에서 확인할 수 있다.</p>
 <pre><code class="language-c">static StackType_t  xControlStack[256];
 static StaticTask_t xControlTCB;
@@ -64,14 +114,33 @@ TaskHandle_t xControl = xTaskCreateStatic(vControlTask, &quot;ctrl&quot;, 256, N
 </code></pre>
 <p>이 설정에서는 idle 태스크와 타이머 데몬 태스크의 메모리도 응용이 제공해야 한다(<code>vApplicationGetIdleTaskMemory()</code> 등). 동적 할당을 쓰더라도 원칙은 같다. 객체는 초기화 때 한 번만 만들고 실행 중에는 만들거나 지우지 않는다. 실행 중에 크기가 같은 버퍼가 반복해서 필요하면 미리 잡아 둔 블록을 돌려 쓰는 메모리 풀을 쓴다. 스스로를 삭제한 태스크의 메모리는 idle 태스크가 실행되어야 돌아온다는 점도 기억한다(3주차).</p>
 <p>메모리 예산표는 태스크마다의 스택과 TCB, 큐마다의 저장 영역(길이 × 항목 크기)과 관리 구조체, 타이머·세마포어 등의 객체 크기를 한 줄씩 적어 합계를 내고 여유율을 더한 표다. 객체 하나의 크기는 포트와 설정에 따라 다르므로 <code>sizeof</code> 나 맵 파일에서 읽는다. 합계에 여유를 더한 값이 <code>configTOTAL_HEAP_SIZE</code> 의 근거가 된다. 스택 크기의 근거는 14주차의 측정에서 나온다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>1024바이트 힙에서 머리 8바이트, 8바이트 정렬인 모형으로 240바이트를 요청하면 블록 하나는 248바이트다. 네 개(a, b, c, d)를 할당하면 992바이트를 쓰고 32바이트가 남는다.</li>
 <li>이웃한 a 와 b 를 해제하면 가용 합계는 528바이트다. 병합이 있으면 주소 0 의 496바이트 블록 하나와 끝의 32바이트가 되어 400바이트 요청(408바이트 블록)이 성공하고, 88바이트와 32바이트가 남는다.</li>
 <li>병합이 없으면 같은 528바이트가 248, 248, 32바이트 블록으로 남아 400바이트 요청이 실패한다.</li>
 <li>병합이 있어도 떨어진 a 와 c 를 해제하면 248, 248, 32바이트로 남아 400바이트 요청이 실패한다. 이것이 단편화다. 세 경우 모두 지금까지의 최소 가용 크기는 32바이트다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-동적-할당과-힙-구현">이론 1교시 · 동적 할당과 힙 구현</a></li><li><a href="#이론-2교시-정적-할당과-메모리-예산">이론 2교시 · 정적 할당과 메모리 예산</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="프로젝트 2 · 디지털 도어락">← 12주차</a><a href="../week14/session1_theory.html" title="스택 점검과 디버깅·트레이스">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,45 +1,233 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 설계 원칙과 디자인 패턴 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 설계 원칙과 디자인 패턴 · 소프트웨어공학</title>
+  <meta name="description" content="소프트웨어공학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 설계 원칙과 디자인 패턴</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SE</span><span>소프트웨어공학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소프트웨어공학과 프로세스 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>애자일, 스크럼, 칸반</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>유스케이스와 도메인 모델링</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>단위 시험과 시험 설계</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>구조 기반 시험과 커버리지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>통합·시스템 시험과 시험 대역</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>빌드 자동화와 CI/CD</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>추정과 일정 계획</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>소프트웨어 메트릭, 유지보수와 기술 부채</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>신뢰성, 안전, 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로젝트 회고와 출시 판정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="아키텍처 스타일과 품질 속성">← 5주차</a><a href="../week07/session2_lab.html" title="버전 관리 워크플로와 코드 리뷰">7주차 →</a></nav>
+    </div>
+    <h1>설계 원칙과 디자인 패턴</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 실습: ast 로 클래스의 메서드-필드 사용표를 만들고 응집도 지표 LCOM 을 계산한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 실습: ast 로 클래스의 메서드-필드 사용표를 만들고 응집도 지표 LCOM 을 계산한다</span>
+<span class="ln">import ast</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"> </span>
+<span class="ln">BEFORE = '''</span>
+<span class="ln">class ReservationManager:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.bookings, self.rate, self.outbox = [], 1000, []</span>
+<span class="ln">    def add(self, b):</span>
+<span class="ln">        self.bookings.append(b)</span>
+<span class="ln">    def overlaps(self, room, start, end):</span>
+<span class="ln">        return any(r == room and s &lt; end and start &lt; e for r, s, e in self.bookings)</span>
+<span class="ln">    def fee(self, hours):</span>
+<span class="ln">        return hours * self.rate</span>
+<span class="ln">    def set_rate(self, rate):</span>
+<span class="ln">        self.rate = rate</span>
+<span class="ln">    def queue_mail(self, to, text):</span>
+<span class="ln">        self.outbox.append((to, text))</span>
+<span class="ln">    def flush_mail(self):</span>
+<span class="ln">        sent, self.outbox = len(self.outbox), []</span>
+<span class="ln">        return sent</span>
+<span class="ln">'''</span>
+<span class="ln">AFTER = '''</span>
+<span class="ln">class BookingBook:</span>
+<span class="ln">    def add(self, b):</span>
+<span class="ln">        self.bookings.append(b)</span>
+<span class="ln">    def overlaps(self, room, start, end):</span>
+<span class="ln">        return any(r == room and s &lt; end and start &lt; e for r, s, e in self.bookings)</span>
+<span class="ln">class FeePolicy:</span>
+<span class="ln">    def fee(self, hours):</span>
+<span class="ln">        return hours * self.rate</span>
+<span class="ln">    def set_rate(self, rate):</span>
+<span class="ln">        self.rate = rate</span>
+<span class="ln">class Mailer:</span>
+<span class="ln">    def queue_mail(self, to, text):</span>
+<span class="ln">        self.outbox.append((to, text))</span>
+<span class="ln">    def flush_mail(self):</span>
+<span class="ln">        sent, self.outbox = len(self.outbox), []</span>
+<span class="ln">        return sent</span>
+<span class="ln">'''</span>
+<span class="ln"> </span>
+<span class="ln">def field_use(cls):</span>
+<span class="ln">    """메서드마다 self.필드 이름의 집합을 모은다 (생성자는 뺀다)."""</span>
+<span class="ln">    return {f.name: {n.attr for n in ast.walk(f) if isinstance(n, ast.Attribute)</span>
+<span class="ln">                     and isinstance(n.value, ast.Name) and n.value.id == "self"}</span>
+<span class="ln">            for f in cls.body if isinstance(f, ast.FunctionDef) and f.name != "__init__"}</span>
+<span class="ln"> </span>
+<span class="ln">def lcom(use):</span>
+<span class="ln">    pairs = list(combinations(use, 2))</span>
+<span class="ln">    shared = [(a, b) for a, b in pairs if use[a] &amp; use[b]]</span>
+<span class="ln">    lcom1 = max(len(pairs) - 2 * len(shared), 0)     # P - Q, 음수면 0</span>
+<span class="ln">    groups = []                                      # LCOM4: 필드를 공유하는 메서드 묶음의 수</span>
+<span class="ln">    for m in use:</span>
+<span class="ln">        linked = [g for g in groups if any(use[m] &amp; use[x] for x in g)]</span>
+<span class="ln">        groups = [g for g in groups if g not in linked] + [sum(linked, [m])]</span>
+<span class="ln">    return len(pairs), len(shared), lcom1, len(groups)</span>
+<span class="ln"> </span>
+<span class="ln">result = {}</span>
+<span class="ln">for label, source in (("분리 전", BEFORE), ("분리 후", AFTER)):</span>
+<span class="ln">    for cls in ast.parse(source).body:</span>
+<span class="ln">        use = field_use(cls)</span>
+<span class="ln">        result[cls.name] = lcom(use)</span>
+<span class="ln">        print(f"[{label}] {cls.name}")</span>
+<span class="ln">        for method, fields in use.items():</span>
+<span class="ln">            print(f"    {method:11s} {sorted(fields)}")</span>
+<span class="ln">        print("    메서드 쌍 {}, 필드 공유 쌍 {}, LCOM {}, LCOM4 {}".format(*result[cls.name]))</span>
+<span class="ln"> </span>
+<span class="ln">assert result["ReservationManager"] == (15, 3, 9, 3)</span>
+<span class="ln">assert all(result[c] == (1, 1, 0, 1) for c in ("BookingBook", "FeePolicy", "Mailer"))</span>
+<span class="ln">print("PASS ReservationManager LCOM 9·LCOM4 3 → 세 클래스로 나누면 각각 0·1")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[분리 전] ReservationManager
+    add         ['bookings']
+    overlaps    ['bookings']
+    fee         ['rate']
+    set_rate    ['rate']
+    queue_mail  ['outbox']
+    flush_mail  ['outbox']
+    메서드 쌍 15, 필드 공유 쌍 3, LCOM 9, LCOM4 3
+[분리 후] BookingBook
+    add         ['bookings']
+    overlaps    ['bookings']
+    메서드 쌍 1, 필드 공유 쌍 1, LCOM 0, LCOM4 1
+[분리 후] FeePolicy
+    fee         ['rate']
+    set_rate    ['rate']
+    메서드 쌍 1, 필드 공유 쌍 1, LCOM 0, LCOM4 1
+[분리 후] Mailer
+    queue_mail  ['outbox']
+    flush_mail  ['outbox']
+    메서드 쌍 1, 필드 공유 쌍 1, LCOM 0, LCOM4 1
+PASS ReservationManager LCOM 9·LCOM4 3 → 세 클래스로 나누면 각각 0·1</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>BEFORE</code> 문자열의 클래스를 읽고 메서드마다 쓰는 <code>self.필드</code>를 종이에 표로 적는다. 15쌍 가운데 필드를 공유하는 쌍을 세어 LCOM과 LCOM4를 구한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다. <code>lab.py</code>는 소스를 실행하지 않고 <code>ast</code>로 구문 트리만 읽는다는 점을 <code>field_use</code> 함수에서 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>BEFORE</code>의 클래스 끝에 <code>summary(self)</code> 메서드를 추가해 <code>len(self.bookings), len(self.outbox)</code>를 돌려주게 한다. LCOM과 LCOM4를 예측하고 실행한다.</li>
 <li>과제 1의 메서드를 지우고 필드를 전혀 쓰지 않는 <code>help(self)</code> 메서드(문자열만 돌려줌)를 추가한다. 두 지표가 어떻게 되는지, 이 메서드가 클래스에 있어야 하는지 적는다.</li>
 <li><code>FeePolicy</code>를 전략 패턴으로 바꾼다. <code>StudentFee</code>, <code>GuestFee</code> 두 클래스와 <code>charge(policy, hours)</code> 함수를 <code>lab.py</code> 아래에 작성하고, 2시간 요금이 각각 2000, 3000임을 <code>assert</code>로 검사한다. 새 회원 종류를 추가할 때 고치는 곳을 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 <code>ReservationManager</code>는 쌍 15, 공유 쌍 3, LCOM 9, LCOM4 3이고 분리한 세 클래스는 각각 LCOM 0, LCOM4 1이다. 과제 1에서는 메서드가 7개라 쌍이 21개, 공유 쌍이 7개가 되어 LCOM = 14 − 7 = 7, LCOM4 = 2다. <code>summary</code>가 예약 묶음과 메일 묶음을 이어 붙였기 때문이며, 지표가 좋아졌다고 설계가 좋아진 것은 아니다. 과제 2에서는 쌍 21, 공유 쌍 3으로 LCOM = 18 − 3 = 15, LCOM4 = 4다. 필드를 쓰지 않는 메서드는 혼자 묶음 하나가 되며, 클래스 밖의 함수로 옮길 후보다. 과제 3에서 새 회원 종류는 새 클래스 하나를 더하면 되고 <code>charge</code>는 고치지 않는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>메서드–필드 표, 과제 1~2의 출력과 설명, 과제 3의 코드를 제출한다. 팀 프로젝트 팀은 가장 큰 클래스 하나의 LCOM4를 재고 나눌 계획을 적어 낸다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="아키텍처 스타일과 품질 속성">← 5주차</a><a href="../week07/session2_lab.html" title="버전 관리 워크플로와 코드 리뷰">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    소프트웨어공학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,45 +1,266 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 코드 생성: 이름 해석과 표현식 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 코드 생성: 이름 해석과 표현식 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 코드 생성: 이름 해석과 표현식</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="파서와 Lemon">← 5주차</a><a href="../week07/session2_lab.html" title="VDBE: 바이트코드 가상머신">7주차 →</a></nav>
+    </div>
+    <h1>코드 생성: 이름 해석과 표현식</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 실습: 이름 해석과 코드 생성 모형. 트리의 ID 를 (커서, 컬럼 번호)로 바꾸고(resolve.c), 전체 스캔 루프의 명령어를 발행한다(expr.c, select.c). 발행 결과를 SQLite 3.54.1 의 EXPLAIN 출력(sample.db)과 비교한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">105줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 실습: 이름 해석과 코드 생성 모형</span>
+<span class="ln"># 트리의 ID 를 (커서, 컬럼 번호)로 바꾸고(resolve.c), 전체 스캔 루프의 명령어를 발행한다(expr.c, select.c).</span>
+<span class="ln"># 발행 결과를 SQLite 3.54.1 의 EXPLAIN 출력(sample.db)과 비교한다.</span>
+<span class="ln">SCHEMA = {"u": {"root": 3, "cols": ["id", "name", "tid"], "ipk": "id"}}   # id 는 INTEGER PRIMARY KEY</span>
+<span class="ln">SCHEMA_COOKIE = 3</span>
+<span class="ln">QUERY = {"cols": ["id", "name"], "table": "u",</span>
+<span class="ln">         "where": ("AND", ("EQ", ("ID", "tid"), ("INTEGER", 2)), ("NE", ("ID", "name"), ("STRING", "x")))}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def resolve(node, table):</span>
+<span class="ln">    """ID 노드를 COLUMN(커서 0, 컬럼 번호)로 바꾼다. rowid 별칭은 -1."""</span>
+<span class="ln">    if node[0] == "ID":</span>
+<span class="ln">        t = SCHEMA[table]</span>
+<span class="ln">        if node[1] not in t["cols"]:</span>
+<span class="ln">            raise NameError(f"no such column: {node[1]}")</span>
+<span class="ln">        return ("COLUMN", 0, -1 if node[1] == t["ipk"] else t["cols"].index(node[1]))</span>
+<span class="ln">    if node[0] in ("INTEGER", "STRING"):</span>
+<span class="ln">        return node</span>
+<span class="ln">    return (node[0], resolve(node[1], table), resolve(node[2], table))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Gen:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.ops, self.n_mem, self.free, self.consts, self.labels = [], 0, [], [], {}</span>
+<span class="ln"> </span>
+<span class="ln">    def add(self, op, p1=0, p2=0, p3=0, p4=""):</span>
+<span class="ln">        self.ops.append([op, p1, p2, p3, p4])</span>
+<span class="ln">        return len(self.ops) - 1</span>
+<span class="ln"> </span>
+<span class="ln">    def new_reg(self):</span>
+<span class="ln">        self.n_mem += 1</span>
+<span class="ln">        return self.n_mem</span>
+<span class="ln"> </span>
+<span class="ln">    def code_column(self, node, reg):</span>
+<span class="ln">        if node[2] &lt; 0:</span>
+<span class="ln">            self.add("Rowid", node[1], reg)</span>
+<span class="ln">        else:</span>
+<span class="ln">            self.add("Column", node[1], node[2], reg)</span>
+<span class="ln"> </span>
+<span class="ln">    def if_false(self, node, label):</span>
+<span class="ln">        """조건이 거짓이면 label 로 뛰는 코드. AND 는 양쪽을 차례로 검사한다."""</span>
+<span class="ln">        if node[0] == "AND":</span>
+<span class="ln">            self.if_false(node[1], label)</span>
+<span class="ln">            self.if_false(node[2], label)</span>
+<span class="ln">            return</span>
+<span class="ln">        left = self.free.pop() if self.free else self.new_reg()      # 임시 레지스터</span>
+<span class="ln">        self.code_column(node[1], left)</span>
+<span class="ln">        right = self.new_reg()                                      # 상수는 루프 밖에서 한 번만 싣는다</span>
+<span class="ln">        self.consts.append((node[2], right))</span>
+<span class="ln">        self.add({"EQ": "Ne", "NE": "Eq"}[node[0]], right, label, left)</span>
+<span class="ln">        self.free.append(left)</span>
+<span class="ln"> </span>
+<span class="ln">    def select(self, q):</span>
+<span class="ln">        t = SCHEMA[q["table"]]</span>
+<span class="ln">        where = resolve(q["where"], q["table"])</span>
+<span class="ln">        cols = [resolve(("ID", c), q["table"]) for c in q["cols"]]</span>
+<span class="ln">        init = self.add("Init")</span>
+<span class="ln">        self.add("OpenRead", 0, t["root"], 0)</span>
+<span class="ln">        rewind = self.add("Rewind", 0, "end")</span>
+<span class="ln">        top = len(self.ops)</span>
+<span class="ln">        self.if_false(where, "next")</span>
+<span class="ln">        base = self.n_mem + 1</span>
+<span class="ln">        for c in cols:</span>
+<span class="ln">            self.code_column(c, self.new_reg())</span>
+<span class="ln">        self.add("ResultRow", base, len(cols))</span>
+<span class="ln">        self.labels["next"] = self.add("Next", 0, top)</span>
+<span class="ln">        self.labels["end"] = self.add("Halt")</span>
+<span class="ln">        self.ops[init][2] = self.add("Transaction", 0, 0, SCHEMA_COOKIE)</span>
+<span class="ln">        for node, reg in self.consts:</span>
+<span class="ln">            if node[0] == "INTEGER":</span>
+<span class="ln">                self.add("Integer", node[1], reg)</span>
+<span class="ln">            else:</span>
+<span class="ln">                self.add("String8", 0, reg, 0, node[1])</span>
+<span class="ln">        self.add("Goto", 0, init + 1)</span>
+<span class="ln">        for op in self.ops:                                         # 레이블을 주소로 바꾼다</span>
+<span class="ln">            if isinstance(op[2], str):</span>
+<span class="ln">                op[2] = self.labels[op[2]]</span>
+<span class="ln">        return [tuple(op) for op in self.ops]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def show(prog):</span>
+<span class="ln">    print("addr  opcode        p1   p2   p3  p4")</span>
+<span class="ln">    for addr, (op, p1, p2, p3, p4) in enumerate(prog):</span>
+<span class="ln">        print(f"{addr:&gt;4}  {op:&lt;12} {p1:&gt;3}  {p2:&gt;3}  {p3:&gt;3}  {p4}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">EXPECT = [("Init", 0, 12, 0), ("OpenRead", 0, 3, 0), ("Rewind", 0, 11, 0), ("Column", 0, 2, 1), ("Ne", 2, 10, 1),</span>
+<span class="ln">          ("Column", 0, 1, 1), ("Eq", 3, 10, 1), ("Rowid", 0, 4, 0), ("Column", 0, 1, 5), ("ResultRow", 4, 2, 0),</span>
+<span class="ln">          ("Next", 0, 3, 0), ("Halt", 0, 0, 0), ("Transaction", 0, 0, 3), ("Integer", 2, 2, 0),</span>
+<span class="ln">          ("String8", 0, 3, 0), ("Goto", 0, 1, 0)]</span>
+<span class="ln">print("해석 결과:", resolve(QUERY["where"], "u"))</span>
+<span class="ln">prog = Gen().select(QUERY)</span>
+<span class="ln">show(prog)</span>
+<span class="ln">assert [p[:4] for p in prog] == EXPECT</span>
+<span class="ln"> </span>
+<span class="ln">one = Gen().select({"cols": ["name"], "table": "u", "where": ("EQ", ("ID", "tid"), ("INTEGER", 2))})</span>
+<span class="ln">assert [p[:4] for p in one] == [("Init", 0, 9, 0), ("OpenRead", 0, 3, 0), ("Rewind", 0, 8, 0), ("Column", 0, 2, 1),</span>
+<span class="ln">                                ("Ne", 2, 7, 1), ("Column", 0, 1, 3), ("ResultRow", 3, 1, 0), ("Next", 0, 3, 0),</span>
+<span class="ln">                                ("Halt", 0, 0, 0), ("Transaction", 0, 0, 3), ("Integer", 2, 2, 0), ("Goto", 0, 1, 0)]</span>
+<span class="ln">try:</span>
+<span class="ln">    resolve(("EQ", ("ID", "nosuch"), ("INTEGER", 1)), "u")</span>
+<span class="ln">    raise AssertionError("해석 오류가 나와야 한다")</span>
+<span class="ln">except NameError as e:</span>
+<span class="ln">    print("오류 예:", e)</span>
+<span class="ln">print(f"PASS 명령어 {len(prog)}개, 레지스터 {max(p[3] for p in prog if p[0] == 'Column')}개 — EXPLAIN 출력과 일치")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">해석 결과: ('AND', ('EQ', ('COLUMN', 0, 2), ('INTEGER', 2)), ('NE', ('COLUMN', 0, 1), ('STRING', 'x')))
+addr  opcode        p1   p2   p3  p4
+   0  Init           0   12    0  
+   1  OpenRead       0    3    0  
+   2  Rewind         0   11    0  
+   3  Column         0    2    1  
+   4  Ne             2   10    1  
+   5  Column         0    1    1  
+   6  Eq             3   10    1  
+   7  Rowid          0    4    0  
+   8  Column         0    1    5  
+   9  ResultRow      4    2    0  
+  10  Next           0    3    0  
+  11  Halt           0    0    0  
+  12  Transaction    0    0    3  
+  13  Integer        2    2    0  
+  14  String8        0    3    0  x
+  15  Goto           0    1    0  
+오류 예: no such column: nosuch
+PASS 명령어 16개, 레지스터 5개 — EXPLAIN 출력과 일치</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>SELECT name FROM u WHERE tid = 2</code>의 프로그램 12줄을 이론 교안에서 보고, 각 명령어가 트리의 어느 노드에서 나왔는지 종이에 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌린다. <code>lab.py</code>는 테이블 하나의 전체 스캔과 <code>AND</code>로 이은 <code>=</code>·<code>&lt;&gt;</code> 비교만 다루는 모형이다. 발행한 명령어의 opcode와 P1~P3를 SQLite 3.54.1이 <code>sample.db</code>에서 낸 <code>EXPLAIN</code> 출력과 <code>assert</code>로 비교한다. P4(비교에 쓰는 정렬 규칙 등)와 P5는 다루지 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>QUERY</code>의 <code>cols</code>를 <code>["name", "tid", "id"]</code>로 바꾸고 <code>ResultRow</code>의 P1·P2와 레지스터 수를 예상한 뒤 실행한다. 첫 <code>assert</code>는 지우고 출력으로 확인한다.</li>
 <li><code>where</code>에 세 번째 조건 <code>("EQ", ("ID", "id"), ("INTEGER", 100))</code>을 <code>AND</code>로 덧붙인다. 새로 생기는 명령어 두 줄과 초기화 구간의 변화를 기록한다.</li>
 <li><code>if_false</code>가 임시 레지스터를 돌려주지 않게 <code>self.free.append(left)</code> 줄을 지우고 원래 쿼리를 실행한다. 레지스터 수가 어떻게 달라지는지, 결과가 같은데도 왜 돌려주는 편이 나은지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 결과 컬럼은 r[4], r[5], r[6]에 실리고 <code>ResultRow 4 3 0</code>이 된다. 명령어는 17개, 레지스터는 6개다. 과제 2에서는 루프 안에 <code>Rowid 0 1 0</code>과 <code>Ne 4 12 1</code>이 생기고, 상수 100을 싣는 <code>Integer 100 4 0</code>이 초기화 구간에 더해진다. 결과 레지스터는 한 칸씩 밀려 r[5], r[6]이 되고 명령어는 19개다. 과제 3에서는 두 번째 조건의 왼쪽 값이 r[1] 대신 새 레지스터에 실려 레지스터가 6개로 는다. 레지스터는 문장마다 미리 할당되는 메모리이므로 재사용하면 준비된 문장이 작아진다. 실제 SQLite에서 인덱스가 있으면 프로그램 모양이 달라지는데, 그 선택은 9주에 다룬다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>명령어와 트리 노드의 대응 표시, 과제 1~3의 프로그램 출력과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="파서와 Lemon">← 5주차</a><a href="../week07/session2_lab.html" title="VDBE: 바이트코드 가상머신">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

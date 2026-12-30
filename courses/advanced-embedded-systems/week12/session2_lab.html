@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · U-Boot와 부트 흐름, systemd 서비스 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="커널 레시피, 설정 조각, 디바이스 트리">← 11주차</a><a href="../week13/session2_lab.html" title="공유 상태 캐시와 태스크 서명">13주차 →</a></nav>
+    </div>
+    <h1>U-Boot와 부트 흐름, systemd 서비스</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차: 부트 흐름 — U-Boot 환경 변수 스크립트를 실행해 적재 주소를 검사하고, systemd 유닛의 시작 순서를 구한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차: 부트 흐름 — U-Boot 환경 변수 스크립트를 실행해 적재 주소를 검사하고, systemd 유닛의 시작 순서를 구한다</span>
+<span class="ln">import re</span>
+<span class="ln">from graphlib import TopologicalSorter</span>
+<span class="ln"> </span>
+<span class="ln">MIB = 1024 * 1024</span>
+<span class="ln">FILE_SIZE = {"Image": 18 * MIB, "board.dtb": 48 * 1024}            # 부트 파티션의 파일 크기</span>
+<span class="ln">ENV = {</span>
+<span class="ln">    "kernel_addr_r": "0x40200000", "fdt_addr_r": "0x41000000", "console": "ttyAMA0,115200", "rootdev": "/dev/mmcblk0p2",</span>
+<span class="ln">    "loadkernel": "load mmc 0:1 ${kernel_addr_r} Image", "loadfdt": "load mmc 0:1 ${fdt_addr_r} board.dtb",</span>
+<span class="ln">    "setargs": "setenv bootargs console=${console} root=${rootdev} rootwait ro",</span>
+<span class="ln">    "bootcmd": "run loadkernel; run loadfdt; run setargs; booti ${kernel_addr_r} - ${fdt_addr_r}",</span>
+<span class="ln">}</span>
+<span class="ln"># 유닛: After= (이 유닛들이 시작된 뒤에 시작한다)</span>
+<span class="ln">UNITS = {"sysinit.target": [], "basic.target": ["sysinit.target"], "network.target": ["basic.target"],</span>
+<span class="ln">         "dropbear.service": ["network.target"], "sensor-logger.service": ["network.target", "basic.target"],</span>
+<span class="ln">         "multi-user.target": ["basic.target", "dropbear.service", "sensor-logger.service"]}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(env, name, memory, log):</span>
+<span class="ln">    """env[name] 을 ; 로 나눠 한 명령씩 실행한다.  ${변수} 는 실행 직전에 푼다."""</span>
+<span class="ln">    for command in env[name].split(";"):</span>
+<span class="ln">        words = re.sub(r"\$\{(\w+)\}", lambda m: env[m.group(1)], command).split()</span>
+<span class="ln">        if words[0] == "run":</span>
+<span class="ln">            run(env, words[1], memory, log)</span>
+<span class="ln">        elif words[0] == "load":                                   # load &lt;장치&gt; &lt;파티션&gt; &lt;주소&gt; &lt;파일&gt;</span>
+<span class="ln">            start = int(words[3], 16)</span>
+<span class="ln">            memory[words[4]] = (start, start + FILE_SIZE[words[4]])</span>
+<span class="ln">            log.append(f"load   {words[4]:10} -&gt; {start:#x} ~ {memory[words[4]][1]:#x}")</span>
+<span class="ln">        elif words[0] == "setenv":</span>
+<span class="ln">            env[words[1]] = " ".join(words[2:])</span>
+<span class="ln">            log.append(f"setenv {words[1]}=\"{env[words[1]]}\"")</span>
+<span class="ln">        elif words[0] == "booti":                                  # booti &lt;커널&gt; &lt;initrd 또는 -&gt; &lt;dtb&gt;</span>
+<span class="ln">            (a0, a1), (b0, b1) = memory["Image"], memory["board.dtb"]</span>
+<span class="ln">            overlap = a0 &lt; b1 and b0 &lt; a1</span>
+<span class="ln">            log.append("booti  " + ("실패: 커널과 dtb 의 영역이 겹친다" if overlap else f"커널 시작, bootargs=\"{env['bootargs']}\""))</span>
+<span class="ln">            return not overlap</span>
+<span class="ln">    return False</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def boot(env):</span>
+<span class="ln">    env, memory, log = dict(env), {}, []</span>
+<span class="ln">    ok = run(env, "bootcmd", memory, log)</span>
+<span class="ln">    for line in log:</span>
+<span class="ln">        print("  " + line)</span>
+<span class="ln">    return ok, memory, env.get("bootargs")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[fdt_addr_r = 0x41000000]")</span>
+<span class="ln">ok_bad, memory_bad, _ = boot(ENV)</span>
+<span class="ln">print("[fdt_addr_r = 0x43000000]")</span>
+<span class="ln">ok, memory, bootargs = boot(ENV | {"fdt_addr_r": "0x43000000"})</span>
+<span class="ln">order = list(TopologicalSorter(UNITS).static_order())</span>
+<span class="ln">print("systemd 시작 순서:", " -&gt; ".join(order))</span>
+<span class="ln"> </span>
+<span class="ln">assert not ok_bad and memory_bad["Image"] == (0x40200000, 0x41400000)</span>
+<span class="ln">assert ok and memory["board.dtb"] == (0x43000000, 0x4300C000)</span>
+<span class="ln">assert bootargs == "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait ro"</span>
+<span class="ln">assert order.index("network.target") &lt; order.index("sensor-logger.service") &lt; order.index("multi-user.target")</span>
+<span class="ln">assert order[0] == "sysinit.target" and order[-1] == "multi-user.target"</span>
+<span class="ln">print("PASS 18M 커널은 0x41400000 까지 차지하므로 dtb 를 0x41000000 에 두면 겹치고, 0x43000000 이면 부팅한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[fdt_addr_r = 0x41000000]
+  load   Image      -&gt; 0x40200000 ~ 0x41400000
+  load   board.dtb  -&gt; 0x41000000 ~ 0x4100c000
+  setenv bootargs="console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait ro"
+  booti  실패: 커널과 dtb 의 영역이 겹친다
+[fdt_addr_r = 0x43000000]
+  load   Image      -&gt; 0x40200000 ~ 0x41400000
+  load   board.dtb  -&gt; 0x43000000 ~ 0x4300c000
+  setenv bootargs="console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait ro"
+  booti  커널 시작, bootargs="console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait ro"
+systemd 시작 순서: sysinit.target -&gt; basic.target -&gt; network.target -&gt; dropbear.service -&gt; sensor-logger.service -&gt; multi-user.target
+PASS 18M 커널은 0x41400000 까지 차지하므로 dtb 를 0x41000000 에 두면 겹치고, 0x43000000 이면 부팅한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>ENV</code>의 <code>bootcmd</code>를 손으로 따라가며 <code>load</code>가 차지하는 메모리 구간과 <code>bootargs</code>를 적는다. 커널과 dtb의 구간이 겹치는지 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 두 경우의 로그와 systemd 시작 순서를 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 U-Boot 명령 넷(<code>run</code>, <code>load</code>, <code>setenv</code>, <code>booti</code>)만 알고, 겹침을 <code>booti</code>가 찾아 주는 것으로 꾸몄다. 실제 U-Boot는 검사하지 않고 그대로 뛴다. systemd 부분은 <code>After=</code>만 보고 한 줄로 세운 것이며, 실제 systemd는 순서 제약이 없는 유닛을 병렬로 시작한다. 리눅스 PC가 있으면 QEMU로 부팅해 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">runqemu qemuarm64 nographic
+cat /proc/cmdline                               # 타깃에서: 커널이 받은 인자
+systemctl list-units --type=service; systemd-analyze blame    # INIT_MANAGER 가 systemd 일 때
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>fdt_addr_r</code>을 0x43000000으로 둔 채 <code>Image</code>의 크기를 40MiB, 48MiB로 바꿔 각각 부팅 여부와 커널이 끝나는 주소를 기록한다. 커널이 몇 MiB를 넘으면 겹치는지 계산한다.</li>
+<li><code>ramdisk_addr_r</code>과 <code>loadramdisk</code>(<code>initrd.img</code>, 8MiB)를 추가하고 <code>booti</code>의 둘째 인자로 넘긴다. 세 영역이 서로 겹치지 않는지 <code>booti</code>가 검사하도록 고친다.</li>
+<li><code>UNITS</code>에서 <code>sensor-logger.service</code>가 <code>dropbear.service</code> 뒤에 시작하도록 <code>After=</code>를 더해 순서를 확인한다. 그다음 <code>dropbear.service</code>에도 <code>sensor-logger.service</code>를 <code>After=</code>로 넣으면 무슨 일이 생기는지 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 40MiB면 커널이 0x42a00000에서 끝나 부팅하고, 48MiB면 0x43200000까지 가서 dtb와 겹친다. 0x43000000 − 0x40200000 = 0x2e00000, 곧 46MiB가 한계다. 디버그 옵션을 켜서 커널이 커졌을 때 갑자기 부팅이 안 되는 원인이 흔히 이것이다. 적재 주소는 여유를 넉넉히 두고, 가능하면 U-Boot가 주소를 계산하게 한다. 2번은 영역 셋의 모든 쌍을 검사해야 한다. 램디스크를 0x44000000에 두면 0x44800000에서 끝나 어느 것과도 겹치지 않는다. 3번의 첫째는 순서가 그대로다(이미 dropbear가 앞). 둘째는 두 유닛이 서로를 기다리는 순환이 되어 <code>graphlib</code>이 <code>CycleError</code>를 낸다. 실제 systemd는 순환을 발견하면 유닛 하나의 시작 작업을 지워 순환을 끊고 로그에 남긴다. 어느 쪽이 빠질지 정할 수 없으므로 순환은 만들지 않는다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 계산, 과제 2의 코드와 실행 결과, 과제 3의 순서와 오류 메시지를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="커널 레시피, 설정 조각, 디바이스 트리">← 11주차</a><a href="../week13/session2_lab.html" title="공유 상태 캐시와 태스크 서명">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

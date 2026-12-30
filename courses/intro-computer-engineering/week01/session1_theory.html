@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 컴퓨터의 언어: 비트, 2진수, 문자 인코딩 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 컴퓨터의 언어: 비트, 2진수, 문자 인코딩 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 컴퓨터의 언어: 비트, 2진수, 문자 인코딩</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — The Secret Life of Programs(SLoP) 1장 · 강의 슬라이드 week01</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="문자 — 가 · 코드 포인트 — U+AC00 · UTF-8 바이트 — EA B0 80"><figcaption>문자는 먼저 번호(코드 포인트)로, 그 번호는 다시 바이트열로 바뀌어 저장됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>2진수·10진수·16진수를 자리값으로 서로 변환한다.</li>
-<li>문자, 코드 포인트, 인코딩된 바이트를 구별해 설명한다.</li>
-<li>주어진 문자열의 UTF-8 바이트를 계산하고 Python으로 확인한다.</li>
-</ul>
-<h2>이론 1교시 · 비트와 진법</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="수 표현: 정수, 2의 보수, 부동소수점">2주차 →</a></nav>
+    </div>
+    <h1>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</h1>
+    <div class="lead"><p><strong>범위</strong> — The Secret Life of Programs(SLoP) 1장 · 강의 슬라이드 week01</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>2진수·10진수·16진수를 자리값으로 서로 변환한다.</li>
+        <li>문자, 코드 포인트, 인코딩된 바이트를 구별해 설명한다.</li>
+        <li>주어진 문자열의 UTF-8 바이트를 계산하고 Python으로 확인한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="문자 — 가 → 코드 포인트 — U+AC00 → UTF-8 바이트 — EA B0 80" loading="lazy">
+      <figcaption>문자는 먼저 번호(코드 포인트)로, 그 번호는 다시 바이트열로 바뀌어 저장됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 컴퓨터의 언어: 비트, 2진수, 문자 인코딩" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-비트와-진법">이론 1교시 · 비트와 진법</h2>
 <p>비트는 두 상태 중 하나를 구별하는 단위다. 비트가 n개면 서로 다른 패턴은 2ⁿ개다. 4비트로는 16가지, 5비트로는 32가지를 구별하므로 24가지 글자를 구별하려면 최소 5비트가 필요하다. 패턴의 개수와 그 패턴을 어떤 값으로 읽을지는 별개의 문제다. 같은 비트열 <code>0010</code>도 수 2로 읽을 수도, 상태 번호로 읽을 수도 있다.</p>
 <p>2진수는 오른쪽부터 1, 2, 4, 8 … 의 자리값을 가진다. 2진수를 10진수로 바꿀 때는 1이 놓인 자리의 자리값을 더한다. 반대로 10진수를 2진수로 바꿀 때는 2로 나누기를 반복하고 나머지를 역순으로 읽는다. 2진수 네 자리는 16진수 한 자리와 정확히 대응하므로, 긴 비트열은 네 자리씩 끊어 16진수로 적는다. 8비트 한 바이트는 16진수 두 자리다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -59,7 +109,7 @@
 </tbody>
 </table></div>
 <p>Python에서는 <code>0b101101</code>, <code>0x2D</code>처럼 접두어로 진법을 밝히고, <code>bin()</code>, <code>hex()</code>, <code>int("2D", 16)</code>으로 변환한다. 변환은 수 자체가 바뀌는 것이 아니라 같은 수를 적는 문자열이 바뀌는 것이다.</p>
-<h2>이론 2교시 · 문자를 숫자로</h2>
+<h2 id="이론-2교시-문자를-숫자로">이론 2교시 · 문자를 숫자로</h2>
 <p>문자를 저장하려면 문자마다 번호를 정해야 한다. ASCII는 영문자·숫자·기호·제어 문자에 0~127의 번호를 붙인 7비트 코드다. <code>'A'</code>는 65(0x41), <code>'a'</code>는 97(0x61), 문자 <code>'7'</code>은 55(0x37)다. 문자 <code>'7'</code>과 정수 7은 다른 값이다.</p>
 <p>Unicode는 세계의 문자에 코드 포인트라는 번호를 붙인다. 한글 <code>가</code>는 U+AC00이다. 코드 포인트를 바이트로 적는 규칙이 인코딩이고, UTF-8은 코드 포인트의 크기에 따라 1~4바이트를 쓴다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -94,14 +144,33 @@
 </tbody>
 </table></div>
 <p>ASCII 범위의 문자는 UTF-8에서도 같은 한 바이트다. 따라서 문자열의 글자 수(<code>len(s)</code>)와 바이트 수(<code>len(s.encode("utf-8"))</code>)는 다를 수 있다. 여러 바이트로 된 문자의 중간에서 바이트열을 자르면 올바른 UTF-8이 아니므로 디코딩 오류가 난다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>45를 2로 나누면 나머지가 차례로 1, 0, 1, 1, 0, 1이다. 역순으로 읽어 <code>101101</code>이고, 네 자리씩 끊으면 <code>0010 1101</code> = 0x2D다. 검산: 32 + 8 + 4 + 1 = 45.</li>
 <li><code>10110110</code>은 <code>1011 0110</code> = 0xB6이고 값은 128 + 32 + 16 + 4 + 2 = 182다. 19는 <code>10011</code> = 0x13이다.</li>
 <li><code>가</code>(U+AC00)의 비트는 <code>1010 1100 0000 0000</code>이다. 3바이트 꼴에 4·6·6비트로 나눠 넣으면 <code>1110</code><strong>1010</strong> <code>10</code><strong>110000</strong> <code>10</code><strong>000000</strong> = EA B0 80이다.</li>
 <li>문자열 <code>A가!</code>는 문자 3개, UTF-8 바이트 5개(41 EA B0 80 21)다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-비트와-진법">이론 1교시 · 비트와 진법</a></li><li><a href="#이론-2교시-문자를-숫자로">이론 2교시 · 문자를 숫자로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="수 표현: 정수, 2의 보수, 부동소수점">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 제어 흐름 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 제어 흐름 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 제어 흐름</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 4장 · <em>Core Java</em> 14판 I권 3.8</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="값 — score / 10 → 7 · 전통 switch — case 7 에 break 없음 · 출력 — C 다음 D 까지 실행"><figcaption>전통 switch는 맞는 case에서 시작해 break를 만날 때까지 아래 case의 문장도 실행합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>같은 분기를 <code>if-else</code>, 전통 <code>switch</code>, 화살표 <code>switch</code>로 쓰고 실행 흐름의 차이를 설명한다.</li>
-<li>반복문의 실행 횟수와 종료 조건을 손으로 추적한다.</li>
-<li><code>break</code>와 <code>continue</code>가 건너뛰는 문장을 가려낸다.</li>
-</ul>
-<h2>이론 1교시 · 조건문과 switch의 두 형식</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>제어 흐름</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="변수, 타입, 연산자, 문자열">← 2주차</a><a href="../week04/session1_theory.html" title="메서드와 배열">4주차 →</a></nav>
+    </div>
+    <h1>제어 흐름</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 4장 · <em>Core Java</em> 14판 I권 3.8</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>같은 분기를 <code>if-else</code>, 전통 <code>switch</code>, 화살표 <code>switch</code>로 쓰고 실행 흐름의 차이를 설명한다.</li>
+        <li>반복문의 실행 횟수와 종료 조건을 손으로 추적한다.</li>
+        <li><code>break</code>와 <code>continue</code>가 건너뛰는 문장을 가려낸다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="값 — score / 10 → 7 → 전통 switch — case 7 에 break 없음 → 출력 — C 다음 D 까지 실행" loading="lazy">
+      <figcaption>전통 switch는 맞는 case에서 시작해 break를 만날 때까지 아래 case의 문장도 실행합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 제어 흐름" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-조건문과-switch의-두-형식">이론 1교시 · 조건문과 switch의 두 형식</h2>
 <p><code>if-else if</code> 사슬은 위에서부터 차례로 검사해 처음 참인 가지만 실행한다. 그래서 범위 조건은 큰 값부터(또는 작은 값부터) 한 방향으로 쓴다. 블록 안에서 선언한 변수는 그 블록이 끝나면 쓸 수 없다.</p>
 <p><strong>전통 <code>switch</code></strong>는 값과 같은 <code>case</code>로 건너뛴 뒤, <code>break</code>를 만날 때까지 아래 문장을 계속 실행한다. 이것을 fall-through라 하고, <code>break</code>를 빼먹으면 버그가 된다. <strong>화살표 <code>switch</code></strong>(<code>case 값 -&gt;</code>)는 해당 가지만 실행하므로 <code>break</code>가 필요 없고, 여러 값은 쉼표로 묶는다. <code>switch</code>를 식으로 쓰면 값을 돌려준다. 이때는 가능한 모든 값이 처리되어야 하므로 <code>int</code>에는 <code>default</code>가 필요하다. 가지가 여러 문장이면 블록 안에서 <code>yield</code>로 값을 낸다.</p>
 <pre><code class="language-java">String grade = switch (score / 10) {
@@ -30,7 +80,7 @@
     default -&gt; &quot;F&quot;;
 };
 </code></pre>
-<h2>이론 2교시 · 반복과 반복 제어</h2>
+<h2 id="이론-2교시-반복과-반복-제어">이론 2교시 · 반복과 반복 제어</h2>
 <p><code>while</code>은 조건을 먼저 검사하고, <code>do-while</code>은 본문을 한 번 실행한 뒤 검사한다. <code>for</code>는 초기화, 조건, 증감을 한 줄에 모은다. 자주 쓰는 틀은 카운터(횟수 세기), 누적(합계), 센티널(특정 입력이 올 때까지), 입력 검증(올바른 값이 올 때까지 다시 묻기)이다.</p>
 <p><code>break</code>는 가장 안쪽 반복을 끝내고, <code>continue</code>는 이번 회차의 남은 문장을 건너뛰고 다음 회차로 간다. 경계 오류(off-by-one)는 <code>&lt;</code>와 <code>&lt;=</code>, 시작값 0과 1을 헷갈릴 때 생긴다. 첫 회차, 마지막 회차, 한 번도 돌지 않는 경우를 손으로 따라가 본다. 디버거의 중단점과 한 줄씩 실행은 이 추적표를 자동으로 보여 주는 도구다.</p>
 <pre><code class="language-java">while (tries &lt; MAX_TRIES) {
@@ -41,14 +91,33 @@
     IO.println(guess &lt; answer ? &quot;UP&quot; : &quot;DOWN&quot;);
 }
 </code></pre>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>85점은 <code>85 / 10 = 8</code>이므로 B, 90점은 A, 59점은 <code>default</code>로 F다. <code>if-else</code> 버전과 <code>switch</code> 버전의 결과가 0~100 모든 점수에서 같아야 한다.</li>
 <li>전통 <code>switch</code>에서 <code>case 7</code>의 <code>break</code>를 빼면 70점에서 C를 출력한 뒤 <code>case 6</code>의 D까지 출력한다(출력 <code>CD</code>).</li>
 <li>1~100에서 가운데 값을 부르며 범위를 절반씩 줄이면 정답 37은 50(DOWN) → 25(UP) → 37로 3번에 찾는다.</li>
 <li>같은 방법으로 가장 오래 걸리는 경우가 7번이다. 횟수별 정답 개수는 1번 1개, 2번 2개, 3번 4개, 4번 8개, 5번 16개, 6번 32개, 7번 37개다. 2의 7제곱인 128이 100보다 크기 때문이다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-조건문과-switch의-두-형식">이론 1교시 · 조건문과 switch의 두 형식</a></li><li><a href="#이론-2교시-반복과-반복-제어">이론 2교시 · 반복과 반복 제어</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="변수, 타입, 연산자, 문자열">← 2주차</a><a href="../week04/session1_theory.html" title="메서드와 배열">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

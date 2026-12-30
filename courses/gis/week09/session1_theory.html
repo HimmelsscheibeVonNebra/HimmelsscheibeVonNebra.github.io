@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 지오메트리 가공 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 지오메트리 가공 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 지오메트리 가공</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 버퍼, 교집합·차집합·합집합, 볼록 껍질, 단순화, 보로노이 · <code>ST_Buffer</code>, <code>ST_Intersection</code>, <code>ST_Difference</code>, <code>ST_Union</code>, <code>ST_ConvexHull</code>, <code>ST_Centroid</code>, <code>ST_PointOnSurface</code>, <code>ST_Simplify</code>, <code>ST_VoronoiPolygons</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 두 지점, 반지름 2 km · 가공 — 버퍼 → ST_Intersection · 넓이 — 겹침 8.55, 합친 도형 16.59 km²"><figcaption>가공 함수는 도형에서 새 도형을 만들며, 만든 결과는 넓이를 더하고 빼서 검산합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>미터 단위의 버퍼를 만들고 교집합·차집합·합집합의 넓이를 구한다.</li>
-<li>볼록 껍질과 단순화의 성질을 알고 허용 오차를 고른다.</li>
-<li>가공 결과를 넓이로 검산한다.</li>
-</ul>
-<h2>이론 1교시 · 버퍼와 중첩</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>지오메트리 가공</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="선과 네트워크">10주차 →</a></nav>
+    </div>
+    <h1>지오메트리 가공</h1>
+    <div class="lead"><p><strong>범위</strong> — 버퍼, 교집합·차집합·합집합, 볼록 껍질, 단순화, 보로노이 · <code>ST_Buffer</code>, <code>ST_Intersection</code>, <code>ST_Difference</code>, <code>ST_Union</code>, <code>ST_ConvexHull</code>, <code>ST_Centroid</code>, <code>ST_PointOnSurface</code>, <code>ST_Simplify</code>, <code>ST_VoronoiPolygons</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>미터 단위의 버퍼를 만들고 교집합·차집합·합집합의 넓이를 구한다.</li>
+        <li>볼록 껍질과 단순화의 성질을 알고 허용 오차를 고른다.</li>
+        <li>가공 결과를 넓이로 검산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 두 지점, 반지름 2 km → 가공 — 버퍼 → ST_Intersection → 넓이 — 겹침 8.55, 합친 도형 16.59 km²" loading="lazy">
+      <figcaption>가공 함수는 도형에서 새 도형을 만들며, 만든 결과는 넓이를 더하고 빼서 검산합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 지오메트리 가공" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-버퍼와-중첩">이론 1교시 · 버퍼와 중첩</h2>
 <p>지금까지의 함수는 숫자나 참·거짓을 돌려주었다. 가공 함수는 도형을 돌려준다. <code>ST_Buffer(geom, r)</code>은 도형에서 거리 r 안에 있는 영역이다. 점의 버퍼는 원이지만 실제로는 다각형으로 근사하며, 기본값은 사분원마다 선분 8개(<code>quad_segs=8</code>), 곧 32각형이다. 꼭짓점이 원 위에 놓이므로 넓이는 πr²보다 조금 작다.</p>
 <p>r의 단위는 좌표의 단위다. 4326 geometry에 <code>ST_Buffer(geom, 2000)</code>을 쓰면 반지름이 2000도인 도형이 된다. 미터로 만들려면 미터 좌표계로 옮긴 뒤 버퍼를 만든다.</p>
 <pre><code class="language-sql">WITH b AS (SELECT branchid, ST_Buffer(ST_Transform(geom, 5179), 2000) AS zone FROM branch)
@@ -28,18 +78,37 @@ SELECT x.branchid, y.branchid,
 FROM b x JOIN b y ON x.branchid &lt; y.branchid AND ST_Intersects(x.zone, y.zone);
 </code></pre>
 <p><code>ST_Intersection(a, b)</code>는 두 도형이 함께 가진 부분, <code>ST_Difference(a, b)</code>는 a에서 b를 뺀 부분, <code>ST_Union</code>은 합친 도형이다. 넓이 사이에는 넓이(a ∪ b) = 넓이(a) + 넓이(b) − 넓이(a ∩ b)가 성립하므로, 가공한 결과는 이 식으로 검산할 수 있다. 버퍼 12개의 넓이를 더한 값과 12개를 합친 도형의 넓이가 다르면 그 차이가 겹친 만큼이다. 겹치지 않는 구역이 필요하면 <code>ST_VoronoiPolygons</code>를 쓴다. 보로노이 다각형은 평면의 모든 곳을 가장 가까운 점에 배정한 구역이다.</p>
-<h2>이론 2교시 · 대표 점, 껍질, 단순화</h2>
+<h2 id="이론-2교시-대표-점-껍질-단순화">이론 2교시 · 대표 점, 껍질, 단순화</h2>
 <p><code>ST_Centroid</code>는 무게중심이다. 오목한 도형이나 여러 조각으로 된 도형에서는 도형 밖에 놓일 수 있다. 도형 위에 있는 점이 필요하면(라벨을 놓을 자리 등) <code>ST_PointOnSurface</code>를 쓴다. <code>ST_ConvexHull</code>은 도형을 감싸는 가장 작은 볼록 다각형이다. 점들에 고무줄을 두른 모양이며 안쪽의 점은 꼭짓점이 되지 않는다.</p>
 <p><code>ST_Simplify(geom, tolerance)</code>는 더글러스-포이커 알고리즘으로 꼭짓점을 줄인다. 선의 양 끝을 잇는 직선에서 가장 먼 꼭짓점을 찾아, 그 거리가 허용 오차 이하이면 사이의 꼭짓점을 모두 버리고, 크면 그 꼭짓점에서 둘로 나눠 같은 일을 되풀이한다. 허용 오차의 단위도 좌표의 단위다. 오차를 키우면 꼭짓점은 줄지만 모양이 변하고, 다각형이 유효하지 않게 되거나 사라질 수도 있다. <code>ST_SimplifyPreserveTopology</code>는 결과가 유효하도록 덜 줄인다.</p>
 <p><code>lab.py</code>는 원 두 개가 겹친 넓이를 렌즈 넓이 공식으로 구하고 격자점을 세어 검산한다. 임의의 다각형끼리의 교집합은 구현하지 않았다. 좌표는 5179 대신 두 지점 근처에서 편 국지 평면을 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>반지름 1인 버퍼의 넓이 ÷ π는 <code>quad_segs</code>가 1(4각형)이면 0.6366, 2(8각형)이면 0.9003, 8(32각형, 기본값)이면 0.9936, 32이면 0.9996이다. 기본값의 넓이는 3.1214다.</li>
 <li>광화문점과 명동점은 1016 m 떨어져 있다. 반지름 2 km 원 두 개가 겹친 넓이는 8.55 km²로 한 원(12.57 km²)의 68%다. 넓이의 합 25.13 km², 합친 도형 25.13 − 8.55 = 16.59 km²(반올림 전의 값으로 계산)다.</li>
 <li>점 8개 (0 0), (4 0), (4 3), (0 3), (2 1), (1 2), (3 2), (2 4)의 볼록 껍질은 (0 0), (4 0), (4 3), (2 4), (0 3) 다섯 꼭짓점이고 넓이는 14다.</li>
 <li>점 9개인 꺾은선을 단순화하면 허용 오차 0.2에서 8개, 0.5와 1.0에서 5개, 3.5에서 양 끝 2개만 남는다. 가장 튀어나온 (5, 3.0)은 직선에서 3만큼 떨어져 있어 허용 오차가 3보다 작으면 끝까지 남는다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-버퍼와-중첩">이론 1교시 · 버퍼와 중첩</a></li><li><a href="#이론-2교시-대표-점-껍질-단순화">이론 2교시 · 대표 점, 껍질, 단순화</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="선과 네트워크">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

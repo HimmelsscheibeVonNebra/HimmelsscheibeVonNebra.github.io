@@ -1,32 +1,82 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 기말 정리와 설계 프로젝트 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 기말 정리와 설계 프로젝트 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>16주차 · 기말 정리와 설계 프로젝트</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 9~15주 복습: 정규화, 접근 경로와 질의 비용, 직렬 가능성, 동시성 제어, 회복. 기말 설계 프로젝트의 요구 사항과 검사 기준</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="설계안 — {MN, BTP, PA, MBDU} · 검사 — BCNF, 추적, 종속성 보존 · 판정 — 위반 없음, 주소 6행→2행"><figcaption>후반부의 판정 절차를 하나의 설계안에 차례로 적용해 스키마가 요구 조건을 만족하는지 확인합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>요구 사항에서 함수 종속을 찾아 스키마를 설계하고 BCNF·무손실·종속성 보존을 검사한다.</li>
-<li>설계한 스키마의 대표 질의에 대해 접근 경로와 조인 비용을 추정한다.</li>
-<li>대표 트랜잭션의 스케줄을 직렬 가능성, 잠금, 회복의 관점에서 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 설계 이론 정리와 프로젝트</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="회복: WAL과 ARIES 개요">← 15주차</a></nav>
+    </div>
+    <h1>기말 정리와 설계 프로젝트</h1>
+    <div class="lead"><p><strong>범위</strong> — 9~15주 복습: 정규화, 접근 경로와 질의 비용, 직렬 가능성, 동시성 제어, 회복. 기말 설계 프로젝트의 요구 사항과 검사 기준</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>요구 사항에서 함수 종속을 찾아 스키마를 설계하고 BCNF·무손실·종속성 보존을 검사한다.</li>
+        <li>설계한 스키마의 대표 질의에 대해 접근 경로와 조인 비용을 추정한다.</li>
+        <li>대표 트랜잭션의 스케줄을 직렬 가능성, 잠금, 회복의 관점에서 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="설계안 — {MN, BTP, PA, MBDU} → 검사 — BCNF, 추적, 종속성 보존 → 판정 — 위반 없음, 주소 6행→2행" loading="lazy">
+      <figcaption>후반부의 판정 절차를 하나의 설계안에 차례로 적용해 스키마가 요구 조건을 만족하는지 확인합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 기말 정리와 설계 프로젝트" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-설계-이론-정리와-프로젝트">이론 1교시 · 설계 이론 정리와 프로젝트</h2>
 <p>후반부의 설계 절차를 한 줄로 이으면 다음과 같다. 요구 사항에서 속성과 함수 종속을 찾는다(7주차). 후보 키를 구하고 정규형을 판정한다(9주차). BCNF로 분해하거나 3NF로 합성한다(9–10주차). 분해가 무손실인지 추적으로, 종속을 보존하는지 폐포 계산으로 확인한다. 둘을 모두 만족하는 BCNF 분해가 없으면 무엇을 포기하는지 밝히고 고른다.</p>
 <p>기말 프로젝트는 도서관 대출 시스템이다. 처음에는 모든 것을 한 릴레이션에 담는다.</p>
 <pre><code>대출(M 회원번호, N 회원이름, B 도서번호, T 제목, P 출판사, A 출판사주소, D 대출일, U 반납예정일)
 F = { M → N,  B → TP,  P → A,  MBD → U }
 </code></pre>
 <p>후보 키는 MBD다. M → N과 B → TP는 키의 일부에 대한 부분 종속이고 P → A는 이행 종속이므로 이 릴레이션은 1NF다. 회원 이름과 출판사 주소가 대출 건마다 되풀이된다. 학생은 분해안을 내고, 실습의 검사기로 세 조건을 확인한 뒤 보고서에 근거를 적는다.</p>
-<h2>이론 2교시 · 시스템 쪽 정리</h2>
+<h2 id="이론-2교시-시스템-쪽-정리">이론 2교시 · 시스템 쪽 정리</h2>
 <p>설계한 스키마 위에서 질의와 트랜잭션이 어떻게 처리되는지도 같은 방식으로 따진다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -66,7 +116,7 @@ F = { M → N,  B → TP,  P → A,  MBD → U }
 </table></div>
 <p>프로젝트 보고서에는 다음 세 가지를 더한다. 첫째, "회원 한 명의 대출 목록"과 "출판사별 대출 건수" 질의를 관계 대수식으로 쓰고, 선택을 내린 식과 조인 알고리즘 하나의 비용을 가정한 크기로 계산한다. 둘째, 같은 책을 두 회원이 동시에 빌리려는 두 트랜잭션의 스케줄을 하나 적고 선행 그래프로 판정한 뒤, 엄격한 2PL에서는 어떻게 진행되는지 쓴다. 셋째, 대출 트랜잭션이 커밋 레코드를 쓰기 직전과 직후에 장애가 났을 때 회복 뒤의 상태를 각각 적는다.</p>
 <p>기말 평가는 9~15주의 판서 예제와 같은 꼴의 문제를 손으로 푸는 방식이며, 프로젝트는 설계의 근거를 검사 결과로 뒷받침했는지를 본다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>표본 인스턴스는 대출 6건(회원 3명, 도서 3권, 출판사 2곳)이다.</p>
 <ol>
 <li>분해 없음: BCNF 위반이 있다(검사기가 처음 찾는 것은 M → N). 출판사 주소가 6행에 적힌다.</li>
@@ -74,7 +124,26 @@ F = { M → N,  B → TP,  P → A,  MBD → U }
 <li>{MN, BTP, PA, MDU}: 릴레이션마다 BCNF이지만 손실 분해다. 대출에서 도서 번호가 빠져 누가 어떤 책을 빌렸는지 복원할 수 없고, MBD → U도 잃는다. 릴레이션 각각이 BCNF라는 것만으로는 좋은 분해가 아니다.</li>
 <li>{MN, BTP, PA, MBDU}: BCNF 위반이 없고 무손실이며 네 종속을 모두 보존한다. 주소는 출판사 수만큼 2행에만 적힌다. 3NF 합성 알고리즘이 내는 결과와 같다.</li>
 </ol>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-설계-이론-정리와-프로젝트">이론 1교시 · 설계 이론 정리와 프로젝트</a></li><li><a href="#이론-2교시-시스템-쪽-정리">이론 2교시 · 시스템 쪽 정리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="회복: WAL과 ARIES 개요">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

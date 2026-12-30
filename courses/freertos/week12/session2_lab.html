@@ -1,45 +1,226 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 프로젝트 2 · 디지털 도어락 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 프로젝트 2 · 디지털 도어락 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 프로젝트 2 · 디지털 도어락</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="이벤트 그룹과 태스크 알림·버퍼">← 11주차</a><a href="../week13/session2_lab.html" title="메모리 관리">13주차 →</a></nav>
+    </div>
+    <h1>프로젝트 2 · 디지털 도어락</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차: 디지털 도어락 — 상태(잠김, 입력 중, 열림, 차단)와 원샷 타이머 세 개(리셋 패턴)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차: 디지털 도어락 — 상태(잠김, 입력 중, 열림, 차단)와 원샷 타이머 세 개(리셋 패턴)</span>
+<span class="ln">PIN = "1234"</span>
+<span class="ln">T_INPUT, T_OPEN, T_BLOCK, MAX_FAIL = 5, 10, 30, 3      # 무입력 5초, 자동 잠금 10초, 차단 30초, 연속 실패 3번</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def keys(start, digits):</span>
+<span class="ln">    return [(start + i, "key", d) for i, d in enumerate(digits)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">SCENARIO = (keys(0, "1234") + [(4, "ok", None)]                       # 정상 인증 → 열림 → 10초 뒤 자동 잠금</span>
+<span class="ln">            + keys(20, "12")                                          # 입력하다 멈춤 → 5초 뒤 지워짐</span>
+<span class="ln">            + [(30, "key", "9"), (31, "ok", None), (32, "key", "9"), (33, "ok", None),</span>
+<span class="ln">               (34, "key", "9"), (35, "ok", None)]                    # 세 번 연속 실패 → 차단</span>
+<span class="ln">            + keys(40, "1234") + [(44, "ok", None)]                   # 차단 중 입력은 무시</span>
+<span class="ln">            + [(66, "door", False)] + keys(67, "1234") + [(71, "ok", None)]   # 문이 열려 있으면 잠금쇠 유지</span>
+<span class="ln">            + [(72, "door", True)] + keys(73, "1234") + [(77, "ok", None), (95, "end", None)])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(events):</span>
+<span class="ln">    state, entered, fails, deadline, door_closed, log = "잠김", "", 0, None, True, []</span>
+<span class="ln"> </span>
+<span class="ln">    def go(when, new, why):</span>
+<span class="ln">        nonlocal state</span>
+<span class="ln">        state = new</span>
+<span class="ln">        log.append((when, new, why))</span>
+<span class="ln"> </span>
+<span class="ln">    for now, kind, arg in events:</span>
+<span class="ln">        if deadline is not None and deadline &lt;= now:           # 원샷 타이머 만료(콜백)</span>
+<span class="ln">            entered, fails = "", (0 if state == "차단" else fails)</span>
+<span class="ln">            go(deadline, "잠김", {"입력 중": "무입력 5초", "열림": "자동 잠금", "차단": "차단 해제"}[state])</span>
+<span class="ln">            deadline = None</span>
+<span class="ln">        if kind == "door":</span>
+<span class="ln">            door_closed = arg</span>
+<span class="ln">        elif kind == "key" and state in ("잠김", "입력 중"):</span>
+<span class="ln">            entered += arg</span>
+<span class="ln">            deadline = now + T_INPUT                           # 키마다 타이머 리셋</span>
+<span class="ln">            if state == "잠김":</span>
+<span class="ln">                go(now, "입력 중", "첫 키")</span>
+<span class="ln">        elif kind == "ok" and state == "입력 중":</span>
+<span class="ln">            good, entered, deadline = entered == PIN, "", None</span>
+<span class="ln">            fails = 0 if good else fails + 1</span>
+<span class="ln">            if good and door_closed:                           # '인증 성공' AND '문 닫힘'</span>
+<span class="ln">                deadline = now + T_OPEN</span>
+<span class="ln">                go(now, "열림", "인증 성공")</span>
+<span class="ln">            elif good:</span>
+<span class="ln">                go(now, "잠김", "인증 성공, 문이 열려 있어 잠금쇠 유지")</span>
+<span class="ln">            elif fails &gt;= MAX_FAIL:</span>
+<span class="ln">                deadline = now + T_BLOCK</span>
+<span class="ln">                go(now, "차단", f"실패 {fails}번")</span>
+<span class="ln">            else:</span>
+<span class="ln">                go(now, "잠김", f"실패 {fails}번")</span>
+<span class="ln">    return log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">log = run(SCENARIO)</span>
+<span class="ln">print(" 시각  상태     이유")</span>
+<span class="ln">for when, state, why in log:</span>
+<span class="ln">    print(f"{when:&gt;4}s  {state:&lt;6} {why}")</span>
+<span class="ln"> </span>
+<span class="ln">timeline = [(when, state) for when, state, _ in log]</span>
+<span class="ln">assert timeline[:3] == [(0, "입력 중"), (4, "열림"), (14, "잠김")]</span>
+<span class="ln">assert (26, "잠김") in timeline and (35, "차단") in timeline and (65, "잠김") in timeline</span>
+<span class="ln">assert not any(35 &lt; when &lt; 65 for when, _ in timeline)        # 차단 30초 동안 아무 전이도 없다</span>
+<span class="ln">assert (71, "잠김") in timeline and timeline[-2:] == [(77, "열림"), (87, "잠김")]</span>
+<span class="ln">print(f"PASS 전이 {len(log)}건: 자동 잠금 14s, 무입력 초기화 26s, 차단 35~65s, 문이 닫힌 뒤에만 열림")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output"> 시각  상태     이유
+   0s  입력 중   첫 키
+   4s  열림     인증 성공
+  14s  잠김     자동 잠금
+  20s  입력 중   첫 키
+  26s  잠김     무입력 5초
+  30s  입력 중   첫 키
+  31s  잠김     실패 1번
+  32s  입력 중   첫 키
+  33s  잠김     실패 2번
+  34s  입력 중   첫 키
+  35s  차단     실패 3번
+  65s  잠김     차단 해제
+  67s  입력 중   첫 키
+  71s  잠김     인증 성공, 문이 열려 있어 잠금쇠 유지
+  73s  입력 중   첫 키
+  77s  열림     인증 성공
+  87s  잠김     자동 잠금
+PASS 전이 17건: 자동 잠금 14s, 무입력 초기화 26s, 차단 35~65s, 문이 닫힌 뒤에만 열림</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>SCENARIO</code> 의 사건을 시간축에 놓고 상태 전이와 타이머의 시작·리셋·만료를 손으로 표시한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 전이 기록과 비교한다. 모형은 인증 태스크 하나의 동작만 다루고 시간 단위는 초다. 문이 열려 있을 때 인증에 성공하면 그 인증을 버리도록 단순화했다. 설계서의 구조에서는 이벤트 그룹의 두 비트를 AND 로 기다리므로, 그 뒤 문이 닫히면 열리도록 만들 수도 있다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>"두 번 틀린 뒤 맞히고, 다시 두 번 틀리는" 시나리오를 만들어 차단되지 않는 것을 확인한다. 실패 횟수가 언제 0 으로 돌아가는지 전이 기록으로 보인다.</li>
 <li><code>T_INPUT</code> 을 3 으로 바꿨을 때 달라지는 전이를 찾는다. 키 사이 간격이 4초인 느린 입력을 시나리오에 추가해 결과를 기록한다.</li>
 <li>부저 패턴(키, 성공, 실패, 차단)을 전이마다 기록하도록 <code>run()</code> 을 고치고, 기본 시나리오에서 패턴별 횟수를 센다. 프로젝트 보고서에 쓸 상태 전이표와 시험 시나리오 표의 초안을 만든다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 전이는 17건이다. 0초 입력 중, 4초 열림, 14초 잠김, 20초 입력 중, 26초 잠김(무입력), 31·33초 실패, 35초 차단, 65초 해제, 71초 인증 성공이지만 잠금쇠 유지, 77초 열림, 87초 잠김이다. 과제 1의 시나리오(0~3초에 두 번 실패, 4~8초에 인증, 30~33초에 두 번 실패)에서는 8초에 열리고 18초에 잠기며, 뒤의 두 실패는 "실패 1번", "실패 2번"으로 기록되어 차단되지 않는다. 인증 성공이 실패 횟수를 0 으로 만들기 때문이다. <code>T_INPUT</code> 이 3 이면 20초에 시작한 입력의 초기화가 26초에서 24초로 당겨지고, 4초 간격으로 누른 키는 매번 버퍼가 지워진 뒤 첫 키로 처리된다. 기본 시나리오의 부저는 성공 3번(4, 71, 77초), 실패 2번, 차단 1번이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 시나리오와 전이 기록, 과제 3의 코드와 상태 전이표·시험 시나리오 표 초안을 제출한다. 프로젝트 2 의 구현과 보고서는 14주차까지 낸다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="이벤트 그룹과 태스크 알림·버퍼">← 11주차</a><a href="../week13/session2_lab.html" title="메모리 관리">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

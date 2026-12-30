@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · 공개키 암호 RSA · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 공개키 암호 RSA · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · 공개키 암호 RSA</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 공개키 암호의 개념, RSA 키 생성·암호화·서명, 교과서 RSA의 한계, 패딩(RFC 8017의 OAEP·PSS) 소개</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="키 생성 — n=61×53, e=17, d=2753 · 암호화 — 65^17 mod 3233 = 2790 · 복호화 — 2790^2753 mod 3233 = 65"><figcaption>공개키로 거듭제곱해 암호화하고, 개인키 지수로 다시 거듭제곱해 되돌립니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>대칭 암호와 공개키 암호의 차이를 키 분배 문제로 설명한다.</li>
-<li>작은 소수로 RSA 키를 만들고 암호화·복호화·서명·검증을 계산한다.</li>
-<li>패딩 없는 RSA의 약점 세 가지와 실제 RSA가 요구하는 조건을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · RSA의 구조</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>공개키 암호 RSA</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="정수론 기초">← 6주차</a><a href="../week08/session1_theory.html" title="디피-헬먼 키 교환">8주차 →</a></nav>
+    </div>
+    <h1>공개키 암호 RSA</h1>
+    <div class="lead"><p><strong>범위</strong> — 공개키 암호의 개념, RSA 키 생성·암호화·서명, 교과서 RSA의 한계, 패딩(RFC 8017의 OAEP·PSS) 소개</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>대칭 암호와 공개키 암호의 차이를 키 분배 문제로 설명한다.</li>
+        <li>작은 소수로 RSA 키를 만들고 암호화·복호화·서명·검증을 계산한다.</li>
+        <li>패딩 없는 RSA의 약점 세 가지와 실제 RSA가 요구하는 조건을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="키 생성 — n=61×53, e=17, d=2753 → 암호화 — 65^17 mod 3233 = 2790 → 복호화 — 2790^2753 mod 3233 = 65" loading="lazy">
+      <figcaption>공개키로 거듭제곱해 암호화하고, 개인키 지수로 다시 거듭제곱해 되돌립니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공개키 암호 RSA" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-rsa의-구조">이론 1교시 · RSA의 구조</h2>
 <p>대칭 암호는 두 사람이 먼저 같은 키를 안전하게 나눠 가져야 한다. <strong>공개키 암호</strong>는 키를 둘로 나눈다. <strong>공개키</strong>는 누구에게나 알리고 <strong>개인키</strong>는 주인만 가진다. 공개키로 암호화한 것은 개인키로만 풀 수 있다.</p>
 <p>RSA의 키 생성은 다음과 같다.</p>
 <ol>
@@ -31,7 +81,7 @@
 <p>공개키는 (n, e), 개인키는 d다. 암호화는 c = m^e mod n, 복호화는 m = c^d mod n 이다. ed ≡ 1 (mod φ(n)) 이므로 ed = 1 + kφ(n) 이고, 오일러 정리에 따라 m^(ed) = m·(m^φ(n))^k ≡ m (mod n) 이다(m이 n과 서로소가 아닌 경우에도 성립한다는 것은 따로 증명한다).</p>
 <p><strong>서명</strong>은 방향이 반대다. 개인키로 s = m^d mod n 을 만들고, 누구나 공개키로 s^e mod n = m 인지 확인한다. 개인키를 가진 사람만 s를 만들 수 있다.</p>
 <p>안전성은 n에서 p, q를 찾기 어렵다는 데 기댄다. p, q를 알면 φ(n)과 d가 바로 나온다.</p>
-<h2>이론 2교시 · 교과서 RSA가 부족한 이유</h2>
+<h2 id="이론-2교시-교과서-rsa가-부족한-이유">이론 2교시 · 교과서 RSA가 부족한 이유</h2>
 <p>위의 식을 그대로 쓰는 것을 <strong>교과서 RSA</strong>라고 부른다. 실제로 쓰기에는 세 가지가 부족하다.</p>
 <ul>
 <li><strong>결정적이다.</strong> 같은 평문은 늘 같은 암호문이 된다. 평문 후보가 몇 개뿐이면(예/아니오, 금액) 누구나 공개키로 후보를 모두 암호화해 가로챈 암호문과 견줄 수 있다.</li>
@@ -40,14 +90,33 @@
 </ul>
 <p>대응은 정해져 있다. 암호화에는 무작위 값을 섞는 <strong>OAEP</strong> 패딩을, 서명에는 메시지의 해시에 <strong>PSS</strong> 패딩을 쓴다. 패딩은 같은 평문이 매번 다른 암호문이 되게 하고 곱셈 구조를 깨뜨린다. n은 2048비트 이상으로 잡고, 소수는 암호학적 난수 생성기로 만든다. 직접 구현하지 않고 검증된 라이브러리를 쓴다.</p>
 <p>공개키 연산은 대칭 암호보다 훨씬 느리다. 그래서 실제 시스템은 공개키 기법으로 짧은 대칭 키만 주고받거나 합의하고, 자료는 그 키의 대칭 암호로 보호한다(<strong>하이브리드 암호</strong>). 9주차의 TLS가 이 구조다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>p = 61, q = 53 이면 n = 3233, φ(n) = 60×52 = 3120 이다. e = 17 은 3120과 서로소이고, 6주차에서 구한 대로 d = 2753 이다.</li>
 <li>m = 65 의 암호문은 65^17 mod 3233 = 2790, 복호화는 2790^2753 mod 3233 = 65 다.</li>
 <li>65의 서명은 65^2753 mod 3233 = 588 이고, 588^17 mod 3233 = 65 로 검증된다. 서명값이 589면 검증에 실패한다.</li>
 <li>한계 세 가지: (가) 후보 1, 2, 3의 암호문은 1, 1752, 1211 이어서 가로챈 1752는 곧바로 "2"로 읽힌다. (나) 2790 × 2^17 mod 3233 = 3017 을 복호화하면 130 = 2×65 다. (다) 3233은 3, 5, 7, … 순서로 26번째 나눗셈(53)에서 인수분해되고 d = 2753 이 복원된다.</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-rsa의-구조">이론 1교시 · RSA의 구조</a></li><li><a href="#이론-2교시-교과서-rsa가-부족한-이유">이론 2교시 · 교과서 RSA가 부족한 이유</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="정수론 기초">← 6주차</a><a href="../week08/session1_theory.html" title="디피-헬먼 키 교환">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

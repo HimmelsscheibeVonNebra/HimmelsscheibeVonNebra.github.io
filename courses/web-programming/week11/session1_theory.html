@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · SPA 라우팅과 빌드 도구 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · SPA 라우팅과 빌드 도구 · 웹·모바일 프로그래밍</title>
+  <meta name="description" content="웹·모바일 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EWP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · SPA 라우팅과 빌드 도구</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — WHATWG HTML 표준의 History API, ECMAScript 모듈. 번들러와 패키지 관리자의 공통 개념(특정 도구의 설정은 다루지 않는다)</p>
-<p>이번 주에 푸는 문제: 화면을 자바스크립트로 바꾸는 앱에서 뒤로 가기와 주소 공유가 되게 하려면, 그리고 파일 수십 개로 나눈 코드를 브라우저에 효율적으로 보내려면?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="주소 — /shows/42/seats/A7 · 라우터 — /shows/:id/seats/:seat · 화면 — 좌석(id 42, seat A7)"><figcaption>단일 페이지 앱은 서버에 새 문서를 요청하지 않고 주소의 경로를 패턴에 맞춰 보여 줄 화면과 파라미터를 정합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>History API로 페이지를 새로 받지 않고 주소와 화면을 함께 바꾼다.</li>
-<li>경로를 라우트 패턴에 맞춰 화면과 파라미터를 구한다.</li>
-<li>모듈 의존 그래프에서 번들에 들어갈 모듈과 순서를 정하고, 번들러가 하는 일을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 클라이언트 라우팅</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">WP</span><span>웹·모바일 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>SPA 라우팅과 빌드 도구</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>웹은 어떻게 동작하는가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTML의 의미 구조와 접근성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CSS 캐스케이드와 박스 모델</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>배치와 반응형 디자인</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>자바스크립트 언어의 핵심</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>DOM과 이벤트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>비동기 자바스크립트</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>폼 검증과 클라이언트 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>컴포넌트와 선언적 렌더링</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>SPA 라우팅과 빌드 도구</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>클라이언트에서 보는 웹 보안</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>모바일 앱 모델과 생명주기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인과 서비스 워커</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="컴포넌트와 선언적 렌더링">← 10주차</a><a href="../week12/session1_theory.html" title="클라이언트에서 보는 웹 보안">12주차 →</a></nav>
+    </div>
+    <h1>SPA 라우팅과 빌드 도구</h1>
+    <div class="lead"><p><strong>범위</strong> — WHATWG HTML 표준의 History API, ECMAScript 모듈. 번들러와 패키지 관리자의 공통 개념(특정 도구의 설정은 다루지 않는다)</p><p>이번 주에 푸는 문제: 화면을 자바스크립트로 바꾸는 앱에서 뒤로 가기와 주소 공유가 되게 하려면, 그리고 파일 수십 개로 나눈 코드를 브라우저에 효율적으로 보내려면?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>History API로 페이지를 새로 받지 않고 주소와 화면을 함께 바꾼다.</li>
+        <li>경로를 라우트 패턴에 맞춰 화면과 파라미터를 구한다.</li>
+        <li>모듈 의존 그래프에서 번들에 들어갈 모듈과 순서를 정하고, 번들러가 하는 일을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="주소 — /shows/42/seats/A7 → 라우터 — /shows/:id/seats/:seat → 화면 — 좌석(id 42, seat A7)" loading="lazy">
+      <figcaption>단일 페이지 앱은 서버에 새 문서를 요청하지 않고 주소의 경로를 패턴에 맞춰 보여 줄 화면과 파라미터를 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SPA 라우팅과 빌드 도구" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-클라이언트-라우팅">이론 1교시 · 클라이언트 라우팅</h2>
 <p>전통적인 사이트는 링크를 누를 때마다 서버에서 새 HTML을 받는다. <strong>단일 페이지 앱</strong>(SPA)은 HTML을 한 번만 받고, 그 뒤로는 자바스크립트가 데이터를 <code>fetch</code> 로 받아 화면을 바꾼다. 전환이 빠르고 상태가 유지되지만, 그대로 두면 주소가 바뀌지 않아 뒤로 가기, 새로 고침, 링크 공유가 망가진다. 클라이언트 <strong>라우터</strong>가 주소와 화면을 다시 묶어 준다.</p>
 <pre><code class="language-js">function navigate(path) {
   history.pushState(null, &quot;&quot;, path);     // 주소와 방문 기록만 바꾼다. 서버 요청은 없다
@@ -40,7 +89,7 @@ function render() {
 </code></pre>
 <p><code>pushState</code> 는 방문 기록에 항목을 하나 더하고 주소창을 바꾸지만 <code>popstate</code> 이벤트를 일으키지 않으므로 직접 다시 그린다. 뒤로 간 상태에서 새 주소로 이동하면 "앞으로" 항목들은 버려진다. 라우터는 <code>/shows/:id</code> 같은 패턴의 목록을 가지고, 경로를 <code>/</code> 로 나눈 조각을 패턴의 조각과 비교한다. <code>:id</code> 는 어떤 값이든 받아 파라미터가 된다. <code>/shows/new</code> 와 <code>/shows/:id</code> 처럼 둘 다 맞을 수 있으면 고정 조각이 많은 쪽을 먼저 본다. 어느 것에도 맞지 않으면 "찾을 수 없음" 화면을 보인다.</p>
 <p>주의할 점이 둘 있다. 첫째, 사용자가 <code>/shows/42</code> 에서 새로 고침하면 브라우저는 그 경로를 <strong>서버에</strong> 요청한다. 서버가 앱의 모든 경로에 같은 <code>index.html</code> 을 돌려주도록 설정되어 있어야 한다. 그럴 수 없는 정적 호스팅에서는 <code>#/shows/42</code> 처럼 프래그먼트를 쓰는 해시 라우팅을 쓴다. 프래그먼트는 서버로 가지 않기 때문이다(1주차). 둘째, 화면이 바뀌어도 문서가 새로 열리지 않으므로 낭독기 사용자는 바뀐 줄 모른다. 화면을 바꾼 뒤 <code>document.title</code> 을 고치고 새 화면의 제목으로 초점을 옮긴다.</p>
-<h2>이론 2교시 · 모듈 그래프와 번들링</h2>
+<h2 id="이론-2교시-모듈-그래프와-번들링">이론 2교시 · 모듈 그래프와 번들링</h2>
 <p>5주차의 모듈은 브라우저가 그대로 실행할 수 있다. 하지만 파일이 수십, 수백 개가 되면 브라우저가 <code>import</code> 를 따라가며 하나씩 받는 데 시간이 걸리고, 설치한 외부 패키지는 브라우저가 이름만으로 찾지 못한다. <strong>빌드 도구</strong>가 배포 전에 이 일을 대신한다.</p>
 <ul>
 <li><strong>번들링</strong> — 진입 모듈에서 시작해 <code>import</code> 를 따라가며 의존 그래프를 만들고, 닿는 모듈을 묶어 파일 몇 개로 만든다. 모듈은 자신이 의존하는 모듈이 먼저 준비된 뒤에 실행되어야 하므로 그래프를 깊이 우선으로 돌아 의존하는 쪽을 뒤에 둔다.</li>
@@ -51,14 +100,33 @@ function render() {
 </ul>
 <p>개발 중에는 빌드 도구의 개발 서버가 파일이 바뀔 때마다 브라우저를 갱신하고, 소스 맵이 묶인 코드의 오류 위치를 원래 파일의 줄로 되돌려 보여 준다. 외부 패키지는 패키지 관리자가 <code>package.json</code> 에 적힌 이름과 버전 범위대로 내려받는다. 패키지를 하나 더할 때마다 그것이 의존하는 패키지들까지 번들에 들어가므로 번들 크기를 확인하는 습관을 들인다.</p>
 <p>lab.py의 라우터 모형은 쿼리 문자열과 끝의 <code>/</code> 를 떼고 조각 수가 같은 패턴만 비교한다. 번들러 모형은 모듈 단위로만 넣고 빼며(트리 셰이킹 없음), 크기는 정해 둔 값이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>라우트 7개에서 <code>/shows/new</code> 는 <code>/shows/new</code>, <code>/shows/42</code> 는 <code>/shows/:id</code>(id 42), <code>/shows/42/seats/A7</code> 은 <code>/shows/:id/seats/:seat</code>(id 42, seat A7), <code>/shows/42?tab=cast</code> 는 <code>/shows/:id</code>, <code>/login</code> 은 <code>*</code> 에 맞는다.</li>
 <li><code>/</code> 에서 <code>/shows</code>, <code>/shows/42</code>, <code>/shows/42/seats/A7</code> 로 차례로 이동한 뒤 뒤로 두 번 가면 <code>/shows/42</code>, <code>/shows</code> 다. 거기서 <code>/about</code> 으로 이동하면 기록은 <code>/</code>, <code>/shows</code>, <code>/about</code> 이 되고 앞으로 갈 항목이 없다.</li>
 <li><code>main.js</code> 에서 시작한 번들 순서는 <code>util/http.js</code>, <code>api.js</code>, <code>util/format.js</code>, <code>views/list.js</code>, <code>views/detail.js</code>, <code>router.js</code>, <code>main.js</code> 다. 7개, 18kB다.</li>
 <li>40kB인 <code>legacy/old-chart.js</code> 는 진입점에서 닿지 않아 빠진다. <code>util/http.js</code> 가 <code>api.js</code> 를 <code>import</code> 하게 만들면 <code>api.js → util/http.js → api.js</code> 순환이 보고된다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-클라이언트-라우팅">이론 1교시 · 클라이언트 라우팅</a></li><li><a href="#이론-2교시-모듈-그래프와-번들링">이론 2교시 · 모듈 그래프와 번들링</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="컴포넌트와 선언적 렌더링">← 10주차</a><a href="../week12/session1_theory.html" title="클라이언트에서 보는 웹 보안">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    웹·모바일 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

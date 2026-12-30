@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 프로세스와 상태 전이 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 프로세스와 상태 전이 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 프로세스와 상태 전이</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 프로세스, PCB, 상태 전이, fork·exec·wait</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="사건 — A: io_wait · 상태 기계 — RUNNING → BLOCKED · CPU — 준비 큐의 B 를 dispatch"><figcaption>사건 하나가 프로세스의 상태를 바꾸고, 비어 있는 CPU 는 준비 상태의 다른 프로세스가 받습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>프로그램과 프로세스를 구분하고 PCB 에 들어가는 정보를 나열한다.</li>
-<li>다섯 상태 모형에서 허용되는 전이와 그 원인이 되는 사건을 설명한다.</li>
-<li><code>fork</code>, <code>exec</code>, <code>wait</code>, <code>exit</code> 가 프로세스의 일생에서 맡는 역할을 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 프로세스와 PCB</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>프로세스와 상태 전이</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="운영체제의 역할과 시스템 콜">← 1주차</a><a href="../week03/session1_theory.html" title="스레드와 문맥 교환">3주차 →</a></nav>
+    </div>
+    <h1>프로세스와 상태 전이</h1>
+    <div class="lead"><p><strong>범위</strong> — 프로세스, PCB, 상태 전이, fork·exec·wait</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>프로그램과 프로세스를 구분하고 PCB 에 들어가는 정보를 나열한다.</li>
+        <li>다섯 상태 모형에서 허용되는 전이와 그 원인이 되는 사건을 설명한다.</li>
+        <li><code>fork</code>, <code>exec</code>, <code>wait</code>, <code>exit</code> 가 프로세스의 일생에서 맡는 역할을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="사건 — A: io_wait → 상태 기계 — RUNNING → BLOCKED → CPU — 준비 큐의 B 를 dispatch" loading="lazy">
+      <figcaption>사건 하나가 프로세스의 상태를 바꾸고, 비어 있는 CPU 는 준비 상태의 다른 프로세스가 받습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 프로세스와 상태 전이" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-프로세스와-pcb">이론 1교시 · 프로세스와 PCB</h2>
 <p>프로그램은 디스크에 놓인 실행 파일이고, <strong>프로세스</strong>는 그 프로그램을 실행하고 있는 하나의 실체다. 같은 프로그램을 두 번 실행하면 프로세스는 둘이다. 프로세스는 주소 공간(코드, 데이터, 힙, 스택), CPU 레지스터 값, 열린 파일 같은 자원으로 이루어진다.</p>
 <p>커널은 프로세스마다 <strong>프로세스 제어 블록(PCB)</strong> 을 둔다. 여기에 프로세스 번호, 현재 상태, 저장된 레지스터, 주소 공간 정보, 열린 파일 표, 부모 프로세스, 스케줄링 정보가 들어간다. 프로세스가 CPU 를 내놓을 때 레지스터를 PCB 에 저장하고, 다시 받을 때 복원하므로 프로세스는 자신이 멈췄다는 사실을 모른다.</p>
 <p>프로세스의 상태는 보통 다섯으로 나눈다.</p>
@@ -65,7 +115,7 @@
 </tbody>
 </table></div>
 <p>표에 없는 전이는 일어나지 않는다. BLOCKED 에서 곧바로 RUNNING 이 될 수 없고, 입출력이 끝나면 먼저 READY 로 가서 차례를 기다린다. CPU 가 하나이면 RUNNING 상태는 동시에 하나뿐이다.</p>
-<h2>이론 2교시 · 생성과 종료</h2>
+<h2 id="이론-2교시-생성과-종료">이론 2교시 · 생성과 종료</h2>
 <p>유닉스 계열에서 프로세스는 <code>fork</code> 로 만든다. <code>fork</code> 는 부르는 프로세스를 복제하고, 부모에게는 자식의 번호를, 자식에게는 0을 돌려준다. 자식은 흔히 <code>exec</code> 로 자신의 주소 공간을 새 프로그램으로 바꾼다. 번호와 열린 파일은 <code>exec</code> 뒤에도 유지된다. 셸이 명령을 실행하면서 입출력 방향을 바꿀 수 있는 것은 <code>fork</code> 와 <code>exec</code> 사이에 자식의 열린 파일을 조정할 틈이 있기 때문이다.</p>
 <pre><code class="language-c">pid_t pid = fork();
 if (pid == 0) { execlp(&quot;ls&quot;, &quot;ls&quot;, (char *)0); _exit(127); }  /* 자식 */
@@ -73,14 +123,33 @@ int status; waitpid(pid, &amp;status, 0);                          /* 부모 */
 </code></pre>
 <p>프로세스가 <code>exit</code> 하면 주소 공간과 열린 파일은 바로 정리되지만, 종료 상태를 담은 PCB 는 부모가 <code>wait</code> 로 거둘 때까지 남는다. 이 상태를 <strong>좀비</strong>라고 한다. 부모가 먼저 끝난 자식은 <strong>고아</strong>가 되어 다른 프로세스(전통적으로 1번 프로세스)가 대신 거둔다. 실습 모형은 TERMINATED 하나로 묶어 좀비 단계를 생략했고, 과제에서 직접 추가한다.</p>
 <p><code>fork</code> 와 <code>wait</code> 의 사용법은 시스템 프로그래밍의 "프로세스 생성과 실행" 주차에서, 커널 안에서 복제가 일어나는 과정은 Linux 0.11 소스 분석의 "fork()와 프로세스 생성", "종료와 대기" 회차에서 볼 수 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>A 가 RUNNING 일 때 <code>B dispatch</code> 는 거부된다(4번 사건). 표에는 있는 전이지만 CPU 가 비어 있지 않다.</li>
 <li>A 가 BLOCKED 일 때 <code>A dispatch</code> 는 거부된다(7번 사건). <code>(BLOCKED, dispatch)</code> 는 표에 없다.</li>
 <li>사건 13개를 모두 넣으면 A 의 이력은 NEW → READY → RUNNING → BLOCKED → READY → RUNNING → TERMINATED 이다.</li>
 <li>받아들여진 dispatch 는 4회이고, 마지막에 두 프로세스 모두 TERMINATED 다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프로세스와-pcb">이론 1교시 · 프로세스와 PCB</a></li><li><a href="#이론-2교시-생성과-종료">이론 2교시 · 생성과 종료</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="운영체제의 역할과 시스템 콜">← 1주차</a><a href="../week03/session1_theory.html" title="스레드와 문맥 교환">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

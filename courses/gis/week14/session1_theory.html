@@ -1,30 +1,80 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 공간 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 공간 분석 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 공간 분석</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 군집, 접근성, 적합도 분석, 공간 자기상관 · <code>ST_ClusterDBSCAN</code>, <code>ST_ClusterKMeans</code>, <code>ST_ClusterWithin</code>, 모런 I</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="격자 — 4×4 칸, 왼쪽 절반만 1 · 통계 — 이웃 칸끼리 편차의 곱 · 모런 I — 0.667 (바둑판은 −1)"><figcaption>공간 분석은 가까운 것끼리 닮았는지를 숫자로 재고, 모인 곳과 비어 있는 곳을 찾아 판단의 근거로 삼습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>공간 자기상관의 뜻을 설명하고 작은 격자에서 모런 I를 계산한다.</li>
-<li>DBSCAN의 매개변수가 군집과 잡음을 어떻게 바꾸는지 추적한다.</li>
-<li>접근성과 서비스 공백을 재는 방법을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 공간 자기상관</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>공간 분석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="지도 제작과 웹 지도">← 13주차</a><a href="../week15/session1_theory.html" title="프로젝트: 신규 지점 입지 선정">15주차 →</a></nav>
+    </div>
+    <h1>공간 분석</h1>
+    <div class="lead"><p><strong>범위</strong> — 군집, 접근성, 적합도 분석, 공간 자기상관 · <code>ST_ClusterDBSCAN</code>, <code>ST_ClusterKMeans</code>, <code>ST_ClusterWithin</code>, 모런 I</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>공간 자기상관의 뜻을 설명하고 작은 격자에서 모런 I를 계산한다.</li>
+        <li>DBSCAN의 매개변수가 군집과 잡음을 어떻게 바꾸는지 추적한다.</li>
+        <li>접근성과 서비스 공백을 재는 방법을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="격자 — 4×4 칸, 왼쪽 절반만 1 → 통계 — 이웃 칸끼리 편차의 곱 → 모런 I — 0.667 (바둑판은 −1)" loading="lazy">
+      <figcaption>공간 분석은 가까운 것끼리 닮았는지를 숫자로 재고, 모인 곳과 비어 있는 곳을 찾아 판단의 근거로 삼습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공간 분석" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-공간-자기상관">이론 1교시 · 공간 자기상관</h2>
 <p>가까운 곳끼리 값이 닮는 경향을 공간 자기상관이라고 한다. 역이 많은 칸 옆에 역이 많은 칸이 있으면 양의 자기상관, 높은 칸과 낮은 칸이 번갈아 놓이면 음의 자기상관이다. 모런 I는 이를 숫자 하나로 잰다. 칸 i의 값을 x_i, 평균을 x̄, 칸 i와 j가 이웃이면 1이고 아니면 0인 가중치를 w_ij, 칸의 수를 n, 가중치의 합을 W라 하면</p>
 <pre><code>I = (n / W) · Σ_i Σ_j w_ij (x_i − x̄)(x_j − x̄) / Σ_i (x_i − x̄)²
 </code></pre>
 <p>이웃한 두 칸이 모두 평균보다 높거나 모두 낮으면 곱이 양수이고, 하나는 높고 하나는 낮으면 음수다. 그래서 I가 양수이면 비슷한 값끼리 모여 있고, 음수이면 엇갈려 있으며, 값이 무작위로 놓였을 때의 기댓값은 −1/(n − 1)로 0에 가깝다. 이웃을 어떻게 정하느냐(변을 맞댄 칸만인가, 모서리를 맞댄 칸도인가, 일정 거리 안인가)에 따라 값이 달라지므로 정의를 함께 적는다. 자료가 격자로 집계된 것이면 12주에서 본 대로 칸의 크기도 결과에 영향을 준다.</p>
-<h2>이론 2교시 · 군집, 접근성, 적합도</h2>
+<h2 id="이론-2교시-군집-접근성-적합도">이론 2교시 · 군집, 접근성, 적합도</h2>
 <p>군집 분석은 점들이 모인 무리를 찾는다. DBSCAN은 밀도로 무리를 정한다. 반지름 <code>eps</code> 안에 자신을 포함해 <code>minpoints</code>개 이상의 점이 있으면 핵심 점이고, 핵심 점끼리 <code>eps</code> 안에 있으면 같은 군집으로 잇는다. 핵심 점은 아니지만 핵심 점의 <code>eps</code> 안에 있는 점은 그 군집의 경계 점이 되고, 어디에도 들지 못한 점은 잡음이다. 군집의 수를 미리 정하지 않아도 되고 모양이 길쭉해도 찾는다. K-평균은 반대로 군집의 수 k를 정해 주면 모든 점을 가장 가까운 중심에 배정한다. 잡음이 없고 덩어리가 둥글게 나뉜다.</p>
 <pre><code class="language-sql">SELECT name,
        ST_ClusterDBSCAN(geom, eps := 1000, minpoints := 5) OVER () AS dbscan_id,   -- 잡음은 NULL
@@ -33,14 +83,33 @@ FROM station_5179;        -- eps 를 미터로 주려고 5179 로 옮긴 테이�
 </code></pre>
 <p>접근성은 "가장 가까운 시설까지 얼마나 먼가"로 잰다. 역마다 가장 가까운 지점까지의 거리를 7주의 최근접 조인으로 구하고, 기준(예: 3 km)보다 먼 곳을 서비스 공백으로 본다. 적합도 분석은 여러 기준을 0~1로 맞춘 뒤 가중치를 곱해 더하는 가중 중첩이며, 15주 프로젝트에서 쓴다.</p>
 <p><code>lab.py</code>의 격자와 점은 계산을 손으로 따라갈 수 있게 만든 가상의 자료다. 모런 I의 유의성 검정은 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>4×4 격자에서 변을 맞댄 이웃 쌍은 가로 12개, 세로 12개로 24개이고, 양방향으로 세면 W = 48이다.</li>
 <li>왼쪽 두 열이 1, 오른쪽 두 열이 0이면 편차는 ±0.5다. 같은 쪽 이웃 20쌍은 +0.25, 경계를 넘는 4쌍은 −0.25이므로 Σ = 2 × (20 − 4) × 0.25 = 8, 분모는 16 × 0.25 = 4, I = (16/48) × (8/4) = 0.6667이다.</li>
 <li>바둑판 무늬는 모든 이웃 쌍의 곱이 −0.25이므로 I = (16/48) × (−12/4) = −1이다. 가운데 네 칸만 3인 격자는 0.3333, 흩어 놓은 격자는 −0.4667이다. 무작위일 때의 기댓값은 −1/15 ≈ −0.0667이다.</li>
 <li>점 11개에 <code>eps</code> 1.5, <code>minpoints</code> 3인 DBSCAN을 적용하면 군집 2개(5개와 4개)와 잡음 2개가 나온다. (3.4, 2.8)은 <code>eps</code> 안에 자신과 (2.5, 2.2) 둘뿐이라 핵심 점이 아니지만, 핵심 점 (2.5, 2.2)에서 1.5 안에 있어 경계 점으로 군집 0에 든다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-공간-자기상관">이론 1교시 · 공간 자기상관</a></li><li><a href="#이론-2교시-군집-접근성-적합도">이론 2교시 · 군집, 접근성, 적합도</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="지도 제작과 웹 지도">← 13주차</a><a href="../week15/session1_theory.html" title="프로젝트: 신규 지점 입지 선정">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

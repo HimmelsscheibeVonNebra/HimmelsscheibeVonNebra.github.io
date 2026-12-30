@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 클록, 타이머, PWM · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>클록, 타이머, PWM</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="GPIO 입력과 디바운싱">← 5주차</a><a href="../week07/session1_theory.html" title="인터럽트, 벡터 테이블, NVIC">7주차 →</a></nav>
+    </div>
+    <h1>클록, 타이머, PWM</h1>
+    <div class="lead"><p><strong>범위</strong> — 클록 원과 클록 트리, 타이머의 분주기·카운터·재적재, 주기 인터럽트, 출력 비교와 PWM, SysTick</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>클록 원의 종류와 클록 트리의 역할을 설명한다.</li>
+        <li>목표 주파수에서 분주기 값과 재적재 값을 계산하고 실제 주파수의 오차를 구한다.</li>
+        <li>PWM 의 듀티와 분해능을 비교 값과 재적재 값으로 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="클록 — 48 MHz, 목표 1 kHz → 설정 — PSC 0, ARR 47999 → PWM — CCR 12000 이면 듀티 25 %" loading="lazy">
+      <figcaption>타이머는 클록을 세는 카운터이고, 분주기와 재적재 값이 주기를, 비교 값이 PWM 의 듀티를 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 클록, 타이머, PWM" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-클록과-타이머">이론 1교시 · 클록과 타이머</h2>
+<p>MCU 의 모든 동작은 클록에 맞춰 일어난다. 클록 원은 칩 안의 RC 발진기와 바깥의 수정 발진자(crystal)가 대표적이다. 내부 RC 는 부품이 필요 없고 빨리 켜지지만 주파수가 온도와 전압에 따라 흔들린다. 수정은 정확하지만 부품과 기동 시간이 든다. PLL 은 원래 클록을 곱해 더 높은 주파수를 만든다. 이렇게 만든 클록이 분주기를 거쳐 코어와 각 주변 장치로 나뉘어 가는 구조가 클록 트리다. 쓰지 않는 주변 장치는 클록을 꺼 전류를 아끼므로, 주변 장치를 쓰기 전에 그 장치의 클록을 켜는 것이 초기화의 첫 단계다.</p>
+<p>타이머는 클록을 세는 카운터다. 분주기(PSC)가 입력 클록을 PSC + 1 로 나누고, 카운터(CNT)가 0 부터 재적재 값(ARR)까지 센 뒤 0 으로 돌아가며 갱신 사건을 낸다. 한 주기에 ARR + 1 번 세므로 갱신 주파수는 다음과 같다.</p>
+<p>f = f_clk / ((PSC + 1) × (ARR + 1))</p>
+<p>카운터가 16비트이면 ARR 은 65535 까지다. 원하는 주기에 필요한 클록 수가 그보다 많으면 분주기를 키운다. 분주기를 필요 이상으로 키우면 카운터 한 칸이 길어져 시간 분해능이 나빠진다. 나눗셈이 정수로 떨어지지 않으면 실제 주파수는 목표에서 조금 벗어난다.</p>
+<pre><code class="language-c">TIM1-&gt;PSC = 0;                       /* 분주 없음: 카운터 클록 48 MHz */
+TIM1-&gt;ARR = 47999;                   /* 48000 클록마다 갱신 → 1 kHz */
+TIM1-&gt;CCR1 = 12000;                  /* 비교 값: 듀티 25 % */
+TIM1-&gt;CR |= TIM_CR_EN;               /* 카운터 시작 */
+
+SysTick_Config(SystemCoreClock / 1000);     /* CMSIS: 코어의 SysTick 으로 1 ms 인터럽트 */
+</code></pre>
+<p><code>TIM1</code> 과 레지스터 이름은 교육용 MCU 의 가상 타이머다. PSC, ARR, CCR 에 해당하는 레지스터는 대부분의 MCU 타이머에 있지만 이름은 제조사마다 다르다. SysTick 은 Cortex-M 코어에 들어 있는 24비트 다운 카운터로, 주기 인터럽트를 만드는 데 쓴다.</p>
+<h2 id="이론-2교시-출력-비교와-pwm">이론 2교시 · 출력 비교와 PWM</h2>
+<p>타이머에는 비교 레지스터(CCR)가 있어 카운터가 그 값에 닿을 때 핀을 바꾸거나 인터럽트를 낸다. PWM 은 이것으로 만든다. 카운터가 CCR 보다 작은 동안 출력을 1 로, 그 뒤에는 0 으로 두면 주기는 ARR 이, 1 인 구간의 길이는 CCR 이 정한다.</p>
+<p>듀티 = CCR / (ARR + 1)</p>
+<p>PWM 은 디지털 핀으로 평균 전력을 조절하는 방법이다. LED 의 밝기, 모터의 속도, 히터의 출력을 듀티로 정한다. 서보 모터처럼 펄스 폭 자체가 명령인 장치도 있다. 낼 수 있는 듀티의 가짓수(분해능)는 ARR + 1 단계다. 클록이 정해져 있으면 PWM 주파수를 높일수록 ARR 이 작아져 분해능이 떨어진다. 48 MHz 에서 1 kHz PWM 은 48000 단계지만 20 kHz 는 2400 단계다.</p>
+<p>입력 쪽에는 입력 캡처가 있다. 핀의 에지가 올 때 카운터 값을 저장하므로 두 에지 사이의 값 차이로 주기나 펄스 폭을 잰다. 실습 모형은 PSC 와 ARR 을 계산하고 작은 카운터의 파형만 그린다. 실제 타이머의 여러 카운트 방향, 갱신 시점에 맞춰 레지스터를 바꾸는 예비 적재(preload) 기능은 다루지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>48 MHz 에서 1 kHz 를 만들려면 한 주기에 48000 클록이 필요하다. 16비트에 들어가므로 PSC = 0, ARR = 47999 이고 오차는 없다. 듀티 25 % 의 비교 값은 CCR = 12000, 1 인 구간은 250 us 다.</li>
+<li>50 Hz 는 960000 클록이 필요해 16비트를 넘는다. PSC = 14(15 분주), ARR = 63999 로 정확히 50 Hz 가 된다. 카운터 한 칸은 0.3125 us 이고 1.5 ms 펄스의 비교 값은 CCR = 4800 이다.</li>
+<li>1 Hz 는 PSC = 732, ARR = 65483 이다. 733 × 65484 가 48000000 과 정확히 같지 않아 실제 주파수는 1.000005 Hz, 오차는 4.75 ppm 이다.</li>
+<li>ARR = 9, CCR = 3 이면 한 주기의 파형은 <code>HHHLLLLLLL</code> 이고 듀티는 30 % 다. 이 타이머가 낼 수 있는 듀티는 10 % 간격뿐이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-클록과-타이머">이론 1교시 · 클록과 타이머</a></li><li><a href="#이론-2교시-출력-비교와-pwm">이론 2교시 · 출력 비교와 PWM</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="GPIO 입력과 디바운싱">← 5주차</a><a href="../week07/session1_theory.html" title="인터럽트, 벡터 테이블, NVIC">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

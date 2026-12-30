@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 힙과 우선순위 큐 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 힙과 우선순위 큐 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 힙과 우선순위 큐</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Horowitz 5장(히프), 7장(히프 정렬) · 천인국 9장</p>
-<p><strong>이번 주의 질문</strong> — 가장 급한 것 하나만 빨리 꺼내면 될 때, 전체를 정렬해 둘 필요가 있는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="삽입 순서 — 5, 3, 8, 1 · 힙 배열 — [1, 3, 8, 5] · 최솟값 꺼낸 뒤 — [3, 5, 8]"><figcaption>힙은 완전 이진 트리를 배열에 담고, 부모가 자식보다 작다는 규칙만 지켜 최솟값을 빨리 꺼냅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>우선순위 큐를 여러 구조로 만들 때의 비용을 비교한다.</li>
-<li>배열로 만든 최소 힙에서 삽입과 삭제 뒤의 배열 상태를 추적한다.</li>
-<li>힙을 한 번에 만드는 방법과 힙 정렬을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 우선순위 큐와 힙의 삽입</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>힙과 우선순위 큐</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="균형 트리와 B+ 트리">← 10주차</a><a href="../week12/session1_theory.html" title="해싱">12주차 →</a></nav>
+    </div>
+    <h1>힙과 우선순위 큐</h1>
+    <div class="lead"><p><strong>범위</strong> — Horowitz 5장(히프), 7장(히프 정렬) · 천인국 9장</p><p><strong>이번 주의 질문</strong> — 가장 급한 것 하나만 빨리 꺼내면 될 때, 전체를 정렬해 둘 필요가 있는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>우선순위 큐를 여러 구조로 만들 때의 비용을 비교한다.</li>
+        <li>배열로 만든 최소 힙에서 삽입과 삭제 뒤의 배열 상태를 추적한다.</li>
+        <li>힙을 한 번에 만드는 방법과 힙 정렬을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="삽입 순서 — 5, 3, 8, 1 → 힙 배열 — [1, 3, 8, 5] → 최솟값 꺼낸 뒤 — [3, 5, 8]" loading="lazy">
+      <figcaption>힙은 완전 이진 트리를 배열에 담고, 부모가 자식보다 작다는 규칙만 지켜 최솟값을 빨리 꺼냅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 힙과 우선순위 큐" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-우선순위-큐와-힙의-삽입">이론 1교시 · 우선순위 큐와 힙의 삽입</h2>
 <p>우선순위 큐는 넣은 순서가 아니라 우선순위가 가장 높은 것을 먼저 꺼내는 큐다. 여기서는 값이 작을수록 급하다고 본다. 만드는 방법에 따라 비용이 다르다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -61,19 +110,38 @@
     i = (i - 1) / 2;
 }
 </code></pre>
-<h2>이론 2교시 · 삭제, 힙 만들기, 힙 정렬</h2>
+<h2 id="이론-2교시-삭제-힙-만들기-힙-정렬">이론 2교시 · 삭제, 힙 만들기, 힙 정렬</h2>
 <p>최솟값을 꺼낼 때는 루트를 빼고 마지막 원소를 루트 자리로 올린 뒤 아래로 내린다. 두 자식 중 더 작은 쪽과 비교해, 자기가 더 크면 바꾸고 계속 내려간다. 더 작은 자식을 골라야 올라온 자식이 다른 자식보다도 작아서 규칙이 유지된다. 자식이 하나뿐인 경우를 따로 처리해야 한다.</p>
 <p>배열 전체를 힙으로 만드는 방법은 두 가지다. 하나씩 삽입하면 최악 O(n log n)이다. 마지막 부모 노드부터 거꾸로 "아래로 내리기"를 하면 O(n)이다. 노드의 절반은 잎이어서 할 일이 없고, 많이 내려가야 하는 노드는 위쪽의 소수뿐이기 때문이다.</p>
 <p>힙에서 최솟값을 n번 꺼내면 오름차순이 된다. 이것이 힙 정렬이고 O(n log n)이다. 상위 k개 찾기에도 힙을 쓴다. 크기 k인 최소 힙을 유지하면서 새 값을 넣고, k개를 넘으면 가장 작은 것을 꺼낸다. 끝나면 힙에 가장 큰 k개가 남고 루트는 그중 가장 작은 값이다. 전체를 정렬하지 않고 O(n log k)에 끝난다.</p>
 <p>우선순위가 같을 때의 순서가 필요하면 (우선순위, 번호) 쌍으로 비교한다. 힙 자체는 같은 값의 순서를 보존하지 않기 때문이다. 실습의 Python 모형은 값을 꺼낼 때 루트와 마지막 원소를 맞바꾼 뒤 끝을 떼어 내는데, 결과는 위 설명과 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>5, 3, 8, 1을 차례로 넣으면 배열은 <code>[5]</code> → <code>[3, 5]</code> → <code>[3, 5, 8]</code> → <code>[1, 3, 8, 5]</code>가 된다. 1은 3번 자리에 들어가 부모 5(1번), 루트 3(0번)과 차례로 바뀐다.</li>
 <li><code>[1, 3, 8, 5]</code>에서 꺼내면 1이 나온다. 5가 루트로 올라온 뒤 더 작은 자식 3과 바뀌어 <code>[3, 5, 8]</code>이 된다.</li>
 <li>(우선순위, 번호)가 (3, 0), (1, 1), (2, 2), (1, 3)인 작업은 (1, 1), (1, 3), (2, 2), (3, 0) 순서로 나온다.</li>
 <li>1,023부터 1까지 내림차순인 입력으로 힙을 만든다. 하나씩 넣으면 비교 8,194번, 한 번에 만들면 2,026번이다. <code>[7, 2, 9, 4, 11, 5, 8]</code>의 상위 3개는 8, 9, 11이고 그때 힙의 루트는 8이다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-우선순위-큐와-힙의-삽입">이론 1교시 · 우선순위 큐와 힙의 삽입</a></li><li><a href="#이론-2교시-삭제-힙-만들기-힙-정렬">이론 2교시 · 삭제, 힙 만들기, 힙 정렬</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="균형 트리와 B+ 트리">← 10주차</a><a href="../week12/session1_theory.html" title="해싱">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

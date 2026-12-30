@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 한 줄의 C가 실행되기까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 한 줄의 C가 실행되기까지 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 한 줄의 C가 실행되기까지</h1>
-<p>이론 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>weeks/week01.pdf</code> 기초 이론(사람의 글에서 실행까지, 번역 일을 나누는 이유), 실험 01.01·01.04·01.07·01.08 · <code>examples/first.c</code>, <code>minicc/__init__.py</code>의 <code>compile_source</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="원문 — return 2 + 3; · 명령열 — const 2; const 3; add; ret · 종료 상태 — echo $? 로 읽는 5"><figcaption>C 한 줄이 토큰, 트리, 명령열을 거쳐 실행 파일의 종료 상태 5가 되는 길을 한 학기 동안 따라갑니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>값을 <strong>돌려주는 것</strong>과 화면에 <strong>인쇄하는 것</strong>의 차이를 종료 상태로 설명한다.</li>
-<li><code>return 2 + 3;</code>이 다섯 단계(<code>tokens</code>, <code>ast</code>, <code>bound</code>, <code>ir</code>, <code>asm</code>)에서 각각 어떤 모양인지 적는다.</li>
-<li>반환값과 셸이 보는 종료 상태가 달라지는 경우를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 돌려주기와 인쇄하기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="렉서: 토큰 경계와 위치">2주차 →</a></nav>
+    </div>
+    <h1>한 줄의 C가 실행되기까지</h1>
+    <div class="lead"><p>이론 · <a href="session2_lab.html">실습 교안</a></p><p><strong>범위</strong> — <code>weeks/week01.pdf</code> 기초 이론(사람의 글에서 실행까지, 번역 일을 나누는 이유), 실험 01.01·01.04·01.07·01.08 · <code>examples/first.c</code>, <code>minicc/__init__.py</code>의 <code>compile_source</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>값을 <strong>돌려주는 것</strong>과 화면에 <strong>인쇄하는 것</strong>의 차이를 종료 상태로 설명한다.</li>
+        <li><code>return 2 + 3;</code>이 다섯 단계(<code>tokens</code>, <code>ast</code>, <code>bound</code>, <code>ir</code>, <code>asm</code>)에서 각각 어떤 모양인지 적는다.</li>
+        <li>반환값과 셸이 보는 종료 상태가 달라지는 경우를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="원문 — return 2 + 3; → 명령열 — const 2; const 3; add; ret → 종료 상태 — echo $? 로 읽는 5" loading="lazy">
+      <figcaption>C 한 줄이 토큰, 트리, 명령열을 거쳐 실행 파일의 종료 상태 5가 되는 길을 한 학기 동안 따라갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 한 줄의 C가 실행되기까지" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-돌려주기와-인쇄하기">이론 1교시 · 돌려주기와 인쇄하기</h2>
 <p>이 과목의 첫 프로그램은 <code>examples/first.c</code>다.</p>
 <pre><code class="language-c">int main(void) {
     return 2 + 3;
@@ -27,7 +77,7 @@
 </code></pre>
 <p>이 프로그램은 화면에 아무것도 쓰지 않는다. <code>main</code>이 돌려준 5는 프로세스의 <strong>종료 상태</strong>가 되고, 셸에서 프로그램을 실행한 직후 <code>echo $?</code>로 읽는다. 화면에 <code>5</code>라는 글자를 찍는 일은 출력 함수가 하는 다른 일이며, MiniC에는 헤더도 라이브러리 함수도 없으므로 한 학기 내내 결과는 종료 상태로 관찰한다.</p>
 <p>종료 상태에는 한계가 있다. Unix의 정상 종료 상태는 0~255이므로 32비트 <code>int</code> 반환값 중 아래 8비트만 남는다. 300을 돌려주면 44가, −1을 돌려주면 255가 보인다. 그래서 음수나 큰 값을 확인하려면 프로그램 안에서 기대값과 비교한 뒤 0 또는 1을 돌려준다. 이 한계는 8주차와 15주차에 다시 쓴다.</p>
-<h2>이론 2교시 · 번역을 다섯 단계로 나누기</h2>
+<h2 id="이론-2교시-번역을-다섯-단계로-나누기">이론 2교시 · 번역을 다섯 단계로 나누기</h2>
 <p>MiniC는 C11의 작은 부분집합을 x86-64 어셈블리로 옮기는 교육용 컴파일러다. 번역은 한 번에 하지 않고 단계마다 다른 질문 하나에 답한다. <code>python3 -m minicc examples/first.c --stage 단계</code>로 각 단계의 출력을 볼 수 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -73,14 +123,33 @@
 </table></div>
 <p>어셈블리 뒤의 일, 곧 기계어로 조립하고 C 런타임과 링크해 실행 파일을 만드는 일은 시스템의 <code>cc</code>가 맡는다. 단계를 나누면 결과가 틀렸을 때 <strong>처음 틀린 단계</strong>를 찾을 수 있다. 오류 메시지도 <code>lex:행:열</code>, <code>parse:행:열</code>, <code>bind:행:열</code>처럼 단계 이름으로 시작한다.</p>
 <p>IR의 <code>const</code>는 임시 값 하나를 스택에 올리고, <code>add</code>는 위의 두 값을 꺼내 합 하나를 올린다. <code>ret</code> 앞에는 값이 정확히 하나 남아 있어야 한다. 트리에서 자식을 먼저 내리고 연산을 나중에 내리면 이 순서가 나온다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>int main(void) { return 2 + 3; }</code>의 토큰은 끝 표시 <code>eof</code>를 빼고 12개다: <code>int main ( void ) { return 2 + 3 ; }</code>.</li>
 <li>명령열 <code>const 2; const 3; add; ret</code>을 실행하면 스택이 <code>[2]</code> → <code>[2, 3]</code> → <code>[5]</code>로 바뀌고 5를 돌려준다. 종료 상태도 5다.</li>
 <li><code>return 2 - 3;</code>의 반환값은 −1이지만 종료 상태는 255다. <code>return 300;</code>은 토큰이 10개이고 종료 상태는 300 − 256 = 44다.</li>
 <li>화면 출력은 세 경우 모두 없다. 값을 "보려면" <code>echo $?</code>가 필요하다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-돌려주기와-인쇄하기">이론 1교시 · 돌려주기와 인쇄하기</a></li><li><a href="#이론-2교시-번역을-다섯-단계로-나누기">이론 2교시 · 번역을 다섯 단계로 나누기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="렉서: 토큰 경계와 위치">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

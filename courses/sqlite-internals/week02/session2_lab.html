@@ -1,45 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · 코드베이스 지도: 공개 API와 8계층 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 코드베이스 지도: 공개 API와 8계층 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · 코드베이스 지도: 공개 API와 8계층</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="코드 읽기 방법론, SQLite 개요, 빌드">← 1주차</a><a href="../week03/session2_lab.html" title="쿼리 하나의 일생">3주차 →</a></nav>
+    </div>
+    <h1>코드베이스 지도: 공개 API와 8계층</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 실습: SQLite varint (src/util.c 의 sqlite3PutVarint / sqlite3GetVarint 모형). 1~9바이트. 앞의 8바이트는 하위 7비트만 쓰고 최상위 비트가 &quot;계속&quot; 표시다. 9번째 바이트는 8비트를 모두 값으로 쓴다. 높은 자리가 먼저 온다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 실습: SQLite varint (src/util.c 의 sqlite3PutVarint / sqlite3GetVarint 모형)</span>
+<span class="ln"># 1~9바이트. 앞의 8바이트는 하위 7비트만 쓰고 최상위 비트가 "계속" 표시다.</span>
+<span class="ln"># 9번째 바이트는 8비트를 모두 값으로 쓴다. 높은 자리가 먼저 온다.</span>
+<span class="ln">VALUES = [0, 1, 127, 128, 256, 16383, 16384, 0x12345678, 2**56 - 1, 2**56, 2**64 - 1]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def put_varint(v):</span>
+<span class="ln">    assert 0 &lt;= v &lt; 2**64</span>
+<span class="ln">    if v &gt;&gt; 56:                      # 9바이트: 마지막 바이트가 하위 8비트 전체</span>
+<span class="ln">        out = [v &amp; 0xFF]</span>
+<span class="ln">        v &gt;&gt;= 8</span>
+<span class="ln">        for _ in range(8):</span>
+<span class="ln">            out.append((v &amp; 0x7F) | 0x80)</span>
+<span class="ln">            v &gt;&gt;= 7</span>
+<span class="ln">        return bytes(reversed(out))</span>
+<span class="ln">    out = [v &amp; 0x7F]                 # 마지막 바이트는 계속 비트가 0</span>
+<span class="ln">    v &gt;&gt;= 7</span>
+<span class="ln">    while v:</span>
+<span class="ln">        out.append((v &amp; 0x7F) | 0x80)</span>
+<span class="ln">        v &gt;&gt;= 7</span>
+<span class="ln">    return bytes(reversed(out))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def get_varint(buf, pos=0):</span>
+<span class="ln">    """(값, 읽은 바이트 수)를 돌려준다."""</span>
+<span class="ln">    v = 0</span>
+<span class="ln">    for i in range(8):</span>
+<span class="ln">        b = buf[pos + i]</span>
+<span class="ln">        v = (v &lt;&lt; 7) | (b &amp; 0x7F)</span>
+<span class="ln">        if b &lt; 0x80:</span>
+<span class="ln">            return v, i + 1</span>
+<span class="ln">    return (v &lt;&lt; 8) | buf[pos + 8], 9</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def varint_len(v):</span>
+<span class="ln">    n = 1</span>
+<span class="ln">    while v &gt;&gt; 7 and n &lt; 9:</span>
+<span class="ln">        v &gt;&gt;= 7</span>
+<span class="ln">        n += 1</span>
+<span class="ln">    return n</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"{'값':&gt;22}  {'길이':&gt;2}  바이트")</span>
+<span class="ln">for v in VALUES:</span>
+<span class="ln">    enc = put_varint(v)</span>
+<span class="ln">    dec, n = get_varint(enc)</span>
+<span class="ln">    print(f"{v:&gt;22}  {len(enc):&gt;4}  {enc.hex(' ')}")</span>
+<span class="ln">    assert (dec, n) == (v, len(enc)) and varint_len(v) == len(enc)</span>
+<span class="ln"> </span>
+<span class="ln"># btreeInt.h 머리 주석의 예</span>
+<span class="ln">assert get_varint(bytes([0x81, 0x00])) == (0x80, 2)</span>
+<span class="ln">assert get_varint(bytes([0x82, 0x00])) == (0x100, 2)</span>
+<span class="ln">assert get_varint(bytes([0x80, 0x7F])) == (0x7F, 2)          # 가장 짧은 꼴이 아니어도 읽힌다</span>
+<span class="ln">assert get_varint(bytes([0x81, 0x91, 0xD1, 0xAC, 0x78])) == (0x12345678, 5)</span>
+<span class="ln">assert get_varint(bytes([0x81, 0x81, 0x81, 0x81, 0x01])) == (0x10204081, 5)</span>
+<span class="ln">assert put_varint(127) == b"\x7f" and put_varint(128) == b"\x81\x00"</span>
+<span class="ln">assert len(put_varint(2**56 - 1)) == 8 and len(put_varint(2**56)) == 9</span>
+<span class="ln">assert put_varint(2**64 - 1) == b"\xff" * 9</span>
+<span class="ln"> </span>
+<span class="ln"># 이어 붙은 varint 두 개: 셀 머리(페이로드 길이, rowid)를 읽는 방식</span>
+<span class="ln">buf = put_varint(300) + put_varint(2)</span>
+<span class="ln">a, n1 = get_varint(buf)</span>
+<span class="ln">b, n2 = get_varint(buf, n1)</span>
+<span class="ln">print("연속 해독:", buf.hex(" "), "-&gt;", (a, b), "길이", (n1, n2))</span>
+<span class="ln">assert (a, b, n1, n2) == (300, 2, 2, 1)</span>
+<span class="ln">print("PASS varint 11개 값 왕복, 경계 127/128 과 2^56 에서 길이 1→2, 8→9")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">                     값  길이  바이트
+                     0     1  00
+                     1     1  01
+                   127     1  7f
+                   128     2  81 00
+                   256     2  82 00
+                 16383     2  ff 7f
+                 16384     3  81 80 00
+             305419896     5  81 91 d1 ac 78
+     72057594037927935     8  ff ff ff ff ff ff ff 7f
+     72057594037927936     9  80 c0 80 80 80 80 80 80 00
+  18446744073709551615     9  ff ff ff ff ff ff ff ff ff
+연속 해독: 82 2c 02 -&gt; (300, 2) 길이 (2, 1)
+PASS varint 11개 값 왕복, 경계 127/128 과 2^56 에서 길이 1→2, 8→9</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>src/util.c</code>에서 <code>sqlite3PutVarint</code>와 <code>sqlite3GetVarint</code>를 찾아 읽는다. 0, 127, 128, 300을 종이에서 varint로 바꾼 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 대조한다. <code>lab.py</code>는 C 코드의 빠른 경로(1·2바이트 특수 처리)를 생략하고 규칙만 옮긴 모형이다. 결과 바이트는 같다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>VALUES</code>에 16383, 16384, 2097151, 2097152를 넣어 길이가 바뀌는 경계를 확인하고, n바이트 varint가 담을 수 있는 가장 큰 값을 n=1~8에 대해 표로 적는다.</li>
 <li><code>80 7f</code>처럼 가장 짧지 않은 꼴을 세 개 더 만들어 <code>get_varint</code>가 어떤 값을 돌려주는지 기록한다. <code>put_varint</code>가 이런 꼴을 만들지 않는 이유를 한 문장으로 적는다.</li>
 <li><code>put_varint(300) + put_varint(2)</code>처럼 varint 세 개(페이로드 길이 1000, rowid 70000, 헤더 길이 3)를 이어 붙이고, <code>get_varint</code>를 세 번 불러 값과 읽은 길이를 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>n바이트(n≤8)의 최댓값은 2^(7n)−1이다. 1바이트 127, 2바이트 16383, 3바이트 2097151이고 8바이트는 2^56−1이다. 9바이트는 앞의 56비트에 마지막 8비트를 더해 64비트 전체를 담는다. <code>81 80 00</code>은 16384다. <code>80 7f</code>는 127로 읽히지만 <code>put_varint</code>는 값이 0인 윗자리 묶음을 적지 않으므로 항상 가장 짧은 꼴만 만든다. 과제 3의 세 varint는 <code>87 68</code>, <code>84 a2 70</code>, <code>03</code>이고 읽은 길이는 2, 3, 1이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>길이 경계 표, 짧지 않은 꼴 세 개의 해독 결과, 과제 3의 바이트열과 해독 기록을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="코드 읽기 방법론, SQLite 개요, 빌드">← 1주차</a><a href="../week03/session2_lab.html" title="쿼리 하나의 일생">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

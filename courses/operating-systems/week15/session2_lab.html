@@ -1,45 +1,224 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 충돌 일관성과 저널링 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 충돌 일관성과 저널링 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 충돌 일관성과 저널링</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>충돌 일관성과 저널링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="파일 시스템 · 배치와 아이노드">← 14주차</a><a href="../week16/session2_lab.html" title="보호·가상 머신과 종합 정리">16주차 →</a></nav>
+    </div>
+    <h1>충돌 일관성과 저널링</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 실습: 충돌 일관성 — 저널 없이 쓸 때와 저널을 재생할 때</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 실습: 충돌 일관성 — 저널 없이 쓸 때와 저널을 재생할 때</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"> </span>
+<span class="ln">OLD = {"bitmap": 0, "inode": None, "data": "쓰레기"}        # 파일에 블록이 없던 상태</span>
+<span class="ln">NEW = {"bitmap": 1, "inode": 5, "data": "hello"}            # 5번 블록을 덧붙인 상태</span>
+<span class="ln">BLOCKS = ["bitmap", "inode", "data"]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fsck(disk):</span>
+<span class="ln">    if (disk["inode"] is not None) != bool(disk["bitmap"]):</span>
+<span class="ln">        return "불일치"                         # 아이노드와 비트맵이 서로 다른 말을 한다</span>
+<span class="ln">    if disk["inode"] is not None and disk["data"] != NEW["data"]:</span>
+<span class="ln">        return "쓰레기 데이터"                  # 메타데이터는 맞지만 내용이 틀리다</span>
+<span class="ln">    return "일관"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def crash_without_journal():</span>
+<span class="ln">    counts = {}</span>
+<span class="ln">    for k in range(len(BLOCKS) + 1):</span>
+<span class="ln">        for written in combinations(BLOCKS, k):             # 충돌 전에 디스크에 닿은 쓰기</span>
+<span class="ln">            disk = {b: (NEW if b in written else OLD)[b] for b in BLOCKS}</span>
+<span class="ln">            verdict = fsck(disk)</span>
+<span class="ln">            counts[verdict] = counts.get(verdict, 0) + 1</span>
+<span class="ln">            print(f"  닿은 쓰기 {','.join(written) or '없음':18} → {verdict}")</span>
+<span class="ln">    return counts</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">JOURNAL_WRITES = (["TxB"] + [("log", b) for b in BLOCKS] + ["TxE"]         # 저널 기록과 커밋</span>
+<span class="ln">                  + [("home", b) for b in BLOCKS] + ["free"])              # 체크포인트와 저널 비우기</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def crash_with_journal(k):                    # 쓰기 k 개가 끝난 뒤 충돌하고 복구한다</span>
+<span class="ln">    disk, journal = dict(OLD), []</span>
+<span class="ln">    for write in JOURNAL_WRITES[:k]:</span>
+<span class="ln">        if write == "free":</span>
+<span class="ln">            journal = []</span>
+<span class="ln">        elif isinstance(write, tuple) and write[0] == "home":</span>
+<span class="ln">            disk[write[1]] = NEW[write[1]]</span>
+<span class="ln">        else:</span>
+<span class="ln">            journal.append(write)</span>
+<span class="ln">    replayed = "TxB" in journal and "TxE" in journal           # 커밋된 트랜잭션만 재생</span>
+<span class="ln">    if replayed:</span>
+<span class="ln">        for _, block in (w for w in journal if isinstance(w, tuple)):</span>
+<span class="ln">            disk[block] = NEW[block]</span>
+<span class="ln">    return disk, replayed</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("저널 없음: 쓰기 3개의 부분 집합 8가지")</span>
+<span class="ln">counts = crash_without_journal()</span>
+<span class="ln">print("  합계:", counts)</span>
+<span class="ln">print("저널 있음: 쓰기 k 개 뒤 충돌 → 복구 결과")</span>
+<span class="ln">outcomes = []</span>
+<span class="ln">for k in range(len(JOURNAL_WRITES) + 1):</span>
+<span class="ln">    disk, replayed = crash_with_journal(k)</span>
+<span class="ln">    outcomes.append("새 상태" if disk == NEW else "옛 상태")</span>
+<span class="ln">    assert disk in (OLD, NEW) and fsck(disk) == "일관"</span>
+<span class="ln">    print(f"  k={k} {'재생' if replayed else '재생 없음':6} → {outcomes[-1]}")</span>
+<span class="ln">assert counts == {"일관": 3, "불일치": 4, "쓰레기 데이터": 1}</span>
+<span class="ln">assert outcomes == ["옛 상태"] * 5 + ["새 상태"] * 5        # 커밋(TxE) 이 경계</span>
+<span class="ln">print("PASS 저널 없음 8가지 중 불일치 4·쓰레기 1, 저널 있음 10가지 모두 옛 상태 아니면 새 상태")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">저널 없음: 쓰기 3개의 부분 집합 8가지
+  닿은 쓰기 없음                 → 일관
+  닿은 쓰기 bitmap             → 불일치
+  닿은 쓰기 inode              → 불일치
+  닿은 쓰기 data               → 일관
+  닿은 쓰기 bitmap,inode       → 쓰레기 데이터
+  닿은 쓰기 bitmap,data        → 불일치
+  닿은 쓰기 inode,data         → 불일치
+  닿은 쓰기 bitmap,inode,data  → 일관
+  합계: {'일관': 3, '불일치': 4, '쓰레기 데이터': 1}
+저널 있음: 쓰기 k 개 뒤 충돌 → 복구 결과
+  k=0 재생 없음  → 옛 상태
+  k=1 재생 없음  → 옛 상태
+  k=2 재생 없음  → 옛 상태
+  k=3 재생 없음  → 옛 상태
+  k=4 재생 없음  → 옛 상태
+  k=5 재생     → 새 상태
+  k=6 재생     → 새 상태
+  k=7 재생     → 새 상태
+  k=8 재생     → 새 상태
+  k=9 재생 없음  → 새 상태
+PASS 저널 없음 8가지 중 불일치 4·쓰레기 1, 저널 있음 10가지 모두 옛 상태 아니면 새 상태</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>쓰기 셋의 조합 8가지를 표로 쓰고 각각을 "일관, 불일치, 쓰레기 데이터"로 분류한다. 저널이 있는 경우는 쓰기 9개를 한 줄로 늘어놓고 충돌 지점마다 복구 결과를 예측한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>crash_with_journal</code> 에서 재생 조건의 <code>"TxE" in journal</code> 을 지워 TxB 만 있어도 재생하게 고친다. 어느 k 에서 <code>assert</code> 가 실패하는지 찾고, 그때 디스크가 어떤 상태가 되는지 <code>fsck</code> 의 판정과 함께 기록한 뒤 되돌린다.</li>
 <li><code>JOURNAL_WRITES</code> 에서 TxE 를 제자리 쓰기 셋의 뒤로 옮긴다(커밋 전에 체크포인트). 어느 k 에서 일관성이 깨지는지 찾아 "커밋이 먼저"인 이유를 설명한다.</li>
 <li>순서 저널링을 모형화한다. 쓰기 순서를 "데이터 제자리 쓰기, TxB, 비트맵 기록, 아이노드 기록, TxE, 비트맵·아이노드 제자리 쓰기, 해제"로 바꾸고, 모든 충돌 지점에서 복구 결과가 <code>fsck</code> 를 통과하는지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 저널 없음 8가지 중 불일치 4, 쓰레기 데이터 1이고, 저널 있음 10가지는 k 가 4 이하이면 옛 상태, 5 이상이면 새 상태다. 과제 1처럼 TxE 를 확인하지 않으면 k = 2 에서 비트맵만, k = 3 에서 비트맵과 아이노드만 재생되어 각각 불일치와 쓰레기 데이터가 된다. 저널에 일부만 적힌 트랜잭션은 버려야 한다. 과제 2에서는 k = 5, 6 에서 제자리 쓰기가 일부만 끝났는데 커밋이 없어 재생되지 않으므로, 저널이 없을 때와 같은 부분 반영(각각 불일치, 쓰레기 데이터)이 남는다. 과제 3에서 k = 1 ~ 4 는 데이터만 제자리에 있고 메타데이터는 옛 상태다. 이는 <code>fsck</code> 를 통과하는 "데이터만" 경우이므로 모든 충돌 지점이 일관된다. 단, 이 경우 디스크는 <code>OLD</code> 와도 <code>NEW</code> 와도 같지 않으므로 <code>assert disk in (OLD, NEW)</code> 는 <code>fsck</code> 검사만 남기도록 고쳐야 한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>조합 8가지의 분류표, 충돌 지점 10가지의 예측과 결과, 과제 1~3에서 고친 코드와 관찰한 실패 지점을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="파일 시스템 · 배치와 아이노드">← 14주차</a><a href="../week16/session2_lab.html" title="보호·가상 머신과 종합 정리">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

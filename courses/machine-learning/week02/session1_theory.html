@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 선형 회귀와 경사하강법 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 선형 회귀와 경사하강법 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 선형 회귀와 경사하강법</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 평균제곱오차 비용, 기울기, 배치 경사하강법, 학습률, 닫힌 해. 회귀 계수의 추정과 검정은 통계학 17~19주에서 다루고, 여기서는 같은 직선을 최적화 문제로 본다.</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="기울기 — (-16.8, -5.0) · 갱신 — w ← w - 학습률·∂J/∂w · 수렴 — w = 0.9, b = 2.3"><figcaption>비용 함수의 기울기 반대 방향으로 조금씩 옮기면 최소제곱 해에 닿습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>선형 회귀의 비용 함수와 그 기울기를 식으로 쓴다.</li>
-<li>배치 경사하강법의 갱신을 손으로 두 걸음 계산한다.</li>
-<li>학습률이 수렴과 발산에 미치는 영향을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 비용 함수와 기울기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="학습이란 무엇인가: 분할과 일반화">← 1주차</a><a href="../week03/session1_theory.html" title="다항 특징, 과적합, 규제">3주차 →</a></nav>
+    </div>
+    <h1>선형 회귀와 경사하강법</h1>
+    <div class="lead"><p><strong>범위</strong> — 평균제곱오차 비용, 기울기, 배치 경사하강법, 학습률, 닫힌 해. 회귀 계수의 추정과 검정은 통계학 17~19주에서 다루고, 여기서는 같은 직선을 최적화 문제로 본다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>선형 회귀의 비용 함수와 그 기울기를 식으로 쓴다.</li>
+        <li>배치 경사하강법의 갱신을 손으로 두 걸음 계산한다.</li>
+        <li>학습률이 수렴과 발산에 미치는 영향을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="기울기 — (-16.8, -5.0) → 갱신 — w ← w - 학습률·∂J/∂w → 수렴 — w = 0.9, b = 2.3" loading="lazy">
+      <figcaption>비용 함수의 기울기 반대 방향으로 조금씩 옮기면 최소제곱 해에 닿습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 선형 회귀와 경사하강법" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-비용-함수와-기울기">이론 1교시 · 비용 함수와 기울기</h2>
 <p>모형은 <code>ŷ = w·x + b</code> 이고, 비용은 오차 제곱의 평균에 1/2 을 곱한 것이다. 1/2 은 미분할 때 2 와 지워지라고 붙인 상수이며 최솟값의 위치를 바꾸지 않는다.</p>
 <pre><code>J(w, b) = (1/2n) · Σ (w·x_i + b − y_i)²
 
@@ -30,14 +80,14 @@
 <pre><code>w ← w − η·∂J/∂w        b ← b − η·∂J/∂b
 </code></pre>
 <p>자료 전체로 기울기를 구하면 배치 경사하강법, 자료 하나 또는 일부로 구하면 확률적(미니배치) 경사하강법이다. 특징이 여러 개이면 자료를 행렬 <code>X</code>(1 로 채운 열 포함)로 쌓아 <code>∇J = (1/n)·Xᵀ(Xw − y)</code> 로 쓴다.</p>
-<h2>이론 2교시 · 닫힌 해와 학습률</h2>
+<h2 id="이론-2교시-닫힌-해와-학습률">이론 2교시 · 닫힌 해와 학습률</h2>
 <p>이 비용은 그릇 모양(볼록)의 이차식이어서 기울기가 0 인 점이 하나뿐인 최솟값이다. 특징이 하나일 때 그 점은 바로 구해진다.</p>
 <pre><code>w* = Sxy / Sxx,   b* = ȳ − w*·x̄
 Sxy = Σ (x_i − x̄)(y_i − ȳ),   Sxx = Σ (x_i − x̄)²
 </code></pre>
 <p>특징이 여러 개이면 <code>XᵀX·w = Xᵀy</code>(정규방정식)를 푼다. 닫힌 해가 있는데도 경사하강법을 배우는 까닭은, 4주차의 로지스틱 회귀나 13주차의 신경망처럼 닫힌 해가 없는 모형도 같은 방법으로 학습하기 때문이다.</p>
 <p>학습률이 작으면 느리고, 너무 크면 최솟값을 넘어가 발산한다. 이차 비용에서는 <code>η</code> 가 <code>2/λ_max</code> 보다 작아야 수렴한다. <code>λ_max</code> 는 비용의 이차 미분 행렬(헤세 행렬)의 가장 큰 고윳값이다. 실습 자료에서는 이 행렬이 <code>[[11, 3], [3, 1]]</code> 이고 <code>λ_max = 6 + √34 ≈ 11.83</code> 이므로 한계는 약 0.169 다. 가장 작은 고윳값은 약 0.17 로 두 값의 차이가 크다. 그래서 <code>w</code> 는 금방 자리를 잡는데 <code>b</code> 는 천천히 따라온다. 입력에서 평균을 빼면(중심화) 이 차이가 줄어든다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>자료: <code>x = 1, 2, 3, 4, 5</code>, <code>y = 3, 5, 4, 6, 7</code>. 학습률 0.05, 시작점 <code>w = b = 0</code>.</p>
 <ol>
 <li>닫힌 해: <code>x̄ = 3</code>, <code>ȳ = 5</code>, <code>Sxy = 9</code>, <code>Sxx = 10</code> 이므로 <code>w* = 0.9</code>, <code>b* = 5 − 0.9·3 = 2.3</code>, 최소 비용 <code>J* = 0.19</code>.</li>
@@ -45,7 +95,26 @@ Sxy = Σ (x_i − x̄)(y_i − ȳ),   Sxx = Σ (x_i − x̄)²
 <li>첫 걸음: <code>w = 0 + 0.05·16.8 = 0.84</code>, <code>b = 0 + 0.05·5 = 0.25</code>, 비용은 2.68005 로 준다. 여기서의 기울기는 <code>(−6.81, −2.23)</code> 이고 둘째 걸음 뒤 <code>w = 1.1805</code>, <code>b = 0.3615</code>, <code>J = 0.87038</code> 이다.</li>
 <li>10번 뒤 <code>w = 1.3844</code> 로 0.9 를 지나쳤다가, 100번 뒤 <code>(1.1257, 1.4850)</code>, 1000번 뒤 <code>(0.9001, 2.2996)</code> 으로 닫힌 해에 다가간다. 학습률을 0.2 로 하면 20번 만에 비용이 3417584.1 로 커진다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-비용-함수와-기울기">이론 1교시 · 비용 함수와 기울기</a></li><li><a href="#이론-2교시-닫힌-해와-학습률">이론 2교시 · 닫힌 해와 학습률</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="학습이란 무엇인가: 분할과 일반화">← 1주차</a><a href="../week03/session1_theory.html" title="다항 특징, 과적합, 규제">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

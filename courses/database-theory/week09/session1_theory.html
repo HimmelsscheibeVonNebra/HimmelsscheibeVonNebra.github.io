@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 정규형과 BCNF 분해, 무손실 조인 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 정규형과 BCNF 분해, 무손실 조인 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 정규형과 BCNF 분해, 무손실 조인</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 이상 현상, 제1·제2·제3 정규형과 BCNF, BCNF 분해 알고리즘, 무손실 조인과 추적(chase) 검사</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="릴레이션 — SJT, SJ→T, T→J · 판정 — T가 수퍼키가 아님: 3NF · BCNF 분해 — {JT, ST}, 무손실"><figcaption>결정자가 수퍼키가 아닌 종속을 찾아 릴레이션을 둘로 나누고, 추적 표로 무손실 조인을 확인합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>삽입·삭제·갱신 이상을 예로 들고 그 원인이 되는 함수 종속을 찾는다.</li>
-<li>후보 키와 주요 속성을 이용해 릴레이션이 만족하는 가장 높은 정규형을 판정한다.</li>
-<li>BCNF 분해를 수행하고 추적 표로 분해가 무손실인지 검사한다.</li>
-</ul>
-<h2>이론 1교시 · 이상 현상과 정규형</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="3NF 합성, 종속성 보존, 4NF 개요">10주차 →</a></nav>
+    </div>
+    <h1>정규형과 BCNF 분해, 무손실 조인</h1>
+    <div class="lead"><p><strong>범위</strong> — 이상 현상, 제1·제2·제3 정규형과 BCNF, BCNF 분해 알고리즘, 무손실 조인과 추적(chase) 검사</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>삽입·삭제·갱신 이상을 예로 들고 그 원인이 되는 함수 종속을 찾는다.</li>
+        <li>후보 키와 주요 속성을 이용해 릴레이션이 만족하는 가장 높은 정규형을 판정한다.</li>
+        <li>BCNF 분해를 수행하고 추적 표로 분해가 무손실인지 검사한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="릴레이션 — SJT, SJ→T, T→J → 판정 — T가 수퍼키가 아님: 3NF → BCNF 분해 — {JT, ST}, 무손실" loading="lazy">
+      <figcaption>결정자가 수퍼키가 아닌 종속을 찾아 릴레이션을 둘로 나누고, 추적 표로 무손실 조인을 확인합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 정규형과 BCNF 분해, 무손실 조인" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이상-현상과-정규형">이론 1교시 · 이상 현상과 정규형</h2>
 <p>한 릴레이션에 서로 다른 사실을 섞어 담으면 같은 사실이 여러 튜플에 되풀이된다. 그러면 한 곳만 고쳐 모순이 생기고(갱신 이상), 한 사실을 넣으려면 관계없는 값이 있어야 하고(삽입 이상), 한 사실을 지우다 다른 사실까지 잃는다(삭제 이상). 중복의 원인은 키가 아닌 결정자다. 정규형은 어떤 종속을 허용하는지로 스키마를 등급 매긴다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -48,12 +98,12 @@
 </tbody>
 </table></div>
 <p>아래로 갈수록 조건이 강해서 BCNF이면 3NF, 3NF이면 2NF다. 3NF의 조건은 "비주요 속성이 키에 이행적으로 종속되지 않는다"와 같은 말이다. 3NF와 BCNF의 차이는 주요 속성이 수퍼키가 아닌 결정자에 종속되는 것을 허용하느냐에 있다. 원래 릴레이션이 3NF인지, BCNF인지는 주어진 F의 종속만 검사하면 판정할 수 있다.</p>
-<h2>이론 2교시 · BCNF 분해와 무손실 조인</h2>
+<h2 id="이론-2교시-bcnf-분해와-무손실-조인">이론 2교시 · BCNF 분해와 무손실 조인</h2>
 <p>릴레이션 R을 R1, R2로 분해한다는 것은 R을 각 속성 집합으로 추출해 따로 저장한다는 뜻이다. 추출한 것을 자연 조인했을 때 원래의 R이 정확히 돌아오면 <strong>무손실 조인</strong> 분해다. 손실 분해에서는 원래 없던 가짜 튜플이 생겨 어떤 것이 진짜였는지 알 수 없게 된다. 둘로 나눌 때는 공통 속성 R1 ∩ R2가 R1이나 R2 가운데 하나의 수퍼키이면 무손실이다.</p>
 <p>BCNF 분해는 다음을 되풀이한다. BCNF를 위반하는 X → Y를 찾아 R을 X⁺와 (R − X⁺) ∪ X로 나눈다. 공통 속성 X가 앞쪽의 수퍼키이므로 매 단계가 무손실이고, 릴레이션이 점점 작아지므로 반드시 끝난다. 분해된 릴레이션에서 위반을 찾을 때는 F의 종속만 보아서는 안 되고 그 릴레이션의 속성 안으로 추출된 종속을 보아야 한다. 실습 모형은 속성의 모든 부분집합 X에 대해 X⁺를 구해 이를 처리한다. 어떤 위반을 먼저 고르느냐에 따라 결과가 달라질 수 있다.</p>
 <p>셋 이상으로 나눈 분해는 추적 표로 검사한다. 분해된 릴레이션마다 행 하나를 두고, 그 릴레이션에 있는 속성의 칸에는 a를, 없는 칸에는 행마다 다른 기호 b를 적는다. 종속 X → Y에 대해 X의 칸이 같은 두 행이 있으면 Y의 칸을 같게 만든다(a가 있으면 a로). 더 바뀌지 않을 때 a로만 된 행이 있으면 무손실이다.</p>
 <p>BCNF 분해는 언제나 무손실이지만 종속을 잃을 수 있다. 이 문제와 3NF 합성은 다음 주에 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>R1(A, B, C, D), {AB → C, A → D}: 키는 AB. 비주요 속성 D가 키의 일부 A에 종속되므로 1NF다. A⁺ = AD로 나누면 {AD, ABC}다.</li>
 <li>R2(A, B, C), {A → B, B → C}: 키는 A. 부분 종속은 없지만 B → C에서 B가 수퍼키가 아니고 C가 비주요 속성이므로 2NF다. 분해는 {BC, AB}다.</li>
@@ -62,7 +112,26 @@
 <li>R3의 분해 {JT, ST}의 추적 표는 처음에 JT 행 (b1, a, a), ST 행 (a, b2, a)다. T → J에서 두 행의 T가 같으므로 J를 a로 맞추면 ST 행이 (a, a, a)가 되어 무손실이다.</li>
 <li>R(A, B, C), {A → B}를 {AB, BC}로 나누면 표는 (a, a, b1), (b2, a, a)에서 바뀌지 않는다. a로만 된 행이 없으므로 손실 분해다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이상-현상과-정규형">이론 1교시 · 이상 현상과 정규형</a></li><li><a href="#이론-2교시-bcnf-분해와-무손실-조인">이론 2교시 · BCNF 분해와 무손실 조인</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간 복습">← 8주차</a><a href="../week10/session1_theory.html" title="3NF 합성, 종속성 보존, 4NF 개요">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

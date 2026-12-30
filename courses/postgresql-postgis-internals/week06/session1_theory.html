@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 플래너 II — 비용 모델과 플랜 생성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 플래너 II — 비용 모델과 플랜 생성 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 플래너 II — 비용 모델과 플랜 생성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/backend/optimizer/path/costsize.c</code>, <code>optimizer/path/clausesel.c</code>, <code>utils/adt/selfuncs.c</code>, <code>optimizer/plan/createplan.c</code>, <code>optimizer/plan/setrefs.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="통계 — 1000쪽 · 10만 행 · 선택도 · 비용 식 — 페이지 값 + 튜플 값 · 선택 — 0.0055 까지 인덱스"><figcaption>플래너는 페이지와 튜플 수에 가격표를 곱해 경로마다 비용을 내고 가장 싼 경로를 고릅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>비용 단위와 다섯 가지 비용 GUC의 뜻을 설명한다.</li>
-<li>선택도가 통계에서 어떻게 나오고 예상 행 수로 바뀌는지 설명한다.</li>
-<li>순차 스캔과 인덱스 스캔의 비용을 계산해 경로가 바뀌는 선택도를 찾는다.</li>
-</ul>
-<h2>이론 1교시 · 비용 단위와 선택도</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="재작성기와 플래너 I — 경로 생성">← 5주차</a><a href="../week07/session1_theory.html" title="실행기">7주차 →</a></nav>
+    </div>
+    <h1>플래너 II — 비용 모델과 플랜 생성</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/backend/optimizer/path/costsize.c</code>, <code>optimizer/path/clausesel.c</code>, <code>utils/adt/selfuncs.c</code>, <code>optimizer/plan/createplan.c</code>, <code>optimizer/plan/setrefs.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>비용 단위와 다섯 가지 비용 GUC의 뜻을 설명한다.</li>
+        <li>선택도가 통계에서 어떻게 나오고 예상 행 수로 바뀌는지 설명한다.</li>
+        <li>순차 스캔과 인덱스 스캔의 비용을 계산해 경로가 바뀌는 선택도를 찾는다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="통계 — 1000쪽 · 10만 행 · 선택도 → 비용 식 — 페이지 값 + 튜플 값 → 선택 — 0.0055 까지 인덱스" loading="lazy">
+      <figcaption>플래너는 페이지와 튜플 수에 가격표를 곱해 경로마다 비용을 내고 가장 싼 경로를 고릅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 플래너 II — 비용 모델과 플랜 생성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-비용-단위와-선택도">이론 1교시 · 비용 단위와 선택도</h2>
 <p>비용은 시간이 아니라 단위 없는 점수다. 기준은 "페이지 한 장을 순서대로 읽는 값 = 1"이다. 나머지는 이 기준에 대한 상대값이며 모두 GUC로 바꿀 수 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -61,7 +111,7 @@
 <pre><code>총비용 = 페이지 수 × seq_page_cost + 튜플 수 × (cpu_tuple_cost + 조건의 연산자 수 × cpu_operator_cost)
 </code></pre>
 <p>조건을 통과할 행의 비율이 선택도다. <code>clauselist_selectivity()</code> → <code>clause_selectivity()</code> → <code>restriction_selectivity()</code>(<code>clausesel.c</code>와 <code>plancat.c</code>)를 따라가면, 마지막에는 그 연산자에 등록된 추정 함수(<code>pg_operator</code>의 <code>oprrest</code>)가 불린다. <code>=</code>에는 <code>eqsel</code>, <code>&lt;</code>에는 <code>scalarltsel</code>이 등록되어 있고 둘 다 <code>selfuncs.c</code>에 있다. 이 함수들은 <code>ANALYZE</code>가 <code>pg_statistic</code>에 모아 둔 통계(가장 흔한 값 목록, 히스토그램 등)를 읽는다. 예상 행 수는 튜플 수 × 선택도다. 연산자마다 추정 함수를 따로 등록한다는 점이 중요하다. 15주차에 PostGIS가 <code>&amp;&amp;</code>에 자기 추정 함수를 등록한 것을 본다.</p>
-<h2>이론 2교시 · 인덱스 비용과 플랜 생성</h2>
+<h2 id="이론-2교시-인덱스-비용과-플랜-생성">이론 2교시 · 인덱스 비용과 플랜 생성</h2>
 <p><code>cost_index()</code>는 두 부분을 더한다. 인덱스 자체를 읽는 값은 인덱스 접근 방법이 스스로 계산한다(<code>amcostestimate</code> 콜백, B-트리는 <code>btcostestimate</code>, GiST는 <code>gistcostestimate</code>). 힙을 읽는 값은 물리적 순서에 달려 있다. 인덱스 순서와 힙의 순서가 완전히 같으면 힙 페이지를 거의 순차로 읽고, 전혀 무관하면 튜플마다 임의 접근이 된다. <code>cost_index()</code>는 이 두 극단의 값을 각각 구한 뒤 통계의 상관도를 제곱한 값으로 그 사이를 보간한다.</p>
 <p>이번 주 실습의 모형은 상관도가 0인 쪽만 남기고 식을 줄였다. 맞는 튜플마다 힙 페이지 하나를 임의 접근으로 읽되 테이블 크기를 넘지는 않는다고 본다. 캐시 효과도 뺐다.</p>
 <pre><code>인덱스 I/O = max(1, 선택도 × 인덱스 리프 쪽수) × random_page_cost
@@ -70,14 +120,33 @@
 힙 CPU     = 행 수 × cpu_tuple_cost
 </code></pre>
 <p>가장 싼 <code>Path</code>가 정해지면 <code>create_plan()</code>(<code>createplan.c</code>)이 <code>Path</code> 트리를 <code>Plan</code> 트리로 바꾼다. <code>Plan</code> 노드에는 <code>startup_cost</code>, <code>total_cost</code>, <code>plan_rows</code>와 자식(<code>lefttree</code>, <code>righttree</code>)이 들어 있으며, <code>EXPLAIN</code>이 보여 주는 숫자가 이것이다. 이어서 <code>set_plan_references()</code>(<code>setrefs.c</code>)가 식 안의 <code>Var</code>를 실행기가 쓰기 좋은 꼴로 고치고, 결과를 <code>PlannedStmt</code>에 담아 실행기에 넘긴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>테이블이 1000쪽, 10만 행이고 조건의 연산자가 1개이면 순차 스캔의 총비용은 <code>1000×1.0 + 100000×(0.01+0.0025) = 2250</code>이다. 선택도와 무관하다.</li>
 <li>선택도 0.001(100행), 인덱스 리프 300쪽이면 인덱스 스캔은 <code>4 + 0.75 + 400 + 1 = 405.75</code>다. 대부분이 힙의 임의 접근 값이다.</li>
 <li>선택도 0.01(1000행)에서는 <code>12 + 7.5 + 4000 + 10 = 4029.5</code>로 순차 스캔 2250보다 비싸다. 이 모형에서 인덱스가 더 싼 것은 선택도 0.0055까지다.</li>
 <li><code>random_page_cost</code>를 1.1로 낮추면 교차점이 0.5528로 옮겨 간다. 임의 접근이 싼 저장 장치에서 이 값을 낮추라는 권고의 근거가 이 식이다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-비용-단위와-선택도">이론 1교시 · 비용 단위와 선택도</a></li><li><a href="#이론-2교시-인덱스-비용과-플랜-생성">이론 2교시 · 인덱스 비용과 플랜 생성</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="재작성기와 플래너 I — 경로 생성">← 5주차</a><a href="../week07/session1_theory.html" title="실행기">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

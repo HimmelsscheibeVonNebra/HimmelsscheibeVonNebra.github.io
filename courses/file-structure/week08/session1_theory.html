@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 · 보조 인덱스, 클러스터링과 복합 인덱스 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 보조 인덱스, 클러스터링과 복합 인덱스 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>8주차 · 보조 인덱스, 클러스터링과 복합 인덱스</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 4장 인덱스 기초 · 4.6 보조 인덱스, 4.7 클러스터링, 4.8 중복 키, 4.9 복합 인덱스, 4.10 인덱스 유지비</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="질의 — 학과가 전자인 학생 8명 · 데이터 배치 — 학번 순 또는 학과 순 · 읽는 페이지 — 6페이지 또는 2페이지"><figcaption>같은 보조 인덱스를 써도 일치하는 레코드가 모여 있는지에 따라 읽는 데이터 페이지 수가 달라집니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>보조 인덱스의 결과가 흩어진 정도에 따라 읽는 데이터 페이지 수를 계산한다.</li>
-<li>복합 인덱스에서 앞쪽 필드 조건이 탐색 범위를 좁히는 과정을 추적한다.</li>
-<li>인덱스 수가 늘 때 삽입 한 건이 바꾸는 구조의 수를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 보조 인덱스, 클러스터링, 중복 키</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="검색 키와 밀집·희소 인덱스">← 7주차</a><a href="../week09/session1_theory.html" title="이진 탐색에서 B+ 트리 구조까지">9주차 →</a></nav>
+    </div>
+    <h1>보조 인덱스, 클러스터링과 복합 인덱스</h1>
+    <div class="lead"><p><strong>범위</strong> — 4장 인덱스 기초 · 4.6 보조 인덱스, 4.7 클러스터링, 4.8 중복 키, 4.9 복합 인덱스, 4.10 인덱스 유지비</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>보조 인덱스의 결과가 흩어진 정도에 따라 읽는 데이터 페이지 수를 계산한다.</li>
+        <li>복합 인덱스에서 앞쪽 필드 조건이 탐색 범위를 좁히는 과정을 추적한다.</li>
+        <li>인덱스 수가 늘 때 삽입 한 건이 바꾸는 구조의 수를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="질의 — 학과가 전자인 학생 8명 → 데이터 배치 — 학번 순 또는 학과 순 → 읽는 페이지 — 6페이지 또는 2페이지" loading="lazy">
+      <figcaption>같은 보조 인덱스를 써도 일치하는 레코드가 모여 있는지에 따라 읽는 데이터 페이지 수가 달라집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 보조 인덱스, 클러스터링과 복합 인덱스" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-보조-인덱스-클러스터링-중복-키">이론 1교시 · 보조 인덱스, 클러스터링, 중복 키</h2>
 <p>보조 인덱스는 파일의 기본 배치와 다른 키로 접근 경로를 제공한다. 학번 순으로 저장한 학생 파일에 학과 인덱스를 두는 경우다. 데이터가 그 키 순서로 놓여 있지 않으므로 지난주의 희소 인덱스는 쓸 수 없고, 레코드마다 위치를 기록하는 밀집 형태가 된다.</p>
 <p>클러스터링은 비슷한 키의 레코드를 물리적으로 가깝게 배치하는 것이다. 범위나 같은 키의 결과가 적은 페이지에 모이면 I/O가 줄어든다. 파일은 한 가지 순서로만 배치할 수 있으므로, 한 키로 클러스터하면 다른 키의 결과는 여러 데이터 페이지에 흩어질 수 있다. 6주차의 선택도 계산에서 "일치 건수만큼 페이지를 읽는다"고 본 것이 바로 흩어진 경우다.</p>
 <p>하나의 키 값이 여러 레코드에 대응할 수 있다. 학과가 컴퓨터인 학생이 100명일 수 있다. 중복 키는 키 하나에 레코드 식별자 목록을 붙이는 등의 방법으로 처리한다. 실습에서는 <code>학과 → [식별자, …]</code> 딕셔너리를 쓴다.</p>
-<h2>이론 2교시 · 복합 인덱스와 인덱스 유지비</h2>
+<h2 id="이론-2교시-복합-인덱스와-인덱스-유지비">이론 2교시 · 복합 인덱스와 인덱스 유지비</h2>
 <p>복합 인덱스는 여러 필드를 정해진 순서로 비교한다. (학과, 학번) 인덱스는 학과를 먼저, 같은 학과 안에서 학번을 정렬한다. 그래서 학과 조건이나 학과·학번 조건은 정렬된 항목에서 시작점을 이진 탐색으로 찾고 이어서 읽을 수 있다. 앞쪽 필드의 조건이 정렬된 키 공간을 좁히기 때문이다.</p>
 <p>학번만으로 찾을 때는 사정이 다르다. 학번은 학과마다 따로 정렬되어 있어 전체로 보면 순서가 없다. 실습 모형은 이 경우 모든 항목을 확인한다. 실제 시스템에서 이런 검색의 효율은 구현과 질의 계획에 달려 있다.</p>
 <p>삽입이나 삭제 때에는 관련된 인덱스 항목도 모두 바꿔야 한다. 인덱스가 많을수록 읽기 경로는 다양해지지만 쓰기 비용이 늘어난다. 레코드 한 건을 넣으면 데이터 페이지 1곳과 인덱스 k개가 바뀐다. 기본 파일과 인덱스가 서로 어긋나지 않아야 하므로, 일부만 반영된 채 장애가 나는 경우의 처리는 15–16주차에서 다룬다. 실습 모형의 인덱스는 Python의 딕셔너리와 정렬된 리스트이며 페이지로 나누어 저장하지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>학생 24명을 페이지당 4명씩 6페이지에 저장하고 학과 셋을 학번 순으로 번갈아 배정한다. 학번 순 배치에서 한 학과의 8명은 6페이지 모두에 흩어져 있고, 학과 순 배치에서는 2페이지에 모인다.</li>
 <li>복합 인덱스 (학과, 학번)의 항목 24개에서 <code>학과 = 전자</code>는 8번 항목부터 8개를 이어 읽는다. <code>(전자, 2024011)</code>은 이진 탐색으로 11번 항목에서 찾는다.</li>
 <li><code>학번 = 2024011</code>만 주어지면 24개 항목을 모두 확인해야 한다.</li>
 <li>(2024025, 전자)를 삽입하면 데이터 페이지 (6, 0), 학과 보조 인덱스, 복합 인덱스의 세 구조가 바뀌고 전자 항목은 두 인덱스 모두 9개가 된다.</li>
 </ol>
-<p><a href="../week07/session1_theory.html">← 7주차</a> · <a href="../">강의계획서</a> · <a href="../week09/session1_theory.html">9주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-보조-인덱스-클러스터링-중복-키">이론 1교시 · 보조 인덱스, 클러스터링, 중복 키</a></li><li><a href="#이론-2교시-복합-인덱스와-인덱스-유지비">이론 2교시 · 복합 인덱스와 인덱스 유지비</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="검색 키와 밀집·희소 인덱스">← 7주차</a><a href="../week09/session1_theory.html" title="이진 탐색에서 B+ 트리 구조까지">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

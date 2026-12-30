@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · liblwgeom — 지오메트리 모델과 직렬화 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · liblwgeom — 지오메트리 모델과 직렬화 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · liblwgeom — 지오메트리 모델과 직렬화</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>liblwgeom/liblwgeom.h.in</code>, <code>lwgeom.c</code>, <code>ptarray.c</code>, <code>gbox.c</code>, <code>lwin_wkt_lex.l</code>·<code>lwin_wkt_parse.y</code>, <code>lwin_wkb.c</code>, <code>lwout_wkt.c</code>, <code>lwout_wkb.c</code>, <code>gserialized2.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="WKT — POLYGON((0 0, 4 0, …)) · LWGEOM — 타입 + 평면 좌표 배열 · WKB — 161바이트 · 상자 (0,0,4,3)"><figcaption>문자열은 파서를 거쳐 메모리의 도형이 되고, 도형은 WKB나 GSERIALIZED 바이트열로 다시 적힙니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>LWGEOM</code> 계열 구조체와 <code>POINTARRAY</code>의 관계를 설명한다.</li>
-<li>WKT, WKB, GSERIALIZED 세 표현의 쓰임과 변환 함수를 짝지어 말한다.</li>
-<li>작은 도형의 WKB 바이트열을 손으로 조립하고 길이를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · LWGEOM과 POINTARRAY</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="PostGIS 구조와 지오메트리 타입">← 11주차</a><a href="../week13/session1_theory.html" title="공간 연산 — GEOS 연동과 측정 함수">13주차 →</a></nav>
+    </div>
+    <h1>liblwgeom — 지오메트리 모델과 직렬화</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>liblwgeom/liblwgeom.h.in</code>, <code>lwgeom.c</code>, <code>ptarray.c</code>, <code>gbox.c</code>, <code>lwin_wkt_lex.l</code>·<code>lwin_wkt_parse.y</code>, <code>lwin_wkb.c</code>, <code>lwout_wkt.c</code>, <code>lwout_wkb.c</code>, <code>gserialized2.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>LWGEOM</code> 계열 구조체와 <code>POINTARRAY</code>의 관계를 설명한다.</li>
+        <li>WKT, WKB, GSERIALIZED 세 표현의 쓰임과 변환 함수를 짝지어 말한다.</li>
+        <li>작은 도형의 WKB 바이트열을 손으로 조립하고 길이를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="WKT — POLYGON((0 0, 4 0, …)) → LWGEOM — 타입 + 평면 좌표 배열 → WKB — 161바이트 · 상자 (0,0,4,3)" loading="lazy">
+      <figcaption>문자열은 파서를 거쳐 메모리의 도형이 되고, 도형은 WKB나 GSERIALIZED 바이트열로 다시 적힙니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: liblwgeom — 지오메트리 모델과 직렬화" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-lwgeom과-pointarray">이론 1교시 · LWGEOM과 POINTARRAY</h2>
 <p><code>liblwgeom</code>의 메모리 표현은 C로 흉내 낸 상속이다. 모든 도형 구조체는 같은 필드로 시작한다. 상자 포인터(<code>bbox</code>), 타입별 내용, <code>srid</code>, <code>flags</code>, <code>type</code> 순서이고, 타입별 내용 자리만 다르다. 그래서 어떤 도형이든 <code>LWGEOM *</code>로 받아 <code>type</code>을 보고 <code>LWPOINT *</code>, <code>LWLINE *</code>, <code>LWPOLY *</code> 등으로 바꿔 읽는다. 타입 번호는 <code>POINTTYPE</code> 1, <code>LINETYPE</code> 2, <code>POLYGONTYPE</code> 3 순이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -48,7 +98,7 @@
 </tbody>
 </table></div>
 <p>좌표는 모두 <code>POINTARRAY</code>에 있다. 필드는 점의 수 <code>npoints</code>, 할당된 칸 수 <code>maxpoints</code>, 차원을 알려 주는 <code>flags</code>, 그리고 <code>double</code>을 한 줄로 늘어놓은 <code>serialized_pointlist</code>다. 2차원이면 점 하나가 16바이트, Z나 M이 있으면 8바이트씩 늘어난다. 차원은 <code>FLAGS_GET_Z()</code>, <code>FLAGS_GET_M()</code>으로 읽는다. 좌표를 구조체의 배열이 아니라 평평한 바이트열로 두었기 때문에, 직렬화된 값에서 도형을 되살릴 때 좌표를 복사하지 않고 원래 버퍼를 가리키게 할 수 있다(<code>ptarray_construct_reference_data()</code>). 경계 상자는 <code>GBOX</code>이고 <code>gbox.c</code>의 <code>lwgeom_calculate_gbox()</code>가 좌표의 최소·최대로 구한다.</p>
-<h2>이론 2교시 · WKT, WKB, GSERIALIZED</h2>
+<h2 id="이론-2교시-wkt-wkb-gserialized">이론 2교시 · WKT, WKB, GSERIALIZED</h2>
 <p>같은 도형에 표현이 셋 있다. WKT는 사람이 읽는 문자열, WKB는 프로그램끼리 주고받는 표준 바이트열, GSERIALIZED는 PostGIS가 디스크에 두는 형식이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -89,14 +139,33 @@
 <p>WKT 파서는 4주차에서 본 것과 같은 도구로 만든다. Flex 규칙이 토큰을 자르고 Bison 문법의 동작 함수(<code>wkt_parser_point_new()</code> 등)가 도형을 조립한다. WKB는 첫 바이트가 바이트 순서(1이면 리틀 엔디언), 다음 4바이트가 타입 번호, 그 뒤가 타입별 내용이다. 점은 좌표만, 선은 점의 수와 좌표, 폴리곤은 고리의 수와 고리마다 점의 수와 좌표가 온다. <code>lwin_wkb.c</code>는 머리를 읽고 타입에 따라 갈라지며, 컬렉션은 재귀로 읽는다.</p>
 <p>GSERIALIZED는 11주차에 본 8바이트 머리와 선택적 상자를 앞에 두고, 내용은 WKB와 비슷하지만 바이트 순서 표시가 없다. <code>gserialized2_from_lwgeom()</code>은 필요하면 상자를 계산해 붙이고, 크기를 먼저 계산해(<code>gserialized2_from_lwgeom_size()</code>) 한 번에 할당한 뒤 써 내려간다. 반대로 <code>gserialized2_get_gbox_p()</code>는 저장된 상자가 있으면 그것을 주고, 없으면 좌표에서 계산한다. 인덱스와 술어 함수가 도형 전체를 풀지 않고 상자만 빨리 얻는 길이다.</p>
 <p>이번 주 실습의 모형은 2차원 점·선·폴리곤만 다루고 WKB는 리틀 엔디언만 쓴다. SRID를 함께 싣는 확장 WKB(EWKB)는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>POINT(1 2)</code>의 WKB는 <code>01</code>(바이트 순서) <code>01000000</code>(타입 1) 뒤에 1.0과 2.0의 <code>double</code> 16바이트가 와서 21바이트다. 16진수로 <code>0101000000000000000000F03F0000000000000040</code>이다.</li>
 <li><code>LINESTRING(0 0, 3 4, 6 0)</code>은 1 + 4 + 4(점의 수) + 3×16 = 57바이트다.</li>
 <li>고리가 둘인 <code>POLYGON((0 0, 4 0, 4 3, 0 3, 0 0), (1 1, 2 1, 2 2, 1 1))</code>은 1 + 4 + 4(고리 수) + (4 + 5×16) + (4 + 4×16) = 161바이트다. 고리의 첫 점과 끝 점은 같아야 한다.</li>
 <li>이 폴리곤의 상자는 <code>(0, 0, 4, 3)</code>이다. 구멍은 외곽 안에 있으므로 상자에 영향을 주지 않는다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-lwgeom과-pointarray">이론 1교시 · LWGEOM과 POINTARRAY</a></li><li><a href="#이론-2교시-wkt-wkb-gserialized">이론 2교시 · WKT, WKB, GSERIALIZED</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="PostGIS 구조와 지오메트리 타입">← 11주차</a><a href="../week13/session1_theory.html" title="공간 연산 — GEOS 연동과 측정 함수">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

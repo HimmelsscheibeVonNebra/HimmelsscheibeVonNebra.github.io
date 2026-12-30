@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 큐 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 큐 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 큐</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 교재 설계서 6장(큐) 6.1~6.11</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="큐 — 길이 3, 생산자 &gt; 소비자 · 네 번째 송신 — 가득 차서 블록 · 최대 점유 — 3 (반대면 1)"><figcaption>큐가 가득 차면 송신자가, 비면 수신자가 블록하고, 상대가 자리를 만들거나 채우면 깨어납니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>큐의 특성(값 복사, FIFO, 고정 크기 항목)을 설명하고 송신·수신의 반환값을 올바르게 처리한다.</li>
-<li>블로킹 시간과 우선순위로 송신자·수신자의 실행 순서와 큐 점유율을 예측한다.</li>
-<li>구조체 메시지, 포인터 전달, 메일박스를 상황에 맞게 고른다.</li>
-</ul>
-<h2>이론 1교시 · 큐의 특성과 블로킹</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>큐</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="정확한 주기와 프로젝트 1 · 디지털 시계">← 5주차</a><a href="../week07/session1_theory.html" title="인터럽트 관리">7주차 →</a></nav>
+    </div>
+    <h1>큐</h1>
+    <div class="lead"><p><strong>범위</strong> — 교재 설계서 6장(큐) 6.1~6.11</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>큐의 특성(값 복사, FIFO, 고정 크기 항목)을 설명하고 송신·수신의 반환값을 올바르게 처리한다.</li>
+        <li>블로킹 시간과 우선순위로 송신자·수신자의 실행 순서와 큐 점유율을 예측한다.</li>
+        <li>구조체 메시지, 포인터 전달, 메일박스를 상황에 맞게 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="큐 — 길이 3, 생산자 &gt; 소비자 → 네 번째 송신 — 가득 차서 블록 → 최대 점유 — 3 (반대면 1)" loading="lazy">
+      <figcaption>큐가 가득 차면 송신자가, 비면 수신자가 블록하고, 상대가 자리를 만들거나 채우면 깨어납니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 큐" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-큐의-특성과-블로킹">이론 1교시 · 큐의 특성과 블로킹</h2>
 <p>5주차 시계에서 전역 구조체를 읽는 도중 값이 바뀌는 문제를 겪었다. 큐는 태스크 사이에 데이터를 안전하게 넘기는 기본 수단이다. 만들 때 길이(항목 수)와 항목 하나의 크기를 정한다. 송신하면 항목의 값이 큐의 저장 영역으로 복사되고, 수신하면 가장 오래된 항목이 수신자의 버퍼로 복사된다. 복사이므로 송신자의 지역 변수가 사라져도 문제가 없다.</p>
 <pre><code class="language-c">typedef struct { uint8_t source; int32_t value; } Message_t;
 
@@ -37,18 +87,37 @@ if (xQueueReceive(xQueue, &amp;rx, portMAX_DELAY) == pdPASS) {
 </code></pre>
 <p>마지막 인자는 블로킹 시간이다. 0 이면 기다리지 않고 바로 결과를 돌려주고, 유한한 틱 수이면 그 시간까지, <code>portMAX_DELAY</code> 이면 기한 없이 기다린다(<code>INCLUDE_vTaskSuspend</code> 가 1 일 때). 큐가 가득 찼을 때의 송신과 비었을 때의 수신이 블록 대상이다. 시간 안에 풀리지 않으면 실패 값이 돌아오므로 반환값을 반드시 검사한다. 타임아웃을 성공으로 처리하면 쓰레기 값을 쓰게 된다.</p>
 <p>같은 큐를 여러 태스크가 기다리고 있으면, 우선순위가 가장 높은 태스크가 먼저 깨어나고 우선순위가 같으면 가장 오래 기다린 태스크가 깨어난다.</p>
-<h2>이론 2교시 · 점유율과 메시지 설계</h2>
+<h2 id="이론-2교시-점유율과-메시지-설계">이론 2교시 · 점유율과 메시지 설계</h2>
 <p>큐에 얼마나 쌓이는지는 송신자와 수신자의 우선순위가 정한다. 수신자가 높으면 항목이 들어오는 즉시 수신자가 선점해 꺼내므로 큐는 거의 비어 있다. 송신자가 높으면 송신자가 블록할 때까지 큐가 차고, 그 뒤로는 수신자가 하나 꺼낼 때마다 송신자가 다시 채운다. 큐를 크게 잡아도 평균 소비 속도가 생산 속도보다 느리면 결국 넘친다. 넘칠 때 버릴지, 기다릴지, 덮어쓸지는 설계에서 정한다.</p>
 <p>송신자가 여럿이면 메시지를 구조체로 만들어 출처와 종류를 함께 싣는다. 큰 데이터를 통째로 복사하면 시간이 낭비되므로 포인터를 보낼 수 있는데, 이때는 가리키는 메모리의 소유권을 분명히 한다. 스택에 있는 버퍼의 포인터를 보내면 안 된다. 보낸 쪽은 보낸 뒤 그 메모리를 건드리지 않고, 받은 쪽이 쓰고 나서 돌려준다.</p>
 <p>길이 1 인 큐는 메일박스로 쓸 수 있다. <code>xQueueOverwrite()</code> 는 가득 차 있어도 기존 값을 덮어쓰고, <code>xQueuePeek()</code> 는 값을 꺼내지 않고 읽는다. "최신 값 하나"를 여러 태스크가 읽는 용도에 맞다. 5주차 시계의 시간 구조체를 이렇게 바꾸면 찢어진 읽기가 사라진다. 여러 큐를 한꺼번에 기다려야 하면 큐 셋(<code>xQueueCreateSet()</code>)이 있지만, 구조체 메시지로 큐 하나에 모으는 편이 대개 더 단순하다. ISR 에서는 이 주의 API 를 그대로 쓸 수 없다(7주차).</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>길이 3 인 큐에 생산자(우선순위 2)가 1~6 을 보내고 소비자(우선순위 1)가 받는다. 생산자는 1, 2, 3 을 넣고 네 번째에서 블록한다. 소비자가 1 을 꺼내면 생산자가 깨어나 4 를 넣고 다시 블록한다. 큐에 쌓이는 최대 개수는 3 이다.</li>
 <li>우선순위를 뒤바꾸면 소비자가 빈 큐에서 먼저 블록하고, 생산자가 하나 넣을 때마다 소비자가 선점해 꺼낸다. 최대 개수는 1 이다. 두 경우 모두 받은 순서는 1, 2, 3, 4, 5, 6 이다.</li>
 <li>빈 큐를 우선순위 2 인 수신자 둘(a 가 먼저 대기)과 우선순위 1 인 수신자 하나가 기다릴 때 10, 20, 30 을 보내면 a 가 10, b 가 20, 낮은 수신자가 30 을 받는다.</li>
 <li>길이 3 인 큐에 블로킹 시간 0 으로 네 개를 연달아 보내면 네 번째는 <code>errQUEUE_FULL</code> 로 실패한다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-큐의-특성과-블로킹">이론 1교시 · 큐의 특성과 블로킹</a></li><li><a href="#이론-2교시-점유율과-메시지-설계">이론 2교시 · 점유율과 메시지 설계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="정확한 주기와 프로젝트 1 · 디지털 시계">← 5주차</a><a href="../week07/session1_theory.html" title="인터럽트 관리">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

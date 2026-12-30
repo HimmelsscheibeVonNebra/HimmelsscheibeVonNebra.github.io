@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · U-Boot와 부트 흐름, systemd 서비스 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="커널 레시피, 설정 조각, 디바이스 트리">← 11주차</a><a href="../week13/session1_theory.html" title="공유 상태 캐시와 태스크 서명">13주차 →</a></nav>
+    </div>
+    <h1>U-Boot와 부트 흐름, systemd 서비스</h1>
+    <div class="lead"><p><strong>범위</strong> — Reference Manual의 <code>uboot-config</code>, <code>systemd</code> 클래스와 <code>UBOOT_MACHINE</code>, <code>INIT_MANAGER</code>, <code>SYSTEMD_SERVICE</code> · Development Tasks Manual의 Selecting an Initialization Manager · U-Boot 문서의 환경 변수와 <code>booti</code>/<code>bootz</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>Yocto에서 U-Boot를 빌드하는 설정과 U-Boot의 환경 변수·<code>bootcmd</code>가 하는 일을 설명한다.</li>
+        <li>커널, dtb의 적재 주소가 겹치지 않는지 계산하고 커널 인자를 구성한다.</li>
+        <li>이미지의 init 시스템을 systemd로 정하고, 서비스 레시피로 유닛을 설치해 부팅 때 시작되게 한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="bootcmd — load 커널, load dtb, booti → 주소 검사 — 커널 끝 0x41400000 → 결과 — dtb 는 0x43000000 에" loading="lazy">
+      <figcaption>U-Boot는 환경 변수에 든 명령을 실행해 커널과 dtb를 메모리에 올리고, 커널이 띄운 systemd가 유닛을 순서대로 시작합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: U-Boot와 부트 흐름, systemd 서비스" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-u-boot">이론 1교시 · U-Boot</h2>
+<p>부트로더도 레시피다. 머신 설정이 <code>PREFERRED_PROVIDER_virtual/bootloader</code>로 레시피를, <code>UBOOT_MACHINE</code>으로 보드의 defconfig 이름을 정한다. 빌드 결과(<code>u-boot.bin</code>, SPL)는 커널, dtb와 함께 <code>tmp/deploy/images/&lt;MACHINE&gt;/</code>에 놓이고, <code>wic</code>이 <code>.wks</code> 파일에 따라 이들을 SD 카드나 eMMC 이미지의 정해진 위치에 넣는다.</p>
+<p>U-Boot는 켜지면 환경 변수 <code>bootcmd</code>에 든 명령을 실행한다. 환경 변수는 저장 장치의 정해진 자리에 저장되고, <code>${변수}</code>는 명령을 실행할 때 확장된다. <code>run 변수</code>는 그 변수의 값을 명령으로 실행한다.</p>
+<pre><code class="language-text">kernel_addr_r=0x40200000
+fdt_addr_r=0x43000000
+loadkernel=load mmc 0:1 ${kernel_addr_r} Image
+loadfdt=load mmc 0:1 ${fdt_addr_r} board.dtb
+setargs=setenv bootargs console=${console} root=${rootdev} rootwait ro
+bootcmd=run loadkernel; run loadfdt; run setargs; booti ${kernel_addr_r} - ${fdt_addr_r}
+</code></pre>
+<p><code>load</code>는 파티션의 파일을 주어진 메모리 주소로 읽는다. <code>booti</code>(arm64의 <code>Image</code>)나 <code>bootz</code>(32비트 arm의 <code>zImage</code>)는 커널 주소, initramfs 주소(없으면 <code>-</code>), dtb 주소를 받아 커널로 뛴다. <code>bootargs</code>는 커널 명령행이 된다. <code>console=</code>은 메시지가 나갈 직렬 포트, <code>root=</code>은 루트 파일시스템이 있는 장치, <code>rootwait</code>은 그 장치가 나타날 때까지 기다리라는 뜻이다. 적재 주소는 서로 겹치면 안 된다. U-Boot는 겹침을 검사해 주지 않으므로 커널이 커져 dtb 자리를 덮으면 원인을 알기 어려운 부팅 실패가 된다. 커널, dtb, 설정을 한 파일에 묶고 해시와 서명을 붙이는 FIT 이미지(<code>bootm</code>)를 쓰면 적재와 검증을 함께 할 수 있다(16주차).</p>
+<h2 id="이론-2교시-init-시스템과-서비스">이론 2교시 · init 시스템과 서비스</h2>
+<p>커널이 루트 파일시스템을 마운트하고 실행하는 첫 프로세스가 init이다. Yocto에서는 배포판 설정의 <code>INIT_MANAGER</code>로 고른다. 값은 <code>sysvinit</code>, <code>systemd</code>, <code>mdev-busybox</code>다. <code>INIT_MANAGER = "systemd"</code>로 두면 필요한 <code>DISTRO_FEATURES</code>와 가상 제공자 설정이 함께 맞춰진다.</p>
+<p>systemd는 유닛 파일로 서비스를 기술한다. <code>After=</code>는 순서(그 유닛이 시작된 뒤에 시작), <code>Wants=</code>와 <code>Requires=</code>는 함께 시작할 유닛, <code>WantedBy=</code>는 <code>enable</code>했을 때 어느 타깃이 이 유닛을 끌어오는지를 정한다. 순서와 끌어오기는 별개다. <code>After=</code>만 적으면 순서만 정해지고 상대 유닛이 시작되지는 않는다.</p>
+<pre><code class="language-text">[Unit]
+Description=Sensor logger
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/sensor-logger
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>레시피에서는 유닛 파일을 설치하고 <code>systemd</code> 클래스에 서비스 이름을 알려 준다. 클래스가 패키지의 설치 스크립트에 <code>enable</code>을 넣어 이미지에서 부팅 때 시작되게 한다. 끄려면 <code>SYSTEMD_AUTO_ENABLE = "disable"</code>로 둔다.</p>
+<pre><code class="language-text">SRC_URI += &quot;file://sensor-logger.service&quot;
+inherit systemd
+SYSTEMD_SERVICE:${PN} = &quot;sensor-logger.service&quot;
+
+do_install:append() {
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${UNPACKDIR}/sensor-logger.service ${D}${systemd_system_unitdir}/
+}
+</code></pre>
+<p>부팅한 타깃에서는 <code>systemctl status sensor-logger</code>, <code>journalctl -u sensor-logger</code>, <code>systemd-analyze blame</code>으로 상태와 로그, 부팅 시간을 본다. 오래된 릴리스에서는 <code>file://</code>로 가져온 파일의 위치가 <code>${WORKDIR}</code>이다(4주차).</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>kernel_addr_r</code>이 0x40200000이고 <code>Image</code>가 18MiB이면 커널은 0x40200000부터 0x41400000 앞까지 차지한다.</li>
+<li><code>fdt_addr_r</code>이 0x41000000이면 48KiB짜리 dtb(0x41000000 ~ 0x4100c000)가 커널 영역 안에 들어가 겹친다. 0x43000000으로 옮기면 겹치지 않는다.</li>
+<li><code>setargs</code>를 실행하면 <code>bootargs</code>는 <code>console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait ro</code>가 된다.</li>
+<li>유닛의 <code>After=</code> 관계를 위상 정렬하면 sysinit.target → basic.target → network.target → dropbear.service → sensor-logger.service → multi-user.target이다. 두 서비스는 서로 순서가 정해져 있지 않아 실제로는 함께 시작될 수 있다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-u-boot">이론 1교시 · U-Boot</a></li><li><a href="#이론-2교시-init-시스템과-서비스">이론 2교시 · init 시스템과 서비스</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="커널 레시피, 설정 조각, 디바이스 트리">← 11주차</a><a href="../week13/session1_theory.html" title="공유 상태 캐시와 태스크 서명">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

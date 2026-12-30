@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 인증과 비밀번호 저장 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 인증과 비밀번호 저장 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 인증과 비밀번호 저장</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 인증 요소, 비밀번호 저장(솔트, PBKDF2 — RFC 8018), 엔트로피, 다중 인증과 일회용 코드(RFC 4226, RFC 6238)</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="가입 — 비밀번호 + 무작위 솔트 · 저장 — PBKDF2를 1000번 반복한 값 · 로그인 — 다시 계산해 상수 시간 비교"><figcaption>비밀번호 대신 솔트와 느린 해시의 결과를 저장하고, 로그인 때 같은 계산으로 확인합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>식별·인증·인가를 구분하고 인증 요소 세 가지를 예와 함께 설명한다.</li>
-<li>솔트와 느린 해시가 각각 어떤 공격의 비용을 올리는지 설명하고 PBKDF2로 저장·검증한다.</li>
-<li>비밀번호 생성 방식의 엔트로피와 전수 조사 시간을 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 비밀번호를 저장하는 법</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>인증과 비밀번호 저장</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="전자서명·인증서와 TLS">← 9주차</a><a href="../week11/session1_theory.html" title="접근 통제 · DAC와 RBAC">11주차 →</a></nav>
+    </div>
+    <h1>인증과 비밀번호 저장</h1>
+    <div class="lead"><p><strong>범위</strong> — 인증 요소, 비밀번호 저장(솔트, PBKDF2 — RFC 8018), 엔트로피, 다중 인증과 일회용 코드(RFC 4226, RFC 6238)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>식별·인증·인가를 구분하고 인증 요소 세 가지를 예와 함께 설명한다.</li>
+        <li>솔트와 느린 해시가 각각 어떤 공격의 비용을 올리는지 설명하고 PBKDF2로 저장·검증한다.</li>
+        <li>비밀번호 생성 방식의 엔트로피와 전수 조사 시간을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="가입 — 비밀번호 + 무작위 솔트 → 저장 — PBKDF2를 1000번 반복한 값 → 로그인 — 다시 계산해 상수 시간 비교" loading="lazy">
+      <figcaption>비밀번호 대신 솔트와 느린 해시의 결과를 저장하고, 로그인 때 같은 계산으로 확인합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 인증과 비밀번호 저장" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-비밀번호를-저장하는-법">이론 1교시 · 비밀번호를 저장하는 법</h2>
 <p><strong>식별</strong>은 "나는 누구다"라는 주장, <strong>인증</strong>은 그 주장을 확인하는 일, <strong>인가</strong>는 확인된 주체에게 무엇을 허용할지 정하는 일이다(11주차). 인증 요소는 아는 것(비밀번호), 가진 것(휴대전화, 보안 키), 자신의 특징(지문)으로 나눈다.</p>
 <p>서버는 비밀번호를 그대로 저장하지 않는다. 저장소가 유출되면 모든 계정이 한꺼번에 넘어가고, 같은 비밀번호를 쓰는 다른 서비스까지 위험해지기 때문이다. 그렇다고 빠른 해시 한 번만 적용해 저장해도 부족하다.</p>
 <ul>
@@ -27,18 +77,37 @@
 <li>SHA-256 같은 해시는 빠르게 설계되어 추측을 초당 엄청나게 많이 해 볼 수 있다. 대응은 <strong>느린 해시</strong>다. PBKDF2는 HMAC을 수천~수십만 번 되풀이하고, bcrypt, scrypt, Argon2는 계산을 일부러 무겁게(뒤의 둘은 메모리도 많이 쓰게) 만든다. 정상 로그인은 한 번만 계산하면 되지만 추측하는 쪽은 후보마다 그 비용을 치른다.</li>
 </ul>
 <p>저장되는 것은 (알고리즘과 반복 횟수, 솔트, 결과)다. 로그인 때 입력으로 같은 계산을 해 5주차의 상수 시간 비교로 확인한다. 반복 횟수는 하드웨어가 빨라지는 데 맞춰 올린다. 실습은 브라우저에서 빨리 끝나도록 1000번을 쓰는데, 실제 권고값은 이보다 훨씬 크다.</p>
-<h2>이론 2교시 · 추측 비용과 다중 인증</h2>
+<h2 id="이론-2교시-추측-비용과-다중-인증">이론 2교시 · 추측 비용과 다중 인증</h2>
 <p>무작위로 만든 비밀번호의 강도는 <strong>엔트로피</strong>로 잰다. N가지 기호에서 독립적으로 고르게 L개를 뽑으면 가짓수는 N^L, 엔트로피는 L × log₂N 비트다. 이 식은 무작위로 뽑았을 때만 맞다. 사람이 지은 비밀번호는 낱말, 생일, 자판 배열을 따르므로 실제 엔트로피는 훨씬 낮고, 추측하는 쪽은 흔한 것부터 시도한다. 그래서 길이를 늘리는 것, 무작위 낱말 여러 개를 잇는 것, 비밀번호 관리자로 서비스마다 다른 무작위 값을 쓰는 것이 권장된다.</p>
 <p>추측에는 두 가지가 있다. <strong>온라인 추측</strong>은 로그인 창에 직접 넣어 보는 것으로, 시도 횟수 제한과 지연, 탐지(16주차)로 막는다. <strong>오프라인 추측</strong>은 유출된 해시를 놓고 계산하는 것으로, 서버가 속도를 제한할 수 없어 솔트와 느린 해시, 비밀번호 자체의 엔트로피만이 방어다. 다른 곳에서 유출된 아이디·비밀번호 쌍을 그대로 넣어 보는 시도는 비밀번호 재사용을 노린다.</p>
 <p><strong>다중 인증</strong>은 서로 다른 종류의 요소를 함께 요구해, 비밀번호 하나가 새어도 로그인이 되지 않게 한다. 흔한 방식이 일회용 코드다. HOTP는 공유한 비밀 키와 카운터의 HMAC에서 여섯 자리 숫자를 뽑고, TOTP는 카운터 대신 30초 단위의 시각을 쓴다. 일회용 코드는 가짜 로그인 화면에 입력하면 중계될 수 있으므로, 접속한 사이트의 출처에 묶여 서명하는 보안 키 방식(FIDO2)이 피싱에 더 강하다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>alice와 bob이 같은 비밀번호 <code>sunflower42</code>를 쓰지만 솔트가 <code>a1b2c3d4e5f60718</code>, <code>0f1e2d3c4b5a6978</code>로 달라, 저장되는 값은 <code>eb29e09221f1cb64…</code>와 <code>5da5d50c5f09327d…</code>로 다르다.</li>
 <li>로그인 검증은 저장된 솔트로 PBKDF2를 다시 계산한다. <code>sunflower42</code>는 통과, <code>sunflower43</code>은 거부다. 추측 한 번의 비용은 해시 1번에서 HMAC 1000번으로 늘어난다.</li>
 <li>엔트로피: 소문자 8자는 8×log₂26 = 37.6비트, 94종 문자 8자는 52.4비트, 94종 문자 12자는 78.7비트, 7776개 낱말 목록에서 4개는 4×log₂7776 = 51.7비트다.</li>
 <li>빠른 해시를 초당 10^10 번 추측한다고 가정하면 소문자 8자의 전수 조사는 약 20.9초다. 반복 1000번의 PBKDF2면 속도가 1/1000이 되어 약 0.242일이다. 94종 문자 12자는 같은 가정에서 약 4.76×10^13 초다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-비밀번호를-저장하는-법">이론 1교시 · 비밀번호를 저장하는 법</a></li><li><a href="#이론-2교시-추측-비용과-다중-인증">이론 2교시 · 추측 비용과 다중 인증</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="전자서명·인증서와 TLS">← 9주차</a><a href="../week11/session1_theory.html" title="접근 통제 · DAC와 RBAC">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

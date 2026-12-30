@@ -1,37 +1,87 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 조인·나눗셈과 관계 해석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 조인·나눗셈과 관계 해석 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 조인·나눗셈과 관계 해석</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 세타 조인, 동등 조인, 자연 조인, 세미 조인, 외부 조인, 나눗셈, 튜플 관계 해석 개요와 안전한 식</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="피제수 — Orders의 (custid, bookid) · 제수 — 이상미디어 도서 {7, 8} · 몫 — 모두 주문한 고객 {4}"><figcaption>나눗셈은 제수의 모든 값과 짝지어진 값을 찾으며, 관계 해석에서는 전칭 한정자 ∀로 씁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>자연 조인, 외부 조인, 세미 조인의 결과 스키마와 튜플 수를 계산한다.</li>
-<li>"모든 …에 대해"가 들어간 질의를 나눗셈으로 쓰고 기본 연산의 식으로 푼다.</li>
-<li>같은 질의를 튜플 관계 해석의 ∃, ∀, ¬로 쓰고 대수식과 결과를 비교한다.</li>
-</ul>
-<h2>이론 1교시 · 조인과 나눗셈</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="관계 대수: 기본 연산">← 2주차</a><a href="../week04/session1_theory.html" title="SQL의 의미 1: 다중집합, 조인, 그룹과 집계">4주차 →</a></nav>
+    </div>
+    <h1>조인·나눗셈과 관계 해석</h1>
+    <div class="lead"><p><strong>범위</strong> — 세타 조인, 동등 조인, 자연 조인, 세미 조인, 외부 조인, 나눗셈, 튜플 관계 해석 개요와 안전한 식</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>자연 조인, 외부 조인, 세미 조인의 결과 스키마와 튜플 수를 계산한다.</li>
+        <li>"모든 …에 대해"가 들어간 질의를 나눗셈으로 쓰고 기본 연산의 식으로 푼다.</li>
+        <li>같은 질의를 튜플 관계 해석의 ∃, ∀, ¬로 쓰고 대수식과 결과를 비교한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="피제수 — Orders의 (custid, bookid) → 제수 — 이상미디어 도서 {7, 8} → 몫 — 모두 주문한 고객 {4}" loading="lazy">
+      <figcaption>나눗셈은 제수의 모든 값과 짝지어진 값을 찾으며, 관계 해석에서는 전칭 한정자 ∀로 씁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 조인·나눗셈과 관계 해석" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-조인과-나눗셈">이론 1교시 · 조인과 나눗셈</h2>
 <p>세타 조인 R ⋈θ S는 σ θ (R × S)다. 조건이 등호뿐이면 동등 조인이고, 이름이 같은 속성끼리 동등 조인한 뒤 겹치는 속성을 하나만 남기면 자연 조인 R ⋈ S다. 외래키와 기본키로 조인하면 외래키 쪽의 튜플마다 짝이 하나씩 생긴다. 짝이 없는 튜플은 조인 결과에서 사라진다. 이를 남기고 싶을 때 쓰는 것이 외부 조인이다. 왼쪽 외부 조인 R ⟕ S는 짝이 없는 R의 튜플에 S 쪽 속성을 NULL로 채워 붙인다. 세미 조인 R ⋉ S는 S에 짝이 있는 R의 튜플만 남기며 스키마는 R 그대로다.</p>
 <p>나눗셈 R(A, B) ÷ S(B)는 S의 <strong>모든</strong> B 값과 짝지어진 A 값을 낸다. 기본 연산으로는 다음과 같이 쓴다.</p>
 <pre><code>R ÷ S = π A (R) − π A ( (π A (R) × S) − R )
 </code></pre>
 <p>안쪽의 (π A (R) × S) − R은 "있어야 하는데 없는 (A, B) 쌍"이다. 그런 쌍이 하나라도 있는 A를 전체에서 빼면 답이 남는다. 차집합을 두 번 쓰는 것은 "모든"이 "아닌 것이 없다"는 이중 부정이기 때문이다.</p>
-<h2>이론 2교시 · 관계 해석 개요</h2>
+<h2 id="이론-2교시-관계-해석-개요">이론 2교시 · 관계 해석 개요</h2>
 <p>관계 해석은 결과가 <strong>만족해야 할 조건</strong>만 적는 비절차적 언어다. 튜플 관계 해석의 질의는 { t | P(t) } 꼴이고, P는 <code>Customer(t)</code> 같은 소속 조건과 <code>t.custid = o.custid</code> 같은 비교를 ∧, ∨, ¬, ∃, ∀로 묶은 식이다. 예를 들어 주문한 적이 없는 고객은 다음과 같다.</p>
 <pre><code>{ c | Customer(c) ∧ ¬∃o ( Orders(o) ∧ o.custid = c.custid ) }
 </code></pre>
 <p>{ t | ¬Customer(t) }처럼 결과가 무한할 수 있는 식은 안전하지 않다고 한다. 결과의 값이 식에 나온 릴레이션과 상수의 값 범위 안에서만 나오도록 제한한 것이 안전한 식이다. 안전한 관계 해석과 관계 대수는 표현력이 같다. 어느 한쪽으로 쓴 질의는 다른 쪽으로도 쓸 수 있다. SQL의 <code>SELECT … FROM … WHERE</code>는 해석의 꼴을 따르고, DBMS는 이를 대수식으로 바꿔 실행한다. 도메인 관계 해석은 변수가 튜플이 아니라 속성 값을 가리키는 변형이며 이 과목에서는 이름만 소개한다.</p>
 <p>실습에서 Python의 <code>any(…)</code>는 ∃, <code>all(…)</code>은 ∀, 리스트 내포는 { t | … }에 대응한다. 모형은 유한한 리스트 위에서만 돌기 때문에 안전성 문제가 드러나지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>Customer ⋈ Orders는 10튜플이다(주문마다 고객 하나). Customer ⟕ Orders는 11튜플이고, 주문이 없는 박세리의 주문 쪽 속성이 NULL이다.</li>
 <li>Customer ⋉ Orders는 박지성, 김연아, 장미란, 추신수의 4튜플이다. Customer − (Customer ⋉ Orders) = {박세리}는 위의 ¬∃ 식과 같은 답이다.</li>
@@ -39,7 +89,26 @@
 <li>π custid,bookid (Orders) ÷ {7, 8}: 주문한 고객 {1, 2, 3, 4}와 {7, 8}의 곱 8쌍 가운데 Orders에 없는 쌍은 (1,7), (1,8), (2,7), (2,8), (3,7)이다. 여기에 나온 고객 1, 2, 3을 빼면 몫은 {4}(추신수)다. 고객 3은 8번만 주문했으므로 빠진다.</li>
 <li>같은 질의의 해석식: { c | Customer(c) ∧ ∀b ( b ∈ 제수 → ∃o ( Orders(o) ∧ o.custid = c.custid ∧ o.bookid = b.bookid ) ) }.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-조인과-나눗셈">이론 1교시 · 조인과 나눗셈</a></li><li><a href="#이론-2교시-관계-해석-개요">이론 2교시 · 관계 해석 개요</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="관계 대수: 기본 연산">← 2주차</a><a href="../week04/session1_theory.html" title="SQL의 의미 1: 다중집합, 조인, 그룹과 집계">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

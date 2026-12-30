@@ -1,25 +1,74 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 코드베이스 지도: 공개 API와 8계층 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 코드베이스 지도: 공개 API와 8계층 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 코드베이스 지도: 공개 API와 8계층</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>sqlite3.h</code>(공개 API 선언), <code>src/sqliteInt.h</code>(내부 선언), <code>src/main.c</code>의 <code>sqlite3_open_v2</code>·<code>openDatabase</code>, <code>src/util.c</code>의 varint 함수</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="정수 값 — 300 · 7비트씩 끊기 — 0000010 0101100 · varint — 0x82 0x2C (2바이트)"><figcaption>값을 7비트씩 끊고 마지막 바이트만 최상위 비트를 0으로 두면 여러 계층이 함께 쓰는 varint가 됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>공개 API의 수명주기(open → prepare → step → column → finalize → close)를 호출 순서로 설명한다.</li>
-<li>여덟 계층과 각 계층의 대표 파일을 짝짓는다.</li>
-<li>여러 계층이 공유하는 내부 유틸리티의 예로 varint를 인코딩하고 해독한다.</li>
-</ul>
-<h2>이론 1교시 · 바깥의 계약 <code>sqlite3.h</code></h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="코드 읽기 방법론, SQLite 개요, 빌드">← 1주차</a><a href="../week03/session1_theory.html" title="쿼리 하나의 일생">3주차 →</a></nav>
+    </div>
+    <h1>코드베이스 지도: 공개 API와 8계층</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>sqlite3.h</code>(공개 API 선언), <code>src/sqliteInt.h</code>(내부 선언), <code>src/main.c</code>의 <code>sqlite3_open_v2</code>·<code>openDatabase</code>, <code>src/util.c</code>의 varint 함수</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>공개 API의 수명주기(open → prepare → step → column → finalize → close)를 호출 순서로 설명한다.</li>
+        <li>여덟 계층과 각 계층의 대표 파일을 짝짓는다.</li>
+        <li>여러 계층이 공유하는 내부 유틸리티의 예로 varint를 인코딩하고 해독한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="정수 값 — 300 → 7비트씩 끊기 — 0000010 0101100 → varint — 0x82 0x2C (2바이트)" loading="lazy">
+      <figcaption>값을 7비트씩 끊고 마지막 바이트만 최상위 비트를 0으로 두면 여러 계층이 함께 쓰는 varint가 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 코드베이스 지도: 공개 API와 8계층" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-바깥의-계약-sqlite3h">이론 1교시 · 바깥의 계약 <code>sqlite3.h</code></h2>
 <p><code>sqlite3.h</code> 한 파일이 SQLite와 바깥세상 사이의 계약이다. 사용 코드는 <code>sqlite3</code>(연결), <code>sqlite3_stmt</code>(준비된 문장), <code>sqlite3_value</code>, <code>sqlite3_context</code> 같은 타입을 포인터로만 다루고 내부를 보지 못한다. 구조체 정의를 숨겨 두었기 때문에 내부 구조가 바뀌어도 사용 코드는 그대로 돈다.</p>
 <p>핵심 흐름은 여섯 단계다. <code>sqlite3_open_v2</code>로 연결을 열고, <code>sqlite3_prepare_v2</code>로 SQL 텍스트를 준비된 문장으로 컴파일하고, <code>sqlite3_step</code>을 반복해 한 행씩 받는다. <code>sqlite3_step</code>은 행이 있으면 <code>SQLITE_ROW</code>(100), 끝나면 <code>SQLITE_DONE</code>(101)을 돌려준다. 행이 있는 동안 <code>sqlite3_column_text</code> 같은 함수로 값을 읽고, <code>sqlite3_finalize</code>로 문장을 없애고 <code>sqlite3_close</code>로 연결을 닫는다. <code>sqlite3_exec</code>는 이 과정을 한 번에 감싼 편의 함수다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -65,17 +114,36 @@
 </tbody>
 </table></div>
 <p>위 계층은 아래 계층을 부르지만 아래 계층은 위를 모른다. <code>sqlite3_open_v2</code>가 부르는 <code>openDatabase</code>만 따라가도 연결 객체 할당, VFS 선택, B-Tree 열기, 내장 함수 등록이 차례로 나온다. 열기만 해도 여러 계층을 지난다.</p>
-<h2>이론 2교시 · 안쪽의 계약 <code>sqliteInt.h</code>와 공용 유틸리티</h2>
+<h2 id="이론-2교시-안쪽의-계약-sqliteinth와-공용-유틸리티">이론 2교시 · 안쪽의 계약 <code>sqliteInt.h</code>와 공용 유틸리티</h2>
 <p><code>sqliteInt.h</code>는 모든 계층이 포함하는 내부 헤더다. 연결을 나타내는 <code>struct sqlite3</code>, 컴파일 중 상태를 담는 <code>Parse</code>, 스키마를 담는 <code>Table</code>과 <code>Index</code>, 구문 트리를 이루는 <code>Expr</code>과 <code>Select</code>가 여기에 선언돼 있다. <code>Vdbe</code>의 정의는 <code>vdbeInt.h</code>에 있다. 읽을 때는 필드를 모두 외우지 말고 "이 구조체를 누가 만들고 누가 읽는가"를 먼저 본다. <code>ALWAYS()</code>·<code>NEVER()</code>·<code>testcase()</code> 같은 매크로도 여기에 있으며 14주에 다시 다룬다.</p>
 <p>공용 유틸리티의 예가 varint다. <code>src/util.c</code>의 <code>sqlite3PutVarint</code>와 <code>sqlite3GetVarint</code>는 64비트 정수를 1~9바이트로 적는다. <code>btreeInt.h</code> 머리 주석의 규칙은 이렇다. 앞의 8바이트까지는 바이트마다 하위 7비트만 값으로 쓰고, 최상위 비트가 1이면 다음 바이트가 이어진다. 높은 자리가 먼저 온다. 9번째 바이트에 이르면 8비트를 모두 값으로 쓴다. 그래서 9바이트로 64비트 전체를 담는다. 작은 수는 1바이트로 끝나므로 rowid나 길이처럼 대개 작은 값을 싸게 적을 수 있다. varint는 B-Tree 셀의 머리(⑥)와 레코드의 머리(⑤)에서 함께 쓰이며 3주와 10주에 다시 나온다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>127은 7비트에 들어가므로 <code>7f</code> 한 바이트다. 128은 <code>81 00</code> 두 바이트다. 첫 바이트의 하위 7비트 1과 둘째 바이트의 7비트 0을 이으면 1×128+0=128이다.</li>
 <li>300은 이진수로 <code>10 0101100</code>이다. 7비트씩 끊으면 <code>0000010</code>과 <code>0101100</code>이고, 앞 바이트에 계속 비트를 붙여 <code>82 2c</code>가 된다.</li>
 <li><code>81 91 d1 ac 78</code>은 <code>0x12345678</code>(305419896)이다. <code>btreeInt.h</code> 주석의 예와 같다.</li>
 <li>2^56−1은 8바이트 <code>ff ff ff ff ff ff ff 7f</code>이고, 2^56은 9바이트 <code>80 c0 80 80 80 80 80 80 00</code>이다. 2^64−1은 <code>ff</code>가 아홉 개다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-바깥의-계약-sqlite3h">이론 1교시 · 바깥의 계약 sqlite3.h</a></li><li><a href="#이론-2교시-안쪽의-계약-sqliteinth와-공용-유틸리티">이론 2교시 · 안쪽의 계약 sqliteInt.h와 공용 유틸리티</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="코드 읽기 방법론, SQLite 개요, 빌드">← 1주차</a><a href="../week03/session1_theory.html" title="쿼리 하나의 일생">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

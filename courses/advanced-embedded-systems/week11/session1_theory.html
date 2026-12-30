@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 커널 레시피, 설정 조각, 디바이스 트리 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="머신 설정과 BSP 레이어">← 10주차</a><a href="../week12/session1_theory.html" title="U-Boot와 부트 흐름, systemd 서비스">12주차 →</a></nav>
+    </div>
+    <h1>커널 레시피, 설정 조각, 디바이스 트리</h1>
+    <div class="lead"><p><strong>범위</strong> — Yocto Project Linux Kernel Development Manual의 Common Tasks(설정 바꾸기, 패치 적용, defconfig 사용) · Reference Manual의 <code>kernel</code>, <code>kernel-yocto</code>, <code>devicetree</code> 클래스와 <code>KERNEL_DEVICETREE</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>커널 레시피가 다른 레시피와 다른 점과 <code>linux-yocto</code>의 설정 방식을 설명한다.</li>
+        <li>설정 조각(<code>.cfg</code>)을 bbappend로 더하고, 병합 결과에서 반영되지 않은 옵션을 찾는다.</li>
+        <li>디바이스 트리의 <code>.dtsi</code>와 <code>.dts</code>가 합쳐지는 규칙을 적용해 어떤 장치에 드라이버가 붙는지 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="조각 — trim.cfg: CONFIG_I2C 끔 → 병합 — I2C_GPIO, BMP280 탈락 → 결과 — i2c0, 센서에 드라이버 없음" loading="lazy">
+      <figcaption>드라이버가 장치에 붙으려면 커널 설정에 드라이버가 켜져 있고 디바이스 트리의 노드가 켜져 있어야 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 커널 레시피, 설정 조각, 디바이스 트리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-커널-레시피와-설정-조각">이론 1교시 · 커널 레시피와 설정 조각</h2>
+<p>커널도 레시피로 빌드한다. <code>kernel</code> 클래스가 <code>do_configure</code>(커널의 <code>.config</code> 준비), <code>do_compile</code>(이미지와 모듈), <code>do_install</code>, <code>do_deploy</code>(이미지와 dtb를 <code>tmp/deploy/images/&lt;MACHINE&gt;/</code>에 복사)를 제공한다. 커널 모듈은 <code>kernel-module-이름</code> 패키지로 하나씩 나뉘어 이미지에 필요한 것만 넣을 수 있다. 어느 커널 레시피를 쓸지는 머신 설정의 <code>PREFERRED_PROVIDER_virtual/kernel</code>이 정한다(10주차).</p>
+<p>커널 설정을 주는 방법은 둘이다. 하나는 완성된 <code>defconfig</code> 파일을 <code>SRC_URI</code>에 넣거나 <code>KBUILD_DEFCONFIG</code>로 커널 소스 안의 defconfig를 가리키는 것이다. 다른 하나는 <code>linux-yocto</code> 계열 레시피(<code>kernel-yocto</code> 클래스)가 지원하는 설정 조각이다. 바꾸고 싶은 옵션만 적은 <code>.cfg</code> 파일을 <code>SRC_URI</code>에 더하면 기본 설정 위에 차례로 병합된다.</p>
+<pre><code class="language-text"># meta-custom/recipes-kernel/linux/linux-yocto_%.bbappend
+FILESEXTRAPATHS:prepend := &quot;${THISDIR}/files:&quot;
+SRC_URI += &quot;file://usb.cfg file://sensor.cfg&quot;
+</code></pre>
+<pre><code class="language-text"># files/sensor.cfg
+CONFIG_I2C_GPIO=y
+CONFIG_BMP280=m
+# CONFIG_DEBUG_INFO is not set
+</code></pre>
+<p>조각은 적힌 순서대로 병합되고 같은 옵션은 뒤의 것이 이긴다. 병합한 뒤 Kconfig가 의존 관계를 다시 계산하므로, 의존하는 옵션이 꺼져 있으면 요청한 옵션은 경고 없이 사라진다. 그래서 요청과 최종 <code>.config</code>를 대조해야 한다.</p>
+<pre><code class="language-sh">bitbake -c menuconfig virtual/kernel          # 화면에서 고친다
+bitbake -c diffconfig virtual/kernel          # 고친 차이를 조각 파일로 뽑는다
+bitbake -c kernel_configcheck -f virtual/kernel    # 요청했지만 반영되지 않은 옵션을 알려 준다
+bitbake -c savedefconfig virtual/kernel
+</code></pre>
+<p>커널 소스를 고칠 때는 패치를 <code>SRC_URI</code>에 더한다. 패치를 만드는 편한 방법은 14주차의 <code>devtool modify</code>다.</p>
+<h2 id="이론-2교시-디바이스-트리">이론 2교시 · 디바이스 트리</h2>
+<p>디바이스 트리 소스는 노드와 속성의 트리다. SoC 제조사가 그 칩의 모든 장치를 <code>.dtsi</code>(include 파일)에 적고 대부분을 <code>status = "disabled"</code>로 둔다. 보드의 <code>.dts</code>는 그것을 include한 뒤 실제로 배선된 장치만 켜고 보드에 달린 부품을 자식 노드로 더한다.</p>
+<pre><code class="language-text">/* mysoc.dtsi */
+i2c0: i2c@4000 { compatible = &quot;vendor,mysoc-i2c&quot;; reg = &lt;0x4000 0x100&gt;; status = &quot;disabled&quot;; };
+
+/* myboard.dts */
+#include &quot;mysoc.dtsi&quot;
+&amp;i2c0 {
+    status = &quot;okay&quot;;
+    sensor@76 { compatible = &quot;bosch,bme280&quot;; reg = &lt;0x76&gt;; };
+};
+</code></pre>
+<p>같은 노드를 다시 적으면 속성 단위로 합쳐지고 같은 속성은 뒤의 것이 이긴다. <code>&amp;i2c0</code>은 라벨로 노드를 가리키는 문법이다. 커널은 <code>status</code>가 <code>okay</code>(또는 속성이 없는) 노드만 장치로 만들고, 노드의 <code>compatible</code> 문자열과 같은 문자열을 가진 드라이버를 찾아 붙인다(probe). 그러므로 장치가 동작하려면 세 가지가 모두 맞아야 한다: 노드가 켜져 있고, 부모 버스가 동작하고, 그 <code>compatible</code>을 아는 드라이버가 커널 설정에서 <code>y</code>나 <code>m</code>으로 켜져 있어야 한다. 하나라도 빠지면 오류 메시지도 없이 장치가 나타나지 않는다.</p>
+<p>Yocto에서는 머신 설정의 <code>KERNEL_DEVICETREE</code>에 빌드할 dtb를 적는다. 보드의 <code>.dts</code>가 커널 소스에 없으면 패치로 더하거나 <code>devicetree</code> 클래스를 쓰는 별도 레시피로 빌드한다. 부팅한 보드에서는 <code>/proc/device-tree</code>와 <code>/sys/bus/*/devices/*/driver</code>로 노드와 붙은 드라이버를 확인한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>defconfig가 <code>CONFIG_I2C=y</code>, <code>CONFIG_USB=n</code>일 때 조각 <code>usb.cfg</code>(USB와 EHCI 플랫폼 드라이버를 켬), <code>sensor.cfg</code>(<code>CONFIG_I2C_GPIO=y</code>, <code>CONFIG_BMP280=m</code>), <code>trim.cfg</code>(<code># CONFIG_I2C is not set</code>)를 차례로 병합한다.</li>
+<li><code>trim.cfg</code>가 <code>CONFIG_I2C</code>를 끄므로 그것에 의존하는 <code>CONFIG_I2C_GPIO</code>와 <code>CONFIG_BMP280</code>이 사라진다. "요청했지만 반영되지 않은 옵션"이 둘이다.</li>
+<li>보드의 dts가 <code>i2c0</code>과 <code>usb0</code>을 <code>okay</code>로 바꾸고 센서 노드를 더했다. 결과는 uart0 붙음, i2c0 드라이버 없음, usb0 붙음, usb1 꺼진 노드, 센서 드라이버 없음이다.</li>
+<li><code>trim.cfg</code>를 빼면 반영되지 않은 옵션이 없고 i2c0과 센서에 드라이버가 붙는다(<code>CONFIG_BMP280=m</code>). usb1은 설정과 무관하게 노드가 꺼져 있어 그대로다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-커널-레시피와-설정-조각">이론 1교시 · 커널 레시피와 설정 조각</a></li><li><a href="#이론-2교시-디바이스-트리">이론 2교시 · 디바이스 트리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="머신 설정과 BSP 레이어">← 10주차</a><a href="../week12/session1_theory.html" title="U-Boot와 부트 흐름, systemd 서비스">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

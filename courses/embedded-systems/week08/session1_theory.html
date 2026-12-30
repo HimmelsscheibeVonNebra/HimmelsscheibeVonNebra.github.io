@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 중간 정리 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>중간 정리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="인터럽트, 벡터 테이블, NVIC">← 7주차</a><a href="../week09/session1_theory.html" title="ADC 와 DAC: 샘플링과 양자화">9주차 →</a></nav>
+    </div>
+    <h1>중간 정리</h1>
+    <div class="lead"><p><strong>범위</strong> — 1~7주차 전체. 제약과 부품 선택, 메모리 맵, 섹션과 스타트업, 레지스터 비트 조작, GPIO 와 디바운싱, 타이머와 PWM, 인터럽트</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>1~7주차의 개념을 전원 인가에서 주변 장치 동작까지 하나의 흐름으로 연결해 설명한다.</li>
+        <li>타이머 설정, 디바운스, 레지스터 필드 수정, PWM 비교 값을 한 문제 안에서 이어서 계산한다.</li>
+        <li>주차별 핵심 계산을 다시 풀어 자기가 약한 단원을 찾는다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 버튼 상승 에지 6개 → 처리 — 1 ms ISR, 연속 3번 → 결과 — 눌림 2번, CCR 500" loading="lazy">
+      <figcaption>타이머 인터럽트, 디바운스, 레지스터 필드 쓰기, PWM 계산을 하나의 흐름으로 이어 1~7주차를 정리합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 중간 정리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-전원에서-main-까지-14주차">이론 1교시 · 전원에서 main 까지 (1~4주차)</h2>
+<p>전원이 들어오면 코어는 벡터 테이블의 첫 두 워드에서 SP 와 PC 를 읽는다(2주차). PC 가 가리키는 리셋 핸들러는 <code>.data</code> 의 초깃값을 플래시에서 RAM 으로 복사하고 <code>.bss</code> 를 0 으로 채운 뒤 <code>main</code> 을 부른다(3주차). 플래시에는 벡터 테이블, 코드, 상수, <code>.data</code> 의 초깃값이 있고 RAM 에는 <code>.data</code>, <code>.bss</code>, 스택이 있다. 플래시 사용량은 text + data, RAM 사용량은 data + bss 에 스택을 더한 것이다. 이 값들이 부품의 용량 안에 여유 있게 들어가야 한다(1주차).</p>
+<p><code>main</code> 은 주변 장치를 초기화한다. 레지스터는 주소가 정해진 <code>volatile</code> 변수처럼 접근하고, 원하는 비트만 바꾸려고 읽고-고치고-쓰기를 한다(4주차). 세트는 <code>|=</code>, 클리어는 <code>&amp;= ~</code>, 토글은 <code>^=</code>, 여러 비트 필드는 지우고 OR 다. 자주 틀리는 곳은 셋이다. 대입으로 다른 비트를 지우는 것, 필드를 지우지 않고 OR 만 하는 것, 그리고 읽고-고치고-쓰기 도중에 인터럽트가 같은 레지스터를 바꾸는 것이다.</p>
+<h2 id="이론-2교시-입력에서-출력까지-57주차와-통합-예제">이론 2교시 · 입력에서 출력까지 (5~7주차)와 통합 예제</h2>
+<p>타이머는 f = f_clk / ((PSC + 1) × (ARR + 1)) 로 주기 사건을 만들고, 비교 값으로 듀티 = CCR / (ARR + 1) 인 PWM 을 만든다(6주차). 주기 사건을 인터럽트로 받으면 코어가 레지스터를 스택에 저장하고 벡터 테이블에서 핸들러 주소를 읽어 실행한다(7주차). 핸들러는 짧아야 하고, 지연은 금지 구간과 더 높은 핸들러의 실행 시간으로 정해진다. 버튼은 튀므로 일정 간격으로 읽어 연속 N 번 같은 값일 때만 상태를 바꾼다(5주차).</p>
+<p>아래는 이것을 모두 잇는 예제다. 1 ms 타이머 인터럽트가 버튼을 디바운스하고, 눌림이 확정될 때마다 밝기 단계를 하나 올려 제어 레지스터의 필드와 PWM 비교 값을 고친다.</p>
+<pre><code class="language-c">#define STEP_POS  4u
+#define STEP_MASK (3u &lt;&lt; STEP_POS)                  /* CTRL 의 비트 5:4 = 밝기 단계 */
+static const uint8_t duty_percent[4] = { 0, 25, 50, 75 };   /* const: 플래시(.rodata)에 놓인다 */
+static uint8_t state, count, step;
+
+void TIM2_IRQHandler(void)                          /* 1 ms 마다 */
+{
+    TIM2-&gt;SR &amp;= ~TIM_SR_UPDATE;
+    uint8_t sample = (GPIOA-&gt;IN &amp; (1u &lt;&lt; 3)) ? 0 : 1;
+    if (sample == state) { count = 0; return; }
+    if (++count &lt; 3) return;
+    state = sample; count = 0;
+    if (state) {                                    /* 눌림이 확정된 순간 */
+        step = (step + 1) &amp; 3u;
+        LED-&gt;CTRL = (LED-&gt;CTRL &amp; ~STEP_MASK) | ((uint32_t)step &lt;&lt; STEP_POS);
+        TIM1-&gt;CCR1 = duty_percent[step] * (TIM1-&gt;ARR + 1) / 100;
+    }
+}
+</code></pre>
+<p><code>TIM1</code>, <code>TIM2</code>, <code>LED</code>, <code>GPIOA</code> 는 교육용 MCU 의 가상 장치다. 실습 모형은 이 핸들러의 동작만 흉내 내고, 인터럽트 진입 시간과 PWM 파형 자체는 다루지 않는다. 중간 평가는 이 범위에서 계산 문제와 짧은 코드 읽기 문제로 낸다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>8 MHz 클록으로 1 kHz 인터럽트를 만들려면 한 주기에 8000 클록이 필요하다. PSC = 7 로 8 분주하면 1 MHz 이고 ARR = 999 다.</li>
+<li>버튼 입력 <code>0001011111110010000011011111111000100000</code> 에는 상승 에지가 6개 있다. N = 3 디바운스를 거치면 눌림은 7 ms 와 25 ms 에 두 번만 확정된다.</li>
+<li>CTRL = 0x81 에서 비트 5:4 에 단계 1 을 쓰면 0x91, 단계 2 를 쓰면 0xA1 이다. 비트 7 과 비트 0 은 그대로다.</li>
+<li>PWM 의 ARR 이 999 이면 듀티 25 % 는 CCR = 250, 50 % 는 CCR = 500 이다. 두 번 누른 뒤의 상태는 단계 2, CTRL = 0xA1, CCR = 500 이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-전원에서-main-까지-14주차">이론 1교시 · 전원에서 main 까지 (1~4주차)</a></li><li><a href="#이론-2교시-입력에서-출력까지-57주차와-통합-예제">이론 2교시 · 입력에서 출력까지 (5~7주차)와 통합 예제</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="인터럽트, 벡터 테이블, NVIC">← 7주차</a><a href="../week09/session1_theory.html" title="ADC 와 DAC: 샘플링과 양자화">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

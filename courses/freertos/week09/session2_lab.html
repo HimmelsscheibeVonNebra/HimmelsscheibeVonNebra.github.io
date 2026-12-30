@@ -1,45 +1,218 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 뮤텍스와 자원 관리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 뮤텍스와 자원 관리 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 뮤텍스와 자원 관리</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="세마포어">← 8주차</a><a href="../week10/session2_lab.html" title="소프트웨어 타이머">10주차 →</a></nav>
+    </div>
+    <h1>뮤텍스와 자원 관리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차: 우선순위 역전 — 우선순위 상속이 없을 때(바이너리 세마포어)와 있을 때(뮤텍스). 대본: &quot;.&quot; = 1틱 실행, &quot;L&quot; = 잠금 take, &quot;U&quot; = 잠금 give.   (이름, 우선순위, 도착 틱, 대본)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차: 우선순위 역전 — 우선순위 상속이 없을 때(바이너리 세마포어)와 있을 때(뮤텍스)</span>
+<span class="ln"># 대본: "." = 1틱 실행, "L" = 잠금 take, "U" = 잠금 give.   (이름, 우선순위, 도착 틱, 대본)</span>
+<span class="ln">M_WORK = 5</span>
+<span class="ln">def task_set(m_work=M_WORK):</span>
+<span class="ln">    return [("L", 1, 0, "L....U."), ("H", 3, 1, ".L..U"), ("M", 2, 2, "." * m_work)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(tasks, inherit):</span>
+<span class="ln">    base = {n: p for n, p, _, _ in tasks}</span>
+<span class="ln">    eff, arrive = dict(base), {n: a for n, _, a, _ in tasks}</span>
+<span class="ln">    script = {n: list(s) for n, _, _, s in tasks}</span>
+<span class="ln">    owner, blocked, trace, tick, wait = None, {}, "", 0, {}</span>
+<span class="ln">    while any(script.values()):</span>
+<span class="ln">        while True:                                   # 틱 시작: 잠금 연산은 시간이 들지 않는다고 본다</span>
+<span class="ln">            ready = [n for n in script if arrive[n] &lt;= tick and script[n] and n not in blocked]</span>
+<span class="ln">            current = max(ready, key=lambda n: eff[n]) if ready else None</span>
+<span class="ln">            if current is None or script[current][0] == ".":</span>
+<span class="ln">                break</span>
+<span class="ln">            if script[current][0] == "U":</span>
+<span class="ln">                script[current].pop(0)</span>
+<span class="ln">                owner, eff[current] = None, base[current]          # 상속받은 우선순위를 되돌린다</span>
+<span class="ln">                for name, since in blocked.items():</span>
+<span class="ln">                    wait[name] = tick - since</span>
+<span class="ln">                blocked = {}</span>
+<span class="ln">            elif owner is None:</span>
+<span class="ln">                script[current].pop(0)</span>
+<span class="ln">                owner = current</span>
+<span class="ln">            else:</span>
+<span class="ln">                blocked[current] = tick                            # 잠금이 풀릴 때까지 블록</span>
+<span class="ln">                if inherit:</span>
+<span class="ln">                    eff[owner] = max(eff[owner], eff[current])     # 소유자가 대기자의 우선순위를 물려받는다</span>
+<span class="ln">        if current:</span>
+<span class="ln">            script[current].pop(0)</span>
+<span class="ln">        trace += current or "-"</span>
+<span class="ln">        tick += 1</span>
+<span class="ln">    return trace, wait.get("H", 0)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def deadlock(order_a, order_b):</span>
+<span class="ln">    """두 태스크가 뮤텍스 두 개를 번갈아 하나씩 take 한다.  서로 기다리게 되면 True."""</span>
+<span class="ln">    held, pos, orders = {}, [0, 0], [order_a, order_b]</span>
+<span class="ln">    for step in range(8):</span>
+<span class="ln">        i = step % 2</span>
+<span class="ln">        if pos[i] &lt; 2 and orders[i][pos[i]] not in held:</span>
+<span class="ln">            held[orders[i][pos[i]]] = i</span>
+<span class="ln">            pos[i] += 1</span>
+<span class="ln">    return pos != [2, 2] and all(p &lt; 2 for p in pos)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">plain, wait_plain = simulate(task_set(), inherit=False)</span>
+<span class="ln">mutex, wait_mutex = simulate(task_set(), inherit=True)</span>
+<span class="ln">print("틱              ", "".join(str(t % 10) for t in range(len(plain))))</span>
+<span class="ln">print("상속 없음       ", plain, f" H 대기 {wait_plain}틱")</span>
+<span class="ln">print("우선순위 상속   ", mutex, f" H 대기 {wait_mutex}틱")</span>
+<span class="ln">print("M 의 실행 길이  상속 없음  상속 있음   (H 가 잠금을 기다린 틱)")</span>
+<span class="ln">rows = {}</span>
+<span class="ln">for m_work in (0, 5, 10, 20):</span>
+<span class="ln">    rows[m_work] = (simulate(task_set(m_work), False)[1], simulate(task_set(m_work), True)[1])</span>
+<span class="ln">    print(f"{m_work:&gt;10} {rows[m_work][0]:&gt;10} {rows[m_work][1]:&gt;10}")</span>
+<span class="ln">print("잠금 순서 (A,B)·(B,A) → 데드락:", deadlock("AB", "BA"), "/ 둘 다 (A,B) → 데드락:", deadlock("AB", "AB"))</span>
+<span class="ln"> </span>
+<span class="ln">assert plain == "LHMMMMMLLLHHL" and mutex == "LHLLLHHMMMMML"</span>
+<span class="ln">assert (wait_plain, wait_mutex) == (8, 3)</span>
+<span class="ln">assert rows[20] == (23, 3) and rows[0] == (3, 3)</span>
+<span class="ln">assert deadlock("AB", "BA") and not deadlock("AB", "AB")</span>
+<span class="ln">print("PASS 상속이 없으면 H 의 대기는 3 + M 의 길이(8틱), 상속이 있으면 L 의 임계 구역 3틱으로 묶인다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">틱               0123456789012
+상속 없음        LHMMMMMLLLHHL  H 대기 8틱
+우선순위 상속    LHLLLHHMMMMML  H 대기 3틱
+M 의 실행 길이  상속 없음  상속 있음   (H 가 잠금을 기다린 틱)
+         0          3          3
+         5          8          3
+        10         13          3
+        20         23          3
+잠금 순서 (A,B)·(B,A) → 데드락: True / 둘 다 (A,B) → 데드락: False
+PASS 상속이 없으면 H 의 대기는 3 + M 의 길이(8틱), 상속이 있으면 L 의 임계 구역 3틱으로 묶인다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>L, H, M 세 태스크의 대본(<code>.</code> 은 1틱 실행, <code>L</code> 은 take, <code>U</code> 는 give)을 보고 상속이 없는 경우와 있는 경우의 타임라인을 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 두 추적 결과와 H 의 대기 시간을 확인한다. 모형은 take 와 give 에 시간이 들지 않는다고 보고, 잠금 하나만 다룬다. 한 태스크가 뮤텍스를 여러 개 쥔 경우의 상속 처리는 다루지 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>L 의 임계 구역을 8틱(<code>"L........U."</code>)으로 늘리고 두 경우의 순서와 H 의 대기 시간을 기록한다. 상속이 있을 때의 대기 시간이 무엇으로 정해지는지 쓴다.</li>
 <li>3틱에 도착해 4틱을 실행하는 두 번째 중간 태스크 N(우선순위 2)을 추가하고, 상속이 없을 때 H 의 대기가 얼마나 늘어나는지 확인한다.</li>
 <li><code>deadlock()</code> 에 세 번째 태스크와 세 번째 뮤텍스를 넣을 수 있게 고치고, A → B, B → C, C → A 순서가 데드락이 되는지 확인한다. 전체 순서 규칙으로 고친 순서를 제시한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 H 의 대기는 상속이 없을 때 8틱, 있을 때 3틱이다. 임계 구역을 8틱으로 늘리면 순서는 <code>LHMMMMMLLLLLLLHHL</code>(대기 12틱)과 <code>LHLLLLLLLHHMMMMML</code>(대기 7틱)이다. 상속이 있을 때의 대기는 H 가 요청한 시점에 L 에게 남은 임계 구역 길이와 같다. 그래서 뮤텍스를 쥔 구간은 짧아야 한다. N 을 추가하면 상속이 없을 때 <code>LHMMMMMNNNNLLLHHL</code> 로 대기가 12틱이 되고, 상속이 있으면 <code>LHLLLHHMMMMMNNNNL</code> 로 3틱 그대로다. 세 태스크가 고리 모양으로 기다리는 순서도 데드락이다. 모든 태스크가 A, B, C 의 정해진 순서로만 take 하면 고리가 생기지 않는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 타임라인과 대기 시간 표, 과제 3의 코드와 고친 잠금 순서를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="세마포어">← 8주차</a><a href="../week10/session2_lab.html" title="소프트웨어 타이머">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

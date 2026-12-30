@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="고정소수점, volatile 과 const, 링 버퍼">← 12주차</a><a href="../week14/session2_lab.html" title="저전력 모드와 배터리 예산">14주차 →</a></nav>
+    </div>
+    <h1>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차: 표로 쓴 상태 기계와 협조형(실행 완료형) 스케줄러 — 긴 작업을 쪼개면 지연이 준다 (현재 상태, 사건) → 다음 상태.  표에 없는 조합은 무시한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">57줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차: 표로 쓴 상태 기계와 협조형(실행 완료형) 스케줄러 — 긴 작업을 쪼개면 지연이 준다</span>
+<span class="ln"># (현재 상태, 사건) → 다음 상태.  표에 없는 조합은 무시한다</span>
+<span class="ln">TABLE = {("OFF", "press"): "ON", ("ON", "press"): "BLINK", ("BLINK", "press"): "OFF",</span>
+<span class="ln">         ("ON", "timeout"): "OFF", ("BLINK", "timeout"): "OFF"}</span>
+<span class="ln">EVENTS = ["press", "press", "timeout", "timeout", "press", "press", "press"]</span>
+<span class="ln"># (작업, 주기 ms, 실행 시간 ms).  표의 위쪽이 먼저 검사된다</span>
+<span class="ln">TASKS = [("센서", 10, 2), ("표시", 50, 8), ("통신", 100, 15)]</span>
+<span class="ln">SPLIT = [("센서", 10, 2), ("표시", 50, 8), ("통신1", 100, 5), ("통신2", 100, 5), ("통신3", 100, 5)]</span>
+<span class="ln">TOTAL_MS = 200</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run_fsm(events, state="OFF"):</span>
+<span class="ln">    path = [state]</span>
+<span class="ln">    for event in events:</span>
+<span class="ln">        state = TABLE.get((state, event), state)</span>
+<span class="ln">        path.append(state)</span>
+<span class="ln">    return path</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def schedule(tasks):</span>
+<span class="ln">    """기한이 된 작업 중 표에서 가장 위의 것을 끝까지 실행한다.  (작업별 최대 시작 지연, 실행 기록)"""</span>
+<span class="ln">    due = {name: 0 for name, _, _ in tasks}</span>
+<span class="ln">    worst = {name: 0 for name, _, _ in tasks}</span>
+<span class="ln">    t, log, busy = 0, [], 0</span>
+<span class="ln">    while t &lt; TOTAL_MS:</span>
+<span class="ln">        for name, period, cost in tasks:</span>
+<span class="ln">            if due[name] &lt;= t:</span>
+<span class="ln">                worst[name] = max(worst[name], t - due[name])</span>
+<span class="ln">                log.append((t, name))</span>
+<span class="ln">                t += cost                          # 선점이 없다: 끝날 때까지 다른 작업은 기다린다</span>
+<span class="ln">                busy += cost</span>
+<span class="ln">                due[name] += period</span>
+<span class="ln">                break</span>
+<span class="ln">        else:</span>
+<span class="ln">            t += 1                                 # 할 일이 없으면 다음 틱까지 쉰다</span>
+<span class="ln">    return worst, log, busy</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">path = run_fsm(EVENTS)</span>
+<span class="ln">print("사건      → 상태")</span>
+<span class="ln">for event, state in zip(EVENTS, path[1:]):</span>
+<span class="ln">    print(f"  {event:&lt;8}→ {state}")</span>
+<span class="ln">worst, log, busy = schedule(TASKS)</span>
+<span class="ln">worst2, log2, busy2 = schedule(SPLIT)</span>
+<span class="ln">print("처음 40 ms 의 실행 기록 (시작 시각, 작업)")</span>
+<span class="ln">print("  통신 한 덩어리:", [item for item in log if item[0] &lt; 40])</span>
+<span class="ln">print("  통신 세 조각  :", [item for item in log2 if item[0] &lt; 40])</span>
+<span class="ln">print("작업   주기  최대 시작 지연(한 덩어리)  (세 조각)")</span>
+<span class="ln">for name, period, _ in TASKS:</span>
+<span class="ln">    print(f"{name}  {period:&gt;5} {worst[name]:&gt;12} ms {worst2.get(name, worst2.get(name + '1')):&gt;14} ms")</span>
+<span class="ln">util = sum(cost / period for _, period, cost in TASKS)</span>
+<span class="ln">print(f"CPU 이용률 = {util:.0%}, {TOTAL_MS} ms 중 실제 실행 {busy} ms")</span>
+<span class="ln"> </span>
+<span class="ln">assert path == ["OFF", "ON", "BLINK", "OFF", "OFF", "ON", "BLINK", "OFF"]</span>
+<span class="ln">assert worst == {"센서": 7, "표시": 2, "통신": 12} and worst2["센서"] == 2</span>
+<span class="ln">assert abs(util - 0.51) &lt; 1e-9 and busy == busy2 == 102</span>
+<span class="ln">print("PASS 상태 기계는 OFF 로 돌아오고, 통신 15 ms 를 5 ms 세 조각으로 나누면 센서의 최대 지연이 7 → 2 ms 가 된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">사건      → 상태
+  press   → ON
+  press   → BLINK
+  timeout → OFF
+  timeout → OFF
+  press   → ON
+  press   → BLINK
+  press   → OFF
+처음 40 ms 의 실행 기록 (시작 시각, 작업)
+  통신 한 덩어리: [(0, '센서'), (2, '표시'), (10, '센서'), (12, '통신'), (27, '센서'), (30, '센서')]
+  통신 세 조각  : [(0, '센서'), (2, '표시'), (10, '센서'), (12, '통신1'), (17, '통신2'), (22, '센서'), (24, '통신3'), (30, '센서')]
+작업   주기  최대 시작 지연(한 덩어리)  (세 조각)
+센서     10            7 ms              2 ms
+표시     50            2 ms              2 ms
+통신    100           12 ms             12 ms
+CPU 이용률 = 51%, 200 ms 중 실제 실행 102 ms
+PASS 상태 기계는 OFF 로 돌아오고, 통신 15 ms 를 5 ms 세 조각으로 나누면 센서의 최대 지연이 7 → 2 ms 가 된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>전이표를 상태 세 개의 그림으로 옮기고 <code>EVENTS</code> 의 사건 일곱 개를 손으로 따라간다. 세 작업의 주기와 실행 시간으로 처음 40 ms 의 실행 순서를 종이에 그리고 센서 작업이 기한보다 얼마나 늦게 시작하는지 찾는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>BLINK 상태에서 hold 사건이 오면 ON 으로 돌아가는 전이를 <code>TABLE</code> 에 추가하고, 이 전이를 지나는 사건 열을 만들어 <code>run_fsm()</code> 으로 확인한다. 표에 없는 조합이 모두 몇 개인지 센다.</li>
+<li><code>TASKS</code> 에서 표시 작업의 실행 시간을 20 ms 로 늘려 세 작업의 최대 시작 지연과 CPU 이용률을 기록한다. 이용률이 100 % 보다 낮은데도 센서가 기한을 놓치는 이유를 쓴다.</li>
+<li><code>SPLIT</code> 에서 통신을 3 ms 짜리 다섯 조각으로 나눠 센서의 최대 시작 지연을 구하고, 조각을 더 잘게 나눌 때의 이득과 비용을 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 상태는 ON, BLINK, OFF, OFF, ON, BLINK, OFF 로 바뀌고, 최대 시작 지연은 센서 7 ms, 표시 2 ms, 통신 12 ms 다. 통신을 세 조각으로 나누면 센서의 지연이 2 ms 가 된다. 과제 1에서 상태 3개와 사건 3개의 조합 9개 중 표에 있는 것은 6개이므로 없는 조합은 3개다. 표시를 20 ms 로 늘리면 이용률은 75 % 이지만 센서의 최대 지연은 12 ms, 통신은 26 ms 가 된다. 센서의 주기가 10 ms 이므로 한 번을 통째로 건너뛴다. 협조형에서는 이용률이 아니라 가장 긴 작업의 길이가 짧은 주기 작업의 지연을 정하기 때문이다. 통신을 다섯 조각으로 나누면 센서의 지연은 1 ms 다. 조각이 작을수록 지연은 줄지만 조각 사이에 상태를 저장해야 해서 코드가 복잡해지고, 통신 작업 자체가 끝나는 시각은 늦어진다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 표와 사건 열, 과제 2·3의 지연 표와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="고정소수점, volatile 과 const, 링 버퍼">← 12주차</a><a href="../week14/session2_lab.html" title="저전력 모드와 배터리 예산">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

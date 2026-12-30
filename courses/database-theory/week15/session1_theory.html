@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 · 회복: WAL과 ARIES 개요 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 회복: WAL과 ARIES 개요 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>15주차 · 회복: WAL과 ARIES 개요</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 장애의 종류, 버퍼 관리 정책과 취소·재실행의 필요, 로그 선행 기록(WAL), ARIES의 분석·재실행·취소 단계와 보상 로그 레코드, 체크포인트</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="분석 — 미완료 T2, T4 · 더티 3쪽 · 재실행 — LSN 2부터 역사를 되풀이 · 취소 — 보상 레코드 3개, P1은 20"><figcaption>로그를 먼저 쓰는 규칙 덕분에 장애 뒤 분석·재실행·취소의 세 단계로 일관된 상태를 되찾습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>버퍼 관리 정책(steal, no-force)이 왜 취소와 재실행을 필요하게 만드는지 설명한다.</li>
-<li>로그와 장애 직후의 디스크 상태에서 분석·재실행·취소 세 단계를 추적한다.</li>
-<li>보상 로그 레코드가 회복 도중의 장애에서 하는 역할을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 장애, 버퍼, 로그 선행 기록</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">← 14주차</a><a href="../week16/session1_theory.html" title="기말 정리와 설계 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>회복: WAL과 ARIES 개요</h1>
+    <div class="lead"><p><strong>범위</strong> — 장애의 종류, 버퍼 관리 정책과 취소·재실행의 필요, 로그 선행 기록(WAL), ARIES의 분석·재실행·취소 단계와 보상 로그 레코드, 체크포인트</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>버퍼 관리 정책(steal, no-force)이 왜 취소와 재실행을 필요하게 만드는지 설명한다.</li>
+        <li>로그와 장애 직후의 디스크 상태에서 분석·재실행·취소 세 단계를 추적한다.</li>
+        <li>보상 로그 레코드가 회복 도중의 장애에서 하는 역할을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="분석 — 미완료 T2, T4 · 더티 3쪽 → 재실행 — LSN 2부터 역사를 되풀이 → 취소 — 보상 레코드 3개, P1은 20" loading="lazy">
+      <figcaption>로그를 먼저 쓰는 규칙 덕분에 장애 뒤 분석·재실행·취소의 세 단계로 일관된 상태를 되찾습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 회복: WAL과 ARIES 개요" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-장애-버퍼-로그-선행-기록">이론 1교시 · 장애, 버퍼, 로그 선행 기록</h2>
 <p>회복은 원자성과 지속성을 맡는다. 트랜잭션이 스스로 철회하거나 오류로 중단되는 경우, 전원이 꺼져 메모리의 내용이 사라지는 시스템 장애, 디스크 자체가 손상되는 매체 장애가 대상이다. 이번 주는 시스템 장애를 다룬다. 로그 레코드의 형식과 기본적인 재실행·취소, 백업은 <a href="/courses/file-structure/">파일 구조</a> 15–16주차에서 다루었으므로, 여기서는 그것들이 DBMS의 버퍼 관리와 어떻게 맞물려 하나의 알고리즘이 되는지를 본다.</p>
 <p>갱신은 먼저 버퍼의 페이지에 적용되고 디스크에는 나중에 쓰인다. 두 가지 정책이 회복의 일을 정한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -44,7 +94,7 @@
 </tbody>
 </table></div>
 <p>두 정책을 모두 허용해야 버퍼를 자유롭게 쓸 수 있어 빠르다. 그 대가로 취소와 재실행에 필요한 정보를 로그에 남긴다. <strong>로그 선행 기록(WAL)</strong> 은 두 가지를 요구한다. 페이지를 디스크에 쓰기 전에 그 페이지의 변경을 적은 로그 레코드가 먼저 안정 저장소에 있어야 한다. 트랜잭션은 커밋 레코드까지의 로그가 안정 저장소에 쓰인 뒤에야 커밋된 것으로 본다. 로그는 끝에 이어 쓰기만 하므로 페이지를 여기저기 쓰는 것보다 싸다.</p>
-<h2>이론 2교시 · ARIES의 세 단계</h2>
+<h2 id="이론-2교시-aries의-세-단계">이론 2교시 · ARIES의 세 단계</h2>
 <p>ARIES는 WAL에 바탕을 둔 회복 알고리즘이다. 로그 레코드마다 일련번호 LSN이 있고, 같은 트랜잭션의 직전 레코드를 가리키는 prevLSN으로 이어진다. 페이지마다 마지막으로 반영된 레코드의 LSN을 pageLSN으로 적어 둔다. 실행 중에는 활동 트랜잭션 표(트랜잭션별 마지막 LSN)와 더티 페이지 표(페이지를 처음 더럽힌 레코드의 recLSN)를 유지하고, 체크포인트 때 두 표를 로그에 적는다. 체크포인트는 페이지를 디스크로 내보내지 않으므로 실행을 멈추지 않는다.</p>
 <p>장애 뒤의 회복은 세 단계다.</p>
 <ol>
@@ -54,7 +104,7 @@
 </ol>
 <p>CLR은 재실행만 되고 취소되지 않는다. 취소 도중에 다시 장애가 나면 재실행 단계가 CLR까지 되풀이한 뒤, 취소 단계가 undoNextLSN부터 이어 간다. 같은 갱신을 두 번 되돌리는 일이 없으므로 회복은 몇 번 중단되어도 끝난다.</p>
 <p>실습 모형은 페이지를 값 하나로 보고, 로그 전체가 안정 저장소에 있다고 가정한다. 실제 ARIES는 커밋된 트랜잭션을 종료 레코드가 나올 때까지 표에 남겨 두지만, 모형은 커밋 레코드에서 바로 뺀다. 매체 장애에 대비한 백업은 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>로그: LSN 1 T1 P1 10→20, 2 T2 P2 5→7, 3 T1 커밋, 4 체크포인트(활동 T2: 2, 더티 P2: 2), 5 T3 P3 1→2, 6 T2 P1 20→30, 7 T3 커밋, 8 T4 P3 2→3. 장애 직후 디스크는 P1 = 20(pageLSN 1), P2 = 5(0), P3 = 2(5)다.</p>
 <ol>
 <li>분석: 체크포인트 뒤의 레코드로 표를 고치면 미완료는 T2(마지막 LSN 6)와 T4(8), 더티 페이지는 P2(recLSN 2), P3(5), P1(6)이다. T3은 커밋했으므로 빠진다.</li>
@@ -63,7 +113,26 @@
 <li>결과는 P1 = 20, P2 = 5, P3 = 2이고 로그는 8개에서 13개가 된다. 커밋된 T1과 T3의 변경만 남았다.</li>
 <li>CLR 둘(LSN 9, 11)을 쓴 직후 다시 장애가 나면, 두 번째 회복은 CLR까지 재실행한 뒤 CLR 11의 undoNextLSN인 2부터 취소를 이어 간다. CLR은 모두 3개로, 처음부터 끝까지 한 번에 회복한 경우와 같다.</li>
 </ol>
-<p><a href="../week14/session1_theory.html">← 14주차</a> · <a href="../">강의계획서</a> · <a href="../week16/session1_theory.html">16주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-장애-버퍼-로그-선행-기록">이론 1교시 · 장애, 버퍼, 로그 선행 기록</a></li><li><a href="#이론-2교시-aries의-세-단계">이론 2교시 · ARIES의 세 단계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">← 14주차</a><a href="../week16/session1_theory.html" title="기말 정리와 설계 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

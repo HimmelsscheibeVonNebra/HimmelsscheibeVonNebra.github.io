@@ -1,46 +1,213 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 진단·회귀·차등 실행 시험 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 진단·회귀·차등 실행 시험 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 진단·회귀·차등 실행 시험</h1>
-<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="x86-64 백엔드 구현">← 14주차</a><a href="../week16/session2_lab.html" title="기말 실기: 발권기로 인수">16주차 →</a></nav>
+    </div>
+    <h1>진단·회귀·차등 실행 시험</h1>
+    <div class="lead"><p>실습 · <a href="session1_theory.html">이론 교안</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · 회귀·차등 시험: 어떤 테스트가 어떤 결함(변이) 컴파일러를 잡아내는가</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">56줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 회귀·차등 시험: 어떤 테스트가 어떤 결함(변이) 컴파일러를 잡아내는가</span>
+<span class="ln">def c_div(a, b):                         # C 의 정수 나눗셈: 0 쪽으로 버린다</span>
+<span class="ln">    q = abs(a) // abs(b)</span>
+<span class="ln">    return q if (a &lt; 0) == (b &lt; 0) else -q</span>
+<span class="ln"> </span>
+<span class="ln">CORRECT = {"add": lambda a, b: a + b, "sub": lambda a, b: a - b, "div": c_div,</span>
+<span class="ln">           "mod": lambda a, b: a - c_div(a, b) * b, "le": lambda a, b: int(a &lt;= b), "eq": lambda a, b: int(a == b)}</span>
+<span class="ln">MUTANTS = {                              # 한 군데씩만 틀린 구현</span>
+<span class="ln">    "기준 구현": CORRECT,</span>
+<span class="ln">    "내림 나눗셈": {**CORRECT, "div": lambda a, b: a // b},</span>
+<span class="ln">    "le 를 lt 로": {**CORRECT, "le": lambda a, b: int(a &lt; b)},</span>
+<span class="ln">    "뺄셈 순서 뒤집힘": {**CORRECT, "sub": lambda a, b: b - a},</span>
+<span class="ln">}</span>
+<span class="ln"># (C 식, 손으로 구한 기대값, IR)</span>
+<span class="ln">WEAK = [("8 / 2", 4, "const 8; const 2; div; ret"),</span>
+<span class="ln">        ("3 &lt;= 5", 1, "const 3; const 5; le; ret"),</span>
+<span class="ln">        ("5 - 5", 0, "const 5; const 5; sub; ret")]</span>
+<span class="ln">STRONG = [("-13 / 4 == -3", 1, "const 13; neg; const 4; div; const 3; neg; eq; ret"),</span>
+<span class="ln">          ("13 &lt;= 13", 1, "const 13; const 13; le; ret"),</span>
+<span class="ln">          ("10 - 4", 6, "const 10; const 4; sub; ret"),</span>
+<span class="ln">          ("(-13 / 4 == -3) + (-13 % 4 == -1)", 2,</span>
+<span class="ln">           "const 13; neg; const 4; div; const 3; neg; eq; const 13; neg; const 4; mod; const 1; neg; eq; add; ret")]</span>
+<span class="ln"> </span>
+<span class="ln">def run(ir, ops):</span>
+<span class="ln">    stack = []</span>
+<span class="ln">    for ins in ir.split("; "):</span>
+<span class="ln">        op, *arg = ins.split()</span>
+<span class="ln">        if op == "const": stack.append(int(arg[0]))</span>
+<span class="ln">        elif op == "neg": stack.append(-stack.pop())</span>
+<span class="ln">        elif op == "ret": return stack.pop()</span>
+<span class="ln">        else:</span>
+<span class="ln">            right, left = stack.pop(), stack.pop()</span>
+<span class="ln">            stack.append(ops[op](left, right))</span>
+<span class="ln"> </span>
+<span class="ln">def killers(tests, ops):                 # 기대값과 다른 결과를 낸 테스트들</span>
+<span class="ln">    return [text for text, expected, ir in tests if run(ir, ops) != expected]</span>
+<span class="ln"> </span>
+<span class="ln">report = {}</span>
+<span class="ln">for suite_name, suite in (("약한 묶음", WEAK), ("강한 묶음", STRONG)):</span>
+<span class="ln">    print(f"[{suite_name}] " + ", ".join(text for text, _, _ in suite))</span>
+<span class="ln">    for name, ops in MUTANTS.items():</span>
+<span class="ln">        failed = killers(suite, ops)</span>
+<span class="ln">        report[suite_name, name] = len(failed)</span>
+<span class="ln">        print(f"  {name:&lt;10} 실패 {len(failed)}건  {failed}")</span>
+<span class="ln"> </span>
+<span class="ln">assert all(report["약한 묶음", name] == 0 for name in MUTANTS)          # 전부 통과: 결함 셋을 하나도 못 잡는다</span>
+<span class="ln">assert report["강한 묶음", "기준 구현"] == 0</span>
+<span class="ln">assert [report["강한 묶음", name] for name in list(MUTANTS)[1:]] == [2, 1, 1]</span>
+<span class="ln"> </span>
+<span class="ln"># 관측 한계: 종료 상태는 아래 8비트뿐이라 서로 다른 반환값이 같아 보일 수 있다</span>
+<span class="ln">pairs = [(0, 256), (6, 262), (-1, 255)]</span>
+<span class="ln">for a, b in pairs:</span>
+<span class="ln">    print(f"반환값 {a:&gt;3} 과 {b:&gt;3} 의 종료 상태: {a % 256} / {b % 256}")</span>
+<span class="ln">    assert a != b and a % 256 == b % 256</span>
+<span class="ln">assert run("const 256; const 0; eq; ret", CORRECT) == 0                # 안에서 비교하면 0/1 로 구별된다</span>
+<span class="ln">print("PASS 약한 묶음은 변이 3개를 모두 놓치고, 경계·음수·비대칭 입력을 넣은 강한 묶음은 3개를 모두 잡는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[약한 묶음] 8 / 2, 3 &lt;= 5, 5 - 5
+  기준 구현      실패 0건  []
+  내림 나눗셈     실패 0건  []
+  le 를 lt 로  실패 0건  []
+  뺄셈 순서 뒤집힘  실패 0건  []
+[강한 묶음] -13 / 4 == -3, 13 &lt;= 13, 10 - 4, (-13 / 4 == -3) + (-13 % 4 == -1)
+  기준 구현      실패 0건  []
+  내림 나눗셈     실패 2건  ['-13 / 4 == -3', '(-13 / 4 == -3) + (-13 % 4 == -1)']
+  le 를 lt 로  실패 1건  ['13 &lt;= 13']
+  뺄셈 순서 뒤집힘  실패 1건  ['10 - 4']
+반환값   0 과 256 의 종료 상태: 0 / 0
+반환값   6 과 262 의 종료 상태: 6 / 6
+반환값  -1 과 255 의 종료 상태: 255 / 255
+PASS 약한 묶음은 변이 3개를 모두 놓치고, 경계·음수·비대칭 입력을 넣은 강한 묶음은 3개를 모두 잡는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>WEAK</code>과 <code>STRONG</code>의 테스트마다 기대값을 손으로 다시 계산한다. 그다음 변형 셋 각각에 대해 어느 테스트가 실패할지 표로 예측한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 실패 건수와 실패한 테스트 이름을 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>에서 "컴파일러"는 IR 명령열을 실행하는 작은 기계이고, 변형은 연산 하나의 동작만 바꾼 것이다. 기대값은 코드가 계산하지 않고 표에 손으로 적어 두었다. 실제 수업에서는 같은 생각을 학생 폴더의 <code>test_quality.py</code>에 <code>unittest</code>로 쓰고, 시스템 C와의 비교에는 <code>python3 lab.py check 15 --student student</code>를 쓴다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>WEAK</code>에 <code>13 &lt;= 13</code> 하나를 옮겨 넣고 다시 실행한다. 어느 변형이 새로 잡히고 어느 변형이 여전히 통과하는지 기록한다. (약한 묶음이 모두 통과한다는 <code>assert</code>는 이 실험 동안 주석으로 막는다.)</li>
 <li><code>MUTANTS</code>에 <code>"내림 나머지": {**CORRECT, "mod": lambda a, b: a % b}</code>를 추가한다. <code>STRONG</code>의 어느 테스트가 이를 잡는지 예측하고 확인한다. <code>7 % 4 == 3</code>은 왜 이 결함을 잡지 못하는지 적는다.</li>
 <li><code>"eq 가 항상 1": {**CORRECT, "eq": lambda a, b: 1}</code>을 추가한다. <code>STRONG</code>이 이를 잡는지 확인하고, 잡는 테스트를 하나 만들어 <code>STRONG</code>에 넣는다. 그 테스트의 기대값과 IR을 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서는 "<code>le</code>를 <code>lt</code>로"만 새로 잡히고 내림 나눗셈과 뺄셈 순서는 여전히 통과한다. 결함마다 그것을 가르는 입력이 따로 필요하다. 과제 2는 넷째 테스트 하나가 잡는다. 파이썬의 <code>-13 % 4</code>는 3이어서 둘째 비교가 0이 되고 합이 1이 된다. <code>7 % 4</code>는 두 수가 모두 양수라 두 방식의 나머지가 같다. 과제 3의 변형은 <code>STRONG</code>을 모두 통과한다. 비교가 들어간 테스트의 기대값이 전부 "참"이기 때문이다. <code>256 == 0</code>(기대 0, IR <code>const 256; const 0; eq; ret</code>)을 넣으면 잡힌다. 기준 출력은 약한 묶음에서 네 구현 모두 실패 0건, 강한 묶음에서 0·2·1·1건이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>직접 쓴 회귀 테스트(정의된 양성 입력 3개, 단계·위치를 검사하는 음성 입력 3개, IR 조각 검사)와, 각 테스트가 어떤 결함을 잡기 위한 것인지 한 줄씩 적은 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="x86-64 백엔드 구현">← 14주차</a><a href="../week16/session2_lab.html" title="기말 실기: 발권기로 인수">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

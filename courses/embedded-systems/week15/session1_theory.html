@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 워치독, 폴트 처리, 부트로더와 펌웨어 갱신 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="저전력 모드와 배터리 예산">← 14주차</a><a href="../week16/session1_theory.html" title="종합 설계 검토">16주차 →</a></nav>
+    </div>
+    <h1>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</h1>
+    <div class="lead"><p><strong>범위</strong> — 워치독 타이머, Cortex-M 의 폴트 예외와 원인 기록, 부트로더의 구조, 이미지 검증(CRC), A/B 슬롯 갱신</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>워치독의 동작과 올바른 사용 위치를 설명하고 리셋이 일어나는 시각을 계산한다.</li>
+        <li>폴트가 났을 때 원인을 남기고 안전하게 다시 시작하는 핸들러의 구조를 설명한다.</li>
+        <li>부트로더가 이미지를 검증하고 슬롯을 고르는 절차를 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="고장 — 루프 한 바퀴 150 ms → 워치독 — 타임아웃 100 ms → 결과 — 215 ms 에 리셋" loading="lazy">
+      <figcaption>워치독은 정해진 시간 안에 다시 채워지지 않으면 MCU 를 리셋하는 타이머이고, 부트로더는 검증을 통과한 이미지로만 부팅합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 워치독, 폴트 처리, 부트로더와 펌웨어 갱신" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-워치독과-폴트">이론 1교시 · 워치독과 폴트</h2>
+<p>현장에 나간 장치는 사람이 리셋 버튼을 눌러 줄 수 없다. 잡음으로 변수가 깨지거나 드물게 나타나는 버그로 무한 루프에 빠져도 스스로 회복해야 한다. 워치독은 그것을 위한 타이머다. 카운터가 줄어들다가 0 이 되면 MCU 를 리셋한다. 프로그램은 정상일 때 주기적으로 카운터를 다시 채운다(kick). 프로그램이 멈추면 채우지 못해 리셋된다.</p>
+<pre><code class="language-c">for (;;) {
+    run_due_tasks();
+    if (all_tasks_reported_alive()) wdt_kick();   /* 모든 작업이 정상일 때만 채운다 (가상의 드라이버 함수) */
+}
+</code></pre>
+<p>워치독을 채우는 곳은 메인 루프의 한 곳이어야 한다. 타이머 인터럽트에서 채우면 main 이 멈춰도 인터럽트는 계속 오므로 워치독이 쓸모없어진다. 타임아웃은 정상 동작에서 가장 긴 한 바퀴보다 넉넉히 길고, 고장을 방치해도 되는 시간보다 짧게 잡는다. 너무 일찍 채워도 리셋하는 창(window) 워치독은 루프가 비정상적으로 빨리 도는 고장도 잡는다. 리셋 뒤에는 리셋 원인 레지스터를 읽어 전원 인가인지 워치독인지 구별하고 기록한다.</p>
+<p>폴트는 코어가 실행을 이어 갈 수 없을 때 내는 예외다. 메모리가 없는 주소에 접근하거나(2주차), 정의되지 않은 명령어를 실행하거나, 0 으로 나누는 것을 잡도록 설정한 경우 등이다. Cortex-M3 이상에는 원인별 폴트(MemManage, BusFault, UsageFault)가 있고 처리되지 않으면 HardFault 로 올라간다. 폴트가 나면 다른 예외처럼 여덟 레지스터가 스택에 저장되므로, 저장된 PC 가 폴트를 일으킨 명령어의 위치를 알려 준다. 핸들러에서 무한 루프로 멈춰 두는 것은 디버깅할 때만 쓴다. 제품에서는 출력을 안전한 상태로 두고, 원인을 남기고, 리셋한다.</p>
+<pre><code class="language-c">void HardFault_Handler(void)
+{
+    fault_log.cfsr = SCB-&gt;CFSR;  fault_log.hfsr = SCB-&gt;HFSR;   /* 원인 비트 (Cortex-M3 이상). 리셋해도 남는 RAM 에 둔다 */
+    outputs_to_safe_state();              /* 모터, 히터 같은 출력을 먼저 끈다 */
+    NVIC_SystemReset();
+}
+</code></pre>
+<h2 id="이론-2교시-부트로더와-펌웨어-갱신">이론 2교시 · 부트로더와 펌웨어 갱신</h2>
+<p>부트로더는 플래시의 맨 앞에 있는 작은 프로그램이다. 리셋하면 먼저 실행되어 응용 이미지가 온전한지 확인하고, 온전하면 그쪽으로 넘어간다. 통신으로 새 이미지를 받아 플래시에 쓰는 일도 맡는다. 이미지 앞에는 헤더를 둔다. 표식(magic), 버전, 길이, 그리고 본문 전체에 대한 CRC 다. CRC-32 는 데이터를 다항식으로 나눈 나머지로, 비트 하나만 달라져도 값이 달라진다. 우연한 손상은 잡지만 누군가 고의로 바꾼 이미지는 막지 못하므로, 그것까지 막으려면 전자 서명이 필요하다.</p>
+<pre><code class="language-c">static void jump_to_app(uint32_t base)                    /* base: 응용의 벡터 테이블 주소 */
+{
+    void (*reset)(void) = (void (*)(void))(*(const uint32_t *)(base + 4u));   /* 벡터 1: 리셋 핸들러 */
+    SCB-&gt;VTOR = base;                                     /* VTOR 가 있는 코어에서: 벡터 테이블을 옮긴다 */
+    __set_MSP(*(const uint32_t *)base);                   /* 벡터 0: 초기 SP */
+    reset();
+}
+</code></pre>
+<p>갱신에서 가장 위험한 것은 쓰는 도중의 전원 차단이다. 하나뿐인 응용 영역을 지우고 쓰다가 끊기면 부팅할 이미지가 없다. A/B 슬롯 방식은 응용 영역을 둘 두고, 지금 쓰지 않는 쪽에 새 이미지를 쓴다. 부트로더는 두 슬롯을 검증해 유효한 것 중 버전이 높은 쪽으로 부팅한다. 새 이미지가 깨졌으면 예전 이미지가 그대로 남아 있다. 대가는 응용에 쓸 수 있는 플래시가 절반으로 준다는 것이다. 실습 모형은 워치독을 루프 시간의 목록으로, 이미지를 파이썬 자료구조로 다룬다. 실제 플래시의 지우기 단위와 쓰기 시간, 새 이미지를 처음 부팅해 본 뒤 확정하는 절차는 다루지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>타임아웃이 100 ms 이고 루프 한 바퀴가 20, 30, 25, 40, 150, 20 ms 걸리면 워치독을 채우는 시각은 20, 50, 75, 115 ms 다. 다섯째 바퀴는 150 ms 가 걸리므로 마지막으로 채운 115 ms 에서 100 ms 뒤인 215 ms 에 리셋된다.</li>
+<li>문자열 <code>123456789</code> 의 CRC-32 는 0xCBF43926 이다. 구현이 맞는지 확인할 때 쓰는 표준 검사 값이다.</li>
+<li>슬롯 A(버전 1)와 슬롯 B(버전 2)가 모두 유효하면 버전이 높은 B 로 부팅한다. 슬롯 B 의 본문에서 비트 하나가 뒤집히면 CRC 가 0x2880FB99 에서 0x79C7470E 로 달라져 검증에 실패하고 A 로 부팅한다. 둘 다 유효하지 않으면 부트로더에 머물며 새 이미지를 기다린다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-워치독과-폴트">이론 1교시 · 워치독과 폴트</a></li><li><a href="#이론-2교시-부트로더와-펌웨어-갱신">이론 2교시 · 부트로더와 펌웨어 갱신</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="저전력 모드와 배터리 예산">← 14주차</a><a href="../week16/session1_theory.html" title="종합 설계 검토">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

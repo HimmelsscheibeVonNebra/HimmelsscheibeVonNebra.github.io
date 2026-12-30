@@ -1,45 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 실습 · 세마포어 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · 세마포어 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>8주차 실습 · 세마포어</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>세마포어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="인터럽트 관리">← 7주차</a><a href="../week09/session2_lab.html" title="뮤텍스와 자원 관리">9주차 →</a></nav>
+    </div>
+    <h1>세마포어</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차: 바이너리 세마포어의 사건 유실과 카운팅 세마포어</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">56줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차: 바이너리 세마포어의 사건 유실과 카운팅 세마포어</span>
+<span class="ln">EVENTS = [0, 10, 20, 30, 200, 210, 400]     # 버튼 인터럽트가 발생한 시각(ms)</span>
+<span class="ln">PROCESS_MS = 50                             # 핸들러 태스크가 사건 하나를 처리하는 시간</span>
+<span class="ln">END = 700</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(max_count, show=False):</span>
+<span class="ln">    """ISR 은 give, 핸들러 태스크는 take 후 PROCESS_MS 동안 처리한다.  (처리한 수, 유실, 최대 계수)를 돌려준다."""</span>
+<span class="ln">    count, busy_until, handled, lost, peak = 0, 0, 0, 0, 0     # xSemaphoreCreateBinary 직후 계수는 0(비어 있음)</span>
+<span class="ln">    for now in range(END):</span>
+<span class="ln">        if now in EVENTS:</span>
+<span class="ln">            if count &lt; max_count:</span>
+<span class="ln">                count += 1                                    # xSemaphoreGiveFromISR 성공</span>
+<span class="ln">                note = f"give → 계수 {count}"</span>
+<span class="ln">            else:</span>
+<span class="ln">                lost += 1                                     # 이미 가득: give 실패, 사건이 합쳐져 사라진다</span>
+<span class="ln">                note = "give 실패(유실)"</span>
+<span class="ln">            peak = max(peak, count)</span>
+<span class="ln">            if show:</span>
+<span class="ln">                print(f"  {now:&gt;4} ms  인터럽트  {note}")</span>
+<span class="ln">        if now &gt;= busy_until and count &gt; 0:</span>
+<span class="ln">            count -= 1                                        # xSemaphoreTake 성공</span>
+<span class="ln">            handled += 1</span>
+<span class="ln">            busy_until = now + PROCESS_MS</span>
+<span class="ln">            if show:</span>
+<span class="ln">                print(f"  {now:&gt;4} ms  핸들러    take → 계수 {count}, {busy_until} ms 까지 처리")</span>
+<span class="ln">    return handled, lost, peak</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def pool(resources, tasks):</span>
+<span class="ln">    """자원 풀: 초기 계수가 자원 개수인 카운팅 세마포어.  블로킹 시간 0 으로 take 한 결과."""</span>
+<span class="ln">    count, results = resources, []</span>
+<span class="ln">    for _ in range(tasks):</span>
+<span class="ln">        ok = count &gt; 0</span>
+<span class="ln">        count -= ok</span>
+<span class="ln">        results.append(ok)</span>
+<span class="ln">    return results, count</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("바이너리 세마포어(최대 계수 1)")</span>
+<span class="ln">binary = simulate(1, show=True)</span>
+<span class="ln">print("최대 계수  처리  유실  도달한 계수")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for cap in (1, 2, 3, 4):</span>
+<span class="ln">    table[cap] = simulate(cap)</span>
+<span class="ln">    print(f"{cap:&gt;7} {table[cap][0]:&gt;6} {table[cap][1]:&gt;5} {table[cap][2]:&gt;8}")</span>
+<span class="ln">needed = min(cap for cap, (_, lost, _) in table.items() if lost == 0)</span>
+<span class="ln">print("유실이 없어지는 최소 최대 계수:", needed)</span>
+<span class="ln"> </span>
+<span class="ln">taken, left = pool(resources=3, tasks=5)</span>
+<span class="ln">print("채널 3개를 태스크 5개가 take:", ["성공" if ok else "실패" for ok in taken], "남은 계수", left)</span>
+<span class="ln"> </span>
+<span class="ln">assert binary == (5, 2, 1)</span>
+<span class="ln">assert table[2][:2] == (6, 1) and table[3][:2] == (7, 0) and needed == 3</span>
+<span class="ln">assert taken == [True, True, True, False, False] and left == 0</span>
+<span class="ln">print("PASS 바이너리는 7건 중 2건 유실, 최대 계수 3 이상이면 7건 모두 처리")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">바이너리 세마포어(최대 계수 1)
+     0 ms  인터럽트  give → 계수 1
+     0 ms  핸들러    take → 계수 0, 50 ms 까지 처리
+    10 ms  인터럽트  give → 계수 1
+    20 ms  인터럽트  give 실패(유실)
+    30 ms  인터럽트  give 실패(유실)
+    50 ms  핸들러    take → 계수 0, 100 ms 까지 처리
+   200 ms  인터럽트  give → 계수 1
+   200 ms  핸들러    take → 계수 0, 250 ms 까지 처리
+   210 ms  인터럽트  give → 계수 1
+   250 ms  핸들러    take → 계수 0, 300 ms 까지 처리
+   400 ms  인터럽트  give → 계수 1
+   400 ms  핸들러    take → 계수 0, 450 ms 까지 처리
+최대 계수  처리  유실  도달한 계수
+      1      5     2        1
+      2      6     1        2
+      3      7     0        3
+      4      7     0        3
+유실이 없어지는 최소 최대 계수: 3
+채널 3개를 태스크 5개가 take: ['성공', '성공', '성공', '실패', '실패'] 남은 계수 0
+PASS 바이너리는 7건 중 2건 유실, 최대 계수 3 이상이면 7건 모두 처리</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>사건 시각 0, 10, 20, 30, 200, 210, 400 ms 와 처리 시간 50 ms 로 바이너리 세마포어의 계수 변화를 시간순으로 적고 유실된 사건에 표시한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 로그와 비교한다. 모형은 1 ms 단위로 진행하며, 같은 시각에 인터럽트와 take 가 겹치면 인터럽트를 먼저 처리한다. 핸들러를 늦추는 다른 태스크는 없다고 가정한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PROCESS_MS</code> 를 20 으로 줄였을 때 바이너리 세마포어의 유실 건수와 유실이 없어지는 최소 최대 계수를 구한다.</li>
 <li>사건이 10 ms 간격으로 n 번 연달아 오고 처리 시간이 50 ms 일 때 필요한 최대 계수를 n = 4, 8, 12 에 대해 <code>simulate()</code> 로 구하고, 표로 정리한다.</li>
 <li><code>EVENTS</code> 에서 사건 사이의 간격이 150 ms 를 넘는 곳을 찾아, 타임아웃 150 ms 로 기다리던 감시 태스크가 경고를 내는 시각(앞 사건 시각 + 150)을 출력하는 함수를 추가한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 바이너리 세마포어는 5건을 처리하고 2건을 잃는다. 최대 계수 2 는 6건 처리에 1건 유실, 3 이상은 7건 모두 처리다. 처리 시간이 20 ms 이면 바이너리에서 1건만 잃고 최대 계수 2 로 충분하다. 모형에서 20 ms 의 인터럽트가 핸들러의 take 보다 먼저 처리되어 그 순간 계수가 이미 1 이기 때문이다. 10 ms 간격으로 n 번 오는 사건에 필요한 최대 계수는 n = 4, 8, 12 에서 3, 6, 9 다. 연타가 길어질수록 계수가 따라 커지므로, 연타의 최대 길이를 요구사항에서 정해야 한다. 과제 3의 간격은 30 → 200 ms(170 ms)와 210 → 400 ms(190 ms)에서 150 ms 를 넘으므로 경고 시각은 180 ms 와 360 ms 다. 최대 계수는 "핸들러가 밀린 동안 쌓일 수 있는 사건 수"로 정하고, 유실이 허용되는지에 따라 바이너리와 카운팅을 고른다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 표와 과제 3의 함수, 최대 계수를 정한 근거를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="인터럽트 관리">← 7주차</a><a href="../week09/session2_lab.html" title="뮤텍스와 자원 관리">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

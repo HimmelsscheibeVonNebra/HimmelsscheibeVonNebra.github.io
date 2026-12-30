@@ -1,46 +1,208 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 실습 · 종합 복습과 공간 복잡도 개관 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 종합 복습과 공간 복잡도 개관 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>16주차 실습 · 종합 복습과 공간 복잡도 개관</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="NP-완전성과 다항 시간 환원">← 15주차</a></nav>
+    </div>
+    <h1>종합 복습과 공간 복잡도 개관</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차: 양화 불 식(QBF)을 재귀로 평가하며 시간(행렬 평가 횟수)과 공간(재귀 깊이)을 따로 센다. 식 = (접두부, CNF).  접두부는 [(&quot;A&quot; 또는 &quot;E&quot;, 변수 번호), …], CNF 는 14주차와 같은 표기.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">54줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차: 양화 불 식(QBF)을 재귀로 평가하며 시간(행렬 평가 횟수)과 공간(재귀 깊이)을 따로 센다.</span>
+<span class="ln"># 식 = (접두부, CNF).  접두부는 [("A" 또는 "E", 변수 번호), …], CNF 는 14주차와 같은 표기.</span>
+<span class="ln">NEQ = [[1, 2], [-1, -2]]                         # x1 ≠ x2</span>
+<span class="ln">FORALL_EXISTS = ([("A", 1), ("E", 2)], NEQ)      # ∀x1 ∃x2 (x1 ≠ x2): 참</span>
+<span class="ln">EXISTS_FORALL = ([("E", 2), ("A", 1)], NEQ)      # ∃x2 ∀x1 (x1 ≠ x2): 거짓</span>
+<span class="ln">MAX_K = 6</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def evaluate(prefix, cnf):</span>
+<span class="ln">    """(참/거짓, 행렬 평가 횟수, 최대 재귀 깊이).  한 번에 기억하는 것은 현재 배정 하나뿐이다."""</span>
+<span class="ln">    stats = {"leaves": 0, "depth": 0}</span>
+<span class="ln">    assignment = {}</span>
+<span class="ln"> </span>
+<span class="ln">    def go(level):</span>
+<span class="ln">        stats["depth"] = max(stats["depth"], level)</span>
+<span class="ln">        if level == len(prefix):</span>
+<span class="ln">            stats["leaves"] += 1</span>
+<span class="ln">            return all(any(assignment[abs(l)] == (l &gt; 0) for l in clause) for clause in cnf)</span>
+<span class="ln">        quantifier, var = prefix[level]</span>
+<span class="ln">        results = []</span>
+<span class="ln">        for value in (False, True):              # 같은 칸(assignment[var])을 다시 쓴다</span>
+<span class="ln">            assignment[var] = value</span>
+<span class="ln">            results.append(go(level + 1))</span>
+<span class="ln">        del assignment[var]</span>
+<span class="ln">        return all(results) if quantifier == "A" else any(results)</span>
+<span class="ln"> </span>
+<span class="ln">    return go(0), stats["leaves"], stats["depth"]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def pairs(k):</span>
+<span class="ln">    """∀x1 ∃y1 … ∀xk ∃yk  ∧ (xi ≠ yi).  변수 번호는 xi = 2i−1, yi = 2i."""</span>
+<span class="ln">    prefix = [(q, 2 * i - (q == "A")) for i in range(1, k + 1) for q in "AE"]</span>
+<span class="ln">    cnf = [c for i in range(1, k + 1) for c in ([2 * i - 1, 2 * i], [-(2 * i - 1), -(2 * i)])]</span>
+<span class="ln">    return prefix, cnf</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">for name, formula in [("∀x1 ∃x2 (x1 ≠ x2)", FORALL_EXISTS), ("∃x2 ∀x1 (x1 ≠ x2)", EXISTS_FORALL)]:</span>
+<span class="ln">    value, leaves, depth = evaluate(*formula)</span>
+<span class="ln">    print(f"{name}: {'참' if value else '거짓'} (행렬 평가 {leaves}번, 깊이 {depth})")</span>
+<span class="ln">assert evaluate(*FORALL_EXISTS)[0] and not evaluate(*EXISTS_FORALL)[0]      # 양화사 순서가 뜻을 바꾼다</span>
+<span class="ln"> </span>
+<span class="ln">print("  k  변수 수  행렬 평가(시간)  재귀 깊이(공간)")</span>
+<span class="ln">for k in range(1, MAX_K + 1):</span>
+<span class="ln">    value, leaves, depth = evaluate(*pairs(k))</span>
+<span class="ln">    print(f"{k:&gt;3} {2 * k:&gt;6} {leaves:&gt;12} {depth:&gt;12}")</span>
+<span class="ln">    assert value and leaves == 4 ** k and depth == 2 * k</span>
+<span class="ln"> </span>
+<span class="ln"># SAT 은 양화사가 모두 ∃ 인 특수한 경우다.</span>
+<span class="ln">sat_prefix = [("E", v) for v in (1, 2, 3)]</span>
+<span class="ln">print("∃x1∃x2∃x3 로 본 SAT 식:", evaluate(sat_prefix, [[1, 2], [-1, 3], [-2, -3]])[0],</span>
+<span class="ln">      "/ 만족 불가능한 식:", evaluate(sat_prefix[:2], [[1, 2], [-1, 2], [1, -2], [-1, -2]])[0])</span>
+<span class="ln">assert evaluate(sat_prefix, [[1, 2], [-1, 3], [-2, -3]])[0]</span>
+<span class="ln">assert not evaluate(sat_prefix[:2], [[1, 2], [-1, 2], [1, -2], [-1, -2]])[0]</span>
+<span class="ln">print(f"PASS 변수 {2 * MAX_K}개 QBF 를 행렬 평가 {4 ** MAX_K}번, 재귀 깊이 {2 * MAX_K} 로 평가 — 시간은 지수, 공간은 선형")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">∀x1 ∃x2 (x1 ≠ x2): 참 (행렬 평가 4번, 깊이 2)
+∃x2 ∀x1 (x1 ≠ x2): 거짓 (행렬 평가 4번, 깊이 2)
+  k  변수 수  행렬 평가(시간)  재귀 깊이(공간)
+  1      2            4            2
+  2      4           16            4
+  3      6           64            6
+  4      8          256            8
+  5     10         1024           10
+  6     12         4096           12
+∃x1∃x2∃x3 로 본 SAT 식: True / 만족 불가능한 식: False
+PASS 변수 12개 QBF 를 행렬 평가 4096번, 재귀 깊이 12 로 평가 — 시간은 지수, 공간은 선형</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>∀x1 ∃x2 (x1 ≠ x2)와 ∃x2 ∀x1 (x1 ≠ x2)의 평가 트리를 종이에 그려 잎 4개의 값과 뿌리의 값을 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 두 식의 값과, k에 따른 행렬 평가 횟수·재귀 깊이 표를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>evaluate</code>는 배정 사전 하나를 덮어쓰며 재귀한다. 행렬 평가 횟수가 시간의 척도, 최대 재귀 깊이가 공간의 척도다. 이 평가기는 ∀에서 거짓을, ∃에서 참을 만나도 멈추지 않고 두 값을 모두 계산하므로 횟수가 정확히 2^(변수 수)이다. 튜링 기계의 테이프 칸 수를 직접 세는 것은 아니다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>go</code>에 단락 평가를 넣는다(∀는 거짓을 만나면, ∃는 참을 만나면 즉시 반환). <code>pairs(k)</code>에서 행렬 평가 횟수가 어떻게 줄어드는지 k = 1..6으로 기록하고(<code>leaves == 4 ** k</code> 검사는 고친다), 여전히 지수적인지 판단한다.</li>
 <li><code>pairs(k)</code>의 접두부 순서를 ∃y1 ∀x1 … 로 바꾼 식을 만들어 값을 구하고, 판서 예제 1과 연결해 설명한다.</li>
 <li>종합 복습: 다음 각 언어가 정규 / 문맥 자유이지만 정규 아님 / 결정 가능하지만 문맥 자유 아님 / 인식 가능하지만 결정 불가능 중 어디에 속하는지 근거 한 줄과 함께 분류한다. (가) {w | w에 01이 짝수 번 나온다} (나) {a^i b^j c^k | i &lt; j &lt; k} (다) {⟨M⟩ | M이 빈 입력에서 멈춘다} (라) {w c w^R | w ∈ {a,b}*}.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>단락 평가를 넣으면 <code>pairs(k)</code>의 행렬 평가는 3, 8, 20, 48, 112, 256번으로 줄어든다((k + 2)·2^(k−1)번). 그래도 참인 ∀ 식은 x의 두 값을 모두 확인해야 하므로 2^k번 아래로는 내려가지 않고, 여전히 지수적이다. 재귀 깊이는 그대로 2k다. 접두부를 ∃y ∀x 순서로 바꾸면 k = 1부터 거짓이다. (가) 정규(01의 출현 횟수의 홀짝과 직전 기호만 기억하면 된다). (나) 결정 가능하지만 문맥 자유 아님(a^p b^(p+1) c^(p+2)로 CFL 펌핑). (다) 인식 가능하지만 결정 불가능(흉내 내다 멈추면 수락, A_TM에서 환원). (라) 문맥 자유이지만 정규 아님(S → aSa | bSb | c, 그리고 a^p c a^p로 펌핑).</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 고친 평가기와 표, 과제 2의 식과 설명, 과제 3의 분류표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="NP-완전성과 다항 시간 환원">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

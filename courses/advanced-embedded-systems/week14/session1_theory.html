@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · SDK와 devtool 작업 흐름 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="공유 상태 캐시와 태스크 서명">← 13주차</a><a href="../week15/session1_theory.html" title="라이선스 준수, SBOM, CVE 점검">15주차 →</a></nav>
+    </div>
+    <h1>SDK와 devtool 작업 흐름</h1>
+    <div class="lead"><p><strong>범위</strong> — Yocto Project Application Development and the Extensible Software Development Kit (eSDK) 매뉴얼의 Using the Standard SDK, Using the Extensible SDK · Reference Manual의 <code>devtool</code> Quick Reference</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>교차 툴체인의 구성과 타깃 sysroot·네이티브 sysroot의 구분을 설명한다.</li>
+        <li>이미지에 맞는 SDK를 만들어 설치하고 환경 스크립트가 정하는 변수를 읽는다.</li>
+        <li><code>devtool add</code>, <code>modify</code>, <code>build</code>, <code>deploy-target</code>, <code>finish</code>로 소스 수정을 레시피와 패치로 되돌리는 흐름을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="찾는 것 — zlib.h 와 교차 gcc → 찾는 곳 — 타깃 sysroot, 네이티브 sysroot → finish — 패치와 bbappend 를 레이어로" loading="lazy">
+      <figcaption>SDK는 교차 컴파일러와 타깃의 헤더·라이브러리를 묶은 것이고, devtool은 소스를 고쳐 레시피로 되돌리는 작업을 맡습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SDK와 devtool 작업 흐름" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-교차-툴체인-sysroot-sdk">이론 1교시 · 교차 툴체인, sysroot, SDK</h2>
+<p>교차 컴파일러의 이름은 <code>aarch64-poky-linux-gcc</code>처럼 대상 시스템을 앞에 붙인다. 컴파일러만으로는 부족하고 타깃의 헤더와 라이브러리가 있어야 한다. 그것을 모아 둔 디렉터리가 sysroot이고, 컴파일러에 <code>--sysroot=</code>로 알려 주면 <code>/usr/include</code>와 <code>/usr/lib</code>를 그 아래에서 찾는다. 호스트의 <code>/usr/include</code>가 섞이면 안 된다. 호스트의 헤더로 컴파일하고 타깃의 라이브러리로 링크하면 실행할 때에야 드러나는 오류가 된다.</p>
+<p>BitBake 안에서는 레시피마다 <code>WORKDIR</code> 아래에 <code>recipe-sysroot</code>(타깃용 헤더·라이브러리)와 <code>recipe-sysroot-native</code>(빌드 호스트에서 실행할 도구)가 따로 만들어진다(5주차). <code>-native</code>로 끝나는 레시피가 호스트에서 돌 도구를 만든다. <code>DEPENDS = "zlib cmake-native"</code>는 앞의 것을 타깃 sysroot에, 뒤의 것을 네이티브 sysroot에 놓는다.</p>
+<p>응용 개발자는 Yocto 전체를 빌드하지 않고 SDK만 받아 쓴다. SDK는 이미지 하나에 맞춰 만든다. 그 이미지에 들어간 라이브러리의 개발 패키지가 SDK의 타깃 sysroot에 들어가므로 "이 이미지에서 돌아갈 프로그램"을 빌드할 수 있다.</p>
+<pre><code class="language-sh">bitbake -c populate_sdk product-image                 # tmp/deploy/sdk/ 에 설치 스크립트(.sh)가 생긴다
+./poky-glibc-x86_64-product-image-…-toolchain-….sh -d /opt/poky/sdk
+. /opt/poky/sdk/environment-setup-cortexa57-poky-linux      # 셸마다 한 번
+echo $CC; echo $SDKTARGETSYSROOT
+$CC hello.c -o hello -lz                              # 또는 cmake, make 를 그대로 쓴다
+</code></pre>
+<p>환경 스크립트는 <code>CC</code>, <code>CXX</code>, <code>LD</code>, <code>CFLAGS</code>, <code>PKG_CONFIG_SYSROOT_DIR</code>, <code>SDKTARGETSYSROOT</code>, <code>OECORE_NATIVE_SYSROOT</code>를 정하고 <code>PATH</code>에 네이티브 sysroot의 도구 디렉터리를 넣는다. <code>CC</code>에는 CPU 옵션과 <code>--sysroot</code>가 이미 들어 있으므로 Makefile이 <code>$(CC)</code>를 쓰기만 하면 교차 빌드가 된다. 이미지에 라이브러리를 더했으면 SDK도 다시 만들어 나눠 준다. SDK와 이미지가 어긋나면 SDK에서는 빌드되는데 타깃에서는 라이브러리가 없다는 일이 생긴다.</p>
+<h2 id="이론-2교시-devtool">이론 2교시 · devtool</h2>
+<p><code>devtool</code>은 "소스를 고치고, 빌드하고, 타깃에서 시험하고, 결과를 레이어에 반영한다"는 반복을 맡는 도구다. 빌드 디렉터리 안에 작업 공간 레이어(<code>workspace/</code>)를 만들고 <code>bblayers.conf</code>에 넣어, 작업 중인 레시피가 그 안의 소스 트리에서 빌드되게 한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>명령</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>devtool add hello https://…/hello-1.0.tar.gz</code></td>
+<td>소스를 받아 빌드 방식을 추정하고 <code>workspace/recipes/hello/</code>에 레시피 초안을 만든다</td>
+</tr>
+<tr>
+<td><code>devtool modify busybox</code></td>
+<td>기존 레시피의 소스를 <code>workspace/sources/busybox/</code>에 git 저장소로 풀고, 그것을 쓰게 하는 bbappend를 <code>workspace/appends/</code>에 만든다</td>
+</tr>
+<tr>
+<td><code>devtool build busybox</code></td>
+<td>작업 공간의 소스로 빌드한다</td>
+</tr>
+<tr>
+<td><code>devtool deploy-target busybox root@192.168.7.2</code></td>
+<td>빌드 결과를 ssh로 켜져 있는 타깃에 복사한다 (<code>undeploy-target</code>으로 되돌린다)</td>
+</tr>
+<tr>
+<td><code>devtool finish busybox ../meta-custom</code></td>
+<td>소스 트리의 커밋을 패치로 만들어 레이어에 넣고 작업 공간에서 뺀다</td>
+</tr>
+<tr>
+<td><code>devtool reset busybox</code></td>
+<td>반영하지 않고 작업 공간에서 뺀다</td>
+</tr>
+<tr>
+<td><code>devtool upgrade busybox -V 버전</code></td>
+<td>새 버전의 소스로 옮기며 기존 패치를 다시 적용해 본다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>devtool modify</code>가 만든 소스 트리는 원래 소스에 레시피의 패치들이 커밋으로 올라가 있는 git 저장소다. 고친 내용을 <code>git commit</code>하면 <code>devtool finish</code>가 새 커밋마다 패치 파일을 만든다. 레시피가 다른 레이어의 것이면 대상 레이어에 bbappend와 패치를 만들고, 같은 레이어의 것이면 레시피 자체를 고친다. 커밋하지 않은 변경은 반영되지 않는다. <code>devtool add</code>가 만든 초안은 <code>LICENSE</code>, <code>DEPENDS</code> 추정이 틀릴 수 있으므로 반드시 읽고 고친다. <code>finish</code>한 뒤에도 소스 트리는 자동으로 지워지지 않는다.</p>
+<p>같은 일을 손으로 하면 <code>bitbake -c devshell</code>에서 고치고, <code>git format-patch</code>로 패치를 뽑아 레이어에 복사하고, <code>SRC_URI</code>에 한 줄을 더하는 것이다. devtool은 그것을 실수 없이 해 줄 뿐이므로 6주차의 bbappend 규칙을 알아야 결과를 읽을 수 있다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>SDK를 <code>/opt/poky/sdk</code>에 설치하면 타깃 sysroot는 <code>/opt/poky/sdk/sysroots/cortexa57-poky-linux</code>, 네이티브 sysroot는 <code>/opt/poky/sdk/sysroots/x86_64-pokysdk-linux</code>다.</li>
+<li><code>aarch64-poky-linux-gcc</code>는 네이티브 sysroot의 <code>/usr/bin/aarch64-poky-linux/</code>에서, <code>cmake</code>는 네이티브 sysroot의 <code>/usr/bin/</code>에서, <code>zlib.h</code>와 <code>libz.so</code>는 타깃 sysroot의 <code>/usr/include/</code>와 <code>/usr/lib/</code>에서 찾는다.</li>
+<li><code>openssl/ssl.h</code>는 찾지 못한다. SDK를 만든 이미지에 openssl이 없었기 때문이다.</li>
+<li><code>devtool add hello</code>와 <code>devtool modify busybox</code> 뒤 작업 공간에는 <code>recipes/hello/hello_1.0.bb</code>, <code>appends/</code> 아래 bbappend 둘, <code>sources/</code> 아래 트리 둘이 있다. busybox에 커밋 하나를 하고 <code>finish</code>하면 레이어에 <code>busybox/0001-fix-typo.patch</code>와 <code>busybox_1.36.1.bbappend</code>가, hello는 <code>hello_1.0.bb</code>가 옮겨지고 작업 공간에는 소스 트리 둘만 남는다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-교차-툴체인-sysroot-sdk">이론 1교시 · 교차 툴체인, sysroot, SDK</a></li><li><a href="#이론-2교시-devtool">이론 2교시 · devtool</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="공유 상태 캐시와 태스크 서명">← 13주차</a><a href="../week15/session1_theory.html" title="라이선스 준수, SBOM, CVE 점검">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

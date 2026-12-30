@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 레시피: SRC_URI, 체크섬, 작업 디렉터리 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="BitBake 문법과 변수 연산자">← 3주차</a><a href="../week05/session1_theory.html" title="태스크와 태스크 의존성">5주차 →</a></nav>
+    </div>
+    <h1>레시피: SRC_URI, 체크섬, 작업 디렉터리</h1>
+    <div class="lead"><p><strong>범위</strong> — Development Tasks Manual의 Writing a New Recipe · BitBake User Manual의 File Download Support · Reference Manual의 Variables Glossary(<code>SRC_URI</code>, <code>S</code>, <code>B</code>, <code>D</code>, <code>WORKDIR</code>)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>레시피 파일 이름과 본문에서 <code>PN</code>, <code>PV</code>, <code>SRC_URI</code>, <code>LICENSE</code>, <code>DEPENDS</code>를 읽어 낸다.</li>
+        <li><code>SRC_URI</code>의 항목이 종류에 따라 어떻게 처리되는지, 체크섬이 왜 필요한지 설명한다.</li>
+        <li><code>WORKDIR</code>, <code>S</code>, <code>B</code>, <code>D</code>의 경로를 구하고 각 디렉터리의 쓰임을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="파일 이름 — hello_1.0.bb → 변수 — PN=hello, PV=1.0, SRC_URI → 작업 디렉터리 — work/…/hello/1.0/image" loading="lazy">
+      <figcaption>레시피는 소스를 어디서 받아 어떻게 빌드하고 어디에 설치할지를 변수와 태스크로 적은 파일입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 레시피: SRC_URI, 체크섬, 작업 디렉터리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-레시피의-구성">이론 1교시 · 레시피의 구성</h2>
+<p>레시피(<code>.bb</code>)는 소프트웨어 하나를 빌드하는 방법이다. 파일 이름이 <code>이름_버전.bb</code> 꼴이고, 여기서 <code>PN</code>(이름)과 <code>PV</code>(버전)가 정해진다. <code>hello_1.0.bb</code>이면 <code>PN</code>은 <code>hello</code>, <code>PV</code>는 <code>1.0</code>이다.</p>
+<pre><code class="language-text">SUMMARY = &quot;인사말을 출력하는 예제&quot;
+LICENSE = &quot;MIT&quot;
+LIC_FILES_CHKSUM = &quot;file://COPYING;md5=&lt;COPYING 파일의 md5&gt;&quot;
+
+SRC_URI = &quot;https://example.com/releases/hello-${PV}.tar.gz \
+           file://0001-fix-greeting.patch \
+           file://hello.conf&quot;
+SRC_URI[sha256sum] = &quot;5f6985d422ef602dd00d94be19403a8d14f3202d4e9d9513a17f188daedb5a4b&quot;
+DEPENDS = &quot;zlib&quot;
+
+do_compile() {
+    ${CC} ${CFLAGS} ${LDFLAGS} hello.c -o hello -lz
+}
+do_install() {
+    install -d ${D}${bindir} ${D}${sysconfdir}
+    install -m 0755 hello ${D}${bindir}/hello
+    install -m 0644 ${UNPACKDIR}/hello.conf ${D}${sysconfdir}/hello.conf
+}
+</code></pre>
+<p><code>LICENSE</code>와 <code>LIC_FILES_CHKSUM</code>은 필수다(<code>LICENSE = "CLOSED"</code>일 때만 뒤의 것을 뺄 수 있다). 라이선스 파일의 체크섬을 적어 두면 상위 프로젝트가 라이선스를 바꿨을 때 빌드가 멈춰 알 수 있다. <code>DEPENDS</code>는 빌드할 때 필요한 다른 레시피다. <code>do_compile</code>, <code>do_install</code>은 셸 함수로 쓴 태스크이고, 직접 <code>gcc</code>를 부르지 않고 <code>${CC}</code>를 쓴다. <code>${CC}</code>에 교차 컴파일러와 sysroot 옵션이 들어 있다.</p>
+<p><code>SRC_URI</code>의 항목은 앞머리(scheme)에 따라 다르게 처리된다. <code>https://</code>로 받은 압축 파일은 체크섬(<code>SRC_URI[sha256sum]</code>)을 검사한 뒤 푼다. 체크섬이 다르면 <code>do_fetch</code>가 실패한다. 받은 파일이 바뀌었거나 변조되었다는 뜻이다. <code>file://</code>은 레시피 옆의 디렉터리(<code>files/</code>, <code>&lt;PN&gt;/</code> 등)에서 찾는 로컬 파일이고, <code>.patch</code>나 <code>.diff</code>로 끝나면 <code>do_patch</code>가 소스에 적용한다. <code>git://</code>은 저장소를 받으며(<code>git://git.example.com/hello.git;protocol=https;branch=main</code>) 체크섬 대신 <code>SRCREV</code>에 커밋 해시를 적어 고정한다.</p>
+<h2 id="이론-2교시-작업-디렉터리">이론 2교시 · 작업 디렉터리</h2>
+<p>레시피마다 작업 디렉터리 <code>WORKDIR</code>이 하나씩 생긴다. <code>tmp/work/&lt;아키텍처&gt;/&lt;PN&gt;/&lt;버전&gt;/</code> 꼴이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>변수</th>
+<th>뜻</th>
+<th>기본값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WORKDIR</code></td>
+<td>이 레시피의 작업 디렉터리</td>
+<td><code>${TMPDIR}/work/${MULTIMACH_TARGET_SYS}/${PN}/…</code></td>
+</tr>
+<tr>
+<td><code>UNPACKDIR</code></td>
+<td><code>do_unpack</code>이 소스를 푸는 곳</td>
+<td><code>${WORKDIR}/sources</code></td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>소스 디렉터리. <code>do_patch</code>, <code>do_configure</code>가 여기서 일한다</td>
+<td><code>${UNPACKDIR}/${BP}</code> (<code>BP</code>는 <code>${BPN}-${PV}</code>)</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>빌드 디렉터리. 목적 파일이 생기는 곳</td>
+<td><code>${S}</code> (cmake, meson 클래스는 따로 둔다)</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td><code>do_install</code>이 설치하는 가짜 루트</td>
+<td><code>${WORKDIR}/image</code></td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>태스크 스크립트와 로그</td>
+<td><code>${WORKDIR}/temp</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>do_install</code>은 호스트의 <code>/usr/bin</code>이 아니라 <code>${D}${bindir}</code>, 곧 <code>…/image/usr/bin</code>에 설치한다. <code>D</code> 아래의 트리가 나중에 패키지로 나뉘고 이미지에 들어간다. 경로는 <code>/usr/bin</code>이라고 직접 쓰지 않고 <code>${bindir}</code>, <code>${sysconfdir}</code>, <code>${libdir}</code> 같은 변수를 쓴다. 압축을 풀었을 때 디렉터리 이름이 <code>${BP}</code>와 다르면 레시피에서 <code>S</code>를 직접 정한다.</p>
+<p>위의 표는 현재 문서 기준이다. 오래된 릴리스(예: scarthgap LTS)에서는 <code>S</code>의 기본값이 <code>${WORKDIR}/${BP}</code>이고 <code>file://</code>로 가져온 파일도 <code>WORKDIR</code> 바로 아래에 놓이며, 버전 디렉터리의 이름도 <code>1.0-r0</code>처럼 조금 다르다. 자기 릴리스의 값은 <code>bitbake -e hello | grep -E '^(WORKDIR|S|B|D)='</code>로 확인한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>hello_1.0.bb</code>에서 <code>PN</code>은 <code>hello</code>, <code>PV</code>는 <code>1.0</code>이고, <code>SRC_URI</code>의 첫 항목은 <code>https://example.com/releases/hello-1.0.tar.gz</code>로 확장된다.</li>
+<li>세 항목은 차례로 "체크섬 검사 뒤 <code>do_unpack</code>이 풀기", "<code>do_patch</code>가 적용", "<code>do_unpack</code>이 복사"로 처리된다.</li>
+<li><code>TMPDIR</code>이 <code>/build/tmp</code>, 아키텍처 디렉터리가 <code>core2-64-poky-linux</code>이면 <code>WORKDIR</code>은 <code>/build/tmp/work/core2-64-poky-linux/hello/1.0</code>, <code>S</code>는 그 아래 <code>sources/hello-1.0</code>, <code>D</code>는 <code>image</code>, <code>T</code>는 <code>temp</code>다.</li>
+<li>받은 파일의 sha256이 <code>5f6985d422ef…</code>로 레시피와 같으면 통과하고, 1바이트를 덧붙인 파일은 <code>988bc9755c84…</code>가 되어 <code>do_fetch</code>가 실패한다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-레시피의-구성">이론 1교시 · 레시피의 구성</a></li><li><a href="#이론-2교시-작업-디렉터리">이론 2교시 · 작업 디렉터리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="BitBake 문법과 변수 연산자">← 3주차</a><a href="../week05/session1_theory.html" title="태스크와 태스크 의존성">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

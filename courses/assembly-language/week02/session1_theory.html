@@ -1,24 +1,74 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 레지스터와 데이터 이동 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 레지스터와 데이터 이동 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 레지스터와 데이터 이동</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 02장 「레지스터와 데이터 이동」 · 예제 <code>subregs</code>, <code>moves</code>, <code>lea</code>, <code>eflags</code>, <code>gdb_regs</code> · 읽기 <code>linux/arch/x86/include/asm/ptrace.h</code> 의 <code>struct pt_regs</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="쓰기 — mov ax, 0xeeff · 바뀌는 비트 — eax 의 아래 16비트만 · 결과 — eax = 0x1122eeff"><figcaption>작은 이름으로 쓰면 그 부분만 바뀌고 나머지 비트는 그대로 남습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>범용 레지스터 여덟 개와 부분 레지스터(<code>eax</code>/<code>ax</code>/<code>ah</code>/<code>al</code>)의 관계를 그린다.</li>
-<li><code>mov</code>, <code>movzx</code>, <code>movsx</code>, <code>xchg</code>, <code>lea</code> 를 실행한 뒤의 레지스터 값을 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 레지스터와 부분 레지스터</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>레지스터와 데이터 이동</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="어셈블리와 도구 사슬">← 1주차</a><a href="../week03/session1_theory.html" title="메모리와 주소 지정">3주차 →</a></nav>
+    </div>
+    <h1>레지스터와 데이터 이동</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 02장 「레지스터와 데이터 이동」 · 예제 <code>subregs</code>, <code>moves</code>, <code>lea</code>, <code>eflags</code>, <code>gdb_regs</code> · 읽기 <code>linux/arch/x86/include/asm/ptrace.h</code> 의 <code>struct pt_regs</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>범용 레지스터 여덟 개와 부분 레지스터(<code>eax</code>/<code>ax</code>/<code>ah</code>/<code>al</code>)의 관계를 그린다.</li>
+        <li><code>mov</code>, <code>movzx</code>, <code>movsx</code>, <code>xchg</code>, <code>lea</code> 를 실행한 뒤의 레지스터 값을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="쓰기 — mov ax, 0xeeff → 바뀌는 비트 — eax 의 아래 16비트만 → 결과 — eax = 0x1122eeff" loading="lazy">
+      <figcaption>작은 이름으로 쓰면 그 부분만 바뀌고 나머지 비트는 그대로 남습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 레지스터와 데이터 이동" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-레지스터와-부분-레지스터">이론 1교시 · 레지스터와 부분 레지스터</h2>
 <p>IA-32 의 범용 레지스터는 32비트 여덟 개다: <code>eax</code>, <code>ecx</code>, <code>edx</code>, <code>ebx</code>, <code>esp</code>, <code>ebp</code>, <code>esi</code>, <code>edi</code>. <code>esp</code> 는 스택 꼭대기의 주소로 쓰고 <code>ebp</code> 는 흔히 프레임의 기준으로 쓴다(6주차). 그 밖에 다음에 실행할 명령의 주소 <code>eip</code> 와 계산 결과의 성질을 담는 <code>eflags</code> 가 있다. 리눅스가 프로그램을 시작할 때 <code>_start</code> 에서 <code>esp</code> 를 뺀 범용 레지스터는 0 이다(Assembly Lab 의 게스트에서 확인한 값).</p>
 <p><code>eax</code> 의 아래 16비트는 <code>ax</code>, 그 가운데 아래 8비트는 <code>al</code>, 위 8비트는 <code>ah</code> 라는 이름으로도 쓸 수 있다. <code>ebx</code>·<code>ecx</code>·<code>edx</code> 도 같다. <code>esi</code>·<code>edi</code>·<code>ebp</code>·<code>esp</code> 는 16비트 이름(<code>si</code>, <code>di</code>, <code>bp</code>, <code>sp</code>)만 이 과목에서 쓴다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -53,7 +103,7 @@
 </tbody>
 </table></div>
 <p>작은 이름으로 쓴 뒤 큰 이름으로 읽으면 예전 값의 일부가 섞여 나온다. 8비트나 16비트 값을 32비트로 넓힐 때는 <code>movzx</code>(위를 0 으로 채움)나 <code>movsx</code>(위를 부호 비트로 채움)를 쓴다. 부호 없는 값이면 <code>movzx</code>, 부호 있는 값이면 <code>movsx</code> 다.</p>
-<h2>이론 2교시 · 값을 옮기는 명령</h2>
+<h2 id="이론-2교시-값을-옮기는-명령">이론 2교시 · 값을 옮기는 명령</h2>
 <p><code>mov 목적지, 원본</code> 은 원본을 목적지에 복사한다. 피연산자는 레지스터, 즉치값, 메모리(3주차)가 될 수 있지만 두 피연산자가 모두 메모리일 수는 없고 두 피연산자의 크기는 같아야 한다. <code>mov</code> 는 플래그를 바꾸지 않는다. <code>xchg a, b</code> 는 두 값을 맞바꾼다.</p>
 <p><code>lea 레지스터, [식]</code> 은 대괄호 안의 <strong>주소 계산만</strong> 하고 메모리를 읽지 않는다. 식의 모양은 3주차의 주소 지정과 같아서 <code>기저 + 첨자*배율 + 변위</code>(배율은 1, 2, 4, 8)까지 한 명령으로 계산한다. 그래서 <code>lea eax, [eax+eax*4]</code> 는 <code>eax</code> 를 5배 하는 관용구로 쓰인다. <code>lea</code> 도 플래그를 바꾸지 않는다.</p>
 <pre><code class="language-nasm">        mov     eax, 0x11223344
@@ -63,14 +113,33 @@
         movsx   edx, cl         ; edx = 0xffffff80
 </code></pre>
 <p>실습의 Python 모형은 <code>eax</code>~<code>edx</code> 네 레지스터와 위 다섯 명령의 레지스터·즉치값 형태만 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>mov eax, 0x11223344</code> 뒤 <code>mov ax, 0xeeff</code> 를 하면 <code>eax = 0x1122eeff</code>, 이어서 <code>mov al, 0x01</code> 을 하면 <code>0x1122ee01</code>, <code>mov ah, 0x02</code> 를 하면 <code>0x11220201</code> 이다.</li>
 <li><code>cl = 0x80</code> 일 때 <code>movzx edx, cl</code> 은 <code>0x00000080</code>, <code>movsx edx, cl</code> 은 <code>0xffffff80</code> 이다. 같은 비트 <code>0x80</code> 이 부호 없는 수로는 128, 부호 있는 수로는 −128 이기 때문이다.</li>
 <li><code>eax = 0x11220201</code>, <code>ecx = 0x00000080</code> 에서 <code>xchg eax, ecx</code> 를 하면 <code>eax = 0x00000080</code>, <code>ecx = 0x11220201</code> 이다.</li>
 <li><code>eax = 7</code> 에서 <code>lea eax, [eax+eax*4]</code> 를 하면 <code>eax = 35</code>(<code>0x23</code>)다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-레지스터와-부분-레지스터">이론 1교시 · 레지스터와 부분 레지스터</a></li><li><a href="#이론-2교시-값을-옮기는-명령">이론 2교시 · 값을 옮기는 명령</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="어셈블리와 도구 사슬">← 1주차</a><a href="../week03/session1_theory.html" title="메모리와 주소 지정">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

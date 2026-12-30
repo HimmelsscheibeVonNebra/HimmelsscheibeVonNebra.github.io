@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 크로스 툴체인, 스타트업 코드, 링커 스크립트 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="MCU 구조와 메모리 맵">← 2주차</a><a href="../week04/session1_theory.html" title="메모리 맵 I/O 와 레지스터 비트 조작">4주차 →</a></nav>
+    </div>
+    <h1>크로스 툴체인, 스타트업 코드, 링커 스크립트</h1>
+    <div class="lead"><p><strong>범위</strong> — GNU Arm 임베디드 툴체인(<code>arm-none-eabi-gcc</code>, <code>ld</code>, <code>objcopy</code>, <code>size</code>), 링커 스크립트의 <code>MEMORY</code> 와 <code>SECTIONS</code>, 스타트업 코드. GNU ld 설명서의 링커 스크립트 장</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>소스에서 플래시에 굽는 이미지까지의 빌드 단계를 설명한다.</li>
+        <li><code>.text</code>, <code>.rodata</code>, <code>.data</code>, <code>.bss</code> 에 무엇이 들어가는지 구분하고 플래시·RAM 사용량을 계산한다.</li>
+        <li>스타트업 코드가 <code>main</code> 전에 하는 일을 링커 심벌과 연결해 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="섹션 — .data 300 바이트 → 배치 — LMA 0x289C, VMA 0x20000000 → 스타트업 — 플래시에서 RAM 으로 복사" loading="lazy">
+      <figcaption>초깃값이 있는 변수는 플래시에 실려 있다가 스타트업 코드가 RAM 으로 복사한 뒤에야 쓸 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 크로스 툴체인, 스타트업 코드, 링커 스크립트" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-크로스-툴체인과-섹션">이론 1교시 · 크로스 툴체인과 섹션</h2>
+<p>PC 에서 컴파일해 MCU 에서 실행하므로, 컴파일하는 기계와 실행하는 기계가 다른 크로스 컴파일이다. <code>arm-none-eabi-gcc</code> 의 이름은 대상이 Arm 이고 운영체제가 없다는 뜻이다. 빌드는 컴파일(<code>.c</code> → <code>.o</code>), 링크(<code>.o</code> 여러 개 → <code>.elf</code>), 변환(<code>objcopy</code> 로 <code>.elf</code> → <code>.bin</code> 또는 <code>.hex</code>)의 세 단계이고, 마지막 파일을 디버그 프로브나 부트로더로 플래시에 쓴다. 컴파일에는 <code>-mcpu=cortex-m4 -mthumb</code> 처럼 대상 코어를 알리는 옵션을, 링크에는 <code>-T link.ld</code> 로 링커 스크립트를 준다. <code>arm-none-eabi-size app.elf</code> 는 섹션별 크기를 보여 준다.</p>
+<p>컴파일러는 코드와 데이터를 성격에 따라 섹션으로 나눈다. <code>.text</code> 는 기계어 코드, <code>.rodata</code> 는 <code>const</code> 데이터와 문자열 상수, <code>.data</code> 는 0 이 아닌 초깃값이 있는 전역·정적 변수, <code>.bss</code> 는 초깃값이 없거나 0 인 전역·정적 변수다. 지역 변수는 섹션이 아니라 스택에 놓인다. <code>size</code> 가 보여 주는 text, data, bss 값에서 플래시 사용량은 text + data, RAM 사용량은 data + bss 다. <code>.data</code> 는 양쪽에 다 든다.</p>
+<h2 id="이론-2교시-링커-스크립트와-스타트업-코드">이론 2교시 · 링커 스크립트와 스타트업 코드</h2>
+<p>링커 스크립트는 메모리가 어디에 얼마나 있는지와 섹션을 어디에 둘지를 정한다.</p>
+<pre><code>MEMORY {
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 64K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 8K
+}
+SECTIONS {
+    .text : { KEEP(*(.isr_vector)) *(.text*) *(.rodata*) } &gt; FLASH
+    .data : { _sdata = .; *(.data*) _edata = .; } &gt; RAM AT &gt; FLASH
+    _sidata = LOADADDR(.data);
+    .bss  : { _sbss = .; *(.bss*) *(COMMON) _ebss = .; } &gt; RAM
+    _estack = ORIGIN(RAM) + LENGTH(RAM);
+}
+</code></pre>
+<p>섹션에는 주소가 둘 있다. VMA 는 실행 중에 그 섹션이 있어야 하는 주소이고, LMA 는 이미지에 실려 있는 주소다. <code>.text</code> 와 <code>.rodata</code> 는 둘이 같다. <code>.data</code> 는 변수이므로 VMA 가 RAM 이지만, 전원을 넣었을 때 RAM 에는 아무 값도 없으므로 초깃값은 플래시(LMA)에 실려 있어야 한다. <code>&gt; RAM AT &gt; FLASH</code> 가 그 뜻이다. <code>.bss</code> 는 0 으로 채우면 되므로 이미지에 실리지 않는다.</p>
+<pre><code class="language-c">extern uint32_t _sidata, _sdata, _edata, _sbss, _ebss;
+void Reset_Handler(void)
+{
+    uint32_t *src = &amp;_sidata, *dst = &amp;_sdata;
+    while (dst &lt; &amp;_edata) *dst++ = *src++;            /* .data: 플래시 → RAM */
+    for (dst = &amp;_sbss; dst &lt; &amp;_ebss; ) *dst++ = 0;    /* .bss: 0 으로 채운다 */
+    main();   for (;;) { }                          /* main 은 돌아오지 않는다 */
+}
+</code></pre>
+<p>리셋 핸들러가 이 일을 한 뒤에야 C 의 약속(초깃값이 있는 전역 변수는 그 값, 없는 것은 0)이 성립한다. 큰 표를 <code>const</code> 없이 선언하면 <code>.data</code> 에 들어가 플래시와 RAM 을 둘 다 차지한다. <code>const</code> 를 붙이면 <code>.rodata</code> 로 가서 플래시만 쓴다. 실습 모형은 섹션 크기를 주어진 값으로 두고 4바이트 정렬만 흉내 내며, 복사를 바이트 단위로 한다. 실제 링커는 입력 파일과 정렬 규칙에 따라 크기를 정한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>섹션 크기가 <code>.isr_vector</code> 192, <code>.text</code> 9001, <code>.rodata</code> 1200, <code>.data</code> 300, <code>.bss</code> 1500 바이트이면 <code>.text</code> 는 0x000000C0 에서 시작한다. 9001 바이트 뒤는 0x23E9 이고 4바이트 정렬로 <code>.rodata</code> 는 0x000023EC 에서 시작한다.</li>
+<li><code>.data</code> 의 LMA 는 <code>.rodata</code> 바로 뒤인 0x0000289C, VMA 는 0x20000000 이다. <code>.bss</code> 의 VMA 는 0x2000012C 이고 LMA 는 없다.</li>
+<li>플래시 사용량은 10696 바이트(64 KB 의 16.3 %), RAM 사용량은 <code>.data</code> + <code>.bss</code> = 1800 바이트다. 스택 1024 바이트를 떼면 8192 − 1800 − 1024 = 5368 바이트가 남는다.</li>
+<li><code>int counter = 7;</code> 의 자리는 스타트업 전에 쓰레기 값이고 복사 뒤에 <code>07 00 00 00</code> 이 된다. <code>.bss</code> 의 <code>int total;</code> 은 0 이 된다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-크로스-툴체인과-섹션">이론 1교시 · 크로스 툴체인과 섹션</a></li><li><a href="#이론-2교시-링커-스크립트와-스타트업-코드">이론 2교시 · 링커 스크립트와 스타트업 코드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="MCU 구조와 메모리 맵">← 2주차</a><a href="../week04/session1_theory.html" title="메모리 맵 I/O 와 레지스터 비트 조작">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

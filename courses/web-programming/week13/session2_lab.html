@@ -1,32 +1,198 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 성능: 렌더링 경로와 캐시 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 성능: 렌더링 경로와 캐시 · 웹·모바일 프로그래밍</title>
+  <meta name="description" content="웹·모바일 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EWP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">웹·모바일 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 성능: 렌더링 경로와 캐시</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">WP</span><span>웹·모바일 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>웹은 어떻게 동작하는가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTML의 의미 구조와 접근성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CSS 캐스케이드와 박스 모델</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>배치와 반응형 디자인</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>자바스크립트 언어의 핵심</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>DOM과 이벤트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>비동기 자바스크립트</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>폼 검증과 클라이언트 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>컴포넌트와 선언적 렌더링</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPA 라우팅과 빌드 도구</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>클라이언트에서 보는 웹 보안</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>성능: 렌더링 경로와 캐시</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>모바일 앱 모델과 생명주기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인과 서비스 워커</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="클라이언트에서 보는 웹 보안">← 12주차</a><a href="../week14/session2_lab.html" title="모바일 앱 모델과 생명주기">14주차 →</a></nav>
+    </div>
+    <h1>성능: 렌더링 경로와 캐시</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 첫 렌더링까지의 시간과 HTTP 캐시의 신선도 판정 — 브라우저가 &#x27;기다릴지, 다시 받을지&#x27; 정하는 모형</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 첫 렌더링까지의 시간과 HTTP 캐시의 신선도 판정 — 브라우저가 '기다릴지, 다시 받을지' 정하는 모형</span>
+<span class="ln">HTML_MS = 200                                        # HTML 이 도착하는 시각. 그 뒤 나머지를 동시에 받기 시작한다</span>
+<span class="ln">PAGES = {                                            # 자원: (받는 시간 ms, 렌더링을 막는가)</span>
+<span class="ln">    "1) CSS 와 스크립트를 head 에 그대로": {"style.css": (300, True), "app.js": (400, True), "poster.jpg": (900, False)},</span>
+<span class="ln">    "2) 스크립트에 defer": {"style.css": (300, True), "app.js": (400, False), "poster.jpg": (900, False)},</span>
+<span class="ln">    "3) defer + 첫 화면 CSS 를 HTML 안에": {"rest.css": (300, False), "app.js": (400, False), "poster.jpg": (900, False)},</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">def first_render(resources):                         # 렌더링을 막는 자원이 모두 와야 첫 화면을 그린다</span>
+<span class="ln">    return HTML_MS + max([ms for ms, blocking in resources.values() if blocking], default=0)</span>
+<span class="ln"> </span>
+<span class="ln">def load_done(resources):</span>
+<span class="ln">    return HTML_MS + max(ms for ms, _ in resources.values())</span>
+<span class="ln"> </span>
+<span class="ln">print(f"{'구성':&lt;30} 첫 렌더링  모든 자원")</span>
+<span class="ln">renders = []</span>
+<span class="ln">for name, resources in PAGES.items():</span>
+<span class="ln">    renders.append(first_render(resources))</span>
+<span class="ln">    print(f"{name:&lt;28} {renders[-1]:&gt;5}ms  {load_done(resources):&gt;6}ms")</span>
+<span class="ln"> </span>
+<span class="ln"># HTTP 캐시: 자원마다 Cache-Control 과 크기(kB), 서버에서 내용이 바뀌는 시각(초)</span>
+<span class="ln">RESOURCES = {</span>
+<span class="ln">    "app.3f9a.js": ("max-age=31536000, immutable", 120, None),</span>
+<span class="ln">    "index.html": ("no-cache", 8, 100),</span>
+<span class="ln">    "api/shows": ("max-age=60", 20, 100),</span>
+<span class="ln">    "api/me": ("no-store", 2, None),</span>
+<span class="ln">}</span>
+<span class="ln">VISITS = [0, 30, 90, 200]</span>
+<span class="ln"> </span>
+<span class="ln">def directives(cache_control):</span>
+<span class="ln">    return {k.strip(): v for k, _, v in (part.partition("=") for part in cache_control.split(","))}</span>
+<span class="ln"> </span>
+<span class="ln">def fetch(name, now, cache):                         # → (판정, 전송된 본문 kB)</span>
+<span class="ln">    control, size, changed_at = RESOURCES[name]</span>
+<span class="ln">    d = directives(control)</span>
+<span class="ln">    etag = "v2" if changed_at is not None and now &gt;= changed_at else "v1"</span>
+<span class="ln">    entry = cache.get(name)</span>
+<span class="ln">    if entry and "no-cache" not in d and now - entry["stored"] &lt; int(d.get("max-age", 0)):</span>
+<span class="ln">        return "캐시(신선)", 0                       # 네트워크를 쓰지 않는다</span>
+<span class="ln">    if entry and entry["etag"] == etag:              # If-None-Match 로 물었더니 바뀌지 않았다</span>
+<span class="ln">        entry["stored"] = now</span>
+<span class="ln">        return "재검증 304", 0</span>
+<span class="ln">    if "no-store" not in d:</span>
+<span class="ln">        cache[name] = {"etag": etag, "stored": now}</span>
+<span class="ln">    return ("재검증 200" if entry else "새로 받음 200"), size</span>
+<span class="ln"> </span>
+<span class="ln">cache, table, sent = {}, {}, 0</span>
+<span class="ln">print(f"\n{'자원':&lt;13} {'Cache-Control':&lt;28} " + "  ".join(f"t={t:&lt;11}" for t in VISITS))</span>
+<span class="ln">for name, (control, size, _) in RESOURCES.items():</span>
+<span class="ln">    table[name] = [fetch(name, t, cache) for t in VISITS]</span>
+<span class="ln">    sent += sum(kb for _, kb in table[name])</span>
+<span class="ln">    print(f"{name:&lt;14} {control:&lt;28} " + "  ".join(f"{verdict:&lt;13}" for verdict, _ in table[name]))</span>
+<span class="ln">total = sum(size for _, size, _ in RESOURCES.values()) * len(VISITS)</span>
+<span class="ln">requests = sum(verdict != "캐시(신선)" for row in table.values() for verdict, _ in row)</span>
+<span class="ln">print(f"네트워크 요청 {requests}/{len(RESOURCES) * len(VISITS)}회, 전송한 본문 {sent}kB (캐시가 없으면 {total}kB)")</span>
+<span class="ln"> </span>
+<span class="ln">assert renders == [600, 500, 200]</span>
+<span class="ln">assert [v for v, _ in table["app.3f9a.js"]] == ["새로 받음 200", "캐시(신선)", "캐시(신선)", "캐시(신선)"]</span>
+<span class="ln">assert [v for v, _ in table["index.html"]] == ["새로 받음 200", "재검증 304", "재검증 304", "재검증 200"]</span>
+<span class="ln">assert [v for v, _ in table["api/shows"]] == ["새로 받음 200", "캐시(신선)", "재검증 304", "재검증 200"]</span>
+<span class="ln">assert (requests, sent, total) == (12, 184, 600)</span>
+<span class="ln">print(f"PASS 첫 렌더링 600 → 500 → 200ms, 캐시로 본문 전송을 {total}kB 에서 {sent}kB 로 줄였다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">구성                             첫 렌더링  모든 자원
+1) CSS 와 스크립트를 head 에 그대로      600ms    1100ms
+2) 스크립트에 defer                 500ms    1100ms
+3) defer + 첫 화면 CSS 를 HTML 안에   200ms    1100ms
 
-<h2>따라 하기 · 30분</h2>
+자원            Cache-Control                t=0            t=30           t=90           t=200        
+app.3f9a.js    max-age=31536000, immutable  새로 받음 200      캐시(신선)         캐시(신선)         캐시(신선)       
+index.html     no-cache                     새로 받음 200      재검증 304        재검증 304        재검증 200      
+api/shows      max-age=60                   새로 받음 200      캐시(신선)         재검증 304        재검증 200      
+api/me         no-store                     새로 받음 200      새로 받음 200      새로 받음 200      새로 받음 200    
+네트워크 요청 12/16회, 전송한 본문 184kB (캐시가 없으면 600kB)
+PASS 첫 렌더링 600 → 500 → 200ms, 캐시로 본문 전송을 600kB 에서 184kB 로 줄였다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>lab.py는 브라우저의 두 가지 판단(첫 화면을 언제 그릴 수 있는가, 저장한 응답을 그대로 써도 되는가)을 줄인 파이썬 <strong>모형</strong>이다. 실제 네트워크를 쓰지 않고 정해 둔 시간과 크기로 계산한다. <code>PAGES</code> 세 구성의 첫 렌더링 시각과 <code>RESOURCES</code> 네 자원의 방문별 판정을 먼저 표로 예측하고, 위의 실행 버튼으로 lab.py를 돌려 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>실제 브라우저에서는 자주 가는 사이트를 열고 개발자 도구의 네트워크 탭에서 자원 몇 개의 응답 헤더(<code>Cache-Control</code>, <code>ETag</code>)를 읽는다. 새로 고침한 뒤 상태 코드 304와 "캐시에서 가져옴" 표시를 찾는다. 콘솔에서는 다음을 실행한다.</p>
@@ -37,17 +203,22 @@ performance.getEntriesByType(&quot;resource&quot;)
 [...document.scripts].map(s =&gt; [s.src.split(&quot;/&quot;).pop(), s.defer, s.async, s.type]);
 </code></pre>
 <p><code>transferSize</code> 가 0인 항목은 네트워크를 쓰지 않고 캐시에서 온 것이다(다른 출처의 자원은 정보가 가려져 0으로 보이기도 한다). 네트워크 탭의 속도 제한을 느린 설정으로 바꿔 다시 불러 본다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>CSS가 500ms 걸리도록 바꾸면(구성 1과 2의 <code>style.css</code>) 세 구성의 첫 렌더링이 어떻게 되는지 계산한다. <code>defer</code> 의 효과가 사라지는 이유를 쓴다.</li>
 <li><code>api/shows</code> 의 <code>max-age</code> 를 120으로 늘리면 네 번의 판정, 전체 네트워크 요청 수와 전송량이 어떻게 달라지는지 기록한다. 얻은 것과 잃은 것을 쓴다.</li>
 <li><code>index.html</code> 을 <code>max-age=3600</code> 으로 바꾸면 200초의 판정이 무엇이 되는지 확인하고, 사용자에게 어떤 일이 생기는지 설명한다. 프로젝트의 자원마다 알맞은 <code>Cache-Control</code> 을 표로 정한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1은 700, 700, 200ms다. 첫 렌더링은 렌더링을 막는 자원 가운데 가장 늦은 것이 정하는데, CSS가 스크립트보다 느려지면 스크립트를 미뤄도 CSS를 기다려야 한다. 줄일 대상은 언제나 가장 늦은 것이다. 과제 2에서 <code>api/shows</code> 는 새로 받음, 신선, 신선, 재검증 200이 되어 요청이 12번에서 11번으로 줄고 전송량은 184kB로 같다. 대신 내용이 100초에 바뀌었는데도 120초까지는 옛 목록을 보여 주게 된다. <code>max-age</code> 는 "이만큼 낡은 것은 괜찮다"는 약속이다. 과제 3에서 <code>index.html</code> 은 200초에도 신선한 캐시로 판정되어 요청이 9번, 전송량이 176kB로 줄지만, 100초에 배포한 새 화면이 한 시간 동안 보이지 않는다. HTML은 다른 자원의 이름을 담은 진입점이므로 매번 재검증하게 둔다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 계산과 결과, 네트워크 탭에서 읽은 자원 세 개의 캐시 헤더와 상태 코드, 프로젝트의 캐시 정책 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="클라이언트에서 보는 웹 보안">← 12주차</a><a href="../week14/session2_lab.html" title="모바일 앱 모델과 생명주기">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    웹·모바일 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

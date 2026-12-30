@@ -1,46 +1,236 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 실습 · 상호 배제와 리더 선출 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 상호 배제와 리더 선출 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>5주차 실습 · 상호 배제와 리더 선출</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>상호 배제와 리더 선출</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="전역 상태와 분산 스냅샷">← 4주차</a><a href="../week06/session2_lab.html" title="복제와 일관성 모형">6주차 →</a></nav>
+    </div>
+    <h1>상호 배제와 리더 선출</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 · 리더 선출: 불리(bully) 알고리즘과 링 알고리즘의 메시지를 큐로 추적한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">71줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · 리더 선출: 불리(bully) 알고리즘과 링 알고리즘의 메시지를 큐로 추적한다</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"> </span>
+<span class="ln">NODES = [1, 2, 3, 4, 5]          # 번호가 클수록 우선순위가 높다</span>
+<span class="ln">CRASHED = {5}                    # 고장 난 노드 (지금까지의 리더)</span>
+<span class="ln">STARTER = 2                      # 리더의 고장을 처음 알아챈 노드</span>
+<span class="ln"> </span>
+<span class="ln">def bully(nodes, crashed, starter, show=False):</span>
+<span class="ln">    queue, count = deque(), {"ELECTION": 0, "OK": 0, "COORDINATOR": 0}</span>
+<span class="ln">    started, got_ok, leader = set(), set(), {}</span>
+<span class="ln">    def send(kind, src, dst):</span>
+<span class="ln">        count[kind] += 1</span>
+<span class="ln">        queue.append((kind, src, dst))</span>
+<span class="ln">        if show:</span>
+<span class="ln">            print(f"  {kind:&lt;11} {src} → {dst}" + ("   (응답 없음)" if dst in crashed else ""))</span>
+<span class="ln">    def start(p):</span>
+<span class="ln">        if p not in started:</span>
+<span class="ln">            started.add(p)</span>
+<span class="ln">            for q in nodes:</span>
+<span class="ln">                if q &gt; p:</span>
+<span class="ln">                    send("ELECTION", p, q)               # 자기보다 번호가 큰 노드에게 묻는다</span>
+<span class="ln">    start(starter)</span>
+<span class="ln">    while True:</span>
+<span class="ln">        while queue:</span>
+<span class="ln">            kind, src, dst = queue.popleft()</span>
+<span class="ln">            if dst in crashed:</span>
+<span class="ln">                continue                                 # 고장 난 노드는 받지도 답하지도 않는다</span>
+<span class="ln">            if kind == "ELECTION":</span>
+<span class="ln">                send("OK", dst, src)                     # "내가 더 높다, 물러나라"</span>
+<span class="ln">                start(dst)</span>
+<span class="ln">            elif kind == "OK":</span>
+<span class="ln">                got_ok.add(dst)</span>
+<span class="ln">            else:</span>
+<span class="ln">                leader[dst] = src</span>
+<span class="ln">        winners = [p for p in started if p not in got_ok and p not in leader]</span>
+<span class="ln">        if not winners:</span>
+<span class="ln">            return leader, count</span>
+<span class="ln">        for p in winners:                                # 타임아웃까지 OK 가 없으면 자신이 리더</span>
+<span class="ln">            leader[p] = p</span>
+<span class="ln">            for q in nodes:</span>
+<span class="ln">                if q != p:</span>
+<span class="ln">                    send("COORDINATOR", p, q)</span>
+<span class="ln"> </span>
+<span class="ln">def ring(nodes, crashed, starter):</span>
+<span class="ln">    """ELECTION 이 살아 있는 노드의 번호를 모으며 한 바퀴, COORDINATOR 가 한 바퀴 돈다."""</span>
+<span class="ln">    alive = [p for p in nodes if p not in crashed]</span>
+<span class="ln">    i = alive.index(starter)</span>
+<span class="ln">    order = alive[i:] + alive[:i]                        # 고장 난 다음 노드는 건너뛴다</span>
+<span class="ln">    collected = []</span>
+<span class="ln">    for p in order:                                      # 각 노드가 자기 번호를 덧붙여 다음 노드로 넘긴다</span>
+<span class="ln">        collected.append(p)</span>
+<span class="ln">    return max(collected), 2 * len(order), order         # 한 바퀴에 len(order) 개씩, 두 바퀴</span>
+<span class="ln"> </span>
+<span class="ln">print(f"불리: 노드 {NODES}, 고장 {sorted(CRASHED)}, 시작 {STARTER}")</span>
+<span class="ln">leader, count = bully(NODES, CRASHED, STARTER, show=True)</span>
+<span class="ln">print("결과:", leader, count, "합계", sum(count.values()))</span>
+<span class="ln"> </span>
+<span class="ln">print("\n시작 노드   불리 메시지 수   링 메시지 수   새 리더")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for starter in [p for p in NODES if p not in CRASHED]:</span>
+<span class="ln">    l, c = bully(NODES, CRASHED, starter)</span>
+<span class="ln">    winner, ring_messages, _ = ring(NODES, CRASHED, starter)</span>
+<span class="ln">    table[starter] = (sum(c.values()), ring_messages)</span>
+<span class="ln">    assert set(l.values()) == {winner}</span>
+<span class="ln">    print(f"   {starter:&gt;3}       {sum(c.values()):&gt;8}       {ring_messages:&gt;8}      {winner:&gt;3}")</span>
+<span class="ln"> </span>
+<span class="ln">alive = [p for p in NODES if p not in CRASHED]</span>
+<span class="ln">assert all(leader[p] == max(alive) for p in alive)       # 살아 있는 모든 노드가 같은, 가장 큰 번호를 리더로 안다</span>
+<span class="ln">assert count == {"ELECTION": 6, "OK": 3, "COORDINATOR": 4}</span>
+<span class="ln">assert table == {1: (20, 8), 2: (13, 8), 3: (8, 8), 4: (5, 8)}</span>
+<span class="ln">print("PASS 5번이 고장 나면 어느 노드가 시작하든 4번이 리더가 되고, 2번이 시작한 불리 선출은 메시지 13개를 쓴다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">불리: 노드 [1, 2, 3, 4, 5], 고장 [5], 시작 2
+  ELECTION    2 → 3
+  ELECTION    2 → 4
+  ELECTION    2 → 5   (응답 없음)
+  OK          3 → 2
+  ELECTION    3 → 4
+  ELECTION    3 → 5   (응답 없음)
+  OK          4 → 2
+  ELECTION    4 → 5   (응답 없음)
+  OK          4 → 3
+  COORDINATOR 4 → 1
+  COORDINATOR 4 → 2
+  COORDINATOR 4 → 3
+  COORDINATOR 4 → 5   (응답 없음)
+결과: {4: 4, 1: 4, 2: 4, 3: 4} {'ELECTION': 6, 'OK': 3, 'COORDINATOR': 4} 합계 13
 
-<h2>따라 하기 · 30분</h2>
+시작 노드   불리 메시지 수   링 메시지 수   새 리더
+     1             20              8        4
+     2             13              8        4
+     3              8              8        4
+     4              5              8        4
+PASS 5번이 고장 나면 어느 노드가 시작하든 4번이 리더가 되고, 2번이 시작한 불리 선출은 메시지 13개를 쓴다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>노드 1~5를 한 줄로 그리고 5번에 고장 표시를 한다. 2번이 선거를 시작했을 때 오가는 메시지를 종이에 순서대로 적고 종류별로 센다. 위의 실행 버튼으로 lab.py를 돌려 출력된 메시지 13줄과 비교한다. 큐에서 꺼내는 순서 때문에 줄의 순서는 자기 기록과 다를 수 있지만 종류별 개수는 같아야 한다. 아래 표에서 시작 노드별 메시지 수를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>bully</code> 에서 "타임아웃까지 OK가 없으면 리더"가 어느 줄에 해당하는지, <code>started</code> 집합이 왜 필요한지(같은 노드가 선거를 두 번 시작하지 않게 한다) 찾아 본다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>CRASHED</code> 를 <code>{4, 5}</code>, <code>STARTER</code> 를 1로 바꾼다. 새 리더, 불리의 종류별 메시지 수, 링의 메시지 수를 먼저 예측하고 실행해 확인한다(바뀐 값에 맞게 <code>assert</code> 를 고친다).</li>
 <li>아무도 고장 나지 않았는데 1번이 리더(5번)가 죽었다고 잘못 판단해 선거를 시작한 경우를 실행한다(<code>CRASHED = set()</code>). 메시지가 몇 개 쓰이는지, 결과적으로 무엇이 바뀌는지 적는다.</li>
 <li>판서 예제 4의 식 n(n−1)을 n = 3~8에 대해 <code>bully</code> 로 검산하는 반복문을 쓴다. 링 알고리즘의 메시지 수 2(n−1)과 나란히 표로 출력한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 ELECTION 6, OK 3, COORDINATOR 4로 13개이고 새 리더는 4번이다. 과제 1에서 리더는 3번이고 불리의 메시지는 ELECTION 9, OK 3, COORDINATOR 4로 16개, 링은 살아 있는 3대가 두 바퀴를 돌려 6개다. 과제 2에서는 ELECTION 10, OK 10, COORDINATOR 4로 24개가 쓰이고 리더는 그대로 5번이다. 잘못된 의심 한 번이 메시지 24개짜리 선거를 일으키지만 결과는 바뀌지 않는다. 다만 선거 동안 리더가 하던 일이 멈출 수 있으므로 타임아웃을 너무 짧게 잡으면 안 된다. 과제 3의 값은 n = 3, 4, 5, 6, 7, 8에서 6, 12, 20, 30, 42, 56이고 링은 4, 6, 8, 10, 12, 14다. 불리는 최악의 경우 메시지가 노드 수의 제곱에 비례하고, 링은 노드 수에 비례하지만 메시지가 한 바퀴를 돌아야 하므로 시간이 노드 수에 비례한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>메시지 추적 기록, 과제 1~3의 결과표와 코드, 타임아웃에 기대는 선출이 실제 네트워크에서 위험한 이유를 쓴 두 문장을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="전역 상태와 분산 스냅샷">← 4주차</a><a href="../week06/session2_lab.html" title="복제와 일관성 모형">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

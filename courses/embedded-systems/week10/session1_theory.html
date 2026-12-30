@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · UART · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>UART</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="ADC 와 DAC: 샘플링과 양자화">← 9주차</a><a href="../week11/session1_theory.html" title="SPI 와 I2C">11주차 →</a></nav>
+    </div>
+    <h1>UART</h1>
+    <div class="lead"><p><strong>범위</strong> — 비동기 직렬 통신의 프레임(시작·데이터·패리티·정지 비트), 보율과 분주 오차, 송수신 레지스터와 인터럽트, 오류 플래그</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>주어진 바이트의 UART 프레임을 비트 단위로 쓰고 수신한 프레임에서 바이트를 복원한다.</li>
+        <li>클록과 목표 보율에서 분주비와 실제 보율, 오차를 계산하고 사용할 수 있는지 판단한다.</li>
+        <li>폴링 송신과 인터럽트 수신의 구조를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="바이트 — 0x41, 8N1 → 프레임 — 0100000101 (LSB 먼저) → 보율 — 115200 에서 오차 -3.55 %" loading="lazy">
+      <figcaption>UART 는 클록 선 없이 약속한 속도로 비트를 보내므로, 양쪽의 속도 차이가 한 프레임 동안 반 비트를 넘지 않아야 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: UART" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-프레임">이론 1교시 · 프레임</h2>
+<p>UART 는 송신선(TX)과 수신선(RX) 두 가닥으로 통신한다. 한쪽의 TX 를 상대의 RX 에 엇갈려 잇고 접지를 함께 연결한다. 클록 선이 없으므로(비동기) 양쪽이 같은 속도를 미리 약속한다. 초당 비트 수를 보율(baud rate)이라고 하며 9600, 115200 같은 값을 쓴다.</p>
+<p>선은 쉴 때 1 이다. 한 프레임은 시작 비트 0, 데이터 비트(보통 8개, 최하위 비트부터), 선택적인 패리티 비트, 정지 비트 1 로 이루어진다. 가장 흔한 설정은 데이터 8비트, 패리티 없음, 정지 1비트인 8N1 이고 한 바이트에 10비트가 든다. 짝수 패리티는 데이터와 패리티를 합쳐 1 의 개수가 짝수가 되도록 비트를 붙인다. 한 비트의 오류는 잡아내지만 두 비트가 동시에 틀리면 놓친다.</p>
+<p>수신기는 선이 1 에서 0 으로 떨어지는 것을 보고 프레임의 시작을 안다. 그때부터 자기 시계로 한 비트 간격씩 건너가며 각 비트의 가운데를 읽는다. 보통 한 비트를 16번 나눠 샘플링해 가운데를 찾는다. 시작 비트마다 다시 맞추므로 오차는 한 프레임 안에서만 쌓인다.</p>
+<pre><code class="language-c">void uart_putc(uint8_t c)
+{
+    while (!(UART1-&gt;SR &amp; UART_SR_TXE)) { }    /* 송신 레지스터가 빌 때까지 기다린다 */
+    UART1-&gt;DR = c;
+}
+
+void UART1_IRQHandler(void)                   /* 수신은 인터럽트로 받는다 */
+{
+    if (UART1-&gt;SR &amp; UART_SR_RXNE) {
+        uint8_t c = (uint8_t)UART1-&gt;DR;       /* 읽으면 플래그가 지워진다 */
+        rb_put(c);                            /* 링 버퍼에 넣고 끝낸다 (12주차) */
+    }
+}
+</code></pre>
+<p><code>UART1</code> 과 레지스터·비트 이름은 교육용 MCU 의 가상 장치다. 수신을 폴링으로 하면 main 이 바쁜 사이에 다음 바이트가 와서 앞의 바이트를 덮어쓴다(오버런). 그래서 수신은 인터럽트로 받아 버퍼에 쌓는다.</p>
+<h2 id="이론-2교시-보율과-오차">이론 2교시 · 보율과 오차</h2>
+<p>보율은 클록을 나눠 만든다. 16배 오버샘플링이면 분주비 = f_clk / (16 × 보율) 이다. 이 값이 정수가 아니면 가장 가까운 값을 쓰게 되고 실제 보율이 목표에서 벗어난다. 분주기에 소수부(예를 들어 1/16 단위)가 있는 MCU 는 오차가 훨씬 작다.</p>
+<p>8N1 프레임에서 마지막으로 읽는 정지 비트의 가운데는 시작 에지에서 9.5 비트 뒤다. 양쪽의 속도 차이가 쌓여 이 지점에서 반 비트 넘게 어긋나면 옆 비트를 읽는다. 이상적으로는 0.5 / 9.5 ≈ 5.3 % 가 한계지만, 이것은 송신 쪽과 수신 쪽의 오차를 합친 값이고 에지를 알아채는 시점의 불확실성도 있다. 그래서 한쪽의 오차는 2 % 안쪽으로 두는 것을 기준으로 삼는다. 내부 RC 발진기는 그 자체의 오차가 여기에 더해지므로 UART 에는 정확한 클록 원이 유리하다.</p>
+<p>수신기는 오류를 플래그로 알린다. 정지 비트 자리가 0 이면 프레임 오류, 패리티가 맞지 않으면 패리티 오류, 읽기 전에 다음 바이트가 오면 오버런 오류다. 전송량은 프레임 길이로 정해진다. 8N1 에서는 보율을 10 으로 나눈 값이 초당 바이트 수다. 실습 모형은 비트 열과 분주 계산만 다루고, 선의 잡음과 수신기의 오버샘플링 동작은 흉내 내지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>0x41('A')은 2진수 0100 0001 이다. 최하위 비트부터 보내므로 데이터는 <code>10000010</code>, 8N1 프레임은 시작 0 과 정지 1 을 붙인 <code>0100000101</code> 이다.</li>
+<li>짝수 패리티(8E1)이면 데이터의 1 이 2개로 이미 짝수이므로 패리티 비트는 0 이고 프레임은 <code>01000001001</code>(11비트)이다.</li>
+<li>16 MHz 에서 9600 보율의 분주비는 104.1667 이다. 정수 104 를 쓰면 9615.4 보율로 오차 0.16 % 다. 115200 보율은 8.6806 이고 정수 9 를 쓰면 111111.1 보율로 오차 −3.55 %, 정지 비트 가운데에서 0.337 비트가 밀린다.</li>
+<li>1/16 단위 소수부가 있으면 8.6875 를 쓸 수 있어 115107.9 보율, 오차 −0.08 % 가 된다.</li>
+<li>115200 보율 8N1 로 100 바이트를 보내면 1000 비트이고 8.68 ms 가 걸린다. 초당 11520 바이트다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프레임">이론 1교시 · 프레임</a></li><li><a href="#이론-2교시-보율과-오차">이론 2교시 · 보율과 오차</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="ADC 와 DAC: 샘플링과 양자화">← 9주차</a><a href="../week11/session1_theory.html" title="SPI 와 I2C">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

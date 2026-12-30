@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 소스 트리 지도와 빌드 시스템 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 소스 트리 지도와 빌드 시스템 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 소스 트리 지도와 빌드 시스템</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/backend/</code>, <code>src/include/</code>, <code>configure.ac</code>와 <code>meson.build</code>, <code>src/backend/main/main.c</code>, <code>src/include/fmgr.h</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="SQL 한 줄 — SELECT name … area &gt; 300 · 네 단계 — 파서 → 분석 → 플래너 → 실행기 · 결과 — 열 번호 (2, 3) · 2행"><figcaption>SQL 문자열은 네 디렉터리를 차례로 지나며 트리, 계획, 튜플로 바뀝니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>src/backend</code> 아래 디렉터리를 쿼리가 지나가는 순서로 다시 배열해 설명한다.</li>
-<li>두 빌드 시스템이 같은 서버를 만든다는 점과 디버그 빌드 옵션을 설명한다.</li>
-<li>SQL 한 줄이 파서·분석·플래너·실행기에서 무엇으로 바뀌는지 작은 예로 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 쿼리 흐름으로 읽는 디렉터리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스 모델과 postmaster">2주차 →</a></nav>
+    </div>
+    <h1>소스 트리 지도와 빌드 시스템</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/backend/</code>, <code>src/include/</code>, <code>configure.ac</code>와 <code>meson.build</code>, <code>src/backend/main/main.c</code>, <code>src/include/fmgr.h</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>src/backend</code> 아래 디렉터리를 쿼리가 지나가는 순서로 다시 배열해 설명한다.</li>
+        <li>두 빌드 시스템이 같은 서버를 만든다는 점과 디버그 빌드 옵션을 설명한다.</li>
+        <li>SQL 한 줄이 파서·분석·플래너·실행기에서 무엇으로 바뀌는지 작은 예로 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="SQL 한 줄 — SELECT name … area &gt; 300 → 네 단계 — 파서 → 분석 → 플래너 → 실행기 → 결과 — 열 번호 (2, 3) · 2행" loading="lazy">
+      <figcaption>SQL 문자열은 네 디렉터리를 차례로 지나며 트리, 계획, 튜플로 바뀝니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 소스 트리 지도와 빌드 시스템" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-쿼리-흐름으로-읽는-디렉터리">이론 1교시 · 쿼리 흐름으로 읽는 디렉터리</h2>
 <p>PostgreSQL 서버의 코드는 <code>src/backend/</code> 아래에 있고, 대응하는 헤더는 <code>src/include/</code> 아래 같은 이름의 디렉터리에 있다. 알파벳 순서로 보면 길을 잃는다. 쿼리가 지나가는 순서로 다시 놓으면 이 과목의 차례가 된다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -82,7 +132,7 @@
 </tbody>
 </table></div>
 <p>진입점은 <code>src/backend/main/main.c</code>의 <code>main()</code>이다. 인자에 따라 <code>PostmasterMain()</code>(보통의 서버), <code>PostgresSingleUserMain()</code>(단일 사용자 모드), <code>BootstrapModeMain()</code>(initdb가 쓰는 부트스트랩) 가운데 하나로 갈라진다. 여러 디렉터리에는 설계를 설명한 <code>README</code>가 있다. <code>optimizer/README</code>, <code>executor/README</code>, <code>storage/buffer/README</code>, <code>access/nbtree/README</code>, <code>access/gist/README</code>는 해당 주차에 먼저 읽는다.</p>
-<h2>이론 2교시 · 빌드 시스템과 fmgr</h2>
+<h2 id="이론-2교시-빌드-시스템과-fmgr">이론 2교시 · 빌드 시스템과 fmgr</h2>
 <p>같은 소스를 두 방법으로 빌드할 수 있다. 하나는 <code>configure.ac</code>에서 만든 <code>configure</code>와 make, 다른 하나는 <code>meson.build</code>다. 소스를 읽으려면 단정문과 디버그 정보를 켠다.</p>
 <pre><code class="language-sh">./configure --enable-cassert --enable-debug &amp;&amp; make
 meson setup build -Dcassert=true -Ddebug=true &amp;&amp; ninja -C build
@@ -96,14 +146,33 @@ Datum add_one(PG_FUNCTION_ARGS)
     PG_RETURN_INT32(arg + 1);
 }
 </code></pre>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>SELECT name FROM parcels WHERE area &gt; 300</code>에서 파서는 이름만 담은 트리 <code>{target: name, rel: parcels, where: (area, &gt;, 300)}</code>을 만든다. 이 단계에서는 <code>parcels</code>라는 테이블이 있는지 모른다.</li>
 <li>분석 단계는 카탈로그를 보고 이름을 열 번호로 바꾼다. 열이 <code>(id, name, area)</code> 순서이면 <code>name</code>은 2번, <code>area</code>는 3번이다. 조건은 <code>(3, &gt;, 300)</code>이 된다.</li>
 <li>플래너의 경로가 순차 스캔 하나뿐이고 테이블이 1쪽 4행이면 비용은 <code>1×1.0 + 4×(0.01+0.0025) = 1.05</code>다. 이 식은 6주차에 자세히 다룬다.</li>
 <li>실행기는 네 행 가운데 <code>area</code>가 450, 980인 두 행에서 2번 열을 꺼내 <code>나</code>, <code>라</code>를 돌려준다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-쿼리-흐름으로-읽는-디렉터리">이론 1교시 · 쿼리 흐름으로 읽는 디렉터리</a></li><li><a href="#이론-2교시-빌드-시스템과-fmgr">이론 2교시 · 빌드 시스템과 fmgr</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스 모델과 postmaster">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

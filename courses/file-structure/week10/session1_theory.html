@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · B+ 트리의 탐색·삽입·삭제와 범위 검색 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · B+ 트리의 탐색·삽입·삭제와 범위 검색 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · B+ 트리의 탐색·삽입·삭제와 범위 검색</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 5장 트리 인덱스 · 5.6 탐색, 5.7 삽입, 5.8 삭제, 5.9 범위 검색, 5.10 버퍼와 트리</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="삽입 — 키 100, 리프가 가득 참 · 분할 — 리프와 루트를 둘로 나눔 · 결과 — 새 루트 [70], 높이 3"><figcaption>넘친 노드를 둘로 나누고 분기 키를 부모로 올리며, 루트까지 분할되면 트리의 높이가 하나 늘어납니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>삽입으로 리프와 내부 노드가 분할되는 과정과 높이의 변화를 추적한다.</li>
-<li>삭제 뒤 최소 점유 조건을 검사해 빌림과 병합 가운데 무엇이 일어나는지 판단한다.</li>
-<li>리프 연결을 이용한 범위 검색이 읽는 리프 수를 센다.</li>
-</ul>
-<h2>이론 1교시 · 탐색과 삽입</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="이진 탐색에서 B+ 트리 구조까지">← 9주차</a><a href="../week11/session1_theory.html" title="해시 함수, 버킷과 오버플로 체인">11주차 →</a></nav>
+    </div>
+    <h1>B+ 트리의 탐색·삽입·삭제와 범위 검색</h1>
+    <div class="lead"><p><strong>범위</strong> — 5장 트리 인덱스 · 5.6 탐색, 5.7 삽입, 5.8 삭제, 5.9 범위 검색, 5.10 버퍼와 트리</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>삽입으로 리프와 내부 노드가 분할되는 과정과 높이의 변화를 추적한다.</li>
+        <li>삭제 뒤 최소 점유 조건을 검사해 빌림과 병합 가운데 무엇이 일어나는지 판단한다.</li>
+        <li>리프 연결을 이용한 범위 검색이 읽는 리프 수를 센다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="삽입 — 키 100, 리프가 가득 참 → 분할 — 리프와 루트를 둘로 나눔 → 결과 — 새 루트 [70], 높이 3" loading="lazy">
+      <figcaption>넘친 노드를 둘로 나누고 분기 키를 부모로 올리며, 루트까지 분할되면 트리의 높이가 하나 늘어납니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: B+ 트리의 탐색·삽입·삭제와 범위 검색" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-탐색과-삽입">이론 1교시 · 탐색과 삽입</h2>
 <p>탐색은 루트에서 시작한다. 지난주의 규칙대로 분기 키와 검색 키를 비교해 범위에 해당하는 자식으로 내려가고, 리프에서 일치하는 키를 찾아 레코드 위치를 얻는다. 방문하는 노드 수는 트리의 높이와 같다.</p>
 <p>새 항목은 탐색으로 찾은 리프의 정렬 위치에 들어간다. 노드가 가득 차 있으면 분할하고 분기 정보를 부모에 반영한다. 실습의 트리는 노드당 키를 최대 3개 둔다. 리프에 키가 4개가 되면 앞의 2개와 뒤의 2개로 나누고, 오른쪽 리프의 첫 키를 부모에 <strong>복사해</strong> 올린다. 키는 리프에 그대로 남아야 하기 때문이다. 내부 노드에 키가 4개가 되면 앞의 2개와 뒤의 1개로 나누고 가운데 키를 부모로 <strong>옮긴다</strong>. 분기 키는 한 곳에만 있으면 된다.</p>
 <p>분할은 부모로 전파될 수 있다. 루트까지 분할되면 새 루트를 만들고 높이가 1 늘어난다. 높이는 루트에서만 늘어나므로 모든 리프의 깊이가 함께 늘어나 균형이 유지된다.</p>
-<h2>이론 2교시 · 삭제, 범위 검색, 버퍼와 트리</h2>
+<h2 id="이론-2교시-삭제-범위-검색-버퍼와-트리">이론 2교시 · 삭제, 범위 검색, 버퍼와 트리</h2>
 <p>항목을 지운 뒤에는 노드의 최소 점유 조건을 검사한다. 실습에서는 리프의 최소 항목 수를 2로 둔다. 조건을 위반하면 여유가 있는 형제에게서 항목을 빌리고 부모의 분기 키를 고친다. 형제도 최소라면 두 노드를 합치고 부모에서 분기 키 하나를 뺀다. 병합으로 부모가 최소 조건에 미달하면 같은 처리가 위로 이어진다. 루트에는 특별 규칙을 두는 것이 일반적이며, 재균형 정책은 구현마다 다르다.</p>
 <p>범위 검색은 시작 키를 트리에서 찾은 뒤 리프 연결을 따라 순서대로 이동하고, 종료 키를 지나면 끝낸다. 트리를 다시 타고 내려갈 필요가 없다. 데이터가 같은 키로 클러스터되어 있으면(8주차) 결과 레코드의 데이터 페이지 접근도 줄어든다.</p>
 <p>루트는 모든 검색이 거치므로 자주 버퍼에 남는다(2주차). 따라서 노드 방문 수와 실제 디스크 읽기 수를 구분해야 한다. 높이 3인 트리에서 루트가 버퍼에 있으면 디스크 읽기는 2번이다. 실습 모형은 오른쪽 형제에게서만 빌리고, 병합 뒤 부모가 미달하는 경우는 처리하지 않는다. 노드는 Python 객체이며 페이지로 저장하지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>10, 20, 30을 넣으면 리프 하나 <code>[10, 20, 30]</code>이다. 40을 넣으면 넘쳐서 <code>[10, 20]</code>과 <code>[30, 40]</code>으로 나뉘고 30이 올라가 루트 <code>[30]</code>, 높이 2가 된다.</li>
 <li>90까지 넣으면 루트는 <code>[30, 50, 70]</code>, 마지막 리프는 <code>[70, 80, 90]</code>이다. 100을 넣으면 리프가 <code>[70, 80]</code>과 <code>[90, 100]</code>으로 나뉘어 90이 올라가고, 키가 4개가 된 루트가 <code>[30, 50]</code>과 <code>[90]</code>으로 나뉘며 70이 새 루트가 된다. 높이는 3이다.</li>
@@ -35,7 +85,26 @@
 <li>10을 지우면 리프 <code>[20]</code>이 최소에 미달한다. 오른쪽 형제 <code>[30, 40, 45]</code>에서 30을 빌려 <code>[20, 30]</code>, <code>[40, 45]</code>가 되고 부모의 분기 키는 <code>[40, 50]</code>이 된다.</li>
 <li>이어서 60을 지우면 <code>[50]</code>이 미달하는데 형제 <code>[40, 45]</code>도 최소이므로 <code>[40, 45, 50]</code>으로 합치고 부모의 분기 키는 <code>[40]</code>이 된다. 45를 지우면 <code>[40, 50]</code>이 남아 조건을 만족하므로 그대로 둔다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-탐색과-삽입">이론 1교시 · 탐색과 삽입</a></li><li><a href="#이론-2교시-삭제-범위-검색-버퍼와-트리">이론 2교시 · 삭제, 범위 검색, 버퍼와 트리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="이진 탐색에서 B+ 트리 구조까지">← 9주차</a><a href="../week11/session1_theory.html" title="해시 함수, 버킷과 오버플로 체인">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

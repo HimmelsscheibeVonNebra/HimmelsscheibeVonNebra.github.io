@@ -1,48 +1,273 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 합의 1: FLP, Paxos 개요, Raft 리더 선출 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 합의 1: FLP, Paxos 개요, Raft 리더 선출 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 합의 1: FLP, Paxos 개요, Raft 리더 선출</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습: 고장에서 정족수까지">← 8주차</a><a href="../week10/session2_lab.html" title="합의 2: Raft 로그 복제와 안전성">10주차 →</a></nav>
+    </div>
+    <h1>합의 1: FLP, Paxos 개요, Raft 리더 선출</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · Raft 리더 선출: 임기(term), 투표, 무작위 선거 타임아웃을 사건 목록으로 모의 실행한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">97줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · Raft 리더 선출: 임기(term), 투표, 무작위 선거 타임아웃을 사건 목록으로 모의 실행한다</span>
+<span class="ln">import heapq</span>
+<span class="ln">from random import Random</span>
+<span class="ln"> </span>
+<span class="ln">N, SEED = 5, 6</span>
+<span class="ln">T_MIN, T_MAX = 150, 300          # 선거 타임아웃 범위(ms). 노드마다 이 안에서 무작위로 고른다</span>
+<span class="ln">HEARTBEAT, DELAY = 50, (5, 25)   # 리더의 하트비트 간격, 메시지 하나의 전달 지연 범위(ms)</span>
+<span class="ln">CRASH_AT, END = 400, 1400        # 그때의 리더를 멈추는 시각, 모의 실행을 끝내는 시각</span>
+<span class="ln"> </span>
+<span class="ln">rng = Random(SEED)</span>
+<span class="ln">events, counter = [], 0</span>
+<span class="ln">node = [dict(id=i, term=0, voted=None, role="follower", votes=0, timer=0, alive=True, leader=None) for i in range(N)]</span>
+<span class="ln">leaders, candidates, tally = {}, {}, {}</span>
+<span class="ln"> </span>
+<span class="ln">def push(time, kind, target, data=None):</span>
+<span class="ln">    global counter</span>
+<span class="ln">    counter += 1</span>
+<span class="ln">    heapq.heappush(events, (time, counter, kind, target, data))</span>
+<span class="ln"> </span>
+<span class="ln">def send(time, kind, target, data):                     # 메시지마다 지연이 다르다</span>
+<span class="ln">    push(time + rng.randint(*DELAY), kind, target, data)</span>
+<span class="ln"> </span>
+<span class="ln">def reset_timer(n, now):                                 # 타이머를 새로 건다. 예전 타이머는 번호가 달라 무시된다</span>
+<span class="ln">    n["timer"] += 1</span>
+<span class="ln">    push(now + rng.randint(T_MIN, T_MAX), "timeout", n["id"], n["timer"])</span>
+<span class="ln"> </span>
+<span class="ln">def see_term(n, term):                                   # 더 큰 임기를 보면 팔로워로 내려가고 투표권을 되찾는다</span>
+<span class="ln">    if term &gt; n["term"]:</span>
+<span class="ln">        n.update(term=term, voted=None, role="follower")</span>
+<span class="ln"> </span>
+<span class="ln">for n in node:</span>
+<span class="ln">    reset_timer(n, 0)</span>
+<span class="ln">push(CRASH_AT, "crash", 0)</span>
+<span class="ln">while events:</span>
+<span class="ln">    time, _, kind, i, data = heapq.heappop(events)</span>
+<span class="ln">    if time &gt; END:</span>
+<span class="ln">        break</span>
+<span class="ln">    n = node[i]</span>
+<span class="ln">    if kind == "crash":</span>
+<span class="ln">        n = next((x for x in node if x["role"] == "leader"), None)</span>
+<span class="ln">        if n is None:                                    # 아직 리더가 없으면 조금 뒤에 다시 시도</span>
+<span class="ln">            push(time + 100, "crash", 0)</span>
+<span class="ln">            continue</span>
+<span class="ln">        n["alive"] = False</span>
+<span class="ln">        print(f"{time:&gt;5} ms  S{n['id']} 고장 (임기 {n['term']} 의 리더)")</span>
+<span class="ln">    elif not n["alive"]:</span>
+<span class="ln">        continue</span>
+<span class="ln">    elif kind == "timeout" and data == n["timer"] and n["role"] != "leader":</span>
+<span class="ln">        n.update(term=n["term"] + 1, role="candidate", voted=i, votes=1)     # 임기를 올리고 자신에게 투표</span>
+<span class="ln">        candidates.setdefault(n["term"], []).append(i)</span>
+<span class="ln">        tally[(n["term"], i)] = 1</span>
+<span class="ln">        print(f"{time:&gt;5} ms  S{i} 타임아웃 → 임기 {n['term']} 의 후보")</span>
+<span class="ln">        reset_timer(n, time)</span>
+<span class="ln">        for j in range(N):</span>
+<span class="ln">            if j != i:</span>
+<span class="ln">                send(time, "request_vote", j, (n["term"], i))</span>
+<span class="ln">    elif kind == "request_vote":</span>
+<span class="ln">        term, c = data</span>
+<span class="ln">        see_term(n, term)</span>
+<span class="ln">        grant = term == n["term"] and n["voted"] in (None, c)                # 한 임기에 한 표, 먼저 온 후보에게</span>
+<span class="ln">        if grant:</span>
+<span class="ln">            n["voted"] = c</span>
+<span class="ln">            reset_timer(n, time)</span>
+<span class="ln">        print(f"{time:&gt;5} ms    S{i} → S{c} 임기 {term} 투표 {'승낙' if grant else '거절'}")</span>
+<span class="ln">        send(time, "vote", c, (n["term"], grant))</span>
+<span class="ln">    elif kind == "vote":</span>
+<span class="ln">        term, grant = data</span>
+<span class="ln">        see_term(n, term)</span>
+<span class="ln">        if n["role"] != "follower" and term == n["term"] and grant:</span>
+<span class="ln">            n["votes"] += 1</span>
+<span class="ln">            tally[(term, i)] = n["votes"]</span>
+<span class="ln">            if n["votes"] == N // 2 + 1:                                      # 과반수(5대 중 3표)</span>
+<span class="ln">                n["role"] = "leader"</span>
+<span class="ln">                leaders.setdefault(term, []).append(i)</span>
+<span class="ln">                print(f"{time:&gt;5} ms  S{i} 가 임기 {term} 의 리더 (과반 {n['votes']}표)")</span>
+<span class="ln">                push(time, "beat", i, term)</span>
+<span class="ln">    elif kind == "beat" and n["role"] == "leader" and n["term"] == data:</span>
+<span class="ln">        for j in range(N):</span>
+<span class="ln">            if j != i:</span>
+<span class="ln">                send(time, "append", j, (data, i))                           # 빈 AppendEntries = 하트비트</span>
+<span class="ln">        push(time + HEARTBEAT, "beat", i, data)</span>
+<span class="ln">    elif kind == "append" and data[0] &gt;= n["term"]:</span>
+<span class="ln">        see_term(n, data[0])</span>
+<span class="ln">        n.update(role="follower", leader=data[1])</span>
+<span class="ln">        reset_timer(n, time)</span>
+<span class="ln"> </span>
+<span class="ln">print("\n임기  후보(득표)              리더")</span>
+<span class="ln">for term in sorted(candidates):</span>
+<span class="ln">    votes = ", ".join(f"S{c} {tally[(term, c)]}표" for c in candidates[term])</span>
+<span class="ln">    print(f" {term}    {votes:&lt;24} {('S%d' % leaders[term][0]) if term in leaders else '없음 (과반 득표자 없음)'}")</span>
+<span class="ln">alive = [n for n in node if n["alive"]]</span>
+<span class="ln">final = max(leaders, default=0)</span>
+<span class="ln">assert final, "끝날 때까지 리더가 뽑히지 않았다 (선거 타임아웃 범위가 너무 좁지 않은가)"</span>
+<span class="ln">assert all(len(v) == 1 for v in leaders.values())        # 선거 안전성: 한 임기에 리더는 많아야 하나</span>
+<span class="ln">assert all(sum(v for (t, _), v in tally.items() if t == term) &lt;= N for term in candidates)   # 한 임기에 한 노드는 한 표</span>
+<span class="ln">assert all(n["term"] == final and (n["leader"] == leaders[final][0] or n["role"] == "leader") for n in alive)</span>
+<span class="ln">print(f"PASS 임기마다 리더는 많아야 하나이고, 살아 있는 {len(alive)}대가 임기 {final} 의 리더 S{leaders[final][0]} 에 합의했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">  159 ms  S4 타임아웃 → 임기 1 의 후보
+  168 ms    S0 → S4 임기 1 투표 승낙
+  170 ms  S1 타임아웃 → 임기 1 의 후보
+  175 ms    S3 → S4 임기 1 투표 승낙
+  179 ms    S2 → S4 임기 1 투표 승낙
+  181 ms    S2 → S1 임기 1 투표 거절
+  182 ms    S1 → S4 임기 1 투표 거절
+  183 ms  S4 가 임기 1 의 리더 (과반 3표)
+  188 ms    S3 → S1 임기 1 투표 거절
+  190 ms    S0 → S1 임기 1 투표 거절
+  192 ms    S4 → S1 임기 1 투표 거절
+  400 ms  S4 고장 (임기 1 의 리더)
+  604 ms  S0 타임아웃 → 임기 2 의 후보
+  609 ms  S2 타임아웃 → 임기 2 의 후보
+  613 ms    S2 → S0 임기 2 투표 거절
+  614 ms    S0 → S2 임기 2 투표 거절
+  616 ms    S1 → S0 임기 2 투표 승낙
+  619 ms    S3 → S2 임기 2 투표 승낙
+  620 ms    S1 → S2 임기 2 투표 거절
+  628 ms    S3 → S0 임기 2 투표 거절
+  847 ms  S3 타임아웃 → 임기 3 의 후보
+  856 ms    S1 → S3 임기 3 투표 승낙
+  861 ms    S0 → S3 임기 3 투표 승낙
+  867 ms    S2 → S3 임기 3 투표 승낙
+  874 ms  S3 가 임기 3 의 리더 (과반 3표)
 
-<h2>따라 하기 · 30분</h2>
+임기  후보(득표)              리더
+ 1    S4 4표, S1 1표             S4
+ 2    S0 2표, S2 2표             없음 (과반 득표자 없음)
+ 3    S3 4표                    S3
+PASS 임기마다 리더는 많아야 하나이고, 살아 있는 4대가 임기 3 의 리더 S3 에 합의했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>위의 실행 버튼으로 lab.py를 돌리고 출력을 시간순으로 읽는다. 노드 다섯 개의 세로줄을 그리고 임기 1의 선거를 옮겨 그린다. 누가 누구에게 투표를 승낙하고 거절했는지, 거절한 이유가 "이미 이 임기에 투표했다"인지 확인한다. 이어서 임기 2에서 표가 2 대 2로 갈리는 과정과 임기 3에서 풀리는 과정을 같은 방식으로 그린다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>코드에서 다음 세 곳을 찾는다. 더 큰 임기를 보면 팔로워로 내려가는 <code>see_term</code>, 한 임기에 한 표를 지키는 <code>grant</code> 조건, 타이머 번호로 예전 타임아웃을 무시하는 <code>reset_timer</code>.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SEED</code> 를 0으로 바꿔 실행하고 임기별 후보·득표·리더 표를 기록한다. 시드 6과 무엇이 다른지 쓴다.</li>
 <li>선거 타임아웃 범위를 <code>T_MIN, T_MAX = 150, 160</code> 으로 좁혀 실행한다(시드 6). 어떤 일이 일어나는지 표로 확인하고, 범위를 150~200으로 넓히면 어떻게 달라지는지 비교한다. 메시지 지연 5~25 ms와 관련지어 설명한다.</li>
 <li><code>N</code> 을 4로 바꿔 실행한다(시드 6). 리더가 되는 데 필요한 표 수와, 리더가 멈춘 뒤 남은 노드 가운데 몇 대가 투표해야 하는지 기록한다. 4대와 5대가 각각 몇 대의 고장을 견디는지 쓴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 표는 임기 1: S4 4표·S1 1표, 리더 S4 / 임기 2: S0 2표·S2 2표, 리더 없음 / 임기 3: S3 4표, 리더 S3이다. 과제 1(시드 0)에서는 임기 1에 S2가 5표로, S2가 멈춘 뒤 임기 2에 S1이 4표로 리더가 된다. 후보가 한 명씩만 나와 표가 갈리지 않는다. 대부분의 시드가 이렇다.</p>
 <p>과제 2에서 범위가 150~160이면 실행이 끝날 때까지 임기 9까지 올라가도 리더가 나오지 않고 마지막 <code>assert</code> 가 그 사실을 알린다. 타임아웃의 차이(최대 10 ms)가 메시지 지연(최대 25 ms)보다 작아, 한 후보의 요청이 도착하기 전에 다른 노드들도 후보가 되어 자신에게 투표해 버린다. 이 동안에도 한 임기에 리더가 둘 나오는 일은 없다. 안전성은 지켜지고 종료성만 잃는다는 FLP의 모습이다. 150~200으로 넓히면 임기 1에 S2가 5표, 임기 2에 S0이 4표로 곧바로 뽑힌다.</p>
 <p>과제 3에서 4대의 과반수는 3표다. 임기 1에 S1이 4표로 리더가 되고, S1이 멈춘 뒤에는 남은 3대가 <strong>모두</strong> 투표해야 하며 S3이 3표로 리더가 된다. 4대는 1대, 5대는 2대의 고장을 견딘다. 4대는 3대보다 더 견디는 것 없이 과반수만 커지므로 보통 홀수로 구성한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 임기의 메시지 그림, 과제 1~3의 표와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습: 고장에서 정족수까지">← 8주차</a><a href="../week10/session2_lab.html" title="합의 2: Raft 로그 복제와 안전성">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

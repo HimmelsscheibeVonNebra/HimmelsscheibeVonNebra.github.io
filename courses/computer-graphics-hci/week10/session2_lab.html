@@ -1,46 +1,237 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 텍스처 필터링과 베지에 곡선 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 텍스처 필터링과 베지에 곡선 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 텍스처 필터링과 베지에 곡선</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="조명과 셰이딩">← 9주차</a><a href="../week11/session2_lab.html" title="광선 추적과 GPU 파이프라인">11주차 →</a></nav>
+    </div>
+    <h1>텍스처 필터링과 베지에 곡선</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 · 보간: 텍스처 필터링(최근접, 쌍선형, 밉맵)과 베지에 곡선(드 카스텔조)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · 보간: 텍스처 필터링(최근접, 쌍선형, 밉맵)과 베지에 곡선(드 카스텔조)</span>
+<span class="ln">from fractions import Fraction as Fr</span>
+<span class="ln">from math import comb, floor, log2</span>
+<span class="ln"> </span>
+<span class="ln">TEX = [[100 * ((i + j) % 2) for i in range(4)] for j in range(4)]   # 4x4 체커 무늬 (0 과 100), TEX[행][열]</span>
+<span class="ln">UV = (0.3, 0.45)                                        # 표본을 뽑을 텍스처 좌표</span>
+<span class="ln">CONTROL = [(0, 0), (1, 3), (4, 3), (5, 0)]              # 3차 베지에 곡선의 제어점</span>
+<span class="ln">T = Fr(1, 2)</span>
+<span class="ln">RAMP = " .:-=+*#%@"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def lerp(a, b, t): return a + (b - a) * t</span>
+<span class="ln"> </span>
+<span class="ln">def texel(tex, i, j):                                   # 가장자리 밖은 가장자리 값으로</span>
+<span class="ln">    n = len(tex)</span>
+<span class="ln">    return tex[min(n - 1, max(0, j))][min(n - 1, max(0, i))]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def nearest(tex, u, v):</span>
+<span class="ln">    return texel(tex, floor(u * len(tex)), floor(v * len(tex)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def bilinear(tex, u, v):                                # 텍셀 중심은 (i + 0.5) / n</span>
+<span class="ln">    x, y = u * len(tex) - 0.5, v * len(tex) - 0.5</span>
+<span class="ln">    i, j = floor(x), floor(y)</span>
+<span class="ln">    fx, fy = x - i, y - j</span>
+<span class="ln">    top = lerp(texel(tex, i, j), texel(tex, i + 1, j), fx)</span>
+<span class="ln">    bottom = lerp(texel(tex, i, j + 1), texel(tex, i + 1, j + 1), fx)</span>
+<span class="ln">    return lerp(top, bottom, fy), (i, j, fx, fy, top, bottom)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def half(tex):                                          # 밉맵 다음 수준: 2x2 평균</span>
+<span class="ln">    n = len(tex) // 2</span>
+<span class="ln">    return [[sum(tex[2 * j + b][2 * i + a] for a in (0, 1) for b in (0, 1)) / 4 for i in range(n)] for j in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def de_casteljau(points, t):                            # 이웃 점끼리의 선형 보간을 되풀이한다</span>
+<span class="ln">    levels = [points]</span>
+<span class="ln">    while len(levels[-1]) &gt; 1:</span>
+<span class="ln">        p = levels[-1]</span>
+<span class="ln">        levels.append([tuple(lerp(a, b, t) for a, b in zip(p[k], p[k + 1])) for k in range(len(p) - 1)])</span>
+<span class="ln">    return levels</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">value, (i, j, fx, fy, top, bottom) = bilinear(TEX, *UV)</span>
+<span class="ln">print(f"(u,v)={UV}: 최근접 {nearest(TEX, *UV)}, 쌍선형 i={i} j={j} fx={fx:.1f} fy={fy:.1f} 위 {top:.0f} 아래 {bottom:.0f} -&gt; {value:.0f}")</span>
+<span class="ln">assert nearest(TEX, *UV) == 0 and round(value, 9) == 42</span>
+<span class="ln">assert bilinear(TEX, 0.375, 0.375)[0] == 0 and bilinear(TEX, 0.5, 0.375)[0] == 50   # 텍셀 중심과 두 텍셀 사이</span>
+<span class="ln">print("16x8 로 확대:   최근접            쌍선형")</span>
+<span class="ln">for r in range(8):</span>
+<span class="ln">    v = (r + 0.5) / 8</span>
+<span class="ln">    row = [[f(TEX, (c + 0.5) / 16, v) for c in range(16)] for f in (nearest, lambda t, a, b: bilinear(t, a, b)[0])]</span>
+<span class="ln">    print("              |" + "| |".join("".join(RAMP[int(x * 0.099)] for x in part) for part in row) + "|")</span>
+<span class="ln">level1, skipped = half(TEX), [[TEX[2 * j][2 * i] for i in range(2)] for j in range(2)]</span>
+<span class="ln">print(f"2x2 로 축소: 한 칸 건너 뽑기 {skipped}, 밉맵 1수준 {level1}, 2수준 {half(level1)}")</span>
+<span class="ln">print("화소 하나가 덮는 텍셀 폭 4 -&gt; 밉맵 수준 log2(4) =", log2(4))</span>
+<span class="ln">assert skipped == [[0, 0], [0, 0]] and level1 == [[50, 50], [50, 50]] and half(level1) == [[50]]</span>
+<span class="ln"> </span>
+<span class="ln">levels = de_casteljau(CONTROL, T)</span>
+<span class="ln">for k, pts in enumerate(levels):</span>
+<span class="ln">    print(f"드 카스텔조 {k}단계:", " ".join(f"({float(x):g}, {float(y):g})" for x, y in pts))</span>
+<span class="ln">point = levels[-1][0]</span>
+<span class="ln">bern = tuple(sum(comb(3, k) * (1 - T) ** (3 - k) * T ** k * p[a] for k, p in enumerate(CONTROL)) for a in (0, 1))</span>
+<span class="ln">assert point == bern == (Fr(5, 2), Fr(9, 4))            # 번스타인 다항식과 같은 점</span>
+<span class="ln">assert [lv[0] for lv in levels] == [(0, 0), (Fr(1, 2), Fr(3, 2)), (Fr(3, 2), Fr(9, 4)), (Fr(5, 2), Fr(9, 4))]</span>
+<span class="ln">curve = {(round(4 * float(x)), round(2 * float(y))) for x, y in (de_casteljau(CONTROL, Fr(k, 40))[-1][0] for k in range(41))}</span>
+<span class="ln">for gy in range(6, -1, -1):</span>
+<span class="ln">    print("".join("C" if (gx / 4, gy / 2) in CONTROL else "*" if (gx, gy) in curve else "." for gx in range(21)))</span>
+<span class="ln">assert (0, 0) in curve and (20, 0) in curve and (10, 4) in curve and max(y for _, y in curve) == 4</span>
+<span class="ln">print("PASS 쌍선형 42, 밉맵 평균 50, B(1/2) = (2.5, 2.25) = 번스타인 계산")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">(u,v)=(0.3, 0.45): 최근접 0, 쌍선형 i=0 j=1 fx=0.7 fy=0.3 위 30 아래 70 -&gt; 42
+16x8 로 확대:   최근접            쌍선형
+              |    @@@@    @@@@| |  .-*%%*-..-*%@@|
+              |    @@@@    @@@@| |::-=+**+=--=+*##|
+              |@@@@    @@@@    | |##*+=--=+**+=-::|
+              |@@@@    @@@@    | |##*+=--=+**+=-::|
+              |    @@@@    @@@@| |::-=+**+=--=+*##|
+              |    @@@@    @@@@| |::-=+**+=--=+*##|
+              |@@@@    @@@@    | |##*+=--=+**+=-::|
+              |@@@@    @@@@    | |@@%*-..-*%%*-.  |
+2x2 로 축소: 한 칸 건너 뽑기 [[0, 0], [0, 0]], 밉맵 1수준 [[50.0, 50.0], [50.0, 50.0]], 2수준 [[50.0]]
+화소 하나가 덮는 텍셀 폭 4 -&gt; 밉맵 수준 log2(4) = 2.0
+드 카스텔조 0단계: (0, 0) (1, 3) (4, 3) (5, 0)
+드 카스텔조 1단계: (0.5, 1.5) (2.5, 3) (4.5, 1.5)
+드 카스텔조 2단계: (1.5, 2.25) (3.5, 2.25)
+드 카스텔조 3단계: (2.5, 2.25)
+....C...........C....
+.....................
+.....***********.....
+...**...........**...
+.**...............**.
+.*.................*.
+C...................C
+PASS 쌍선형 42, 밉맵 평균 50, B(1/2) = (2.5, 2.25) = 번스타인 계산</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>4×4 체커 무늬에서 (u, v) = (0.3, 0.45) 의 쌍선형 표본을 손으로 구하고, 제어점 네 개에 대해 t = 1/2 의 드 카스텔조 단계를 모눈종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다. 프로그램은 텍스처를 16×8 로 확대한 모습을 최근접과 쌍선형으로 나란히 찍고, 밉맵 두 수준을 만들고, 곡선을 문자 격자에 그린다(<code>C</code> 는 제어점, <code>*</code> 는 곡선). 가장자리 밖의 텍셀은 가장자리 값을 쓴다. 밉맵 수준 선택은 식만 보여 주고 실제 화소의 발자국을 계산하지는 않는 모형이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>UV</code> 를 <code>(0.5, 0.5)</code>, <code>(0.625, 0.3)</code>, <code>(0.05, 0.05)</code> 로 차례로 바꿔 최근접과 쌍선형 값을 예측한다. 마지막 경우에 색인 i, j 가 얼마로 나오고 왜 결과가 0 인지 설명한다.</li>
 <li><code>T</code> 를 <code>Fr(1, 4)</code> 로 바꾼다. 드 카스텔조 세 단계를 손으로 계산하고 실패하는 <code>assert</code> 를 고친다.</li>
 <li><code>T</code> 를 되돌리고 둘째 제어점을 <code>(1, 6)</code> 으로 올린다. B(1/2) 를 번스타인 계수로 계산하고, 문자 격자에서 곡선의 오른쪽 절반도 달라졌는지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>1번의 (0.5, 0.5) 는 네 텍셀의 한가운데여서 쌍선형 50, 최근접 0 이다. (0.625, 0.3) 은 x = 2.0 으로 텍셀 열의 중심에 놓여 fx = 0 이고, 세로로만 0 과 100 을 0.7 만큼 섞어 70 이다(최근접 100). (0.05, 0.05) 는 x = y = −0.3 이어서 i = j = −1 이 되고, 밖의 색인이 모두 텍셀 (0, 0) 의 값 0 으로 대체되어 결과가 0 이다. 2번은 1단계 (0.25, 0.75), (1.75, 3), (4.25, 2.25), 2단계 (0.625, 1.3125), (2.375, 2.8125), 3단계 (1.0625, 1.6875) 다. 3번은 B(1/2) = (2.5, (0 + 18 + 9 + 0)/8) = (2.5, 3.375) 이고, 곡선이 격자 위쪽으로 넘어가며 오른쪽 절반의 모양도 함께 바뀐다. 제어점 하나가 곡선 전체에 영향을 준다는 뜻이다. 곡선이 격자의 높이를 넘으므로 격자 범위를 검사하는 <code>assert</code> 도 실패한다.</p>
 <p>원래 값에서 프로그램은 쌍선형 표본 42, 건너뛰어 뽑은 값 0 과 밉맵 평균 50, B(1/2) = (2.5, 2.25) 가 번스타인 계산과 같음을 확인한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>쌍선형 표본의 손 계산 세 개, 드 카스텔조 그림 두 장(t = 1/2, 1/4), 과제 3의 격자 출력과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="조명과 셰이딩">← 9주차</a><a href="../week11/session2_lab.html" title="광선 추적과 GPU 파이프라인">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

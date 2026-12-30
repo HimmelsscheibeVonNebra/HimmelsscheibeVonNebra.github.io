@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 정수론 기초 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 정수론 기초 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 정수론 기초</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 합동과 나머지 연산, 유클리드 호제법과 확장, 모듈러 역원, 제곱-곱 거듭제곱, 오일러 정리</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 17, 3120 · 확장 유클리드 — 3120×2 + 17×(−367) = 1 · 역원 — −367 mod 3120 = 2753"><figcaption>나눗셈을 되풀이해 최대공약수와 계수를 구하면 모듈러 역원이 나옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>합동식의 덧셈·곱셈 규칙을 쓰고 작은 수에서 계산한다.</li>
-<li>확장 유클리드 호제법으로 최대공약수와 모듈러 역원을 구한다.</li>
-<li>제곱-곱 알고리즘으로 모듈러 거듭제곱을 계산하고 곱셈 횟수를 센다.</li>
-</ul>
-<h2>이론 1교시 · 합동과 유클리드 호제법</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>정수론 기초</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="메시지 인증 코드">← 5주차</a><a href="../week07/session1_theory.html" title="공개키 암호 RSA">7주차 →</a></nav>
+    </div>
+    <h1>정수론 기초</h1>
+    <div class="lead"><p><strong>범위</strong> — 합동과 나머지 연산, 유클리드 호제법과 확장, 모듈러 역원, 제곱-곱 거듭제곱, 오일러 정리</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>합동식의 덧셈·곱셈 규칙을 쓰고 작은 수에서 계산한다.</li>
+        <li>확장 유클리드 호제법으로 최대공약수와 모듈러 역원을 구한다.</li>
+        <li>제곱-곱 알고리즘으로 모듈러 거듭제곱을 계산하고 곱셈 횟수를 센다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 17, 3120 → 확장 유클리드 — 3120×2 + 17×(−367) = 1 → 역원 — −367 mod 3120 = 2753" loading="lazy">
+      <figcaption>나눗셈을 되풀이해 최대공약수와 계수를 구하면 모듈러 역원이 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 정수론 기초" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-합동과-유클리드-호제법">이론 1교시 · 합동과 유클리드 호제법</h2>
 <p>a − b 가 n의 배수이면 a ≡ b (mod n) 이라고 쓴다. 합동은 덧셈과 곱셈에서 보존된다. a ≡ a′, b ≡ b′ 이면 a + b ≡ a′ + b′, ab ≡ a′b′ (mod n) 이다. 그래서 큰 수의 계산 도중에 언제든 n으로 나눈 나머지로 줄여도 결과가 같다. 나눗셈은 다르다. a의 <strong>역원</strong>은 a·x ≡ 1 (mod n) 인 x이고, gcd(a, n) = 1 일 때만 존재한다.</p>
 <p><strong>유클리드 호제법</strong>은 gcd(a, b) = gcd(b, a mod b) 를 나머지가 0이 될 때까지 되풀이한다. 나머지가 빠르게 줄어 나눗셈 횟수가 자릿수에 비례하는 정도로 끝난다. <strong>확장 유클리드 호제법</strong>은 같은 과정에서 a·x + b·y = gcd(a, b) 인 정수 x, y를 함께 구한다(베주 항등식). 각 단계의 나머지를 a와 b의 정수 계수 결합으로 유지하면 된다.</p>
 <p>gcd(a, n) = 1 이면 a·x + n·y = 1 이므로 a·x ≡ 1 (mod n), 곧 x mod n 이 a의 역원이다. RSA의 개인키가 이렇게 만들어진다.</p>
-<h2>이론 2교시 · 모듈러 거듭제곱과 오일러 정리</h2>
+<h2 id="이론-2교시-모듈러-거듭제곱과-오일러-정리">이론 2교시 · 모듈러 거듭제곱과 오일러 정리</h2>
 <p>b^e mod n 을 b를 e−1번 곱해 구하면 e가 수백 자리일 때 끝나지 않는다. <strong>제곱-곱</strong> 알고리즘은 지수를 이진수로 읽는다. 결과를 1로 두고 위쪽 비트부터, 매 비트마다 결과를 제곱하고 그 비트가 1이면 b를 한 번 더 곱한다. 곱할 때마다 n으로 나눈 나머지만 남긴다. 곱셈 횟수는 (지수의 비트 수) + (1인 비트 수) 이하다. 지수가 2048비트여도 곱셈은 4천 번쯤이다.</p>
 <p><strong>오일러 함수</strong> φ(n)은 1부터 n까지에서 n과 서로소인 수의 개수다. 소수 p에 대해 φ(p) = p − 1, 서로 다른 소수 p, q에 대해 φ(pq) = (p−1)(q−1) 이다. <strong>오일러 정리</strong>는 gcd(a, n) = 1 이면 a^φ(n) ≡ 1 (mod n) 이라고 말한다. n이 소수이면 페르마의 소정리 a^(p−1) ≡ 1 (mod p) 가 된다. 지수는 φ(n)을 법으로 줄일 수 있다는 뜻이고, 다음 주 RSA가 올바로 복호화되는 근거다.</p>
 <p>거듭제곱은 빠르게 계산되지만 그 역방향은 그렇지 않다. n = pq 에서 p, q를 찾는 인수분해와, g^x mod p 에서 x를 찾는 이산 로그는 수가 충분히 크면 효율적인 방법이 알려져 있지 않다. 공개키 암호는 이 비대칭에 기대고 있다. 실제 구현은 큰 정수의 연산 시간이 비밀 값에 따라 달라지지 않게 하는 일까지 신경 써야 하며, 실습 코드는 그렇지 않다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>gcd(240, 46): 240 = 5×46 + 10, 46 = 4×10 + 6, 10 = 1×6 + 4, 6 = 1×4 + 2, 4 = 2×2 + 0. gcd는 2이고 2 = 240×(−9) + 46×47 이다. gcd가 1이 아니므로 46은 mod 240에서 역원이 없다.</li>
 <li>gcd(3120, 17): 3120 = 183×17 + 9, 17 = 1×9 + 8, 9 = 1×8 + 1. 1 = 3120×2 + 17×(−367) 이므로 17의 역원은 −367 mod 3120 = 2753 이다. 검산: 17×2753 = 46801 = 15×3120 + 1.</li>
 <li>4^13 mod 497: 지수 13 = 1101₂. 결과는 4 → 64 → 120 → 445 로 바뀌고 답은 445, 곱셈은 7번(제곱 4, 곱 3)이다. 하나씩 곱하면 12번이다.</li>
 <li>65^17 mod 3233: 지수 17 = 10001₂. 결과는 65 → 992 → 1232 → 1547 → 2790, 곱셈 7번이다. 이 값이 7주차 RSA의 암호문이다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-합동과-유클리드-호제법">이론 1교시 · 합동과 유클리드 호제법</a></li><li><a href="#이론-2교시-모듈러-거듭제곱과-오일러-정리">이론 2교시 · 모듈러 거듭제곱과 오일러 정리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="메시지 인증 코드">← 5주차</a><a href="../week07/session1_theory.html" title="공개키 암호 RSA">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

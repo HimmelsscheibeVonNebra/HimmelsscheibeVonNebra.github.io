@@ -1,42 +1,111 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 시간 복잡도와 P, NP · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 시간 복잡도와 P, NP · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 시간 복잡도와 P, NP</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 시간 복잡도와 점근 표기, 클래스 P, 검증기와 클래스 NP, P 대 NP 문제</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="식 — 변수 12개인 CNF · 탐색 — 배정 4096개를 시도 · 검증 — 리터럴 23개만 확인"><figcaption>답을 찾는 데는 지수 시간이 들어도, 주어진 답을 확인하는 데는 다항 시간이면 충분한 문제가 NP입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>튜링 기계의 시간 복잡도를 정의하고 P에 속하는 문제의 예를 든다.</li>
-<li>NP를 검증기와 비결정적 튜링 기계 두 가지로 정의하고 둘이 같은 이유를 설명한다.</li>
-<li>주어진 문제의 증명서와 다항 시간 검증 절차를 제시해 NP에 속함을 보인다.</li>
-</ul>
-<h2>이론 1교시 · 시간 복잡도와 P</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="결정 불가능성과 환원">← 13주차</a><a href="../week15/session1_theory.html" title="NP-완전성과 다항 시간 환원">15주차 →</a></nav>
+    </div>
+    <h1>시간 복잡도와 P, NP</h1>
+    <div class="lead"><p><strong>범위</strong> — 시간 복잡도와 점근 표기, 클래스 P, 검증기와 클래스 NP, P 대 NP 문제</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>튜링 기계의 시간 복잡도를 정의하고 P에 속하는 문제의 예를 든다.</li>
+        <li>NP를 검증기와 비결정적 튜링 기계 두 가지로 정의하고 둘이 같은 이유를 설명한다.</li>
+        <li>주어진 문제의 증명서와 다항 시간 검증 절차를 제시해 NP에 속함을 보인다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="식 — 변수 12개인 CNF → 탐색 — 배정 4096개를 시도 → 검증 — 리터럴 23개만 확인" loading="lazy">
+      <figcaption>답을 찾는 데는 지수 시간이 들어도, 주어진 답을 확인하는 데는 다항 시간이면 충분한 문제가 NP입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 시간 복잡도와 P, NP" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-시간-복잡도와-p">이론 1교시 · 시간 복잡도와 P</h2>
 <p>지금부터는 결정 가능한 문제만 다루고 "얼마나 빨리"를 묻는다. 모든 입력에서 멈추는 결정적 TM M의 <strong>시간 복잡도</strong>는 f(n) = (길이 n인 입력에서 M이 쓰는 걸음 수의 최댓값)이다. 최악의 경우를 재고, O 표기로 상수 배와 낮은 차수 항을 무시한다. TIME(t(n))은 O(t(n)) 시간 TM으로 판정되는 언어의 모임이다.</p>
 <p>걸음 수는 모형에 따라 달라진다. 11주차의 단일 테이프 기계는 {0^n 1^n}을 입력 길이의 제곱에 비례하는 걸음으로 판정했지만 테이프가 둘이면 선형 시간에 된다. 그러나 합리적인 결정적 모형들은 서로 <strong>다항식 배</strong> 안에서 흉내 낼 수 있다(다중 테이프 t(n) → 단일 테이프 O(t(n)²)). 그래서 다항 시간이라는 개념은 모형에 좌우되지 않는다.</p>
 <p><strong>P</strong> = TIME(n) ∪ TIME(n²) ∪ TIME(n³) ∪ … 는 결정적 단일 테이프 TM으로 다항 시간에 판정되는 언어의 모임이다. 예: PATH = {⟨G, s, t⟩ | 유향 그래프 G에 s에서 t로 가는 경로가 있다}(너비 우선 탐색), 모든 문맥 자유 언어(CYK, O(n³)), 두 수가 서로소인지(유클리드 호제법). 입력의 길이는 부호화한 문자열의 길이임에 주의한다. 수 N은 약 log N 비트로 쓰므로 "N까지 모두 나눠 보기"는 입력 길이에 대해 지수 시간이다.</p>
-<h2>이론 2교시 · NP</h2>
+<h2 id="이론-2교시-np">이론 2교시 · NP</h2>
 <p>언어 A의 <strong>검증기</strong>는 알고리즘 V로서 A = {w | 어떤 문자열 c에 대해 V가 ⟨w, c⟩를 수락한다}를 만족하는 것이다. c를 <strong>증명서</strong>라 한다. V가 |w|에 대한 다항 시간에 돌면 다항 시간 검증기라 한다(그러면 쓸모 있는 c의 길이도 |w|의 다항식 이하다).</p>
 <p><strong>NP</strong>는 다항 시간 검증기가 있는 언어의 모임이다. <strong>정리:</strong> 언어가 NP에 속하는 것과 비결정적 TM으로 다항 시간에 판정되는 것은 동치다. (⇒) 증명서를 비결정적으로 추측한 뒤 V를 돌린다. (⇐) 수락하는 계산 가지의 선택 열을 증명서로 쓴다. NP는 "비결정적 다항 시간(nondeterministic polynomial time)"의 약자이며 "다항 시간이 아님"이 아니다.</p>
 <p>정의는 비대칭이다. w ∈ A이면 수락하게 하는 c가 <strong>존재</strong>하고, w ∉ A이면 <strong>어떤</strong> c도 수락되지 않는다. "없다"는 것의 짧은 증명서는 요구하지 않는다.</p>
 <p>예: SAT = {⟨φ⟩ | 불 식 φ를 참으로 만드는 배정이 있다}. 증명서는 배정이고, 검증은 식에 값을 넣어 계산하는 것이다. HAMPATH(해밀턴 경로: 증명서는 정점의 순서), CLIQUE(증명서는 정점 k개)도 NP에 속한다.</p>
 <p><strong>P ⊆ NP</strong>이다(검증기가 증명서를 무시하고 직접 푼다). 또 NP에 속한 문제는 가능한 증명서를 모두 시도하면 지수 시간에 풀리므로 NP ⊆ EXPTIME이다. <strong>P = NP인지는 알려져 있지 않다.</strong> SAT를 다항 시간에 푸는 알고리즘도, 그런 알고리즘이 없다는 증명도 없다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>φ = (x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2) ∧ (¬x3 ∨ x4) ∧ (¬x1 ∨ ¬x4) ∧ (x2 ∨ x3). 배정을 0000부터 차례로 시도하면 4번째인 x1x2x3x4 = 0011에서 처음 만족한다. 이 배정을 증명서로 받은 검증기는 리터럴 8개만 확인한다.</li>
 <li>(x1 ∨ x2) ∧ (¬x1 ∨ x2) ∧ (x1 ∨ ¬x2) ∧ (¬x1 ∨ ¬x2)는 만족 불가능하다. 전수 탐색은 배정 4개를 모두 시도해야 "없다"고 답할 수 있다. 만족 불가능함에 대한 짧은 증명서는 NP의 정의가 요구하지 않는다.</li>
 <li>사슬 식 x1 ∧ (¬x1 ∨ x2) ∧ … ∧ (¬x(n−1) ∨ xn)은 모두 참인 배정 하나만 만족한다. 식의 크기(리터럴 수)는 2n − 1이다. n = 2, 4, …, 12에서 전수 탐색은 4, 16, 64, 256, 1024, 4096개의 배정을 시도하고, 검증은 3, 7, 11, 15, 19, 23개의 리터럴만 확인한다.</li>
 <li>주의: 예제 3의 식은 x1부터 차례로 값을 정하면 금방 풀린다. 특정한 식이 쉽다는 것과 SAT 전체에 다항 시간 알고리즘이 있다는 것은 다른 이야기이고, 전수 탐색이 느리다는 것도 SAT가 P에 속하지 않는다는 증명이 아니다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-시간-복잡도와-p">이론 1교시 · 시간 복잡도와 P</a></li><li><a href="#이론-2교시-np">이론 2교시 · NP</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="결정 불가능성과 환원">← 13주차</a><a href="../week15/session1_theory.html" title="NP-완전성과 다항 시간 환원">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

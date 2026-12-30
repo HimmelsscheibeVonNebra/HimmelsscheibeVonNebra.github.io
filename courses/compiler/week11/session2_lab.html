@@ -1,46 +1,222 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 실습 · 이름 결속과 의미 검사 구현 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · 이름 결속과 의미 검사 구현 · 컴파일러</title>
+  <meta name="description" content="컴파일러 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴파일러</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>11주차 실습 · 이름 결속과 의미 검사 구현</h1>
-<p>실습 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CC</span><span>컴파일러</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>한 줄의 C가 실행되기까지</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>렉서: 토큰 경계와 위치</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>식 파서: 우선순위와 결합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>문장 파서: 경계와 분기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>바인더: 이름과 슬롯</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>스택 IR과 경로의 깊이</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>프레임과 함수 호출 규약</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 실기: 결과의 근거</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>위치를 보존하는 렉서 구현</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>식·문장 AST 파서 구현</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>이름 결속과 의미 검사 구현</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>값 스택 IR 구현</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>분기와 반복 연결</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>x86-64 백엔드 구현</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>진단·회귀·차등 실행 시험</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 실기: 발권기로 인수</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="식·문장 AST 파서 구현">← 10주차</a><a href="../week12/session2_lab.html" title="값 스택 IR 구현">12주차 →</a></nav>
+    </div>
+    <h1>이름 결속과 의미 검사 구현</h1>
+    <div class="lead"><p>실습 · <a href="session1_theory.html">이론 교안</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차 · 바인더 구현: 이름 검사와 반환 검사가 내는 진단 (첫 오류에서 멈춘다)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 · 바인더 구현: 이름 검사와 반환 검사가 내는 진단 (첫 오류에서 멈춘다)</span>
+<span class="ln">N, V = (lambda v: ("num", v)), (lambda name: ("var", name))</span>
+<span class="ln">MUL = lambda a, b: ("binary", "*", a, b)</span>
+<span class="ln">PRICE = ("price", ["age", "seats"], [("decl", "unit", N(5)),</span>
+<span class="ln">         ("if", ("binary", "&lt;", V("age"), N(13)), ("assign", "unit", N(3))),</span>
+<span class="ln">         ("return", MUL(V("unit"), V("seats")))])</span>
+<span class="ln">main = lambda *body: ("main", [], list(body))</span>
+<span class="ln">CASES = {                                                   # 이름: (함수 목록, 기대 결과)</span>
+<span class="ln">    "ticket": ([PRICE, main(("return", ("call", "price", N(12), N(4))))], "ok"),</span>
+<span class="ln">    "자기 초기화": ([main(("decl", "x", V("x")), ("return", V("x")))], "self initialization of x"),</span>
+<span class="ln">    "같은 범위 재선언": ([main(("decl", "a", N(1)), ("decl", "a", N(2)), ("return", V("a")))], "duplicate local a"),</span>
+<span class="ln">    "선언 없는 쓰기": ([main(("assign", "y", N(3)), ("return", N(0)))], "unknown local y"),</span>
+<span class="ln">    "인자 누락": ([PRICE, main(("return", ("call", "price", N(12))))], "wrong arity for price"),</span>
+<span class="ln">    "뒤에 정의된 함수": ([main(("return", ("call", "price", N(12), N(4)))), PRICE], "function not yet defined: price"),</span>
+<span class="ln">    "else 없는 반환": ([main(("if", N(1), ("return", N(1))))], "function may fall through"),</span>
+<span class="ln">    "양쪽 반환": ([main(("if", N(1), ("return", N(1)), ("return", N(2))))], "ok"),</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln">class BindError(Exception): pass</span>
+<span class="ln">def returns(n):                                             # 구조만 보고 판단한다: 조건의 값은 보지 않는다</span>
+<span class="ln">    if n[0] == "return": return True</span>
+<span class="ln">    if n[0] == "block": return any(returns(k) for k in n[1:])</span>
+<span class="ln">    if n[0] == "if" and len(n) == 4: return returns(n[2]) and returns(n[3])</span>
+<span class="ln">    return False</span>
+<span class="ln"> </span>
+<span class="ln">def bind(functions):</span>
+<span class="ln">    sigs = {name: len(params) for name, params, _ in functions}       # 모든 함수의 인자 수</span>
+<span class="ln">    visible = set()                                                   # 지금까지 정의가 나온 함수</span>
+<span class="ln">    lookup = lambda name: next((s[name] for s in reversed(scopes) if name in s), None)</span>
+<span class="ln">    def visit(n):</span>
+<span class="ln">        nonlocal count, initializing</span>
+<span class="ln">        tag = n[0]</span>
+<span class="ln">        if tag == "block":</span>
+<span class="ln">            scopes.append({})</span>
+<span class="ln">            for k in n[1:]: visit(k)</span>
+<span class="ln">            scopes.pop()</span>
+<span class="ln">        elif tag == "decl":</span>
+<span class="ln">            if n[1] in scopes[-1]: raise BindError(f"duplicate local {n[1]}")   # 현재 사전만 본다</span>
+<span class="ln">            scopes[-1][n[1]], count = count, count + 1</span>
+<span class="ln">            initializing = scopes[-1][n[1]]</span>
+<span class="ln">            visit(n[2])</span>
+<span class="ln">            initializing = None</span>
+<span class="ln">        elif tag in ("var", "assign"):</span>
+<span class="ln">            slot = lookup(n[1])</span>
+<span class="ln">            if slot is None: raise BindError(f"unknown local {n[1]}")</span>
+<span class="ln">            if slot == initializing: raise BindError(f"self initialization of {n[1]}")</span>
+<span class="ln">            for k in n[2:]: visit(k)</span>
+<span class="ln">        elif tag == "call":</span>
+<span class="ln">            if n[1] not in sigs: raise BindError(f"unknown function {n[1]}")</span>
+<span class="ln">            if n[1] not in visible: raise BindError(f"function not yet defined: {n[1]}")</span>
+<span class="ln">            if len(n) - 2 != sigs[n[1]]: raise BindError(f"wrong arity for {n[1]}")</span>
+<span class="ln">            for k in n[2:]: visit(k)</span>
+<span class="ln">        else:                                                         # num, binary, if, return</span>
+<span class="ln">            for k in n[1:]:</span>
+<span class="ln">                if isinstance(k, tuple): visit(k)</span>
+<span class="ln">    for name, params, body in functions:</span>
+<span class="ln">        visible.add(name)                                             # 자기 자신은 부를 수 있다</span>
+<span class="ln">        scopes, count, initializing = [{p: i for i, p in enumerate(params)}], len(params), None</span>
+<span class="ln">        for statement in body: visit(statement)</span>
+<span class="ln">        if not returns(("block", *body)): raise BindError("function may fall through")</span>
+<span class="ln">    return "ok"</span>
+<span class="ln"> </span>
+<span class="ln">for name, (functions, expected) in CASES.items():</span>
+<span class="ln">    try:</span>
+<span class="ln">        got = bind(functions)</span>
+<span class="ln">    except BindError as e:</span>
+<span class="ln">        got = str(e)</span>
+<span class="ln">    print(f"{name:&lt;12} {'통과' if got == 'ok' else 'bind 오류: ' + got}")</span>
+<span class="ln">    assert got == expected, (name, got)</span>
+<span class="ln">print("PASS 정상 2건 통과, 오류 6건은 자기 초기화·재선언·미선언·인자 수·정의 순서·반환 누락으로 거절")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">ticket       통과
+자기 초기화       bind 오류: self initialization of x
+같은 범위 재선언    bind 오류: duplicate local a
+선언 없는 쓰기     bind 오류: unknown local y
+인자 누락        bind 오류: wrong arity for price
+뒤에 정의된 함수    bind 오류: function not yet defined: price
+else 없는 반환   bind 오류: function may fall through
+양쪽 반환        통과
+PASS 정상 2건 통과, 오류 6건은 자기 초기화·재선언·미선언·인자 수·정의 순서·반환 누락으로 거절</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>CASES</code>의 여덟 프로그램(트리 옆의 이름이 내용을 요약한다)에 대해 통과인지, 아니면 어떤 진단으로 거절되는지 종이에 적는다. 거절되는 경우 어느 노드를 방문하다가 멈추는지도 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>의 <code>bind</code>는 <code>minicc/bind.py</code>의 검사를 같은 순서로 하지만, 트리를 튜플로 받고 진단에 행·열이 없으며 슬롯 번호를 출력하지 않는다. <code>main</code> 검사, 함수 이름 중복, 매개변수 여섯 개 제한, "지역 변수는 호출할 수 없다" 검사는 뺐다. 수업 폴더에서는 <code>student/minicc/bind.py</code>를 채우고 <code>python3 lab.py check 11 --student student</code>로 검사한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>재귀 함수 <code>int f(int n) { if (n &lt; 1) return 0; return f(n - 1); }</code>와 <code>main</code>의 <code>return f(3);</code>을 튜플 트리로 만들어 <code>CASES</code>에 넣는다. 통과하는 이유를 "보이는 함수" 집합이 바뀌는 시점으로 설명한다.</li>
 <li><code>int x = 1; { int x = x + 1; } return x;</code>를 넣어 진단을 확인한다. 이어서 <code>visit</code>의 <code>decl</code> 분기에서 초기값 방문을 등록보다 <strong>먼저</strong> 하도록 순서를 바꾸면 같은 입력과 <code>자기 초기화</code> 사례가 각각 어떻게 판정되는지 기록하고 원래대로 되돌린다.</li>
 <li>본문이 <code>while (1) return 1;</code>뿐인 <code>main</code>과, <code>if (1) return 1; return 2;</code>인 <code>main</code>을 넣어 <code>returns</code>의 판정을 확인한다. 첫째가 거절되는 이유와, 그런 거절을 피하도록 프로그램을 고치는 방법을 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1은 통과한다. <code>f</code>를 방문하기 직전에 <code>visible</code>에 <code>f</code>가 들어가므로 본문 안의 <code>f(n - 1)</code>은 "정의가 나온 함수"다. 과제 2는 <code>self initialization of x</code>다. 순서를 바꾸면 초기값의 <code>x</code>가 바깥 칸에 묶여 이 입력이 통과하고, <code>int x = x;</code>는 <code>unknown local x</code>로 진단이 바뀐다. MiniC는 선언한 자리부터 이름이 보인다는 규칙을 택했으므로 원래 순서가 맞다. 과제 3의 첫째는 <code>function may fall through</code>다. <code>returns</code>가 <code>while</code>을 항상 거짓으로 보기 때문이며, 반복 뒤에 <code>return</code> 문장을 하나 두면 통과한다. 둘째는 블록의 마지막 항목이 <code>return</code>이라 통과한다. 기준 출력은 정상 2건 통과, 오류 6건 거절이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>구현한 <code>Binder</code>의 네 함수(<code>alloc</code>, <code>lookup</code>, <code>visit</code>, <code>returns</code>)와, 진단 여섯 종류 각각을 일으키는 최소 입력을 정리한 대조표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="식·문장 AST 파서 구현">← 10주차</a><a href="../week12/session2_lab.html" title="값 스택 IR 구현">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴파일러 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

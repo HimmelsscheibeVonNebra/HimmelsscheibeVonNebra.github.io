@@ -1,33 +1,82 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 성능 분석과 순환 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 성능 분석과 순환 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 성능 분석과 순환</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Horowitz 1장(성능 분석, 성능 측정, 순환 알고리즘) · 천인국 1장, 2장</p>
-<p><strong>이번 주의 질문</strong> — 데이터가 두 배가 되면 일은 몇 배가 되는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 크기 — n = 128 · 세는 것 — 비교 횟수 · 결과 — 128 · 8 · 8,128"><figcaption>같은 n에서 순차 탐색, 이진 탐색, 이중 반복문의 횟수를 세면 성장률의 차이가 숫자로 보입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>코드의 연산 횟수를 입력 크기 n의 식으로 센다.</li>
-<li>횟수를 빅오 표기로 나타내고 성장률의 순서를 비교한다.</li>
-<li>순환 함수의 비용을 점화식으로 세워 푼다.</li>
-</ul>
-<h2>이론 1교시 · 연산 횟수와 빅오 표기</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>성능 분석과 순환</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="자료구조와 C 포인터">← 1주차</a><a href="../week03/session1_theory.html" title="배열">3주차 →</a></nav>
+    </div>
+    <h1>성능 분석과 순환</h1>
+    <div class="lead"><p><strong>범위</strong> — Horowitz 1장(성능 분석, 성능 측정, 순환 알고리즘) · 천인국 1장, 2장</p><p><strong>이번 주의 질문</strong> — 데이터가 두 배가 되면 일은 몇 배가 되는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>코드의 연산 횟수를 입력 크기 n의 식으로 센다.</li>
+        <li>횟수를 빅오 표기로 나타내고 성장률의 순서를 비교한다.</li>
+        <li>순환 함수의 비용을 점화식으로 세워 푼다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 크기 — n = 128 → 세는 것 — 비교 횟수 → 결과 — 128 · 8 · 8,128" loading="lazy">
+      <figcaption>같은 n에서 순차 탐색, 이진 탐색, 이중 반복문의 횟수를 세면 성장률의 차이가 숫자로 보입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 성능 분석과 순환" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-연산-횟수와-빅오-표기">이론 1교시 · 연산 횟수와 빅오 표기</h2>
 <p>실행 시간은 컴퓨터와 컴파일러에 따라 달라진다. 그래서 시간 대신 "비교를 몇 번 하는가" 같은 기본 연산의 횟수를 입력 크기 n의 식으로 센다. 반복문 한 겹은 n번이다. 원소 n개에서 없는 값을 순차 탐색하면 정확히 n번 비교한다. 서로 다른 두 원소의 쌍을 모두 보는 이중 반복문은 안쪽 범위가 <code>j &lt; i</code>이므로 0 + 1 + … + (n−1) = n(n−1)/2번이다.</p>
 <pre><code class="language-c">for (int i = 0; i &lt; n; i++)
     for (int j = 0; j &lt; i; j++)
         count++;                 /* n(n-1)/2 번 */
 </code></pre>
 <p>빅오 표기는 n이 커질 때 어떤 항이 횟수를 결정하는지만 남긴다. f(n) = O(g(n))은 충분히 큰 n에서 f(n) ≤ c·g(n)인 상수 c가 있다는 뜻으로, 위쪽 한계다. Ω는 아래쪽 한계, Θ는 둘 다 성립할 때 쓴다. n(n−1)/2는 Θ(n²)이다. 자주 나오는 성장률은 1, log n, n, n log n, n² 순서로 커진다. 같은 알고리즘도 입력에 따라 횟수가 다르므로 최선, 최악, 평균을 구별해 말한다. 순차 탐색은 최선 1번, 최악 n번이다.</p>
-<h2>이론 2교시 · 이진 탐색과 점화식</h2>
+<h2 id="이론-2교시-이진-탐색과-점화식">이론 2교시 · 이진 탐색과 점화식</h2>
 <p>정렬된 배열에서는 가운데 원소와 비교해 절반을 버릴 수 있다. 범위를 반열린 구간 [lo, hi)로 두면 비어 있는 조건이 <code>lo &gt;= hi</code> 하나로 정리된다.</p>
 <pre><code class="language-c">int lo = 0, hi = n;
 while (lo &lt; hi) {
@@ -39,14 +88,33 @@ return -1;
 </code></pre>
 <p>한 번 비교하면 범위가 절반 이하로 줄어든다. 크기 n인 범위의 비용을 T(n)이라 하면 T(n) = T(n/2) + 1, T(1) = 1이고, 풀면 T(n) = log₂n + 1이다. 같은 탐색을 순환 함수로 쓰면 호출 깊이가 곧 T(n)이다. 순환 호출은 호출할 때마다 스택에 한 층씩 쌓였다가 돌아오면서 사라진다.</p>
 <p>하노이 탑은 순환으로 쓰면 세 줄이다. 원판 n−1개를 보조 기둥으로 옮기고, 가장 큰 원판을 옮기고, n−1개를 다시 그 위로 옮긴다. 이동 횟수는 T(n) = 2T(n−1) + 1, T(0) = 0이고 풀면 2ⁿ − 1이다. 절반으로 줄이는 순환은 log n, 하나 줄이며 두 번 부르는 순환은 2ⁿ이 된다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>0~127이 들어 있는 배열에서 없는 값 −1을 찾는다. 순차 탐색은 128번 비교한다. 이진 탐색은 범위가 128 → 64 → 32 → 16 → 8 → 4 → 2 → 1 → 0으로 줄어 8번 비교한다. 없는 큰 값 128을 찾으면 7번이다.</li>
 <li>128개에서 서로 다른 두 원소의 쌍은 128 × 127 / 2 = 8,128개다.</li>
 <li>n을 8, 16, 32, 64로 늘리면 순차 탐색은 8, 16, 32, 64번, 이진 탐색은 4, 5, 6, 7번, 쌍은 28, 120, 496, 2,016개다. n이 두 배가 될 때 각각 두 배, 한 번 증가, 약 네 배다.</li>
 <li>원판 5개의 하노이 탑은 2⁵ − 1 = 31번 옮긴다. 처음 세 번은 원판 1을 A → C, 원판 2를 A → B, 원판 1을 C → B다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-연산-횟수와-빅오-표기">이론 1교시 · 연산 횟수와 빅오 표기</a></li><li><a href="#이론-2교시-이진-탐색과-점화식">이론 2교시 · 이진 탐색과 점화식</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="자료구조와 C 포인터">← 1주차</a><a href="../week03/session1_theory.html" title="배열">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 이벤트 그룹과 태스크 알림·버퍼 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 이벤트 그룹과 태스크 알림·버퍼 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 이벤트 그룹과 태스크 알림·버퍼</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 교재 설계서 11장(이벤트 그룹) 11.1~11.9 · 12장(태스크 알림과 스트림·메시지 버퍼) 12.1~12.11</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="대기 조건 — 센서 준비 AND 링크 연결 · 비트 설정 — 0x01 다음에 0x02 · 깨어남 — 두 번째 설정에서, 값 0x03"><figcaption>이벤트 그룹은 여러 사건의 조합을 기다리게 하고, 비트 하나로 여러 태스크를 한꺼번에 깨웁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>AND 대기와 OR 대기, 종료 시 지우기 옵션에 따라 태스크가 깨어나는지와 반환값을 판정한다.</li>
-<li>태스크 알림으로 세마포어를 대체하고 알림 값의 갱신 방식 다섯 가지를 구분한다.</li>
-<li>큐, 세마포어, 뮤텍스, 이벤트 그룹, 알림, 버퍼 가운데 상황에 맞는 수단을 고른다.</li>
-</ul>
-<h2>이론 1교시 · 이벤트 그룹</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="소프트웨어 타이머">← 10주차</a><a href="../week12/session1_theory.html" title="프로젝트 2 · 디지털 도어락">12주차 →</a></nav>
+    </div>
+    <h1>이벤트 그룹과 태스크 알림·버퍼</h1>
+    <div class="lead"><p><strong>범위</strong> — 교재 설계서 11장(이벤트 그룹) 11.1~11.9 · 12장(태스크 알림과 스트림·메시지 버퍼) 12.1~12.11</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>AND 대기와 OR 대기, 종료 시 지우기 옵션에 따라 태스크가 깨어나는지와 반환값을 판정한다.</li>
+        <li>태스크 알림으로 세마포어를 대체하고 알림 값의 갱신 방식 다섯 가지를 구분한다.</li>
+        <li>큐, 세마포어, 뮤텍스, 이벤트 그룹, 알림, 버퍼 가운데 상황에 맞는 수단을 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="대기 조건 — 센서 준비 AND 링크 연결 → 비트 설정 — 0x01 다음에 0x02 → 깨어남 — 두 번째 설정에서, 값 0x03" loading="lazy">
+      <figcaption>이벤트 그룹은 여러 사건의 조합을 기다리게 하고, 비트 하나로 여러 태스크를 한꺼번에 깨웁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 이벤트 그룹과 태스크 알림·버퍼" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이벤트-그룹">이론 1교시 · 이벤트 그룹</h2>
 <p>세마포어와 큐로는 두 가지가 어색하다. "A 와 B 가 모두 일어날 때까지 기다림"과 "한 사건으로 기다리던 태스크 모두를 깨움"이다. 이벤트 그룹은 비트의 묶음(<code>EventBits_t</code>)으로, 비트 하나가 사건 하나를 뜻한다. 쓸 수 있는 비트 수는 틱 타입의 폭에 따라 달라서 16비트 틱이면 8개, 32비트 틱이면 24개다.</p>
 <pre><code class="language-c">#define BIT_SENSOR_READY  (1U &lt;&lt; 0)
 #define BIT_LINK_UP       (1U &lt;&lt; 1)
@@ -35,7 +85,7 @@ if ((bits &amp; (BIT_SENSOR_READY | BIT_LINK_UP)) == (BIT_SENSOR_READY | BIT_LIN
 </code></pre>
 <p>반환값은 조건이 충족되었을 때(또는 시간이 다 되었을 때)의 비트 값이다. 타임아웃으로 돌아와도 값이 오므로 조건을 직접 검사해야 한다. <code>xEventGroupSetBits()</code> 는 조건이 맞은 대기 태스크를 모두 깨운다. 종료 시 지우기를 켜지 않으면 비트가 남아 다음 대기가 곧바로 돌아온다. 여러 태스크가 같은 비트를 기다리면서 각자 지우면 서로의 사건을 없앨 수 있으므로 비트마다 지우는 주체를 정해 둔다. <code>xEventGroupSync()</code> 는 여러 태스크가 각자 준비를 마치고 한 지점에서 함께 출발하게 한다.</p>
 <p>이벤트 그룹은 횟수를 세지 못하고 데이터를 싣지 못한다. ISR 에서 쓰는 <code>xEventGroupSetBitsFromISR()</code> 는 비트를 바로 설정하지 않고 타이머 데몬 태스크에 설정을 맡긴다. 그래서 <code>configUSE_TIMERS</code> 와 <code>INCLUDE_xTimerPendFunctionCall</code> 이 필요하고, 반영은 데몬 태스크가 실행될 때 이루어진다.</p>
-<h2>이론 2교시 · 태스크 알림, 버퍼, 선택표</h2>
+<h2 id="이론-2교시-태스크-알림-버퍼-선택표">이론 2교시 · 태스크 알림, 버퍼, 선택표</h2>
 <p>태스크 알림은 중간 객체 없이 태스크에 직접 신호를 보낸다. 태스크마다 32비트 알림 값과 알림 상태(대기 중인 알림이 있는가)가 TCB 에 들어 있다. 객체를 만들 필요가 없어 세마포어보다 빠르고 메모리를 덜 쓴다. <code>xTaskNotifyGive()</code> 는 알림 값을 1 올리고 <code>ulTaskNotifyTake()</code> 는 값이 0 이 아닐 때까지 기다린 뒤, 인자에 따라 값을 0 으로 지우거나(바이너리 세마포어처럼) 1 줄인다(카운팅 세마포어처럼).</p>
 <pre><code class="language-c">vTaskNotifyGiveFromISR(xHandlerTask, &amp;xHigherPriorityTaskWoken);    /* ISR */
 uint32_t ulCount = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);         /* 핸들러 태스크 */
@@ -80,7 +130,7 @@ uint32_t ulCount = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);         /* 핸들러
 </tr>
 </tbody>
 </table></div>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>송신 태스크가 <code>0x01 | 0x02</code> 를 AND 로 기다린다. <code>0x01</code> 만 설정되면 깨어나지 않고, <code>0x02</code> 까지 설정되면 반환값 <code>0x03</code> 으로 깨어난다. 종료 시 지우기를 켰으므로 남는 비트는 <code>0x00</code> 이다.</li>
 <li>키 태스크가 <code>0x10 | 0x20 | 0x40</code> 을 OR 로 기다릴 때 <code>0x20</code> 이 설정되면 반환값 <code>0x20</code> 으로 어느 버튼인지 안다.</li>
@@ -88,7 +138,26 @@ uint32_t ulCount = ulTaskNotifyTake(pdTRUE, portMAX_DELAY);         /* 핸들러
 <li>AND 대기 중 <code>0x01</code> 만 설정된 채 타임아웃이 나면 반환값은 <code>0x01</code> 이고 조건은 충족되지 않았다.</li>
 <li>알림 값 0 에 <code>0x01</code>, <code>0x04</code> 를 차례로 보내면 <code>eSetBits</code> 는 5, <code>eIncrement</code> 는 2, <code>eSetValueWithOverwrite</code> 는 4, <code>eSetValueWithoutOverwrite</code> 는 1(두 번째는 <code>pdFAIL</code>), <code>eNoAction</code> 은 0 이 된다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이벤트-그룹">이론 1교시 · 이벤트 그룹</a></li><li><a href="#이론-2교시-태스크-알림-버퍼-선택표">이론 2교시 · 태스크 알림, 버퍼, 선택표</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="소프트웨어 타이머">← 10주차</a><a href="../week12/session1_theory.html" title="프로젝트 2 · 디지털 도어락">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

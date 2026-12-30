@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · 가시성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 가시성 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · 가시성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — z-버퍼(깊이 버퍼), 뒷면 제거, 화가 알고리즘의 한계</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 삼각형 — A 깊이 0.5, B 깊이 0.1~0.9 · 깊이 검사 — z &lt; 버퍼 값이면 덮어쓴다 · 화면 — A 57화소, B 38화소"><figcaption>화소마다 지금까지 그린 것 중 가장 가까운 깊이를 기억해 두면, 삼각형을 어떤 순서로 그려도 같은 그림이 나옵니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>z-버퍼 알고리즘의 화소별 깊이 검사를 추적하고 결과가 그리는 순서와 무관함을 보인다.</li>
-<li>삼각형 안에서 깊이를 무게중심 좌표로 보간한다.</li>
-<li>면의 법선과 시선의 내적으로 뒷면을 판정한다.</li>
-</ul>
-<h2>이론 1교시 · 화가 알고리즘과 z-버퍼</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>가시성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="클리핑">← 6주차</a><a href="../week08/session1_theory.html" title="중간 복습">8주차 →</a></nav>
+    </div>
+    <h1>가시성</h1>
+    <div class="lead"><p><strong>범위</strong> — z-버퍼(깊이 버퍼), 뒷면 제거, 화가 알고리즘의 한계</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>z-버퍼 알고리즘의 화소별 깊이 검사를 추적하고 결과가 그리는 순서와 무관함을 보인다.</li>
+        <li>삼각형 안에서 깊이를 무게중심 좌표로 보간한다.</li>
+        <li>면의 법선과 시선의 내적으로 뒷면을 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="두 삼각형 — A 깊이 0.5, B 깊이 0.1~0.9 → 깊이 검사 — z &lt; 버퍼 값이면 덮어쓴다 → 화면 — A 57화소, B 38화소" loading="lazy">
+      <figcaption>화소마다 지금까지 그린 것 중 가장 가까운 깊이를 기억해 두면, 삼각형을 어떤 순서로 그려도 같은 그림이 나옵니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 가시성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-화가-알고리즘과-z-버퍼">이론 1교시 · 화가 알고리즘과 z-버퍼</h2>
 <p>여러 면이 같은 화소에 겹칠 때 눈에 가장 가까운 면만 보여야 한다. 가장 단순한 방법은 먼 면부터 차례로 덧칠하는 <strong>화가 알고리즘</strong>이다. 그러나 면을 통째로 정렬해야 하고, 두 면이 서로 뚫고 지나가거나 세 면이 돌아가며 서로를 가리면 올바른 순서가 존재하지 않는다.</p>
 <p><strong>z-버퍼</strong>(깊이 버퍼) 알고리즘은 순서 대신 메모리를 쓴다. 색 버퍼와 같은 크기의 깊이 버퍼를 두고 모든 칸을 가장 먼 값으로 초기화한다. 삼각형을 래스터화하면서 화소마다 다음을 한다.</p>
 <pre><code>z = 이 화소에서 삼각형의 깊이          # 꼭짓점 깊이를 무게중심 좌표로 보간
@@ -28,13 +78,13 @@ if z &lt; depth[y][x]:                   # 지금까지 중 가장 가까우면
     color[y][x] = 삼각형의 색
 </code></pre>
 <p>판정이 화소 단위이므로 한 삼각형의 일부만 보이는 경우와 서로 관통하는 경우가 저절로 처리되고, 그리는 순서를 바꿔도 결과가 같다. 5주차의 NDC z 는 화면 좌표에 대해 1차식이어서 3주차의 무게중심 좌표로 그대로 보간할 수 있다. 대가는 화소 수만큼의 깊이 메모리와, 가려질 화소까지 계산하는 낭비다. 깊이 값의 정밀도는 유한하므로 거의 같은 깊이의 두 면은 화소마다 승자가 뒤바뀌는 얼룩(z-파이팅)을 만들 수 있고, 깊이가 정확히 같으면 먼저 그린 쪽이 남는다.</p>
-<h2>이론 2교시 · 뒷면 제거</h2>
+<h2 id="이론-2교시-뒷면-제거">이론 2교시 · 뒷면 제거</h2>
 <p>속이 찬 닫힌 물체에서 눈을 등진 면은 앞쪽 면에 가려 어차피 보이지 않는다. 이런 면을 래스터화하기 전에 버리는 것이 <strong>뒷면 제거</strong>다. 면의 바깥쪽 법선을 n, 면 위의 한 점을 p 라고 하면</p>
 <pre><code>n · (eye − p) &gt; 0  이면 앞면,  그렇지 않으면 뒷면
 </code></pre>
 <p>이다. 볼록한 물체 하나만 있으면 뒷면 제거만으로 가시성이 해결된다. 일반적인 장면에서는 그려야 할 삼각형을 대략 절반으로 줄이는 사전 단계이고, 남은 면들 사이의 가림은 z-버퍼가 처리한다.</p>
 <p>실제 파이프라인은 법선 대신 <strong>화면에서 꼭짓점이 도는 방향</strong>으로 판정한다. 바깥에서 볼 때 반시계 방향이 되도록 꼭짓점 순서를 정해 두면, 투영한 뒤 에지 함수 E(A, B, C) 의 부호가 앞면과 뒷면에서 반대가 된다. 3주차에서 넓이의 부호라고 부른 바로 그 값이다. 화면의 y 가 아래로 증가하면 부호가 뒤집히므로 관례를 정해 일관되게 써야 한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>20×10 화면. 삼각형 A 는 (1,1), (18,2), (6,9) 이고 깊이가 0.5 로 일정하다. 삼각형 B 는 (3,8), (16,8), (12,0) 이고 꼭짓점 깊이가 0.9, 0.1, 0.5 다. A 는 68화소, B 는 62화소를 덮는다.</li>
 <li>A 를 먼저 그리면 A 가 68번, B 가 38번 기록되고 화면에는 A 57화소, B 38화소가 남는다. B 를 먼저 그리면 기록 횟수는 62번, 57번으로 다르지만 그림은 같다.</li>
@@ -42,7 +92,26 @@ if z &lt; depth[y][x]:                   # 지금까지 중 가장 가까우면
 <li>깊이 검사 없이 A, B 순서로 덮어쓰면 B 의 62화소가 모두 남아 24화소가 틀린다.</li>
 <li>정육면체(±1)를 눈 (3, 2, 5) 에서 볼 때 면 +x, −x, +y, −y, +z, −z 의 n·(eye − 중심) 은 2, −4, 1, −3, 4, −6 이다. 앞면은 +x, +y, +z 세 개다.</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-화가-알고리즘과-z-버퍼">이론 1교시 · 화가 알고리즘과 z-버퍼</a></li><li><a href="#이론-2교시-뒷면-제거">이론 2교시 · 뒷면 제거</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="클리핑">← 6주차</a><a href="../week08/session1_theory.html" title="중간 복습">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

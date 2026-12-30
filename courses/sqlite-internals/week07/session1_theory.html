@@ -1,29 +1,78 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · VDBE: 바이트코드 가상머신 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · VDBE: 바이트코드 가상머신 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · VDBE: 바이트코드 가상머신</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/vdbe.c</code>의 <code>sqlite3VdbeExec</code>와 <code>OP_Init</code>·<code>OP_Transaction</code>·<code>OP_OpenRead</code>·<code>OP_Integer</code>·<code>OP_SeekRowid</code>·<code>OP_Column</code>·<code>OP_ResultRow</code>·<code>OP_Next</code>·<code>OP_Halt</code> case, <code>src/vdbe.h</code>의 <code>VdbeOp</code>, <code>src/vdbeInt.h</code>의 <code>Mem</code>·<code>VdbeCursor</code>, ★<code>opcodes.h</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="프로그램 — Init … SeekRowid, Column · 실행 — switch(pOp-&gt;opcode) 9단계 · 결과 — r[2]=&#x27;world&#x27;, SQLITE_ROW"><figcaption>VDBE는 명령어를 하나씩 꺼내 switch의 해당 case를 실행하고 레지스터와 커서를 바꿉니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>VdbeOp</code>의 opcode와 P1~P5, 레지스터(<code>Mem</code>), 커서의 역할을 구별한다.</li>
-<li>예시 쿼리의 프로그램을 명령어 단위로 실행하며 pc와 레지스터의 변화를 추적한다.</li>
-<li><code>SQLITE_ROW</code>로 나갔다가 다음 <code>sqlite3_step</code>에서 이어 실행되는 구조를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 레지스터 머신의 부품</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="코드 생성: 이름 해석과 표현식">← 6주차</a><a href="../week08/session1_theory.html" title="중간 정리와 첫 변경: SQL 함수 추가">8주차 →</a></nav>
+    </div>
+    <h1>VDBE: 바이트코드 가상머신</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/vdbe.c</code>의 <code>sqlite3VdbeExec</code>와 <code>OP_Init</code>·<code>OP_Transaction</code>·<code>OP_OpenRead</code>·<code>OP_Integer</code>·<code>OP_SeekRowid</code>·<code>OP_Column</code>·<code>OP_ResultRow</code>·<code>OP_Next</code>·<code>OP_Halt</code> case, <code>src/vdbe.h</code>의 <code>VdbeOp</code>, <code>src/vdbeInt.h</code>의 <code>Mem</code>·<code>VdbeCursor</code>, ★<code>opcodes.h</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>VdbeOp</code>의 opcode와 P1~P5, 레지스터(<code>Mem</code>), 커서의 역할을 구별한다.</li>
+        <li>예시 쿼리의 프로그램을 명령어 단위로 실행하며 pc와 레지스터의 변화를 추적한다.</li>
+        <li><code>SQLITE_ROW</code>로 나갔다가 다음 <code>sqlite3_step</code>에서 이어 실행되는 구조를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="프로그램 — Init … SeekRowid, Column → 실행 — switch(pOp-&gt;opcode) 9단계 → 결과 — r[2]=&#x27;world&#x27;, SQLITE_ROW" loading="lazy">
+      <figcaption>VDBE는 명령어를 하나씩 꺼내 switch의 해당 case를 실행하고 레지스터와 커서를 바꿉니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: VDBE: 바이트코드 가상머신" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-레지스터-머신의-부품">이론 1교시 · 레지스터 머신의 부품</h2>
 <p>SQLite가 SQL을 바로 해석하지 않고 바이트코드를 거치는 까닭은 컴파일과 실행을 나누기 위해서다. 준비된 문장은 값만 바꿔 여러 번 실행할 수 있고, <code>EXPLAIN</code>으로 계획을 눈으로 볼 수 있다. VDBE는 <strong>레지스터 기반</strong> 가상머신이다. 스택에 넣고 빼는 대신 번호가 붙은 레지스터에 값을 싣는다.</p>
 <p>프로그램은 <code>VdbeOp</code>의 배열이다. 명령어 하나는 <code>opcode</code>와 정수 피연산자 <code>p1</code>, <code>p2</code>, <code>p3</code>, 포인터나 문자열을 담는 <code>p4</code>, 플래그 <code>p5</code>로 이루어진다. 각 피연산자의 뜻은 명령어마다 다르지만 관례가 있다. 점프하는 명령어의 목적지는 P2다. 레지스터 하나는 <code>Mem</code> 구조체이고 <code>MEM_Null</code>, <code>MEM_Int</code>, <code>MEM_Real</code>, <code>MEM_Str</code>, <code>MEM_Blob</code> 같은 플래그가 지금 담긴 값의 종류를 말해 준다. 커서(<code>VdbeCursor</code>)는 B-Tree의 한 위치를 가리키며, VDBE가 아래 계층으로 내려가는 유일한 문이다.</p>
 <p>opcode 번호는 <code>opcodes.h</code>에 있다. 이 파일은 <code>tool/mkopcodeh.tcl</code>이 <code>vdbe.c</code>의 <code>case OP_...:</code> 줄과 그 위의 주석을 읽어 만드는 생성물이다. 그래서 명령어를 추가하려면 <code>vdbe.c</code>에 case를 쓰면 된다. <code>EXPLAIN</code> 출력의 주석(<code>r[2]= cursor 0 column 1</code> 같은)도 case 위 주석의 <code>Synopsis:</code> 줄에서 온다.</p>
-<h2>이론 2교시 · <code>sqlite3VdbeExec</code>의 큰 switch</h2>
+<h2 id="이론-2교시-sqlite3vdbeexec의-큰-switch">이론 2교시 · <code>sqlite3VdbeExec</code>의 큰 switch</h2>
 <p><code>sqlite3VdbeExec</code>의 뼈대는 반복문 하나와 <code>switch( pOp-&gt;opcode )</code>다. case 하나가 명령어 하나다. 기본은 다음 명령어로 넘어가고, 점프 명령어만 <code>pOp</code>를 P2 위치로 옮긴다. 예시 쿼리에 나오는 명령어의 뜻은 이렇다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -80,14 +129,33 @@
 </tbody>
 </table></div>
 <p><code>ResultRow</code>에서 <code>sqlite3VdbeExec</code>는 현재 위치를 저장하고 <code>SQLITE_ROW</code>를 돌려준다. 사용 코드는 <code>sqlite3_column_text</code> 등으로 결과 레지스터를 읽는다. 다음 <code>sqlite3_step</code>은 저장한 위치의 다음 명령어부터 이어 실행한다. <code>Halt</code>에 닿으면 <code>SQLITE_DONE</code>이다. <code>sqlite3_reset</code>은 프로그램을 처음 상태로 되돌려 다시 실행할 수 있게 하고, <code>sqlite3_finalize</code>는 <code>sqlite3VdbeFinalize</code>를 거쳐 문장을 없앤다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>SELECT b FROM t WHERE a = 2</code>는 주소 0 → 7 → 8 → 1 → 2 → 3 → 4 → 5 → 6 순서로 9개 명령어를 실행한다. 5단계 <code>Integer</code> 뒤 r[1]=2, 7단계 <code>Column</code> 뒤 r[2]='world'다.</li>
 <li>같은 프로그램에서 찾는 값을 9로 바꾸면 <code>SeekRowid</code>가 6번 <code>Halt</code>로 뛰어 7개 명령어만 실행하고 행이 없다.</li>
 <li><code>SELECT name FROM u WHERE tid = 2</code>(전체 스캔)는 18개 명령어를 실행한다. 세 행에 대해 <code>Column</code>, <code>Ne</code>가 한 번씩 돌고, 둘째 행에서만 <code>Ne</code>가 뛰지 않아 <code>Column 0 1 3</code>과 <code>ResultRow</code>가 실행된다.</li>
 <li>행이 3개인 테이블에서 한 행을 얻는 데 <code>SeekRowid</code> 경로는 <code>Column</code>을 1번, 스캔 경로는 4번 실행한다. 어느 경로의 프로그램을 만들지는 9주의 플래너가 정한다.</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-레지스터-머신의-부품">이론 1교시 · 레지스터 머신의 부품</a></li><li><a href="#이론-2교시-sqlite3vdbeexec의-큰-switch">이론 2교시 · sqlite3VdbeExec의 큰 switch</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="코드 생성: 이름 해석과 표현식">← 6주차</a><a href="../week08/session1_theory.html" title="중간 정리와 첫 변경: SQL 함수 추가">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

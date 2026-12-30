@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 · 분산 트랜잭션: 2PC, 3PC, 사가 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 분산 트랜잭션: 2PC, 3PC, 사가 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>11주차 · 분산 트랜잭션: 2PC, 3PC, 사가</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 원자적 커밋 문제, 2단계 커밋(2PC)과 블로킹, 3단계 커밋(3PC) 개요, 사가(saga) 개요. 참고 도서의 분산 트랜잭션 장</p>
-<p>이번 주에 푸는 문제: 주문, 결제, 재고가 서로 다른 노드의 데이터베이스에 있다. 셋을 "전부 반영하거나 전부 취소"하려면 어떻게 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="1단계 — PREPARE → 찬반 투표 · 2단계 — 결정 기록 → 통보 · 조정자 고장 — READY 참여자가 막힘"><figcaption>모두 찬성하면 조정자가 커밋을 기록하고 알리는데, 찬성한 참여자는 결정을 듣기 전에는 커밋도 중단도 못 하고 기다립니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>2단계 커밋의 메시지와 각 참여자의 상태 변화를 추적한다.</li>
-<li>조정자가 고장 나는 시점에 따라 참여자가 스스로 결정할 수 있는지, 막히는지 판정한다.</li>
-<li>3PC와 사가가 2PC의 어떤 문제를 어떤 대가로 피하는지 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 2단계 커밋</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="합의 2: Raft 로그 복제와 안전성">← 10주차</a><a href="../week12/session1_theory.html" title="파티셔닝과 일관된 해싱">12주차 →</a></nav>
+    </div>
+    <h1>분산 트랜잭션: 2PC, 3PC, 사가</h1>
+    <div class="lead"><p><strong>범위</strong> — 원자적 커밋 문제, 2단계 커밋(2PC)과 블로킹, 3단계 커밋(3PC) 개요, 사가(saga) 개요. 참고 도서의 분산 트랜잭션 장</p><p>이번 주에 푸는 문제: 주문, 결제, 재고가 서로 다른 노드의 데이터베이스에 있다. 셋을 "전부 반영하거나 전부 취소"하려면 어떻게 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>2단계 커밋의 메시지와 각 참여자의 상태 변화를 추적한다.</li>
+        <li>조정자가 고장 나는 시점에 따라 참여자가 스스로 결정할 수 있는지, 막히는지 판정한다.</li>
+        <li>3PC와 사가가 2PC의 어떤 문제를 어떤 대가로 피하는지 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="1단계 — PREPARE → 찬반 투표 → 2단계 — 결정 기록 → 통보 → 조정자 고장 — READY 참여자가 막힘" loading="lazy">
+      <figcaption>모두 찬성하면 조정자가 커밋을 기록하고 알리는데, 찬성한 참여자는 결정을 듣기 전에는 커밋도 중단도 못 하고 기다립니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 분산 트랜잭션: 2PC, 3PC, 사가" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-2단계-커밋">이론 1교시 · 2단계 커밋</h2>
 <p>한 데이터베이스 안의 트랜잭션은 로그 하나에 커밋 기록을 쓰는 순간 원자적으로 확정된다(<a href="/courses/operating-systems/">운영체제</a> 15주차의 저널링, <a href="/courses/backend/">백엔드 프로그래밍</a> 10주차). 여러 노드에 걸친 트랜잭션은 그런 "한 순간"이 없다. 한 노드는 커밋했는데 다른 노드는 제약 조건 위반이나 고장으로 커밋하지 못하면 원자성이 깨진다. <strong>원자적 커밋</strong> 문제는 모든 참여자가 같은 결정(커밋 또는 중단)에 이르게 하는 것이다.</p>
 <p><strong>2단계 커밋</strong>은 조정자 하나와 참여자 여럿으로 이루어진다.</p>
 <ol>
@@ -29,7 +78,7 @@
 </ol>
 <p>핵심은 YES의 의미다. YES라고 답한 참여자는 "커밋하라고 하면 반드시 커밋할 수 있다"고 약속한 것이므로 그 뒤로는 혼자 중단할 수 없다. 조정자의 결정을 들을 때까지 락을 쥔 채 기다려야 한다. 이 상태를 READY(또는 불확실 상태)라 한다. 반대로 아직 투표하지 않았거나 NO로 답한 참여자는 혼자 중단해도 된다.</p>
 <p>여기서 2PC의 약점이 나온다. 모든 참여자가 READY인 채 조정자가 멈추면, 조정자가 COMMIT을 기록했는지 아닌지 아무도 모르므로 참여자들은 결정할 수 없다. 참여자끼리 물어보아도(협력적 종료) 전원이 READY라면 소용이 없다. 한 명이라도 결정을 들었거나 NO로 답했다면 그것을 따르면 된다. 막힌 참여자는 조정자가 복구되어 로그를 읽고 결정을 다시 알려 줄 때까지 락을 쥐고 있고, 그동안 그 데이터를 건드리는 다른 트랜잭션도 기다린다. 2PC는 <strong>안전하지만 블로킹</strong>이다.</p>
-<h2>이론 2교시 · 3PC와 사가</h2>
+<h2 id="이론-2교시-3pc와-사가">이론 2교시 · 3PC와 사가</h2>
 <p><strong>3단계 커밋</strong>은 준비와 커밋 사이에 "곧 커밋한다"는 사전 커밋 단계를 하나 더 둔다. 어떤 참여자가 커밋했다면 나머지는 모두 적어도 사전 커밋 상태이도록 만들어, 조정자가 죽어도 남은 참여자들이 서로의 상태를 보고 결정할 수 있게 하려는 것이다. 메시지 지연에 상한이 있고 고장이 충돌 고장뿐이면 블로킹을 없앤다. 그러나 실제 네트워크에서는 그 가정이 깨진다. 네트워크가 갈리면 타임아웃을 본 양쪽이 서로 다른 결정을 내릴 수 있어 원자성이 깨진다. 그래서 실제로는 잘 쓰이지 않는다. 오늘날의 흔한 방법은 2PC의 구조를 유지하되 조정자와 참여자 각각을 합의 알고리즘으로 복제해(9~10주차) "조정자 하나가 죽어 모두가 막히는" 상황을 없애는 것이다.</p>
 <p><strong>사가</strong>는 접근이 다르다. 긴 트랜잭션 하나를 여러 개의 지역 트랜잭션 T1, T2, …, Tn으로 나누고 각각을 그 자리에서 커밋한다. 단계마다 그 효과를 되돌리는 <strong>보상 트랜잭션</strong> C1, …, Cn을 준비해 두고, Tk가 실패하면 C(k−1), …, C1을 역순으로 실행한다. 락을 쥐고 기다리는 구간이 없으므로 블로킹이 없고 서비스끼리 느슨하게 묶인다. 대가는 격리성이다. 중간 상태가 다른 트랜잭션에 보인다(결제는 됐는데 재고는 아직 줄지 않은 순간). 그리고 보상은 "없던 일"로 만드는 것이 아니라 "반대 방향의 새 일"이다. 이미 보낸 알림은 되돌릴 수 없으므로 취소 알림을 보낸다. 각 단계와 보상은 재시도될 수 있으니 멱등이어야 한다(2주차).</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -64,7 +113,7 @@
 </tbody>
 </table></div>
 <p>lab.py는 메시지를 한 줄씩 차례로 처리하는 모형이다. 메시지 손실과 참여자의 고장은 없고, 조정자가 멈추는 시점만 바꾼다. 참여자의 타임아웃은 "실행이 끝났을 때 아직 READY인 것"으로 나타내며, 락은 상태 이름으로만 표현한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>참여자는 주문, 결제, 재고 셋이다.</p>
 <ol>
 <li>모두 YES이면 조정자가 COMMIT을 기록하고 세 참여자가 COMMITTED가 된다. 재고가 NO이면 조정자가 ABORT를 기록하고 셋 다 ABORTED가 된다.</li>
@@ -73,7 +122,26 @@
 <li>조정자가 주문에게만 COMMIT을 알리고 멈추면, 결제와 재고가 주문에게 물어 COMMITTED가 된다(막힌 참여자 0). 재고가 NO로 답한 뒤 조정자가 멈춘 경우에도 주문과 결제가 재고에게 물어 ABORTED가 된다.</li>
 <li>여섯 경우 어디에서도 COMMITTED와 ABORTED가 섞이지 않는다.</li>
 </ol>
-<p><a href="../week10/session1_theory.html">← 10주차</a> · <a href="../">강의계획서</a> · <a href="../week12/session1_theory.html">12주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-2단계-커밋">이론 1교시 · 2단계 커밋</a></li><li><a href="#이론-2교시-3pc와-사가">이론 2교시 · 3PC와 사가</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="합의 2: Raft 로그 복제와 안전성">← 10주차</a><a href="../week12/session1_theory.html" title="파티셔닝과 일관된 해싱">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

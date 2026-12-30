@@ -1,45 +1,244 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · B-Tree와 파일 포맷 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · B-Tree와 파일 포맷 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · B-Tree와 파일 포맷</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="쿼리 플래너와 비용 모델">← 9주차</a><a href="../week11/session2_lab.html" title="Pager, 저널, WAL, 트랜잭션">11주차 →</a></nav>
+    </div>
+    <h1>B-Tree와 파일 포맷</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 실습: 테이블 B-트리의 리프 페이지와 분할 모형. 리프 페이지 = 머리 8바이트 + 셀 포인터 배열(셀당 2바이트, 앞에서 뒤로) + 셀 내용(끝에서 앞으로). 셀 = varint(페이로드 길이) + varint(rowid) + 페이로드.  페이지 크기는 관찰하기 쉽게 128로 줄였다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">91줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 실습: 테이블 B-트리의 리프 페이지와 분할 모형</span>
+<span class="ln"># 리프 페이지 = 머리 8바이트 + 셀 포인터 배열(셀당 2바이트, 앞에서 뒤로) + 셀 내용(끝에서 앞으로).</span>
+<span class="ln"># 셀 = varint(페이로드 길이) + varint(rowid) + 페이로드.  페이지 크기는 관찰하기 쉽게 128로 줄였다.</span>
+<span class="ln">PAGE_SIZE, LEAF_HDR, PAYLOAD = 128, 8, 20</span>
+<span class="ln">INSERTS = [10, 20, 30, 40, 50, 60, 70, 25]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def varint_len(v):</span>
+<span class="ln">    n = 1</span>
+<span class="ln">    while v &gt;&gt; 7:</span>
+<span class="ln">        v, n = v &gt;&gt; 7, n + 1</span>
+<span class="ln">    return n</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def cell_size(rowid):</span>
+<span class="ln">    return varint_len(PAYLOAD) + varint_len(rowid) + PAYLOAD</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Tree:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.leaves = {2: []}             # 페이지 번호 -&gt; 정렬된 rowid 목록 (2번 = 루트)</span>
+<span class="ln">        self.children, self.keys = [], [] # 루트가 내부 페이지가 된 뒤: 자식 번호들과 구분 키</span>
+<span class="ln">        self.next_pgno = 3</span>
+<span class="ln"> </span>
+<span class="ln">    def free(self, pgno):</span>
+<span class="ln">        cells = self.leaves[pgno]</span>
+<span class="ln">        return PAGE_SIZE - LEAF_HDR - 2 * len(cells) - sum(map(cell_size, cells))</span>
+<span class="ln"> </span>
+<span class="ln">    def content_start(self, pgno):</span>
+<span class="ln">        return PAGE_SIZE - sum(map(cell_size, self.leaves[pgno]))</span>
+<span class="ln"> </span>
+<span class="ln">    def find_leaf(self, rowid):</span>
+<span class="ln">        """루트에서 내려가 rowid 가 들어갈 리프의 (자식 위치, 페이지 번호)를 찾는다."""</span>
+<span class="ln">        if not self.children:</span>
+<span class="ln">            return None, 2</span>
+<span class="ln">        for i, key in enumerate(self.keys):</span>
+<span class="ln">            if rowid &lt;= key:              # 구분 키 이하의 rowid 는 그 왼쪽 자식에 있다</span>
+<span class="ln">                return i, self.children[i]</span>
+<span class="ln">        return len(self.keys), self.children[-1]</span>
+<span class="ln"> </span>
+<span class="ln">    def new_page(self, cells):</span>
+<span class="ln">        pgno, self.next_pgno = self.next_pgno, self.next_pgno + 1</span>
+<span class="ln">        self.leaves[pgno] = cells</span>
+<span class="ln">        return pgno</span>
+<span class="ln"> </span>
+<span class="ln">    def insert(self, rowid):</span>
+<span class="ln">        i, pgno = self.find_leaf(rowid)</span>
+<span class="ln">        cells = self.leaves[pgno]</span>
+<span class="ln">        if cell_size(rowid) + 2 &lt;= self.free(pgno):</span>
+<span class="ln">            cells.append(rowid)</span>
+<span class="ln">            cells.sort()</span>
+<span class="ln">            return "삽입"</span>
+<span class="ln">        if i is None:                     # 루트가 넘친다: 내용을 새 자식으로 옮기고 루트는 내부 페이지가 된다</span>
+<span class="ln">            self.children, i = [self.new_page(cells)], 0</span>
+<span class="ln">            del self.leaves[2]</span>
+<span class="ln">            pgno, how = self.children[0], "루트를 내리고 "</span>
+<span class="ln">        else:</span>
+<span class="ln">            how = ""</span>
+<span class="ln">        if i == len(self.keys) and rowid &gt; cells[-1]:</span>
+<span class="ln">            right = [rowid]               # 맨 오른쪽 리프의 끝에 붙는 경우: 새 리프에 새 셀만 넣는다</span>
+<span class="ln">            how += "오른쪽에 새 리프"</span>
+<span class="ln">        else:</span>
+<span class="ln">            merged = sorted(cells + [rowid])</span>
+<span class="ln">            half = (len(merged) + 1) // 2</span>
+<span class="ln">            self.leaves[pgno], right = merged[:half], merged[half:]</span>
+<span class="ln">            how += "반으로 분할"</span>
+<span class="ln">        self.children.insert(i + 1, self.new_page(right))</span>
+<span class="ln">        self.keys.insert(i, self.leaves[pgno][-1])        # 구분 키 = 왼쪽 리프의 가장 큰 rowid</span>
+<span class="ln">        return how</span>
+<span class="ln"> </span>
+<span class="ln">    def scan(self):</span>
+<span class="ln">        order = self.children or [2]</span>
+<span class="ln">        return [r for pgno in order for r in self.leaves[pgno]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">tree = Tree()</span>
+<span class="ln">print(f"셀 크기 {cell_size(10)}바이트, 포인터 2바이트 -&gt; 리프 하나에 최대 {(PAGE_SIZE - LEAF_HDR) // (cell_size(10) + 2)}셀")</span>
+<span class="ln">print(f"{'rowid':&gt;5}  {'동작':&lt;18} 리프 상태 (페이지: rowid 목록 / 빈 공간)")</span>
+<span class="ln">for rowid in INSERTS:</span>
+<span class="ln">    how = tree.insert(rowid)</span>
+<span class="ln">    state = "  ".join(f"{p}:{tree.leaves[p]}/{tree.free(p)}" for p in (tree.children or [2]))</span>
+<span class="ln">    print(f"{rowid:&gt;5}  {how:&lt;18} {state}")</span>
+<span class="ln">print("루트(2번) 자식:", tree.children, "구분 키:", tree.keys)</span>
+<span class="ln"> </span>
+<span class="ln">assert cell_size(10) == 22 and cell_size(128) == 23</span>
+<span class="ln">assert tree.scan() == sorted(INSERTS)</span>
+<span class="ln">assert tree.children == [3, 5, 4] and tree.keys == [25, 50]</span>
+<span class="ln">assert tree.leaves == {3: [10, 20, 25], 5: [30, 40, 50], 4: [60, 70]}</span>
+<span class="ln">assert tree.free(4) == 128 - 8 - 2 * 2 - 2 * 22 == 72 and tree.content_start(4) == 84</span>
+<span class="ln">assert tree.find_leaf(30) == (1, 5) and tree.find_leaf(25) == (0, 3) and tree.find_leaf(99) == (2, 4)</span>
+<span class="ln">print(f"PASS 삽입 {len(INSERTS)}건 뒤 리프 {len(tree.leaves)}장, 구분 키 {tree.keys}, 순회 결과는 정렬 순서")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">셀 크기 22바이트, 포인터 2바이트 -&gt; 리프 하나에 최대 5셀
+rowid  동작                 리프 상태 (페이지: rowid 목록 / 빈 공간)
+   10  삽입                 2:[10]/96
+   20  삽입                 2:[10, 20]/72
+   30  삽입                 2:[10, 20, 30]/48
+   40  삽입                 2:[10, 20, 30, 40]/24
+   50  삽입                 2:[10, 20, 30, 40, 50]/0
+   60  루트를 내리고 오른쪽에 새 리프  3:[10, 20, 30, 40, 50]/0  4:[60]/96
+   70  삽입                 3:[10, 20, 30, 40, 50]/0  4:[60, 70]/72
+   25  반으로 분할             3:[10, 20, 25]/48  5:[30, 40, 50]/48  4:[60, 70]/72
+루트(2번) 자식: [3, 5, 4] 구분 키: [25, 50]
+PASS 삽입 8건 뒤 리프 3장, 구분 키 [25, 50], 순회 결과는 정렬 순서</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>이론 교안 판서 예제 2의 페이지 헤더 8바이트를 필드로 나누어 적는다. 그다음 위의 실행 버튼으로 <code>lab.py</code>를 돌려 삽입할 때마다 리프의 rowid 목록과 빈 공간이 어떻게 변하는지 본다. <code>lab.py</code>는 테이블 B-Tree를 줄인 모형이다. 페이지는 128바이트, 높이는 2단까지, 루트 내부 페이지에는 항상 자리가 있다고 본다. 일반 분할은 넘친 리프 하나를 반으로 나누는데, 실제 <code>balance_nonroot</code>는 이웃 형제까지 모아 다시 나눈다. 프리블록과 오버플로는 없다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>INSERTS</code>를 10부터 90까지 10씩 늘어나는 순서로 바꾸고, 다시 90부터 10까지 줄어드는 순서로 바꿔 실행한다. 두 경우의 리프 수와 리프별 빈 공간을 비교한다. 끝의 <code>assert</code>들은 지우거나 고친다.</li>
 <li><code>PAYLOAD</code>를 50으로 바꾼다. 셀 크기와 리프당 최대 셀 수를 먼저 계산하고, 원래 <code>INSERTS</code>를 넣은 뒤의 리프 수와 구분 키를 기록한다.</li>
 <li><code>Tree</code>에 <code>search(rowid)</code>를 추가한다. 지나간 페이지 번호 목록과 찾았는지 여부를 돌려준다. <code>search(40)</code>과 <code>search(45)</code>의 결과를 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1: 오름차순이면 리프 2장이다. 3번 <code>[10..50]</code>은 빈 공간 0, 4번 <code>[60, 70, 80, 90]</code>은 24다. 내림차순이면 새 키가 늘 맨 앞에 들어가 반 분할이 두 번 일어나고, 리프 3장이 각각 3셀에 빈 공간 48이 된다. 같은 9개 행인데 넣는 순서에 따라 페이지 수와 채움 정도가 달라진다. 오름차순 삽입에서 리프가 꽉 차는 것이 "맨 오른쪽에 새 리프" 경로의 효과다. 과제 2: 셀은 52바이트, 포인터까지 54바이트라 리프당 2셀이다. 리프는 5장, 구분 키는 <code>[20, 30, 40, 60]</code>이다. 과제 3: 원래 데이터에서 <code>search(40)</code>은 <code>[2, 5]</code>를 지나 찾고, <code>search(45)</code>도 <code>[2, 5]</code>를 지나지만 찾지 못한다. 어느 쪽이든 읽는 페이지는 트리 높이인 2장이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>페이지 헤더 필드 표, 과제 1·2의 출력과 비교 문단, 과제 3의 <code>search</code> 코드를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="쿼리 플래너와 비용 모델">← 9주차</a><a href="../week11/session2_lab.html" title="Pager, 저널, WAL, 트랜잭션">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

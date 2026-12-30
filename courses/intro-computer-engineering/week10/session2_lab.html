@@ -1,45 +1,232 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 신경망: 퍼셉트론, XOR 문제, MLP, 역전파 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 신경망: 퍼셉트론, XOR 문제, MLP, 역전파 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 신경망: 퍼셉트론, XOR 문제, MLP, 역전파</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="AI 기초: 데이터, 모델, 손실, 경사하강법">← 9주차</a><a href="../week11/session2_lab.html" title="CNN: 합성곱, 풀링, 이미지 분류">11주차 →</a></nav>
+    </div>
+    <h1>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 실습: 퍼셉트론으로 AND·OR, 단일 퍼셉트론의 XOR 한계, 은닉층으로 XOR 표현, 기울기 검산</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 실습: 퍼셉트론으로 AND·OR, 단일 퍼셉트론의 XOR 한계, 은닉층으로 XOR 표현, 기울기 검산</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">INPUTS = [(0, 0), (0, 1), (1, 0), (1, 1)]</span>
+<span class="ln">AND, OR, XOR = [0, 0, 0, 1], [0, 1, 1, 1], [0, 1, 1, 0]</span>
+<span class="ln">EPOCHS = 20</span>
+<span class="ln"> </span>
+<span class="ln">def perceptron(w1, w2, b, x1, x2):</span>
+<span class="ln">    return 1 if w1 * x1 + w2 * x2 + b &gt; 0 else 0      # 가중합이 0보다 클 때만 1</span>
+<span class="ln"> </span>
+<span class="ln">def learn(targets, epochs=EPOCHS):</span>
+<span class="ln">    """퍼셉트론 학습 규칙: 틀린 만큼 가중치를 입력 방향으로 옮긴다."""</span>
+<span class="ln">    w1 = w2 = b = 0.0</span>
+<span class="ln">    errors_per_epoch = []</span>
+<span class="ln">    for _ in range(epochs):</span>
+<span class="ln">        errors = 0</span>
+<span class="ln">        for (x1, x2), t in zip(INPUTS, targets):</span>
+<span class="ln">            diff = t - perceptron(w1, w2, b, x1, x2)</span>
+<span class="ln">            if diff:</span>
+<span class="ln">                errors += 1</span>
+<span class="ln">                w1, w2, b = w1 + diff * x1, w2 + diff * x2, b + diff</span>
+<span class="ln">        errors_per_epoch.append(errors)</span>
+<span class="ln">        if errors == 0:</span>
+<span class="ln">            break</span>
+<span class="ln">    return (w1, w2, b), errors_per_epoch</span>
+<span class="ln"> </span>
+<span class="ln">def relu(v):</span>
+<span class="ln">    return max(0, v)</span>
+<span class="ln"> </span>
+<span class="ln">def mlp_xor(x1, x2):</span>
+<span class="ln">    h1 = relu(x1 + x2)            # 은닉 뉴런 1: 켜진 입력의 수</span>
+<span class="ln">    h2 = relu(x1 + x2 - 1)        # 은닉 뉴런 2: 둘 다 켜졌을 때만 1</span>
+<span class="ln">    return h1, h2, h1 - 2 * h2    # 출력: h1 − 2·h2</span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 고정 가중치 퍼셉트론 (w1=w2=1)")</span>
+<span class="ln">print("  x1 x2 | AND(b=-1.5) OR(b=-0.5)")</span>
+<span class="ln">for x1, x2 in INPUTS:</span>
+<span class="ln">    print(f"   {x1}  {x2} |     {perceptron(1, 1, -1.5, x1, x2)}          {perceptron(1, 1, -0.5, x1, x2)}")</span>
+<span class="ln">assert [perceptron(1, 1, -1.5, *x) for x in INPUTS] == AND</span>
+<span class="ln">assert [perceptron(1, 1, -0.5, *x) for x in INPUTS] == OR</span>
+<span class="ln">assert [perceptron(-1, 0, 0.5, x, 0) for x in (0, 1)] == [1, 0]        # NOT</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 학습 규칙으로 배우기: 에포크별 오답 수")</span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, targets in (("AND", AND), ("OR", OR), ("XOR", XOR)):</span>
+<span class="ln">    weights, errors = learn(targets)</span>
+<span class="ln">    results[name] = errors</span>
+<span class="ln">    print(f"  {name:&lt;3} {errors}  최종 (w1, w2, b) = {weights}")</span>
+<span class="ln">assert results["AND"][-1] == 0 and results["OR"][-1] == 0</span>
+<span class="ln">assert min(results["XOR"]) &gt;= 1 and len(results["XOR"]) == EPOCHS      # 끝까지 오답이 남는다</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 은닉층(ReLU 2개)으로 XOR 표현")</span>
+<span class="ln">print("  x1 x2 | h1 h2 | 출력")</span>
+<span class="ln">for (x1, x2), t in zip(INPUTS, XOR):</span>
+<span class="ln">    h1, h2, y = mlp_xor(x1, x2)</span>
+<span class="ln">    assert y == t</span>
+<span class="ln">    print(f"   {x1}  {x2} |  {h1}  {h2} |  {y}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 연쇄법칙으로 구한 기울기와 수치 미분 비교 (시그모이드 뉴런 하나)")</span>
+<span class="ln">sigmoid = lambda z: 1 / (1 + math.exp(-z))</span>
+<span class="ln">loss = lambda w, b, x, t: (sigmoid(w * x + b) - t) ** 2</span>
+<span class="ln">w, b, x, t = 0.5, 0.0, 2.0, 1.0</span>
+<span class="ln">y = sigmoid(w * x + b)</span>
+<span class="ln">dw = 2 * (y - t) * y * (1 - y) * x               # dL/dy · dy/dz · dz/dw</span>
+<span class="ln">numeric = (loss(w + 1e-6, b, x, t) - loss(w - 1e-6, b, x, t)) / 2e-6</span>
+<span class="ln">print(f"  출력 y={y:.4f}, 손실 {loss(w, b, x, t):.4f}, dL/dw={dw:.4f}, 수치 미분 {numeric:.4f}")</span>
+<span class="ln">new_w = w - 0.5 * dw</span>
+<span class="ln">print(f"  w를 {w} → {new_w:.4f} 로 갱신하면 손실 {loss(new_w, b, x, t):.4f}")</span>
+<span class="ln">assert abs(dw - numeric) &lt; 1e-6 and loss(new_w, b, x, t) &lt;= loss(w, b, x, t)</span>
+<span class="ln">print("PASS AND·OR는 퍼셉트론 하나로, XOR는 은닉층을 둔 뒤에야 네 입력 모두 정답")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 고정 가중치 퍼셉트론 (w1=w2=1)
+  x1 x2 | AND(b=-1.5) OR(b=-0.5)
+   0  0 |     0          0
+   0  1 |     0          1
+   1  0 |     0          1
+   1  1 |     1          1
+[2] 학습 규칙으로 배우기: 에포크별 오답 수
+  AND [1, 3, 3, 2, 1, 0]  최종 (w1, w2, b) = (2.0, 1.0, -2.0)
+  OR  [1, 2, 1, 0]  최종 (w1, w2, b) = (1.0, 1.0, 0.0)
+  XOR [2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]  최종 (w1, w2, b) = (-1.0, 0.0, 1.0)
+[3] 은닉층(ReLU 2개)으로 XOR 표현
+  x1 x2 | h1 h2 | 출력
+   0  0 |  0  0 |  0
+   0  1 |  1  0 |  1
+   1  0 |  1  0 |  1
+   1  1 |  2  1 |  0
+[4] 연쇄법칙으로 구한 기울기와 수치 미분 비교 (시그모이드 뉴런 하나)
+  출력 y=0.7311, 손실 0.0723, dL/dw=-0.2115, 수치 미분 -0.2115
+  w를 0.5 → 0.6058 로 갱신하면 손실 0.0526
+PASS AND·OR는 퍼셉트론 하나로, XOR는 은닉층을 둔 뒤에야 네 입력 모두 정답</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>AND와 OR 퍼셉트론의 가중합을 네 입력에 대해 손으로 계산하고, 은닉 뉴런 h₁, h₂의 값을 표로 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>[1]</code>, <code>[3]</code>과 대조하고 <code>[2]</code>에서 AND·OR·XOR의 에포크별 오답 수를 비교한다. 강의계획의 PyTorch 학습 대신 이 실습은 표준 라이브러리만으로 퍼셉트론 학습 규칙을 돌리고, XOR는 가중치를 직접 정한 MLP로 표현 가능성을 확인하며, 역전파는 뉴런 하나의 기울기를 수치 미분과 맞춰 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>perceptron(-1, -1, 1.5, x1, x2)</code>의 네 출력을 구해 어떤 게이트인지 밝힌다. <code>EPOCHS</code>를 100으로 늘려 XOR의 오답 수가 0이 되는지 확인한다.</li>
 <li><code>mlp_xor</code>에서 <code>relu</code>를 없앴을 때(<code>h1 = x1 + x2</code>, <code>h2 = x1 + x2 - 1</code>) 네 입력의 출력을 손으로 구한 뒤, 코드를 그렇게 고쳐 실행해 본다. XOR가 되지 않는 이유를 식으로 설명한다.</li>
 <li><code>[4]</code>의 <code>x</code>를 0.0과 4.0으로 바꿔 출력 y와 ∂L/∂w를 기록한다. 입력이 0일 때 그 가중치가 학습되지 않는 이유를 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>가중치 (−1, −1), 편향 1.5의 출력은 1, 1, 1, 0으로 NAND다. XOR는 100에포크를 돌려도 매 에포크의 오답 수가 0이 되지 않는다. 표현할 수 없는 함수는 학습 횟수로 해결되지 않는다. ReLU를 없애면 출력이 (x₁ + x₂) − 2(x₁ + x₂ − 1) = 2 − x₁ − x₂가 되어 2, 1, 1, 0이 나온다. 일차식이므로 은닉층이 없는 것과 같고, 실행하면 첫 입력 (0, 0)에서 출력이 2여서 바로 검사에 걸린다. x = 0이면 y = 0.5이고 ∂L/∂w = 0이다. 연쇄법칙의 마지막 인수 ∂z/∂w가 입력 x이기 때문이다. x = 4이면 y = 0.8808, ∂L/∂w = −0.1001이다. y가 정답 1에 가까워질수록 (y − t)와 y(1 − y)가 함께 작아져 기울기가 줄어든다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>가중합 손 계산표, 과제 1~3의 출력, ReLU 유무에 따른 차이의 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="AI 기초: 데이터, 모델, 손실, 경사하강법">← 9주차</a><a href="../week11/session2_lab.html" title="CNN: 합성곱, 풀링, 이미지 분류">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

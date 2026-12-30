@@ -1,41 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — CFL의 펌핑 보조정리, CFL의 닫힘 성질, CFG에 관한 결정 문제</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="문자열 — s = a^p b^p c^p · 분해 — uvxyz, vxy 의 길이 ≤ p · 결론 — 문맥 자유 언어가 아니다"><figcaption>두 군데를 함께 펌핑해도 세 종류의 개수를 맞출 수 없으므로 문맥 자유 언어가 아닙니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>CFL의 펌핑 보조정리를 정확히 진술하고 언어가 문맥 자유가 아님을 증명한다.</li>
-<li>CFL이 어떤 연산에 닫혀 있고 어떤 연산에 닫혀 있지 않은지 반례와 함께 말한다.</li>
-<li>CFG의 공집합 판정 알고리즘을 실행하고, 판정할 수 없는 문제를 구별한다.</li>
-</ul>
-<h2>이론 1교시 · CFL의 펌핑 보조정리</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="푸시다운 오토마타와 CFG의 동치">← 9주차</a><a href="../week11/session1_theory.html" title="튜링 기계와 변형">11주차 →</a></nav>
+    </div>
+    <h1>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</h1>
+    <div class="lead"><p><strong>범위</strong> — CFL의 펌핑 보조정리, CFL의 닫힘 성질, CFG에 관한 결정 문제</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>CFL의 펌핑 보조정리를 정확히 진술하고 언어가 문맥 자유가 아님을 증명한다.</li>
+        <li>CFL이 어떤 연산에 닫혀 있고 어떤 연산에 닫혀 있지 않은지 반례와 함께 말한다.</li>
+        <li>CFG의 공집합 판정 알고리즘을 실행하고, 판정할 수 없는 문제를 구별한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="문자열 — s = a^p b^p c^p → 분해 — uvxyz, vxy 의 길이 ≤ p → 결론 — 문맥 자유 언어가 아니다" loading="lazy">
+      <figcaption>두 군데를 함께 펌핑해도 세 종류의 개수를 맞출 수 없으므로 문맥 자유 언어가 아닙니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-cfl의-펌핑-보조정리">이론 1교시 · CFL의 펌핑 보조정리</h2>
 <p><strong>보조정리.</strong> L이 문맥 자유 언어이면, 다음을 만족하는 정수 p ≥ 1이 <strong>존재한다</strong>: L에 속하고 길이가 p 이상인 <strong>모든</strong> 문자열 s에 대해, s = uvxyz로 나누는 방법이 <strong>존재해서</strong> (1) |vy| ≥ 1, (2) |vxy| ≤ p, (3) <strong>모든</strong> i ≥ 0에 대해 u v^i x y^i z ∈ L이다.</p>
 <p>증명 스케치. CNF 문법의 변수가 m개일 때 p = 2^m으로 잡는다. 길이 p 이상인 문자열의 파스 트리는 충분히 높아서, 뿌리에서 잎까지의 어떤 경로에 같은 변수 A가 두 번 나온다(비둘기집 원리). 위쪽 A가 만드는 부분 문자열이 vxy, 아래쪽 A가 만드는 것이 x다. 위쪽 A의 부분 트리를 아래쪽 A 자리에 거듭 끼워 넣거나(i ≥ 2) 아래쪽 것으로 바꿔 넣으면(i = 0) 여전히 올바른 파스 트리다. 가장 아래에서 반복되는 쌍을 고르면 |vxy| ≤ p가 된다.</p>
 <p>정규 언어의 경우와 다른 점: 펌핑되는 곳이 두 군데(v와 y)이고 함께 같은 횟수로 늘어난다. v나 y 중 하나는 비어 있을 수 있다. 또 vxy가 문자열의 앞부분에 있다는 보장이 없으므로, 비문맥자유성 증명에서는 vxy가 놓일 수 있는 모든 위치를 따져야 한다. 대우의 양화사 구조는 6주차와 같다: 모든 p에 대해 s를 하나 고르고, 모든 분해에 대해 i를 하나 찾는다.</p>
-<h2>이론 2교시 · 닫힘 성질과 결정 문제</h2>
+<h2 id="이론-2교시-닫힘-성질과-결정-문제">이론 2교시 · 닫힘 성질과 결정 문제</h2>
 <p><strong>닫혀 있다:</strong> 합집합(S → S1 | S2), 접합(S → S1 S2), 스타(S → S S1 | ε), 그리고 <strong>정규 언어와의 교집합</strong>(PDA와 DFA의 곱 구성. 스택은 하나만 쓰면 된다).</p>
 <p><strong>닫혀 있지 않다:</strong> 교집합과 여집합. A = {a^n b^n c^m}과 B = {a^m b^n c^n}은 둘 다 CFL이지만 A ∩ B = {a^n b^n c^n}은 CFL이 아니다. 여집합에 닫혀 있다면 A ∩ B가 (A의 여집합 ∪ B의 여집합)의 여집합이므로 교집합에도 닫혀 있게 되어 모순이다.</p>
 <p>CFG에 관한 문제 중 <strong>판정할 수 있는 것</strong>: 소속(w ∈ L(G)인가 — CYK), 공집합(L(G) = ∅인가), 유한성(L(G)가 유한한가). 공집합 판정은 "단말 문자열을 생성할 수 있는 변수"를 표시해 나간다. 우변이 단말과 이미 표시된 변수로만 이루어진 규칙이 있으면 그 좌변을 표시하고, 더 표시할 것이 없을 때 S가 표시되지 않았으면 L(G) = ∅이다.</p>
 <p><strong>판정할 수 없는 것</strong>(13주차의 용어로 결정 불가능. 증명 없이 인용): L(G) = Σ*인가, 두 문법이 같은 언어를 생성하는가, 문법이 모호한가, 두 CFL의 교집합이 공집합인가. 정규 언어에서는 이 물음들이 모두 판정 가능했다는 점과 대비된다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>L = {a^n b^n c^n | n ≥ 0}. s = a^p b^p c^p를 고른다. |vxy| ≤ p이므로 vxy는 a와 c를 동시에 포함할 수 없다. 따라서 v와 y에는 많아야 두 종류의 글자만 있고, i = 2로 펌핑하면 포함되지 않은 글자의 개수는 그대로인데 다른 글자가 늘어나서(또는 v나 y 안에 두 종류가 섞여 순서가 깨져서) L을 벗어난다.</li>
 <li>p = 1, 2, 3, 4, 5에서 조건 (1)(2)를 만족하는 분해는 6, 37, 121, 295, 605가지이고, 모두 i = 0 또는 i = 2에서 L을 벗어난다.</li>
 <li>길이 7 이하의 {a,b,c} 위 문자열 3280개 중 A ∩ B에 속하는 것은 ε, abc, aabbcc의 3개로, 정확히 a^n b^n c^n 꼴이다.</li>
 <li>공집합 판정: S → AB | C, A → aA, B → b, C → cC | c에서 표시되는 변수는 B, C, S다. A는 표시되지 않지만(끝나는 규칙이 없다) S → C 덕분에 L(G) ≠ ∅이다. S → AB, A → aA, B → b만 있으면 B만 표시되어 L(G) = ∅이다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-cfl의-펌핑-보조정리">이론 1교시 · CFL의 펌핑 보조정리</a></li><li><a href="#이론-2교시-닫힘-성질과-결정-문제">이론 2교시 · 닫힘 성질과 결정 문제</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="푸시다운 오토마타와 CFG의 동치">← 9주차</a><a href="../week11/session1_theory.html" title="튜링 기계와 변형">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

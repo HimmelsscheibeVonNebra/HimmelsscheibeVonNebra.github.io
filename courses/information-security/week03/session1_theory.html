@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 대칭 암호와 운용 모드 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 대칭 암호와 운용 모드 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 대칭 암호와 운용 모드</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 블록 암호의 개념, AES 개요(FIPS 197), 운용 모드 ECB·CBC·CTR(NIST SP 800-38A), 인증 암호화 소개</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="평문 블록 — 0ff0 0ff0 0ff0 … · ECB — 같은 블록 → 같은 e814 · CBC — 앞 암호 블록과 XOR 후 암호화"><figcaption>ECB는 같은 평문 블록을 같은 암호 블록으로 바꿔 무늬가 남고, CBC는 앞 블록을 섞어 흩뜨립니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>블록 암호를 "키로 정해지는 치환"으로 설명하고 블록 크기와 키 크기를 구분한다.</li>
-<li>ECB, CBC, CTR 모드의 암호화 식을 쓰고 한 블록씩 추적한다.</li>
-<li>ECB가 평문의 무늬를 드러내는 이유와 IV·논스의 조건을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 블록 암호</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="고전 암호와 빈도 분석">← 2주차</a><a href="../week04/session1_theory.html" title="해시 함수">4주차 →</a></nav>
+    </div>
+    <h1>대칭 암호와 운용 모드</h1>
+    <div class="lead"><p><strong>범위</strong> — 블록 암호의 개념, AES 개요(FIPS 197), 운용 모드 ECB·CBC·CTR(NIST SP 800-38A), 인증 암호화 소개</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>블록 암호를 "키로 정해지는 치환"으로 설명하고 블록 크기와 키 크기를 구분한다.</li>
+        <li>ECB, CBC, CTR 모드의 암호화 식을 쓰고 한 블록씩 추적한다.</li>
+        <li>ECB가 평문의 무늬를 드러내는 이유와 IV·논스의 조건을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="평문 블록 — 0ff0 0ff0 0ff0 … → ECB — 같은 블록 → 같은 e814 → CBC — 앞 암호 블록과 XOR 후 암호화" loading="lazy">
+      <figcaption>ECB는 같은 평문 블록을 같은 암호 블록으로 바꿔 무늬가 남고, CBC는 앞 블록을 섞어 흩뜨립니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 대칭 암호와 운용 모드" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-블록-암호">이론 1교시 · 블록 암호</h2>
 <p><strong>대칭 암호</strong>는 암호화와 복호화에 같은 키를 쓴다. <strong>블록 암호</strong>는 고정 길이 블록을 같은 길이의 블록으로 바꾸는 함수 E(K, ·) 로, 키 하나를 정하면 블록 값 전체에 대한 <strong>치환</strong>(일대일 대응)이 된다. 그래서 역함수 D(K, ·) 가 있다. 좋은 블록 암호는 키를 모르는 사람에게 무작위로 고른 치환과 구별되지 않아야 한다.</p>
 <p>AES는 블록이 128비트이고 키는 128, 192, 256비트 가운데 하나다. 내부에서는 바이트 치환, 행 이동, 열 섞기, 라운드 키 더하기를 여러 라운드 되풀이해 2주차에서 본 통계적 흔적을 없앤다. 치환(혼돈)과 자리 섞기(확산)를 번갈아 쌓는 구조다.</p>
 <p>실습의 장난감 암호는 16비트 블록의 치환표를 키로 섞어 만든다. 블록 값이 65,536가지뿐이어서 표를 통째로 들고 있을 수 있다. 실제 암호는 2^128 가지 값의 표를 만들 수 없으므로 라운드 연산으로 계산한다. 실습의 암호는 모드의 성질을 보기 위한 것이며 안전하지 않다.</p>
-<h2>이론 2교시 · 운용 모드</h2>
+<h2 id="이론-2교시-운용-모드">이론 2교시 · 운용 모드</h2>
 <p>블록보다 긴 메시지는 <strong>운용 모드</strong>로 처리한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -53,14 +103,33 @@
 </table></div>
 <p>ECB는 블록마다 따로 암호화하므로 어느 블록들이 서로 같은지가 그대로 보인다. 같은 색이 넓게 깔린 그림이나 반복되는 레코드에서는 윤곽이 남는다. CBC는 평문 블록에 앞 암호 블록을 XOR 한 뒤 암호화하므로 같은 평문 블록도 위치마다 다른 암호 블록이 된다. 복호화는 P_i = D(C_i) ⊕ C_{i−1} 이다. IV는 비밀일 필요는 없지만 메시지마다 새로 무작위로 뽑는다. 같은 키와 IV로 같은 평문을 암호화하면 같은 암호문이 나와 "같은 메시지"라는 사실이 드러난다. CTR에서 논스를 재사용하면 두 암호문의 XOR이 두 평문의 XOR이 되어 더 심각하다.</p>
 <p>암호화는 기밀성만 준다. CBC 암호문의 한 비트를 바꾸면 그 블록은 망가지지만 다음 블록의 같은 자리 비트가 정확히 뒤집힌다. 변조를 막으려면 메시지 인증이 필요하다(5주차). 지금은 암호화와 인증을 함께 하는 인증 암호화(AES-GCM 등)를 쓰는 것이 표준이다. 블록 크기에 맞추는 패딩 규칙도 실제 구현에는 필요하지만 실습에서는 블록 경계에 맞는 자료만 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>32×10 비트맵을 16비트 블록 20개로 자른다. 블록 값은 <code>0000</code>, <code>0ff0</code>, <code>ffff</code> 세 종류뿐이다.</li>
 <li>키 2024의 장난감 암호에서 E(<code>0000</code>)=<code>28f0</code>, E(<code>0ff0</code>)=<code>e814</code>, E(<code>ffff</code>)=<code>f0af</code> 이다. ECB 암호문도 블록이 세 종류이고, 어느 줄이 서로 같은지(위아래 여백과 가운데 띠)가 그대로 보인다.</li>
 <li>CBC(IV=<code>5a5a</code>)에서는 첫 블록이 E(<code>0000</code> ⊕ <code>5a5a</code>) 이고 그 결과가 다음 블록에 섞여, 20개 블록이 모두 다르다.</li>
 <li>같은 IV로 다시 암호화하면 암호문이 같고, IV를 한 비트 바꾸면 달라진다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-블록-암호">이론 1교시 · 블록 암호</a></li><li><a href="#이론-2교시-운용-모드">이론 2교시 · 운용 모드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="고전 암호와 빈도 분석">← 2주차</a><a href="../week04/session1_theory.html" title="해시 함수">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

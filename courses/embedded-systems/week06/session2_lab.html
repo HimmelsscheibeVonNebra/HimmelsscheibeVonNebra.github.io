@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 클록, 타이머, PWM · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>클록, 타이머, PWM</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="GPIO 입력과 디바운싱">← 5주차</a><a href="../week07/session2_lab.html" title="인터럽트, 벡터 테이블, NVIC">7주차 →</a></nav>
+    </div>
+    <h1>클록, 타이머, PWM</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차: 타이머 분주기(PSC)와 자동 재적재 값(ARR) 계산, PWM 듀티와 비교 값(CCR)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">46줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차: 타이머 분주기(PSC)와 자동 재적재 값(ARR) 계산, PWM 듀티와 비교 값(CCR)</span>
+<span class="ln">F_CLK = 48_000_000         # 타이머에 들어오는 클록 (Hz)</span>
+<span class="ln">COUNTER_BITS = 16          # 16비트 카운터: ARR 은 0 ~ 65535</span>
+<span class="ln">TARGETS = [1000, 50, 1]    # 만들고 싶은 주파수 (Hz)</span>
+<span class="ln">DUTY = 0.25                # PWM 듀티</span>
+<span class="ln">SERVO_PULSE_MS = 1.5       # 50 Hz 서보의 중립 펄스 폭</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def timer_setup(f_target):</span>
+<span class="ln">    """주기 = (PSC + 1) * (ARR + 1) / F_CLK.  ARR 이 16비트에 들어가는 가장 작은 PSC 를 고른다."""</span>
+<span class="ln">    counts = F_CLK / f_target                       # 한 주기에 필요한 클록 수</span>
+<span class="ln">    div = -(-int(counts) // (1 &lt;&lt; COUNTER_BITS))    # 올림 나눗셈</span>
+<span class="ln">    div = max(div, 1)</span>
+<span class="ln">    arr = round(counts / div) - 1</span>
+<span class="ln">    actual = F_CLK / (div * (arr + 1))</span>
+<span class="ln">    return div - 1, arr, actual</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def waveform(arr, ccr, periods=2):</span>
+<span class="ln">    """업카운터가 0 ~ ARR 을 세는 동안 CNT &lt; CCR 이면 출력이 높다 (PWM 모드 1)."""</span>
+<span class="ln">    return "".join("H" if cnt &lt; ccr else "L" for _ in range(periods) for cnt in range(arr + 1))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("목표(Hz)   PSC    ARR    실제(Hz)        오차(ppm)   분해능(단계)")</span>
+<span class="ln">setup = {}</span>
+<span class="ln">for f in TARGETS:</span>
+<span class="ln">    psc, arr, actual = timer_setup(f)</span>
+<span class="ln">    setup[f] = (psc, arr)</span>
+<span class="ln">    ppm = (actual - f) / f * 1e6</span>
+<span class="ln">    print(f"{f:&gt;7} {psc:&gt;6} {arr:&gt;6}   {actual:&gt;12.6f} {ppm:&gt;10.2f} {arr + 1:&gt;10}")</span>
+<span class="ln"> </span>
+<span class="ln">psc, arr = setup[1000]</span>
+<span class="ln">ccr = round(DUTY * (arr + 1))</span>
+<span class="ln">print(f"1 kHz PWM, 듀티 {DUTY:.0%}: CCR = {ccr}  (높은 구간 {ccr / F_CLK * (psc + 1) * 1e6:.1f} us)")</span>
+<span class="ln">psc50, arr50 = setup[50]</span>
+<span class="ln">tick_us = (psc50 + 1) / F_CLK * 1e6</span>
+<span class="ln">ccr50 = round(SERVO_PULSE_MS * 1000 / tick_us)</span>
+<span class="ln">print(f"50 Hz 서보: 카운터 한 칸 = {tick_us:.4f} us, 펄스 {SERVO_PULSE_MS} ms 는 CCR = {ccr50}")</span>
+<span class="ln">small = waveform(arr=9, ccr=3)</span>
+<span class="ln">print("ARR = 9, CCR = 3 인 PWM 두 주기:", small, f" 듀티 {small.count('H') / len(small):.0%}")</span>
+<span class="ln">print("ARR = 9 에서 낼 수 있는 듀티는 10 % 간격뿐이다.  분해능 = ARR + 1 단계")</span>
+<span class="ln"> </span>
+<span class="ln">assert setup[1000] == (0, 47999) and setup[50] == (14, 63999) and setup[1] == (732, 65483)</span>
+<span class="ln">assert ccr == 12000 and ccr50 == 4800 and abs(tick_us - 0.3125) &lt; 1e-9</span>
+<span class="ln">assert small == "HHHLLLLLLL" * 2</span>
+<span class="ln">print("PASS 1 kHz 는 PSC 0 / ARR 47999 / CCR 12000, 50 Hz 는 PSC 14 / ARR 63999, 1 Hz 는 PSC 732 / ARR 65483")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">목표(Hz)   PSC    ARR    실제(Hz)        오차(ppm)   분해능(단계)
+   1000      0  47999    1000.000000       0.00      48000
+     50     14  63999      50.000000       0.00      64000
+      1    732  65483       1.000005       4.75      65484
+1 kHz PWM, 듀티 25%: CCR = 12000  (높은 구간 250.0 us)
+50 Hz 서보: 카운터 한 칸 = 0.3125 us, 펄스 1.5 ms 는 CCR = 4800
+ARR = 9, CCR = 3 인 PWM 두 주기: HHHLLLLLLLHHHLLLLLLL  듀티 30%
+ARR = 9 에서 낼 수 있는 듀티는 10 % 간격뿐이다.  분해능 = ARR + 1 단계
+PASS 1 kHz 는 PSC 0 / ARR 47999 / CCR 12000, 50 Hz 는 PSC 14 / ARR 63999, 1 Hz 는 PSC 732 / ARR 65483</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>48 MHz 클록으로 1 kHz, 50 Hz, 1 Hz 를 만들 때 한 주기에 필요한 클록 수를 구하고, 16비트 카운터에 들어가는 가장 작은 PSC 와 그때의 ARR 을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조하고, ARR = 9, CCR = 3 인 작은 PWM 의 파형을 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>F_CLK</code> 를 72 MHz 로 바꿔 세 주파수의 PSC, ARR, 오차를 기록하고, 1 kHz 듀티 25 % 의 CCR 을 구한다.</li>
+<li><code>COUNTER_BITS</code> 를 8 로 바꿔 8비트 타이머의 설정을 구한다. 1 kHz 의 오차와 PWM 분해능이 16비트일 때와 어떻게 달라지는지 쓴다.</li>
+<li><code>TARGETS</code> 에 20000 을 추가해 20 kHz PWM 의 분해능을 구하고, 듀티를 0.1 % 간격으로 조절해야 하는 요구를 만족하는지 판단한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행의 설정은 1 kHz 가 PSC 0 / ARR 47999, 50 Hz 가 PSC 14 / ARR 63999, 1 Hz 가 PSC 732 / ARR 65483(오차 4.75 ppm)이다. 72 MHz 에서는 1 kHz 가 PSC 1 / ARR 35999 로 오차가 없고 듀티 25 % 의 CCR 은 9000 이다. 50 Hz 는 PSC 21 / ARR 65454 로 −6.94 ppm, 1 Hz 는 PSC 1098 / ARR 65513 으로 1.58 ppm 의 오차가 난다. 8비트 타이머에서는 1 kHz 가 PSC 187 / ARR 254 가 되어 오차가 1251.56 ppm 으로 커지고 분해능은 255 단계다. 듀티 25 % 의 CCR 은 64 로, 실제 듀티는 64/255 = 25.1 % 다. 20 kHz PWM 은 PSC 0 / ARR 2399 로 2400 단계이므로 한 단계가 약 0.042 % 여서 0.1 % 간격 요구를 만족한다. 주파수, 분해능, 클록은 서로 묶여 있어서 둘을 정하면 나머지 하나가 따라 정해진다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1·2의 설정 표와 과제 3의 판단 근거를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="GPIO 입력과 디바운싱">← 5주차</a><a href="../week07/session2_lab.html" title="인터럽트, 벡터 테이블, NVIC">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,41 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 · 운영체제의 역할과 시스템 콜 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 운영체제의 역할과 시스템 콜 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>1주차 · 운영체제의 역할과 시스템 콜</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 운영체제의 역할, 이중 모드, 인터럽트·예외·트랩, 시스템 콜</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="사용자 프로그램 — write(1, &quot;hi\n&quot;, 3) · 트랩 — 번호로 시스템 콜 표 조회 · 커널 — 처리 후 반환값 3"><figcaption>사용자 프로그램은 번호와 인자를 넘기고, 커널이 대신 일을 한 뒤 값을 돌려줍니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>운영체제가 제공하는 추상화와 보호를 프로세스·주소 공간·파일의 예로 설명한다.</li>
-<li>사용자 모드와 커널 모드의 차이, 인터럽트·예외·트랩의 차이를 구분한다.</li>
-<li>시스템 콜 한 번이 처리되는 경로를 따라가며 모드 전환 횟수를 센다.</li>
-</ul>
-<h2>이론 1교시 · 운영체제가 하는 일</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스와 상태 전이">2주차 →</a></nav>
+    </div>
+    <h1>운영체제의 역할과 시스템 콜</h1>
+    <div class="lead"><p><strong>범위</strong> — 운영체제의 역할, 이중 모드, 인터럽트·예외·트랩, 시스템 콜</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>운영체제가 제공하는 추상화와 보호를 프로세스·주소 공간·파일의 예로 설명한다.</li>
+        <li>사용자 모드와 커널 모드의 차이, 인터럽트·예외·트랩의 차이를 구분한다.</li>
+        <li>시스템 콜 한 번이 처리되는 경로를 따라가며 모드 전환 횟수를 센다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="사용자 프로그램 — write(1, &quot;hi\n&quot;, 3) → 트랩 — 번호로 시스템 콜 표 조회 → 커널 — 처리 후 반환값 3" loading="lazy">
+      <figcaption>사용자 프로그램은 번호와 인자를 넘기고, 커널이 대신 일을 한 뒤 값을 돌려줍니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 운영체제의 역할과 시스템 콜" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-운영체제가-하는-일">이론 1교시 · 운영체제가 하는 일</h2>
 <p>운영체제는 하드웨어와 응용 프로그램 사이에서 세 가지 일을 한다. 첫째, 하드웨어를 쓰기 쉬운 <strong>추상화</strong>로 바꾼다. CPU 는 프로세스로, 물리 메모리는 주소 공간으로, 디스크 블록은 파일로 보인다. 둘째, 여러 프로그램이 CPU·메모리·장치를 나눠 쓰도록 <strong>자원을 관리</strong>한다. 셋째, 한 프로그램의 오류나 악의가 다른 프로그램과 커널을 망가뜨리지 못하게 <strong>보호</strong>한다.</p>
 <p>보호의 바탕은 CPU 의 이중 모드다. <strong>커널 모드</strong>에서는 모든 명령을 실행할 수 있고, <strong>사용자 모드</strong>에서는 입출력, 인터럽트 금지, 주소 변환 표 교체 같은 특권 명령을 실행할 수 없다. 사용자 모드에서 특권 명령을 실행하면 CPU 가 예외를 일으켜 커널로 넘어가고, 커널은 보통 그 프로세스를 종료시킨다.</p>
 <p>커널로 들어가는 길은 세 가지다. <strong>인터럽트</strong>는 타이머나 장치가 보내는 비동기 신호다. <strong>예외</strong>는 0으로 나누기, 잘못된 주소 접근처럼 실행 중인 명령이 일으키는 동기 사건이다. <strong>트랩</strong>은 프로그램이 커널에 일을 부탁하려고 일부러 실행하는 명령이다. 세 경우 모두 CPU 가 현재 실행 위치를 저장하고, 커널이 부팅 때 등록해 둔 처리기 주소로 뛴다. 프로그램은 뛰어갈 주소를 직접 고를 수 없다.</p>
-<h2>이론 2교시 · 시스템 콜의 경로</h2>
+<h2 id="이론-2교시-시스템-콜의-경로">이론 2교시 · 시스템 콜의 경로</h2>
 <p>시스템 콜은 사용자 프로그램이 커널의 서비스를 요청하는 유일한 공식 통로다. C 프로그램은 보통 라이브러리의 래퍼 함수를 부른다.</p>
 <pre><code class="language-c">ssize_t n = write(1, &quot;hi\n&quot;, 3);   /* 표준 출력에 3바이트 */
 </code></pre>
 <p>래퍼는 시스템 콜 번호와 인자를 약속된 레지스터에 넣고 트랩 명령을 실행한다. CPU 가 커널 모드로 바뀌고, 커널은 번호로 <strong>시스템 콜 표</strong>를 찾아 해당 함수를 부른다. 인자가 가리키는 주소가 그 프로세스의 것인지도 커널이 검사한다. 일이 끝나면 반환값을 레지스터에 넣고 사용자 모드로 돌아온다. 그래서 시스템 콜 한 번에는 모드 전환이 두 번(진입과 복귀) 든다. 표에 없는 번호를 요청하면 커널은 일을 하지 않고 오류를 돌려준다. Linux 에서는 이 오류가 <code>ENOSYS</code> 이다.</p>
 <p>실습 모형은 이 경로에서 "번호 → 표 → 처리기 → 반환값"과 모드 전환만 남긴 것이다. 실제 커널은 진입할 때 레지스터를 커널 스택에 저장하고 복귀할 때 복원하며, 복귀 직전에 스케줄링과 시그널 처리도 한다. 실제 커널에서 이 경로를 읽고 싶으면 Linux 0.11 소스 분석의 "인터럽트·예외·시스템 콜" 회차를, 사용자 프로그램 쪽에서 시스템 콜을 관찰하려면 시스템 프로그래밍의 앞부분을 본다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>시스템 콜 표가 <code>{1: write, 2: getpid}</code> 일 때 <code>write("hi\n")</code> 의 반환값은 쓴 바이트 수 3이다. <code>getpid</code> 는 모형에서 정한 프로세스 번호 7을 돌려준다.</li>
 <li>표에 없는 99번을 요청하면 반환값은 <code>-ENOSYS</code> 다. 모형은 x86 Linux 의 값 38을 써서 −38을 돌려준다. 프로세스는 죽지 않고 다음 명령으로 넘어간다.</li>
 <li>시스템 콜 3회는 모드 전환 6회다. 그 뒤 사용자 모드에서 특권 명령 <code>hlt</code> 를 실행하면 보호 예외로 커널에 한 번 더 들어가고 돌아오지 않는다. 모두 7회이고, 프로그램은 <code>pc = 4</code> 에서 끝나 마지막 계산은 실행되지 않는다.</li>
 </ol>
-<p><a href="../">강의계획서</a> · <a href="../week02/session1_theory.html">2주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-운영체제가-하는-일">이론 1교시 · 운영체제가 하는 일</a></li><li><a href="#이론-2교시-시스템-콜의-경로">이론 2교시 · 시스템 콜의 경로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스와 상태 전이">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

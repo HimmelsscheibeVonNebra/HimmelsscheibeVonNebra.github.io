@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 트랜잭션과 동시성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 트랜잭션과 동시성 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 트랜잭션과 동시성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 『데이터 중심 애플리케이션 설계』 트랜잭션 장. 『아키텍처 패턴』 6장 (작업 단위). MySQL 공식 문서</p>
-<p>이번 주에 푸는 문제: 좌석 하나에 두 사람이 동시에 예매 버튼을 누르면 무슨 일이 일어나는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="두 요청 — 확인(read) 뒤 기록(write) · 실행 순서 — 6가지 중 4가지에서 충돌 · 대책 — 행 잠금 · 유일 제약 · 버전"><figcaption>좌석 확인과 예매 기록 사이에 다른 요청이 끼어들면 중복 예매가 생기고, 락이나 제약 조건이 이를 막습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>트랜잭션의 커밋과 롤백으로 여러 쓰기를 하나로 묶고, 중간에 실패했을 때의 DB 상태를 설명한다.</li>
-<li>두 요청의 실행 순서를 나열해 경쟁 조건이 생기는 순서를 찾는다.</li>
-<li>비관적 락, 낙관적 락, 유일 제약, 멱등 키가 각각 무엇을 막는지 구분한다.</li>
-</ul>
-<h2>이론 1교시 · 트랜잭션과 격리 수준</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>트랜잭션과 동시성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="테스트">← 9주차</a><a href="../week11/session1_theory.html" title="성능: 인덱스, 페이지네이션, 캐시">11주차 →</a></nav>
+    </div>
+    <h1>트랜잭션과 동시성</h1>
+    <div class="lead"><p><strong>범위</strong> — 『데이터 중심 애플리케이션 설계』 트랜잭션 장. 『아키텍처 패턴』 6장 (작업 단위). MySQL 공식 문서</p><p>이번 주에 푸는 문제: 좌석 하나에 두 사람이 동시에 예매 버튼을 누르면 무슨 일이 일어나는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>트랜잭션의 커밋과 롤백으로 여러 쓰기를 하나로 묶고, 중간에 실패했을 때의 DB 상태를 설명한다.</li>
+        <li>두 요청의 실행 순서를 나열해 경쟁 조건이 생기는 순서를 찾는다.</li>
+        <li>비관적 락, 낙관적 락, 유일 제약, 멱등 키가 각각 무엇을 막는지 구분한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="두 요청 — 확인(read) 뒤 기록(write) → 실행 순서 — 6가지 중 4가지에서 충돌 → 대책 — 행 잠금 · 유일 제약 · 버전" loading="lazy">
+      <figcaption>좌석 확인과 예매 기록 사이에 다른 요청이 끼어들면 중복 예매가 생기고, 락이나 제약 조건이 이를 막습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 트랜잭션과 동시성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-트랜잭션과-격리-수준">이론 1교시 · 트랜잭션과 격리 수준</h2>
 <p>예매는 "좌석 상태 변경"과 "예매 기록 추가" 두 번의 쓰기다. 첫 번째만 되고 서버가 죽으면 좌석은 팔렸는데 예매한 사람이 없는 상태가 남는다. 트랜잭션은 여러 쓰기를 하나로 묶어 전부 반영하거나(커밋) 전부 취소한다(롤백). ACID는 트랜잭션이 보장하는 성질을 가리킨다. 원자성(전부 아니면 전무), 일관성(제약 조건이 깨지지 않음), 격리성(동시에 실행되는 트랜잭션이 서로 간섭하지 않음), 지속성(커밋된 것은 남음)이다.</p>
 <pre><code class="language-python">try:
     seat.status = &quot;reserved&quot;
@@ -68,7 +117,7 @@ except Exception:
 </tbody>
 </table></div>
 <p>MySQL InnoDB의 기본값은 REPEATABLE READ다. 실제로 무엇을 막는지는 DB 구현마다 표준과 조금씩 다르므로, 쓰는 DB의 문서를 확인하고 터미널 두 개로 직접 실험해 본다.</p>
-<h2>이론 2교시 · 경쟁 조건과 락, 멱등성</h2>
+<h2 id="이론-2교시-경쟁-조건과-락-멱등성">이론 2교시 · 경쟁 조건과 락, 멱등성</h2>
 <p>예매 코드는 "좌석이 비었는지 읽고(read), 비었으면 기록한다(write)"다. 두 요청 A와 B가 모두 읽은 다음에 쓰면, 둘 다 "비었다"고 보았으므로 둘 다 기록한다. 읽기와 쓰기 사이에 다른 요청이 끼어들 수 있어서 생기는 문제이며(경쟁 조건), 격리 수준을 높이지 않는 한 트랜잭션으로 묶는 것만으로는 막히지 않는다. 막는 방법은 세 가지다.</p>
 <ul>
 <li><strong>비관적 락</strong>: 읽을 때 행을 잠근다. <code>SELECT ... FOR UPDATE</code> (SQLAlchemy에서는 <code>select(Seat).where(Seat.id == seat_id).with_for_update()</code>). 다른 트랜잭션은 같은 행을 잠그려는 순간 앞 트랜잭션이 끝날 때까지 기다린다.</li>
@@ -77,7 +126,7 @@ except Exception:
 </ul>
 <p>네트워크가 끊겨 응답을 못 받은 클라이언트는 같은 요청을 다시 보낸다. 사용자가 버튼을 두 번 누르기도 한다. POST는 멱등이 아니므로(3주차) 그대로 두면 예매가 두 건 생긴다. 클라이언트가 요청마다 고유한 멱등 키를 헤더(예: <code>Idempotency-Key</code>)로 보내고, 서버가 키와 처리 결과를 저장해 두었다가 같은 키가 다시 오면 저장한 응답을 그대로 돌려주면 결과는 한 번이다.</p>
 <p>lab.py는 스레드 없이, 두 요청의 단계(read, write)를 섞는 순서를 모두 나열해 하나씩 실행하는 모형이다. 실제 동시 실행에서는 어떤 순서가 될지 알 수 없지만, 가능한 순서를 전부 확인하면 "운이 좋아서 통과"와 "항상 옳음"을 구분할 수 있다. 락 대기는 대기 목록에 넣었다가 락이 풀릴 때 이어서 실행하는 것으로 흉내 낸다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>좌석 상태를 <code>reserved</code> 로 바꾼 직후 오류가 나면 롤백으로 좌석은 <code>available</code>, 예매 기록은 0건으로 돌아간다. 다시 정상 실행하면 좌석 <code>reserved</code>, 기록 1건이다.</li>
 <li>A와 B가 각각 read → write를 한다. 각자의 순서를 지키며 네 단계를 섞는 방법은 4개 자리 중 A의 자리 2개를 고르는 6가지다.</li>
@@ -85,7 +134,26 @@ except Exception:
 <li>행 잠금, 유일 제약, 버전 컬럼 가운데 어느 것을 쓰든 6가지 모두에서 기록은 1건이고 응답은 201 하나, 409 하나다. 다만 순서 AR BR BW AW에서 행 잠금은 먼저 읽은 A가, 유일 제약과 버전 컬럼은 먼저 쓴 B가 성공한다.</li>
 <li>같은 멱등 키 <code>key-123</code> 으로 두 번 요청하면 두 응답이 모두 201과 <code>reservation_id</code> 1로 같고 기록은 1건이다.</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-트랜잭션과-격리-수준">이론 1교시 · 트랜잭션과 격리 수준</a></li><li><a href="#이론-2교시-경쟁-조건과-락-멱등성">이론 2교시 · 경쟁 조건과 락, 멱등성</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="테스트">← 9주차</a><a href="../week11/session1_theory.html" title="성능: 인덱스, 페이지네이션, 캐시">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

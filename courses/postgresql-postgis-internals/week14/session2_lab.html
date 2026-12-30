@@ -1,46 +1,229 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 공간 인덱스 — GiST·SP-GiST·BRIN · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 공간 인덱스 — GiST·SP-GiST·BRIN · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 공간 인덱스 — GiST·SP-GiST·BRIN</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="공간 연산 — GEOS 연동과 측정 함수">← 13주차</a><a href="../week15/session2_lab.html" title="좌표계·래스터·플래너 지원 함수">15주차 →</a></nav>
+    </div>
+    <h1>공간 인덱스 — GiST·SP-GiST·BRIN</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차: GiST 위의 R-트리 — penalty 로 내려갈 가지를 고르고, picksplit 으로 나누고, 상자 겹침으로 가지를 친다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">76줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차: GiST 위의 R-트리 — penalty 로 내려갈 가지를 고르고, picksplit 으로 나누고, 상자 겹침으로 가지를 친다</span>
+<span class="ln">MAX_ENTRIES = 4</span>
+<span class="ln">BOXES = {  # 이름: (xmin, ymin, xmax, ymax)</span>
+<span class="ln">    "a": (1, 1, 2, 2), "b": (8, 8, 9, 9), "c": (2, 3, 3, 4), "d": (7, 6, 8, 7), "e": (1, 4, 2, 5),</span>
+<span class="ln">    "f": (9, 6, 10, 7), "g": (3, 1, 4, 2), "h": (6, 8, 7, 9), "i": (4, 4, 5, 5), "j": (8, 1, 9, 2),</span>
+<span class="ln">    "k": (9, 3, 10, 4), "l": (2, 7, 3, 8), "m": (5, 1, 6, 2), "n": (6, 3, 7, 4)}</span>
+<span class="ln">QUERY = (6.5, 5.5, 9.5, 8.5)</span>
+<span class="ln"> </span>
+<span class="ln">union = lambda a, b: (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))</span>
+<span class="ln">area = lambda b: (b[2] - b[0]) * (b[3] - b[1])</span>
+<span class="ln">overlaps = lambda a, b: a[0] &lt;= b[2] and b[0] &lt;= a[2] and a[1] &lt;= b[3] and b[1] &lt;= a[3]</span>
+<span class="ln">penalty = lambda orig, new: area(union(orig, new)) - area(orig)   # 새 항목을 넣으면 상자가 얼마나 넓어지는가</span>
+<span class="ln"> </span>
+<span class="ln">class Node:</span>
+<span class="ln">    def __init__(self, leaf, entries):</span>
+<span class="ln">        self.leaf, self.entries = leaf, entries            # 항목: (상자, 이름 또는 자식 노드)</span>
+<span class="ln">    def box(self):</span>
+<span class="ln">        b = self.entries[0][0]</span>
+<span class="ln">        for e in self.entries[1:]:</span>
+<span class="ln">            b = union(b, e[0])</span>
+<span class="ln">        return b                                           # 자식 상자를 모두 덮는 가장 작은 상자</span>
+<span class="ln"> </span>
+<span class="ln">def picksplit(node):                   # 단순화: 더 길게 퍼진 축의 중심 좌표로 정렬해 반으로 나눈다</span>
+<span class="ln">    b = node.box()</span>
+<span class="ln">    axis = 0 if b[2] - b[0] &gt;= b[3] - b[1] else 1</span>
+<span class="ln">    ordered = sorted(node.entries, key=lambda e: e[0][axis] + e[0][axis + 2])</span>
+<span class="ln">    half = len(ordered) // 2</span>
+<span class="ln">    node.entries = ordered[:half]</span>
+<span class="ln">    return Node(node.leaf, ordered[half:])</span>
+<span class="ln"> </span>
+<span class="ln">def insert(node, box, name):           # 분할되면 새 형제 노드를 돌려준다</span>
+<span class="ln">    if node.leaf:</span>
+<span class="ln">        node.entries.append((box, name))</span>
+<span class="ln">    else:                              # choose: penalty 가 가장 작은 자식, 같으면 더 작은 상자</span>
+<span class="ln">        i = min(range(len(node.entries)), key=lambda k: (penalty(node.entries[k][0], box), area(node.entries[k][0])))</span>
+<span class="ln">        child = node.entries[i][1]</span>
+<span class="ln">        sibling = insert(child, box, name)</span>
+<span class="ln">        node.entries[i] = (child.box(), child)             # 내려갔던 길의 상자를 넓힌다(union)</span>
+<span class="ln">        if sibling:</span>
+<span class="ln">            node.entries.append((sibling.box(), sibling))</span>
+<span class="ln">    return picksplit(node) if len(node.entries) &gt; MAX_ENTRIES else None</span>
+<span class="ln"> </span>
+<span class="ln">def search(node, q, stats):            # consistent: 상자가 질의와 겹치는 가지만 내려간다</span>
+<span class="ln">    stats["nodes"] += 1</span>
+<span class="ln">    for box, item in node.entries:</span>
+<span class="ln">        if overlaps(box, q):</span>
+<span class="ln">            if node.leaf:</span>
+<span class="ln">                stats["hits"].append(item)</span>
+<span class="ln">            else:</span>
+<span class="ln">                search(item, q, stats)</span>
+<span class="ln">    return stats</span>
+<span class="ln"> </span>
+<span class="ln">root = Node(True, [])</span>
+<span class="ln">for name, box in BOXES.items():</span>
+<span class="ln">    sibling = insert(root, box, name)</span>
+<span class="ln">    if sibling:                        # 루트가 나뉘면 높이가 1 늘어난다</span>
+<span class="ln">        root = Node(False, [(root.box(), root), (sibling.box(), sibling)])</span>
+<span class="ln"> </span>
+<span class="ln">def walk(node, depth=0, out=None):</span>
+<span class="ln">    out = [] if out is None else out</span>
+<span class="ln">    out.append((depth, node))</span>
+<span class="ln">    for _, item in ([] if node.leaf else node.entries):</span>
+<span class="ln">        walk(item, depth + 1, out)</span>
+<span class="ln">    return out</span>
+<span class="ln">nodes = walk(root)</span>
+<span class="ln">for depth, n in nodes:</span>
+<span class="ln">    names = "".join(e[1] for e in n.entries) if n.leaf else f"자식 {len(n.entries)}개"</span>
+<span class="ln">    print(f"{'  ' * depth}{'리프' if n.leaf else '내부'} {n.box()}  {names}")</span>
+<span class="ln">stats = search(root, QUERY, {"nodes": 0, "hits": []})</span>
+<span class="ln">brute = sorted(k for k, b in BOXES.items() if overlaps(b, QUERY))</span>
+<span class="ln">print(f"질의 {QUERY}: 방문 노드 {stats['nodes']}/{len(nodes)} · 후보 {sorted(stats['hits'])}")</span>
+<span class="ln">assert sorted(stats["hits"]) == brute == ["b", "d", "f", "h"]</span>
+<span class="ln">assert stats["nodes"] &lt; len(nodes)</span>
+<span class="ln">assert all(len(n.entries) &lt;= MAX_ENTRIES for _, n in nodes)</span>
+<span class="ln">assert penalty((1, 1, 2, 2), (2, 3, 3, 4)) == 5 and penalty((0, 0, 4, 4), (1, 1, 2, 2)) == 0</span>
+<span class="ln">print(f"PASS 상자 14개 · 노드 {len(nodes)}개 중 {stats['nodes']}개만 방문해 전수 검사와 같은 후보 4개")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">내부 (1, 1, 10, 9)  자식 2개
+  내부 (1, 1, 7, 5)  자식 2개
+    리프 (1, 1, 6, 5)  aegm
+    리프 (2, 3, 7, 4)  cn
+  내부 (2, 1, 10, 9)  자식 3개
+    리프 (2, 4, 7, 9)  ilh
+    리프 (7, 6, 10, 9)  dfb
+    리프 (8, 1, 10, 4)  jk
+질의 (6.5, 5.5, 9.5, 8.5): 방문 노드 4/8 · 후보 ['b', 'd', 'f', 'h']
+PASS 상자 14개 · 노드 8개 중 4개만 방문해 전수 검사와 같은 후보 4개</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>모눈종이에 <code>BOXES</code>의 상자 14개와 <code>QUERY</code>를 그리고 겹치는 상자를 눈으로 찾는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 트리의 모양(들여쓰기가 깊이)과 방문 노드 수, 후보를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>penalty</code>, <code>picksplit</code>, <code>union</code>, <code>search</code> 안의 <code>overlaps</code> 검사가 각각 GiST 지원 함수 penalty, picksplit, union, consistent의 자리다. 틀에 해당하는 <code>insert</code>와 <code>search</code>는 상자가 무엇인지 모르고도 쓸 수 있게 되어 있다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>MAX_ENTRIES</code>를 3으로 바꾸고 노드 수, 같은 질의의 방문 노드 수, 후보를 기록한다.</li>
 <li><code>QUERY</code>를 <code>(0, 0, 10, 10)</code>과 <code>(5.5, 1.5, 5.5, 1.5)</code>(점)로 바꿔 각각 방문 노드 수와 후보를 기록한다. 인덱스가 도움이 되지 않는 질의가 어떤 것인지 적는다.</li>
 <li><code>penalty</code>를 넓이 증가량 대신 둘레(가로 + 세로) 증가량으로 바꾸고, 원래 질의에서 트리 모양과 방문 노드 수가 달라지는지 기록한다. 후보가 여전히 전수 검사와 같은지 확인하고, penalty가 바꾸는 것이 정확성인지 성능인지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>MAX_ENTRIES = 3</code>이면 노드는 10개(루트 1, 내부 3, 리프 6)이고 같은 질의의 방문 노드는 4개, 후보는 그대로 <code>b, d, f, h</code>다. 전체를 덮는 질의는 8개 노드를 모두 방문하고 14개가 모두 후보가 된다. 결과가 테이블의 대부분인 질의에서는 인덱스가 일을 줄여 주지 못하고, 6주차의 비용 모델이 순차 스캔을 고르게 된다. 점 질의는 노드 4개를 방문하고 후보는 <code>m</code> 하나다. 과제 3에서 트리의 모양은 달라질 수 있지만 후보는 항상 전수 검사와 같다. 어느 가지에 넣든 부모의 상자가 자식을 덮는다는 성질은 union이 지키기 때문이다. penalty와 picksplit은 정확성이 아니라 상자들이 얼마나 겹치는지, 곧 성능을 바꾼다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 기록, 과제 3에서 고친 <code>penalty</code>와 트리 출력, 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="공간 연산 — GEOS 연동과 측정 함수">← 13주차</a><a href="../week15/session2_lab.html" title="좌표계·래스터·플래너 지원 함수">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

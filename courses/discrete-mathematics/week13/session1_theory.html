@@ -1,35 +1,107 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 트리·절단과 최소 신장 트리 · 이산수학</title>
-<link rel="stylesheet" href="/courses/course.css">
-<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 트리·절단과 최소 신장 트리 · 이산수학 · 알고리즘을 위한 수학</title>
+  <meta name="description" content="이산수학 · 알고리즘을 위한 수학 — 20주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session2_lab.html">세 단계 실험</a></nav></header>
-<main>
-<h1 id="13주차-트리-절단과-최소-신장-트리">13주차 · 트리·절단과 최소 신장 트리</h1>
-<figure class="concept"><img src="concept.png" width="960" height="244" alt="연결·비순환 → 절단 → 안전한 간선"><figcaption>연결·비순환 → 절단 → 안전한 간선</figcaption></figure>
-<p><strong>교재 범위</strong> — 4장 §4.2 · 247, 253쪽, CLRS Ch 21 응용</p>
-<p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch12.html">후속 알고리즘 강의</a></p>
-<h2 id="학습-목표">학습 목표</h2>
-<ul>
-<li>연결·비순환의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
-<li>절단을 판서 예제에 적용하고 결과를 예측한다.</li>
-<li>안전한 간선의 근거를 반례나 계산 기록으로 설명한다.</li>
-</ul>
-<h2 id="이론-1교시-연결-비순환">이론 1교시 · 연결·비순환</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DM</span><span>이산수학 · 알고리즘을 위한 수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>트리·절단과 최소 신장 트리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>명제·양화사와 알고리즘 명세</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>집합·함수와 표현의 정확성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>동치관계·분할과 서로소 집합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>합·곱의 법칙과 탐색 공간</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>이항계수와 포함배제</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>조건부확률·기댓값과 무작위 분석</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>수열·합과 점근 표기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>점화식·재귀 트리와 분할 정복</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>귀납·강한 귀납과 루프 불변식</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>증명 전략·반례와 경계 조건</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>그래프 모델링·연결성·너비 우선 탐색</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>유향 그래프·DFS와 위상 순서</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>트리·절단과 최소 신장 트리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>가중 경로·완화와 최단 거리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평면성·색칠·오일러 순회</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>이분 그래프·Hall 조건·증가 경로</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>정수론·유클리드 알고리즘과 모듈러 역원</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>생성함수와 합성곱</span></a></li>
+          <li><a href="../week19/session1_theory.html"><span class="toc-num">19</span><span>결정 문제·증명서·다항 시간 환원</span></a></li>
+          <li><a href="../week20/session1_theory.html"><span class="toc-num">20</span><span>종합 프로젝트 · 정점 커버의 정확해와 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="유향 그래프·DFS와 위상 순서">← 12주차</a><a href="../week14/session1_theory.html" title="가중 경로·완화와 최단 거리">14주차 →</a></nav>
+    </div>
+    <h1>트리·절단과 최소 신장 트리</h1>
+    <div class="lead"><p><strong>교재 범위</strong> — 4장 §4.2 · 247, 253쪽, CLRS Ch 21 응용</p><p><strong>Algorithm Lab 연결</strong> — <a href="https://himmelsscheibevonnebra.github.io/algorithm/ch12.html">후속 알고리즘 강의</a></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>연결·비순환의 정의와 가정을 입력·출력 조건으로 명시한다.</li>
+        <li>절단을 판서 예제에 적용하고 결과를 예측한다.</li>
+        <li>안전한 간선의 근거를 반례나 계산 기록으로 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="연결·비순환 → 절단 → 안전한 간선" loading="lazy">
+      
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 트리·절단과 최소 신장 트리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-연결비순환">이론 1교시 · 연결·비순환</h2>
 <p>트리는 연결되고 순환이 없는 무방향 그래프다. 임의 두 정점을 잇는 단순 경로가 유일하며, 정점이 n개인 트리의 간선 수는 n−1이다. 순환에서 간선 하나를 빼도 연결은 유지되지만 트리에서 간선을 빼면 연결이 끊어진다.</p>
 <h2 id="이론-2교시-절단에서-안전한-간선까지">이론 2교시 · 절단에서 안전한 간선까지</h2>
 <p>신장 트리는 원래 그래프의 모든 정점을 포함하는 트리다. 절단은 정점을 두 그룹으로 나눈다. 이미 선택한 간선과 충돌하지 않는 절단에서 최소 가중치 교차 간선은 어떤 최적 확장에 포함할 수 있다. 이를 증명할 때 최소 신장 트리에 교차 간선을 넣고 생긴 순환의 다른 교차 간선을 빼는 교환을 사용한다.</p>
 <h2 id="판서-예제">판서 예제</h2>
 <p>삼각형 AB=1, BC=2, AC=4에서 AB와 BC를 선택하면 비용 3이다. 절단 {A}|{B,C}에서는 AB가 가장 가볍다. 동일 가중치가 있으면 여러 최소 신장 트리가 가능하다.</p>
-<h2 id="증명-서술-과제">증명·서술 과제</h2>
+<h2 id="증명서술-과제">증명·서술 과제</h2>
 <p>최소 신장 트리와 특정 시작점의 최단 경로 트리가 다를 수 있음을 작은 그래프로 보이라. 최적화하는 목적함수를 두 문장으로 구분하라.</p>
 <p>답안에는 가정과 결론을 먼저 쓰고, 계산 예와 일반 논증을 구분한다.</p>
-<p><a href="session2_lab.html">세 단계 실험</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 4개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a> · <a href="experiment-01.py" download>experiment-01.py</a> · <a href="experiment-02.py" download>experiment-02.py</a> · <a href="experiment-03.py" download>experiment-03.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-연결비순환">이론 1교시 · 연결·비순환</a></li><li><a href="#이론-2교시-절단에서-안전한-간선까지">이론 2교시 · 절단에서 안전한 간선까지</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#증명서술-과제">증명·서술 과제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="유향 그래프·DFS와 위상 순서">← 12주차</a><a href="../week14/session1_theory.html" title="가중 경로·완화와 최단 거리">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    이산수학 · 알고리즘을 위한 수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

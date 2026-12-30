@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 인터페이스와 타입 설계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 인터페이스와 타입 설계 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 인터페이스와 타입 설계</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 8~9장, 7.11, 21.4~21.5 · <em>Core Java</em> 14판 I권 6.1, 6.3, 5.8~5.9 · <em>Effective Java</em> 3판 아이템 20, 64</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="정책 — 10% 할인 andThen 500원 · 합성 — 10000 → 9000 → 8500 · 호출부 — policy.apply(price) 그대로"><figcaption>인터페이스 뒤에 구현을 숨기면 정책을 바꾸거나 이어 붙여도 호출하는 코드는 바뀌지 않습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>인터페이스로 계약을 정의하고, 구현을 바꿔도 호출부가 그대로인 구조를 만든다.</li>
-<li><code>default</code> 메서드가 겹칠 때 어느 구현이 선택되는지 규칙으로 판정한다.</li>
-<li><code>sealed</code> 타입과 <code>switch</code> 패턴으로 경우를 빠짐없이 처리한다.</li>
-</ul>
-<h2>이론 1교시 · 인터페이스와 default 메서드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>인터페이스와 타입 설계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간고사">← 8주차</a><a href="../week10/session1_theory.html" title="예외 처리와 테스트">10주차 →</a></nav>
+    </div>
+    <h1>인터페이스와 타입 설계</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 8~9장, 7.11, 21.4~21.5 · <em>Core Java</em> 14판 I권 6.1, 6.3, 5.8~5.9 · <em>Effective Java</em> 3판 아이템 20, 64</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>인터페이스로 계약을 정의하고, 구현을 바꿔도 호출부가 그대로인 구조를 만든다.</li>
+        <li><code>default</code> 메서드가 겹칠 때 어느 구현이 선택되는지 규칙으로 판정한다.</li>
+        <li><code>sealed</code> 타입과 <code>switch</code> 패턴으로 경우를 빠짐없이 처리한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="정책 — 10% 할인 andThen 500원 → 합성 — 10000 → 9000 → 8500 → 호출부 — policy.apply(price) 그대로" loading="lazy">
+      <figcaption>인터페이스 뒤에 구현을 숨기면 정책을 바꾸거나 이어 붙여도 호출하는 코드는 바뀌지 않습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 인터페이스와 타입 설계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-인터페이스와-default-메서드">이론 1교시 · 인터페이스와 default 메서드</h2>
 <p><strong>인터페이스</strong>는 "무엇을 할 수 있는가"만 정한 타입이다. 클래스는 하나만 상속할 수 있지만 인터페이스는 여러 개를 <code>implements</code> 할 수 있다. 추상 클래스(7주)는 필드와 생성자를 가지고 공통 구현을 물려주는 데 쓰고, 인터페이스는 서로 관계없는 클래스에 같은 능력을 부여하는 데 쓴다. 변수와 매개변수는 가능한 한 인터페이스 타입으로 선언한다.</p>
 <p>인터페이스에는 본문이 있는 <code>default</code> 메서드, <code>static</code> 메서드, <code>private</code> 도우미 메서드도 둘 수 있다. 여러 곳에서 같은 <code>default</code> 메서드가 들어오면 다음 순서로 정해진다. (1) 클래스나 그 상위 클래스에 있는 메서드가 인터페이스의 <code>default</code>보다 먼저다. (2) 인터페이스끼리는 더 구체적인 쪽, 곧 하위 인터페이스의 것이 선택된다. (3) 그래도 하나로 정해지지 않으면 컴파일 오류이며, 클래스가 직접 재정의해야 한다. 재정의하면서 한쪽을 고르려면 <code>Printable.super.label()</code>처럼 쓴다.</p>
 <pre><code class="language-java">interface DiscountPolicy {
@@ -30,7 +80,7 @@
 }
 </code></pre>
 <p><code>Comparable&lt;T&gt;</code>는 객체가 스스로 순서를 정하는 인터페이스다. <code>compareTo</code>는 자신이 앞이면 음수, 같으면 0, 뒤면 양수를 돌려준다. 다른 기준으로 정렬할 때는 <code>Comparator</code>를 따로 넘긴다(<code>Arrays.sort(arr, Comparator.comparing(Student::name))</code>). 정렬 메서드는 인터페이스만 알고, 비교 방법은 밖에서 끼운다. 이렇게 바뀌는 부분을 인터페이스 뒤로 보내는 구조가 <strong>전략 패턴</strong>이다.</p>
-<h2>이론 2교시 · 봉인된 타입, 패턴 매칭, 람다</h2>
+<h2 id="이론-2교시-봉인된-타입-패턴-매칭-람다">이론 2교시 · 봉인된 타입, 패턴 매칭, 람다</h2>
 <p><code>sealed interface Member permits StudentMember, Faculty, Guest</code>는 구현할 수 있는 타입을 세 개로 닫는다. 타입의 종류가 닫혀 있으면 <code>switch</code>가 모든 경우를 다루는지 컴파일러가 검사할 수 있다. <code>default</code> 없이 쓴 <code>switch</code>에서 한 종류를 빠뜨리거나 나중에 종류를 추가하면 컴파일 오류가 난다. <code>case</code>에는 타입 패턴이나 레코드 분해 패턴을 쓰고, 쓰지 않는 변수는 <code>_</code>로 적는다(Java 22부터).</p>
 <pre><code class="language-java">static double area(Shape s) {
     return switch (s) {
@@ -41,14 +91,33 @@
 }
 </code></pre>
 <p>7주의 상속 방식은 새 도형을 추가하기 쉽고, 이 방식은 새 연산을 추가하기 쉽다. 추상 메서드가 하나뿐인 인터페이스를 <strong>함수형 인터페이스</strong>라 하며, 익명 클래스 대신 람다(<code>price -&gt; price * 90 / 100</code>)로 구현할 수 있다. 람다는 13주에 자세히 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>Printable</code>, <code>Loanable</code>, <code>Renewable extends Loanable</code>이 모두 <code>default String label()</code>을 가지고, 클래스 <code>Item</code>도 <code>label()</code>을 가진다고 하자. <code>A implements Printable</code>은 <code>Printable</code>의 것, <code>B implements Loanable, Renewable</code>은 더 구체적인 <code>Renewable</code>의 것, <code>C extends Item implements Printable</code>은 클래스가 먼저이므로 <code>Item</code>의 것을 쓴다.</li>
 <li><code>D implements Printable, Loanable</code>은 둘 중 하나를 고를 수 없어 컴파일 오류다. <code>label()</code>을 직접 재정의한 <code>E</code>는 통과한다.</li>
 <li>10% 할인 뒤 500원 할인은 10000 → 9000 → 8500원, 순서를 바꾸면 10000 → 9500 → 8550원이다. 300원에 500원 할인은 <code>Math.max(0, …)</code> 덕분에 0원이다.</li>
 <li><code>switch (member)</code>가 세 유형(한도 5권, 10권, 2권)을 모두 다루면 통과하고, <code>Shape</code>의 <code>switch</code>에서 <code>Triangle</code>을 빠뜨리면 컴파일 오류다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-인터페이스와-default-메서드">이론 1교시 · 인터페이스와 default 메서드</a></li><li><a href="#이론-2교시-봉인된-타입-패턴-매칭-람다">이론 2교시 · 봉인된 타입, 패턴 매칭, 람다</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="중간고사">← 8주차</a><a href="../week10/session1_theory.html" title="예외 처리와 테스트">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

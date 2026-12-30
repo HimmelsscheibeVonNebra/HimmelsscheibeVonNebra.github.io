@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 이진 탐색에서 B+ 트리 구조까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 이진 탐색에서 B+ 트리 구조까지 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 이진 탐색에서 B+ 트리 구조까지</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 5장 트리 인덱스 · 5.1 이진 탐색, 5.2 트리의 높이, 5.3 균형, 5.4 내부 노드, 5.5 리프 노드</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="항목 — 100만 개 · 노드당 분기 수 — 2 → 100 · 필요한 수준 — 20 → 3"><figcaption>한 노드에 여러 키와 자식 포인터를 담으면 같은 항목 수를 훨씬 낮은 트리로 담을 수 있습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>정렬된 배열의 이진 탐색에서 비교하는 값을 순서대로 추적한다.</li>
-<li>분기 수와 항목 수에서 트리에 필요한 수준 수를 계산한다.</li>
-<li>B+ 트리의 내부 노드와 리프 노드가 담는 것을 구별하고, 분기 키로 자식을 고른다.</li>
-</ul>
-<h2>이론 1교시 · 이진 탐색, 트리의 높이, 균형</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="보조 인덱스, 클러스터링과 복합 인덱스">← 8주차</a><a href="../week10/session1_theory.html" title="B+ 트리의 탐색·삽입·삭제와 범위 검색">10주차 →</a></nav>
+    </div>
+    <h1>이진 탐색에서 B+ 트리 구조까지</h1>
+    <div class="lead"><p><strong>범위</strong> — 5장 트리 인덱스 · 5.1 이진 탐색, 5.2 트리의 높이, 5.3 균형, 5.4 내부 노드, 5.5 리프 노드</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>정렬된 배열의 이진 탐색에서 비교하는 값을 순서대로 추적한다.</li>
+        <li>분기 수와 항목 수에서 트리에 필요한 수준 수를 계산한다.</li>
+        <li>B+ 트리의 내부 노드와 리프 노드가 담는 것을 구별하고, 분기 키로 자식을 고른다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="항목 — 100만 개 → 노드당 분기 수 — 2 → 100 → 필요한 수준 — 20 → 3" loading="lazy">
+      <figcaption>한 노드에 여러 키와 자식 포인터를 담으면 같은 항목 수를 훨씬 낮은 트리로 담을 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 이진 탐색에서 B+ 트리 구조까지" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이진-탐색-트리의-높이-균형">이론 1교시 · 이진 탐색, 트리의 높이, 균형</h2>
 <p>7주차의 인덱스는 정렬된 항목의 목록이었다. 정렬된 항목에서는 중간 값과 비교해 남은 탐색 범위를 절반으로 줄일 수 있다. <code>[10, 20, 30, 40, 50]</code>에서 40을 찾으면 중간 30보다 크므로 오른쪽 <code>[40, 50]</code>에서 계속 찾는다. 정렬 조건이 유지되어야 같은 방식으로 검색할 수 있으므로, 항목을 삽입하거나 변경한 뒤에도 순서를 지켜야 한다.</p>
 <p>인덱스가 커서 여러 페이지에 걸치면 비교 한 번이 페이지 읽기 한 번이 될 수 있다. 트리로 보면 루트에서 리프까지의 거리가 탐색 단계의 수다. 디스크 기반 구조에서는 노드가 페이지에 대응하므로, 한 노드에 여러 분기 키와 자식 포인터를 담아 분기 수를 키우고 높이를 낮춘다. 분기 수가 f이면 수준이 하나 늘 때마다 담을 수 있는 항목이 f배가 된다.</p>
 <p>균형은 탐색 경로가 지나치게 길어지는 것을 막는다. 불균형한 이진 탐색 트리는 한쪽으로 길어져 탐색이 느려질 수 있다. B+ 트리의 모든 리프는 같은 깊이에 있어서, 어떤 키를 찾든 루트에서 리프까지 같은 수의 수준을 지난다. 삽입과 삭제 뒤에도 이 성질을 지키는 방법은 다음 주에 다룬다.</p>
-<h2>이론 2교시 · 내부 노드와 리프 노드</h2>
+<h2 id="이론-2교시-내부-노드와-리프-노드">이론 2교시 · 내부 노드와 리프 노드</h2>
 <p>B+ 트리의 내부 노드는 분기 키와 자식 포인터를 저장한다. 분기 키가 k개면 자식은 k + 1개다. 분기 키 20과 40은 키 범위를 셋으로 나누고, 검색 키 35는 가운데 범위에 해당하는 자식으로 내려간다. 이 교안에서는 분기 키와 같은 값은 오른쪽 자식에 속한다고 정한다. 내부 노드의 분기 키는 길을 안내할 뿐이며 그 자체가 데이터 항목은 아니다.</p>
 <p>리프 노드는 키와 데이터 위치 정보(레코드 식별자)를 담는다. 모든 키는 리프에 있다. 리프끼리 연결해 두면 이웃한 키를 순서대로 방문할 수 있어 범위 검색에 쓰인다.</p>
 <p>실습에서는 이미 정렬된 키를 리프에 차례로 채우고, 각 노드 아래의 가장 작은 키를 분기 키로 삼아 아래에서 위로 한 수준씩 쌓는다. 이 모형은 구조를 보여 주기 위한 것이다. 노드는 Python의 리스트와 튜플이고, 리프에는 키만 있으며 리프 연결은 없다. 값을 바꾸면 자식이 하나뿐인 노드가 생길 수도 있는데, 노드의 최소 점유 조건은 다음 주에 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>[10, 20, 30, 40, 50]</code>에서 40을 찾으면 30, 40을 차례로 비교해 2번 만에 찾는다. 45는 30, 40, 50과 비교한 뒤 없다고 판단한다.</li>
 <li>항목 100만 개를 담는 데 필요한 수준 수(리프당 항목 수와 분기 수를 같게 둠): 분기 2는 <code>2^20 ≥ 10^6</code>이므로 20, 분기 10은 6, 분기 100은 <code>100^3 = 10^6</code>이므로 3, 분기 200도 3이다.</li>
 <li>분기 키 <code>[20, 40]</code>에서 키 5는 0번, 20과 35는 1번, 40은 2번 자식으로 내려간다.</li>
 <li>키 5, 10, …, 120의 24개를 리프당 4개씩 담으면 리프가 6개다. 자식 3개씩 묶으면 둘째 수준의 분기 키는 <code>[25, 45]</code>와 <code>[85, 105]</code>, 루트의 분기 키는 <code>[65]</code>이고 높이는 3이다. 24개 키 모두 깊이 3인 리프에서 찾는다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이진-탐색-트리의-높이-균형">이론 1교시 · 이진 탐색, 트리의 높이, 균형</a></li><li><a href="#이론-2교시-내부-노드와-리프-노드">이론 2교시 · 내부 노드와 리프 노드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="보조 인덱스, 클러스터링과 복합 인덱스">← 8주차</a><a href="../week10/session1_theory.html" title="B+ 트리의 탐색·삽입·삭제와 범위 검색">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

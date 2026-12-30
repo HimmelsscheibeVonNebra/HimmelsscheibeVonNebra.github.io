@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 프로세스 모델과 postmaster · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 프로세스 모델과 postmaster · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 프로세스 모델과 postmaster</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/backend/postmaster/</code>(<code>postmaster.c</code>, <code>launch_backend.c</code>), <code>src/backend/tcop/</code>(<code>backend_startup.c</code>, <code>postgres.c</code>)</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="접속 요청 — c1 … c4, 슬롯 3개 · postmaster — fork 해서 백엔드에 넘김 · 백엔드 — pid 1001–1004, 거절 1건"><figcaption>postmaster는 접속을 받아 백엔드를 띄울 뿐이고, 질의는 백엔드의 메시지 루프가 처리합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>접속 하나가 <code>ServerLoop</code>에서 <code>PostgresMain</code>의 메시지 루프에 이르는 호출 경로를 함수 이름으로 적는다.</li>
-<li>postmaster와 백엔드, 보조 프로세스의 역할을 구분한다.</li>
-<li>접속·질의·종료 사건열에서 살아 있는 백엔드와 거절된 접속을 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 접속마다 프로세스 하나</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="소스 트리 지도와 빌드 시스템">← 1주차</a><a href="../week03/session1_theory.html" title="메모리 컨텍스트·공유 메모리·IPC">3주차 →</a></nav>
+    </div>
+    <h1>프로세스 모델과 postmaster</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/backend/postmaster/</code>(<code>postmaster.c</code>, <code>launch_backend.c</code>), <code>src/backend/tcop/</code>(<code>backend_startup.c</code>, <code>postgres.c</code>)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>접속 하나가 <code>ServerLoop</code>에서 <code>PostgresMain</code>의 메시지 루프에 이르는 호출 경로를 함수 이름으로 적는다.</li>
+        <li>postmaster와 백엔드, 보조 프로세스의 역할을 구분한다.</li>
+        <li>접속·질의·종료 사건열에서 살아 있는 백엔드와 거절된 접속을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="접속 요청 — c1 … c4, 슬롯 3개 → postmaster — fork 해서 백엔드에 넘김 → 백엔드 — pid 1001–1004, 거절 1건" loading="lazy">
+      <figcaption>postmaster는 접속을 받아 백엔드를 띄울 뿐이고, 질의는 백엔드의 메시지 루프가 처리합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 프로세스 모델과 postmaster" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-접속마다-프로세스-하나">이론 1교시 · 접속마다 프로세스 하나</h2>
 <p>PostgreSQL은 접속마다 운영체제 프로세스를 하나씩 둔다. 부모는 postmaster다. postmaster는 질의를 직접 처리하지 않는다. 리슨 소켓에서 접속을 받고, 자식을 띄우고, 자식이 죽으면 뒤처리를 한다. 한 백엔드가 죽어도 다른 접속의 주소 공간은 망가지지 않는다는 점이 이 구조를 택한 이유다. 대신 백엔드들이 함께 봐야 하는 것(버퍼 풀, 락 테이블, 트랜잭션 상태)은 3주차의 공유 메모리에 둔다.</p>
 <p>호출 경로는 다음과 같다. <code>PostmasterMain()</code>이 설정을 읽고 공유 메모리를 만든 뒤 <code>ServerLoop()</code>에 들어간다. 접속이 오면 <code>BackendStartup()</code>이 <code>postmaster_child_launch()</code>(<code>launch_backend.c</code>)를 불러 자식을 만든다. 자식은 <code>BackendMain()</code>(<code>backend_startup.c</code>)에서 시작 패킷을 읽고 <code>InitProcess()</code>로 자기 <code>PGPROC</code>을 잡은 뒤 <code>PostgresMain()</code>(<code>tcop/postgres.c</code>)으로 넘어간다. 인증은 그 안의 <code>InitPostgres()</code>에서 한다. <code>launch_backend.c</code>에는 자식 종류마다 이름과 시작 함수를 적은 <code>child_process_kinds[]</code> 표가 있다.</p>
 <p>백엔드 말고도 postmaster가 띄우는 보조 프로세스가 있다. 체크포인터(<code>checkpointer.c</code>), 백그라운드 라이터(<code>bgwriter.c</code>), WAL 라이터(<code>walwriter.c</code>), 자동 VACUUM 런처(<code>autovacuum.c</code>), 복구를 맡는 스타트업 프로세스(<code>startup.c</code>) 등이다. 이들은 9~10주차에 다시 만난다.</p>
-<h2>이론 2교시 · 백엔드의 메인 루프</h2>
+<h2 id="이론-2교시-백엔드의-메인-루프">이론 2교시 · 백엔드의 메인 루프</h2>
 <p><code>PostgresMain()</code>은 초기화(시그널 처리기를 걸고 <code>InitPostgres()</code>로 인증을 거쳐 데이터베이스에 붙는다)를 마치면 끝없는 루프를 돈다. 한 바퀴는 "준비됨을 알린다 → <code>ReadCommand()</code>로 메시지 하나를 읽는다 → 첫 바이트로 갈라진다"이다.</p>
 <pre><code class="language-c">for (;;)
 {
@@ -40,14 +90,33 @@
 }
 </code></pre>
 <p><code>exec_simple_query()</code>가 4~7주차 전체의 출발점이다. 여기서 파싱, 분석·재작성, 계획, 실행이 차례로 불린다. 오래 걸리는 루프 곳곳에는 <code>CHECK_FOR_INTERRUPTS()</code>가 있다. 취소나 종료 요청은 시그널 처리기에서 플래그만 세우고, 실제 처리는 이 매크로가 부르는 <code>ProcessInterrupts()</code>에서 한다. 각 백엔드는 공유 메모리에 <code>PGPROC</code> 구조체를 하나 가지며, 자기 것은 전역 변수 <code>MyProc</code>으로 가리킨다. 동시에 붙을 수 있는 수는 <code>max_connections</code>(기본값 100)가 정한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>슬롯이 3개일 때 c1, c2, c3이 차례로 붙으면 pid 1001, 1002, 1003이 생긴다. 넷째 접속 c4는 빈 슬롯이 없어 거절된다.</li>
 <li>c2가 종료 메시지 <code>X</code>를 보내면 백엔드 1002가 끝나고 postmaster가 자식을 회수한다. 남은 백엔드는 2개다.</li>
 <li>c4가 다시 접속하면 이번에는 받아들여져 pid 1004가 된다. pid는 재사용하지 않고 증가만 한다고 가정했다.</li>
 <li>마지막에 c1이 종료하면 남는 것은 c3(1003, 질의 0번)과 c4(1004, 질의 1번)다. 접속 시도 5번 가운데 fork는 4번, 거절은 1번이다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-접속마다-프로세스-하나">이론 1교시 · 접속마다 프로세스 하나</a></li><li><a href="#이론-2교시-백엔드의-메인-루프">이론 2교시 · 백엔드의 메인 루프</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="소스 트리 지도와 빌드 시스템">← 1주차</a><a href="../week03/session1_theory.html" title="메모리 컨텍스트·공유 메모리·IPC">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

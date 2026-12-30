@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · 래스터와 격자 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 래스터와 격자 분석 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · 래스터와 격자 분석</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 래스터 모델, 해상도와 밴드, 지도 대수, 격자 집계 · <code>ST_SquareGrid</code>, <code>ST_MakeEmptyRaster</code>, <code>ST_WorldToRasterCoord</code>, <code>ST_Value</code>, <code>ST_SummaryStats</code>, <code>ST_MapAlgebra</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="벡터 — 역 점 14개 (5179, m) · 격자 — 1 km 칸 6열 × 4행 · 래스터 — 칸마다 역 수, 합 13"><figcaption>래스터는 땅을 같은 크기의 칸으로 나눠 칸마다 값을 적으며, 좌표와 칸 번호를 오가는 계산과 칸끼리의 계산이 기본입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>래스터의 원점, 칸 크기, 행·열로 좌표와 칸 번호를 서로 바꾼다.</li>
-<li>점을 격자로 집계하고 해상도를 바꿨을 때 무엇이 달라지는지 설명한다.</li>
-<li>지도 대수로 조건에 맞는 칸을 고르고 구역 통계를 구한다.</li>
-</ul>
-<h2>이론 1교시 · 래스터 모델과 격자 집계</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>래스터와 격자 분석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="데이터 교환">← 11주차</a><a href="../week13/session1_theory.html" title="지도 제작과 웹 지도">13주차 →</a></nav>
+    </div>
+    <h1>래스터와 격자 분석</h1>
+    <div class="lead"><p><strong>범위</strong> — 래스터 모델, 해상도와 밴드, 지도 대수, 격자 집계 · <code>ST_SquareGrid</code>, <code>ST_MakeEmptyRaster</code>, <code>ST_WorldToRasterCoord</code>, <code>ST_Value</code>, <code>ST_SummaryStats</code>, <code>ST_MapAlgebra</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>래스터의 원점, 칸 크기, 행·열로 좌표와 칸 번호를 서로 바꾼다.</li>
+        <li>점을 격자로 집계하고 해상도를 바꿨을 때 무엇이 달라지는지 설명한다.</li>
+        <li>지도 대수로 조건에 맞는 칸을 고르고 구역 통계를 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="벡터 — 역 점 14개 (5179, m) → 격자 — 1 km 칸 6열 × 4행 → 래스터 — 칸마다 역 수, 합 13" loading="lazy">
+      <figcaption>래스터는 땅을 같은 크기의 칸으로 나눠 칸마다 값을 적으며, 좌표와 칸 번호를 오가는 계산과 칸끼리의 계산이 기본입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 래스터와 격자 분석" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-래스터-모델과-격자-집계">이론 1교시 · 래스터 모델과 격자 집계</h2>
 <p>래스터는 행과 열로 된 칸(셀, 화소)의 표에 위치를 붙인 것이다. 위치는 왼쪽 위 모서리의 좌표와 칸의 크기로 정해진다. 칸의 크기가 해상도이며, 한 변을 절반으로 줄이면 칸의 수는 4배가 된다. 값의 층이 여럿이면 밴드라고 부르고, 값이 없는 칸은 NODATA라는 특별한 값으로 표시한다. 사진의 화소와 구조가 같아 화소 연산은 포털의 이미지 처리 과목에서 다루는 것과 통한다.</p>
 <p>행은 위에서 아래로 센다. 왼쪽 위가 (ulx, uly)이고 칸 크기가 s이면 좌표 (x, y)가 놓인 칸은</p>
 <pre><code>열 = ⌊(x − ulx) / s⌋ + 1        행 = ⌊(uly − y) / s⌋ + 1
@@ -32,18 +82,37 @@ LEFT JOIN station_5179 s ON ST_Covers(g.geom, s.geom)   -- station_5179: 역을 
 GROUP BY g.i, g.j;
 </code></pre>
 <p>raster 타입을 쓸 때는 <code>ST_MakeEmptyRaster(열 수, 행 수, ulx, uly, 가로 칸 크기, 세로 칸 크기, 0, 0, srid)</code>로 빈 래스터를 만들고, <code>ST_Value(rast, 1, 점)</code>으로 한 칸의 값을 읽는다. 래스터 밖의 점에서는 NULL이 나온다. <code>ST_SummaryStats</code>는 개수·합·평균·최소·최대를 한 번에 준다.</p>
-<h2>이론 2교시 · 지도 대수와 구역 통계</h2>
+<h2 id="이론-2교시-지도-대수와-구역-통계">이론 2교시 · 지도 대수와 구역 통계</h2>
 <p>지도 대수는 같은 격자에 놓인 래스터끼리 칸마다 계산하는 것이다. 한 래스터의 값을 다시 매기는 것(재분류), 두 래스터를 더하거나 견주는 것이 모두 여기에 든다. "역이 2곳 이상이고 지점이 없는 칸"은 역 수 래스터와 지점 수 래스터를 칸마다 견줘 1 또는 0을 적은 새 래스터다. PostGIS에서는 <code>ST_MapAlgebra</code>에 식을 넘긴다. 두 래스터의 원점, 칸 크기, 좌표계가 같아야 칸이 서로 맞는다.</p>
 <p>해상도를 낮출 때는 값의 뜻에 맞는 방법을 고른다. 개수는 합쳐지는 칸의 값을 더해야 전체 합이 보존된다. 기온 같은 값은 평균을 낸다. 구역 통계는 구역(면)에 드는 칸들의 값을 모아 구역별 합이나 평균을 내는 것이며, 합을 넓이로 나누면 밀도가 된다. 격자 집계의 결과는 칸의 크기와 원점을 어디에 두느냐에 따라 달라진다는 점도 알아 둔다.</p>
 <p><code>lab.py</code>의 점 좌표는 광화문 부근의 5179 좌표를 본뜬 가상의 값이다. 래스터는 파이썬의 이중 목록이며 NODATA는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>왼쪽 위 (950000, 1955000), 칸 1000 m, 6열 × 4행인 격자에서 점 (953807, 1952510)은 열 ⌊3807/1000⌋ + 1 = 4, 행 ⌊2490/1000⌋ + 1 = 3인 칸에 놓인다. 점 (957000, 1952000)은 열이 8이 되어 격자 밖이다.</li>
 <li>점 14개 가운데 13개가 격자에 들어 칸 24개의 합은 13, 평균 0.542, 최대 2다.</li>
 <li>"역 ≥ 2이고 지점 = 0"인 칸은 (열 6, 행 3)과 (열 4, 행 4) 두 개다. (열 5, 행 4)도 역이 2곳이지만 지점이 있어 빠진다.</li>
 <li>2 km 칸으로 다시 세면 3열 × 2행이 되고 값은 윗줄 1, 1, 1과 아랫줄 1, 3, 6이다. 합은 그대로 13이다. 동쪽 세 열의 밀도는 0.83곳/km², 서쪽 세 열은 0.25곳/km²다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-래스터-모델과-격자-집계">이론 1교시 · 래스터 모델과 격자 집계</a></li><li><a href="#이론-2교시-지도-대수와-구역-통계">이론 2교시 · 지도 대수와 구역 통계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="데이터 교환">← 11주차</a><a href="../week13/session1_theory.html" title="지도 제작과 웹 지도">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

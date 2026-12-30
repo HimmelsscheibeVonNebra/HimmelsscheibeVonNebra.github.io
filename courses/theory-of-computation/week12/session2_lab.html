@@ -1,46 +1,227 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 처치–튜링 논제와 결정 가능·인식 가능 언어 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 처치–튜링 논제와 결정 가능·인식 가능 언어 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 처치–튜링 논제와 결정 가능·인식 가능 언어</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="튜링 기계와 변형">← 11주차</a><a href="../week13/session2_lab.html" title="결정 불가능성과 환원">13주차 →</a></nav>
+    </div>
+    <h1>처치–튜링 논제와 결정 가능·인식 가능 언어</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차: 인식기와 판정기. &quot;한 걸음씩 번갈아 실행&quot;(도브테일링)으로 인식기 둘을 판정기로 만든다. 기계는 제너레이터로 흉내 낸다: yield 한 번이 한 걸음, return True 는 수락, 끝나지 않으면 무한 루프.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차: 인식기와 판정기. "한 걸음씩 번갈아 실행"(도브테일링)으로 인식기 둘을 판정기로 만든다.</span>
+<span class="ln"># 기계는 제너레이터로 흉내 낸다: yield 한 번이 한 걸음, return True 는 수락, 끝나지 않으면 무한 루프.</span>
+<span class="ln">from itertools import count</span>
+<span class="ln">from math import isqrt</span>
+<span class="ln"> </span>
+<span class="ln">LIMIT = 20            # 판정기를 검산할 입력 범위</span>
+<span class="ln">STAGES = 5            # 열거기를 돌릴 단계 수</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rec_square(n):</span>
+<span class="ln">    """A = {제곱수} 의 인식기: k = 0, 1, 2, … 를 끝없이 시도한다. 제곱수가 아니면 멈추지 않는다."""</span>
+<span class="ln">    for k in count():</span>
+<span class="ln">        yield</span>
+<span class="ln">        if k * k == n:</span>
+<span class="ln">            return True</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rec_nonsquare(n):</span>
+<span class="ln">    """A 의 여집합의 인식기: k² &lt; n &lt; (k+1)² 인 k 를 끝없이 찾는다. 제곱수이면 멈추지 않는다."""</span>
+<span class="ln">    for k in count():</span>
+<span class="ln">        yield</span>
+<span class="ln">        if k * k &lt; n &lt; (k + 1) * (k + 1):</span>
+<span class="ln">            return True</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run_for(machine, n, budget):</span>
+<span class="ln">    """기계를 budget 걸음까지만 돌린다. 그 안에 수락하면 True, 아니면 None(아직 모른다)."""</span>
+<span class="ln">    gen = machine(n)</span>
+<span class="ln">    for _ in range(budget):</span>
+<span class="ln">        try:</span>
+<span class="ln">            next(gen)</span>
+<span class="ln">        except StopIteration as stop:</span>
+<span class="ln">            return stop.value</span>
+<span class="ln">    return None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def decide(n):</span>
+<span class="ln">    """두 인식기를 한 걸음씩 번갈아 돌린다. 둘 중 정확히 하나는 반드시 멈추므로 항상 답한다."""</span>
+<span class="ln">    yes, no = rec_square(n), rec_nonsquare(n)</span>
+<span class="ln">    for steps in count(1):</span>
+<span class="ln">        for gen, answer in ((yes, True), (no, False)):</span>
+<span class="ln">            try:</span>
+<span class="ln">                next(gen)</span>
+<span class="ln">            except StopIteration:</span>
+<span class="ln">                return answer, steps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def enumerate_language(machine, stages):</span>
+<span class="ln">    """열거기: s 단계에서 입력 0..s 를 각각 s 걸음씩 돌려, 새로 수락한 입력을 출력한다."""</span>
+<span class="ln">    printed = []</span>
+<span class="ln">    for s in range(1, stages + 1):</span>
+<span class="ln">        new = [n for n in range(s + 1) if n not in printed and run_for(machine, n, s)]</span>
+<span class="ln">        printed += new</span>
+<span class="ln">        print(f"  {s}단계: 입력 0..{s} 를 {s}걸음씩 → 새로 출력 {new}")</span>
+<span class="ln">    return printed</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("인식기만 10걸음 돌렸을 때:", {n: run_for(rec_square, n, 10) for n in (4, 5, 81, 200)})</span>
+<span class="ln">assert run_for(rec_square, 5, 10_000) is None        # 아무리 기다려도 '거부'라는 답은 오지 않는다</span>
+<span class="ln">print("  n  판정  번갈아 돌린 걸음")</span>
+<span class="ln">for n in range(LIMIT + 1):</span>
+<span class="ln">    answer, steps = decide(n)</span>
+<span class="ln">    assert answer == (isqrt(n) ** 2 == n)</span>
+<span class="ln">    if n in (0, 5, 9, 16, 20):</span>
+<span class="ln">        print(f"{n:&gt;3}  {'수락' if answer else '거부'} {steps:&gt;8}")</span>
+<span class="ln">print("인식기로 만든 열거기:")</span>
+<span class="ln">listed = enumerate_language(rec_square, STAGES)</span>
+<span class="ln">assert STAGES &lt; 3 or listed == [k * k for k in range(isqrt(STAGES) + 1)]</span>
+<span class="ln">assert decide(16) == (True, 6) and decide(20) == (False, 6)</span>
+<span class="ln">print(f"PASS 인식기 둘을 번갈아 돌려 0..{LIMIT} 을 모두 판정, 열거기는 {STAGES}단계까지 {listed} 출력")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">인식기만 10걸음 돌렸을 때: {4: True, 5: None, 81: None, 200: None}
+  n  판정  번갈아 돌린 걸음
+  0  수락        2
+  5  거부        4
+  9  수락        5
+ 16  수락        6
+ 20  거부        6
+인식기로 만든 열거기:
+  1단계: 입력 0..1 를 1걸음씩 → 새로 출력 []
+  2단계: 입력 0..2 를 2걸음씩 → 새로 출력 [0]
+  3단계: 입력 0..3 를 3걸음씩 → 새로 출력 [1]
+  4단계: 입력 0..4 를 4걸음씩 → 새로 출력 [4]
+  5단계: 입력 0..5 를 5걸음씩 → 새로 출력 []
+PASS 인식기 둘을 번갈아 돌려 0..20 을 모두 판정, 열거기는 5단계까지 [0, 1, 4] 출력</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>위의 실행 버튼으로 <code>lab.py</code>를 돌려, 인식기를 10걸음만 돌린 결과, 번갈아 돌린 판정기의 표, 열거기의 단계별 출력을 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>기계는 파이썬 제너레이터로 흉내 낸다. <code>yield</code> 한 번이 한 걸음이고, <code>return True</code>가 수락, 끝나지 않는 반복이 "멈추지 않음"이다. <code>run_for</code>는 걸음 수 상한을 두고 돌려 <code>True</code> 또는 <code>None</code>(아직 모름)을 돌려준다. <code>False</code>를 돌려주는 경우가 없다는 점이 인식기의 핵심이다. 튜링 기계의 테이프와 전이표는 이 모형에 없다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>decide</code>를 "번갈아"가 아니라 "차례로"(먼저 <code>rec_square</code>를 끝까지, 그다음 <code>rec_nonsquare</code>) 돌리도록 고친 <code>decide_sequential</code>을 만든다. 실행하지 말고 n = 5에서 무슨 일이 일어나는지 설명한 뒤, <code>run_for</code>로 1000걸음 상한을 두어 확인한다.</li>
 <li>두 인식 가능 언어의 합집합 인식기 <code>rec_union(m1, m2)</code>를 번갈아 실행으로 만든다. B = {세제곱수}의 인식기를 추가해 A ∪ B를 0..30에서 100걸음 상한으로 돌리고, 수락된 수를 기록한다. 교집합 인식기는 차례로 돌려도 되는 이유를 쓴다.</li>
 <li><code>STAGES</code>를 12로 늘려 열거기의 출력 순서를 기록한다. 같은 수가 두 번 출력되지 않게 하는 부분이 코드의 어디인지, 그 부분이 없으면 열거기의 정의에 어긋나는지 논한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>차례로 돌리면 n = 5에서 <code>rec_square</code>가 끝나지 않아 <code>rec_nonsquare</code>를 시작하지 못하고, 1000걸음 뒤에도 답은 <code>None</code>이다. A ∪ B는 0..30에서 0, 1, 4, 8, 9, 16, 25, 27을 수락한다. 교집합은 두 인식기가 모두 수락해야 하므로, 첫째가 멈추지 않으면 어차피 수락할 수 없어 차례로 돌려도 된다. <code>STAGES = 12</code>이면 2단계에 0, 3단계에 1, 4단계에 4, 9단계에 9를 출력한다(9는 입력 범위에 들어오는 9단계에서, 필요한 걸음 수 5를 이미 넘겼으므로 바로 나온다). <code>printed</code>에 있는지 검사하는 부분이 중복을 막는다. 열거기의 정의는 중복 출력을 허용하므로 없어도 정의에는 어긋나지 않는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 설명과 확인 결과, 과제 2의 <code>rec_union</code>과 수락 목록, 과제 3의 출력 기록과 논의를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="튜링 기계와 변형">← 11주차</a><a href="../week13/session2_lab.html" title="결정 불가능성과 환원">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

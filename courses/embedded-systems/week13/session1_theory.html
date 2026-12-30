@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="고정소수점, volatile 과 const, 링 버퍼">← 12주차</a><a href="../week14/session1_theory.html" title="저전력 모드와 배터리 예산">14주차 →</a></nav>
+    </div>
+    <h1>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</h1>
+    <div class="lead"><p><strong>범위</strong> — 슈퍼루프와 그 한계, 유한 상태 기계의 표 구현, 틱 기반 협조형 스케줄러, 작업 분할</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>슈퍼루프에서 한 작업의 최악 지연이 무엇으로 정해지는지 설명한다.</li>
+        <li>요구사항을 상태·사건·전이 표로 옮기고 사건 열에 대한 상태 변화를 추적한다.</li>
+        <li>협조형 스케줄러의 실행 순서와 작업별 최대 시작 지연을 계산하고, 긴 작업을 나눠 지연을 줄인다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="작업 — 센서 10 ms, 통신 15 ms → 구조 — 협조형, 끝까지 실행 → 결과 — 센서 지연 7 ms, 쪼개면 2 ms" loading="lazy">
+      <figcaption>선점이 없는 구조에서는 가장 긴 작업이 다른 작업의 지연을 정하므로, 긴 작업을 상태 기계로 쪼개어 한 번에 조금씩 실행합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-슈퍼루프와-상태-기계">이론 1교시 · 슈퍼루프와 상태 기계</h2>
+<p>가장 단순한 구조는 슈퍼루프다. 무한 루프 안에서 작업 함수를 차례로 부른다. 이해하기 쉽고 공유 데이터 문제가 적지만, 어느 작업의 반응 시간도 루프 한 바퀴의 길이보다 짧아질 수 없다. 한 작업이 <code>delay_ms(500)</code> 로 기다리면 그동안 나머지가 모두 멈춘다. 그래서 작업은 기다리지 않고 "지금 할 일이 있으면 조금 하고 곧바로 돌아오는" 꼴이어야 한다. 그렇게 쓰려면 작업이 어디까지 했는지를 기억해야 하는데, 그 기억이 상태다. 유한 상태 기계는 상태의 집합, 사건의 집합, 그리고 "어떤 상태에서 어떤 사건이 오면 어떤 상태로 가고 무엇을 한다"는 전이 규칙으로 이루어진다. 코드로는 <code>switch</code> 문이나 표로 쓴다. 표로 쓰면 빠진 조합이 눈에 보이고 요구사항 문서와 일대일로 대조할 수 있다. 사건은 버튼 디바운스(5주차), 타이머 만료(6주차), 수신 바이트(10주차)에서 만들어지고, 인터럽트 핸들러가 플래그나 링 버퍼로 main 에 넘긴다(12주차). 상태 기계는 main 에서 돈다.</p>
+<pre><code class="language-c">typedef enum { OFF, ON, BLINK, N_STATES } state_t;  typedef enum { EV_PRESS, EV_TIMEOUT, N_EVENTS } event_t;
+static const state_t next_state[N_STATES][N_EVENTS] = {       /* 열: EV_PRESS, EV_TIMEOUT */
+    /* OFF   */ { ON,       OFF   },              /* OFF 에서 timeout 은 무시한다 */
+    /* ON    */ { BLINK,    OFF   },
+    /* BLINK */ { OFF,      OFF   },
+};
+static state_t state = OFF;
+void lamp_dispatch(event_t ev)
+{
+    state_t next = next_state[state][ev];
+    if (next != state) { on_exit(state); on_enter(next); state = next; }
+}
+</code></pre>
+<h2 id="이론-2교시-협조형-스케줄링">이론 2교시 · 협조형 스케줄링</h2>
+<p>작업마다 주기가 다르면 슈퍼루프에 시간을 넣는다. 타이머 인터럽트가 1 ms 마다 틱을 올리고, main 은 작업 표를 돌며 기한이 된 작업을 부른다.</p>
+<pre><code class="language-c">typedef struct { void (*run)(void); uint32_t period_ms; uint32_t due_ms; } task_t;
+static task_t tasks[] = { { sensor_task, 10, 0 }, { display_task, 50, 0 }, { comm_task, 100, 0 } };
+
+for (;;) {
+    for (size_t i = 0; i &lt; sizeof tasks / sizeof tasks[0]; i++) {
+        if ((int32_t)(tick_ms - tasks[i].due_ms) &gt;= 0) {   /* 틱이 넘쳐도 맞는 비교 */
+            tasks[i].due_ms += tasks[i].period_ms;
+            tasks[i].run();  break;                        /* 끝까지 실행한 뒤 표의 처음부터 다시 검사 */
+        }
+    }
+}
+</code></pre>
+<p>이것이 협조형(실행 완료형) 스케줄링이다. 작업은 스스로 리턴해서 CPU 를 넘긴다. 선점이 없으므로 작업 사이의 공유 데이터를 보호할 필요가 없고 스택도 하나면 된다. 대가는 지연이다. 어떤 작업이 기한이 되어도 실행 중인 작업이 끝나야 시작할 수 있으므로, 최악 시작 지연은 다른 작업들의 실행 시간으로 정해진다. 실행 시간이 15 ms 인 작업이 있으면 10 ms 주기 작업은 기한을 지킬 수 없다. 해결책은 긴 작업을 상태 기계로 쪼개어 호출 한 번에 한 조각씩만 하게 하는 것이다. 전체 일의 양은 같지만 한 번에 CPU 를 쥐는 시간이 짧아진다. 쪼갤 수 없거나 작업이 늘어 지연을 계산하기 어려워지면 선점형 RTOS 가 필요해진다. 그 내용은 포털의 FreeRTOS 과목이 이어서 다룬다. 실습 모형은 실행 시간이 늘 같다고 보고, 작업이 없을 때는 1 ms 씩 시간을 보낸다. 인터럽트 핸들러가 쓰는 시간은 넣지 않았다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>전이표에 사건 press, press, timeout, timeout, press, press, press 를 넣으면 상태는 ON, BLINK, OFF, OFF, ON, BLINK, OFF 다. OFF 에서의 timeout 은 표에 없으므로 무시된다.</li>
+<li>작업이 센서(주기 10 ms, 실행 2 ms), 표시(50 ms, 8 ms), 통신(100 ms, 15 ms)이면 CPU 이용률은 0.2 + 0.16 + 0.15 = 51 % 다. 200 ms 동안 102 ms 를 실행한다.</li>
+<li>실행은 0 ms 센서, 2 ms 표시, 10 ms 센서, 12 ms 통신 순이다. 통신이 27 ms 에 끝나므로 20 ms 가 기한인 센서는 27 ms 에 시작한다. 센서의 최대 시작 지연은 7 ms, 통신은 12 ms 다.</li>
+<li>통신을 5 ms 짜리 세 조각으로 나누면 12 ms, 17 ms 에 두 조각을 하고 22 ms 에 센서가 실행된다. 센서의 최대 시작 지연은 2 ms 로 준다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-슈퍼루프와-상태-기계">이론 1교시 · 슈퍼루프와 상태 기계</a></li><li><a href="#이론-2교시-협조형-스케줄링">이론 2교시 · 협조형 스케줄링</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="고정소수점, volatile 과 const, 링 버퍼">← 12주차</a><a href="../week14/session1_theory.html" title="저전력 모드와 배터리 예산">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

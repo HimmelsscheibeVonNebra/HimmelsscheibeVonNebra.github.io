@@ -1,46 +1,230 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 네트워킹 1: libnetwork와 bridge · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 네트워킹 1: libnetwork와 bridge · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 네트워킹 1: libnetwork와 bridge</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="중간 점검: 시퀀스 다시 그리기와 OCI 스펙">← 9주차</a><a href="../week11/session2_lab.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">11주차 →</a></nav>
+    </div>
+    <h1>네트워킹 1: libnetwork와 bridge</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 실습: 브리지 · veth 쌍 · IPAM 을 딕셔너리로 만든 모형</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 실습: 브리지 · veth 쌍 · IPAM 을 딕셔너리로 만든 모형</span>
+<span class="ln">import ipaddress</span>
+<span class="ln"> </span>
+<span class="ln">class Bridge:</span>
+<span class="ln">    def __init__(self, name, subnet):</span>
+<span class="ln">        self.name, self.net, self.used = name, ipaddress.ip_network(subnet), set()</span>
+<span class="ln">        self.ports = {}                      # 브리지에 꽂힌 호스트 쪽 veth -&gt; 컨테이너 이름</span>
+<span class="ln">        self.gateway = self.allocate()       # 첫 주소는 브리지 자신(게이트웨이)</span>
+<span class="ln"> </span>
+<span class="ln">    def allocate(self):                      # 모형의 IPAM: 비어 있는 가장 낮은 주소</span>
+<span class="ln">        address = next(ip for ip in self.net.hosts() if ip not in self.used)</span>
+<span class="ln">        self.used.add(address)</span>
+<span class="ln">        return address</span>
+<span class="ln"> </span>
+<span class="ln">containers, veth_count = {}, 0</span>
+<span class="ln"> </span>
+<span class="ln">def run(name, bridge=None):</span>
+<span class="ln">    """컨테이너의 네트워크 namespace 를 만들고, bridge 가 있으면 veth 쌍으로 잇는다."""</span>
+<span class="ln">    global veth_count</span>
+<span class="ln">    netns = {"lo": ipaddress.ip_address("127.0.0.1")}</span>
+<span class="ln">    if bridge is not None:</span>
+<span class="ln">        veth_count += 1</span>
+<span class="ln">        host_end = f"veth{veth_count}"       # 한쪽 끝은 호스트 namespace 에 남아 브리지에 꽂힌다</span>
+<span class="ln">        bridge.ports[host_end] = name</span>
+<span class="ln">        netns.update(eth0=bridge.allocate(), peer=host_end, bridge=bridge, gateway=bridge.gateway)</span>
+<span class="ln">    containers[name] = netns</span>
+<span class="ln">    return netns</span>
+<span class="ln"> </span>
+<span class="ln">def send(src, dst_ip):</span>
+<span class="ln">    """src 컨테이너에서 dst_ip 로 가는 패킷이 지나는 장치를 돌려준다."""</span>
+<span class="ln">    netns, dst = containers[src], ipaddress.ip_address(dst_ip)</span>
+<span class="ln">    if dst in (netns["lo"], netns.get("eth0")):</span>
+<span class="ln">        return ["lo"]</span>
+<span class="ln">    if "eth0" not in netns:</span>
+<span class="ln">        return None                          # --network none: lo 뿐이라 갈 길이 없다</span>
+<span class="ln">    bridge = netns["bridge"]</span>
+<span class="ln">    path = [f"{src}:eth0", netns["peer"], bridge.name]</span>
+<span class="ln">    if dst == bridge.gateway:</span>
+<span class="ln">        return path</span>
+<span class="ln">    if dst in bridge.net:                    # 같은 서브넷: 브리지가 상대 veth 로 넘긴다</span>
+<span class="ln">        for port, name in bridge.ports.items():</span>
+<span class="ln">            if containers[name]["eth0"] == dst:</span>
+<span class="ln">                return path + [port, f"{name}:eth0"]</span>
+<span class="ln">        return None</span>
+<span class="ln">    for other in containers.values():        # 다른 브리지의 컨테이너: 모형에서는 차단</span>
+<span class="ln">        if other.get("eth0") == dst:</span>
+<span class="ln">            return path + ["차단(다른 브리지)"]</span>
+<span class="ln">    return path + ["호스트 라우팅"]             # 기본 경로 -&gt; 게이트웨이 -&gt; 호스트 (NAT 는 11주차)</span>
+<span class="ln">docker0, appnet = Bridge("docker0", "172.17.0.0/16"), Bridge("br-app", "172.18.0.0/16")</span>
+<span class="ln">run("web", docker0), run("db", docker0), run("api", appnet), run("job")</span>
+<span class="ln">print("브리지   게이트웨이      꽂힌 veth")</span>
+<span class="ln">for bridge in (docker0, appnet):</span>
+<span class="ln">    print(f"{bridge.name:8} {str(bridge.gateway):15} {bridge.ports}")</span>
+<span class="ln">for name, netns in containers.items():</span>
+<span class="ln">    print(f"{name:4} 인터페이스 {[k for k in netns if k in ('lo', 'eth0')]} 주소 {netns.get('eth0', '-')}")</span>
+<span class="ln">CASES = [("web", "172.17.0.3"), ("web", "172.17.0.1"), ("web", "172.18.0.2"), ("web", "192.0.2.50"),</span>
+<span class="ln">         ("web", "127.0.0.1"), ("job", "172.17.0.2")]</span>
+<span class="ln">paths = {}</span>
+<span class="ln">for src, dst in CASES:</span>
+<span class="ln">    paths[(src, dst)] = send(src, dst)</span>
+<span class="ln">    print(f"{src} -&gt; {dst:11}: {paths[(src, dst)]}")</span>
+<span class="ln">assert (str(docker0.gateway), str(containers["web"]["eth0"]), str(containers["db"]["eth0"])) == \</span>
+<span class="ln">    ("172.17.0.1", "172.17.0.2", "172.17.0.3")</span>
+<span class="ln">assert paths[("web", "172.17.0.3")] == ["web:eth0", "veth1", "docker0", "veth2", "db:eth0"]</span>
+<span class="ln">assert paths[("web", "192.0.2.50")][-1] == "호스트 라우팅" and paths[("job", "172.17.0.2")] is None</span>
+<span class="ln">assert paths[("web", "172.18.0.2")][-1] == "차단(다른 브리지)" and str(containers["api"]["eth0"]) == "172.18.0.2"</span>
+<span class="ln">free = docker0.net.num_addresses - 2 - len(docker0.used)</span>
+<span class="ln">print("172.17.0.0/16 에 남은 주소:", free)</span>
+<span class="ln">assert free == 65531</span>
+<span class="ln">print("PASS web 172.17.0.2 -&gt; db 172.17.0.3 은 veth1, docker0, veth2 를 지난다 (장치 5개)")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">브리지   게이트웨이      꽂힌 veth
+docker0  172.17.0.1      {'veth1': 'web', 'veth2': 'db'}
+br-app   172.18.0.1      {'veth3': 'api'}
+web  인터페이스 ['lo', 'eth0'] 주소 172.17.0.2
+db   인터페이스 ['lo', 'eth0'] 주소 172.17.0.3
+api  인터페이스 ['lo', 'eth0'] 주소 172.18.0.2
+job  인터페이스 ['lo'] 주소 -
+web -&gt; 172.17.0.3 : ['web:eth0', 'veth1', 'docker0', 'veth2', 'db:eth0']
+web -&gt; 172.17.0.1 : ['web:eth0', 'veth1', 'docker0']
+web -&gt; 172.18.0.2 : ['web:eth0', 'veth1', 'docker0', '차단(다른 브리지)']
+web -&gt; 192.0.2.50 : ['web:eth0', 'veth1', 'docker0', '호스트 라우팅']
+web -&gt; 127.0.0.1  : ['lo']
+job -&gt; 172.17.0.2 : None
+172.17.0.0/16 에 남은 주소: 65531
+PASS web 172.17.0.2 -&gt; db 172.17.0.3 은 veth1, docker0, veth2 를 지난다 (장치 5개)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>호스트 namespace에 <code>docker0</code>을, 그 아래에 컨테이너 namespace 두 개를 그린다. veth 쌍 두 개를 그려 한쪽 끝은 브리지에, 다른 쪽 끝은 컨테이너의 <code>eth0</code>에 잇는다. 주소를 직접 할당해 본 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 경로를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>는 namespace를 딕셔너리로, 브리지를 "veth → 컨테이너" 표로 둔 모형이다. MAC 주소 학습, ARP, 실제 라우팅 표는 없다. IPAM은 비어 있는 가장 낮은 주소를 주는 것으로 단순화했고, 서로 다른 브리지 사이의 격리는 "차단"이라는 결과로만 나타냈다. 리눅스 VM이 있으면 <code>ip netns</code>, <code>ip link add type veth</code>, <code>ip link add type bridge</code>로 같은 구성을 손으로 만든다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>docker0</code>에 세 번째 컨테이너 <code>cache</code>를 추가하고 받은 주소와 <code>send("web", "172.17.0.4")</code>의 경로를 기록한다.</li>
 <li><code>Bridge("br-small", "192.168.50.0/24")</code>를 만들어 컨테이너 하나를 붙이고 게이트웨이, 컨테이너 주소, 남은 주소 수를 기록한다.</li>
 <li><code>send("api", "172.17.0.2")</code>의 결과를 기록하고, 두 브리지 사이에 통신이 필요하다면 어떤 방법이 있는지 한 줄로 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>cache</code>는 <code>172.17.0.4</code>를 받고 경로는 <code>web:eth0</code>, <code>veth1</code>, <code>docker0</code>, <code>veth4</code>, <code>cache:eth0</code>이다. veth 번호가 4인 것은 api가 이미 <code>veth3</code>을 쓰고 있기 때문이다. <code>/24</code> 브리지는 게이트웨이 <code>192.168.50.1</code>, 컨테이너 <code>192.168.50.2</code>, 남은 주소 252개다(호스트 주소 254개에서 2개 사용). <code>send("api", "172.17.0.2")</code>는 <code>api:eth0</code>, <code>veth3</code>, <code>br-app</code>, <code>차단(다른 브리지)</code>다. 컨테이너를 두 네트워크에 모두 연결하거나(<code>docker network connect</code>) 공개한 포트를 거쳐 통신한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>네트워크 그림, 과제별 출력, "veth 쌍의 호스트 쪽 끝은 어디에 붙어 있는가"에 대한 답을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="중간 점검: 시퀀스 다시 그리기와 OCI 스펙">← 9주차</a><a href="../week11/session2_lab.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

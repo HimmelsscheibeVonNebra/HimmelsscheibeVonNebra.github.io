@@ -1,41 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>10주차 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/backend/access/transam/</code>(<code>xact.c</code>, <code>varsup.c</code>, <code>clog.c</code>), <code>src/backend/utils/time/snapmgr.c</code>, <code>src/backend/storage/ipc/procarray.c</code>, <code>src/backend/access/heap/</code>(<code>heapam_visibility.c</code>, <code>vacuumlazy.c</code>), <code>src/backend/commands/</code>(<code>vacuum.c</code>, <code>extension.c</code>, <code>typecmds.c</code>, <code>operatorcmds.c</code>, <code>opclasscmds.c</code>), <code>src/backend/utils/fmgr/</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="튜플 — v1(xmin 100, xmax 101) · 스냅샷 — xmin 101 · xmax 103 · xip · 판정 — 옛 스냅샷 v1, 새 스냅샷 v2"><figcaption>튜플은 덮어쓰지 않고 새 버전을 추가하며, 스냅샷마다 xmin과 xmax를 보고 자기에게 보이는 버전을 고릅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>스냅샷의 세 성분과 튜플의 <code>xmin</code>·<code>xmax</code>로 가시성을 판정한다.</li>
-<li>VACUUM이 지울 수 있는 튜플의 조건과 동결이 필요한 이유를 설명한다.</li>
-<li>확장이 타입·함수·연산자·연산자 클래스를 카탈로그에 등록하는 지점을 나열한다.</li>
-</ul>
-<h2>이론 1교시 · 스냅샷과 가시성</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="버퍼 관리자·WAL·체크포인트">← 9주차</a><a href="../week11/session1_theory.html" title="PostGIS 구조와 지오메트리 타입">11주차 →</a></nav>
+    </div>
+    <h1>트랜잭션·MVCC·VACUUM, 확장 메커니즘</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/backend/access/transam/</code>(<code>xact.c</code>, <code>varsup.c</code>, <code>clog.c</code>), <code>src/backend/utils/time/snapmgr.c</code>, <code>src/backend/storage/ipc/procarray.c</code>, <code>src/backend/access/heap/</code>(<code>heapam_visibility.c</code>, <code>vacuumlazy.c</code>), <code>src/backend/commands/</code>(<code>vacuum.c</code>, <code>extension.c</code>, <code>typecmds.c</code>, <code>operatorcmds.c</code>, <code>opclasscmds.c</code>), <code>src/backend/utils/fmgr/</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>스냅샷의 세 성분과 튜플의 <code>xmin</code>·<code>xmax</code>로 가시성을 판정한다.</li>
+        <li>VACUUM이 지울 수 있는 튜플의 조건과 동결이 필요한 이유를 설명한다.</li>
+        <li>확장이 타입·함수·연산자·연산자 클래스를 카탈로그에 등록하는 지점을 나열한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="튜플 — v1(xmin 100, xmax 101) → 스냅샷 — xmin 101 · xmax 103 · xip → 판정 — 옛 스냅샷 v1, 새 스냅샷 v2" loading="lazy">
+      <figcaption>튜플은 덮어쓰지 않고 새 버전을 추가하며, 스냅샷마다 xmin과 xmax를 보고 자기에게 보이는 버전을 고릅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 트랜잭션·MVCC·VACUUM, 확장 메커니즘" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-스냅샷과-가시성">이론 1교시 · 스냅샷과 가시성</h2>
 <p>PostgreSQL은 튜플을 제자리에서 고치지 않는다. <code>UPDATE</code>는 옛 튜플의 <code>xmax</code>에 자기 트랜잭션 번호(xid)를 적고, <code>xmin</code>이 자기 xid인 새 튜플을 추가한다. <code>DELETE</code>는 <code>xmax</code>만 적는다. 읽는 쪽은 락으로 기다리지 않고, 자기 스냅샷에 비추어 어느 버전이 보이는지 판정한다.</p>
 <p>스냅샷(<code>SnapshotData</code>)은 <code>GetSnapshotData()</code>(<code>procarray.c</code>)가 만든다. 성분은 셋이다. <code>xmin</code>은 그 시점에 진행 중이던 가장 작은 xid로, 이보다 작은 xid는 모두 끝났다. <code>xmax</code>는 다음에 배정될 xid로, 이 이상은 스냅샷 시점에 시작도 하지 않았다. <code>xip</code>는 그 사이에서 진행 중이던 xid의 목록이다. 어떤 xid가 "스냅샷에서 보인다"는 것은 <code>xmax</code>보다 작고, <code>xip</code>에 없고, 커밋되었다는 뜻이다. 커밋 여부는 커밋 로그(<code>clog.c</code>)에 있으며 <code>TransactionIdDidCommit()</code>으로 묻는다. 한 번 확인한 결과는 튜플의 <code>t_infomask</code>에 힌트 비트(<code>HEAP_XMIN_COMMITTED</code> 등)로 남겨 다음부터 커밋 로그를 보지 않는다.</p>
 <p><code>HeapTupleSatisfiesMVCC()</code>(<code>heapam_visibility.c</code>)의 판정을 줄이면 이렇다. 튜플은 <code>xmin</code>이 스냅샷에서 보이고, <code>xmax</code>가 없거나 스냅샷에서 보이지 않을 때 보인다. 격리 수준의 차이는 스냅샷을 언제 찍느냐다. READ COMMITTED는 문장마다, REPEATABLE READ는 트랜잭션의 첫 문장에서 한 번 찍는다. 트랜잭션의 시작과 끝은 <code>xact.c</code>의 <code>StartTransaction()</code>과 <code>CommitTransaction()</code>이며, 커밋은 WAL에 커밋 레코드를 내리고, 커밋 로그에 표시하고, 진행 중 목록에서 자기를 빼는 순서로 진행된다.</p>
-<h2>이론 2교시 · VACUUM과 확장 메커니즘</h2>
+<h2 id="이론-2교시-vacuum과-확장-메커니즘">이론 2교시 · VACUUM과 확장 메커니즘</h2>
 <p>옛 버전은 누군가 치워야 한다. 지워도 되는 조건은 "어떤 스냅샷에서도 보이지 않는다"이다. 넣은 트랜잭션이 중단된 튜플, 그리고 지운 트랜잭션이 커밋되었고 그 xid가 살아 있는 모든 스냅샷의 <code>xmin</code> 가운데 가장 작은 값(지평선)보다 앞선 튜플이 해당한다. 오래 열어 둔 트랜잭션 하나가 지평선을 붙잡아 테이블 전체의 청소를 막는 까닭이 이것이다. <code>heap_vacuum_rel()</code>(<code>vacuumlazy.c</code>)은 <code>lazy_scan_heap()</code>으로 힙을 훑어 죽은 튜플을 모으고, <code>lazy_vacuum_all_indexes()</code>로 인덱스에서 그 TID를 지운 뒤, <code>lazy_vacuum_heap_rel()</code>로 라인 포인터를 다시 쓸 수 있게 한다. 보통의 VACUUM은 <code>ShareUpdateExclusiveLock</code>만 잡으므로 읽기·쓰기와 함께 돈다.</p>
 <p>xid는 32비트이고 비교는 원형으로 한다. 아주 오래된 xid는 언젠가 "미래"로 보이게 된다. 이를 막으려고 VACUUM은 충분히 오래된(<code>vacuum_freeze_min_age</code>) 튜플을 동결한다(<code>heap_prepare_freeze_tuple()</code>). 동결된 튜플은 xid 비교 없이 항상 과거로 취급된다. 현재 구현은 <code>t_infomask</code>에 <code>HEAP_XMIN_FROZEN</code> 표시를 한다. 테이블의 가장 오래된 동결되지 않은 xid는 <code>pg_class.relfrozenxid</code>에 기록되고, 그 나이가 <code>autovacuum_freeze_max_age</code>를 넘으면 자동 VACUUM이 강제로 돈다.</p>
 <p>후반부는 PostGIS로 넘어가는 다리다. PostgreSQL에서 타입, 함수, 연산자, 인덱스 연산자 클래스는 모두 카탈로그의 행이고, 확장은 그 행을 추가하는 SQL 스크립트와 C 공유 라이브러리의 묶음이다. <code>CREATE EXTENSION</code>은 <code>CreateExtension()</code> → <code>execute_extension_script()</code>(<code>extension.c</code>)로 스크립트를 실행한다. 스크립트 안의 <code>CREATE TYPE</code>은 <code>DefineType()</code>으로 <code>pg_type</code>에, <code>CREATE OPERATOR</code>는 <code>DefineOperator()</code>로 <code>pg_operator</code>에(선택도 함수 <code>oprrest</code> 칸 포함), <code>CREATE OPERATOR CLASS</code>는 <code>DefineOpClass()</code>로 <code>pg_amop</code>·<code>pg_amproc</code>에 행을 넣는다. C 함수는 처음 불릴 때 <code>load_external_function()</code>이 라이브러리를 올리고 <code>PG_MODULE_MAGIC</code> 블록을 확인한다. PostGIS가 꽂히는 지점은 타입, 함수, 연산자, 연산자 클래스, 선택도 함수, 플래너 지원 함수, GUC의 일곱 가지이며 11주차부터 하나씩 본다.</p>
 <p>이번 주 실습의 모형은 읽기만 하는 트랜잭션에도 xid를 주고, 자기 트랜잭션이 만든 변경의 가시성(명령 번호)은 다루지 않으며, 동결을 <code>xmin</code>을 특수 값 2(<code>FrozenTransactionId</code>)로 바꾸는 옛 방식으로 표현한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>xid 100이 <code>v1</code>을 넣고 커밋한다. xid 101이 <code>v1</code>을 <code>v2</code>로 고친다. 힙에는 <code>(xmin 100, xmax 101, v1)</code>과 <code>(xmin 101, xmax 0, v2)</code>가 있다.</li>
 <li>101이 아직 진행 중일 때 xid 102가 찍은 스냅샷은 <code>xmin 101, xmax 103, xip [101, 102]</code>다. <code>v1</code>의 <code>xmax</code> 101은 <code>xip</code>에 있으므로 "지워지지 않은 것"이고 <code>v1</code>이 보인다. <code>v2</code>의 <code>xmin</code> 101도 같은 이유로 보이지 않는다.</li>
 <li>101이 커밋하고, xid 103이 넣은 튜플은 중단되었다. 새 스냅샷은 <code>xmin 102, xmax 104, xip [102]</code>이고 <code>v2</code>만 보인다. 옛 스냅샷으로 다시 읽어도 여전히 <code>v1</code>이다.</li>
 <li>지평선이 101일 때 VACUUM은 중단된 튜플 1개만 지운다. <code>v1</code>의 <code>xmax</code> 101은 지평선보다 앞서지 않기 때문이다. 102가 끝나고 지평선이 107로 가면 <code>v1</code>이 지워지고, 나이가 6인 <code>v2</code>의 <code>xmin</code>은 동결된다(모형의 동결 나이는 4).</li>
 </ol>
-<p><a href="../week09/session1_theory.html">← 9주차</a> · <a href="../">강의계획서</a> · <a href="../week11/session1_theory.html">11주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-스냅샷과-가시성">이론 1교시 · 스냅샷과 가시성</a></li><li><a href="#이론-2교시-vacuum과-확장-메커니즘">이론 2교시 · VACUUM과 확장 메커니즘</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="버퍼 관리자·WAL·체크포인트">← 9주차</a><a href="../week11/session1_theory.html" title="PostGIS 구조와 지오메트리 타입">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

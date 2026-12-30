@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 스케줄러: 틱, 선점, 타임 슬라이싱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 스케줄러: 틱, 선점, 타임 슬라이싱 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 스케줄러: 틱, 선점, 타임 슬라이싱</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 교재 설계서 4장(스케줄러와 시간 관리) 4.1~4.5, 4.9~4.11</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="준비 태스크 — H(3) M(2) A(1) B(1) · 규칙 — 최고 우선순위, 같으면 순환 · 16틱 순서 — HMMABHABAMHMBABH"><figcaption>스케줄러는 틱마다 준비 상태의 태스크 가운데 우선순위가 가장 높은 것을 실행합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>틱 인터럽트의 역할과 틱 주파수가 해상도·오버헤드에 주는 영향을 설명한다.</li>
-<li>고정 우선순위 선점 스케줄링의 규칙으로 태스크의 실행 순서를 틱 단위로 추적한다.</li>
-<li>타임 슬라이싱과 협조형 설정이 실행 순서를 어떻게 바꾸는지 예측한다.</li>
-</ul>
-<h2>이론 1교시 · 틱과 스케줄링 규칙</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="태스크 관리">← 3주차</a><a href="../week05/session1_theory.html" title="정확한 주기와 프로젝트 1 · 디지털 시계">5주차 →</a></nav>
+    </div>
+    <h1>스케줄러: 틱, 선점, 타임 슬라이싱</h1>
+    <div class="lead"><p><strong>범위</strong> — 교재 설계서 4장(스케줄러와 시간 관리) 4.1~4.5, 4.9~4.11</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>틱 인터럽트의 역할과 틱 주파수가 해상도·오버헤드에 주는 영향을 설명한다.</li>
+        <li>고정 우선순위 선점 스케줄링의 규칙으로 태스크의 실행 순서를 틱 단위로 추적한다.</li>
+        <li>타임 슬라이싱과 협조형 설정이 실행 순서를 어떻게 바꾸는지 예측한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="준비 태스크 — H(3) M(2) A(1) B(1) → 규칙 — 최고 우선순위, 같으면 순환 → 16틱 순서 — HMMABHABAMHMBABH" loading="lazy">
+      <figcaption>스케줄러는 틱마다 준비 상태의 태스크 가운데 우선순위가 가장 높은 것을 실행합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 스케줄러: 틱, 선점, 타임 슬라이싱" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-틱과-스케줄링-규칙">이론 1교시 · 틱과 스케줄링 규칙</h2>
 <p>커널은 하드웨어 타이머가 일정한 간격으로 거는 틱 인터럽트로 시간을 센다. 틱마다 틱 카운트가 1 늘고, 깨어날 시각이 된 태스크가 블록에서 준비로 옮겨진다. <code>configTICK_RATE_HZ</code> 를 높이면 지연의 해상도가 좋아지지만 틱 처리에 쓰는 CPU 시간도 늘어난다.</p>
 <p>규칙은 하나다. 준비 상태의 태스크 가운데 우선순위가 가장 높은 태스크가 실행된다. <code>configUSE_PREEMPTION</code> 이 1 이면, 더 높은 우선순위의 태스크가 준비되는 순간 실행 중이던 태스크는 준비 상태로 밀려난다. 이것이 선점이다. 우선순위가 태스크마다 고정되어 있으므로 고정 우선순위 선점 스케줄링이라 부른다. 포털의 운영체제 과목에서 본 라운드 로빈이나 공평성 위주의 스케줄러와 달리, 낮은 태스크에게 차례를 보장하지 않는다.</p>
 <p>우선순위가 같은 태스크가 여럿 준비되어 있으면 <code>configUSE_TIME_SLICING</code> 이 1 일 때 틱마다 차례를 넘긴다. 타임 슬라이스는 틱 경계에서만 바뀌므로, 한 태스크가 틱 중간에 블록해서 일찍 넘겨받은 태스크는 그만큼 짧게 실행된다. 실행 시간이 공평하게 나뉜다는 보장은 없다. 0 으로 두면 틱이 왔다는 이유만으로는 같은 우선순위 사이에서 전환하지 않는다.</p>
-<h2>이론 2교시 · 협조형, idle 태스크, 블로킹</h2>
+<h2 id="이론-2교시-협조형-idle-태스크-블로킹">이론 2교시 · 협조형, idle 태스크, 블로킹</h2>
 <p><code>configUSE_PREEMPTION</code> 을 0 으로 두면 협조형이 된다. 실행 중인 태스크가 블록하거나 <code>taskYIELD()</code> 를 부를 때만 전환이 일어난다. 높은 우선순위 태스크가 준비되어도 실행 중인 태스크가 양보할 때까지 기다린다.</p>
 <p>idle 태스크는 스케줄러가 시작될 때 만들어지는 우선순위 0 의 태스크로, 다른 태스크가 모두 블록했을 때 실행된다. <code>configUSE_IDLE_HOOK</code> 을 1 로 두면 idle 태스크가 돌 때마다 <code>vApplicationIdleHook()</code> 이 불린다. 이 훅 안에서는 블록하는 함수를 부르면 안 된다. idle 태스크는 언제나 실행할 수 있어야 하기 때문이다. 훅에서 카운터를 올리면 CPU 가 얼마나 한가한지 추정할 수 있다. <code>vApplicationTickHook()</code> 은 틱 인터럽트 안에서 불리므로 아주 짧아야 한다.</p>
 <p>시간이 지나기를 기다릴 때 루프를 돌며 시각을 확인하는 바쁜 대기는 그 태스크를 계속 준비 상태에 두어 낮은 우선순위 태스크를 굶긴다. <code>vTaskDelay()</code> 로 블록하면 그동안 CPU 가 다른 태스크나 idle 로 넘어간다.</p>
@@ -32,14 +82,33 @@
 }
 vTaskDelay(pdMS_TO_TICKS(100));  /* 블로킹: 100 ms 동안 다른 태스크가 실행된다 */
 </code></pre>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>H(우선순위 3)는 1틱 일하고 4틱 블록, M(2)은 2틱 일하고 6틱 블록, A 와 B(1)는 블록하지 않는다. 타임 슬라이싱을 켜면 16틱의 순서는 <code>HMMABHABAMHMBABH</code> 다. H 는 0, 5, 10, 15번 틱에 실행된다.</li>
 <li>M 은 9번 틱에 다시 실행되다가 10번 틱에 깨어난 H 에게 선점당하고 11번 틱에 남은 1틱을 마친다.</li>
 <li>타임 슬라이싱을 끄면 순서는 <code>HMMAAHBBBMHMAAAH</code> 다. A 와 B 는 틱마다 바뀌지 않고, 더 높은 태스크가 끼어들었다 물러난 뒤에야 바뀐다. 실행 틱 수는 A 5, B 3 으로 고르지 않다.</li>
 <li>선점을 끄면 순서는 <code>HMMAAAAAAAAAAAAA</code> 다. H 와 M 이 스스로 블록한 뒤에는 A 가 양보하지 않으므로 H 가 5번 틱에 깨어나도 실행되지 못한다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-틱과-스케줄링-규칙">이론 1교시 · 틱과 스케줄링 규칙</a></li><li><a href="#이론-2교시-협조형-idle-태스크-블로킹">이론 2교시 · 협조형, idle 태스크, 블로킹</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="태스크 관리">← 3주차</a><a href="../week05/session1_theory.html" title="정확한 주기와 프로젝트 1 · 디지털 시계">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

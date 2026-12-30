@@ -1,46 +1,228 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 중간 점검: 시퀀스 다시 그리기와 OCI 스펙 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 중간 점검: 시퀀스 다시 그리기와 OCI 스펙 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 중간 점검: 시퀀스 다시 그리기와 OCI 스펙</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="스토리지: 스냅샷, overlayfs, 볼륨">← 8주차</a><a href="../week10/session2_lab.html" title="네트워킹 1: libnetwork와 bridge">10주차 →</a></nav>
+    </div>
+    <h1>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 실습(중간 점검): 플래그 -&gt; 옵션 함수 -&gt; OCI 스펙(config.json 꼴 dict) -&gt; 검증 (모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 실습(중간 점검): 플래그 -&gt; 옵션 함수 -&gt; OCI 스펙(config.json 꼴 dict) -&gt; 검증 (모형)</span>
+<span class="ln">import json</span>
+<span class="ln"> </span>
+<span class="ln">NS_TYPES = {"pid", "network", "mount", "ipc", "uts", "user", "cgroup", "time"}</span>
+<span class="ln">def default_spec():</span>
+<span class="ln">    return {"ociVersion": "1.2.0", "root": {"path": "rootfs"},</span>
+<span class="ln">            "process": {"args": [], "cwd": "/", "env": ["PATH=/usr/sbin:/usr/bin:/sbin:/bin"]},</span>
+<span class="ln">            "mounts": [{"destination": "/proc", "type": "proc", "source": "proc"}],</span>
+<span class="ln">            "linux": {"namespaces": [{"type": t} for t in ("pid", "network", "mount", "ipc", "uts")],</span>
+<span class="ln">                      "resources": {}}}</span>
+<span class="ln">def with_common(flags):</span>
+<span class="ln">    return lambda s: s["process"].update(args=list(flags["cmd"]))</span>
+<span class="ln">def with_resources(flags):</span>
+<span class="ln">    return lambda s: s["linux"]["resources"].update(</span>
+<span class="ln">        {"memory": {"limit": flags["memory"]}} if "memory" in flags else {})</span>
+<span class="ln">def with_namespaces(flags):</span>
+<span class="ln">    def apply(s):</span>
+<span class="ln">        mode = flags.get("network", "bridge")</span>
+<span class="ln">        others = [n for n in s["linux"]["namespaces"] if n["type"] != "network"]</span>
+<span class="ln">        if mode == "host":</span>
+<span class="ln">            s["linux"]["namespaces"] = others                      # 항목 없음: 호스트의 것을 쓴다</span>
+<span class="ln">        elif mode.startswith("container:"):</span>
+<span class="ln">            path = f"/proc/{mode.split(':')[1]}/ns/net"            # 기존 namespace 에 들어간다</span>
+<span class="ln">            s["linux"]["namespaces"] = others + [{"type": "network", "path": path}]</span>
+<span class="ln">    return apply</span>
+<span class="ln">def with_mounts(flags):</span>
+<span class="ln">    return lambda s: s["mounts"].extend(</span>
+<span class="ln">        {"destination": dst, "type": "bind", "source": src} for src, dst in flags.get("volumes", []))</span>
+<span class="ln"> </span>
+<span class="ln">def create_spec(flags):</span>
+<span class="ln">    spec = default_spec()</span>
+<span class="ln">    for option in (with_common(flags), with_resources(flags), with_namespaces(flags), with_mounts(flags)):</span>
+<span class="ln">        option(spec)                       # 옵션 하나는 스펙의 일부 필드만 고친다</span>
+<span class="ln">    return spec</span>
+<span class="ln">def validate(spec):</span>
+<span class="ln">    errors, linux = [], spec.get("linux", {})</span>
+<span class="ln">    if not spec.get("process", {}).get("args"):</span>
+<span class="ln">        errors.append("process.args 가 비어 있다")</span>
+<span class="ln">    if not spec.get("process", {}).get("cwd", "").startswith("/"):</span>
+<span class="ln">        errors.append("process.cwd 는 절대 경로여야 한다")</span>
+<span class="ln">    types = [n.get("type") for n in linux.get("namespaces", [])]</span>
+<span class="ln">    errors += [f"모르는 namespace 종류 {t}" for t in types if t not in NS_TYPES]</span>
+<span class="ln">    errors += [f"namespace {t} 가 두 번 나온다" for t in sorted(set(types)) if types.count(t) &gt; 1]</span>
+<span class="ln">    errors += [f"마운트 대상이 절대 경로가 아니다: {m['destination']}"</span>
+<span class="ln">               for m in spec.get("mounts", []) if not m["destination"].startswith("/")]</span>
+<span class="ln">    limit = linux.get("resources", {}).get("memory", {}).get("limit")</span>
+<span class="ln">    if limit is not None and (not isinstance(limit, int) or limit &lt;= 0):</span>
+<span class="ln">        errors.append("memory.limit 는 양의 정수여야 한다 (모형의 규칙)")</span>
+<span class="ln">    return errors</span>
+<span class="ln"> </span>
+<span class="ln">RUN = {"cmd": ["nginx", "-g", "daemon off;"], "memory": 64 * 1024 ** 2, "publish": "8080:80",</span>
+<span class="ln">       "restart": "on-failure:3", "volumes": [("/srv/www", "/usr/share/nginx/html")]}</span>
+<span class="ln">spec = create_spec(RUN)</span>
+<span class="ln">print(json.dumps(spec["linux"], ensure_ascii=False))</span>
+<span class="ln">print("마운트 대상:", [m["destination"] for m in spec["mounts"]], "· 오류:", validate(spec))</span>
+<span class="ln">assert validate(spec) == [] and spec["linux"]["resources"]["memory"]["limit"] == 67108864</span>
+<span class="ln">assert "8080" not in json.dumps(spec) and "on-failure" not in json.dumps(spec)        # -p 와 --restart 는 스펙에 없다</span>
+<span class="ln">for mode in ("bridge", "host", "container:1234", "none"):</span>
+<span class="ln">    namespaces = create_spec({**RUN, "network": mode})["linux"]["namespaces"]</span>
+<span class="ln">    entry = [n for n in namespaces if n["type"] == "network"]</span>
+<span class="ln">    print(f"--network {mode:15} namespace {len(namespaces)}개, network 항목: {entry}")</span>
+<span class="ln">assert len(create_spec({**RUN, "network": "host"})["linux"]["namespaces"]) == 4</span>
+<span class="ln">assert create_spec({**RUN, "network": "container:1234"})["linux"]["namespaces"][-1]["path"] == "/proc/1234/ns/net"</span>
+<span class="ln">broken = create_spec({"cmd": [], "memory": 0, "volumes": [("/srv", "data")]})</span>
+<span class="ln">broken["process"]["cwd"] = "app"</span>
+<span class="ln">broken["linux"]["namespaces"] += [{"type": "pid"}, {"type": "disk"}]</span>
+<span class="ln">problems = validate(broken)</span>
+<span class="ln">print("\n".join("  오류: " + problem for problem in problems))</span>
+<span class="ln">assert len(problems) == 6</span>
+<span class="ln">print("PASS 64m -&gt; 67108864, 포트·재시작 정책은 스펙에 없고, 고장 난 스펙에서 오류 6건을 찾는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">{"namespaces": [{"type": "pid"}, {"type": "network"}, {"type": "mount"}, {"type": "ipc"}, {"type": "uts"}], "resources": {"memory": {"limit": 67108864}}}
+마운트 대상: ['/proc', '/usr/share/nginx/html'] · 오류: []
+--network bridge          namespace 5개, network 항목: [{'type': 'network'}]
+--network host            namespace 4개, network 항목: []
+--network container:1234  namespace 5개, network 항목: [{'type': 'network', 'path': '/proc/1234/ns/net'}]
+--network none            namespace 5개, network 항목: [{'type': 'network'}]
+  오류: process.args 가 비어 있다
+  오류: process.cwd 는 절대 경로여야 한다
+  오류: 모르는 namespace 종류 disk
+  오류: namespace pid 가 두 번 나온다
+  오류: 마운트 대상이 절대 경로가 아니다: data
+  오류: memory.limit 는 양의 정수여야 한다 (모형의 규칙)
+PASS 64m -&gt; 67108864, 포트·재시작 정책은 스펙에 없고, 고장 난 스펙에서 오류 6건을 찾는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>2주차에 제출한 시퀀스 다이어그램을 꺼내 화살표마다 3~8주차에서 배운 함수나 객체 이름을 하나씩 적는다. 이어서 <code>docker run -d -p 8080:80 --memory 64m -v /srv/www:/usr/share/nginx/html nginx</code>의 플래그를 "스펙에 들어가는 것"과 "dockerd가 처리하는 것"으로 나누고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>는 옵션 함수 네 개로 딕셔너리 스펙을 조립하고 검사하는 모형이다. 기본 스펙의 namespace 다섯 개와 <code>ociVersion</code> 값, "메모리 한도는 양의 정수"라는 규칙은 모형의 것이다. 실제 기본값은 <code>moby/daemon/pkg/oci/</code>에서, 실제 스펙의 규칙은 OCI runtime-spec에서 확인한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>with_namespaces</code>에 <code>--pid host</code>를 추가한다(<code>flags["pid"] == "host"</code>이면 pid 항목을 뺀다). <code>--network host --pid host</code>의 namespace 수를 기록한다.</li>
 <li><code>RUN</code>의 <code>memory</code>를 512MiB로 바꿔 스펙의 값을 기록하고, <code>validate</code>에 "<code>root.path</code>가 없으면 오류" 규칙을 추가해 시험한다.</li>
 <li>다시 그린 시퀀스 다이어그램에서 "Docker create 직후", "runc create 직후", "runc start 직후"의 세 시점에 존재하는 것(컨테이너 객체, 쓰기 계층, container 레코드, task, PID, eth0)을 표로 만든다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>--network host --pid host</code>의 namespace는 mount, ipc, uts의 3개다. 512MiB는 536870912다. 세 시점의 표에서 Docker create 직후에는 컨테이너 객체와 쓰기 계층만 있다. runc create 직후에는 container 레코드, task, PID가 더해지지만 <code>eth0</code>은 아직 없고 실행 중인 프로그램은 <code>runc init</code>이다. runc start 직후에는 <code>eth0</code>이 이미 연결된 상태에서 같은 PID가 nginx가 된다. <code>-p</code>와 <code>--restart</code>가 스펙에 없다는 것은 그 기능을 runc가 아니라 dockerd가 구현한다는 뜻이며, 10~11주차와 5주차가 각각 그 코드를 다뤘거나 다룬다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>다시 그린 시퀀스 다이어그램, 세 시점의 표, 수정한 <code>lab.py</code>와 실행 결과를 제출한다. 중간 평가로 채점한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="스토리지: 스냅샷, overlayfs, 볼륨">← 8주차</a><a href="../week10/session2_lab.html" title="네트워킹 1: libnetwork와 bridge">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

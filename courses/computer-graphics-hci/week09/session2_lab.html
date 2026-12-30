@@ -1,46 +1,234 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 실습 · 조명과 셰이딩 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 조명과 셰이딩 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>9주차 실습 · 조명과 셰이딩</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>조명과 셰이딩</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습">← 8주차</a><a href="../week10/session2_lab.html" title="텍스처 필터링과 베지에 곡선">10주차 →</a></nav>
+    </div>
+    <h1>조명과 셰이딩</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 조명과 셰이딩: 람베르트, 퐁, 블린–퐁 / 플랫, 고로, 퐁 셰이딩</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">64줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 조명과 셰이딩: 람베르트, 퐁, 블린–퐁 / 플랫, 고로, 퐁 셰이딩</span>
+<span class="ln">from math import sqrt, isclose</span>
+<span class="ln"> </span>
+<span class="ln">KA, KD, KS, SHININESS = 0.1, 0.6, 0.3, 20              # 주변광, 확산, 정반사 계수와 광택 지수</span>
+<span class="ln">LIGHT = (-1, 1, 1)                                     # 표면에서 광원으로 가는 방향 (왼쪽 위 앞)</span>
+<span class="ln">VIEW = (0, 0, 1)                                       # 표면에서 눈으로 가는 방향 (직교 투영)</span>
+<span class="ln">W, H, RADIUS = 30, 15, 0.9</span>
+<span class="ln">RAMP = " .:-=+*#%@"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dot(a, b): return sum(p * q for p, q in zip(a, b))</span>
+<span class="ln">def unit(a): n = sqrt(dot(a, a)); return tuple(p / n for p in a)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def shade(n, l, v, blinn=True):                        # (세기, 확산 항, 정반사 항)</span>
+<span class="ln">    n, l, v = unit(n), unit(l), unit(v)</span>
+<span class="ln">    nl = dot(n, l)</span>
+<span class="ln">    diffuse = KD * max(0.0, nl)</span>
+<span class="ln">    if blinn:</span>
+<span class="ln">        spec_cos = dot(n, unit(tuple(a + b for a, b in zip(l, v))))       # N·H, H 는 L 과 V 의 중간</span>
+<span class="ln">    else:</span>
+<span class="ln">        spec_cos = dot(tuple(2 * nl * a - b for a, b in zip(n, l)), v)   # R·V, R 은 L 의 반사</span>
+<span class="ln">    specular = KS * max(0.0, spec_cos) ** SHININESS if nl &gt; 0 else 0.0</span>
+<span class="ln">    return KA + diffuse + specular, diffuse, specular</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("법선 N              N·L     확산    정반사(퐁)  정반사(블린)  세기(블린)")</span>
+<span class="ln">h = unit(tuple(a + b for a, b in zip(unit(LIGHT), VIEW)))</span>
+<span class="ln">for name, n in (("눈 쪽 (0,0,1)", (0, 0, 1)), ("광원 쪽 L", LIGHT), ("중간 벡터 H", h), ("반대쪽 (1,-1,0)", (1, -1, 0))):</span>
+<span class="ln">    i_b, d, s_b = shade(n, LIGHT, VIEW)</span>
+<span class="ln">    _, _, s_p = shade(n, LIGHT, VIEW, blinn=False)</span>
+<span class="ln">    print(f"{name:14s}  {dot(unit(n), unit(LIGHT)):7.4f}  {d:6.4f}  {s_p:9.4f}  {s_b:10.4f}  {i_b:9.4f}")</span>
+<span class="ln">center = shade((0, 0, 1), LIGHT, VIEW)</span>
+<span class="ln">assert isclose(center[1], KD / sqrt(3)) and isclose(center[0], 0.4743, abs_tol=5e-5)</span>
+<span class="ln">assert isclose(shade(LIGHT, LIGHT, VIEW)[1], KD)                 # N = L 이면 확산 항이 최대</span>
+<span class="ln">assert isclose(shade(h, LIGHT, VIEW)[2], KS)                     # N = H 이면 블린 정반사가 최대</span>
+<span class="ln">assert isclose(shade(h, LIGHT, VIEW, blinn=False)[2], KS)        # 그때 R = V 이므로 퐁 정반사도 최대</span>
+<span class="ln">assert shade((1, -1, 0), LIGHT, VIEW)[0] == KA                   # 빛을 등지면 주변광만 남는다</span>
+<span class="ln"> </span>
+<span class="ln">for row in range(H):                                   # 구를 직교 투영으로 그린다</span>
+<span class="ln">    y = 1 - (row + 0.5) / H * 2</span>
+<span class="ln">    line = ""</span>
+<span class="ln">    for col in range(W):</span>
+<span class="ln">        x = (col + 0.5) / W * 2 - 1</span>
+<span class="ln">        zz = RADIUS ** 2 - x * x - y * y</span>
+<span class="ln">        i = shade((x, y, sqrt(zz)), LIGHT, VIEW)[0] if zz &gt; 0 else None</span>
+<span class="ln">        line += " " if i is None else RAMP[min(len(RAMP) - 1, int(i * len(RAMP)))]</span>
+<span class="ln">    print(line.rstrip())</span>
+<span class="ln"> </span>
+<span class="ln"># 변 하나를 따라가며 셰이딩 방식 비교: 양 끝 법선이 ±45도, 빛과 눈은 정면</span>
+<span class="ln">n0, n1, front = (-1, 0, 1), (1, 0, 1), (0, 0, 1)</span>
+<span class="ln">i0, i1 = shade(n0, front, front)[0], shade(n1, front, front)[0]</span>
+<span class="ln">print("  t    플랫    고로    퐁(법선 보간)")</span>
+<span class="ln">rows = []</span>
+<span class="ln">for k in range(5):</span>
+<span class="ln">    t = k / 4</span>
+<span class="ln">    gouraud = (1 - t) * i0 + t * i1                    # 꼭짓점에서 계산한 세기를 보간</span>
+<span class="ln">    normal = tuple((1 - t) * a + t * b for a, b in zip(unit(n0), unit(n1)))</span>
+<span class="ln">    phong = shade(normal, front, front)[0]             # 법선을 보간해 화소마다 계산</span>
+<span class="ln">    print(f"{t:4.2f}  {i0:6.4f}  {gouraud:6.4f}  {phong:6.4f}")</span>
+<span class="ln">    rows.append((gouraud, phong))</span>
+<span class="ln">mid = rows[2]</span>
+<span class="ln">assert isclose(mid[0], i0) and isclose(mid[1], KA + KD + KS)     # 가운데 하이라이트는 퐁 셰이딩에만 나타난다</span>
+<span class="ln">print(f"PASS 구 중심 세기 {center[0]:.4f}, 변 가운데 고로 {mid[0]:.4f} / 퐁 {mid[1]:.4f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">법선 N              N·L     확산    정반사(퐁)  정반사(블린)  세기(블린)
+눈 쪽 (0,0,1)      0.5774  0.3464     0.0000      0.0279     0.4743
+광원 쪽 L           1.0000  0.6000     0.0000      0.0279     0.7279
+중간 벡터 H          0.8881  0.5328     0.3000      0.3000     0.9328
+반대쪽 (1,-1,0)    -0.8165  0.0000     0.0000      0.0000     0.1000
 
-<h2>따라 하기 · 30분</h2>
+         *****+++===-
+      *********+++===-::
+    **########**++===--:..
+   **###%%@%%#**++==---::..
+  ***##%%@@%%#*++==---::....
+  +***###%%##*++==---::.....
+  +++*******++===---::.......
+  =++++++++====---:::.......
+  -=========----:::.........
+   ----------::::..........
+    ::::::::::............
+      ..................
+         ............
+
+  t    플랫    고로    퐁(법선 보간)
+0.00  0.5246  0.5246  0.5246
+0.25  0.5246  0.5246  0.6689
+0.50  0.5246  0.5246  1.0000
+0.75  0.5246  0.5246  0.6689
+1.00  0.5246  0.5246  0.5246
+PASS 구 중심 세기 0.4743, 변 가운데 고로 0.5246 / 퐁 1.0000</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>구의 중심에서 N·L, 확산 항, 블린–퐁 정반사 항을 계산기로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. 프로그램은 법선 네 개에서 두 모형의 값을 비교하고, 구를 문자 10단계(<code>.:-=+*#%@</code>)로 그린 뒤, 변 하나를 따라 세 가지 셰이딩 방식의 밝기를 표로 찍는다. 구는 직교 투영으로 그리므로 화면의 (x, y) 에서 법선 (x, y, √(r² − x² − y²)) 을 바로 얻는다. 빛은 흰색 평행광 하나, 밝기는 단일 값인 모형이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SHININESS</code> 를 5 와 100 으로 바꿔 구의 그림에서 <code>@</code> 와 <code>%</code> 가 차지하는 영역을 비교한다. 구 중심의 세기를 각각 기록하고 실패하는 <code>assert</code> 를 확인한다.</li>
 <li><code>LIGHT</code> 를 <code>(0, 0, 1)</code> 로 바꾼다. 구 중심의 세기와 그림에서 하이라이트의 위치를 예측하고 출력과 대조한다.</li>
 <li>셰이딩 비교에서 변의 가운데(t = 0.5)에 법선 (0, 0, 1) 인 꼭짓점을 하나 더 넣어 변을 둘로 나눈다고 하자. t = 0.25 에서의 고로 셰이딩 값을 손으로 계산하고, 표의 퐁 셰이딩 값과 비교한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>1번에서 α = 5 이면 구 중심의 세기는 0.6121 이고 밝은 문자가 왼쪽 위에 넓게 퍼진다. α = 100 이면 0.4464 이고 <code>@</code> 는 한두 칸으로 줄어든다. 중심의 블린–퐁 정반사 항이 0.1657 에서 0.0000 으로 줄기 때문이다. 세기 0.4743 을 검사하는 <code>assert</code> 가 실패한다. 2번은 L = V = N 이 되어 중심의 세기가 0.1 + 0.6 + 0.3 = 1.0 이고 하이라이트가 구의 한가운데로 온다. 3번은 새 꼭짓점의 세기가 1.0 이므로 t = 0.25 의 고로 값은 (0.5246 + 1.0)/2 = 0.7623 이다. 퐁 셰이딩의 0.6689 와 다르지만 하이라이트 자체는 되살아난다. 삼각형을 잘게 나누면 고로 셰이딩도 퐁 셰이딩에 가까워진다.</p>
 <p>원래 값에서 프로그램은 구 중심의 세기 0.4743, N = H 일 때 두 모형의 정반사 0.3, 변 가운데에서 고로 0.5246 과 퐁 1.0000 을 확인한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>구 중심의 손 계산, 과제 1–2의 문자 그림과 중심 세기, 과제 3의 계산과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="중간 복습">← 8주차</a><a href="../week10/session2_lab.html" title="텍스처 필터링과 베지에 곡선">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

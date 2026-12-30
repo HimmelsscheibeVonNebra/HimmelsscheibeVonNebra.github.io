@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · BitBake 문법과 변수 연산자 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="Yocto Project와 빌드 디렉터리">← 2주차</a><a href="../week04/session1_theory.html" title="레시피: SRC_URI, 체크섬, 작업 디렉터리">4주차 →</a></nav>
+    </div>
+    <h1>BitBake 문법과 변수 연산자</h1>
+    <div class="lead"><p><strong>범위</strong> — BitBake User Manual의 Syntax and Operators 장 (기본 문법, 조건부 문법과 OVERRIDES)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>=</code>, <code>?=</code>, <code>??=</code>, <code>:=</code>, <code>+=</code>, <code>=+</code>, <code>.=</code>, <code>=.</code>의 차이를 설명하고 문장 순서에 따른 최종 값을 계산한다.</li>
+        <li><code>:append</code>, <code>:prepend</code>, <code>:remove</code>가 적용되는 시점을 설명한다.</li>
+        <li><code>OVERRIDES</code>에 따라 조건부 변수가 선택되는 규칙을 적용한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="문장 — A = &quot;a&quot;, A:append = &quot; c&quot; → 뒤따른 문장 — A += &quot;b&quot; → 최종 값 — &quot;a b c&quot;" loading="lazy">
+      <figcaption>+= 는 읽는 즉시 붙고 :append 는 값을 쓸 때 붙으므로 적은 순서와 결과의 순서가 다를 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: BitBake 문법과 변수 연산자" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-대입과-덧붙이기">이론 1교시 · 대입과 덧붙이기</h2>
+<p>BitBake의 메타데이터는 대부분 변수 대입이다. 값은 문자열이고 큰따옴표로 감싼다. 목록은 공백으로 나눈 문자열이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>연산자</th>
+<th>뜻</th>
+<th>적용 시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code></td>
+<td>대입. <code>${VAR}</code>는 값을 쓸 때 확장한다</td>
+<td>읽는 즉시</td>
+</tr>
+<tr>
+<td><code>:=</code></td>
+<td>대입. <code>${VAR}</code>를 지금 확장해 넣는다</td>
+<td>읽는 즉시</td>
+</tr>
+<tr>
+<td><code>?=</code></td>
+<td>아직 값이 없을 때만 대입. 처음 것이 남는다</td>
+<td>읽는 즉시</td>
+</tr>
+<tr>
+<td><code>??=</code></td>
+<td>약한 기본값. 끝까지 값이 없을 때만 쓴다. 마지막 것이 남는다</td>
+<td>파싱이 끝날 때</td>
+</tr>
+<tr>
+<td><code>+=</code>, <code>=+</code></td>
+<td>뒤, 앞에 공백을 넣어 붙인다</td>
+<td>읽는 즉시</td>
+</tr>
+<tr>
+<td><code>.=</code>, <code>=.</code></td>
+<td>뒤, 앞에 공백 없이 붙인다</td>
+<td>읽는 즉시</td>
+</tr>
+<tr>
+<td><code>:append</code>, <code>:prepend</code></td>
+<td>뒤, 앞에 공백 없이 붙인다</td>
+<td>값을 쓸 때</td>
+</tr>
+<tr>
+<td><code>:remove</code></td>
+<td>공백으로 나눈 낱말 가운데 같은 것을 모두 뺀다</td>
+<td>값을 쓸 때, 맨 마지막</td>
+</tr>
+</tbody>
+</table></div>
+<p>"읽는 즉시"와 "값을 쓸 때"의 차이가 이 주의 핵심이다. <code>+=</code>는 그 줄을 읽는 순간 변수의 값을 바꾼다. 뒤에 <code>=</code>가 오면 사라진다. <code>:append</code>는 값을 바꾸지 않고 "나중에 붙일 것"으로 따로 적어 둔다. 그래서 뒤에 <code>=</code>가 와도 살아남는다. <code>:append</code>는 공백을 넣어 주지 않으므로 목록에 붙일 때는 값의 맨 앞에 공백을 쓴다.</p>
+<pre><code class="language-text">A = &quot;a&quot;
+A:append = &quot; c&quot;
+A += &quot;b&quot;            # A 는 &quot;a b c&quot;
+
+IMAGE_INSTALL:append = &quot; dropbear&quot;     # 따옴표 안의 첫 글자가 공백
+</code></pre>
+<p><code>+=</code>는 값이 없는 변수에도 대입을 하므로 그 뒤의 <code>?=</code>는 효과가 없다. 변수에는 <code>VAR[flag] = "값"</code> 꼴의 플래그를 붙일 수 있고(예: <code>SRC_URI[sha256sum]</code>), <code>${@…}</code> 안에는 파이썬 식을 쓸 수 있다. 다른 파일을 읽는 문장은 <code>include</code>(없으면 넘어간다)와 <code>require</code>(없으면 오류)다.</p>
+<h2 id="이론-2교시-overrides와-조건부-변수">이론 2교시 · OVERRIDES와 조건부 변수</h2>
+<p><code>OVERRIDES</code>는 콜론으로 나눈 조건의 목록이다. 아키텍처, 머신, 배포판 이름 등이 들어가고, 오른쪽에 있을수록 우선한다. 변수 이름 뒤에 <code>:조건</code>을 붙여 대입하면 그 조건이 <code>OVERRIDES</code>에 있을 때 그 값이 원래 값을 대신한다.</p>
+<pre><code class="language-text">SERIAL_CONSOLES = &quot;115200;ttyS0&quot;
+SERIAL_CONSOLES:qemuarm64 = &quot;115200;ttyAMA0&quot;            # MACHINE 이 qemuarm64 일 때만
+SERIAL_CONSOLES:append:qemuarm64 = &quot; 115200;hvc0&quot;       # 조건부 덧붙이기
+</code></pre>
+<p>값을 쓸 때의 순서는 이렇다. 먼저 조건에 맞는 override 값을 고르고, <code>:prepend</code>와 <code>:append</code>를 붙이고, <code>${…}</code>를 확장하고, 마지막에 <code>:remove</code>를 적용한다. <code>:remove</code>는 맨 마지막이므로 다른 곳에서 <code>+=</code>로 다시 넣어도 빠진다. 한 번 <code>:remove</code>한 것을 되살릴 연산자는 없다.</p>
+<p>콜론 문법은 Honister(3.4) 릴리스에서 들어왔다. 그 전에는 밑줄을 써서 <code>IMAGE_INSTALL_append</code>, <code>SERIAL_CONSOLES_qemuarm64</code>처럼 적었다. 오래된 레이어나 글에서 밑줄 문법을 보면 콜론으로 바꿔 읽는다. 지금의 BitBake는 밑줄 문법을 받아들이지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>A ?= "1"</code> 다음에 <code>A ?= "2"</code>이면 <code>"1"</code>, <code>A ??= "1"</code> 다음에 <code>A ??= "2"</code>이면 <code>"2"</code>, <code>A ??= "1"</code> 다음에 <code>A ?= "2"</code>이면 <code>"2"</code>다.</li>
+<li><code>A = "a"</code>, <code>A:append = " c"</code>, <code>A += "b"</code>의 결과는 <code>"a b c"</code>다. <code>A += "x"</code> 다음에 <code>A = "y"</code>이면 <code>"y"</code>, <code>A:append = " x"</code> 다음에 <code>A = "y"</code>이면 <code>"y x"</code>다.</li>
+<li><code>V = "1"</code>, <code>NOW := "${V}"</code>, <code>LATER = "${V}"</code>, <code>V = "2"</code>이면 <code>NOW</code>는 <code>"1"</code>, <code>LATER</code>는 <code>"2"</code>다.</li>
+<li><code>IMAGE_INSTALL = "busybox dropbear nano"</code>, <code>IMAGE_INSTALL:remove = "nano"</code>, <code>IMAGE_INSTALL += "nano htop"</code>의 결과는 <code>"busybox dropbear htop"</code>이다.</li>
+<li><code>OVERRIDES</code>에 <code>qemuarm64</code>가 있으면 <code>SERIAL_CONSOLES</code>는 <code>"115200;ttyAMA0 115200;hvc0"</code>, 없으면 <code>"115200;ttyS0"</code>이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-대입과-덧붙이기">이론 1교시 · 대입과 덧붙이기</a></li><li><a href="#이론-2교시-overrides와-조건부-변수">이론 2교시 · OVERRIDES와 조건부 변수</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="Yocto Project와 빌드 디렉터리">← 2주차</a><a href="../week04/session1_theory.html" title="레시피: SRC_URI, 체크섬, 작업 디렉터리">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 아키텍처 스타일과 품질 속성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 아키텍처 스타일과 품질 속성 · 소프트웨어공학</title>
+  <meta name="description" content="소프트웨어공학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 아키텍처 스타일과 품질 속성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 소프트웨어 아키텍처의 정의, 계층·클라이언트-서버·파이프-필터·이벤트 기반 스타일, 품질 속성 시나리오, 의존 방향</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="의존 그래프 — domain ↔ repository 순환 · 지표 — I = Ce / (Ca + Ce) · 의존 역전 — domain 의 I 0.33 → 0.00"><figcaption>모듈 사이의 의존을 그래프로 적어 순환을 찾고, 자주 바뀌는 쪽이 잘 바뀌지 않는 쪽에 의존하도록 방향을 바로잡습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>대표적인 아키텍처 스타일의 구성 요소와 제약을 설명하고 품질 속성에 미치는 영향을 비교한다.</li>
-<li>품질 속성을 자극–응답–측정의 시나리오로 적는다.</li>
-<li>모듈 의존 그래프에서 순환을 찾고 불안정도를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 구조 결정과 품질 속성</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SE</span><span>소프트웨어공학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소프트웨어공학과 프로세스 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>애자일, 스크럼, 칸반</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>유스케이스와 도메인 모델링</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>단위 시험과 시험 설계</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>구조 기반 시험과 커버리지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>통합·시스템 시험과 시험 대역</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>빌드 자동화와 CI/CD</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>추정과 일정 계획</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>소프트웨어 메트릭, 유지보수와 기술 부채</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>신뢰성, 안전, 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로젝트 회고와 출시 판정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="유스케이스와 도메인 모델링">← 4주차</a><a href="../week06/session1_theory.html" title="설계 원칙과 디자인 패턴">6주차 →</a></nav>
+    </div>
+    <h1>아키텍처 스타일과 품질 속성</h1>
+    <div class="lead"><p><strong>범위</strong> — 소프트웨어 아키텍처의 정의, 계층·클라이언트-서버·파이프-필터·이벤트 기반 스타일, 품질 속성 시나리오, 의존 방향</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>대표적인 아키텍처 스타일의 구성 요소와 제약을 설명하고 품질 속성에 미치는 영향을 비교한다.</li>
+        <li>품질 속성을 자극–응답–측정의 시나리오로 적는다.</li>
+        <li>모듈 의존 그래프에서 순환을 찾고 불안정도를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="의존 그래프 — domain ↔ repository 순환 → 지표 — I = Ce / (Ca + Ce) → 의존 역전 — domain 의 I 0.33 → 0.00" loading="lazy">
+      <figcaption>모듈 사이의 의존을 그래프로 적어 순환을 찾고, 자주 바뀌는 쪽이 잘 바뀌지 않는 쪽에 의존하도록 방향을 바로잡습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 아키텍처 스타일과 품질 속성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-구조-결정과-품질-속성">이론 1교시 · 구조 결정과 품질 속성</h2>
 <p>아키텍처는 시스템을 어떤 구성 요소로 나누고 그 사이에 어떤 관계를 허용할지에 대한, 나중에 바꾸기 비싼 결정들이다. 기능은 어떤 구조로도 구현할 수 있지만 <strong>품질 속성</strong>(성능, 가용성, 변경 용이성, 보안, 시험 용이성 등)은 구조에 좌우된다. ISO/IEC 25010 같은 품질 모델이 이런 속성의 목록을 제공한다.</p>
 <p>품질 속성은 <strong>시나리오</strong>로 적어야 설계의 근거가 된다. "변경하기 쉬워야 한다" 대신 "알림 수단을 메일에서 문자로 바꿀 때(자극) 알림 모듈만 고치고(응답) 하루 안에 끝난다(측정)"로 적는다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -59,11 +109,11 @@
 </tbody>
 </table></div>
 <p>한 속성을 얻으면 다른 속성을 잃는 경우가 많다. 아키텍처 결정은 이 트레이드오프를 기록으로 남기는 일이다.</p>
-<h2>이론 2교시 · 의존 방향과 불안정도</h2>
+<h2 id="이론-2교시-의존-방향과-불안정도">이론 2교시 · 의존 방향과 불안정도</h2>
 <p>모듈 A가 모듈 B를 import 하면 A는 B에 <strong>의존</strong>한다. B가 바뀌면 A도 영향을 받는다. 의존을 방향 그래프로 그렸을 때 <strong>순환</strong>이 있으면 그 안의 모듈들은 따로 이해하거나 시험하거나 배포할 수 없다. 사실상 한 덩어리다.</p>
 <p>모듈마다 두 수를 센다. Ca(들어오는 결합)는 그 모듈에 의존하는 모듈 수, Ce(나가는 결합)는 그 모듈이 의존하는 모듈 수다. <strong>불안정도</strong>는 I = Ce / (Ca + Ce)로 0에서 1 사이다. I가 0이면 아무것에도 의존하지 않고 남들이 의존하는 모듈이라 바꾸기 어렵고(안정), I가 1이면 남에게 의존하기만 해서 바꿔도 영향받는 곳이 없다(불안정). <strong>안정 의존 원칙</strong>은 의존이 I가 작아지는 방향을 향해야 한다는 것이다. 잘 바뀌는 모듈에 여러 모듈이 의존하면 변경이 퍼진다.</p>
 <p>업무 규칙(domain)은 가장 안정적이어야 하는데, 규칙이 저장소 구현을 직접 부르면 domain → repository 의존이 생긴다. <strong>의존 역전</strong>은 domain 안에 저장소 인터페이스를 정의하고 repository가 그것을 구현하게 해 화살표를 뒤집는다. 실습의 그래프는 모듈 수준만 세며, 실제 도구는 클래스나 패키지 단위로 센다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>모듈은 ui, service, domain, repository, notifier, db 여섯 개다. ui → service, service → domain·repository·notifier, domain → repository, repository → domain·db.</p>
 <ol>
 <li>domain은 service와 repository가 의존하므로 Ca = 2, repository 하나에 의존하므로 Ce = 1, I = 1/3 ≈ 0.33이다. repository는 Ca = 2, Ce = 2로 I = 0.50, service는 Ca = 1, Ce = 3으로 I = 0.75다.</li>
@@ -71,7 +121,26 @@
 <li>domain(0.33) → repository(0.50)는 I가 커지는 방향의 의존이다. 나머지 의존은 모두 I가 같거나 작아지는 방향이다.</li>
 <li>domain의 의존을 없애면(의존 역전) domain은 Ca = 2, Ce = 0, I = 0.00이 되고 repository는 Ca = 1, Ce = 2, I ≈ 0.67이 된다. 순환과 방향 위반이 모두 사라진다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-구조-결정과-품질-속성">이론 1교시 · 구조 결정과 품질 속성</a></li><li><a href="#이론-2교시-의존-방향과-불안정도">이론 2교시 · 의존 방향과 불안정도</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="유스케이스와 도메인 모델링">← 4주차</a><a href="../week06/session1_theory.html" title="설계 원칙과 디자인 패턴">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    소프트웨어공학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

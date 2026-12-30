@@ -1,45 +1,235 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 정수론 기초 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 정수론 기초 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 정수론 기초</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>정수론 기초</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="메시지 인증 코드">← 5주차</a><a href="../week07/session2_lab.html" title="공개키 암호 RSA">7주차 →</a></nav>
+    </div>
+    <h1>정수론 기초</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 실습: 확장 유클리드 호제법과 빠른 모듈러 거듭제곱</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">64줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 실습: 확장 유클리드 호제법과 빠른 모듈러 거듭제곱</span>
+<span class="ln">PAIRS = [(240, 46), (3120, 17)]</span>
+<span class="ln">POWERS = [(4, 13, 497), (65, 17, 3233)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def egcd(a, b, trace=False):</span>
+<span class="ln">    """gcd(a, b) 와 a*x + b*y = gcd 인 x, y 를 구한다."""</span>
+<span class="ln">    r0, r1, x0, x1, y0, y1 = a, b, 1, 0, 0, 1</span>
+<span class="ln">    while r1:</span>
+<span class="ln">        q = r0 // r1</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"{r0:&gt;5} = {q:&gt;3} x {r1:&gt;4} + {r0 - q * r1:&gt;4}    x={x1:&gt;4} y={y1:&gt;4}")</span>
+<span class="ln">        r0, r1 = r1, r0 - q * r1</span>
+<span class="ln">        x0, x1 = x1, x0 - q * x1</span>
+<span class="ln">        y0, y1 = y1, y0 - q * y1</span>
+<span class="ln">    return r0, x0, y0</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def modinv(a, n):</span>
+<span class="ln">    g, x, _ = egcd(a, n)</span>
+<span class="ln">    if g != 1:</span>
+<span class="ln">        raise ValueError(f"{a} 는 mod {n} 에서 역원이 없다 (gcd={g})")</span>
+<span class="ln">    return x % n</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def modexp(base, exponent, modulus, trace=False):</span>
+<span class="ln">    """제곱-곱 방식: 지수의 비트를 위에서부터 읽는다."""</span>
+<span class="ln">    result, multiplications = 1, 0</span>
+<span class="ln">    for bit in bin(exponent)[2:]:</span>
+<span class="ln">        result = result * result % modulus</span>
+<span class="ln">        multiplications += 1</span>
+<span class="ln">        if bit == "1":</span>
+<span class="ln">            result = result * base % modulus</span>
+<span class="ln">            multiplications += 1</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  비트 {bit}  결과 {result}")</span>
+<span class="ln">    return result, multiplications</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">for a, b in PAIRS:</span>
+<span class="ln">    print(f"gcd({a}, {b}) 의 나눗셈 과정")</span>
+<span class="ln">    g, x, y = egcd(a, b, trace=True)</span>
+<span class="ln">    print(f"  gcd = {g} = {a} x ({x}) + {b} x ({y})")</span>
+<span class="ln">    assert a * x + b * y == g</span>
+<span class="ln"> </span>
+<span class="ln">assert egcd(240, 46) == (2, -9, 47)</span>
+<span class="ln">assert modinv(17, 3120) == 2753 and 17 * 2753 % 3120 == 1</span>
+<span class="ln">print("17 의 mod 3120 역원:", modinv(17, 3120))</span>
+<span class="ln">try:</span>
+<span class="ln">    modinv(46, 240)</span>
+<span class="ln">    raise AssertionError("역원이 없어야 한다")</span>
+<span class="ln">except ValueError as e:</span>
+<span class="ln">    print("역원 없음:", e)</span>
+<span class="ln"> </span>
+<span class="ln">for base, exponent, modulus in POWERS:</span>
+<span class="ln">    print(f"{base}^{exponent} mod {modulus}  (지수의 이진수 {exponent:b})")</span>
+<span class="ln">    value, count = modexp(base, exponent, modulus, trace=True)</span>
+<span class="ln">    print(f"  = {value}, 곱셈 {count}번 (하나씩 곱하면 {exponent - 1}번)")</span>
+<span class="ln">    assert value == pow(base, exponent, modulus)</span>
+<span class="ln"> </span>
+<span class="ln">assert modexp(4, 13, 497) == (445, 7)</span>
+<span class="ln">assert modexp(65, 17, 3233) == (2790, 7)</span>
+<span class="ln">assert modexp(3, 2 ** 64, 1000003)[1] == 66</span>
+<span class="ln">print("PASS gcd(240,46)=2, 17의 역원 2753, 4^13 mod 497=445, 65^17 mod 3233=2790")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">gcd(240, 46) 의 나눗셈 과정
+  240 =   5 x   46 +   10    x=   0 y=   1
+   46 =   4 x   10 +    6    x=   1 y=  -5
+   10 =   1 x    6 +    4    x=  -4 y=  21
+    6 =   1 x    4 +    2    x=   5 y= -26
+    4 =   2 x    2 +    0    x=  -9 y=  47
+  gcd = 2 = 240 x (-9) + 46 x (47)
+gcd(3120, 17) 의 나눗셈 과정
+ 3120 = 183 x   17 +    9    x=   0 y=   1
+   17 =   1 x    9 +    8    x=   1 y=-183
+    9 =   1 x    8 +    1    x=  -1 y= 184
+    8 =   8 x    1 +    0    x=   2 y=-367
+  gcd = 1 = 3120 x (2) + 17 x (-367)
+17 의 mod 3120 역원: 2753
+역원 없음: 46 는 mod 240 에서 역원이 없다 (gcd=2)
+4^13 mod 497  (지수의 이진수 1101)
+  비트 1  결과 4
+  비트 1  결과 64
+  비트 0  결과 120
+  비트 1  결과 445
+  = 445, 곱셈 7번 (하나씩 곱하면 12번)
+65^17 mod 3233  (지수의 이진수 10001)
+  비트 1  결과 65
+  비트 0  결과 992
+  비트 0  결과 1232
+  비트 0  결과 1547
+  비트 1  결과 2790
+  = 2790, 곱셈 7번 (하나씩 곱하면 16번)
+PASS gcd(240,46)=2, 17의 역원 2753, 4^13 mod 497=445, 65^17 mod 3233=2790</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>gcd(240, 46)의 나눗셈 과정을 종이에 쓴 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 한 줄씩 대조한다. 추적 표의 오른쪽 <code>x</code>, <code>y</code>는 그 줄에서 나누는 수를 처음 두 수로 나타낸 계수다(예: 10을 나누는 수로 쓰는 줄의 x=1, y=−5 는 10 = 240×1 + 46×(−5)). 거듭제곱 추적에서는 비트마다 결과가 어떻게 바뀌는지 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PAIRS</code>에 (1071, 462)를 추가한다. 나눗셈 과정, gcd, 계수 x, y를 기록하고 검산식을 쓴다.</li>
 <li><code>modinv(7, 26)</code>을 구하고 검산한다. 이어서 mod 26에서 역원이 있는 수가 몇 개인지 세는 코드를 추가해 φ(26)과 비교한다.</li>
 <li><code>modexp(7, 560, 561)</code>의 값과 곱셈 횟수를 기록한다. 561 = 3×11×17 은 소수가 아닌데 왜 결과가 1인지 조사해 한 문단으로 쓴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 값은 gcd(240, 46) = 2, 17의 역원 2753, 4^13 mod 497 = 445, 65^17 mod 3233 = 2790 이다. 과제 1은 1071 = 2×462 + 147, 462 = 3×147 + 21, 147 = 7×21 이므로 gcd 21 = 1071×(−3) + 462×7 이다. 과제 2의 역원은 15(7×15 = 105 = 4×26 + 1)이고, 역원이 있는 수는 26과 서로소인 12개로 φ(26) = 1×12 = 12 와 같다. 과제 3의 값은 1, 곱셈은 13번(지수 560 = 1000110000₂, 10비트에 1이 3개)이다. 561은 서로소인 모든 밑에 대해 a^560 ≡ 1 이 성립하는 합성수(카마이클 수)여서, 이 한 가지 검사만으로는 소수인지 판정할 수 없다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 추적 출력과 검산식, 과제 3의 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="메시지 인증 코드">← 5주차</a><a href="../week07/session2_lab.html" title="공개키 암호 RSA">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

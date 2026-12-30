@@ -1,46 +1,234 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 실습 · ORM과 마이그레이션 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · ORM과 마이그레이션 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>5주차 실습 · ORM과 마이그레이션</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>ORM과 마이그레이션</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="데이터베이스 연결">← 4주차</a><a href="../week06/session2_lab.html" title="구조화: 계층과 의존성 주입">6주차 →</a></nav>
+    </div>
+    <h1>ORM과 마이그레이션</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 · ORM 모형: 세션의 저장 시점, 지연 로딩이 만드는 N+1 쿼리, 마이그레이션 적용과 되돌리기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">76줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · ORM 모형: 세션의 저장 시점, 지연 로딩이 만드는 N+1 쿼리, 마이그레이션 적용과 되돌리기</span>
+<span class="ln">LOG = []                                             # 실행된 SQL 을 순서대로 기록한다 (echo=True 의 역할)</span>
+<span class="ln">TABLES = {"shows": [{"id": 1, "title": "레미제라블"}, {"id": 2, "title": "햄릿"}, {"id": 3, "title": "캣츠"}],</span>
+<span class="ln">          "seats": [{"id": i + 1, "show_id": i // 2 + 1, "label": f"A{i % 2 + 1}"} for i in range(6)]}</span>
+<span class="ln"> </span>
+<span class="ln">def execute(sql, rows=None):</span>
+<span class="ln">    LOG.append(sql)</span>
+<span class="ln">    return rows</span>
+<span class="ln"> </span>
+<span class="ln">class Show:</span>
+<span class="ln">    def __init__(self, title, id=None):</span>
+<span class="ln">        self.id, self.title, self._seats = id, title, None</span>
+<span class="ln"> </span>
+<span class="ln">    @property</span>
+<span class="ln">    def seats(self):                                 # 지연 로딩: 처음 읽는 순간 SELECT 가 한 번 나간다</span>
+<span class="ln">        if self._seats is None:</span>
+<span class="ln">            self._seats = execute(f"SELECT * FROM seats WHERE show_id = {self.id}",</span>
+<span class="ln">                                  [s for s in TABLES["seats"] if s["show_id"] == self.id])</span>
+<span class="ln">        return self._seats</span>
+<span class="ln"> </span>
+<span class="ln">class Session:</span>
+<span class="ln">    def __init__(self):</span>
+<span class="ln">        self.pending = []</span>
+<span class="ln"> </span>
+<span class="ln">    def add(self, obj):                              # 메모리에만 올린다. SQL 은 아직 없다</span>
+<span class="ln">        self.pending.append(obj)</span>
+<span class="ln"> </span>
+<span class="ln">    def commit(self):                                # 이때 INSERT 가 나가고 id 가 정해진다</span>
+<span class="ln">        for obj in self.pending:</span>
+<span class="ln">            obj.id = max(r["id"] for r in TABLES["shows"]) + 1</span>
+<span class="ln">            execute(f"INSERT INTO shows (title) VALUES ('{obj.title}')")</span>
+<span class="ln">            TABLES["shows"].append({"id": obj.id, "title": obj.title})</span>
+<span class="ln">        self.pending = []</span>
+<span class="ln"> </span>
+<span class="ln">    def all_shows(self, eager=False):</span>
+<span class="ln">        shows = [Show(r["title"], r["id"]) for r in execute("SELECT * FROM shows", TABLES["shows"])]</span>
+<span class="ln">        if eager:                                    # selectinload: 좌석을 IN 조건 한 번으로 가져온다</span>
+<span class="ln">            ids = tuple(s.id for s in shows)</span>
+<span class="ln">            rows = execute(f"SELECT * FROM seats WHERE show_id IN {ids}", TABLES["seats"])</span>
+<span class="ln">            for s in shows:</span>
+<span class="ln">                s._seats = [r for r in rows if r["show_id"] == s.id]</span>
+<span class="ln">        return shows</span>
+<span class="ln"> </span>
+<span class="ln">session = Session()</span>
+<span class="ln">counts = {}</span>
+<span class="ln">for name, eager in (("지연 로딩", False), ("함께 불러오기", True)):</span>
+<span class="ln">    LOG.clear()</span>
+<span class="ln">    summary = {s.title: len(s.seats) for s in session.all_shows(eager=eager)}</span>
+<span class="ln">    counts[name] = len(LOG)</span>
+<span class="ln">    print(f"[{name}] 쿼리 {len(LOG)}개, 결과 {summary}")</span>
+<span class="ln">    for sql in LOG:</span>
+<span class="ln">        print("   ", sql)</span>
+<span class="ln"> </span>
+<span class="ln">LOG.clear()</span>
+<span class="ln">opera = Show("오페라의 유령")</span>
+<span class="ln">session.add(opera)</span>
+<span class="ln">after_add = (opera.id, len(LOG))</span>
+<span class="ln">session.commit()</span>
+<span class="ln">print(f"\nadd 직후 id={after_add[0]}, SQL {after_add[1]}개 / commit 후 id={opera.id}, SQL {len(LOG)}개")</span>
+<span class="ln"> </span>
+<span class="ln">MIGRATIONS = [("0001_add_seat_grade",                 # (이름, 적용, 되돌리기)</span>
+<span class="ln">               lambda t: [r.update(grade="R") for r in t["seats"]],</span>
+<span class="ln">               lambda t: [r.pop("grade") for r in t["seats"]])]</span>
+<span class="ln">version = 0</span>
+<span class="ln">columns = lambda: list(TABLES["seats"][0])</span>
+<span class="ln">print("\n버전", version, columns())</span>
+<span class="ln">MIGRATIONS[version][1](TABLES); version += 1          # alembic upgrade head</span>
+<span class="ln">print("버전", version, columns())</span>
+<span class="ln">upgraded = columns()</span>
+<span class="ln">version -= 1; MIGRATIONS[version][2](TABLES)          # alembic downgrade -1</span>
+<span class="ln">print("버전", version, columns())</span>
+<span class="ln"> </span>
+<span class="ln">assert counts == {"지연 로딩": 4, "함께 불러오기": 2}     # 1 + N(=3) 대 2</span>
+<span class="ln">assert after_add == (None, 0) and opera.id == 4</span>
+<span class="ln">assert upgraded == ["id", "show_id", "label", "grade"] and columns() == ["id", "show_id", "label"]</span>
+<span class="ln">print("PASS 공연 3건 조회가 지연 로딩 4쿼리, 함께 불러오기 2쿼리이고 마이그레이션은 왕복한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[지연 로딩] 쿼리 4개, 결과 {'레미제라블': 2, '햄릿': 2, '캣츠': 2}
+    SELECT * FROM shows
+    SELECT * FROM seats WHERE show_id = 1
+    SELECT * FROM seats WHERE show_id = 2
+    SELECT * FROM seats WHERE show_id = 3
+[함께 불러오기] 쿼리 2개, 결과 {'레미제라블': 2, '햄릿': 2, '캣츠': 2}
+    SELECT * FROM shows
+    SELECT * FROM seats WHERE show_id IN (1, 2, 3)
 
-<h2>따라 하기 · 30분</h2>
+add 직후 id=None, SQL 0개 / commit 후 id=4, SQL 1개
+
+버전 0 ['id', 'show_id', 'label']
+버전 1 ['id', 'show_id', 'label', 'grade']
+버전 0 ['id', 'show_id', 'label']
+PASS 공연 3건 조회가 지연 로딩 4쿼리, 함께 불러오기 2쿼리이고 마이그레이션은 왕복한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>공연 3건의 좌석 수를 세는 코드가 지연 로딩일 때와 함께 불러오기일 때 각각 어떤 SQL을 몇 번 보낼지 먼저 적는다. 위의 실행 버튼으로 lab.py를 돌려 기록된 SQL 목록과 비교한다. 이어서 <code>add</code> 직후와 <code>commit</code> 후의 <code>id</code>·SQL 개수, 마이그레이션 전후의 컬럼 목록을 확인한다. 모형의 <code>LOG</code> 는 SQLAlchemy의 <code>echo=True</code> 로그에 해당한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>자기 프로젝트에서는 4주차의 SQL 함수 하나를 ORM 코드로 바꿔 나란히 비교하고, 공연·좌석·예매 모델을 정의하고, 공연 상세와 좌석 목록을 함께 조회하며 SQL 로그로 쿼리 수를 세고, Alembic으로 좌석에 등급 컬럼을 추가한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>TABLES["shows"]</code> 에 공연을 2건 더 넣어 5건으로 만들고 두 방식의 쿼리 수를 기록한다. 공연이 N건일 때의 쿼리 수를 식으로 쓴다.</li>
 <li><code>commit</code> 하기 전에 공연 두 개를 <code>add</code> 하고, 커밋 전후의 SQL 개수와 두 객체의 <code>id</code> 를 기록한다.</li>
 <li><code>shows</code> 에 <code>genre</code> 컬럼을 추가하는 두 번째 마이그레이션 <code>0002_add_show_genre</code> 를 <code>MIGRATIONS</code> 에 넣는다. 버전 0에서 끝까지 올린 뒤 한 단계만 내렸을 때 두 테이블의 컬럼을 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 지연 로딩은 4쿼리, 함께 불러오기는 2쿼리다. 과제 1에서 공연이 5건이면 6쿼리 대 2쿼리이고, 일반적으로 1 + N 대 2다. 목록이 길어질수록 차이가 벌어지므로 목록 API에서 특히 조심한다. 과제 2에서 커밋 전에는 SQL이 0개이고 두 객체의 <code>id</code> 는 None이며, 커밋하면 <code>INSERT</code> 가 2개 나가고 <code>id</code> 가 차례로 정해진다. 과제 3에서 끝까지 올리면 버전 2, 한 단계 내리면 버전 1이며 이때 <code>seats</code> 에는 <code>grade</code> 가 남아 있고 <code>shows</code> 의 <code>genre</code> 만 사라진다. 되돌리기는 적용의 역순으로 한 단계씩 이루어진다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 코드와 출력을 제출한다. 프로젝트 저장소에는 ORM 모델로 바꾼 데이터 코드와 마이그레이션 이력(Alembic <code>versions/</code> 폴더)을 올린다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="데이터베이스 연결">← 4주차</a><a href="../week06/session2_lab.html" title="구조화: 계층과 의존성 주입">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

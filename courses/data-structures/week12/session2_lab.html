@@ -1,47 +1,225 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 해싱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 해싱 · 자료구조</title>
+  <meta name="description" content="자료구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">자료구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 해싱</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DS</span><span>자료구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>해싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>자료구조와 C 포인터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>성능 분석과 순환</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>배열</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스택</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>큐</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>연결 리스트</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>트리와 이진 트리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색 트리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>균형 트리와 B+ 트리</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>힙과 우선순위 큐</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>그래프 표현과 탐색</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>그래프 알고리즘</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>정렬과 총정리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="힙과 우선순위 큐">← 11주차</a><a href="../week13/session2_lab.html" title="그래프 표현과 탐색">13주차 →</a></nav>
+    </div>
+    <h1>해싱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 해시 테이블: 체이닝, 선형 조사와 삭제 표시, 적재율 실험</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 해시 테이블: 체이닝, 선형 조사와 삭제 표시, 적재율 실험</span>
+<span class="ln">M = 7                               # 작은 표의 크기</span>
+<span class="ln">KEYS = [10, 17, 24]                 # 모두 3번 칸으로 가는 키</span>
+<span class="ln">BIG_M = 1021                        # 적재율 실험용 표 크기</span>
+<span class="ln">LOADS = (0.25, 0.5, 0.75, 0.9)</span>
+<span class="ln">EMPTY, TOMB = "빈칸", "지워짐"</span>
+<span class="ln"> </span>
+<span class="ln">def chain_put(table, key):          # 같은 키가 이미 있는지 먼저 본다</span>
+<span class="ln">    bucket = table[key % len(table)]</span>
+<span class="ln">    if key not in bucket:</span>
+<span class="ln">        bucket.append(key)</span>
+<span class="ln">def chain_get(table, key):          # (찾았는가, 원래 키와 비교한 횟수)</span>
+<span class="ln">    bucket = table[key % len(table)]</span>
+<span class="ln">    return (True, bucket.index(key) + 1) if key in bucket else (False, len(bucket))</span>
+<span class="ln"> </span>
+<span class="ln">def linear_find(table, key):        # (키가 있는 칸 또는 넣을 칸, 찾았는가, 조사한 칸 수)</span>
+<span class="ln">    m, first_tomb = len(table), None</span>
+<span class="ln">    for n in range(m):</span>
+<span class="ln">        i = (key + n) % m</span>
+<span class="ln">        if table[i] == key:</span>
+<span class="ln">            return i, True, n + 1</span>
+<span class="ln">        if table[i] == TOMB and first_tomb is None:</span>
+<span class="ln">            first_tomb = i          # 지워진 칸은 기억만 하고 계속 간다</span>
+<span class="ln">        if table[i] == EMPTY:</span>
+<span class="ln">            return (i if first_tomb is None else first_tomb), False, n + 1</span>
+<span class="ln">    return first_tomb, False, m</span>
+<span class="ln"> </span>
+<span class="ln">def linear_put(table, key):</span>
+<span class="ln">    i, found, _ = linear_find(table, key)</span>
+<span class="ln">    table[i] = key</span>
+<span class="ln">def linear_erase(table, key, mark=TOMB):</span>
+<span class="ln">    i, found, _ = linear_find(table, key)</span>
+<span class="ln">    if found:</span>
+<span class="ln">        table[i] = mark</span>
+<span class="ln"> </span>
+<span class="ln">print(f"키 {KEYS}: 표 크기 {M} 에서 위치 {[k % M for k in KEYS]}, 표 크기 11 에서 위치 {[k % 11 for k in KEYS]}")</span>
+<span class="ln">chain, table = [[] for _ in range(M)], [EMPTY] * M</span>
+<span class="ln">for k in KEYS:</span>
+<span class="ln">    chain_put(chain, k)</span>
+<span class="ln">    linear_put(table, k)</span>
+<span class="ln">print(f"체이닝 3번 칸 {chain[3]}, 17 탐색 {chain_get(chain, 17)}")</span>
+<span class="ln">print(f"선형 조사 표 {table}")</span>
+<span class="ln">assert chain[3] == KEYS and chain_get(chain, 17) == (True, 2) and table[3:6] == KEYS</span>
+<span class="ln">wrong = table[:]</span>
+<span class="ln">linear_erase(wrong, 17, mark=EMPTY)                 # 잘못된 삭제: 그냥 비운다</span>
+<span class="ln">linear_erase(table, 17)                             # 올바른 삭제: 지워짐 표시</span>
+<span class="ln">print(f"17 을 빈칸으로 지우면 24 탐색 {linear_find(wrong, 24)[1:]}, 지워짐 표시면 {linear_find(table, 24)[1:]}")</span>
+<span class="ln">assert not linear_find(wrong, 24)[1] and linear_find(table, 24) == (5, True, 3)</span>
+<span class="ln">linear_put(table, 24)                               # 이미 있는 키: 지워진 칸에 또 넣지 않는다</span>
+<span class="ln">linear_put(table, 31)                               # 새 키: 지워진 칸을 다시 쓴다</span>
+<span class="ln">print(f"24 다시 넣기, 31 넣기 -&gt; {table}")</span>
+<span class="ln">assert table.count(24) == 1 and table[4] == 31</span>
+<span class="ln">print("적재율  키 수   체이닝 평균  선형 조사 평균   (근사식 1+a/2, (1+1/(1-a))/2)")</span>
+<span class="ln">seed, keys, rows = 1, [], []</span>
+<span class="ln">while len(keys) &lt; int(max(LOADS) * BIG_M):          # 겹치지 않는 키를 선형 합동식으로 만든다</span>
+<span class="ln">    seed = (seed * 1103515245 + 12345) % 2 ** 31</span>
+<span class="ln">    if seed not in keys:</span>
+<span class="ln">        keys.append(seed)</span>
+<span class="ln">for load in LOADS:</span>
+<span class="ln">    n = int(load * BIG_M)</span>
+<span class="ln">    chain, table = [[] for _ in range(BIG_M)], [EMPTY] * BIG_M</span>
+<span class="ln">    for k in keys[:n]:</span>
+<span class="ln">        chain_put(chain, k)</span>
+<span class="ln">        linear_put(table, k)</span>
+<span class="ln">    c = sum(chain_get(chain, k)[1] for k in keys[:n]) / n</span>
+<span class="ln">    p = sum(linear_find(table, k)[2] for k in keys[:n]) / n</span>
+<span class="ln">    rows.append((c, p))</span>
+<span class="ln">    print(f"{load:&gt;5} {n:&gt;6} {c:&gt;11.2f} {p:&gt;13.2f}      ({1 + load / 2:.2f}, {(1 + 1 / (1 - load)) / 2:.2f})")</span>
+<span class="ln">assert rows == sorted(rows) and all(p &gt;= c for c, p in rows) and rows[-1][1] &gt; 2 * rows[0][1]</span>
+<span class="ln">print(f"PASS 충돌 3개 처리, 삭제 표시 뒤에도 24 탐색, 적재율 0.9 에서 평균 조사 {rows[-1][0]:.2f} 대 {rows[-1][1]:.2f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">키 [10, 17, 24]: 표 크기 7 에서 위치 [3, 3, 3], 표 크기 11 에서 위치 [10, 6, 2]
+체이닝 3번 칸 [10, 17, 24], 17 탐색 (True, 2)
+선형 조사 표 ['빈칸', '빈칸', '빈칸', 10, 17, 24, '빈칸']
+17 을 빈칸으로 지우면 24 탐색 (False, 2), 지워짐 표시면 (True, 3)
+24 다시 넣기, 31 넣기 -&gt; ['빈칸', '빈칸', '빈칸', 10, 31, 24, '빈칸']
+적재율  키 수   체이닝 평균  선형 조사 평균   (근사식 1+a/2, (1+1/(1-a))/2)
+ 0.25    255        1.11          1.12      (1.12, 1.17)
+  0.5    510        1.23          1.46      (1.25, 1.50)
+ 0.75    765        1.36          2.64      (1.38, 2.50)
+  0.9    918        1.43          5.13      (1.45, 5.50)
+PASS 충돌 3개 처리, 삭제 표시 뒤에도 24 탐색, 적재율 0.9 에서 평균 조사 1.43 대 5.13</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>표 크기 7에서 10, 17, 24의 위치를 손으로 계산하고, 체이닝의 3번 칸과 선형 조사의 표를 종이에 그린다. 17을 지운 뒤 24를 찾는 과정을 "빈칸으로 지운 경우"와 "지워짐 표시를 남긴 경우"로 나누어 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비교한다. <code>linear_find</code>가 돌려주는 세 값과, 지워진 칸을 기억만 하고 계속 가는 줄을 코드에서 찾는다. 이 모형의 체이닝은 연결 리스트 대신 Python 목록을 쓴다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>파일 끝에서 크기 11인 선형 조사 표를 새로 만들어 10, 21, 32를 넣고 표를 출력한다. 세 키의 해시 값과 실제로 들어간 칸을 기록한다.</li>
 <li><code>LOADS</code>에 0.95를 더해 실행하고 평균 조사 횟수를 기록한다. 선형 조사의 값이 근사식과 얼마나 다른지도 적는다.</li>
 <li><code>BIG_M</code>을 1024로 바꿔 실행한다. 평균 조사 횟수가 어떻게 달라지는지 기록하고, 이 실험의 키가 만들어지는 방식과 연결해 이유를 추측한다. 마지막 <code>assert</code>는 실패하므로 주석으로 막는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>10, 21, 32는 표 크기 11에서 모두 10번 위치다. 10은 10번 칸에, 21은 끝에서 처음으로 돌아가 0번 칸에, 32는 1번 칸에 들어간다. 원형 큐와 같은 나머지 연산이다.</p>
 <p>적재율 0.95에서는 체이닝 1.47, 선형 조사 7.63이다. 0.9에서 5.13이던 선형 조사가 크게 늘었다. 근사식의 값 10.5보다는 작다. 근사식은 고르게 퍼진 키와 큰 표를 가정한 것이어서 한 번의 실험과 정확히 같지는 않지만, 적재율이 높아질수록 급격히 늘어난다는 경향은 같다.</p>
 <p><code>BIG_M</code>이 1024이면 모든 적재율에서 두 방식 모두 평균 1.00이다. 충돌이 한 번도 없었다는 뜻이다. 이 실험의 키는 2³¹로 나눈 나머지를 쓰는 선형 합동식으로 만드는데, 이런 수열의 아래 10비트는 1,024개마다 한 바퀴 돌며 겹치지 않는다. <code>키 % 1024</code>는 바로 그 아래 10비트다. 키에 규칙이 있을 때 표 크기와 맞물리면 결과가 극단적으로 달라질 수 있고, 반대 방향으로 맞물리면 한 칸에 몰린다. 표 크기로 소수를 쓰거나 키를 먼저 뒤섞는 해시 함수를 쓰는 이유다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 그린 두 표, 적재율별 평균 조사 횟수 표, 세 과제의 답을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="힙과 우선순위 큐">← 11주차</a><a href="../week13/session2_lab.html" title="그래프 표현과 탐색">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    자료구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

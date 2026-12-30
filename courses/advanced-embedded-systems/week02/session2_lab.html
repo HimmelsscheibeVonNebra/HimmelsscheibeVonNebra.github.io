@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · Yocto Project와 빌드 디렉터리 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 리눅스의 구조와 빌드 시스템">← 1주차</a><a href="../week03/session2_lab.html" title="BitBake 문법과 변수 연산자">3주차 →</a></nav>
+    </div>
+    <h1>Yocto Project와 빌드 디렉터리</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차: 설정 파일을 읽는 순서와 늦은 변수 확장 — MACHINE 하나가 경로와 아키텍처를 바꾼다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차: 설정 파일을 읽는 순서와 늦은 변수 확장 — MACHINE 하나가 경로와 아키텍처를 바꾼다</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">TOPDIR = "/home/user/poky/build"</span>
+<span class="ln">ARCH_OF = {"qemux86-64": "x86_64", "qemuarm64": "aarch64", "qemuarm": "arm"}   # conf/machine/&lt;MACHINE&gt;.conf 가 정하는 값</span>
+<span class="ln"># (파일, 변수, 연산자, 값) — 위에서 아래로 읽는다</span>
+<span class="ln">STATEMENTS = [</span>
+<span class="ln">    ("bblayers.conf", "BBLAYERS", "=", "meta meta-poky meta-yocto-bsp"),</span>
+<span class="ln">    ("bitbake.conf", "TMPDIR", "?=", "${TOPDIR}/tmp"),</span>
+<span class="ln">    ("bitbake.conf", "DEPLOY_DIR", "?=", "${TMPDIR}/deploy"),</span>
+<span class="ln">    ("bitbake.conf", "DEPLOY_DIR_IMAGE", "?=", "${DEPLOY_DIR}/images/${MACHINE}"),</span>
+<span class="ln">    ("local.conf", "MACHINE", "??=", "qemux86-64"),          # bitbake.conf 가 중간에 local.conf 를 include 한다</span>
+<span class="ln">    ("local.conf", "DISTRO", "?=", "poky"),</span>
+<span class="ln">    ("local.conf", "DL_DIR", "?=", "/srv/yocto/downloads"),</span>
+<span class="ln">    ("bitbake.conf 뒷부분", "DL_DIR", "?=", "${TOPDIR}/downloads"),</span>
+<span class="ln">]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def parse(statements, env=None):</span>
+<span class="ln">    """값은 확장하지 않은 문자열 그대로 저장한다.  반환: (값, 값을 정한 곳)"""</span>
+<span class="ln">    values, origin, weak = {"TOPDIR": TOPDIR}, {"TOPDIR": "빌드 디렉터리"}, {}</span>
+<span class="ln">    for var, value in (env or {}).items():</span>
+<span class="ln">        values[var], origin[var] = value, "환경 변수"</span>
+<span class="ln">    for file, var, op, value in statements:</span>
+<span class="ln">        if op == "??=":</span>
+<span class="ln">            weak[var] = (value, file)                 # 약한 기본값: 끝까지 아무도 안 정했을 때만</span>
+<span class="ln">        elif op == "=" or var not in values:          # ?= 는 비어 있을 때만 넣는다</span>
+<span class="ln">            values[var], origin[var] = value, file</span>
+<span class="ln">    for var, (value, file) in weak.items():</span>
+<span class="ln">        if var not in values:</span>
+<span class="ln">            values[var], origin[var] = value, file + " (??=)"</span>
+<span class="ln">    values["TARGET_ARCH"], origin["TARGET_ARCH"] = ARCH_OF[values["MACHINE"]], f"machine/{values['MACHINE']}.conf"</span>
+<span class="ln">    return values, origin</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def expand(name, values):</span>
+<span class="ln">    """${VAR} 는 값을 쓰는 순간에 푼다 (늦은 확장)."""</span>
+<span class="ln">    text = values[name]</span>
+<span class="ln">    while "${" in text:</span>
+<span class="ln">        text = re.sub(r"\$\{(\w+)\}", lambda m: values[m.group(1)], text)</span>
+<span class="ln">    return text</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">SHOW = ["MACHINE", "DISTRO", "TARGET_ARCH", "TMPDIR", "DL_DIR", "DEPLOY_DIR_IMAGE"]</span>
+<span class="ln">results = {}</span>
+<span class="ln">for label, env in (("기본", {}), ("MACHINE=qemuarm64 bitbake ...", {"MACHINE": "qemuarm64"})):</span>
+<span class="ln">    values, origin = parse(STATEMENTS, env)</span>
+<span class="ln">    results[label] = {name: expand(name, values) for name in SHOW}</span>
+<span class="ln">    print(f"[{label}]")</span>
+<span class="ln">    for name in SHOW:</span>
+<span class="ln">        print(f"  {name:17} = {results[label][name]:52} &lt;- {origin[name]}")</span>
+<span class="ln"> </span>
+<span class="ln">base, arm = results["기본"], results["MACHINE=qemuarm64 bitbake ..."]</span>
+<span class="ln">assert base["MACHINE"] == "qemux86-64" and base["TARGET_ARCH"] == "x86_64"</span>
+<span class="ln">assert base["DEPLOY_DIR_IMAGE"] == "/home/user/poky/build/tmp/deploy/images/qemux86-64"</span>
+<span class="ln">assert arm["DEPLOY_DIR_IMAGE"] == "/home/user/poky/build/tmp/deploy/images/qemuarm64" and arm["TARGET_ARCH"] == "aarch64"</span>
+<span class="ln">changed = [name for name in SHOW if base[name] != arm[name]]</span>
+<span class="ln">print("MACHINE 을 바꾸면 달라지는 변수:", changed)</span>
+<span class="ln">assert changed == ["MACHINE", "TARGET_ARCH", "DEPLOY_DIR_IMAGE"]</span>
+<span class="ln">print("PASS MACHINE 의 ??= 기본값은 qemux86-64, 환경 변수로 qemuarm64 를 주면 배포 경로와 아키텍처가 함께 바뀐다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[기본]
+  MACHINE           = qemux86-64                                           &lt;- local.conf (??=)
+  DISTRO            = poky                                                 &lt;- local.conf
+  TARGET_ARCH       = x86_64                                               &lt;- machine/qemux86-64.conf
+  TMPDIR            = /home/user/poky/build/tmp                            &lt;- bitbake.conf
+  DL_DIR            = /srv/yocto/downloads                                 &lt;- local.conf
+  DEPLOY_DIR_IMAGE  = /home/user/poky/build/tmp/deploy/images/qemux86-64   &lt;- bitbake.conf
+[MACHINE=qemuarm64 bitbake ...]
+  MACHINE           = qemuarm64                                            &lt;- 환경 변수
+  DISTRO            = poky                                                 &lt;- local.conf
+  TARGET_ARCH       = aarch64                                              &lt;- machine/qemuarm64.conf
+  TMPDIR            = /home/user/poky/build/tmp                            &lt;- bitbake.conf
+  DL_DIR            = /srv/yocto/downloads                                 &lt;- local.conf
+  DEPLOY_DIR_IMAGE  = /home/user/poky/build/tmp/deploy/images/qemuarm64    &lt;- bitbake.conf
+MACHINE 을 바꾸면 달라지는 변수: ['MACHINE', 'TARGET_ARCH', 'DEPLOY_DIR_IMAGE']
+PASS MACHINE 의 ??= 기본값은 qemux86-64, 환경 변수로 qemuarm64 를 주면 배포 경로와 아키텍처가 함께 바뀐다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>lab.py</code>의 <code>STATEMENTS</code>는 BitBake가 읽는 순서대로 적은 대입문이다. 기본 실행과 <code>MACHINE=qemuarm64</code>를 환경 변수로 준 실행에서 <code>MACHINE</code>, <code>DL_DIR</code>, <code>DEPLOY_DIR_IMAGE</code>가 무엇이 될지 먼저 적고, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 값과 "값을 정한 곳"을 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 대입문 여덟 개와 연산자 <code>=</code>, <code>?=</code>, <code>??=</code>만 다룬다. 실제 <code>bitbake.conf</code>는 변수 수백 개를 정의하고, 아키텍처는 머신 설정이 include하는 tune 파일이 정한다. 리눅스 PC가 있으면 아래 명령으로 실제 값을 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">source oe-init-build-env
+bitbake -e core-image-minimal | grep -E '^(MACHINE|DISTRO|TMPDIR|DL_DIR|DEPLOY_DIR_IMAGE)='
+bitbake-layers show-layers
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>local.conf</code>의 <code>MACHINE</code> 줄을 <code>("local.conf", "MACHINE", "=", "qemuarm")</code>으로 바꾸고 두 실행의 결과를 기록한다. 환경 변수가 왜 통하지 않는지 쓴다.</li>
+<li><code>local.conf</code>에 <code>("local.conf", "TMPDIR", "=", "/mnt/fast/tmp")</code>를 추가하고 <code>DEPLOY_DIR_IMAGE</code>를 기록한다.</li>
+<li><code>bitbake.conf 뒷부분</code>의 <code>DL_DIR</code> 줄을 <code>local.conf</code> 줄들보다 앞으로 옮기고 <code>DL_DIR</code>의 값과 값을 정한 곳을 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번은 두 실행 모두 <code>MACHINE</code>이 <code>qemuarm</code>, 아키텍처가 arm, 배포 경로가 <code>…/tmp/deploy/images/qemuarm</code>이다. <code>=</code>는 환경에서 온 값도 덮어쓴다. 명령행에서 머신을 바꿔 가며 빌드하려면 <code>??=</code>나 <code>?=</code>로 두어야 한다. 2번의 <code>DEPLOY_DIR_IMAGE</code>는 <code>/mnt/fast/tmp/deploy/images/qemux86-64</code>다. <code>DEPLOY_DIR_IMAGE</code> 줄을 고치지 않았는데 값이 바뀐 것은 확장이 값을 쓰는 순간에 일어나기 때문이다. 3번의 <code>DL_DIR</code>은 <code>/home/user/poky/build/downloads</code>이고 값을 정한 곳은 <code>bitbake.conf 뒷부분</code>이다. <code>?=</code>는 읽는 순서에 따라 결과가 달라지므로, 반드시 이겨야 하는 설정은 <code>=</code>로 쓴다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 변수표와 설명을 제출한다. 실제 빌드를 한 학생은 <code>bitbake -e</code> 출력의 해당 줄을 덧붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 리눅스의 구조와 빌드 시스템">← 1주차</a><a href="../week03/session2_lab.html" title="BitBake 문법과 변수 연산자">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

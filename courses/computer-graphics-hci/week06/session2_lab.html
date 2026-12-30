@@ -1,46 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 클리핑 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 클리핑 · 컴퓨터 그래픽스·HCI</title>
+  <meta name="description" content="컴퓨터 그래픽스·HCI — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터 그래픽스·HCI</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 클리핑</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CG</span><span>컴퓨터 그래픽스·HCI</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>클리핑</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>래스터 영상과 색</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선과 원의 래스터화</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>삼각형 채우기</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>2D·3D 변환과 동차좌표</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>뷰잉과 투영</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>클리핑</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>가시성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>조명과 셰이딩</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>텍스처 필터링과 베지에 곡선</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>광선 추적과 GPU 파이프라인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>지각·인지와 Fitts·Hick 법칙</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>설계 원칙·휴리스틱·프로토타이핑</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>사용성 평가</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>접근성과 색 대비</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="뷰잉과 투영">← 5주차</a><a href="../week07/session2_lab.html" title="가시성">7주차 →</a></nav>
+    </div>
+    <h1>클리핑</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 · 클리핑: 코언–서덜랜드 아웃코드와 서덜랜드–호지먼 다각형 클리핑</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 · 클리핑: 코언–서덜랜드 아웃코드와 서덜랜드–호지먼 다각형 클리핑</span>
+<span class="ln">from fractions import Fraction as Fr</span>
+<span class="ln"> </span>
+<span class="ln">XMIN, XMAX, YMIN, YMAX = 0, 10, 0, 6                   # 클리핑 창</span>
+<span class="ln">LEFT, RIGHT, BOTTOM, TOP = 1, 2, 4, 8                  # 아웃코드 비트</span>
+<span class="ln">SEGMENTS = [((2, 1), (8, 5)), ((-3, 2), (-1, 5)), ((-2, 3), (4, 7)), ((-2, 5), (2, 9)), ((5, -2), (12, 5))]</span>
+<span class="ln">POLYGON = [(2, 2), (14, 3), (6, 10)]                   # 창에 걸친 삼각형</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def outcode(x, y):</span>
+<span class="ln">    return (LEFT if x &lt; XMIN else RIGHT if x &gt; XMAX else 0) | (BOTTOM if y &lt; YMIN else TOP if y &gt; YMAX else 0)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def cohen_sutherland(p, q):</span>
+<span class="ln">    (x0, y0), (x1, y1), steps = tuple(map(Fr, p)), tuple(map(Fr, q)), 0</span>
+<span class="ln">    while True:</span>
+<span class="ln">        c0, c1 = outcode(x0, y0), outcode(x1, y1)</span>
+<span class="ln">        if not (c0 | c1):</span>
+<span class="ln">            return ((x0, y0), (x1, y1)), steps         # 둘 다 안: 받아들인다</span>
+<span class="ln">        if c0 &amp; c1:</span>
+<span class="ln">            return None, steps                         # 같은 바깥쪽: 버린다</span>
+<span class="ln">        c = c0 or c1                                   # 바깥에 있는 끝점 하나를 경계로 옮긴다</span>
+<span class="ln">        if c &amp; TOP:</span>
+<span class="ln">            x, y = x0 + (x1 - x0) * (YMAX - y0) / (y1 - y0), Fr(YMAX)</span>
+<span class="ln">        elif c &amp; BOTTOM:</span>
+<span class="ln">            x, y = x0 + (x1 - x0) * (YMIN - y0) / (y1 - y0), Fr(YMIN)</span>
+<span class="ln">        elif c &amp; RIGHT:</span>
+<span class="ln">            x, y = Fr(XMAX), y0 + (y1 - y0) * (XMAX - x0) / (x1 - x0)</span>
+<span class="ln">        else:</span>
+<span class="ln">            x, y = Fr(XMIN), y0 + (y1 - y0) * (XMIN - x0) / (x1 - x0)</span>
+<span class="ln">        if c == c0:</span>
+<span class="ln">            x0, y0 = x, y</span>
+<span class="ln">        else:</span>
+<span class="ln">            x1, y1 = x, y</span>
+<span class="ln">        steps += 1</span>
+<span class="ln"> </span>
+<span class="ln">def clip_polygon(poly):                                # 경계 네 개로 차례로 자른다</span>
+<span class="ln">    tests = [(lambda p: p[0] &gt;= XMIN, 0, XMIN), (lambda p: p[0] &lt;= XMAX, 0, XMAX),</span>
+<span class="ln">             (lambda p: p[1] &gt;= YMIN, 1, YMIN), (lambda p: p[1] &lt;= YMAX, 1, YMAX)]</span>
+<span class="ln">    for inside, axis, bound in tests:</span>
+<span class="ln">        out = []                                       # 이번 경계로 자른 결과</span>
+<span class="ln">        for i, cur in enumerate(poly):</span>
+<span class="ln">            prev = poly[i - 1]</span>
+<span class="ln">            if inside(cur) != inside(prev):            # 경계를 건너면 교점을 넣는다</span>
+<span class="ln">                t = Fr(bound - prev[axis], cur[axis] - prev[axis])</span>
+<span class="ln">                out.append(tuple(a + (b - a) * t for a, b in zip(prev, cur)))</span>
+<span class="ln">            if inside(cur):</span>
+<span class="ln">                out.append(cur)</span>
+<span class="ln">        poly = out</span>
+<span class="ln">    return poly</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fmt(p): return "(" + ", ".join(str(v) for v in p) + ")"</span>
+<span class="ln"> </span>
+<span class="ln">print("선분                 아웃코드     AND   결과")</span>
+<span class="ln">results = []</span>
+<span class="ln">for p, q in SEGMENTS:</span>
+<span class="ln">    clipped, steps = cohen_sutherland(p, q)</span>
+<span class="ln">    results.append(clipped)</span>
+<span class="ln">    c0, c1 = outcode(*p), outcode(*q)</span>
+<span class="ln">    text = "버림" if clipped is None else fmt(clipped[0]) + "-" + fmt(clipped[1])</span>
+<span class="ln">    print(f"{str(p):9s}-{str(q):9s}  {c0:04b} {c1:04b}  {c0 &amp; c1:04b}  {text}  (자르기 {steps}회)")</span>
+<span class="ln">assert results[0] == ((2, 1), (8, 5)) and results[1] is None and results[3] is None</span>
+<span class="ln">assert results[2] == ((0, Fr(13, 3)), (Fr(5, 2), 6)) and results[4] == ((7, 0), (10, 3))</span>
+<span class="ln">assert outcode(-2, 5) &amp; outcode(2, 9) == 0             # AND 가 0 이어도 창 밖일 수 있다</span>
+<span class="ln"> </span>
+<span class="ln">clipped = clip_polygon(POLYGON)</span>
+<span class="ln">print("삼각형", POLYGON, "-&gt; 꼭짓점", len(clipped), "개:", " ".join(fmt(p) for p in clipped))</span>
+<span class="ln">assert clipped == [(4, 6), (2, 2), (10, Fr(8, 3)), (10, 6)] and all(XMIN &lt;= x &lt;= XMAX and YMIN &lt;= y &lt;= YMAX for x, y in clipped)</span>
+<span class="ln">print("PASS 선분 5개 중 받아들임 1, 잘라 냄 2, 버림 2, 삼각형은 사각형이 된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">선분                 아웃코드     AND   결과
+(2, 1)   -(8, 5)     0000 0000  0000  (2, 1)-(8, 5)  (자르기 0회)
+(-3, 2)  -(-1, 5)    0001 0001  0001  버림  (자르기 0회)
+(-2, 3)  -(4, 7)     0001 1000  0000  (0, 13/3)-(5/2, 6)  (자르기 2회)
+(-2, 5)  -(2, 9)     0001 1000  0000  버림  (자르기 1회)
+(5, -2)  -(12, 5)    0100 0010  0000  (7, 0)-(10, 3)  (자르기 2회)
+삼각형 [(2, 2), (14, 3), (6, 10)] -&gt; 꼭짓점 4 개: (4, 6) (2, 2) (10, 8/3) (10, 6)
+PASS 선분 5개 중 받아들임 1, 잘라 냄 2, 버림 2, 삼각형은 사각형이 된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>창 0 ≤ x ≤ 10, 0 ≤ y ≤ 6 을 모눈종이에 그리고 선분 다섯 개의 끝점에 아웃코드를 적는다. 받아들일 것, 버릴 것, 잘라야 할 것을 먼저 나눈 뒤, 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 대조한다. 교점은 <code>Fraction</code> 으로 계산해 분수 그대로 출력한다. 아웃코드는 위·아래·오른쪽·왼쪽 순서의 4비트로 찍힌다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>점 (−1, 7), (11, −1), (5, 3), (12, 3), (5, 8) 의 아웃코드를 손으로 구하고, <code>outcode</code> 를 호출해 출력하는 줄을 추가해 확인한다.</li>
 <li><code>SEGMENTS</code> 에 <code>((-4, -2), (14, 7))</code> 과 <code>((-1, -1), (11, 7))</code> 을 추가한다. 각 선분의 잘린 결과와 자르기 횟수를 예측하고 출력과 대조한다. <code>assert</code> 의 색인은 그대로 두어도 된다.</li>
 <li><code>POLYGON</code> 을 창보다 큰 사각형 <code>[(-2, -2), (12, -2), (12, 8), (-2, 8)]</code> 로 바꾼다. 결과 꼭짓점을 예측하고 <code>assert</code> 를 고친다. 이어서 창의 오른쪽 위 모서리에 걸친 사각형 <code>[(8, 4), (13, 4), (13, 9), (8, 9)]</code> 로 바꿔 본다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>1번은 차례로 1001(9), 0110(6), 0000(0), 0010(2), 1000(8) 이다. 2번의 첫 선분은 직선 y = x/2 위에 있어 (0, 0)–(10, 5) 로 잘리고 자르기는 3회다. 첫 끝점은 아래 경계에서 한 번 자르면 교점이 정확히 모서리 (0, 0) 에 놓이고, 반대쪽 끝점은 위 경계에서 (12, 6), 오른쪽 경계에서 (10, 5) 로 두 번 잘린다. 둘째 선분은 (1/2, 0)–(19/2, 6), 자르기 2회다. 3번의 큰 사각형은 창 자체인 (0, 6), (0, 0), (10, 0), (10, 6) 이 되고, 모서리에 걸친 사각형은 (8, 6), (8, 4), (10, 4), (10, 6) 이 된다. 두 경우 모두 원래 다각형에 없던 꼭짓점이 경계와의 교점으로 새로 생긴다.</p>
 <p>원래 값에서 프로그램은 선분 다섯 개 중 받아들임 1, 잘라 냄 2, 버림 2 와 교점 (0, 13/3), (5/2, 6), (7, 0), (10, 3), 삼각형이 꼭짓점 네 개의 다각형이 되는 것을 확인한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>아웃코드를 적은 그림, 과제 2의 선분별 판정 과정, 과제 3의 두 다각형에 대한 경계별 중간 목록(왼쪽, 오른쪽, 아래, 위 순서)을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="뷰잉과 투영">← 5주차</a><a href="../week07/session2_lab.html" title="가시성">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터 그래픽스·HCI · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

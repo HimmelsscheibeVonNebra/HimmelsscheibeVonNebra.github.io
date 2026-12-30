@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 람다와 스트림 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 람다와 스트림 · Java 프로그래밍</title>
+  <meta name="description" content="Java 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EJV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Java 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 람다와 스트림</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 「이것이 자바다」 3판 16~17장 · <em>Core Java</em> 14판 I권 6.2, II권 1장 · <em>Effective Java</em> 3판 아이템 42~45</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="파이프라인 — filter → map → sorted · 최종 연산 전 — 실행 기록 0건 · toList() — 원소를 하나씩 끌어당김"><figcaption>스트림의 중간 연산은 계획만 쌓아 두고, 최종 연산이 호출될 때 원소가 하나씩 파이프라인을 지나갑니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>익명 클래스를 람다와 메서드 참조로 줄이고 표준 함수형 인터페이스를 고른다.</li>
-<li>스트림 파이프라인에서 각 연산이 실행되는 시점과 순서를 추적한다.</li>
-<li>수집기로 그룹 통계를 내고, 반복문이 더 나은 경우를 판단한다.</li>
-</ul>
-<h2>이론 1교시 · 람다와 함수형 인터페이스</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">JV</span><span>Java 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>람다와 스트림</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>Java 플랫폼, 개발 환경, 첫 프로그램</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>변수, 타입, 연산자, 문자열</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>제어 흐름</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메서드와 배열</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>클래스와 객체 I: 캡슐화</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클래스와 객체 II: 값, 불변, 열거</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>상속과 다형성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>인터페이스와 타입 설계</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>예외 처리와 테스트</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>제네릭과 List</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>Set, Map, Queue</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>람다와 스트림</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 입출력과 날짜</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>동시성 기초와 배포</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사와 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="Set, Map, Queue">← 12주차</a><a href="../week14/session1_theory.html" title="파일 입출력과 날짜">14주차 →</a></nav>
+    </div>
+    <h1>람다와 스트림</h1>
+    <div class="lead"><p><strong>범위</strong> — 「이것이 자바다」 3판 16~17장 · <em>Core Java</em> 14판 I권 6.2, II권 1장 · <em>Effective Java</em> 3판 아이템 42~45</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>익명 클래스를 람다와 메서드 참조로 줄이고 표준 함수형 인터페이스를 고른다.</li>
+        <li>스트림 파이프라인에서 각 연산이 실행되는 시점과 순서를 추적한다.</li>
+        <li>수집기로 그룹 통계를 내고, 반복문이 더 나은 경우를 판단한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="파이프라인 — filter → map → sorted → 최종 연산 전 — 실행 기록 0건 → toList() — 원소를 하나씩 끌어당김" loading="lazy">
+      <figcaption>스트림의 중간 연산은 계획만 쌓아 두고, 최종 연산이 호출될 때 원소가 하나씩 파이프라인을 지나갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 람다와 스트림" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-람다와-함수형-인터페이스">이론 1교시 · 람다와 함수형 인터페이스</h2>
 <p>9주에서 본 것처럼 추상 메서드가 하나인 인터페이스는 <strong>람다</strong>로 구현할 수 있다. 람다는 "매개변수 <code>-&gt;</code> 본문"이고, 매개변수의 타입은 대입되는 인터페이스에서 추론한다. 같은 비교기를 세 단계로 줄이면 다음과 같다.</p>
 <pre><code class="language-java">Comparator&lt;Student&gt; c1 = new Comparator&lt;Student&gt;() {                      // 익명 클래스
     @Override public int compare(Student a, Student b) { return a.name().compareTo(b.name()); }
@@ -28,7 +78,7 @@ Comparator&lt;Student&gt; c2 = (a, b) -&gt; a.name().compareTo(b.name());       
 Comparator&lt;Student&gt; c3 = Comparator.comparing(Student::name);             // 메서드 참조
 </code></pre>
 <p><code>java.util.function</code>의 표준 인터페이스를 쓰면 직접 인터페이스를 만들 일이 드물다. <code>Predicate&lt;T&gt;</code>는 <code>T</code>를 받아 <code>boolean</code>을, <code>Function&lt;T, R&gt;</code>은 <code>T</code>를 받아 <code>R</code>을 돌려주고, <code>Consumer&lt;T&gt;</code>는 받기만 하며 <code>Supplier&lt;T&gt;</code>는 주기만 한다. 이미 있는 메서드를 그대로 부르는 람다는 <code>Student::name</code>, <code>Integer::sum</code> 같은 <strong>메서드 참조</strong>로 쓴다. 람다는 바깥의 지역 변수를 읽을 수 있지만 그 변수는 한 번만 대입된(사실상 <code>final</code>인) 것이어야 한다. 람다 안에서 바깥 지역 변수를 바꾸려 하면 컴파일 오류다.</p>
-<h2>이론 2교시 · 스트림: 지연 평가와 수집</h2>
+<h2 id="이론-2교시-스트림-지연-평가와-수집">이론 2교시 · 스트림: 지연 평가와 수집</h2>
 <p>컬렉션은 데이터를 담고, <strong>스트림</strong>은 그 데이터에 대한 계산을 표현한다. 파이프라인은 소스(<code>list.stream()</code>), 중간 연산(<code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>), 최종 연산(<code>toList</code>, <code>count</code>, <code>reduce</code>, <code>max</code>, <code>anyMatch</code>, <code>collect</code>)으로 이루어진다. 14주의 입출력 스트림과는 이름만 같다.</p>
 <p>중간 연산은 새 스트림을 돌려줄 뿐 아무것도 실행하지 않는다(<strong>지연 평가</strong>). 최종 연산이 호출되면 원소가 하나씩 파이프라인을 끝까지 지나간다. 모든 원소를 <code>filter</code> 한 뒤에 <code>map</code>으로 넘어가는 것이 아니라, 첫 원소의 <code>filter</code>와 <code>map</code>이 끝난 뒤 둘째 원소로 간다. <code>sorted</code>는 앞 단계의 원소를 모두 모아야 내보낼 수 있고, <code>limit(n)</code>은 n개를 채우면 더 끌어오지 않는다. 스트림은 한 번만 소비할 수 있다. 최종 연산을 두 번 부르면 <code>IllegalStateException</code>이 난다.</p>
 <pre><code class="language-java">List&lt;String&gt; names = students.stream()
@@ -40,14 +90,33 @@ Map&lt;String, Double&gt; avg = students.stream()
     .collect(Collectors.groupingBy(Stu::dept, Collectors.averagingDouble(Stu::gpa)));
 </code></pre>
 <p><code>collect</code>에 넘기는 수집기로 결과의 모양을 정한다. <code>groupingBy</code>는 분류 기준별로 묶고, <code>partitioningBy</code>는 조건의 참·거짓 둘로 나누며, <code>joining</code>은 문자열을 잇는다. <code>max</code>나 <code>findFirst</code>처럼 결과가 없을 수 있는 연산은 <code>Optional</code>을 돌려준다(10주). 스트림은 "거르고, 바꾸고, 모으는" 일에 잘 맞는다. 중간에 바깥 변수를 바꿔야 하거나 단계마다 예외를 처리해야 하면 반복문이 더 읽기 쉽다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>학생 다섯 명 kim(CS, 3.9), lee(EE, 3.2), park(CS, 3.6), choi(EE, 3.8), han(CS, 2.9)로 <code>filter(평점 ≥ 3.5) → map(이름) → sorted</code>를 만들기만 하면 실행 기록은 0건이다.</li>
 <li><code>toList()</code>를 부르면 기록은 <code>filter(kim) map(kim) filter(lee) filter(park) map(park) filter(choi) map(choi) filter(han)</code> 순서다. <code>filter</code>는 5번, <code>map</code>은 통과한 3명에 대해서만 실행된다. 결과는 <code>[choi, kim, park]</code>이다.</li>
 <li><code>filter(CS) → map(이름) → limit(2)</code>는 kim, lee, park까지만 <code>filter</code>를 실행하고(3번) <code>[kim, park]</code>를 돌려준다. choi와 han은 끌어오지 않는다.</li>
 <li>학과별 평균 평점은 CS 3.47, EE 3.5다. 평점 3.0을 기준으로 나누면 미만 1명, 이상 4명이고 최고 평점은 kim이다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-람다와-함수형-인터페이스">이론 1교시 · 람다와 함수형 인터페이스</a></li><li><a href="#이론-2교시-스트림-지연-평가와-수집">이론 2교시 · 스트림: 지연 평가와 수집</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="Set, Map, Queue">← 12주차</a><a href="../week14/session1_theory.html" title="파일 입출력과 날짜">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    Java 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

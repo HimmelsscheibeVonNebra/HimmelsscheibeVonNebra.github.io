@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · ELF, 재배치와 PIC · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · ELF, 재배치와 PIC · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · ELF, 재배치와 PIC</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 12장 「ELF, 재배치와 PIC」 · 예제 <code>ehdr</code>, <code>sections_segments</code>, <code>symbols</code>, <code>relocs</code>, <code>link_map</code>, <code>pic</code>, <code>shared_lib</code> · 읽기 <code>linux/include/uapi/linux/elf.h</code>, <code>musl/arch/i386/reloc.h</code>, <code>musl/ldso/dynlink.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="목적 파일 — e8 fc ff ff ff + 재배치 · 링커의 계산 — S + A - P · 실행 파일 — e8 36 00 00 00"><figcaption>조립할 때 비워 둔 주소 칸을 링커가 재배치 항목의 식대로 채웁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>ELF32 헤더의 주요 필드를 16진수 덤프에서 찾아 읽는다.</li>
-<li><code>R_386_32</code> 와 <code>R_386_PC32</code> 재배치를 손으로 적용해 기계어의 주소 칸을 채운다.</li>
-<li>절대 주소를 쓰는 코드와 위치 독립 코드가 다른 주소에 올려질 때의 차이를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · ELF 파일의 구조</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="구조체와 배열">← 11주차</a><a href="../week13/session1_theory.html" title="gdb 와 스택 보호">13주차 →</a></nav>
+    </div>
+    <h1>ELF, 재배치와 PIC</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 12장 「ELF, 재배치와 PIC」 · 예제 <code>ehdr</code>, <code>sections_segments</code>, <code>symbols</code>, <code>relocs</code>, <code>link_map</code>, <code>pic</code>, <code>shared_lib</code> · 읽기 <code>linux/include/uapi/linux/elf.h</code>, <code>musl/arch/i386/reloc.h</code>, <code>musl/ldso/dynlink.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>ELF32 헤더의 주요 필드를 16진수 덤프에서 찾아 읽는다.</li>
+        <li><code>R_386_32</code> 와 <code>R_386_PC32</code> 재배치를 손으로 적용해 기계어의 주소 칸을 채운다.</li>
+        <li>절대 주소를 쓰는 코드와 위치 독립 코드가 다른 주소에 올려질 때의 차이를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="목적 파일 — e8 fc ff ff ff + 재배치 → 링커의 계산 — S + A - P → 실행 파일 — e8 36 00 00 00" loading="lazy">
+      <figcaption>조립할 때 비워 둔 주소 칸을 링커가 재배치 항목의 식대로 채웁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: ELF, 재배치와 PIC" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-elf-파일의-구조">이론 1교시 · ELF 파일의 구조</h2>
 <p>리눅스의 목적 파일, 실행 파일, 공유 라이브러리는 모두 ELF 형식이다. 파일은 52바이트의 <strong>ELF 헤더</strong>(<code>Elf32_Ehdr</code>)로 시작한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -64,7 +114,7 @@
 </table></div>
 <p>같은 파일을 보는 눈이 둘 있다. <strong>섹션</strong>(<code>.text</code>, <code>.data</code>, <code>.symtab</code>, …)은 링커가 쓰는 단위이고 <code>readelf -S</code> 로 본다. <strong>세그먼트</strong>(프로그램 헤더의 <code>LOAD</code> 항목)는 커널이 메모리에 올리는 단위이고 <code>readelf -l</code> 로 본다. 세그먼트 하나에 권한이 같은 섹션 여러 개가 들어간다. Assembly Lab 의 <code>ld</code> 는 기본 배치에서 ELF 헤더를 <code>0x8048000</code>, <code>.text</code> 를 <code>0x8049000</code> 에 놓는다.</p>
 <p>심볼 표(<code>nm</code>, <code>readelf -s</code>)의 글자는 대문자가 전역, 소문자가 지역이다: <code>T</code>/<code>t</code> 는 <code>.text</code>, <code>D</code>/<code>d</code> 는 <code>.data</code>, <code>U</code> 는 정의되지 않음, <code>W</code> 는 약한 심볼이다. <code>strip</code> 은 실행에 필요 없는 심볼 표를 지운다.</p>
-<h2>이론 2교시 · 재배치와 위치 독립 코드</h2>
+<h2 id="이론-2교시-재배치와-위치-독립-코드">이론 2교시 · 재배치와 위치 독립 코드</h2>
 <p>어셈블러는 다른 파일의 심볼은 물론 자기 섹션이 최종적으로 놓일 주소도 모른다. 그래서 주소가 들어갈 4바이트를 비워 두고 <strong>재배치 항목</strong>(고칠 자리의 오프셋, 종류, 심볼)을 남긴다(<code>objdump -dr</code>, <code>readelf -r</code>). i386 에서는 더할 값 A 가 그 자리에 미리 적혀 있다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -90,14 +140,33 @@
 <p>S 는 심볼의 주소, P 는 고칠 자리의 주소다. <code>call</code> 의 4바이트는 "다음 명령의 주소부터 목적지까지의 거리"인데 고칠 자리는 다음 명령보다 4바이트 앞이므로 A 로 −4(<code>fc ff ff ff</code>)가 적혀 있다.</p>
 <p>절대 주소가 든 코드는 올려진 주소가 달라지면 그 칸을 모두 다시 고쳐야 하지만, 상대 거리는 코드와 목적지가 함께 옮겨 가면 그대로다. 공유 라이브러리와 PIE 는 프로세스마다 다른 주소에 올려지므로 코드에 절대 주소를 두지 않는 <strong>위치 독립 코드</strong>(PIC)로 만든다. i386 에는 <code>eip</code> 를 기준으로 데이터를 가리키는 주소 지정이 없어서, <code>call</code> 로 자기 주소를 얻은 뒤 거기서 <strong>GOT</strong>(주소들을 모아 둔 표)까지의 거리를 더해 GOT 를 찾고, 바깥 심볼의 주소는 GOT 에서 읽는다. 바깥 함수는 <strong>PLT</strong> 의 작은 코드를 거쳐 GOT 에 적힌 주소로 간다. 실행할 때 동적 로더가 GOT 를 채운다(musl <code>dynlink.c</code> 의 <code>do_relocs</code>). NASM 에서 이를 쓰는 관용구(<code>wrt ..gotpc</code>, <code>wrt ..plt</code>)는 <code>pic</code> 예제에 있다. 링커와 로더의 전체 그림은 포털의 시스템 프로그래밍 과목에서 이어진다.</p>
 <p>실습의 Python 모형은 ELF 헤더 하나와 <code>.text</code> 한 조각, 재배치 두 종류만 다룬다. 헤더의 값은 모형이 채운 것이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>ELF 헤더의 앞 16바이트는 <code>7f 45 4c 46 01 01 01 00 …</code> 이고, 오프셋 24 의 4바이트가 <code>00 90 04 08</code> 이면 진입점은 <code>0x8049000</code> 이다.</li>
 <li><code>.text</code> 가 <code>0x8049000</code> 에 놓이고 <code>counter = 0x804a010</code> 이면 <code>a1 00 00 00 00</code> 의 주소 칸(오프셋 1)은 <code>R_386_32</code> 로 <code>0x804a010 + 0</code> 이 되어 <code>a1 10 a0 04 08</code> 이다.</li>
 <li><code>bump = 0x8049040</code> 이면 <code>e8 fc ff ff ff</code> 의 칸(오프셋 6, P = <code>0x8049006</code>)은 <code>0x8049040 − 4 − 0x8049006 = 0x36</code> 이 되어 <code>e8 36 00 00 00</code> 이다. 검산: 다음 명령의 주소 <code>0x804900a + 0x36 = 0x8049040</code>.</li>
 <li>같은 코드와 심볼을 모두 <code>0x56555000</code> 기준으로 옮기면 절대 주소 칸은 <code>0x56556010</code> 으로 달라지고 <code>call</code> 의 <code>0x36</code> 은 그대로다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-elf-파일의-구조">이론 1교시 · ELF 파일의 구조</a></li><li><a href="#이론-2교시-재배치와-위치-독립-코드">이론 2교시 · 재배치와 위치 독립 코드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="구조체와 배열">← 11주차</a><a href="../week13/session1_theory.html" title="gdb 와 스택 보호">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

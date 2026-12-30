@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 입출력 장치와 디스크 스케줄링 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 입출력 장치와 디스크 스케줄링 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 입출력 장치와 디스크 스케줄링</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 장치 레지스터, 폴링·인터럽트·DMA, 드라이버, 디스크 구조, SSTF·SCAN</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="대기 요청 — 98 183 37 122 14 … · 정책 — SSTF: 가장 가까운 실린더 · 헤드 이동 — FCFS 640 → SSTF 236"><figcaption>요청을 도착한 순서가 아니라 헤드 위치에 맞춰 처리하면 이동 거리가 크게 줄어듭니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>폴링, 인터럽트, DMA 방식의 차이와 각각이 유리한 경우를 설명한다.</li>
-<li>하드 디스크의 입출력 시간을 탐색, 회전 지연, 전송으로 나눠 계산한다.</li>
-<li>요청 큐에 FCFS, SSTF, SCAN, LOOK, C-SCAN 을 적용해 헤드 이동 거리를 구한다.</li>
-</ul>
-<h2>이론 1교시 · 장치와 커널의 대화</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="요구 페이징과 페이지 교체">← 12주차</a><a href="../week14/session1_theory.html" title="파일 시스템 · 배치와 아이노드">14주차 →</a></nav>
+    </div>
+    <h1>입출력 장치와 디스크 스케줄링</h1>
+    <div class="lead"><p><strong>범위</strong> — 장치 레지스터, 폴링·인터럽트·DMA, 드라이버, 디스크 구조, SSTF·SCAN</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>폴링, 인터럽트, DMA 방식의 차이와 각각이 유리한 경우를 설명한다.</li>
+        <li>하드 디스크의 입출력 시간을 탐색, 회전 지연, 전송으로 나눠 계산한다.</li>
+        <li>요청 큐에 FCFS, SSTF, SCAN, LOOK, C-SCAN 을 적용해 헤드 이동 거리를 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="대기 요청 — 98 183 37 122 14 … → 정책 — SSTF: 가장 가까운 실린더 → 헤드 이동 — FCFS 640 → SSTF 236" loading="lazy">
+      <figcaption>요청을 도착한 순서가 아니라 헤드 위치에 맞춰 처리하면 이동 거리가 크게 줄어듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 입출력 장치와 디스크 스케줄링" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-장치와-커널의-대화">이론 1교시 · 장치와 커널의 대화</h2>
 <p>장치는 <strong>상태</strong>, <strong>명령</strong>, <strong>데이터</strong> 레지스터를 통해 커널과 대화한다. 커널은 이 레지스터를 전용 입출력 명령이나 메모리에 대응시킨 주소로 읽고 쓴다. 장치마다 다른 세부를 감추는 코드가 <strong>장치 드라이버</strong>이고, 커널의 나머지는 "블록 읽기·쓰기"(블록 장치)나 "바이트 읽기·쓰기"(문자 장치) 같은 공통 인터페이스로 드라이버를 부른다.</p>
 <p>장치가 일을 마쳤는지 아는 방법은 둘이다. <strong>폴링</strong>은 상태 레지스터를 반복해 읽는다. 장치가 아주 빠르면 간단하고 효율적이지만 느린 장치에서는 CPU 를 낭비한다. <strong>인터럽트</strong>는 요청한 프로세스를 대기 상태로 두고 다른 프로세스를 실행하다가, 장치가 인터럽트로 알리면 처리기에서 기다리던 프로세스를 깨운다. 문맥 교환 비용이 들므로 장치가 빠르면 오히려 손해일 수 있어 둘을 섞어 쓰기도 한다.</p>
 <p>데이터를 옮기는 일도 비용이다. CPU 가 한 단위씩 직접 옮기는 대신, <strong>DMA</strong> 는 커널이 메모리 주소와 길이를 알려 주면 장치 쪽 제어기가 메모리와 직접 데이터를 주고받고 끝났을 때 한 번만 인터럽트를 건다. MINIX Lab 의 "사용자 공간 드라이버"와 "드라이버 작성" 장은 드라이버를 커널 밖 프로세스로 만드는 설계를, Linux 0.11 소스 분석의 "버퍼 캐시와 블록 장치", "터미널 I/O" 회차는 커널 안 드라이버를 보여 준다.</p>
-<h2>이론 2교시 · 디스크와 스케줄링</h2>
+<h2 id="이론-2교시-디스크와-스케줄링">이론 2교시 · 디스크와 스케줄링</h2>
 <p>하드 디스크는 회전하는 원판과 그 위를 움직이는 헤드로 이루어진다. 같은 반지름의 원이 트랙이고, 여러 면의 같은 위치 트랙을 묶어 실린더라고 부른다. 요청 하나의 시간은 세 부분의 합이다.</p>
 <pre><code class="language-text">입출력 시간 = 탐색 시간(헤드를 트랙으로) + 회전 지연(섹터가 헤드 아래로) + 전송 시간
 </code></pre>
@@ -35,7 +85,7 @@
 <li><strong>C-SCAN</strong>: 한 방향으로만 처리하고, 끝에 닿으면 처음으로 돌아가 다시 같은 방향으로 처리한다. 가운데 트랙만 유리해지는 것을 막아 대기 시간이 고르다.</li>
 </ul>
 <p>SSD 는 움직이는 부품이 없어 탐색과 회전 지연이 없으므로 이런 순서 조정의 이득이 거의 없다. 실습 모형은 탐색 시간이 이동한 실린더 수에 비례한다고 보고 회전 위치는 따지지 않는다. C-SCAN 에서 끝에서 처음으로 돌아가는 이동도 거리에 넣는다. 이 이동을 빼고 세는 교재도 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>실린더는 0~199, 헤드는 53, 대기 요청은 98, 183, 37, 122, 14, 124, 65, 67 이다.</p>
 <ol>
 <li>FCFS 의 이동 거리는 45 + 85 + 146 + 85 + 108 + 110 + 59 + 2 = 640 이다.</li>
@@ -44,7 +94,26 @@
 <li>위쪽으로 움직이는 C-SCAN 은 199까지 146, 0으로 돌아가는 199, 다시 37까지 37로 모두 382 다.</li>
 <li>분당 7200회전이면 한 바퀴가 8.33 ms, 평균 회전 지연이 4.17 ms 다. 평균 탐색 4 ms, 전송 속도 초당 100 MB 를 가정하면 4 KB 요청 하나는 4 + 4.17 + 0.04 = 8.21 ms 이고, 임의 접근은 초당 약 122건이다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-장치와-커널의-대화">이론 1교시 · 장치와 커널의 대화</a></li><li><a href="#이론-2교시-디스크와-스케줄링">이론 2교시 · 디스크와 스케줄링</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="요구 페이징과 페이지 교체">← 12주차</a><a href="../week14/session1_theory.html" title="파일 시스템 · 배치와 아이노드">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

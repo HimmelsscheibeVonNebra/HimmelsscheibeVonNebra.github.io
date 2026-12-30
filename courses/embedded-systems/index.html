@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span>목차</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="#syllabus">강의계획</a>
+        <a href="#weeks">주차별 강의</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">컴퓨터공학 강의 · 16주 · 이론 2시간 + 실습 2시간</p>
+      <h1>임베디드 시스템</h1>
+      <p class="lead">이 과목은 특정 교재 한 권을 따르지 않고 공개된 1차 문서를 바탕으로 한다. 코어에 대해서는 Arm 의 Cortex-M 일반 사용자 안내서와 CMSIS-Core 문서를, 빌드에 대해서는 GNU Arm 임베디드 툴체인과 GNU ld 의 링커 스크립트 설명서를, I2C 에 대해서는 NXP 의 I2C-bus 규격 문서를 읽는다. 예시 코어는 Cortex-M 이다. 특정 제조사의 칩에 묶이지 않도록, 주변 장치 레지스터는 이름과 주소를 가상으로 정한 교육용 MCU(플래시 64 KB, RAM 8 KB)로 설명하고 가상의 것임을 교안마다 밝힌다. 코어가 정한 것(메모리 맵의 영역, 벡터 테이블, NVIC, SysTick, CMSIS 함수)은 실제 그대로 쓴다.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="week01/session1_theory.html">1주차부터 시작하기</a>
+        <a class="btn" href="#weeks">주차 보기</a>
+        <a class="btn" href="#syllabus">강의계획</a>
+      </div>
+      <p class="hero-stats">16주 · 교안 32편 · 실습 예제 16개 · 브라우저 안 Linux 가상 머신(v86)에서 실행</p>
+    </div>
+    <div class="hero-term" aria-hidden="true">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+      <pre><span class="p">$</span> python3 lab.py
+후보  플래시   RAM     CPU    판정
+  A   250.0% 500.0% 150.0%   탈락
+  B    62.5%  62.5%  25.0%   합격
+  C     7.8%   3.9%   7.1%   합격
+선택: B  (합격한 후보 중 가장 싸다)
+마감 여유: 주기 1000 us 중 750 us 가 남는다
+C 대신 B 를 쓰면 100000 대에서 450,000,000 원을 아낀다
+펌웨어가 56 KB 로 커지면 선택: C  (B 의 플래시 사용률 87.5%)
+PASS 세 후보 중 B 가 여유 20 % 를 지키면서 가장 싸다 (플래시 62.5 %, CPU 25 %)
+<span class="p">$</span> <span class="cursor"> </span></pre>
+    </div>
+  </header>
+
+  <section class="howto" aria-label="사용법">
+    <ol>
+      <li><span class="n">1</span><div><strong>교안 읽기</strong><p>주차마다 학습 목표, 두 교시 분량의 이론, 구체적인 값이 들어간 판서 예제가 있습니다.</p></div></li>
+      <li><span class="n">2</span><div><strong>가상 머신에서 실행하기</strong><p>실습 페이지를 열면 브라우저 안에서 Linux가 부팅됩니다. ▶ 버튼을 누르면 그 주차의 예제가 터미널에서 실행됩니다.</p></div></li>
+      <li><span class="n">3</span><div><strong>값을 바꿔 확인하기</strong><p>터미널의 <code>nano</code>로 코드를 고쳐 다시 실행하고, 손으로 계산한 값과 비교해 과제를 풉니다.</p></div></li>
+    </ol>
+    <p class="tip">설치할 것이 없습니다. 가상 머신의 상태는 브라우저 메모리에만 있어서 새로고침하면 처음으로 돌아갑니다. 고친 파일은 <code>cp 파일 /mnt/host/</code> 뒤 "받기"로 내려받을 수 있습니다.</p>
+  </section>
+
+  <section class="part" id="syllabus">
+    <div class="part-head"><span class="part-num">강의계획서</span><h2>임베디드 시스템</h2></div>
+    <article class="notes"><h2>교재와 구성</h2>
+<p>이 과목은 특정 교재 한 권을 따르지 않고 공개된 1차 문서를 바탕으로 한다. 코어에 대해서는 Arm 의 Cortex-M 일반 사용자 안내서와 CMSIS-Core 문서를, 빌드에 대해서는 GNU Arm 임베디드 툴체인과 GNU ld 의 링커 스크립트 설명서를, I2C 에 대해서는 NXP 의 I2C-bus 규격 문서를 읽는다. 예시 코어는 Cortex-M 이다. 특정 제조사의 칩에 묶이지 않도록, 주변 장치 레지스터는 이름과 주소를 가상으로 정한 교육용 MCU(플래시 64 KB, RAM 8 KB)로 설명하고 가상의 것임을 교안마다 밝힌다. 코어가 정한 것(메모리 맵의 영역, 벡터 테이블, NVIC, SysTick, CMSIS 함수)은 실제 그대로 쓴다.</p>
+<p>16주를 세 부분으로 나눴다. 1~7주차는 전원이 들어와 <code>main</code> 이 실행되고 핀이 움직이기까지를 다룬다. 제약과 부품 선택, 메모리 맵, 툴체인과 스타트업, 레지스터 비트 조작, GPIO, 타이머, 인터럽트 순이고 8주차에 중간 정리를 한다. 9~12주차는 바깥 세계와 주고받는 방법이다. ADC 와 DAC, UART, SPI 와 I2C, 그리고 그 데이터를 다루는 고정소수점과 링 버퍼다. 13~15주차는 제품이 되기 위한 조건으로 펌웨어 구조, 저전력, 워치독과 부트로더를 다루고, 16주차에 하나의 설계안을 항목별로 검토하며 마무리한다.</p>
+<p>이 과목은 운영체제 없이 도는 펌웨어까지만 다룬다. 선점형 스케줄러와 태스크 사이의 통신·동기화는 포털의 FreeRTOS 과목이, 응용 프로세서에 리눅스를 올리고 Yocto 로 배포 이미지를 만드는 일은 고급 임베디드 시스템 과목이 이어서 다룬다. 실습은 브라우저에서 실행하는 Python 모형으로 한다. 보드를 쓰지 않고, 레지스터·타이머·인터럽트·직렬 버스·전력 예산의 동작을 흉내 내는 작은 모형의 값을 바꿔 가며 결과를 예측하고 검산한다. 교안 본문에는 C 코드를 싣고, 모형이 실제 하드웨어와 다른 점은 주차마다 밝힌다.</p>
+<h2>강의계획</h2>
+<ul>
+<li>선수 지식 — C 언어(포인터, 구조체, 비트 연산자)와 2진수·16진수 표현. 포털의 C Lab 과목 수준이면 충분하다. 컴퓨터구조 과목의 명령어 실행과 메모리 단원을 들었다면 2~3주차와 7주차가 수월하다.</li>
+<li>수업 구성 — 16주, 주당 이론 2시간과 실습 2시간</li>
+<li>학습 목표 — MCU 의 메모리 맵과 부팅 과정을 설명하고, 레지스터를 C 로 다뤄 GPIO·타이머·인터럽트·ADC·직렬 통신을 설정하며, 펌웨어의 시간·메모리·전력 예산을 계산해 설계안이 요구사항을 만족하는지 숫자로 판단한다.</li>
+<li>평가 초안 — 주차 실습 30%, 중간 평가(1~7주차) 25%, 설계 과제(13~15주차의 구조·전력·신뢰성 분석) 15%, 학기말 종합 설계 검토 발표 30%</li>
+</ul></article>
+  </section>
+
+  <main class="list">
+  <section class="part" id="weeks">
+    <div class="part-head"><span class="part-num">16주</span><h2>주차별 강의</h2></div>
+    <p class="lead">카드의 제목은 그 주의 이론 교안으로, "▶ 가상 머신"은 실습 페이지의 터미널로 갑니다.</p>
+    <div class="chapter-grid">
+      <article class="chapter-card" id="w01">
+        <a class="chapter-card-head" href="week01/session1_theory.html">
+          <span class="ch-num">01</span>
+          <span class="ch-name"><span>임베디드 시스템의 정의와 제약</span><small>1주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">정의, 자원 제약, 마감 시간</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — MCU 와 펌웨어의 꼴, 메모리·연산·전력·비용 제약, 여유</li><li><strong>실습·평가</strong> — 요구사항으로 후보 MCU 세 개의 사용률을 구해 하나를 고른다</li></ul>
+        <p class="ch-foot"><span><a href="week01/session1_theory.html">교안</a> · <a href="week01/session2_lab.html">실습 교안</a> · <a href="week01/session2_lab.html#run-lab" aria-label="1주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w02">
+        <a class="chapter-card-head" href="week02/session1_theory.html">
+          <span class="ch-num">02</span>
+          <span class="ch-name"><span>MCU 구조와 메모리 맵</span><small>2주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">Cortex-M 프로그래머 모델, 메모리 맵</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 레지스터, 리틀 엔디언, 주소 영역, 리셋 동작</li><li><strong>실습·평가</strong> — 주소의 영역을 판정하고 벡터 테이블에서 SP 와 PC 를 읽는다</li></ul>
+        <p class="ch-foot"><span><a href="week02/session1_theory.html">교안</a> · <a href="week02/session2_lab.html">실습 교안</a> · <a href="week02/session2_lab.html#run-lab" aria-label="2주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w03">
+        <a class="chapter-card-head" href="week03/session1_theory.html">
+          <span class="ch-num">03</span>
+          <span class="ch-name"><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span><small>3주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">GNU 툴체인, ld 링커 스크립트</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 빌드 단계, <code>.text</code>·<code>.rodata</code>·<code>.data</code>·<code>.bss</code>, VMA 와 LMA, 리셋 핸들러</li><li><strong>실습·평가</strong> — 섹션 배치와 플래시·RAM 사용량을 계산하고 스타트업의 복사를 추적한다</li></ul>
+        <p class="ch-foot"><span><a href="week03/session1_theory.html">교안</a> · <a href="week03/session2_lab.html">실습 교안</a> · <a href="week03/session2_lab.html#run-lab" aria-label="3주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w04">
+        <a class="chapter-card-head" href="week04/session1_theory.html">
+          <span class="ch-num">04</span>
+          <span class="ch-name"><span>메모리 맵 I/O 와 레지스터 비트 조작</span><small>4주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">레지스터 접근, 비트 연산, GPIO 출력</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — <code>volatile</code> 포인터와 구조체, 세트·클리어·토글·필드 수정</li><li><strong>실습·평가</strong> — 레지스터 값의 변화를 16진수와 2진수로 검산한다</li></ul>
+        <p class="ch-foot"><span><a href="week04/session1_theory.html">교안</a> · <a href="week04/session2_lab.html">실습 교안</a> · <a href="week04/session2_lab.html#run-lab" aria-label="4주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w05">
+        <a class="chapter-card-head" href="week05/session1_theory.html">
+          <span class="ch-num">05</span>
+          <span class="ch-name"><span>GPIO 입력과 디바운싱</span><small>5주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">GPIO 전기적 구성, 접점 바운싱</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 푸시풀과 오픈 드레인, 풀업, 카운터 방식 디바운스</li><li><strong>실습·평가</strong> — 튀는 입력 파형을 필터에 넣어 에지 수와 확정 지연을 구한다</li></ul>
+        <p class="ch-foot"><span><a href="week05/session1_theory.html">교안</a> · <a href="week05/session2_lab.html">실습 교안</a> · <a href="week05/session2_lab.html#run-lab" aria-label="5주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w06">
+        <a class="chapter-card-head" href="week06/session1_theory.html">
+          <span class="ch-num">06</span>
+          <span class="ch-name"><span>클록, 타이머, PWM</span><small>6주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">클록 트리, 타이머, 출력 비교</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 분주기와 재적재 값, 주기 인터럽트, 듀티와 분해능</li><li><strong>실습·평가</strong> — 목표 주파수의 PSC·ARR·CCR 과 오차를 계산한다</li></ul>
+        <p class="ch-foot"><span><a href="week06/session1_theory.html">교안</a> · <a href="week06/session2_lab.html">실습 교안</a> · <a href="week06/session2_lab.html#run-lab" aria-label="6주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w07">
+        <a class="chapter-card-head" href="week07/session1_theory.html">
+          <span class="ch-num">07</span>
+          <span class="ch-name"><span>인터럽트, 벡터 테이블, NVIC</span><small>7주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">Cortex-M 예외 모델, CMSIS NVIC 함수</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 예외 진입과 복귀, 우선순위와 선점, 지연, 임계 구역</li><li><strong>실습·평가</strong> — 인터럽트 세 개의 타임라인과 지연·응답 시간을 구한다</li></ul>
+        <p class="ch-foot"><span><a href="week07/session1_theory.html">교안</a> · <a href="week07/session2_lab.html">실습 교안</a> · <a href="week07/session2_lab.html#run-lab" aria-label="7주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w08">
+        <a class="chapter-card-head" href="week08/session1_theory.html">
+          <span class="ch-num">08</span>
+          <span class="ch-name"><span>중간 정리</span><small>8주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">1~7주차</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 전원에서 <code>main</code> 까지, 입력에서 출력까지의 흐름</li><li><strong>실습·평가</strong> — 타이머 인터럽트·디바운스·필드 쓰기·PWM 을 이은 예제를 검산한다 · 중간 평가</li></ul>
+        <p class="ch-foot"><span><a href="week08/session1_theory.html">교안</a> · <a href="week08/session2_lab.html">실습 교안</a> · <a href="week08/session2_lab.html#run-lab" aria-label="8주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w09">
+        <a class="chapter-card-head" href="week09/session1_theory.html">
+          <span class="ch-num">09</span>
+          <span class="ch-name"><span>ADC 와 DAC: 샘플링과 양자화</span><small>9주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">변환기의 분해능, 샘플링 정리</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — LSB 와 양자화 오차, 에일리어싱, 정수 환산, DAC</li><li><strong>실습·평가</strong> — 전압을 코드로 바꾸고 접혀 보이는 주파수를 계산한다</li></ul>
+        <p class="ch-foot"><span><a href="week09/session1_theory.html">교안</a> · <a href="week09/session2_lab.html">실습 교안</a> · <a href="week09/session2_lab.html#run-lab" aria-label="9주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w10">
+        <a class="chapter-card-head" href="week10/session1_theory.html">
+          <span class="ch-num">10</span>
+          <span class="ch-name"><span>UART</span><small>10주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">비동기 직렬 통신</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 프레임, 패리티, 보율 분주와 오차, 인터럽트 수신</li><li><strong>실습·평가</strong> — 바이트의 프레임을 만들고 분주 오차로 사용 가능 여부를 판정한다</li></ul>
+        <p class="ch-foot"><span><a href="week10/session1_theory.html">교안</a> · <a href="week10/session2_lab.html">실습 교안</a> · <a href="week10/session2_lab.html#run-lab" aria-label="10주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w11">
+        <a class="chapter-card-head" href="week11/session1_theory.html">
+          <span class="ch-num">11</span>
+          <span class="ch-name"><span>SPI 와 I2C</span><small>11주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">동기식 직렬 버스, I2C-bus 규격</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 시프트 레지스터 교환과 모드, START·STOP, 주소와 ACK</li><li><strong>실습·평가</strong> — SPI 의 클록별 레지스터와 I2C 트랜잭션을 추적한다</li></ul>
+        <p class="ch-foot"><span><a href="week11/session1_theory.html">교안</a> · <a href="week11/session2_lab.html">실습 교안</a> · <a href="week11/session2_lab.html#run-lab" aria-label="11주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w12">
+        <a class="chapter-card-head" href="week12/session1_theory.html">
+          <span class="ch-num">12</span>
+          <span class="ch-name"><span>고정소수점, volatile 과 const, 링 버퍼</span><small>12주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">Q 형식, C 한정자, ISR 과 main 사이의 버퍼</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — Q15 연산과 포화, <code>volatile</code> 의 뜻, 잠금 없는 링 버퍼</li><li><strong>실습·평가</strong> — Q15 곱셈·덧셈과 링 버퍼의 head·tail 을 검산한다</li></ul>
+        <p class="ch-foot"><span><a href="week12/session1_theory.html">교안</a> · <a href="week12/session2_lab.html">실습 교안</a> · <a href="week12/session2_lab.html#run-lab" aria-label="12주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w13">
+        <a class="chapter-card-head" href="week13/session1_theory.html">
+          <span class="ch-num">13</span>
+          <span class="ch-name"><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span><small>13주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">펌웨어 아키텍처</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 전이표, 틱 기반 스케줄러, 작업 분할</li><li><strong>실습·평가</strong> — 상태 전이를 추적하고 작업의 최대 시작 지연을 구한다 · 설계 과제 시작</li></ul>
+        <p class="ch-foot"><span><a href="week13/session1_theory.html">교안</a> · <a href="week13/session2_lab.html">실습 교안</a> · <a href="week13/session2_lab.html#run-lab" aria-label="13주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w14">
+        <a class="chapter-card-head" href="week14/session1_theory.html">
+          <span class="ch-num">14</span>
+          <span class="ch-name"><span>저전력 모드와 배터리 예산</span><small>14주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">저전력 모드, <code>WFI</code>, 전력 예산</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 동적·정적 전력, 모드별 맞바꿈, 평균 전류</li><li><strong>실습·평가</strong> — 모드와 주기에 따른 평균 전류와 배터리 수명을 계산한다</li></ul>
+        <p class="ch-foot"><span><a href="week14/session1_theory.html">교안</a> · <a href="week14/session2_lab.html">실습 교안</a> · <a href="week14/session2_lab.html#run-lab" aria-label="14주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w15">
+        <a class="chapter-card-head" href="week15/session1_theory.html">
+          <span class="ch-num">15</span>
+          <span class="ch-name"><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span><small>15주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">워치독, 폴트 예외, 부트로더</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 워치독의 사용 위치, 폴트 기록, CRC 검증, A/B 슬롯</li><li><strong>실습·평가</strong> — 워치독 리셋 시각과 손상된 이미지의 슬롯 선택을 확인한다 · 설계 과제 제출</li></ul>
+        <p class="ch-foot"><span><a href="week15/session1_theory.html">교안</a> · <a href="week15/session2_lab.html">실습 교안</a> · <a href="week15/session2_lab.html#run-lab" aria-label="15주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+      <article class="chapter-card" id="w16">
+        <a class="chapter-card-head" href="week16/session1_theory.html">
+          <span class="ch-num">16</span>
+          <span class="ch-name"><span>종합 설계 검토</span><small>16주차 · 교안 · 실습 1개</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">1~15주차</p>
+        <ul class="ch-topics"><li><strong>이론</strong> — 설계안의 시간·통신·메모리·전력·신뢰성 검토, 이어지는 과목</li><li><strong>실습·평가</strong> — 센서 노드 설계안의 여덟 항목을 계산해 판정한다 · 학기말 발표</li></ul>
+        <p class="ch-foot"><span><a href="week16/session1_theory.html">교안</a> · <a href="week16/session2_lab.html">실습 교안</a> · <a href="week16/session2_lab.html#run-lab" aria-label="16주차 실습 실행">▶ 가상 머신</a></span><span class="badge ready">v86</span></p>
+      </article>
+    </div>
+  </section>
+  </main>
+  <section class="part" id="more">
+    <article class="notes"><h2>과제와 평가</h2>
+<ul>
+<li>중간 평가(8주차) — 1~7주차의 계산 문제와 짧은 코드 읽기 문제. 주소 판정, 섹션 배치, 비트 조작, 디바운스, 타이머 설정, 인터럽트 타임라인이 범위다.</li>
+<li>설계 과제(13~15주차) — 주어진 작업 집합과 전원 조건에서 작업 분할, 평균 전류, 워치독 타임아웃을 정하고 근거를 계산으로 제시한다.</li>
+<li>학기말 종합 설계 검토(16주차) — 자기 설계안의 여덟 항목 검토 표를 발표하고, 실패한 항목을 고치는 방법 둘과 그 대가를 설명한다.</li>
+</ul></article>
+  </section>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

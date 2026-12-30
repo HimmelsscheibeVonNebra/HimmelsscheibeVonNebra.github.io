@@ -1,45 +1,225 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 입출력, 통신, 데이터 조직 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 입출력, 통신, 데이터 조직 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 입출력, 통신, 데이터 조직</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층">← 5주차</a><a href="../week07/session2_lab.html" title="언어 처리와 운영체제">7주차 →</a></nav>
+    </div>
+    <h1>입출력, 통신, 데이터 조직</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차 실습: 패킷으로 나눠 보내기, 그리고 받은 데이터를 찾는 비용(비교 횟수) 세기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">68줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차 실습: 패킷으로 나눠 보내기, 그리고 받은 데이터를 찾는 비용(비교 횟수) 세기</span>
+<span class="ln">MESSAGE = "HELLO, NETWORK!"      # 보낼 메시지</span>
+<span class="ln">CHUNK = 4                        # 패킷 하나에 싣는 글자 수</span>
+<span class="ln">ARRIVAL = [2, 0, 3, 1]           # 패킷이 도착한 순서 (번호가 뒤섞여 온다)</span>
+<span class="ln">PAYLOAD, HEADERS = 1000, 20 + 20 # 데이터 1000바이트, 모형 헤더 두 개(각 20바이트)</span>
+<span class="ln">N, TARGET = 1000, 1998           # 짝수 0, 2, …, 1998 중에서 찾을 값</span>
+<span class="ln">TREE_KEYS = [8, 3, 10, 1, 6, 14, 4]</span>
+<span class="ln"> </span>
+<span class="ln">def linear_search(items, target):</span>
+<span class="ln">    return items.index(target) + 1      # 앞에서부터 하나씩 비교한 횟수</span>
+<span class="ln"> </span>
+<span class="ln">def binary_search(items, target):</span>
+<span class="ln">    low, high, visited = 0, len(items) - 1, []</span>
+<span class="ln">    while low &lt;= high:</span>
+<span class="ln">        mid = (low + high) // 2</span>
+<span class="ln">        visited.append(items[mid])</span>
+<span class="ln">        if items[mid] == target:</span>
+<span class="ln">            break</span>
+<span class="ln">        low, high = (mid + 1, high) if items[mid] &lt; target else (low, mid - 1)</span>
+<span class="ln">    return visited</span>
+<span class="ln"> </span>
+<span class="ln">def bst_insert(node, key):</span>
+<span class="ln">    if node is None:</span>
+<span class="ln">        return {"key": key, "left": None, "right": None}</span>
+<span class="ln">    side = "left" if key &lt; node["key"] else "right"</span>
+<span class="ln">    node[side] = bst_insert(node[side], key)</span>
+<span class="ln">    return node</span>
+<span class="ln"> </span>
+<span class="ln">def bst_path(node, key):</span>
+<span class="ln">    path = []</span>
+<span class="ln">    while node is not None:</span>
+<span class="ln">        path.append(node["key"])</span>
+<span class="ln">        if key == node["key"]:</span>
+<span class="ln">            break</span>
+<span class="ln">        node = node["left"] if key &lt; node["key"] else node["right"]</span>
+<span class="ln">    return path</span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 메시지를 패킷으로 나누고, 뒤섞여 도착한 것을 번호로 다시 맞춘다")</span>
+<span class="ln">packets = [(seq, MESSAGE[i:i + CHUNK]) for seq, i in enumerate(range(0, len(MESSAGE), CHUNK))]</span>
+<span class="ln">received = [packets[i] for i in ARRIVAL]</span>
+<span class="ln">for seq, data in received:</span>
+<span class="ln">    print(f"  도착: 번호 {seq}, 데이터 {data!r}")</span>
+<span class="ln">restored = "".join(data for seq, data in sorted(received))</span>
+<span class="ln">print(f"  번호순으로 조립: {restored!r}")</span>
+<span class="ln">ratio = PAYLOAD / (PAYLOAD + HEADERS)</span>
+<span class="ln">print(f"  헤더 {HEADERS}바이트가 붙으면 데이터 비율 = {PAYLOAD}/{PAYLOAD + HEADERS} = {ratio:.1%}")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] 정렬된 {N}개에서 {TARGET} 찾기")</span>
+<span class="ln">items = list(range(0, 2 * N, 2))</span>
+<span class="ln">visited = binary_search(items, TARGET)</span>
+<span class="ln">bucket = {key: True for key in items}           # 딕셔너리: 키의 해시로 위치를 바로 찾는다</span>
+<span class="ln">print(f"  선형 탐색 비교 {linear_search(items, TARGET)}회")</span>
+<span class="ln">print(f"  이진 탐색 비교 {len(visited)}회, 방문한 값 {visited}")</span>
+<span class="ln">print(f"  딕셔너리 조회 결과 {TARGET in bucket} (평균적으로 크기와 무관한 횟수)")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 이진 탐색 트리에서 6 찾기")</span>
+<span class="ln">root = None</span>
+<span class="ln">for key in TREE_KEYS:</span>
+<span class="ln">    root = bst_insert(root, key)</span>
+<span class="ln">print(f"  삽입 순서 {TREE_KEYS} → 6까지의 경로 {bst_path(root, 6)}")</span>
+<span class="ln">small = binary_search([2, 5, 8, 12, 16, 23, 38], 16)</span>
+<span class="ln">print(f"  [2, 5, 8, 12, 16, 23, 38]에서 16: 방문 {small}")</span>
+<span class="ln"> </span>
+<span class="ln">assert restored == MESSAGE and len(packets) == -(-len(MESSAGE) // CHUNK)</span>
+<span class="ln">assert f"{1000 / 1040:.1%}" == "96.2%"</span>
+<span class="ln">assert visited[-1] == TARGET and len(visited) &lt;= N.bit_length()      # 이진 탐색은 많아야 ⌊log₂N⌋+1 번</span>
+<span class="ln">assert small == [12, 23, 16] and (TREE_KEYS != [8, 3, 10, 1, 6, 14, 4] or bst_path(root, 6) == [8, 3, 6])</span>
+<span class="ln">print("PASS 패킷 재조립과 선형·이진·트리 탐색의 비교 횟수 확인")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 메시지를 패킷으로 나누고, 뒤섞여 도착한 것을 번호로 다시 맞춘다
+  도착: 번호 2, 데이터 'ETWO'
+  도착: 번호 0, 데이터 'HELL'
+  도착: 번호 3, 데이터 'RK!'
+  도착: 번호 1, 데이터 'O, N'
+  번호순으로 조립: 'HELLO, NETWORK!'
+  헤더 40바이트가 붙으면 데이터 비율 = 1000/1040 = 96.2%
+[2] 정렬된 1000개에서 1998 찾기
+  선형 탐색 비교 1000회
+  이진 탐색 비교 10회, 방문한 값 [998, 1498, 1748, 1874, 1936, 1968, 1984, 1992, 1996, 1998]
+  딕셔너리 조회 결과 True (평균적으로 크기와 무관한 횟수)
+[3] 이진 탐색 트리에서 6 찾기
+  삽입 순서 [8, 3, 10, 1, 6, 14, 4] → 6까지의 경로 [8, 3, 6]
+  [2, 5, 8, 12, 16, 23, 38]에서 16: 방문 [12, 23, 16]
+PASS 패킷 재조립과 선형·이진·트리 탐색의 비교 횟수 확인</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>[2, 5, 8, 12, 16, 23, 38]</code>에서 16을 찾는 이진 탐색을 종이에서 따라가며 방문한 값을 적고, 판서 예제의 트리를 그려 6까지의 경로를 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 패킷 재조립, 탐색별 비교 횟수, 트리 경로를 대조한다. 강의계획의 탐색 시간 측정 대신 이 실습은 비교 횟수를 센다. 횟수는 실행 환경과 무관하게 같은 값이 나온다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>CHUNK</code>를 5로, <code>ARRIVAL</code>을 <code>[2, 0, 1]</code>로 바꿔 패킷 수와 재조립 결과를 확인한다. <code>ARRIVAL</code>에서 번호 하나를 빼면 어떻게 되는지도 관찰한다.</li>
 <li><code>TARGET</code>을 0, 998로 바꿔 선형·이진 탐색의 비교 횟수를 표로 만든다. 선형 탐색이 이기는 경우와 그 이유를 적는다.</li>
 <li><code>TREE_KEYS</code>를 정렬된 순서 <code>[1, 3, 4, 6, 8, 10, 14]</code>로 바꾸고 <code>bst_path(root, 14)</code>를 출력한다. 경로 길이가 달라지는 이유를 트리의 모양으로 설명한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>5자씩 나누면 패킷은 3개(<code>HELLO</code>, <code>, NET</code>, <code>WORK!</code>)이고 번호순으로 이으면 원문이 된다. 번호 하나가 빠지면 조립 결과가 원문과 달라 검사에서 멈춘다. 순서 맞추기만으로는 손실을 복구할 수 없다. 0을 찾을 때 선형 탐색은 1번, 이진 탐색은 9번이고 998을 찾을 때는 선형 500번, 이진 1번이다. 이진 탐색의 장점은 최악의 경우가 10번으로 묶인다는 데 있다. 정렬된 순서로 넣은 트리는 오른쪽으로만 뻗어 14까지의 경로가 일곱 노드 전부(1, 3, 4, 6, 8, 10, 14)다. 균형이 무너진 트리는 연결 리스트와 같은 비용을 낸다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>이진 탐색과 트리의 손 추적, 과제 2의 비교 횟수 표, 과제 3의 경로와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층">← 5주차</a><a href="../week07/session2_lab.html" title="언어 처리와 운영체제">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

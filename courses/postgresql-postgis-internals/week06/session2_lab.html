@@ -1,46 +1,198 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 실습 · 플래너 II — 비용 모델과 플랜 생성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 실습 · 플래너 II — 비용 모델과 플랜 생성 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>6주차 실습 · 플래너 II — 비용 모델과 플랜 생성</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week06&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="재작성기와 플래너 I — 경로 생성">← 5주차</a><a href="../week07/session2_lab.html" title="실행기">7주차 →</a></nav>
+    </div>
+    <h1>플래너 II — 비용 모델과 플랜 생성</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week06</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week06</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week06</span></h2>
+        <p>6주차: 순차 스캔과 인덱스 스캔의 비용을 계산해 싼 경로를 고른다 (상수 이름은 플래너 GUC)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">45줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 6주차: 순차 스캔과 인덱스 스캔의 비용을 계산해 싼 경로를 고른다 (상수 이름은 플래너 GUC)</span>
+<span class="ln">seq_page_cost, random_page_cost = 1.0, 4.0</span>
+<span class="ln">cpu_tuple_cost, cpu_index_tuple_cost, cpu_operator_cost = 0.01, 0.005, 0.0025</span>
+<span class="ln">PAGES, TUPLES, INDEX_PAGES = 1000, 100_000, 300      # 테이블 1000쪽·10만 행, 인덱스 리프 300쪽</span>
+<span class="ln">SELECTIVITIES = [0.0001, 0.001, 0.005, 0.01, 0.05, 0.2, 1.0]</span>
+<span class="ln"> </span>
+<span class="ln">def cost_seqscan(sel):</span>
+<span class="ln">    # 모든 페이지를 차례로 읽고, 모든 튜플에 조건(연산자 1개)을 평가한다. 선택도와 무관하다.</span>
+<span class="ln">    return PAGES * seq_page_cost + TUPLES * (cpu_tuple_cost + cpu_operator_cost)</span>
+<span class="ln"> </span>
+<span class="ln">def cost_index(sel, rpc=None):</span>
+<span class="ln">    # 단순화: 상관도 0, 캐시 효과 없음. 맞는 튜플마다 힙 페이지 하나를 임의 접근으로 읽는다.</span>
+<span class="ln">    rpc = random_page_cost if rpc is None else rpc</span>
+<span class="ln">    rows = sel * TUPLES</span>
+<span class="ln">    index_io = max(1.0, sel * INDEX_PAGES) * rpc</span>
+<span class="ln">    index_cpu = rows * (cpu_index_tuple_cost + cpu_operator_cost)</span>
+<span class="ln">    heap_io = min(rows, PAGES) * rpc           # 읽는 힙 페이지는 테이블 크기를 넘지 않는다</span>
+<span class="ln">    heap_cpu = rows * cpu_tuple_cost</span>
+<span class="ln">    return index_io + index_cpu + heap_io + heap_cpu</span>
+<span class="ln"> </span>
+<span class="ln">def choose(sel, rpc=None):   # add_path 가 하는 일의 가장 단순한 꼴: 총비용이 싼 경로만 남긴다</span>
+<span class="ln">    seq, idx = cost_seqscan(sel), cost_index(sel, rpc)</span>
+<span class="ln">    return ("IndexScan" if idx &lt; seq else "SeqScan"), seq, idx</span>
+<span class="ln"> </span>
+<span class="ln">print("선택도    예상 행   SeqScan 비용  IndexScan 비용  선택")</span>
+<span class="ln">picks = []</span>
+<span class="ln">for sel in SELECTIVITIES:</span>
+<span class="ln">    path, seq, idx = choose(sel)</span>
+<span class="ln">    picks.append(path)</span>
+<span class="ln">    print(f"{sel:7.4f} {sel * TUPLES:9.0f} {seq:13.2f} {idx:15.2f}  {path}")</span>
+<span class="ln"> </span>
+<span class="ln">def crossover(rpc):          # 인덱스가 더 싼 가장 큰 선택도를 0.0001 단위로 찾는다</span>
+<span class="ln">    best = 0.0</span>
+<span class="ln">    for step in range(1, 10001):</span>
+<span class="ln">        if choose(step / 10000, rpc)[0] == "IndexScan":</span>
+<span class="ln">            best = step / 10000</span>
+<span class="ln">    return best</span>
+<span class="ln"> </span>
+<span class="ln">c40, c11 = crossover(4.0), crossover(1.1)</span>
+<span class="ln">print(f"교차점: random_page_cost=4.0 → 선택도 {c40:.4f} 까지 인덱스 · 1.1 → {c11:.4f} 까지 인덱스")</span>
+<span class="ln">assert cost_seqscan(0.5) == 2250.0</span>
+<span class="ln">assert abs(cost_index(0.001) - 405.75) &lt; 1e-9</span>
+<span class="ln">assert picks == ["IndexScan"] * 3 + ["SeqScan"] * 4</span>
+<span class="ln">assert c40 &lt; c11</span>
+<span class="ln">print(f"PASS SeqScan 2250.00 고정, 선택도 0.001 에서 IndexScan 405.75, 교차점 {c40:.4f} → {c11:.4f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">선택도    예상 행   SeqScan 비용  IndexScan 비용  선택
+ 0.0001        10       2250.00           44.18  IndexScan
+ 0.0010       100       2250.00          405.75  IndexScan
+ 0.0050       500       2250.00         2014.75  IndexScan
+ 0.0100      1000       2250.00         4029.50  SeqScan
+ 0.0500      5000       2250.00         4147.50  SeqScan
+ 0.2000     20000       2250.00         4590.00  SeqScan
+ 1.0000    100000       2250.00         6950.00  SeqScan
+교차점: random_page_cost=4.0 → 선택도 0.0055 까지 인덱스 · 1.1 → 0.5528 까지 인덱스
+PASS SeqScan 2250.00 고정, 선택도 0.001 에서 IndexScan 405.75, 교차점 0.0055 → 0.5528</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1~3의 세 비용을 계산기로 먼저 구한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 선택도 일곱 개에 대한 두 경로의 비용과 선택을 확인한다. 표에서 선택이 <code>IndexScan</code>에서 <code>SeqScan</code>으로 바뀌는 행을 찾는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>상수 이름은 플래너의 GUC 이름과 같다. <code>cost_index</code>는 이론 교안에 적은 대로 상관도 0, 캐시 효과 없음으로 줄인 식이므로, 실제 <code>EXPLAIN</code>의 숫자와 같지는 않다. 식의 구조와 값이 움직이는 방향을 보는 것이 목적이다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>random_page_cost</code>를 1.1로 바꾸고 일곱 선택도의 표를 다시 기록한다. 선택이 바뀐 행을 표시한다.</li>
 <li>행이 넓어 같은 10만 행이 10000쪽을 차지한다고 하자. <code>PAGES</code>를 10000으로 바꾸면 순차 스캔 비용과 교차점이 어떻게 달라지는지 기록하고 이유를 적는다.</li>
 <li><code>cpu_tuple_cost</code>를 0.02로 두 배 올렸을 때 순차 스캔 비용과 교차점을 기록한다. 순차 스캔과 인덱스 스캔 가운데 어느 쪽이 이 값에 더 민감한지 식으로 설명한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>random_page_cost = 1.1</code>이면 선택도 0.01, 0.05, 0.2의 선택이 인덱스 스캔으로 바뀐다(비용 1120.80, 1204.00, 1516.00). 선택도 1.0에서는 3180.00으로 여전히 순차 스캔이 싸다. <code>PAGES = 10000</code>이면 순차 스캔은 11250이 되고 교차점은 0.0279로 올라간다. 읽어야 할 페이지가 많아질수록 순차 스캔만 비싸지기 때문이다. <code>cpu_tuple_cost = 0.02</code>이면 순차 스캔은 3250, 교차점은 0.0080이다. 순차 스캔은 모든 튜플에 이 값을 내고 인덱스 스캔은 맞는 튜플에만 내므로 순차 스캔이 더 민감하다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 과제의 표와 교차점, 그리고 각 변화의 이유를 한 문장씩 적어 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session2_lab.html" title="재작성기와 플래너 I — 경로 생성">← 5주차</a><a href="../week07/session2_lab.html" title="실행기">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

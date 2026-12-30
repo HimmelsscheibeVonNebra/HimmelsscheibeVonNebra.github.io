@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 공간 인덱스 — GiST·SP-GiST·BRIN · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 공간 인덱스 — GiST·SP-GiST·BRIN · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 공간 인덱스 — GiST·SP-GiST·BRIN</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — PostgreSQL <code>src/backend/access/gist/</code>(<code>README</code>, <code>gist.c</code>, <code>gistutil.c</code>, <code>gistsplit.c</code>, <code>gistget.c</code>), PostGIS <code>postgis/gserialized_gist_2d.c</code>, <code>postgis/postgis.sql.in</code>의 <code>gist_geometry_ops_2d</code>, <code>postgis/gserialized_spgist_2d.c</code>, <code>postgis/brin_2d.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="삽입 — 상자 14개, 노드당 4개 · GiST — penalty로 선택 · picksplit · 검색 — 노드 8개 중 4개 방문"><figcaption>인덱스는 도형이 아니라 상자를 저장하고, 질의 상자와 겹치지 않는 가지는 내려가지 않습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>GiST가 틀을 제공하고 연산자 클래스가 지원 함수를 채우는 분담을 설명한다.</li>
-<li>삽입에서 penalty와 picksplit이, 검색에서 consistent가 하는 일을 설명한다.</li>
-<li>상자로 만든 R-트리에서 질의 상자와 겹치는 후보를 찾고 방문한 노드 수를 센다.</li>
-</ul>
-<h2>이론 1교시 · GiST 틀과 지원 함수</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="공간 연산 — GEOS 연동과 측정 함수">← 13주차</a><a href="../week15/session1_theory.html" title="좌표계·래스터·플래너 지원 함수">15주차 →</a></nav>
+    </div>
+    <h1>공간 인덱스 — GiST·SP-GiST·BRIN</h1>
+    <div class="lead"><p><strong>범위</strong> — PostgreSQL <code>src/backend/access/gist/</code>(<code>README</code>, <code>gist.c</code>, <code>gistutil.c</code>, <code>gistsplit.c</code>, <code>gistget.c</code>), PostGIS <code>postgis/gserialized_gist_2d.c</code>, <code>postgis/postgis.sql.in</code>의 <code>gist_geometry_ops_2d</code>, <code>postgis/gserialized_spgist_2d.c</code>, <code>postgis/brin_2d.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>GiST가 틀을 제공하고 연산자 클래스가 지원 함수를 채우는 분담을 설명한다.</li>
+        <li>삽입에서 penalty와 picksplit이, 검색에서 consistent가 하는 일을 설명한다.</li>
+        <li>상자로 만든 R-트리에서 질의 상자와 겹치는 후보를 찾고 방문한 노드 수를 센다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="삽입 — 상자 14개, 노드당 4개 → GiST — penalty로 선택 · picksplit → 검색 — 노드 8개 중 4개 방문" loading="lazy">
+      <figcaption>인덱스는 도형이 아니라 상자를 저장하고, 질의 상자와 겹치지 않는 가지는 내려가지 않습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공간 인덱스 — GiST·SP-GiST·BRIN" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-gist-틀과-지원-함수">이론 1교시 · GiST 틀과 지원 함수</h2>
 <p>5주차의 B-트리는 키에 전순서가 있어야 한다. 2차원 도형에는 그런 순서가 없다. GiST는 "균형 잡힌 트리, 내부 항목은 그 아래 모든 것을 대표하는 키"라는 틀만 정하고, 키가 무엇이고 어떻게 비교하는지는 연산자 클래스에 맡긴다. 틀의 코드는 PostgreSQL의 <code>access/gist/</code>에 있고, 설계는 그 디렉터리의 <code>README</code>에 있다.</p>
 <p>PostGIS의 기본 연산자 클래스는 <code>postgis.sql.in</code>의 <code>gist_geometry_ops_2d</code>다. <code>STORAGE box2df</code>라고 적혀 있다. 인덱스에 들어가는 키는 도형이 아니라 <code>float</code> 네 개짜리 상자 <code>BOX2DF</code>(xmin, xmax, ymin, ymax)라는 뜻이다. 이 클래스가 등록한 지원 함수는 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -70,20 +120,39 @@
 </table></div>
 <p>연산자에는 전략 번호가 붙는다. 상자가 겹치는지를 묻는 <code>&amp;&amp;</code>는 3번, 거리 순 정렬에 쓰는 <code>&lt;-&gt;</code>는 13번이다. 이 등록이 10주차에서 말한 <code>pg_amop</code>·<code>pg_amproc</code>의 행이다.</p>
 <p>삽입은 <code>gistdoinsert()</code>(<code>gist.c</code>)가 루트에서 내려가며 진행한다. 내부 페이지에서는 <code>gistchoose()</code>(<code>gistutil.c</code>)가 항목마다 penalty 함수를 불러 값이 가장 작은 자식을 고른다. PostGIS의 penalty는 새 상자를 넣었을 때 기존 상자의 넓이가 늘어나는 양이고, 넓이가 늘지 않을 때는 가로·세로 길이 합이 늘어나는 양을 쓴다. 리프가 넘치면 <code>gistSplit()</code>이 picksplit 함수를 불러 항목을 두 무리로 나눈다. 올라오는 길에 부모의 키는 union으로 넓어진다.</p>
-<h2>이론 2교시 · 검색과 정밀 검사</h2>
+<h2 id="이론-2교시-검색과-정밀-검사">이론 2교시 · 검색과 정밀 검사</h2>
 <p>검색은 <code>gistgettuple()</code> → <code>gistScanPage()</code> → <code>gistindex_keytest()</code>(<code>gistget.c</code>)다. <code>gistindex_keytest()</code>가 페이지의 항목마다 consistent 함수를 부른다. 내부 페이지에서 참이면 그 자식을 방문 대상으로 올리고, 리프에서 참이면 그 항목의 TID를 돌려준다. 겹치지 않는 가지는 통째로 건너뛴다. B-트리와 달리 형제 상자끼리 겹칠 수 있으므로 한 단계에서 여러 자식을 내려갈 수 있다. 상자들이 덜 겹치게 나뉠수록 방문하는 페이지가 줄어든다. penalty와 picksplit의 품질이 검색 성능을 정하는 이유다.</p>
 <p>인덱스가 답하는 것은 상자에 관한 질문뿐이다. <code>a.geom &amp;&amp; b.geom</code>은 원래부터 "상자가 겹치는가"를 뜻하는 연산자이므로 인덱스만으로 답이 끝난다. PostGIS의 <code>gserialized_gist_consistent_2d()</code>는 그래서 GiST의 재검사 플래그를 끈다(<code>*recheck = false</code>). 반면 <code>ST_Intersects</code>처럼 도형 자체를 묻는 질문은 상자가 겹쳐도 거짓일 수 있다. 이때는 인덱스 조건 <code>&amp;&amp;</code>로 후보를 줄이고, 후보마다 원래 함수를 다시 적용하는 두 단계가 된다. 13주차의 <code>ST_Intersects</code>가 뒤 단계이고, 두 단계를 자동으로 이어 주는 장치가 15주차의 지원 함수다. 이 과목에서는 뒤 단계를 정밀 검사라 부른다.</p>
 <p>가까운 순서 검색(<code>ORDER BY geom &lt;-&gt; 점 LIMIT k</code>)은 <code>gistget.c</code>가 방문할 항목을 거리 순 우선순위 큐에 넣고 가까운 것부터 꺼내는 방식이다. 거리는 distance 지원 함수가 상자 기준으로 계산한다.</p>
 <p>PostGIS는 다른 접근 방법용 연산자 클래스도 제공한다. SP-GiST(<code>gserialized_spgist_2d.c</code>, <code>postgis_spgist.sql.in</code>)는 공간을 겹치지 않게 재귀적으로 나누는 트리이고, BRIN(<code>brin_2d.c</code>, <code>postgis_brin.sql.in</code>)은 연속한 페이지 묶음마다 그 안의 도형을 모두 덮는 상자 하나만 기록한다. BRIN은 아주 작지만 물리적으로 가까운 행이 공간적으로도 가까울 때만 쓸모가 있다.</p>
 <p>이번 주 실습의 모형은 노드당 항목 4개짜리 R-트리다. penalty는 넓이 증가량이고 같으면 더 작은 상자를 고른다. picksplit은 더 길게 퍼진 축에서 중심 좌표로 정렬해 반으로 나누는 단순한 방식으로, PostGIS의 실제 분할 알고리즘과는 다르다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>상자 <code>(1,1,2,2)</code>에 <code>(2,3,3,4)</code>를 더하면 합친 상자는 <code>(1,1,3,4)</code>이고 넓이는 6이다. 원래 넓이가 1이므로 penalty는 5다. <code>(0,0,4,4)</code>에 <code>(1,1,2,2)</code>를 더하면 상자가 넓어지지 않으므로 penalty는 0이다.</li>
 <li>상자 14개를 a부터 n까지 차례로 넣으면 노드는 8개(루트 1, 내부 2, 리프 5)가 된다. 리프는 <code>aegm</code>, <code>cn</code>, <code>ilh</code>, <code>dfb</code>, <code>jk</code>다.</li>
 <li>질의 상자 <code>(6.5, 5.5, 9.5, 8.5)</code>는 루트의 두 자식 가운데 <code>(2,1,10,9)</code> 쪽만 겹친다. 그 아래 리프 셋 가운데 <code>(2,4,7,9)</code>와 <code>(7,6,10,9)</code>만 겹치므로 방문한 노드는 루트, 내부 1, 리프 2로 모두 4개다.</li>
 <li>후보는 <code>b, d, f, h</code> 네 개이고 14개를 모두 비교한 결과와 같다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-gist-틀과-지원-함수">이론 1교시 · GiST 틀과 지원 함수</a></li><li><a href="#이론-2교시-검색과-정밀-검사">이론 2교시 · 검색과 정밀 검사</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="공간 연산 — GEOS 연동과 측정 함수">← 13주차</a><a href="../week15/session1_theory.html" title="좌표계·래스터·플래너 지원 함수">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,46 +1,216 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10주차 실습 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>10주차 실습 · 트랜잭션·MVCC·VACUUM, 확장 메커니즘</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="버퍼 관리자·WAL·체크포인트">← 9주차</a><a href="../week11/session2_lab.html" title="PostGIS 구조와 지오메트리 타입">11주차 →</a></nav>
+    </div>
+    <h1>트랜잭션·MVCC·VACUUM, 확장 메커니즘</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차: xmin/xmax 와 스냅샷으로 가시성을 판정하고, VACUUM 이 죽은 튜플을 거두고 오래된 xid 를 동결한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">64줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차: xmin/xmax 와 스냅샷으로 가시성을 판정하고, VACUUM 이 죽은 튜플을 거두고 오래된 xid 를 동결한다</span>
+<span class="ln">FROZEN_XID, FREEZE_MIN_AGE = 2, 4          # 동결 나이는 모형용으로 작게 잡았다</span>
+<span class="ln">clog = {}                                  # xid → "C"(커밋) / "A"(중단). 없으면 진행 중</span>
+<span class="ln">heap = []                                  # 튜플: {"xmin", "xmax", "val"}  (xmax 0 = 삭제되지 않음)</span>
+<span class="ln">next_xid = 100</span>
+<span class="ln"> </span>
+<span class="ln">def begin():</span>
+<span class="ln">    global next_xid</span>
+<span class="ln">    next_xid += 1</span>
+<span class="ln">    return next_xid - 1</span>
+<span class="ln"> </span>
+<span class="ln">def snapshot():                            # xmin: 진행 중인 가장 작은 xid, xmax: 다음에 배정될 xid</span>
+<span class="ln">    xip = [x for x in range(100, next_xid) if x not in clog]</span>
+<span class="ln">    return {"xmin": min(xip, default=next_xid), "xmax": next_xid, "xip": xip}</span>
+<span class="ln"> </span>
+<span class="ln">def xid_visible(xid, snap):                # 스냅샷 시점에 이미 커밋되어 있었는가</span>
+<span class="ln">    if xid == FROZEN_XID:</span>
+<span class="ln">        return True</span>
+<span class="ln">    if xid &gt;= snap["xmax"] or xid in snap["xip"]:</span>
+<span class="ln">        return False</span>
+<span class="ln">    return clog.get(xid) == "C"</span>
+<span class="ln"> </span>
+<span class="ln">def visible(t, snap):                      # 넣은 트랜잭션은 보이고, 지운 트랜잭션은 보이지 않아야 한다</span>
+<span class="ln">    return xid_visible(t["xmin"], snap) and not (t["xmax"] and xid_visible(t["xmax"], snap))</span>
+<span class="ln"> </span>
+<span class="ln">def scan(snap):</span>
+<span class="ln">    return [t["val"] for t in heap if visible(t, snap)]</span>
+<span class="ln"> </span>
+<span class="ln">def vacuum(oldest_xmin):                   # 어떤 스냅샷도 볼 수 없는 튜플만 지운다</span>
+<span class="ln">    global heap</span>
+<span class="ln">    dead = [t for t in heap if clog.get(t["xmin"]) == "A"</span>
+<span class="ln">            or (t["xmax"] and clog.get(t["xmax"]) == "C" and t["xmax"] &lt; oldest_xmin)]</span>
+<span class="ln">    heap = [t for t in heap if t not in dead]</span>
+<span class="ln">    frozen = 0</span>
+<span class="ln">    for t in heap:                         # 충분히 오래된 xmin 은 동결해 xid 비교에서 뺀다</span>
+<span class="ln">        if t["xmin"] != FROZEN_XID and clog.get(t["xmin"]) == "C" and next_xid - t["xmin"] &gt; FREEZE_MIN_AGE:</span>
+<span class="ln">            t["xmin"], frozen = FROZEN_XID, frozen + 1</span>
+<span class="ln">    return len(dead), frozen</span>
+<span class="ln"> </span>
+<span class="ln">t100 = begin(); heap.append({"xmin": t100, "xmax": 0, "val": "v1"}); clog[t100] = "C"</span>
+<span class="ln">t101 = begin()                             # v1 → v2 갱신: 옛 튜플에 xmax, 새 튜플에 xmin</span>
+<span class="ln">heap[0]["xmax"] = t101; heap.append({"xmin": t101, "xmax": 0, "val": "v2"})</span>
+<span class="ln">t102 = begin(); s_old = snapshot()         # t101 이 아직 진행 중일 때 찍은 스냅샷</span>
+<span class="ln">clog[t101] = "C"</span>
+<span class="ln">t103 = begin(); heap.append({"xmin": t103, "xmax": 0, "val": "bad"}); clog[t103] = "A"</span>
+<span class="ln">s_new = snapshot()</span>
+<span class="ln">print("xmin xmax 값    옛 스냅샷  새 스냅샷")</span>
+<span class="ln">for t in heap:</span>
+<span class="ln">    print(f"{t['xmin']:4d} {t['xmax']:4d} {t['val']:5s} {str(visible(t, s_old)):9s} {visible(t, s_new)}")</span>
+<span class="ln">print("옛 스냅샷", s_old, "→", scan(s_old))</span>
+<span class="ln">print("새 스냅샷", s_new, "→", scan(s_new))</span>
+<span class="ln">assert s_old == {"xmin": 101, "xmax": 103, "xip": [101, 102]}</span>
+<span class="ln">assert scan(s_old) == ["v1"] and scan(s_new) == ["v2"]</span>
+<span class="ln"> </span>
+<span class="ln">first = vacuum(oldest_xmin=s_old["xmin"])  # 옛 스냅샷이 살아 있는 동안: v1 은 못 지운다</span>
+<span class="ln">clog[t102] = "C"                           # 옛 스냅샷을 쥔 트랜잭션 종료</span>
+<span class="ln">for _ in range(3):</span>
+<span class="ln">    clog[begin()] = "C"</span>
+<span class="ln">second = vacuum(oldest_xmin=snapshot()["xmin"])</span>
+<span class="ln">print(f"VACUUM 1차(지평선 {s_old['xmin']}): 제거 {first[0]}·동결 {first[1]} / 2차(지평선 {next_xid}): 제거 {second[0]}·동결 {second[1]}")</span>
+<span class="ln">print("남은 튜플:", heap, "· 가장 오래된 xmin 의 나이", next_xid - 101)</span>
+<span class="ln">assert first == (1, 0) and second == (1, 1)</span>
+<span class="ln">assert heap == [{"xmin": FROZEN_XID, "xmax": 0, "val": "v2"}] and scan(snapshot()) == ["v2"]</span>
+<span class="ln">print("PASS 옛 스냅샷은 v1, 새 스냅샷은 v2 · VACUUM 1차는 중단된 튜플만, 2차에 v1 제거와 v2 동결")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">xmin xmax 값    옛 스냅샷  새 스냅샷
+ 100  101 v1    True      False
+ 101    0 v2    False     True
+ 103    0 bad   False     False
+옛 스냅샷 {'xmin': 101, 'xmax': 103, 'xip': [101, 102]} → ['v1']
+새 스냅샷 {'xmin': 102, 'xmax': 104, 'xip': [102]} → ['v2']
+VACUUM 1차(지평선 101): 제거 1·동결 0 / 2차(지평선 107): 제거 1·동결 1
+남은 튜플: [{'xmin': 2, 'xmax': 0, 'val': 'v2'}] · 가장 오래된 xmin 의 나이 6
+PASS 옛 스냅샷은 v1, 새 스냅샷은 v2 · VACUUM 1차는 중단된 튜플만, 2차에 v1 제거와 v2 동결</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 2와 3의 두 스냅샷에 대해 세 튜플의 가시성을 손으로 판정해 표를 만든다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 VACUUM 두 번의 결과를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>xid_visible</code>이 "이 xid가 스냅샷에서 보이는가"이고 <code>visible</code>이 튜플 판정이다. <code>vacuum</code>의 인자 <code>oldest_xmin</code>이 지평선이다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>FREEZE_MIN_AGE</code>를 10으로 바꾸고 두 번째 VACUUM의 제거·동결 건수와 남은 튜플을 기록한다.</li>
 <li><code>clog[t102] = "C"</code> 줄을 지워(<code>pass</code>로 바꾼다) 옛 스냅샷을 쥔 트랜잭션이 끝나지 않게 한다. 두 번째 VACUUM이 지평선으로 쓰는 <code>snapshot()["xmin"]</code>이 얼마인지, 그 뒤 <code>scan(s_old)</code>가 무엇을 돌려주는지 출력해 기록한다. 무엇이 잘못되었는지, 지평선을 어떻게 구해야 옳은지 적는다.</li>
 <li><code>visible</code>에 "자기 트랜잭션이 넣은 튜플은 커밋 전에도 보인다"는 규칙을 추가한다(인자로 자기 xid를 받는다). xid 101의 입장에서 판서 예제 2 시점의 <code>v1</code>, <code>v2</code>가 어떻게 보이는지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 두 번째 VACUUM은 제거 1건, 동결 0건이고 남은 튜플은 <code>(xmin 101, xmax 0, v2)</code>다. 나이 6이 동결 나이 10에 못 미친다. 과제 2에서 <code>snapshot()["xmin"]</code>은 102다. 그 값으로 VACUUM을 돌리면 <code>v1</code>이 지워지고 <code>v2</code>는 동결되어, 옛 스냅샷으로 읽은 결과가 <code>v1</code>에서 <code>v2</code>로 바뀐다. 같은 스냅샷이 다른 결과를 내므로 잘못이다. 지평선은 지금 진행 중인 가장 작은 xid가 아니라, 살아 있는 스냅샷들의 <code>xmin</code> 가운데 가장 작은 값(여기서는 옛 스냅샷의 101)이어야 한다. 실제 서버는 각 백엔드가 <code>PGPROC</code>에 자기 스냅샷의 <code>xmin</code>을 알려 두고, VACUUM이 그 최솟값을 쓴다. 과제 3에서 xid 101은 자기가 지운 <code>v1</code>을 보지 않고 자기가 넣은 <code>v2</code>를 본다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 결과, 과제 2의 출력과 설명, 과제 3의 코드를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="버퍼 관리자·WAL·체크포인트">← 9주차</a><a href="../week11/session2_lab.html" title="PostGIS 구조와 지오메트리 타입">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,47 +1,214 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 실습 · 나이브 베이즈 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 실습 · 나이브 베이즈 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>7주차 실습 · 나이브 베이즈</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week07&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>나이브 베이즈</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="k-최근접 이웃과 차원의 저주">← 6주차</a><a href="../week08/session2_lab.html" title="결정 트리">8주차 →</a></nav>
+    </div>
+    <h1>나이브 베이즈</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week07</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week07</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week07</span></h2>
+        <p>7주차 · 나이브 베이즈: 단어 개수로 스팸을 가르는 다항 나이브 베이즈와 라플라스 평활</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">58줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 7주차 · 나이브 베이즈: 단어 개수로 스팸을 가르는 다항 나이브 베이즈와 라플라스 평활</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">TRAIN = [("무료 쿠폰 당첨", "스팸"), ("무료 당첨 클릭", "스팸"), ("쿠폰 클릭 무료 무료", "스팸"),</span>
+<span class="ln">         ("회의 일정 공유", "정상"), ("과제 일정 확인", "정상"), ("회의 자료 공유", "정상"), ("무료 강의 자료", "정상")]</span>
+<span class="ln">TEST = "무료 일정 클릭"</span>
+<span class="ln">ALPHA = 1.0                          # 라플라스 평활 상수 (0 으로 바꾸면 무슨 일이 생기는지 본다)</span>
+<span class="ln"> </span>
+<span class="ln">classes = sorted({c for _, c in TRAIN})</span>
+<span class="ln">vocab = sorted({w for doc, _ in TRAIN for w in doc.split()})</span>
+<span class="ln">V = len(vocab)</span>
+<span class="ln">prior, counts, totals = {}, {}, {}</span>
+<span class="ln">for c in classes:</span>
+<span class="ln">    docs = [doc for doc, label in TRAIN if label == c]</span>
+<span class="ln">    prior[c] = len(docs) / len(TRAIN)                     # P(c) = 그 클래스 문서 수 / 전체 문서 수</span>
+<span class="ln">    words = " ".join(docs).split()</span>
+<span class="ln">    counts[c] = {w: words.count(w) for w in vocab}</span>
+<span class="ln">    totals[c] = len(words)</span>
+<span class="ln">    print(f"{c}: 문서 {len(docs)}개, P(c)={prior[c]:.4f}, 단어 {totals[c]}개")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def likelihood(word, c, alpha):      # P(w|c) = (count(w,c) + α) / (N_c + α·V)</span>
+<span class="ln">    return (counts[c][word] + alpha) / (totals[c] + alpha * V)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def known(text):                      # 학습 때 한 번도 못 본 단어는 건너뛴다</span>
+<span class="ln">    return [w for w in text.split() if w in vocab]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"어휘 크기 V={V}")</span>
+<span class="ln">print("단어    count(스팸) count(정상)  P(w|스팸)  P(w|정상)")</span>
+<span class="ln">for w in known(TEST):</span>
+<span class="ln">    print(f"{w}      {counts['스팸'][w]:5d} {counts['정상'][w]:9d} "</span>
+<span class="ln">          f"{likelihood(w, '스팸', ALPHA):12.4f} {likelihood(w, '정상', ALPHA):10.4f}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def log_joint(text, c, alpha):       # ln P(c) + Σ ln P(w|c): 곱 대신 로그의 합</span>
+<span class="ln">    return math.log(prior[c]) + sum(math.log(likelihood(w, c, alpha)) for w in known(text))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">joint = {c: log_joint(TEST, c, ALPHA) for c in classes}</span>
+<span class="ln">z = sum(math.exp(v) for v in joint.values())              # 증거 P(문서) = Σ_c P(c)·P(문서|c)</span>
+<span class="ln">post = {c: math.exp(v) / z for c, v in joint.items()}</span>
+<span class="ln">for c in classes:</span>
+<span class="ln">    print(f"ln P({c}, 문서) = {joint[c]:.4f}   P({c} | 문서) = {post[c]:.4f}")</span>
+<span class="ln">answer = max(classes, key=lambda c: joint[c])</span>
+<span class="ln">print(f"'{TEST}' -&gt; {answer}")</span>
+<span class="ln"> </span>
+<span class="ln"># 평활이 없으면 한 번도 안 나온 단어 하나가 확률 전체를 0 으로 만든다</span>
+<span class="ln">raw = {c: prior[c] * math.prod(likelihood(w, c, 0.0) for w in known(TEST)) for c in classes}</span>
+<span class="ln">print(f"평활 없이(α=0): P(스팸, 문서)={raw['스팸']:.4f}, P(정상, 문서)={raw['정상']:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert V == 11 and totals == {"스팸": 10, "정상": 12}</span>
+<span class="ln">assert abs(likelihood("무료", "스팸", 1.0) - 5 / 21) &lt; 1e-12 and abs(likelihood("일정", "스팸", 1.0) - 1 / 21) &lt; 1e-12</span>
+<span class="ln">assert abs(sum(likelihood(w, "스팸", ALPHA) for w in vocab) - 1) &lt; 1e-12   # 단어 분포의 합은 1</span>
+<span class="ln">assert abs(sum(post.values()) - 1) &lt; 1e-12 and answer == "스팸"</span>
+<span class="ln">assert raw["스팸"] == 0.0 and raw["정상"] == 0.0</span>
+<span class="ln">print(f"PASS '{TEST}' 는 {answer}, 사후확률 {post[answer]:.3f}, 평활이 없으면 두 클래스 모두 0")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">스팸: 문서 3개, P(c)=0.4286, 단어 10개
+정상: 문서 4개, P(c)=0.5714, 단어 12개
+어휘 크기 V=11
+단어    count(스팸) count(정상)  P(w|스팸)  P(w|정상)
+무료          4         1       0.2381     0.0870
+일정          0         2       0.0476     0.1304
+클릭          2         0       0.1429     0.0435
+ln P(스팸, 문서) = -7.2728   P(스팸 | 문서) = 0.7113
+ln P(정상, 문서) = -8.1743   P(정상 | 문서) = 0.2887
+'무료 일정 클릭' -&gt; 스팸
+평활 없이(α=0): P(스팸, 문서)=0.0000, P(정상, 문서)=0.0000
+PASS '무료 일정 클릭' 는 스팸, 사후확률 0.711, 평활이 없으면 두 클래스 모두 0</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>lab.py</code> 위쪽의 학습 문서 7개에서 "무료", "일정", "클릭"이 클래스별로 몇 번 나오는지 직접 세고, 판서 예제 2~4 를 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 가능도 표, 로그 값, 사후확률 0.7113 과 비교한다. 학습 때 한 번도 나오지 않은 단어는 <code>known</code> 함수가 건너뛴다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>TEST</code> 를 <code>"무료 강의 자료"</code> 로 바꿔 두 클래스의 로그 값과 사후확률을 기록한다. "무료"가 들어 있는데도 정상으로 판정되는 까닭을 가능도로 설명한다.</li>
 <li>원래 문서에서 <code>ALPHA</code> 를 0.1 과 10 으로 바꿔 스팸의 사후확률을 기록한다. <code>α</code> 가 클수록 사후확률이 어디로 가까워지는지, 왜 그런지 적는다.</li>
 <li><code>TEST</code> 를 <code>"무료 할인 클릭"</code> 으로 바꾼다("할인"은 어휘에 없다). 사후확률과 "평활 없이" 줄의 값을 기록하고, 모르는 단어를 건너뛰지 않고 평활한 확률을 그대로 곱했다면 결과가 어땠을지 계산한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>"무료 강의 자료"는 로그 값이 스팸 −8.3714, 정상 −7.4812 이고 정상의 사후확률이 0.7089 다. "강의"와 "자료"가 스팸에는 한 번도 없고 정상에는 있어서 "무료" 하나의 차이를 뒤집는다. 평활이 없으면 스팸 쪽은 0, 정상 쪽은 0.0007 이다.</p>
 <p>스팸의 사후확률은 <code>α = 0.1</code> 에서 0.8213, <code>α = 1</code> 에서 0.7113, <code>α = 10</code> 에서 0.5008 이다. <code>α</code> 가 커지면 모든 단어의 확률이 <code>1/V</code> 쪽으로 고르게 눌려 단어가 주는 증거가 약해진다. <code>α</code> 를 한없이 키우면 사후확률은 사전확률 3/7 = 0.4286 으로 간다. <code>α = 10</code> 에서는 증거가 아직 조금 남아 0.5008 이다.</p>
 <p>"무료 할인 클릭"은 "무료 클릭"으로 계산되어 스팸의 사후확률이 0.8709 다. 평활 없이도 스팸 쪽은 0.0343 으로 0 이 아니다. "할인"에 평활한 확률을 곱하면 스팸에 1/21, 정상에 1/23 이 곱해져 스팸 쪽이 <code>23/21</code> 배 유리해질 뿐이다. 판정은 같고 사후확률은 0.8808 이 된다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 문서의 계산 과정(가능도 표, 로그 값, 사후확률)과 <code>α</code> 별 사후확률 표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="k-최근접 이웃과 차원의 저주">← 6주차</a><a href="../week08/session2_lab.html" title="결정 트리">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

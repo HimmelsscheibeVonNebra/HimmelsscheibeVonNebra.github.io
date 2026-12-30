@@ -1,39 +1,110 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · dockerd 기동과 API 서버 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · dockerd 기동과 API 서버 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · dockerd 기동과 API 서버</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 4장 · <code>moby/daemon/command/daemon.go</code>, <code>moby/daemon/daemon.go</code>, <code>moby/daemon/server/server.go</code>, <code>moby/daemon/server/router/container/</code>, <code>moby/daemon/server/middleware/version.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — GET /v1.40/containers/json · 경로 — 라우터, 미들웨어, 백엔드 · 결과 — 200과 컨테이너 목록"><figcaption>리스너에 도착한 요청은 라우터와 미들웨어를 지나 백엔드 인터페이스로 넘어갑니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>dockerd</code> 시작부터 API 서버가 요청을 받기까지의 초기화 순서를 나열한다.</li>
-<li>라우터, 미들웨어, 백엔드 인터페이스의 3단 구조에서 요청 한 건의 경로를 추적한다.</li>
-<li>버전 접두사가 있는 경로와 없는 경로가 같은 핸들러에 도달하는 이유를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 기동 순서</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="CLI: 명령이 HTTP 요청이 되기까지">← 3주차</a><a href="../week05/session1_theory.html" title="컨테이너 생명주기와 상태">5주차 →</a></nav>
+    </div>
+    <h1>dockerd 기동과 API 서버</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 4장 · <code>moby/daemon/command/daemon.go</code>, <code>moby/daemon/daemon.go</code>, <code>moby/daemon/server/server.go</code>, <code>moby/daemon/server/router/container/</code>, <code>moby/daemon/server/middleware/version.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>dockerd</code> 시작부터 API 서버가 요청을 받기까지의 초기화 순서를 나열한다.</li>
+        <li>라우터, 미들웨어, 백엔드 인터페이스의 3단 구조에서 요청 한 건의 경로를 추적한다.</li>
+        <li>버전 접두사가 있는 경로와 없는 경로가 같은 핸들러에 도달하는 이유를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — GET /v1.40/containers/json → 경로 — 라우터, 미들웨어, 백엔드 → 결과 — 200과 컨테이너 목록" loading="lazy">
+      <figcaption>리스너에 도착한 요청은 라우터와 미들웨어를 지나 백엔드 인터페이스로 넘어갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: dockerd 기동과 API 서버" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-기동-순서">이론 1교시 · 기동 순서</h2>
 <p>진입점은 <code>moby/cmd/dockerd/main.go</code>이고 <code>newDaemonCommand()</code> → <code>runDaemon()</code> → <code>daemonCLI.start()</code>로 이어진다. <code>start()</code>가 이 장의 중심이다. 순서대로 읽으면 설정 로드(플래그와 <code>daemon.json</code> 병합) → 루트 디렉터리와 pidfile → 리스너(unix, tcp, fd 소켓) → containerd 연결 → <code>NewDaemon()</code> → 라우터 구성(<code>buildRouters()</code>) → 서버 시작 → 준비 완료 통지다. containerd가 이미 떠 있으면 그 소켓에 붙고, 없으면 <code>daemonCLI.initializeContainerd()</code>가 자식 프로세스로 띄울 수 있다.</p>
 <p><code>NewDaemon()</code>은 길다. 전부 읽지 말고 무엇을 어떤 순서로 만드는지만 목록으로 정리한다: 런타임 설정, 이미지 서비스 선택, 볼륨 서비스, 네트워크 컨트롤러, 컨테이너 복구. 마지막 항목에서 <code>Daemon.loadContainers()</code>와 <code>Daemon.restore()</code>가 디스크에 저장된 컨테이너를 다시 읽고 실행 중이던 것을 되찾는다. dockerd가 죽어도 컨테이너가 살아 있을 수 있는 것은 컨테이너 프로세스의 부모가 dockerd가 아니라 shim이기 때문이다.</p>
-<h2>이론 2교시 · 라우터, 미들웨어, 백엔드</h2>
+<h2 id="이론-2교시-라우터-미들웨어-백엔드">이론 2교시 · 라우터, 미들웨어, 백엔드</h2>
 <p>요청 한 건은 리스너 → mux → <code>Server.makeHTTPHandler()</code> → 미들웨어 → 핸들러 → 백엔드 호출 순서로 지나간다. <code>Server.CreateMux()</code>가 각 라우터의 라우트를 mux에 등록한다. 컨테이너 라우트는 <code>moby/daemon/server/router/container/container.go</code>에서 등록되고, <code>postContainersCreate()</code> 같은 핸들러는 요청을 해석한 뒤 <code>backend.go</code>에 정의된 인터페이스의 메서드를 부른다.</p>
 <p>라우터 패키지는 <code>Daemon</code> 구조체를 직접 알지 못하고 자신에게 필요한 메서드만 모은 <code>Backend</code> 인터페이스만 안다. 그래서 라우터를 가짜 백엔드로 시험할 수 있고, 데몬 내부가 바뀌어도 HTTP 계층은 영향을 덜 받는다. 미들웨어는 핸들러를 감싸는 함수다. <code>VersionMiddleware.WrapHandler()</code>는 요청 경로의 API 버전을 확인하고, 인가 플러그인 미들웨어는 <code>moby/pkg/authorization/</code>에 있다.</p>
 <p>경로에는 <code>/v1.40/containers/json</code>처럼 버전 접두사가 붙을 수도, 없을 수도 있다. 라우트를 접두사가 있는 꼴과 없는 꼴 모두에 대응시키므로 두 요청은 같은 핸들러에 도달하고, 접두사가 없으면 서버의 기본 버전으로 처리한다. 버전은 문자열이 아니라 숫자 묶음으로 비교해야 한다. 문자열로는 <code>"1.9"</code>가 <code>"1.40"</code>보다 크다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>POST /containers/create</code>는 <code>postContainersCreate</code> 핸들러에 도달하고 모형의 백엔드가 <code>{'Id': 'id-1'}</code>을 돌려준다(201).</li>
 <li><code>GET /v1.40/containers/json</code>과 <code>GET /containers/json</code>은 같은 핸들러에 도달해 같은 결과 <code>['web']</code>을 낸다(200).</li>
 <li>모형의 지원 범위가 1.40~1.50일 때 <code>/v1.9/containers/json</code>은 400이다. <code>(1, 9) &lt; (1, 40)</code>이기 때문이다. <code>/v1.99/_ping</code>도 400이다.</li>
 <li>등록되지 않은 <code>GET /hello</code>는 404이고, 라우트를 하나 추가하면 200이 된다.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-기동-순서">이론 1교시 · 기동 순서</a></li><li><a href="#이론-2교시-라우터-미들웨어-백엔드">이론 2교시 · 라우터, 미들웨어, 백엔드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="CLI: 명령이 HTTP 요청이 되기까지">← 3주차</a><a href="../week05/session1_theory.html" title="컨테이너 생명주기와 상태">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

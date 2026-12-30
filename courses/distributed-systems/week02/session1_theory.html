@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 통신과 RPC: 재시도와 멱등성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 통신과 RPC: 재시도와 멱등성 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 통신과 RPC: 재시도와 멱등성</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 원격 프로시저 호출(RPC)의 구조, 실행 보장(최대 한 번, 최소 한 번), 멱등성, 타임아웃과 재시도. 참고 도서의 통신 장</p>
-<p>이번 주에 푸는 문제: 입금 요청을 보냈는데 응답이 없다. 다시 보내도 되는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="응답 없음 — 요청 손실? 응답 손실? · 재시도 — 같은 요청을 다시 보냄 · 멱등 키 — 서버가 한 번만 반영"><figcaption>응답을 못 받으면 다시 보낼 수밖에 없고, 서버가 요청의 고유 키를 기억해 두면 다시 온 요청을 한 번만 반영합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>RPC가 지역 함수 호출과 다른 점(부분 고장, 지연, 인수 전달)을 설명한다.</li>
-<li>최대 한 번과 최소 한 번 실행 보장을 구분하고, 각 보장에서 연산이 빠지거나 중복되는 경과를 추적한다.</li>
-<li>멱등 키와 지수 백오프를 적용했을 때 서버의 실행 횟수와 총 대기 시간을 계산한다.</li>
-</ul>
-<h2>이론 1교시 · RPC와 실행 보장</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="분산 시스템이란: 부분 고장과 고장 모형">← 1주차</a><a href="../week03/session1_theory.html" title="시간과 순서: 물리 시계, 램포트 시계, 벡터 시계">3주차 →</a></nav>
+    </div>
+    <h1>통신과 RPC: 재시도와 멱등성</h1>
+    <div class="lead"><p><strong>범위</strong> — 원격 프로시저 호출(RPC)의 구조, 실행 보장(최대 한 번, 최소 한 번), 멱등성, 타임아웃과 재시도. 참고 도서의 통신 장</p><p>이번 주에 푸는 문제: 입금 요청을 보냈는데 응답이 없다. 다시 보내도 되는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>RPC가 지역 함수 호출과 다른 점(부분 고장, 지연, 인수 전달)을 설명한다.</li>
+        <li>최대 한 번과 최소 한 번 실행 보장을 구분하고, 각 보장에서 연산이 빠지거나 중복되는 경과를 추적한다.</li>
+        <li>멱등 키와 지수 백오프를 적용했을 때 서버의 실행 횟수와 총 대기 시간을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="응답 없음 — 요청 손실? 응답 손실? → 재시도 — 같은 요청을 다시 보냄 → 멱등 키 — 서버가 한 번만 반영" loading="lazy">
+      <figcaption>응답을 못 받으면 다시 보낼 수밖에 없고, 서버가 요청의 고유 키를 기억해 두면 다시 온 요청을 한 번만 반영합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 통신과 RPC: 재시도와 멱등성" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-rpc와-실행-보장">이론 1교시 · RPC와 실행 보장</h2>
 <p>RPC는 다른 노드의 함수를 지역 함수처럼 부르게 해 주는 통신 방식이다. 클라이언트 쪽 스텁이 함수 이름과 인수를 바이트열로 바꾸어(직렬화) 보내고, 서버 쪽 스텁이 이를 풀어 실제 함수를 부른 뒤 결과를 같은 방식으로 돌려준다. 겉모습은 함수 호출이지만 세 가지가 다르다. 호출이 지역 호출보다 훨씬 느리고 걸리는 시간이 일정하지 않다. 주소 공간이 달라 포인터를 넘길 수 없으므로 값을 복사해 보낸다. 그리고 지역 호출에는 없는 결과가 하나 더 있다. 호출이 됐는지 안 됐는지 <strong>모르는 채로</strong> 끝날 수 있다(1주차).</p>
 <p>응답이 없을 때 클라이언트가 할 수 있는 일은 포기하거나 다시 보내는 것뿐이고, 여기서 실행 보장이 갈린다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -50,18 +99,37 @@
 </tbody>
 </table></div>
 <p>메시지가 사라질 수 있는 통신로에서 "정확히 한 번 전달"은 만들 수 없다. 보낸 쪽은 상대가 받았는지 확인하려면 확인 응답이 필요한데 그 응답도 사라질 수 있기 때문이다. 실제로 쓰는 것은 <strong>최소 한 번 전달에 중복 제거를 더한 것</strong>이며, 이것을 흔히 "사실상 한 번(effectively once)"이라 부른다.</p>
-<h2>이론 2교시 · 멱등성, 타임아웃, 백오프</h2>
+<h2 id="이론-2교시-멱등성-타임아웃-백오프">이론 2교시 · 멱등성, 타임아웃, 백오프</h2>
 <p>연산을 여러 번 실행해도 한 번 실행한 것과 상태가 같으면 <strong>멱등</strong>하다고 한다. "잔액을 500으로 설정"은 멱등이고 "잔액에 100을 더함"은 멱등이 아니다. 멱등인 연산은 최소 한 번 전달만으로 충분하다. 멱등이 아닌 연산은 요청마다 클라이언트가 고유한 <strong>멱등 키</strong>를 붙이고, 서버가 키와 처리 결과를 저장해 두었다가 같은 키가 다시 오면 실행하지 않고 저장한 응답을 돌려주게 만든다. 조건이 둘 있다. 재시도는 반드시 같은 키를 다시 써야 하고, 서버의 "키 기록"과 "연산 반영"은 함께 저장되어야 한다(한쪽만 남으면 중복 실행이나 누락이 다시 생긴다). 서버 한 대에서 이 표를 데이터베이스에 두는 방법은 <a href="/courses/backend/">백엔드 프로그래밍</a> 10주차에서 다룬다. 이 과목에서는 같은 생각이 11주차의 분산 트랜잭션과 15주차의 맵리듀스 재실행에서 다시 나온다.</p>
 <p>타임아웃은 정답이 없는 값이다. 짧으면 느릴 뿐인 서버를 고장으로 오판해 불필요한 재시도가 생기고, 길면 진짜 고장을 늦게 알아챈다. 재시도 간격도 문제다. 서버가 과부하로 느려졌을 때 모든 클라이언트가 즉시 다시 보내면 부하가 더 커진다. 그래서 재시도할 때마다 대기 시간을 배로 늘리는 <strong>지수 백오프</strong>를 쓰고, 클라이언트들이 같은 순간에 몰리지 않도록 대기 시간에 무작위 값(jitter)을 섞으며, 시도 횟수나 총 시간에 상한을 둔다. 상한에 닿으면 호출자에게 "결과를 모른다"고 알려야 한다. 재시도 예산과 타임아웃을 한 요청의 경로 전체에서 어떻게 나눌지는 <a href="/courses/computer-network/">컴퓨터 네트워크</a> 20주차와 이어진다.</p>
 <p>lab.py는 요청과 응답이 각각 독립인 확률로 사라지는 통신로를 한 프로세스 안에서 흉내 낸다. 실제 시간은 흐르지 않으며 타임아웃은 "응답이 오지 않은 시도"로만 나타난다. 서버의 키 저장소도 사라지지 않는다고 가정한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>입금 100원 요청의 첫 응답만 사라졌다. 클라이언트는 두 번째 시도에서 응답을 받는다. 멱등 키가 없으면 서버는 2번 실행해 잔액이 200이 되고, 멱등 키가 있으면 1번만 실행하고 두 번째에는 저장해 둔 응답 <code>("ok", 100)</code> 을 돌려준다.</li>
 <li>손실 확률 0.2, 시드 1로 입금 200회를 한 번씩만 보내면(재시도 없음) 응답은 127회만 받지만 서버는 160회를 실행해 잔액이 16000이다. 응답을 못 받은 73회 가운데 33회는 실제로 입금됐다.</li>
 <li>같은 조건에서 최대 6번까지 다시 보내면 200회 모두 응답을 받고 총 시도는 301번이다. 중복 제거가 없으면 서버 실행이 245회, 잔액이 24500으로 45회가 중복이다. 멱등 키를 쓰면 실행 200회, 잔액 20000이다.</li>
 <li>첫 타임아웃 100 ms, 배수 2의 지수 백오프로 6번 시도하면 시도 사이의 대기는 100, 200, 400, 800, 1600 ms이고 합계는 3100 ms다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-rpc와-실행-보장">이론 1교시 · RPC와 실행 보장</a></li><li><a href="#이론-2교시-멱등성-타임아웃-백오프">이론 2교시 · 멱등성, 타임아웃, 백오프</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="분산 시스템이란: 부분 고장과 고장 모형">← 1주차</a><a href="../week03/session1_theory.html" title="시간과 순서: 물리 시계, 램포트 시계, 벡터 시계">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

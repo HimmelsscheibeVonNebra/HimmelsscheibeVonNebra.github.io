@@ -1,45 +1,217 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11주차 실습 · 리팩터링과 코드 스멜 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · 리팩터링과 코드 스멜 · 소프트웨어공학</title>
+  <meta name="description" content="소프트웨어공학 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">소프트웨어공학</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>11주차 실습 · 리팩터링과 코드 스멜</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SE</span><span>소프트웨어공학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소프트웨어공학과 프로세스 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>애자일, 스크럼, 칸반</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>요구사항 도출과 사용자 스토리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>유스케이스와 도메인 모델링</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>아키텍처 스타일과 품질 속성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>설계 원칙과 디자인 패턴</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>버전 관리 워크플로와 코드 리뷰</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>단위 시험과 시험 설계</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>구조 기반 시험과 커버리지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>통합·시스템 시험과 시험 대역</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>리팩터링과 코드 스멜</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>빌드 자동화와 CI/CD</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>추정과 일정 계획</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>소프트웨어 메트릭, 유지보수와 기술 부채</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>신뢰성, 안전, 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로젝트 회고와 출시 판정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="통합·시스템 시험과 시험 대역">← 10주차</a><a href="../week12/session2_lab.html" title="빌드 자동화와 CI/CD">12주차 →</a></nav>
+    </div>
+    <h1>리팩터링과 코드 스멜</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차 실습: 리팩터링 전후의 동작을 특성화 시험(입력 36가지)으로 고정한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 실습: 리팩터링 전후의 동작을 특성화 시험(입력 36가지)으로 고정한다</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln">def charge_before(hours, member, weekend):        # 코드 스멜: 중복, 깊은 중첩, 매직 넘버</span>
+<span class="ln">    t = 0</span>
+<span class="ln">    if member == "student":</span>
+<span class="ln">        if weekend:</span>
+<span class="ln">            t = hours * 1000 * 12 // 10</span>
+<span class="ln">            if hours &gt;= 3:</span>
+<span class="ln">                t = t * 9 // 10</span>
+<span class="ln">        else:</span>
+<span class="ln">            t = hours * 1000</span>
+<span class="ln">            if hours &gt;= 3:</span>
+<span class="ln">                t = t * 9 // 10</span>
+<span class="ln">    else:</span>
+<span class="ln">        if weekend:</span>
+<span class="ln">            t = hours * 1500 * 12 // 10</span>
+<span class="ln">            if hours &gt;= 3:</span>
+<span class="ln">                t = t * 9 // 10</span>
+<span class="ln">        else:</span>
+<span class="ln">            t = hours * 1500</span>
+<span class="ln">            if hours &gt;= 3:</span>
+<span class="ln">                t = t * 9 // 10</span>
+<span class="ln">    return t</span>
+<span class="ln"> </span>
+<span class="ln">HOURLY_RATE = {"student": 1000}</span>
+<span class="ln">DEFAULT_RATE = 1500</span>
+<span class="ln">LONG_STAY_HOURS = 3</span>
+<span class="ln"> </span>
+<span class="ln">def base_price(hours, member):                    # 함수 추출 + 조건문을 표로 바꾸기</span>
+<span class="ln">    return hours * HOURLY_RATE.get(member, DEFAULT_RATE)</span>
+<span class="ln"> </span>
+<span class="ln">def charge_after(hours, member, weekend):</span>
+<span class="ln">    price = base_price(hours, member)</span>
+<span class="ln">    if weekend:</span>
+<span class="ln">        price = price * 12 // 10                  # 주말 20% 할증</span>
+<span class="ln">    if hours &gt;= LONG_STAY_HOURS:</span>
+<span class="ln">        price = price * 9 // 10                   # 3시간 이상 10% 할인</span>
+<span class="ln">    return price</span>
+<span class="ln"> </span>
+<span class="ln">def charge_wrong(hours, member, weekend):         # '정리하다가' 경계를 바꿔 버린 판</span>
+<span class="ln">    price = base_price(hours, member)</span>
+<span class="ln">    if weekend:</span>
+<span class="ln">        price = price * 12 // 10</span>
+<span class="ln">    if hours &gt; LONG_STAY_HOURS:</span>
+<span class="ln">        price = price * 9 // 10</span>
+<span class="ln">    return price</span>
+<span class="ln"> </span>
+<span class="ln">CASES = list(product(range(1, 7), ["student", "staff", "guest"], [False, True]))</span>
+<span class="ln">pinned = {case: charge_before(*case) for case in CASES}   # 지금의 동작을 그대로 기록한다</span>
+<span class="ln"> </span>
+<span class="ln">print("시간 회원    주말  | 기존  | 리팩터링 | 잘못된 판")</span>
+<span class="ln">for case in CASES:</span>
+<span class="ln">    if case[1] == "student" and case[0] in (2, 3, 4):</span>
+<span class="ln">        h, m, w = case</span>
+<span class="ln">        print(f"{h:4d} {m:7s} {str(w):5s} | {pinned[case]:5d} | {charge_after(*case):8d} | {charge_wrong(*case):6d}")</span>
+<span class="ln"> </span>
+<span class="ln">diff_after = [c for c in CASES if charge_after(*c) != pinned[c]]</span>
+<span class="ln">diff_wrong = [c for c in CASES if charge_wrong(*c) != pinned[c]]</span>
+<span class="ln">print(f"시험 {len(CASES)}건: 리팩터링 판 불일치 {len(diff_after)}건, 잘못된 판 불일치 {len(diff_wrong)}건")</span>
+<span class="ln">print("잘못된 판이 걸린 입력의 시간:", sorted({c[0] for c in diff_wrong}))</span>
+<span class="ln">assert len(CASES) == 36 and diff_after == []</span>
+<span class="ln">assert len(diff_wrong) == 6 and {c[0] for c in diff_wrong} == {3}</span>
+<span class="ln">assert pinned[3, "student", True] == 3240 and charge_wrong(3, "student", True) == 3600</span>
+<span class="ln">print("PASS 36건 모두 동작 보존, 경계를 바꾼 판은 3시간 입력 6건에서 잡힌다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">시간 회원    주말  | 기존  | 리팩터링 | 잘못된 판
+   2 student False |  2000 |     2000 |   2000
+   2 student True  |  2400 |     2400 |   2400
+   3 student False |  2700 |     2700 |   3000
+   3 student True  |  3240 |     3240 |   3600
+   4 student False |  3600 |     3600 |   3600
+   4 student True  |  4320 |     4320 |   4320
+시험 36건: 리팩터링 판 불일치 0건, 잘못된 판 불일치 6건
+잘못된 판이 걸린 입력의 시간: [3]
+PASS 36건 모두 동작 보존, 경계를 바꾼 판은 3시간 입력 6건에서 잡힌다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>charge_before</code>를 읽고 스멜에 밑줄을 긋고 이름을 적는다(중복, 중첩, 매직 넘버). 같은 계산이 몇 번 반복되는지 센다. 학생·주말·3시간의 요금을 손으로 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표와 불일치 건수를 확인한다. <code>pinned</code>가 명세가 아니라 <code>charge_before</code>의 출력으로 만들어진다는 점을 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>시험 입력의 시간 범위를 <code>range(0, 8)</code>로 넓힌다. 전체 건수와 두 판의 불일치 건수를 기록한다. 입력을 늘려도 <code>charge_wrong</code>의 불일치가 늘지 않는 이유를 적는다.</li>
 <li>원래 범위로 되돌리고 <code>HOURLY_RATE</code>에 <code>"staff": 1200</code>을 추가한다. <code>charge_after</code>의 불일치 건수를 기록하고, 이 변경이 리팩터링인지 기능 변경인지, 시험을 어떻게 해야 하는지 적는다.</li>
 <li>과제 2를 되돌린 뒤 <code>charge_after</code>에 리팩터링을 한 단계 더 적용한다. 할증과 할인을 각각 <code>weekend_surcharge(price)</code>, <code>long_stay_discount(price)</code> 함수로 추출하고 12, 10, 9에 이름을 붙인다. 불일치 0건을 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 36건 가운데 <code>charge_after</code>는 불일치 0건, <code>charge_wrong</code>은 6건이다. 과제 1에서는 48건이 되고 불일치는 여전히 0건과 6건이다. 두 판이 달라지는 입력은 시간이 정확히 3인 경우뿐이라 0과 7을 더해도 늘지 않는다. 시험의 가치는 개수가 아니라 경계를 포함하는지에 있다. 과제 2에서는 staff인 12건이 달라진다(<code>charge_wrong</code>은 16건). 요금이 바뀌었으므로 기능 변경이며, 새 요구에 맞는 기대 결과를 명세에서 계산해 시험을 먼저 고친 뒤 코드를 바꾼다. 특성화 시험이 실패하는 것은 여기서는 의도한 결과다. 과제 3은 불일치 0건이어야 하며, 0이 아니면 방금 한 추출 한 단계만 되돌린다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>스멜 표시, 과제 1~2의 출력과 설명, 과제 3의 코드를 제출한다. 팀 프로젝트 팀은 스멜이 있는 함수 하나를 골라 특성화 시험을 붙이고 리팩터링 전후를 각각 다른 커밋으로 올린다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="통합·시스템 시험과 시험 대역">← 10주차</a><a href="../week12/session2_lab.html" title="빌드 자동화와 CI/CD">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    소프트웨어공학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

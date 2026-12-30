@@ -1,23 +1,257 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>18주차 실험 · 생성함수와 합성곱 · 이산수학</title>
-<link rel="stylesheet" href="/courses/course.css">
-<link rel="stylesheet" href="/courses/discrete-mathematics/discrete.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18주차 실습 · 생성함수와 합성곱 · 이산수학 · 알고리즘을 위한 수학</title>
+  <meta name="description" content="이산수학 · 알고리즘을 위한 수학 — 20주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">전체 과목</a><a href="/courses/discrete-mathematics/">이산수학 목차</a><a href="session1_theory.html">이론 교안</a></nav></header>
-<main>
-<h1 id="18주차-실험-생성함수와-합성곱">18주차 실험 · 생성함수와 합성곱</h1>
-<p><a href="session1_theory.html">이론 교안</a> · <a href="week18.ipynb" download>전체 노트북 받기</a> · <a href="lab.py" download>Python 예제 받기</a></p>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week18&quot;, &quot;files&quot;: [&quot;lab.py&quot;, &quot;experiment-01.py&quot;, &quot;experiment-02.py&quot;, &quot;experiment-03.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DM</span><span>이산수학 · 알고리즘을 위한 수학</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">18</span><span>생성함수와 합성곱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>명제·양화사와 알고리즘 명세</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>집합·함수와 표현의 정확성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>동치관계·분할과 서로소 집합</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>합·곱의 법칙과 탐색 공간</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>이항계수와 포함배제</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>조건부확률·기댓값과 무작위 분석</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>수열·합과 점근 표기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>점화식·재귀 트리와 분할 정복</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>귀납·강한 귀납과 루프 불변식</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>증명 전략·반례와 경계 조건</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>그래프 모델링·연결성·너비 우선 탐색</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>유향 그래프·DFS와 위상 순서</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트리·절단과 최소 신장 트리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>가중 경로·완화와 최단 거리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평면성·색칠·오일러 순회</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>이분 그래프·Hall 조건·증가 경로</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>정수론·유클리드 알고리즘과 모듈러 역원</span></a></li>
+          <li><a href="../week18/session1_theory.html" aria-current="page"><span class="toc-num">18</span><span>생성함수와 합성곱</span></a></li>
+          <li><a href="../week19/session1_theory.html"><span class="toc-num">19</span><span>결정 문제·증명서·다항 시간 환원</span></a></li>
+          <li><a href="../week20/session1_theory.html"><span class="toc-num">20</span><span>종합 프로젝트 · 정점 커버의 정확해와 근사</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">18주차 · 실습 2시간 · 예제 4개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">← 17주차</a><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">19주차 →</a></nav>
+    </div>
+    <h1>생성함수와 합성곱</h1>
+    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week18.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week18</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week18</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <nav class="ex-picker" aria-label="예제">
+        <h2>예제</h2>
+        <div class="ex-group"><div class="ex-buttons"><button type="button" data-pick="lab" aria-pressed="true">lab</button><button type="button" data-pick="experiment-01" aria-pressed="false">experiment-01</button><button type="button" data-pick="experiment-02" aria-pressed="false">experiment-02</button><button type="button" data-pick="experiment-03" aria-pressed="false">experiment-03</button></div></div>
+      </nav>
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week18</span></h2>
+        <p>%% 1단계 · 항의 쌍으로 계수 구하기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="ex-panel" data-ex="experiment-01" hidden>
+        <h2>experiment-01.py <span class="muted">~/week18</span></h2>
+        <p><strong>18주차 1단계 · 항의 쌍으로 계수 구하기</strong></p><h3>예측하기</h3><p>두 인수의 차수 합이 2가 되는 쌍을 직접 적는다.</p><h3>입력 바꾸기</h3><p>원하는 차수를 3 또는 4로 바꾸고 경계 밖이면 0이 나오는지 검산한다.</p><h3>결과 설명</h3><p>바꾼 입력, 실행 결과, 바뀐 이유를 기록한다. 코드에서 검사가 통과하더라도 그 조건을 만족하는 일반 증명은 이론 교안의 정의에 따라 따로 작성한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 experiment-01.py" title="터미널에서 실행" aria-label="실행: python3 experiment-01.py">▶</button><code>python3 experiment-01.py</code></div>
+            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano experiment-01.py" title="터미널에서 실행" aria-label="실행: nano experiment-01.py">▶</button><code>nano experiment-01.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/experiment-01.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/experiment-01.py .">▶</button><code>cp /mnt/host/experiment-01.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="ex-panel" data-ex="experiment-02" hidden>
+        <h2>experiment-02.py <span class="muted">~/week18</span></h2>
+        <p><strong>18주차 2단계 · 합성곱 전체 구현</strong></p><h3>예측하기</h3><p>결과 배열의 길이가 m+n−1인 이유를 최고차수로 설명한다.</p><h3>입력 바꾸기</h3><p>인수 중 하나를 상수 다항식으로 바꿔 확인한다.</p><h3>결과 설명</h3><p>바꾼 입력, 실행 결과, 바뀐 이유를 기록한다. 코드에서 검사가 통과하더라도 그 조건을 만족하는 일반 증명은 이론 교안의 정의에 따라 따로 작성한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 experiment-02.py" title="터미널에서 실행" aria-label="실행: python3 experiment-02.py">▶</button><code>python3 experiment-02.py</code></div>
+            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano experiment-02.py" title="터미널에서 실행" aria-label="실행: nano experiment-02.py">▶</button><code>nano experiment-02.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/experiment-02.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/experiment-02.py .">▶</button><code>cp /mnt/host/experiment-02.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="ex-panel" data-ex="experiment-03" hidden>
+        <h2>experiment-03.py <span class="muted">~/week18</span></h2>
+        <p><strong>18주차 3단계 · 두 선택 집합 검산</strong></p><h3>예측하기</h3><p>1원과 3원의 선택에서 크기별 경우의 수를 직접 세어본다.</p><h3>입력 바꾸기</h3><p>동전 한 종류를 추가하고 곱셈과 열거가 같은지 검증한다.</p><h3>결과 설명</h3><p>바꾼 입력, 실행 결과, 바뀐 이유를 기록한다. 코드에서 검사가 통과하더라도 그 조건을 만족하는 일반 증명은 이론 교안의 정의에 따라 따로 작성한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 experiment-03.py" title="터미널에서 실행" aria-label="실행: python3 experiment-03.py">▶</button><code>python3 experiment-03.py</code></div>
+            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano experiment-03.py" title="터미널에서 실행" aria-label="실행: nano experiment-03.py">▶</button><code>nano experiment-03.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/experiment-03.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/experiment-03.py .">▶</button><code>cp /mnt/host/experiment-03.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">20줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># %% 1단계 · 항의 쌍으로 계수 구하기</span>
+<span class="ln">left,right=[1,1,1],[1,1]</span>
+<span class="ln">degree=2</span>
+<span class="ln">pairs=[(i,j) for i in range(len(left)) for j in range(len(right)) if i+j==degree]</span>
+<span class="ln">print(pairs, "계수", sum(left[i]*right[j] for i,j in pairs))</span>
+<span class="ln"> </span>
+<span class="ln"># %% 2단계 · 합성곱 전체 구현</span>
+<span class="ln">a,b=[1,1,1],[1,0,1]</span>
+<span class="ln">result=[0]*(len(a)+len(b)-1)</span>
+<span class="ln">for i,x in enumerate(a):</span>
+<span class="ln">    for j,y in enumerate(b):</span>
+<span class="ln">        result[i+j]+=x*y</span>
+<span class="ln">assert result==[1,1,2,1,1]</span>
+<span class="ln">print(result)</span>
+<span class="ln"> </span>
+<span class="ln"># %% 3단계 · 두 선택 집합 검산</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln">from itertools import product</span>
+<span class="ln">counts=Counter(a+3*b for a,b in product(range(3),range(2)))</span>
+<span class="ln">print(dict(sorted(counts.items())))</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[(1, 1), (2, 0)] 계수 2
+[1, 1, 2, 1, 1]
+{0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}</pre>
+      </details>
+    </div>
+    <div class="ex-sources" data-ex="experiment-01" hidden>
+      <details class="source" open data-file="experiment-01.py">
+        <summary>experiment-01.py <span class="muted src-lines">4줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="experiment-01.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">left,right=[1,1,1],[1,1]</span>
+<span class="ln">degree=2</span>
+<span class="ln">pairs=[(i,j) for i in range(len(left)) for j in range(len(right)) if i+j==degree]</span>
+<span class="ln">print(pairs, "계수", sum(left[i]*right[j] for i,j in pairs))</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 experiment-01.py</span></summary>
+        <pre class="output">[(1, 1), (2, 0)] 계수 2</pre>
+      </details>
+    </div>
+    <div class="ex-sources" data-ex="experiment-02" hidden>
+      <details class="source" open data-file="experiment-02.py">
+        <summary>experiment-02.py <span class="muted src-lines">7줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="experiment-02.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">a,b=[1,1,1],[1,0,1]</span>
+<span class="ln">result=[0]*(len(a)+len(b)-1)</span>
+<span class="ln">for i,x in enumerate(a):</span>
+<span class="ln">    for j,y in enumerate(b):</span>
+<span class="ln">        result[i+j]+=x*y</span>
+<span class="ln">assert result==[1,1,2,1,1]</span>
+<span class="ln">print(result)</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 experiment-02.py</span></summary>
+        <pre class="output">[1, 1, 2, 1, 1]</pre>
+      </details>
+    </div>
+    <div class="ex-sources" data-ex="experiment-03" hidden>
+      <details class="source" open data-file="experiment-03.py">
+        <summary>experiment-03.py <span class="muted src-lines">4줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="experiment-03.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln">from collections import Counter</span>
+<span class="ln">from itertools import product</span>
+<span class="ln">counts=Counter(a+3*b for a,b in product(range(3),range(2)))</span>
+<span class="ln">print(dict(sorted(counts.items())))</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 experiment-03.py</span></summary>
+        <pre class="output">{0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
 <h2 id="실험-순서">실험 순서</h2>
 <p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
 <ol>
-<li><a href="experiment-01.html">항의 쌍으로 계수 구하기</a> — 두 인수의 차수 합이 2가 되는 쌍을 직접 적는다.</li>
-<li><a href="experiment-02.html">합성곱 전체 구현</a> — 결과 배열의 길이가 m+n−1인 이유를 최고차수로 설명한다.</li>
-<li><a href="experiment-03.html">두 선택 집합 검산</a> — 1원과 3원의 선택에서 크기별 경우의 수를 직접 세어본다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">항의 쌍으로 계수 구하기</a> — 두 인수의 차수 합이 2가 되는 쌍을 직접 적는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">합성곱 전체 구현</a> — 결과 배열의 길이가 m+n−1인 이유를 최고차수로 설명한다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">두 선택 집합 검산</a> — 1원과 3원의 선택에서 크기별 경우의 수를 직접 세어본다.</li>
 </ol>
 <h2 id="실습-2시간">실습 2시간</h2>
 <ul>
@@ -28,7 +262,12 @@
 </ul>
 <h2 id="제출">제출</h2>
 <p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
-<p><a href="https://himmelsscheibevonnebra.github.io/algorithm/ch20.html">다음 단계로 이어지는 알고리즘 강의</a> · <a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">← 17주차</a><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">19주차 →</a></nav></div>
+  <footer class="site-foot">
+    이산수학 · 알고리즘을 위한 수학 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

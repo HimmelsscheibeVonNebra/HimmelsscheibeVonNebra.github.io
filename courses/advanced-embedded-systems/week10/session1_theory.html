@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 머신 설정과 BSP 레이어 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="이미지와 배포판 설정">← 9주차</a><a href="../week11/session1_theory.html" title="커널 레시피, 설정 조각, 디바이스 트리">11주차 →</a></nav>
+    </div>
+    <h1>머신 설정과 BSP 레이어</h1>
+    <div class="lead"><p><strong>범위</strong> — Board Support Packages (BSP) Developer's Guide · Reference Manual의 <code>MACHINEOVERRIDES</code>, <code>COMPATIBLE_MACHINE</code>, <code>PREFERRED_PROVIDER</code>, <code>PREFERRED_VERSION</code>, <code>PACKAGE_ARCH</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>머신 설정 파일이 정하는 변수와 BSP 레이어의 구성을 설명한다.</li>
+        <li><code>MACHINEOVERRIDES</code>로 SoC 계열과 보드에 따라 변수 값이 선택되는 순서를 구한다.</li>
+        <li><code>PREFERRED_PROVIDER</code>, <code>PREFERRED_VERSION</code>, <code>COMPATIBLE_MACHINE</code>, <code>DEFAULT_PREFERENCE</code>로 커널 레시피가 뽑히는 과정을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="머신 — myboard (mysoc:myboard) → 후보 — 커널 6.1.80, 6.6.20 → 선택 — 6.6.20, 콘솔 ttymxc1" loading="lazy">
+      <figcaption>머신 설정은 override와 선호 제공자를 정해 같은 메타데이터에서 보드마다 다른 커널과 값을 고르게 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 머신 설정과 BSP 레이어" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-머신-설정-파일과-bsp-레이어">이론 1교시 · 머신 설정 파일과 BSP 레이어</h2>
+<p>BSP(Board Support Package) 레이어는 특정 하드웨어를 지원하는 데 필요한 것을 담는다. 머신 설정 파일, 그 보드의 커널과 부트로더 레시피(또는 bbappend), 펌웨어, 그래픽 드라이버 같은 것이다. 이름은 <code>meta-raspberrypi</code>, <code>meta-ti</code>, <code>meta-freescale</code>처럼 붙고, Poky에는 QEMU 머신과 몇몇 참조 보드를 지원하는 <code>meta-yocto-bsp</code>가 들어 있다.</p>
+<p>레이어 안에는 <code>conf/machine/myboard.conf</code>, SoC 계열이 함께 쓰는 <code>conf/machine/include/mysoc.inc</code>, <code>recipes-kernel/linux/</code>, <code>recipes-bsp/u-boot/</code>, 디스크 배치를 적은 <code>wic/myboard.wks</code>가 놓인다.</p>
+<pre><code class="language-text"># conf/machine/myboard.conf
+require conf/machine/include/mysoc.inc          # SoC 계열이 함께 쓰는 설정
+MACHINEOVERRIDES =. &quot;mysoc:&quot;
+DEFAULTTUNE = &quot;cortexa53&quot;
+require conf/machine/include/arm/armv8a/tune-cortexa53.inc
+
+PREFERRED_PROVIDER_virtual/kernel = &quot;linux-myboard&quot;
+PREFERRED_PROVIDER_virtual/bootloader = &quot;u-boot-myboard&quot;
+KERNEL_IMAGETYPE = &quot;Image&quot;
+KERNEL_DEVICETREE = &quot;vendor/myboard.dtb&quot;
+UBOOT_MACHINE = &quot;myboard_defconfig&quot;
+SERIAL_CONSOLES = &quot;115200;ttymxc1&quot;
+IMAGE_FSTYPES += &quot;wic&quot;
+WKS_FILE = &quot;myboard.wks&quot;
+MACHINE_FEATURES = &quot;usbhost wifi&quot;
+</code></pre>
+<p>tune 파일은 CPU에 맞는 컴파일 옵션과 패키지 아키텍처를 정한다. 같은 tune을 쓰는 보드끼리는 대부분의 패키지를 그대로 함께 쓴다. 커널이나 부트로더처럼 보드에 따라 달라지는 레시피만 <code>PACKAGE_ARCH = "${MACHINE_ARCH}"</code>로 머신 전용이 된다. <code>MACHINE_FEATURES</code>는 보드에 있는 하드웨어를 적고, 패키지 그룹과 <code>DISTRO_FEATURES</code>가 이를 보고 필요한 것을 더한다.</p>
+<p><code>MACHINEOVERRIDES</code>는 <code>OVERRIDES</code>(3주차)의 머신 부분이다. 기본값은 <code>${MACHINE}</code> 하나이고, 위처럼 앞에 <code>mysoc:</code>를 붙이면 <code>mysoc:myboard</code>가 된다. 오른쪽이 우선하므로 <code>VAR:mysoc</code>은 그 SoC를 쓰는 모든 보드에, <code>VAR:myboard</code>는 그 보드에만 적용되고 둘 다 있으면 보드 쪽이 이긴다.</p>
+<h2 id="이론-2교시-무엇이-빌드될지-고르는-규칙">이론 2교시 · 무엇이 빌드될지 고르는 규칙</h2>
+<p>같은 기능을 여러 레시피가 제공할 수 있다. 커널이 대표적이다. 레시피는 <code>PROVIDES</code>로 자기가 제공하는 이름을 밝히고(커널 레시피는 <code>kernel</code> 클래스를 통해 <code>virtual/kernel</code>을 제공한다), 다른 레시피는 그 가상 이름에 의존한다. 실제로 어느 레시피를 쓸지는 설정이 정한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>변수</th>
+<th>정하는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PREFERRED_PROVIDER_virtual/kernel</code></td>
+<td>가상 이름을 제공하는 레시피 가운데 무엇을 쓸지</td>
+</tr>
+<tr>
+<td><code>PREFERRED_VERSION_&lt;PN&gt;</code></td>
+<td>그 레시피의 여러 버전 가운데 무엇을 쓸지. <code>6.6%</code>처럼 <code>%</code>를 쓸 수 있다</td>
+</tr>
+<tr>
+<td><code>DEFAULT_PREFERENCE</code></td>
+<td>레시피가 스스로 정하는 선호도. <code>-1</code>이면 명시적으로 고르지 않는 한 뽑히지 않는다</td>
+</tr>
+<tr>
+<td><code>COMPATIBLE_MACHINE</code></td>
+<td>이 레시피를 쓸 수 있는 머신의 정규식. 맞지 않으면 레시피가 건너뛰어진다</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>PREFERRED_VERSION</code>이 없으면 선호도가 가장 높은 것 가운데 가장 높은 버전이 뽑힌다(레이어 우선순위는 6주차). <code>COMPATIBLE_MACHINE</code>은 <code>MACHINEOVERRIDES</code>의 각 항목과 맞춰 보므로 <code>"^mysoc$"</code>처럼 SoC 계열 이름을 쓰면 그 계열의 모든 보드에서 쓸 수 있다. 정규식은 앞에서부터 맞추므로 <code>"myboard"</code>는 <code>myboard2</code>와도 맞는다. 정확히 하나만 가리키려면 <code>$</code>로 끝을 막는다. <code>PREFERRED_VERSION</code>으로 고른 버전이 없으면 BitBake는 경고를 내고 기본 선택으로 돌아간다. 반드시 그 버전이어야 하면 <code>REQUIRED_VERSION</code>을 쓴다.</p>
+<p>어떤 레시피와 버전이 뽑혔는지는 <code>bitbake-layers show-recipes "linux-*"</code>나 <code>bitbake -e virtual/kernel | grep '^PV='</code>로 확인한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>qemuarm64</code>(<code>MACHINEOVERRIDES</code>는 <code>qemuall:qemuarm64</code>)는 제공자가 <code>linux-yocto</code>이고 <code>PREFERRED_VERSION</code>이 <code>6.6%</code>이므로 6.6.50과 6.12.9 가운데 6.6.50이 뽑힌다. <code>linux-yocto-dev</code>는 제공자로 지정되지 않아 후보가 아니다.</li>
+<li><code>myboard</code>(<code>mysoc:myboard</code>)는 <code>linux-myboard</code> 6.1.80(<code>^myboard$</code>)과 6.6.20(<code>^mysoc$</code>)이 모두 맞고, 버전 지정이 없어 높은 6.6.20이 뽑힌다.</li>
+<li><code>otherboard</code>(<code>mysoc:otherboard</code>)에서는 6.1.80이 건너뛰어진다. <code>PREFERRED_VERSION</code>이 <code>6.1%</code>지만 맞는 후보가 없어 경고와 함께 6.6.20이 뽑힌다.</li>
+<li>콘솔 변수의 값이 기본 <code>ttyS0</code>, <code>:qemuall</code> <code>ttyAMA0</code>, <code>:mysoc</code> <code>ttymxc0</code>, <code>:myboard</code> <code>ttymxc1</code>일 때 myboard는 <code>ttymxc1</code>, otherboard는 <code>ttymxc0</code>, qemuarm64는 <code>ttyAMA0</code>이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-머신-설정-파일과-bsp-레이어">이론 1교시 · 머신 설정 파일과 BSP 레이어</a></li><li><a href="#이론-2교시-무엇이-빌드될지-고르는-규칙">이론 2교시 · 무엇이 빌드될지 고르는 규칙</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="이미지와 배포판 설정">← 9주차</a><a href="../week11/session1_theory.html" title="커널 레시피, 설정 조각, 디바이스 트리">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

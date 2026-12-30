@@ -1,46 +1,222 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · liblwgeom — 지오메트리 모델과 직렬화 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · liblwgeom — 지오메트리 모델과 직렬화 · PostgreSQL·PostGIS 소스 분석</title>
+  <meta name="description" content="PostgreSQL·PostGIS 소스 분석 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EPG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">PostgreSQL·PostGIS 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · liblwgeom — 지오메트리 모델과 직렬화</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">PG</span><span>PostgreSQL·PostGIS 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>소스 트리 지도와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스 모델과 postmaster</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리 컨텍스트·공유 메모리·IPC</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>파서와 쿼리 트리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>재작성기와 플래너 I — 경로 생성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>플래너 II — 비용 모델과 플랜 생성</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>실행기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>힙 저장소와 페이지 레이아웃</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>버퍼 관리자·WAL·체크포인트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션·MVCC·VACUUM, 확장 메커니즘</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>PostGIS 구조와 지오메트리 타입</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>liblwgeom — 지오메트리 모델과 직렬화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공간 연산 — GEOS 연동과 측정 함수</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 인덱스 — GiST·SP-GiST·BRIN</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>좌표계·래스터·플래너 지원 함수</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 — 공간 쿼리 한 줄의 전체 여정</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="PostGIS 구조와 지오메트리 타입">← 11주차</a><a href="../week13/session2_lab.html" title="공간 연산 — GEOS 연동과 측정 함수">13주차 →</a></nav>
+    </div>
+    <h1>liblwgeom — 지오메트리 모델과 직렬화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차: WKT 문자열 → 도형 모형(타입 + 평면 좌표 배열) → WKB 바이트열 → 다시 WKT</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">73줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차: WKT 문자열 → 도형 모형(타입 + 평면 좌표 배열) → WKB 바이트열 → 다시 WKT</span>
+<span class="ln">import re</span>
+<span class="ln">import struct</span>
+<span class="ln"> </span>
+<span class="ln">WKB_TYPE = {"POINT": 1, "LINESTRING": 2, "POLYGON": 3}</span>
+<span class="ln">INPUTS = ["POINT(1 2)", "LINESTRING(0 0, 3 4, 6 0)", "POLYGON((0 0, 4 0, 4 3, 0 3, 0 0), (1 1, 2 1, 2 2, 1 1))"]</span>
+<span class="ln"> </span>
+<span class="ln">def ptarray(text):                     # "0 0, 3 4" → 좌표를 한 줄로 편 배열과 점의 수 (POINTARRAY 처럼)</span>
+<span class="ln">    flat = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", text)]</span>
+<span class="ln">    assert len(flat) % 2 == 0, "좌표는 x y 쌍이어야 한다"</span>
+<span class="ln">    return {"npoints": len(flat) // 2, "flat": flat}</span>
+<span class="ln"> </span>
+<span class="ln">def from_wkt(wkt):                     # lwgeom_from_wkt 의 역할</span>
+<span class="ln">    kind, body = re.fullmatch(r"\s*([A-Z]+)\s*\((.*)\)\s*", wkt).groups()</span>
+<span class="ln">    if kind == "POLYGON":              # 폴리곤은 고리(ring)의 배열, 고리는 닫혀 있어야 한다</span>
+<span class="ln">        rings = [ptarray(r) for r in re.findall(r"\(([^()]*)\)", body)]</span>
+<span class="ln">        assert all(r["flat"][:2] == r["flat"][-2:] for r in rings), "닫히지 않은 고리"</span>
+<span class="ln">        return {"type": kind, "rings": rings}</span>
+<span class="ln">    return {"type": kind, "points": ptarray(body)}</span>
+<span class="ln"> </span>
+<span class="ln">def to_wkb(g):                         # 바이트 순서 1바이트(1 = 리틀 엔디언) + 타입 + 개수 + double 좌표</span>
+<span class="ln">    out = struct.pack("&lt;BI", 1, WKB_TYPE[g["type"]])</span>
+<span class="ln">    arrays = g["rings"] if g["type"] == "POLYGON" else [g["points"]]</span>
+<span class="ln">    if g["type"] == "POLYGON":</span>
+<span class="ln">        out += struct.pack("&lt;I", len(arrays))</span>
+<span class="ln">    for pa in arrays:</span>
+<span class="ln">        if g["type"] != "POINT":</span>
+<span class="ln">            out += struct.pack("&lt;I", pa["npoints"])</span>
+<span class="ln">        out += struct.pack(f"&lt;{len(pa['flat'])}d", *pa["flat"])</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">def from_wkb(b):                       # lwgeom_from_wkb 의 역할: 머리를 읽고 타입에 따라 갈라진다</span>
+<span class="ln">    order, code = struct.unpack_from("&lt;BI", b)</span>
+<span class="ln">    kind, pos = {v: k for k, v in WKB_TYPE.items()}[code], 5</span>
+<span class="ln">    def read_pa(n):</span>
+<span class="ln">        nonlocal pos</span>
+<span class="ln">        flat = list(struct.unpack_from(f"&lt;{2 * n}d", b, pos))</span>
+<span class="ln">        pos += 16 * n</span>
+<span class="ln">        return {"npoints": n, "flat": flat}</span>
+<span class="ln">    def count():</span>
+<span class="ln">        nonlocal pos</span>
+<span class="ln">        pos += 4</span>
+<span class="ln">        return struct.unpack_from("&lt;I", b, pos - 4)[0]</span>
+<span class="ln">    if kind == "POINT":</span>
+<span class="ln">        return {"type": kind, "points": read_pa(1)}</span>
+<span class="ln">    if kind == "LINESTRING":</span>
+<span class="ln">        return {"type": kind, "points": read_pa(count())}</span>
+<span class="ln">    return {"type": kind, "rings": [read_pa(count()) for _ in range(count())]}</span>
+<span class="ln"> </span>
+<span class="ln">def to_wkt(g):                         # lwgeom_to_wkt 의 역할</span>
+<span class="ln">    fmt = lambda pa: ",".join(f"{x:g} {y:g}" for x, y in zip(pa["flat"][::2], pa["flat"][1::2]))</span>
+<span class="ln">    if g["type"] == "POLYGON":</span>
+<span class="ln">        return "POLYGON(" + ",".join(f"({fmt(r)})" for r in g["rings"]) + ")"</span>
+<span class="ln">    return f"{g['type']}({fmt(g['points'])})"</span>
+<span class="ln"> </span>
+<span class="ln">def gbox(g):                           # 경계 상자: 모든 좌표의 최소·최대</span>
+<span class="ln">    flat = [v for pa in (g.get("rings") or [g["points"]]) for v in pa["flat"]]</span>
+<span class="ln">    return min(flat[::2]), min(flat[1::2]), max(flat[::2]), max(flat[1::2])</span>
+<span class="ln"> </span>
+<span class="ln">print("WKT                                    점   WKB 바이트  상자")</span>
+<span class="ln">sizes = []</span>
+<span class="ln">for wkt in INPUTS:</span>
+<span class="ln">    g = from_wkt(wkt)</span>
+<span class="ln">    wkb = to_wkb(g)</span>
+<span class="ln">    sizes.append(len(wkb))</span>
+<span class="ln">    n = sum(pa["npoints"] for pa in (g.get("rings") or [g["points"]]))</span>
+<span class="ln">    print(f"{to_wkt(g)[:38]:38s} {n:2d} {len(wkb):8d}    {gbox(g)}")</span>
+<span class="ln">    assert from_wkb(wkb) == g and to_wkt(from_wkb(wkb)) == to_wkt(g)</span>
+<span class="ln">point_hex = to_wkb(from_wkt("POINT(1 2)")).hex().upper()</span>
+<span class="ln">print("POINT(1 2) 의 WKB:", point_hex)</span>
+<span class="ln">assert point_hex == "0101000000000000000000F03F0000000000000040"</span>
+<span class="ln">assert sizes == [21, 57, 161] and gbox(from_wkt(INPUTS[2])) == (0.0, 0.0, 4.0, 3.0)</span>
+<span class="ln">print("PASS WKT→모형→WKB→모형→WKT 왕복 일치 · WKB 21·57·161바이트 · 폴리곤 상자 (0, 0, 4, 3)")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">WKT                                    점   WKB 바이트  상자
+POINT(1 2)                              1       21    (1.0, 2.0, 1.0, 2.0)
+LINESTRING(0 0,3 4,6 0)                 3       57    (0.0, 0.0, 6.0, 4.0)
+POLYGON((0 0,4 0,4 3,0 3,0 0),(1 1,2 1  9      161    (0.0, 0.0, 4.0, 3.0)
+POINT(1 2) 의 WKB: 0101000000000000000000F03F0000000000000040
+PASS WKT→모형→WKB→모형→WKT 왕복 일치 · WKB 21·57·161바이트 · 폴리곤 상자 (0, 0, 4, 3)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>POINT(1 2)</code>의 WKB 21바이트를 손으로 적는다(1.0의 <code>double</code>은 <code>000000000000F03F</code>, 2.0은 <code>0000000000000040</code>). 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 도형의 점의 수, WKB 길이, 상자를 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>모형의 도형은 <code>{"type", "points"}</code> 또는 <code>{"type", "rings"}</code> 사전이고, 좌표는 <code>flat</code> 리스트 하나에 x, y가 번갈아 들어 있다. <code>POINTARRAY</code>의 <code>serialized_pointlist</code>와 같은 생각이다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>INPUTS</code>의 선을 다섯 점짜리 <code>LINESTRING(0 0, 1 1, 2 0, 3 1, 4 0)</code>으로, 폴리곤을 구멍 없는 <code>POLYGON((0 0, 4 0, 4 3, 0 3, 0 0))</code>으로 바꾸고 WKB 길이를 먼저 계산한 뒤 확인한다.</li>
 <li>폴리곤 외곽의 마지막 점을 <code>0 1</code>로 바꿔 닫히지 않게 만들고 어느 함수가 어떤 메시지로 거부하는지 기록한다.</li>
 <li><code>to_wkb</code>에 <code>big_endian</code> 인자를 추가해 빅 엔디언 WKB를 만들고(<code>struct</code> 형식의 <code>&lt;</code>를 <code>&gt;</code>로, 첫 바이트를 0으로), <code>from_wkb</code>가 첫 바이트를 보고 두 순서를 모두 읽게 고친다. <code>POINT(1 2)</code>의 빅 엔디언 16진수를 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>다섯 점짜리 선은 1 + 4 + 4 + 5×16 = 89바이트, 구멍 없는 폴리곤은 1 + 4 + 4 + 4 + 5×16 = 93바이트다. 닫히지 않은 고리는 <code>from_wkt</code>의 단정문에서 "닫히지 않은 고리"로 거부된다. 파싱 단계에서 형식의 규칙을 검사하는 것이다. <code>POINT(1 2)</code>의 빅 엔디언 WKB는 <code>00 00000001 3FF0000000000000 4000000000000000</code>이다. 내용은 같고 정수와 실수의 바이트 순서만 뒤집힌다. 첫 바이트가 있어서 읽는 쪽이 어느 순서인지 알 수 있다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 계산과 결과, 과제 2의 오류 메시지, 과제 3의 코드와 16진수 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="PostGIS 구조와 지오메트리 타입">← 11주차</a><a href="../week13/session2_lab.html" title="공간 연산 — GEOS 연동과 측정 함수">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    PostgreSQL·PostGIS 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

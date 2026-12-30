@@ -1,34 +1,84 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 평가 지표와 교차검증 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 평가 지표와 교차검증 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 평가 지표와 교차검증</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 혼동 행렬, 정확도·정밀도·재현율·F1, ROC 곡선과 AUC, k-겹 교차검증</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="점수와 임계값 — 0.5 이상이면 양성 · 혼동 행렬 — TP 4, FP 1, FN 1, TN 4 · 지표 — 정밀도 0.8, AUC 0.84"><figcaption>임계값 하나에서는 혼동 행렬의 지표를, 모든 임계값에 걸쳐서는 ROC 곡선의 넓이를 봅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>혼동 행렬에서 정확도, 정밀도, 재현율, F1 을 계산한다.</li>
-<li>점수 목록에서 ROC 곡선의 점을 찍고 AUC 를 두 가지 방법으로 구한다.</li>
-<li>k-겹 교차검증의 절차를 설명하고 직접 수행한다.</li>
-</ul>
-<h2>이론 1교시 · 혼동 행렬과 임계값</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>평가 지표와 교차검증</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="로지스틱 회귀와 교차 엔트로피">← 4주차</a><a href="../week06/session1_theory.html" title="k-최근접 이웃과 차원의 저주">6주차 →</a></nav>
+    </div>
+    <h1>평가 지표와 교차검증</h1>
+    <div class="lead"><p><strong>범위</strong> — 혼동 행렬, 정확도·정밀도·재현율·F1, ROC 곡선과 AUC, k-겹 교차검증</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>혼동 행렬에서 정확도, 정밀도, 재현율, F1 을 계산한다.</li>
+        <li>점수 목록에서 ROC 곡선의 점을 찍고 AUC 를 두 가지 방법으로 구한다.</li>
+        <li>k-겹 교차검증의 절차를 설명하고 직접 수행한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="점수와 임계값 — 0.5 이상이면 양성 → 혼동 행렬 — TP 4, FP 1, FN 1, TN 4 → 지표 — 정밀도 0.8, AUC 0.84" loading="lazy">
+      <figcaption>임계값 하나에서는 혼동 행렬의 지표를, 모든 임계값에 걸쳐서는 ROC 곡선의 넓이를 봅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 평가 지표와 교차검증" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-혼동-행렬과-임계값">이론 1교시 · 혼동 행렬과 임계값</h2>
 <p>4주차의 분류기는 확률(점수)을 내고, 임계값 이상이면 양성으로 판정한다. 판정과 정답을 맞대면 네 칸이 생긴다. 참 양성(TP), 거짓 양성(FP), 거짓 음성(FN), 참 음성(TN)이다.</p>
 <pre><code>정확도 = (TP + TN) / 전체         정밀도 = TP / (TP + FP)
 재현율 = TP / (TP + FN)           F1 = 2·정밀도·재현율 / (정밀도 + 재현율)
 </code></pre>
 <p>정밀도는 "양성이라고 한 것 가운데 진짜 양성의 비율", 재현율은 "진짜 양성 가운데 찾아낸 비율"이다. 양성이 드문 자료에서는 모두 음성이라고 답해도 정확도가 높으므로 정확도만 봐서는 안 된다. 임계값을 낮추면 양성 판정이 늘어 재현율은 오르고 정밀도는 대체로 내려간다. 어느 쪽 오류가 더 비싼지는 문제가 정한다. 놓치면 안 되는 검사라면 재현율을, 잘못 걸러 내면 곤란한 필터라면 정밀도를 본다.</p>
-<h2>이론 2교시 · ROC, AUC, 교차검증</h2>
+<h2 id="이론-2교시-roc-auc-교차검증">이론 2교시 · ROC, AUC, 교차검증</h2>
 <p>임계값을 가장 높은 점수부터 차례로 내리면서 <code>(FPR, TPR)</code> 을 찍은 것이 ROC 곡선이다. <code>TPR</code> 은 재현율과 같고 <code>FPR = FP / (FP + TN)</code> 이다. 곡선은 <code>(0, 0)</code> 에서 시작해 <code>(1, 1)</code> 에서 끝나며, 왼쪽 위에 붙을수록 좋다. 곡선 아래 넓이가 AUC 다. AUC 는 양성 하나와 음성 하나를 무작위로 뽑았을 때 양성의 점수가 더 높을 확률과 같다(동점은 1/2 로 센다). 무작위 점수는 0.5, 완벽한 순서는 1 이다. AUC 는 점수의 순서만 보므로 임계값을 정하기 전의 모형을 비교할 때 쓴다.</p>
 <p>1주차에서 검증 집합이 작으면 검증 오차가 크게 흔들린다고 했다. k-겹 교차검증은 자료를 k 묶음으로 나누고, 한 묶음을 검증에, 나머지를 학습에 쓰기를 k 번 돌려 평균을 낸다. 모든 자료가 한 번씩 검증에 쓰인다. k 가 자료 수와 같으면 하나 빼기(LOO) 교차검증이다. 지켜야 할 것은 하나다. 검증 묶음에서 얻은 정보가 학습 단계에 들어가면 안 된다. 실습에서는 임계값을 학습 묶음에서만 정한다. 클래스 비율이 치우친 자료에서는 묶음마다 비율이 비슷하도록 나눈다(층화). 교차검증은 모형을 고르는 데 쓰고, 고른 모형의 최종 평가는 따로 떼어 둔 시험 집합으로 한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>점수(높은 순) <code>0.95, 0.85, 0.80, 0.70, 0.55, 0.45, 0.40, 0.30, 0.20, 0.10</code>, 정답 <code>1, 1, 0, 1, 1, 0, 1, 0, 0, 0</code>.</p>
 <ol>
 <li>임계값 0.5: 위의 다섯 개가 양성 판정이다. TP = 4, FP = 1, FN = 1, TN = 4. 정확도 0.8, 정밀도 4/5 = 0.8, 재현율 4/5 = 0.8, F1 = 0.8.</li>
@@ -36,7 +86,26 @@
 <li>사다리꼴 넓이: 폭 0.2 인 다섯 구간의 높이가 0.4, 0.8, 1.0, 1.0, 1.0 이므로 <code>0.2·4.2 = 0.84</code>.</li>
 <li>쌍으로 세기: 양성 점수 0.95, 0.85, 0.70, 0.55, 0.40 이 각각 음성 5, 5, 4, 4, 3개보다 높다. <code>21/25 = 0.84</code> 로 같다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-혼동-행렬과-임계값">이론 1교시 · 혼동 행렬과 임계값</a></li><li><a href="#이론-2교시-roc-auc-교차검증">이론 2교시 · ROC, AUC, 교차검증</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="로지스틱 회귀와 교차 엔트로피">← 4주차</a><a href="../week06/session1_theory.html" title="k-최근접 이웃과 차원의 저주">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

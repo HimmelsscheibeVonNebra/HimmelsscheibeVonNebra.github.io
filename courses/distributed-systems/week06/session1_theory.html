@@ -1,29 +1,78 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · 복제와 일관성 모형 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 복제와 일관성 모형 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · 복제와 일관성 모형</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 복제의 목적과 방식, 선형화 가능성, 순차 일관성, 인과 일관성, 최종 일관성. 참고 도서의 복제·일관성 장</p>
-<p>이번 주에 푸는 문제: 같은 데이터를 여러 노드에 두었다. 클라이언트에게 "한 벌만 있는 것처럼" 보인다는 말은 정확히 무슨 뜻인가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="실행 기록 — 호출·응답 시각이 있는 연산 · 검사 — 순서를 지키는 순열 탐색 · 판정 — 선형화 가능 / 순차 일관"><figcaption>연산을 한 줄로 세워 레지스터의 규칙에 맞는 순서가 있는지 찾되, 실시간 순서까지 지켜야 하면 선형화 가능성입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>리더 기반 복제에서 동기·비동기 복제의 차이와 복제 지연이 만드는 현상을 설명한다.</li>
-<li>선형화 가능성과 순차 일관성의 정의를 쓰고 둘의 차이(실시간 순서)를 예로 보인다.</li>
-<li>작은 실행 기록이 각 모형을 만족하는지 가능한 순서를 따져 판정한다.</li>
-</ul>
-<h2>이론 1교시 · 복제와 복제 지연</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>복제와 일관성 모형</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="상호 배제와 리더 선출">← 5주차</a><a href="../week07/session1_theory.html" title="정족수와 CAP·PACELC">7주차 →</a></nav>
+    </div>
+    <h1>복제와 일관성 모형</h1>
+    <div class="lead"><p><strong>범위</strong> — 복제의 목적과 방식, 선형화 가능성, 순차 일관성, 인과 일관성, 최종 일관성. 참고 도서의 복제·일관성 장</p><p>이번 주에 푸는 문제: 같은 데이터를 여러 노드에 두었다. 클라이언트에게 "한 벌만 있는 것처럼" 보인다는 말은 정확히 무슨 뜻인가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>리더 기반 복제에서 동기·비동기 복제의 차이와 복제 지연이 만드는 현상을 설명한다.</li>
+        <li>선형화 가능성과 순차 일관성의 정의를 쓰고 둘의 차이(실시간 순서)를 예로 보인다.</li>
+        <li>작은 실행 기록이 각 모형을 만족하는지 가능한 순서를 따져 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="실행 기록 — 호출·응답 시각이 있는 연산 → 검사 — 순서를 지키는 순열 탐색 → 판정 — 선형화 가능 / 순차 일관" loading="lazy">
+      <figcaption>연산을 한 줄로 세워 레지스터의 규칙에 맞는 순서가 있는지 찾되, 실시간 순서까지 지켜야 하면 선형화 가능성입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 복제와 일관성 모형" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-복제와-복제-지연">이론 1교시 · 복제와 복제 지연</h2>
 <p>데이터를 여러 노드에 복제하는 이유는 셋이다. 노드가 죽어도 데이터가 남고, 읽기 부하를 나누고, 사용자 가까이에서 읽는다. 어려움은 쓰기에 있다. 모든 복제본을 같은 순간에 바꿀 수 없으므로 복제본들은 잠깐씩 서로 다른 값을 가진다.</p>
 <p>가장 흔한 구조는 <strong>리더 기반 복제</strong>다. 쓰기는 리더 한 곳에서만 받고, 리더가 변경 내용을 팔로워에게 보낸다. 리더가 팔로워의 확인을 기다렸다가 클라이언트에게 응답하면 동기 복제, 기다리지 않으면 비동기 복제다. 동기 복제는 응답한 쓰기가 리더의 고장에도 남지만 팔로워 하나가 느리면 쓰기 전체가 느려진다. 비동기 복제는 빠르지만 리더가 죽으면 아직 전달되지 않은 쓰기를 잃을 수 있고, 팔로워에서 읽으면 낡은 값이 보인다(복제 지연). 방금 쓴 글이 새로고침하면 안 보이거나, 한 번 본 값이 다음 읽기에서 예전 값으로 돌아가는 현상이 여기서 나온다. 그 밖에 여러 노드가 쓰기를 받는 다중 리더 방식과, 리더 없이 클라이언트가 여러 복제본에 직접 쓰고 읽는 방식(7주차의 정족수)이 있다.</p>
-<h2>이론 2교시 · 일관성 모형</h2>
+<h2 id="이론-2교시-일관성-모형">이론 2교시 · 일관성 모형</h2>
 <p>일관성 모형은 "어떤 실행 기록이 허용되는가"에 대한 약속이다. 값 하나를 저장하는 레지스터에 읽기와 쓰기를 하는 기록으로 생각한다. 각 연산에는 호출 시각과 응답 시각이 있고, 그 사이 어느 순간에 실제로 반영됐는지는 클라이언트가 알 수 없다.</p>
 <ul>
 <li><strong>선형화 가능성(linearizability)</strong>: 모든 연산을 한 줄로 세울 수 있어서, (1) 그 순서대로 한 벌짜리 레지스터에 실행한 결과가 기록과 같고(읽기는 직전에 쓴 값을 돌려준다), (2) 연산 A가 응답한 뒤에 연산 B가 호출됐다면 A가 B보다 앞에 놓인다. 구간이 겹치는 연산끼리는 어느 순서로 놓아도 된다. 복제가 있다는 사실이 전혀 드러나지 않는 가장 강한 모형이다.</li>
@@ -33,7 +82,7 @@
 </ul>
 <p>위에서 아래로 갈수록 약하다. 선형화 가능한 기록은 순차 일관성도 만족한다. 강한 모형은 프로그램을 쓰기 쉽게 해 주지만 대가가 있다. 선형화 가능성을 지키려면 쓰기와 읽기가 다른 노드와 연락해야 하므로 느려지고, 네트워크가 갈리면 응답하지 못하는 쪽이 생긴다(7주차의 CAP). 그래서 시스템마다, 같은 시스템 안에서도 데이터마다 다른 모형을 고른다.</p>
 <p>lab.py는 연산의 모든 순열을 만들어 조건에 맞는 것이 있는지 찾는 전수 조사다. 연산이 n개면 순열이 n!개이므로 서너 개짜리 기록에만 쓸 수 있다. 실제 검사 도구는 탐색을 줄이는 기법을 쓰지만 판정 기준은 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>레지스터 x의 처음 값은 0이다. 괄호 안은 [호출 시각, 응답 시각]이다.</p>
 <ol>
 <li>H1: A가 write(1) [0, 4], B가 read → 1 [2, 6], C가 read → 1 [7, 9]. B의 읽기는 쓰기와 겹치므로 새 값을 보아도 된다. w1, r1, r2 순서가 조건을 만족하므로 선형화 가능하다. 가능한 순서는 이것 하나다.</li>
@@ -41,7 +90,26 @@
 <li>H3: H2에서 B의 두 읽기 결과를 바꾼 것(1을 읽고 나서 0을 읽음). 처음 값이 0이고 쓰기는 1 하나뿐이므로 1 다음에 0이 나오는 순서는 없다. 어느 모형도 만족하지 않는다.</li>
 <li>H4: A가 write(1) [0, 6], B가 write(2) [1, 5], 그 뒤 C가 read → 1 [7, 8], D가 read → 2 [7, 9]. 두 쓰기가 모두 끝난 뒤의 두 읽기가 서로 다른 값을 보았다. 실시간 순서를 지키면 두 읽기가 두 쓰기 뒤에 와야 하므로 선형화 가능하지 않다. w1, r1, w2, r2처럼 읽기를 쓰기 사이로 옮기면 순차 일관성은 만족한다(가능한 순서 2개).</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-복제와-복제-지연">이론 1교시 · 복제와 복제 지연</a></li><li><a href="#이론-2교시-일관성-모형">이론 2교시 · 일관성 모형</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="상호 배제와 리더 선출">← 5주차</a><a href="../week07/session1_theory.html" title="정족수와 CAP·PACELC">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

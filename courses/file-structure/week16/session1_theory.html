@@ -1,33 +1,83 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 재실행·취소와 복구 연습 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 재실행·취소와 복구 연습 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>16주차 · 재실행·취소와 복구 연습</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 8장 일관성과 복구 · 8.6 재실행, 8.7 취소, 8.8 체크포인트, 8.9 백업, 8.10 복구 연습</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="장애 뒤 — 디스크 A 20, B 7, C 1 · 복구 — T1·T3 재실행, T2 취소 · 결과 — A 20, B 5, C 2"><figcaption>로그를 앞에서부터 다시 적용한 뒤 확정되지 않은 작업의 변경을 거꾸로 되돌립니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>로그에서 확정된 트랜잭션과 미완료 트랜잭션을 구분한다.</li>
-<li>장애 직후의 데이터 페이지와 로그로 재실행과 취소의 결과를 추적한다.</li>
-<li>체크포인트와 백업이 복구에서 맡는 역할과 그 한계를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 재실행과 취소</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="장애와 로그, 선행 기록">← 15주차</a></nav>
+    </div>
+    <h1>재실행·취소와 복구 연습</h1>
+    <div class="lead"><p><strong>범위</strong> — 8장 일관성과 복구 · 8.6 재실행, 8.7 취소, 8.8 체크포인트, 8.9 백업, 8.10 복구 연습</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>로그에서 확정된 트랜잭션과 미완료 트랜잭션을 구분한다.</li>
+        <li>장애 직후의 데이터 페이지와 로그로 재실행과 취소의 결과를 추적한다.</li>
+        <li>체크포인트와 백업이 복구에서 맡는 역할과 그 한계를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="장애 뒤 — 디스크 A 20, B 7, C 1 → 복구 — T1·T3 재실행, T2 취소 → 결과 — A 20, B 5, C 2" loading="lazy">
+      <figcaption>로그를 앞에서부터 다시 적용한 뒤 확정되지 않은 작업의 변경을 거꾸로 되돌립니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 재실행·취소와 복구 연습" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-재실행과-취소">이론 1교시 · 재실행과 취소</h2>
 <p>지난주에 선행 기록을 지키면 장애 뒤의 디스크 상태를 로그로 설명할 수 있음을 보았다. 복구는 그 로그를 써서 두 가지를 한다. 재실행은 복구에 필요한 변경을 로그에서 다시 적용하는 단계다. 확정되었지만 데이터 페이지가 디스크에 쓰이지 못한 변경이 여기서 되살아난다. 취소는 완료되지 않은 작업의 영향을 되돌린다. 값 10을 20으로 바꾼 작업이 확정 전에 실패했다면 로그의 이전 값으로 10을 되돌린다.</p>
 <p>재실행은 이미 반영된 변경을 다시 적용해도 안전해야 한다. 복구 도중에 다시 장애가 날 수 있기 때문이다. 실습에서는 페이지마다 마지막으로 반영된 로그 레코드의 번호(페이지 LSN)를 함께 저장하고, 페이지 LSN이 로그 레코드의 LSN보다 작을 때만 적용한다.</p>
 <p>실습의 복구는 세 단계다. 먼저 로그를 읽어 확정 레코드가 있는 트랜잭션과 없는 트랜잭션을 가른다. 다음으로 로그 순서대로 모든 변경을 재실행해 장애 직전의 상태를 다시 만든다. 미완료 트랜잭션의 변경도 일단 재실행한다. 마지막으로 미완료 트랜잭션의 변경을 로그의 역순으로 취소한다. 정확한 절차는 복구 알고리즘에 따라 다르며, 이 모형은 취소한 내용을 로그에 다시 기록하지 않는 등 여러 부분을 생략했다.</p>
-<h2>이론 2교시 · 체크포인트, 백업, 복구 연습</h2>
+<h2 id="이론-2교시-체크포인트-백업-복구-연습">이론 2교시 · 체크포인트, 백업, 복구 연습</h2>
 <p>로그가 길어지면 처음부터 재실행하는 데 오래 걸린다. 체크포인트는 복구 때 살펴볼 로그 범위를 제한하는 데 도움을 준다. 실습에서는 체크포인트 시점에 그 앞의 변경이 모두 디스크에 반영되어 있었다고 가정하고 그 뒤의 로그만 재실행한다. 이것은 모형의 가정이다. 일반적으로 체크포인트가 모든 변경을 완전히 디스크에 반영한다는 뜻은 아니며, 무엇을 보장하고 무엇을 기록하는지는 구현마다 다르다. 또 체크포인트 때 활동 중이던 트랜잭션이 끝내 확정하지 못했다면 취소는 체크포인트 앞의 로그까지 거슬러 가야 한다.</p>
 <p>백업은 저장 장치 손상이나 데이터 손실에 대비한 별도의 복사본이다. 장치 자체를 잃으면 데이터 페이지가 없으므로 백업을 복원한 뒤 그 이후의 로그로 복구한다. 백업을 만드는 것만으로는 충분하지 않으며 복원 절차를 실제로 시험해 보아야 한다.</p>
 <p>복구 연습의 순서는 정해져 있다. 장애 직전의 로그와 데이터 페이지 상태를 나란히 놓고, 확정된 작업과 미완료 작업을 구분해 재실행과 취소 대상을 정한다. 이것으로 저장 장치의 블록에서 시작해 레코드, 파일, 인덱스, 정렬을 거쳐 그 구조들을 장애에서 지키는 방법까지 과목의 흐름이 끝난다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>로그는 <code>1: T1 A 10→20</code>, <code>2: T2 B 5→7</code>, <code>3: T1 확정</code>, <code>4: 체크포인트(활동 중 T2)</code>, <code>5: T3 C 1→2</code>, <code>6: T2 A 20→30</code>, <code>7: T3 확정</code>이다. 장애 직후 디스크는 A = 20(페이지 LSN 1), B = 7(LSN 2), C = 1(LSN 0)이다.</p>
 <ol>
 <li>확정 레코드가 있는 T1과 T3이 확정, T2가 미완료다.</li>
@@ -36,7 +86,26 @@
 <li>체크포인트(LSN 4)부터 보면 재실행 대상은 LSN 5–7의 3개다. 그러나 T2의 취소는 LSN 2까지 거슬러 간다.</li>
 <li>백업(A = 10, B = 5, C = 1)에 로그 전체를 적용해도 같은 결과 A = 20, B = 5, C = 2를 얻는다.</li>
 </ol>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-재실행과-취소">이론 1교시 · 재실행과 취소</a></li><li><a href="#이론-2교시-체크포인트-백업-복구-연습">이론 2교시 · 체크포인트, 백업, 복구 연습</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="장애와 로그, 선행 기록">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

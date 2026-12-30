@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 스레드와 문맥 교환 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 스레드와 문맥 교환 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 스레드와 문맥 교환</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 스레드, TCB, 문맥 교환, 사용자·커널 수준 스레드</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="실행 중 T1 — pc 2, acc 3 을 TCB 에 저장 · 문맥 교환 — T2 의 pc, acc 복원 · 공유 메모리 — x, y 는 그대로 보인다"><figcaption>스레드마다 레지스터는 따로 저장하지만, 같은 프로세스의 전역 변수는 함께 씁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>같은 프로세스의 스레드들이 공유하는 것과 따로 갖는 것을 구분한다.</li>
-<li>문맥 교환에서 저장·복원되는 값을 나열하고, 스레드 교환과 프로세스 교환의 비용 차이를 설명한다.</li>
-<li>명령 단위로 번갈아 실행되는 스레드의 레지스터와 공유 변수를 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 스레드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>스레드와 문맥 교환</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스와 상태 전이">← 2주차</a><a href="../week04/session1_theory.html" title="CPU 스케줄링 1 · 기본 정책">4주차 →</a></nav>
+    </div>
+    <h1>스레드와 문맥 교환</h1>
+    <div class="lead"><p><strong>범위</strong> — 스레드, TCB, 문맥 교환, 사용자·커널 수준 스레드</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>같은 프로세스의 스레드들이 공유하는 것과 따로 갖는 것을 구분한다.</li>
+        <li>문맥 교환에서 저장·복원되는 값을 나열하고, 스레드 교환과 프로세스 교환의 비용 차이를 설명한다.</li>
+        <li>명령 단위로 번갈아 실행되는 스레드의 레지스터와 공유 변수를 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="실행 중 T1 — pc 2, acc 3 을 TCB 에 저장 → 문맥 교환 — T2 의 pc, acc 복원 → 공유 메모리 — x, y 는 그대로 보인다" loading="lazy">
+      <figcaption>스레드마다 레지스터는 따로 저장하지만, 같은 프로세스의 전역 변수는 함께 씁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 스레드와 문맥 교환" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-스레드">이론 1교시 · 스레드</h2>
 <p><strong>스레드</strong>는 프로세스 안의 실행 흐름이다. 한 프로세스의 스레드들은 코드, 전역 변수, 힙, 열린 파일을 공유하고, 프로그램 카운터를 포함한 레지스터와 스택은 각자 갖는다. 커널이나 스레드 라이브러리는 스레드마다 <strong>스레드 제어 블록(TCB)</strong> 에 이 값들을 보관한다.</p>
 <p>스레드를 쓰는 이유는 둘이다. 하나는 여러 CPU 코어에서 동시에 계산하려는 것(병렬성)이고, 다른 하나는 입출력을 기다리는 동안 다른 일을 계속하려는 것(병행성)이다. 프로세스를 여럿 만드는 것과 달리 스레드는 주소 공간을 공유하므로 자료를 주고받기 쉽지만, 같은 이유로 한 스레드의 잘못된 쓰기가 다른 스레드에 그대로 보인다. 6주차의 경쟁 조건이 여기서 나온다.</p>
 <p>스레드를 누가 관리하느냐에 따라 구현이 나뉜다. <strong>커널 수준 스레드</strong>는 커널이 스레드마다 스케줄링하므로 한 스레드가 입출력에 막혀도 다른 스레드가 실행되고, 여러 코어에 나뉘어 실행된다. <strong>사용자 수준 스레드</strong>는 라이브러리가 프로세스 안에서 교환하므로 교환이 빠르지만, 커널은 이를 하나의 실행 흐름으로만 보기 때문에 한 스레드가 막히는 시스템 콜을 부르면 전체가 멈춘다.</p>
-<h2>이론 2교시 · 문맥 교환</h2>
+<h2 id="이론-2교시-문맥-교환">이론 2교시 · 문맥 교환</h2>
 <p>문맥 교환은 실행 중인 흐름의 레지스터를 저장하고 다른 흐름의 레지스터를 복원하는 일이다. 타이머 인터럽트나 시스템 콜로 커널에 들어온 뒤, 스케줄러가 다음 스레드를 고르면 다음 순서로 진행된다.</p>
 <ol>
 <li>현재 스레드의 레지스터(프로그램 카운터, 스택 포인터 포함)를 그 스레드의 TCB 나 커널 스택에 저장한다.</li>
@@ -32,13 +82,32 @@
 </ol>
 <p>3번이 프로세스 교환을 더 비싸게 만든다. 주소 공간이 바뀌면 TLB 에 남은 이전 프로세스의 변환을 쓸 수 없으므로, 주소 공간 식별자를 지원하지 않는 CPU 에서는 TLB 를 비워야 한다(11주차). 같은 프로세스의 스레드끼리는 이 단계가 없다. 직접 드는 시간 외에 캐시와 TLB 가 다시 채워질 때까지의 간접 비용도 있다.</p>
 <p>실습 모형의 스레드는 레지스터가 <code>acc</code> 하나뿐이고 스택이 없다. 명령은 <code>set</code>(상수 넣기), <code>addi</code>(상수 더하기), <code>load</code>·<code>store</code>(전역 변수 읽기·쓰기) 네 가지다. Linux 0.11 소스 분석의 "태스크와 스케줄링" 회차와 MINIX Lab 의 "인터럽트와 문맥 교환" 장에서 실제 저장·복원 코드를 볼 수 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>시간 할당량이 명령 2개일 때 실행 순서는 T1, T2, T3, T1, T2, T1, T1 이다. 서로 다른 스레드 사이의 교환은 5회이고, 그중 프로세스가 바뀌는 것은 T2 → T3, T3 → T1 의 2회다.</li>
 <li>T1 은 <code>acc = 3</code> 인 채로 CPU 를 빼앗겼다가 돌아와 <code>store x</code> 를 실행한다. 그 사이 T2 가 자신의 <code>acc</code> 를 30으로 만들었지만 T1 의 값은 TCB 에 보존되어 <code>x = 3</code> 이 된다.</li>
 <li>T2 가 쓴 <code>y = 30</code> 을 같은 프로세스의 T1 이 읽어 1을 더하므로 <code>z = 31</code> 이다. P2 의 T3 가 쓴 <code>x = 100</code> 은 P1 의 <code>x = 3</code> 과 별개다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-스레드">이론 1교시 · 스레드</a></li><li><a href="#이론-2교시-문맥-교환">이론 2교시 · 문맥 교환</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="프로세스와 상태 전이">← 2주차</a><a href="../week04/session1_theory.html" title="CPU 스케줄링 1 · 기본 정책">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

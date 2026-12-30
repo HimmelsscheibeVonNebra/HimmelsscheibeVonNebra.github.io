@@ -1,47 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · 통신과 RPC: 재시도와 멱등성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 통신과 RPC: 재시도와 멱등성 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · 통신과 RPC: 재시도와 멱등성</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="분산 시스템이란: 부분 고장과 고장 모형">← 1주차</a><a href="../week03/session2_lab.html" title="시간과 순서: 물리 시계, 램포트 시계, 벡터 시계">3주차 →</a></nav>
+    </div>
+    <h1>통신과 RPC: 재시도와 멱등성</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 · RPC 의 실행 보장: 재시도 없음, 재시도, 재시도 + 멱등 키 (결정적 모의 실행)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 · RPC 의 실행 보장: 재시도 없음, 재시도, 재시도 + 멱등 키 (결정적 모의 실행)</span>
+<span class="ln">from random import Random</span>
+<span class="ln"> </span>
+<span class="ln">SEED, CALLS, P_LOSS, MAX_TRIES = 1, 200, 0.2, 6</span>
+<span class="ln">TIMEOUT_MS, BACKOFF = 100, 2           # 첫 타임아웃과 지수 백오프 배수</span>
+<span class="ln"> </span>
+<span class="ln">class Server:</span>
+<span class="ln">    def __init__(self, dedup):</span>
+<span class="ln">        self.balance, self.executions, self.dedup, self.saved = 0, 0, dedup, {}</span>
+<span class="ln">    def deposit(self, key, amount):                      # 멱등이 아닌 연산: 잔액에 더한다</span>
+<span class="ln">        if self.dedup and key in self.saved:</span>
+<span class="ln">            return self.saved[key]                       # 같은 키면 저장해 둔 응답을 다시 보낸다</span>
+<span class="ln">        self.balance += amount</span>
+<span class="ln">        self.executions += 1</span>
+<span class="ln">        self.saved[key] = ("ok", self.balance)</span>
+<span class="ln">        return self.saved[key]</span>
+<span class="ln"> </span>
+<span class="ln">def call(server, rng, key, tries):</span>
+<span class="ln">    """요청·응답이 각각 P_LOSS 로 사라지는 통신로에서 tries 번까지 시도한다. (응답, 시도 횟수) 반환"""</span>
+<span class="ln">    for attempt in range(1, tries + 1):</span>
+<span class="ln">        if rng.random() &lt; P_LOSS:</span>
+<span class="ln">            continue                                     # 요청 손실: 서버는 아무것도 모른다</span>
+<span class="ln">        reply = server.deposit(key, 100)</span>
+<span class="ln">        if rng.random() &lt; P_LOSS:</span>
+<span class="ln">            continue                                     # 응답 손실: 서버는 이미 실행했다</span>
+<span class="ln">        return reply, attempt</span>
+<span class="ln">    return None, tries</span>
+<span class="ln"> </span>
+<span class="ln">def experiment(name, tries, dedup):</span>
+<span class="ln">    rng, server = Random(SEED), Server(dedup)            # 정책마다 같은 시드에서 다시 시작한다</span>
+<span class="ln">    replied = attempts = 0</span>
+<span class="ln">    for i in range(CALLS):</span>
+<span class="ln">        reply, n = call(server, rng, f"req-{i}", tries)</span>
+<span class="ln">        replied += reply is not None</span>
+<span class="ln">        attempts += n</span>
+<span class="ln">    print(f"{name:&lt;18} {replied:&gt;5} {attempts:&gt;7} {server.executions:&gt;7} {server.balance:&gt;8}")</span>
+<span class="ln">    return replied, server.executions, server.balance</span>
+<span class="ln"> </span>
+<span class="ln">print(f"입금 100원 × {CALLS}회, 손실 확률 {P_LOSS}, 시드 {SEED}")</span>
+<span class="ln">print("정책                응답 받음  총 시도  실행 횟수   잔액")</span>
+<span class="ln">once = experiment("재시도 없음", 1, False)</span>
+<span class="ln">retry = experiment("재시도", MAX_TRIES, False)</span>
+<span class="ln">keyed = experiment("재시도 + 멱등 키", MAX_TRIES, True)</span>
+<span class="ln"> </span>
+<span class="ln"># 응답을 하나 잃은 호출 하나를 따라가 본다 (첫 응답만 손실)</span>
+<span class="ln">class Script:                                            # 정해 둔 순서대로 손실 여부를 돌려준다</span>
+<span class="ln">    def __init__(self, losses): self.losses = list(losses)</span>
+<span class="ln">    def random(self): return 0.0 if self.losses.pop(0) else 1.0</span>
+<span class="ln">print("\n첫 응답만 사라진 호출 하나:")</span>
+<span class="ln">trace = {}</span>
+<span class="ln">for dedup in (False, True):</span>
+<span class="ln">    server = Server(dedup)</span>
+<span class="ln">    reply, n = call(server, Script([False, True, False, False]), "req-x", MAX_TRIES)</span>
+<span class="ln">    trace[dedup] = (n, server.executions, reply)</span>
+<span class="ln">    print(f"  멱등 키 {'있음' if dedup else '없음'}: 시도 {n}회, 서버 실행 {server.executions}회, 응답 {reply}")</span>
+<span class="ln"> </span>
+<span class="ln">waits = [TIMEOUT_MS * BACKOFF ** k for k in range(MAX_TRIES - 1)]</span>
+<span class="ln">print(f"\n지수 백오프 대기 시간(ms): {waits}  합계 {sum(waits)}")</span>
+<span class="ln"> </span>
+<span class="ln">assert once[1] &lt;= CALLS and once[0] &lt; CALLS              # 최대 한 번: 빠진 것이 있다</span>
+<span class="ln">assert retry[1] &gt; CALLS and retry[2] &gt; 100 * CALLS       # 최소 한 번: 중복 실행이 있다</span>
+<span class="ln">assert keyed[0] == CALLS and keyed[1] == CALLS and keyed[2] == 100 * CALLS</span>
+<span class="ln">assert trace[False] == (2, 2, ("ok", 200)) and trace[True] == (2, 1, ("ok", 100))</span>
+<span class="ln">assert waits == [100, 200, 400, 800, 1600] and sum(waits) == 3100</span>
+<span class="ln">print("PASS 재시도만 하면 중복 실행이 생기고, 멱등 키를 더하면 200회 호출이 정확히 200회만 반영된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">입금 100원 × 200회, 손실 확률 0.2, 시드 1
+정책                응답 받음  총 시도  실행 횟수   잔액
+재시도 없음               127     200     160    16000
+재시도                  200     301     245    24500
+재시도 + 멱등 키           200     301     200    20000
 
-<h2>따라 하기 · 30분</h2>
+첫 응답만 사라진 호출 하나:
+  멱등 키 없음: 시도 2회, 서버 실행 2회, 응답 ('ok', 200)
+  멱등 키 있음: 시도 2회, 서버 실행 1회, 응답 ('ok', 100)
+
+지수 백오프 대기 시간(ms): [100, 200, 400, 800, 1600]  합계 3100
+PASS 재시도만 하면 중복 실행이 생기고, 멱등 키를 더하면 200회 호출이 정확히 200회만 반영된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>"요청 전달 → 서버 실행 → 응답 전달" 세 단계를 종이에 그리고, 첫 응답만 사라진 호출에서 멱등 키가 없을 때와 있을 때 서버의 잔액이 어떻게 달라지는지 먼저 적는다. 위의 실행 버튼으로 lab.py를 돌려 "첫 응답만 사라진 호출 하나"의 두 줄과 비교한다. 이어서 표의 세 정책에서 응답 받음, 총 시도, 실행 횟수, 잔액이 서로 어떻게 맞물리는지 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>call</code> 에서 요청 손실과 응답 손실이 각각 어느 줄인지, <code>Server.deposit</code> 에서 중복을 거르는 줄이 어디인지 찾는다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>MAX_TRIES</code> 를 3으로 줄여 세 정책의 결과를 기록한다. 멱등 키를 쓰는 정책에서 "응답 받음"과 "실행 횟수"가 달라지는 이유를 설명한다. (값이 바뀌어 마지막 <code>assert</code> 가 실패하면, 실패한 조건이 무엇을 뜻하는지도 적는다.)</li>
 <li><code>P_LOSS</code> 를 0.5로 올리고 <code>MAX_TRIES</code> 는 6으로 되돌린다. 총 시도 횟수와 중복 실행 횟수가 어떻게 변하는지 기록한다.</li>
 <li><code>Server</code> 에 멱등인 연산 <code>set_balance(key, amount)</code> 를 추가하고, 멱등 키 없이 재시도해도 결과가 같음을 <code>assert</code> 로 보인다. 입금을 "설정"으로 바꿀 수 없는 이유도 한 문장으로 쓴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 재시도 없음 127/200/160/16000, 재시도 200/301/245/24500, 재시도 + 멱등 키 200/301/200/20000이다(응답 받음/총 시도/실행 횟수/잔액). 과제 1에서 <code>MAX_TRIES</code> 가 3이면 재시도는 191/290/235/23500, 멱등 키는 191/290/199/19900이다. 응답을 받은 호출은 191건인데 실행은 199건이다. 8건은 서버에서 반영됐지만 클라이언트는 세 번 모두 응답을 못 받아 실패로 알고 있고, 1건은 요청이 세 번 다 사라져 실행되지 않았다. 재시도에 상한이 있으면 멱등 키로도 "모름"은 없어지지 않으며, 클라이언트가 나중에 같은 키로 다시 물으면 그때 결과를 알 수 있다. 과제 2에서 손실 확률이 0.5이면 재시도는 173/622/329/32900, 멱등 키는 173/622/195/19500이다. 시도가 301번에서 622번으로 늘고 중복 실행은 45회에서 134회로 는다.</p>
 <p>과제 3에서 설정 연산은 몇 번 실행해도 잔액이 같다. 그러나 입금은 "지금 잔액"을 클라이언트가 알아야 설정으로 바꿀 수 있고, 그사이 다른 입금이 끼어들면 그 입금을 덮어쓴다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 정책의 결과표(기본, 과제 1, 과제 2), 과제 3의 코드와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="분산 시스템이란: 부분 고장과 고장 모형">← 1주차</a><a href="../week03/session2_lab.html" title="시간과 순서: 물리 시계, 램포트 시계, 벡터 시계">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

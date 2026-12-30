@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 시간과 순서: 물리 시계, 램포트 시계, 벡터 시계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 시간과 순서: 물리 시계, 램포트 시계, 벡터 시계 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 물리 시계와 동기화, happened-before 관계, 램포트 시계, 벡터 시계. 읽을거리: Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System"</p>
-<p>이번 주에 푸는 문제: 서로 다른 노드에서 일어난 두 사건 가운데 어느 것이 먼저인가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="사건 — 지역 · 송신 · 수신 · 논리 시계 — 램포트 값, 벡터 값 · 판정 — 앞 · 뒤 · 동시"><figcaption>사건마다 논리 시각을 붙이면 물리 시계 없이도 인과 순서를 따질 수 있고, 벡터 시계는 동시인 사건까지 가려냅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>물리 시계가 어긋나는 이유를 설명하고, 요청·응답의 네 시각에서 오프셋과 왕복 지연을 계산한다.</li>
-<li>사건 목록에 램포트 시계와 벡터 시계의 값을 붙인다.</li>
-<li>두 사건의 벡터 시계를 비교해 인과 순서가 있는지 동시인지 판정한다.</li>
-</ul>
-<h2>이론 1교시 · 물리 시계와 그 한계</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="통신과 RPC: 재시도와 멱등성">← 2주차</a><a href="../week04/session1_theory.html" title="전역 상태와 분산 스냅샷">4주차 →</a></nav>
+    </div>
+    <h1>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</h1>
+    <div class="lead"><p><strong>범위</strong> — 물리 시계와 동기화, happened-before 관계, 램포트 시계, 벡터 시계. 읽을거리: Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System"</p><p>이번 주에 푸는 문제: 서로 다른 노드에서 일어난 두 사건 가운데 어느 것이 먼저인가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>물리 시계가 어긋나는 이유를 설명하고, 요청·응답의 네 시각에서 오프셋과 왕복 지연을 계산한다.</li>
+        <li>사건 목록에 램포트 시계와 벡터 시계의 값을 붙인다.</li>
+        <li>두 사건의 벡터 시계를 비교해 인과 순서가 있는지 동시인지 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="사건 — 지역 · 송신 · 수신 → 논리 시계 — 램포트 값, 벡터 값 → 판정 — 앞 · 뒤 · 동시" loading="lazy">
+      <figcaption>사건마다 논리 시각을 붙이면 물리 시계 없이도 인과 순서를 따질 수 있고, 벡터 시계는 동시인 사건까지 가려냅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 시간과 순서: 물리 시계, 램포트 시계, 벡터 시계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-물리-시계와-그-한계">이론 1교시 · 물리 시계와 그 한계</h2>
 <p>컴퓨터의 시계는 수정 진동자의 진동을 세어 만든다. 진동수는 부품과 온도에 따라 조금씩 달라 시계마다 가는 속도가 다르고(드리프트), 내버려 두면 차이가 계속 벌어진다. 그래서 주기적으로 더 정확한 시계에 맞춘다. 클라이언트가 시각 t1에 요청을 보내고, 서버가 자기 시계로 t2에 받아 t3에 응답하고, 클라이언트가 t4에 받았다고 하자(t1, t4는 클라이언트 시계, t2, t3는 서버 시계).</p>
 <ul>
 <li>왕복 지연 δ = (t4 − t1) − (t3 − t2)</li>
@@ -28,12 +77,12 @@
 </ul>
 <p>이 추정은 가는 길과 오는 길의 지연이 같다고 가정한다. 두 지연이 다르면 그 차이의 절반만큼 틀리며, 오차는 δ/2를 넘지 않는다. NTP가 이 계산을 쓴다. 따라서 동기화를 해도 두 노드의 시계는 네트워크 지연의 불확실성만큼은 어긋나 있다.</p>
 <p>이 때문에 서로 다른 노드가 찍은 시각을 비교해 사건의 순서를 정하면 틀릴 수 있다. 시계가 느린 노드에서 나중에 일어난 쓰기가 더 이른 시각을 달고 있으면, "시각이 큰 쪽이 이긴다"는 규칙은 나중 쓰기를 버린다. 또 벽시계 시각은 동기화 과정에서 뒤로 갈 수도 있으므로, 한 노드 안에서 경과 시간을 잴 때는 뒤로 가지 않는 단조 시계를 따로 쓴다.</p>
-<h2>이론 2교시 · 논리 시계</h2>
+<h2 id="이론-2교시-논리-시계">이론 2교시 · 논리 시계</h2>
 <p>많은 경우 필요한 것은 "몇 시였나"가 아니라 "어느 것이 어느 것에 영향을 줄 수 있었나"다. Lamport는 <strong>happened-before</strong> 관계 → 를 이렇게 정의했다. (1) 같은 프로세스에서 a가 b보다 먼저 일어났으면 a → b. (2) a가 메시지의 송신이고 b가 그 메시지의 수신이면 a → b. (3) a → b이고 b → c이면 a → c. 어느 쪽으로도 → 가 성립하지 않는 두 사건은 <strong>동시(concurrent)</strong> 라 하고 a ∥ b로 쓴다. 동시라는 말은 같은 순간이라는 뜻이 아니라 서로 영향을 줄 수 없었다는 뜻이다.</p>
 <p><strong>램포트 시계</strong>는 프로세스마다 정수 하나를 둔다. 사건이 일어날 때마다 1을 더하고, 메시지에 그 값을 실어 보내며, 받는 쪽은 자기 값과 받은 값 가운데 큰 것에 1을 더한다. 이렇게 하면 a → b일 때 항상 L(a) &lt; L(b)다. 역은 성립하지 않는다. L(a) &lt; L(b)라고 해서 a → b인 것은 아니다. 같은 값은 프로세스 번호로 순서를 정해 (L, 프로세스 번호)로 모든 사건을 한 줄로 세울 수 있고, 이 전체 순서는 인과 순서를 어기지 않는다.</p>
 <p><strong>벡터 시계</strong>는 프로세스마다 길이 N인 정수 벡터를 둔다. 사건이 일어날 때 자기 칸에 1을 더하고, 메시지에 벡터 전체를 실어 보내며, 받는 쪽은 칸별로 큰 값을 취한 뒤 자기 칸에 1을 더한다. 두 벡터는 이렇게 비교한다. 모든 칸에서 V(a) ≤ V(b)이고 적어도 한 칸이 작으면 V(a) &lt; V(b)다. 벡터 시계에서는 <strong>a → b인 것과 V(a) &lt; V(b)인 것이 같다.</strong> 어느 쪽도 작지 않으면 두 사건은 동시다. 대가는 크기다. 노드 수만큼의 정수를 메시지마다 실어야 한다. Dynamo 계열 저장소가 값의 버전을 벡터 시계로 표시해 동시에 쓰인 값을 찾아내는 것이 대표적인 쓰임이다(15주차).</p>
 <p>lab.py는 세 프로세스의 사건을 한 줄씩 차례로 처리한다. 실제로는 동시에 일어나는 사건을 목록의 순서대로 실행하지만, 논리 시계의 값은 목록에서의 위치가 아니라 메시지의 주고받음으로만 정해지므로 결과는 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>세 프로세스의 사건은 P0: a, b(m1 송신), c, d(m3 수신) / P1: e, f(m1 수신), g(m2 송신) / P2: i, j(m2 수신), k(m3 송신)이다. 램포트 값은 a=1, b=2, e=1, f=3, g=4, i=1, j=5, c=3, k=6, d=7이다. f는 max(1, 2) + 1 = 3, d는 max(3, 6) + 1 = 7이다.</li>
 <li>벡터 값은 b=[2,0,0], f=[2,2,0], g=[2,3,0], j=[2,3,2], c=[3,0,0], k=[2,3,3], d=[4,3,3]이다. d는 [3,0,0]과 [2,3,3]을 칸별로 합친 [3,3,3]에서 자기 칸을 올린 값이다.</li>
@@ -41,7 +90,26 @@
 <li>사건 10개의 쌍 45개 가운데 32쌍은 인과 순서가 있고 13쌍은 동시다. 동시인 13쌍 가운데 9쌍은 램포트 값이 서로 다르다.</li>
 <li>t1=1000, t2=1120, t3=1124, t4=1028이면 왕복 지연은 28 − 4 = 24 ms, 오프셋 추정은 (120 + 96) / 2 = +108 ms, 오차 한계는 ±12 ms다. 서버 시계가 실제로 100 ms 앞서 있고 가는 길이 20 ms, 오는 길이 4 ms였다면 이 네 값이 나오며, 추정은 (20 − 4) / 2 = 8 ms만큼 틀린 것이다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-물리-시계와-그-한계">이론 1교시 · 물리 시계와 그 한계</a></li><li><a href="#이론-2교시-논리-시계">이론 2교시 · 논리 시계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="통신과 RPC: 재시도와 멱등성">← 2주차</a><a href="../week04/session1_theory.html" title="전역 상태와 분산 스냅샷">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

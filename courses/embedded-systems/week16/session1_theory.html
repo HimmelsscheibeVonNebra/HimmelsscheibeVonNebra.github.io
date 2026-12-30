@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 종합 설계 검토 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>종합 설계 검토</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">← 15주차</a></nav>
+    </div>
+    <h1>종합 설계 검토</h1>
+    <div class="lead"><p><strong>범위</strong> — 1~15주차 전체의 정리. 센서 노드 설계안의 항목별 검토(시간, 통신, 메모리, 전력, 신뢰성), 이어지는 과목 안내</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>한 학기의 주제를 하나의 설계안 위에서 서로 연결해 설명한다.</li>
+        <li>설계안의 시간·통신·메모리·전력·신뢰성 항목을 계산해 통과 여부를 판정한다.</li>
+        <li>실패한 항목을 고치는 방법을 둘 이상 제시하고 각각의 대가를 비교한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="설계안 — 작업 4개, UART, 배터리 → 검토 — 8개 항목을 숫자로 계산 → 결과 — CPU 41 %, 배터리 10.9 일" loading="lazy">
+      <figcaption>설계 검토는 한 학기 동안 배운 계산을 한 장의 표로 모아, 설계안이 요구사항을 여유 있게 만족하는지 항목별로 확인하는 일입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 종합 설계 검토" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-한-장으로-보는-설계">이론 1교시 · 한 장으로 보는 설계</h2>
+<p>학기 동안 다룬 것은 모두 한 장치 안에서 만난다. 예로 삼을 것은 센서 노드다. 10 ms 마다 ADC 로 센서를 읽고 고정소수점 필터를 거쳐, 기록 16바이트를 UART 로 초당 100번 보낸다. 명령은 UART 수신 인터럽트가 링 버퍼에 넣고 main 이 처리한다. 작업은 협조형 스케줄러가 돌리고, 할 일이 없으면 Sleep 에 들어가며, 워치독이 메인 루프를 감시한다.</p>
+<pre><code class="language-c">int main(void)
+{
+    clock_init();  gpio_init();  adc_init();          /* 6주차, 4~5주차, 9주차 */
+    uart_init(115200);                                /* 10주차: 수신은 인터럽트 + 링 버퍼(12주차) */
+    tick_init_1ms();  wdt_init(50);                   /* 6~7주차: 1 ms 틱 인터럽트, 15주차: 워치독 50 ms */
+    for (;;) {
+        bool ran = scheduler_run_due_task();          /* 13주차: 기한이 된 작업 하나를 끝까지 */
+        wdt_kick();
+        if (!ran) __WFI();                            /* 14주차: 다음 인터럽트까지 Sleep */
+    }
+}
+</code></pre>
+<p>함수 이름은 설명을 위한 가상의 것이다. 검토할 항목은 이 구조에서 나온다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>묻는 것</th>
+<th>배운 주</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 이용률</td>
+<td>작업의 실행 시간 / 주기의 합이 기준 안인가</td>
+<td>1, 13</td>
+</tr>
+<tr>
+<td>가장 긴 작업</td>
+<td>한 번에 CPU 를 쥐는 시간이 가장 짧은 주기보다 짧은가</td>
+<td>13</td>
+</tr>
+<tr>
+<td>UART 부하</td>
+<td>보낼 바이트 수가 보율이 허용하는 양 안인가</td>
+<td>10</td>
+</tr>
+<tr>
+<td>수신 버퍼</td>
+<td>main 이 꺼내지 못하는 동안 들어올 양을 담는가</td>
+<td>7, 12</td>
+</tr>
+<tr>
+<td>플래시와 RAM</td>
+<td>섹션과 스택, 버퍼, 부트로더의 합이 기준 안인가</td>
+<td>3, 15</td>
+</tr>
+<tr>
+<td>배터리</td>
+<td>평균 전류로 계산한 수명이 요구를 넘는가</td>
+<td>14</td>
+</tr>
+<tr>
+<td>워치독</td>
+<td>타임아웃이 정상적인 최악의 한 바퀴보다 넉넉한가</td>
+<td>15</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="이론-2교시-검토하는-법과-다음-과목">이론 2교시 · 검토하는 법과 다음 과목</h2>
+<p>검토는 숫자로 한다. 항목마다 요구사항의 값, 설계안의 값, 여유를 적는다. 값을 모르면 추정하고 추정이라고 표시한다. 한 항목을 고치면 다른 항목이 움직인다는 점을 놓치지 않는다. 보율을 낮추면 수신 버퍼는 작아도 되지만 송신 부하가 커진다. 작업을 쪼개면 지연은 줄지만 코드와 RAM 이 는다. 깊은 저전력 모드를 쓰면 전류는 줄지만 깨어나는 시간만큼 반응이 늦어진다. 그래서 고칠 방법을 하나만 적지 않고 둘 이상을 대가와 함께 비교한다.</p>
+<p>이 계산들은 최악의 경우를 어림한 것이고 측정을 대신하지 못한다. 실행 시간은 핀을 토글해 오실로스코프나 로직 분석기로 재고, 전류는 전류계로 재고, 메모리는 링커의 맵 파일과 스택의 최고 수위로 확인한다. 계산과 측정이 어긋나면 모형에 빠진 것이 있다는 뜻이다. 실습 모형은 작업의 실행 시간과 전류가 일정하다고 보고, 인터럽트 핸들러가 쓰는 시간은 넣지 않았다.</p>
+<p>이 과목에서 다루지 않은 것은 두 방향으로 이어진다. 작업이 늘고 마감이 서로 얽히면 협조형 구조로는 지연을 보장하기 어려워진다. 선점형 스케줄러, 큐, 세마포어, 뮤텍스는 포털의 FreeRTOS 과목에서 다룬다. 네트워크, 파일 시스템, 화면처럼 MCU 로 감당하기 어려운 기능이 필요하면 응용 프로세서에 리눅스를 올린다. 부트로더, 커널, 루트 파일 시스템을 묶어 배포 이미지를 만드는 일은 고급 임베디드 시스템 과목이 Yocto 를 써서 다룬다. 메모리 맵, 인터럽트, 직렬 버스, 전력 예산, 갱신 절차는 그 과목들에서도 그대로 바탕이 된다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>작업이 센서 읽기(10 ms, 1.0 ms), 필터(10 ms, 1.5 ms), 표시(50 ms, 4.0 ms), 통신(100 ms, 8.0 ms)이면 CPU 이용률은 0.10 + 0.15 + 0.08 + 0.08 = 41 % 다. 가장 긴 작업 8.0 ms 는 가장 짧은 주기 10 ms 보다 짧고, 모두 몰린 한 바퀴는 14.5 ms 다.</li>
+<li>기록 16바이트를 초당 100번 보내면 1600 B/s 다. 115200 보율 8N1 의 용량 11520 B/s 의 13.9 % 다. 9600 보율이면 167 % 로 보낼 수 없다.</li>
+<li>main 이 8 ms 동안 버퍼를 비우지 못하면 그동안 93바이트가 들어올 수 있으므로 수신 버퍼는 128 이상이어야 한다. 설계안의 256 은 통과다.</li>
+<li>플래시는 38 + 8 = 46 KB 로 64 KB 의 71.9 %, RAM 은 4608 바이트로 8192 의 56.25 % 다.</li>
+<li>평균 전류는 0.41 × 12 + 0.59 × 2 = 6.10 mA 이고 2000 mAh 의 80 % 로 10.9 일이다. 워치독 50 ms 는 최악 한 바퀴의 두 배인 29 ms 보다 길다. 여덟 항목이 모두 통과한다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-한-장으로-보는-설계">이론 1교시 · 한 장으로 보는 설계</a></li><li><a href="#이론-2교시-검토하는-법과-다음-과목">이론 2교시 · 검토하는 법과 다음 과목</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

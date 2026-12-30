@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 좌표계와 투영 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 좌표계와 투영 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 좌표계와 투영</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 타원체와 데이텀, 지리 좌표와 투영 좌표, EPSG 코드, 투영의 왜곡 · <code>spatial_ref_sys</code>, <code>ST_SRID</code>, <code>ST_SetSRID</code>, <code>ST_Transform</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="경위도 — 126.9769, 37.5708 (4326) · 변환 — ST_Transform(geom, 3857) · 평면 좌표 — 14135003.85, 4518970.42 m"><figcaption>같은 장소도 좌표계가 바뀌면 숫자가 달라지며, 투영은 둥근 지구를 평면에 펴는 대신 길이나 넓이를 왜곡합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>타원체·데이텀·투영을 구분하고 지리 좌표와 투영 좌표의 단위 차이를 설명한다.</li>
-<li><code>ST_SetSRID</code>와 <code>ST_Transform</code>을 상황에 맞게 골라 쓴다.</li>
-<li>웹 메르카토르의 변환식을 계산하고 위도에 따른 길이·면적 배율을 구한다.</li>
-</ul>
-<h2>이론 1교시 · 좌표계와 EPSG 코드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>좌표계와 투영</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="지오메트리 모델">← 2주차</a><a href="../week04/session1_theory.html" title="측정">4주차 →</a></nav>
+    </div>
+    <h1>좌표계와 투영</h1>
+    <div class="lead"><p><strong>범위</strong> — 타원체와 데이텀, 지리 좌표와 투영 좌표, EPSG 코드, 투영의 왜곡 · <code>spatial_ref_sys</code>, <code>ST_SRID</code>, <code>ST_SetSRID</code>, <code>ST_Transform</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>타원체·데이텀·투영을 구분하고 지리 좌표와 투영 좌표의 단위 차이를 설명한다.</li>
+        <li><code>ST_SetSRID</code>와 <code>ST_Transform</code>을 상황에 맞게 골라 쓴다.</li>
+        <li>웹 메르카토르의 변환식을 계산하고 위도에 따른 길이·면적 배율을 구한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="경위도 — 126.9769, 37.5708 (4326) → 변환 — ST_Transform(geom, 3857) → 평면 좌표 — 14135003.85, 4518970.42 m" loading="lazy">
+      <figcaption>같은 장소도 좌표계가 바뀌면 숫자가 달라지며, 투영은 둥근 지구를 평면에 펴는 대신 길이나 넓이를 왜곡합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 좌표계와 투영" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-좌표계와-epsg-코드">이론 1교시 · 좌표계와 EPSG 코드</h2>
 <p>지구는 완전한 공이 아니어서 납작한 회전 타원체로 근사한다. 그 타원체를 실제 지구의 어디에 맞춰 놓을지 정한 것이 데이텀이다. 지리 좌표계는 타원체 위의 위치를 경도와 위도(단위 도)로 적고, 투영 좌표계는 그것을 수식으로 평면에 펴서 x, y(보통 미터)로 적는다. 좌표계마다 EPSG 번호가 있고 PostGIS는 그 정의를 <code>spatial_ref_sys</code> 테이블에 둔다. 도형에 붙은 번호가 SRID다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -67,20 +117,39 @@
 <pre><code class="language-sql">SELECT ST_AsText(ST_Transform(geom, 5179), 1) FROM branch WHERE branchid = 1;
 SELECT ST_AsEWKT(ST_SetSRID(ST_MakePoint(953806.7, 1952509.7), 5179));   -- 번호 붙이기
 </code></pre>
-<h2>이론 2교시 · 투영의 왜곡</h2>
+<h2 id="이론-2교시-투영의-왜곡">이론 2교시 · 투영의 왜곡</h2>
 <p>둥근 면을 평면에 펴면 길이, 넓이, 각 가운데 무언가는 틀어진다. 웹 메르카토르는 각을 지키는 대신 넓이를 키운다. 반지름 R = 6378137 m인 구에서 경도 λ, 위도 φ(라디안)를 다음과 같이 옮긴다.</p>
 <pre><code>x = R · λ          y = R · ln(tan(π/4 + φ/2))
 </code></pre>
 <p>위도 φ에서 길이는 1/cos φ배, 넓이는 1/cos²φ배로 그려진다. 적도에서는 1이고 극으로 갈수록 끝없이 커진다. 서울(약 37.5도)에서는 길이가 약 1.26배, 넓이가 약 1.59배다. 그래서 3857 좌표에서 잰 거리와 넓이를 그대로 미터와 제곱미터로 읽으면 안 된다. 좁은 지역의 길이와 넓이는 그 지역에 맞춘 투영(한국이면 5179나 5186)에서 재고, 세계 규모의 넓이는 넓이를 지키는 투영(예: EPSG:6933)에서 잰다.</p>
 <p><code>lab.py</code>는 3857의 식만 직접 계산한다. 5179와 5186의 횡축 메르카토르 식은 길어서 싣지 않았고, 그 좌표는 실습 DB의 <code>ST_Transform</code> 결과를 인용했다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>광화문점 (126.9769, 37.5708)의 3857 좌표는 (14135003.85, 4518970.42)이다. 역변환하면 원래 경위도로 돌아온다.</li>
 <li>광화문점에서 강남점까지 3857 평면 거리는 11686.8 m다. 가운데 위도의 1/cos 값은 1.261이고, cos을 곱해 되돌린 근삿값은 9267.5 m다. 실습 DB에서 5179로 잰 값은 9245.6 m, 5186으로 잰 값은 9249.0 m다.</li>
 <li>위도 0, 37.5708, 60, 80도에서 길이 배율은 1, 1.2617, 2, 5.7588이고 면적 배율은 1, 1.5918, 4, 33.1634다. 한 변이 0.01도인 칸의 3857 넓이는 1.2392, 1.5635, 2.4784, 7.1363 km²로 커진다.</li>
 <li>경도 126.9769의 UTM 구역은 ⌊(126.9769 + 180) / 6⌋ + 1 = 52이고 북반구 코드는 32652다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-좌표계와-epsg-코드">이론 1교시 · 좌표계와 EPSG 코드</a></li><li><a href="#이론-2교시-투영의-왜곡">이론 2교시 · 투영의 왜곡</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="지오메트리 모델">← 2주차</a><a href="../week04/session1_theory.html" title="측정">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

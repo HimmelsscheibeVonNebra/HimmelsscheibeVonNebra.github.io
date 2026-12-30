@@ -1,45 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · 개발 환경과 첫 태스크 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 개발 환경과 첫 태스크 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · 개발 환경과 첫 태스크</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 시스템과 RTOS 개요">← 1주차</a><a href="../week03/session2_lab.html" title="태스크 관리">3주차 →</a></nav>
+    </div>
+    <h1>개발 환경과 첫 태스크</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차: FreeRTOSConfig.h 값 읽기, pdMS_TO_TICKS, 명명 규칙, 힙이 모자랄 때의 xTaskCreate</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">51줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차: FreeRTOSConfig.h 값 읽기, pdMS_TO_TICKS, 명명 규칙, 힙이 모자랄 때의 xTaskCreate</span>
+<span class="ln">CONFIG = {"configTICK_RATE_HZ": 100, "configMAX_PRIORITIES": 5,</span>
+<span class="ln">          "configMINIMAL_STACK_SIZE": 128, "configTOTAL_HEAP_SIZE": 4096}</span>
+<span class="ln">WORD_BYTES = 4          # 32비트 MCU 가정: 스택 깊이는 워드 단위</span>
+<span class="ln">TCB_BYTES = 96          # 모형에서 가정한 TCB 크기(실제 값은 포트와 설정에 따라 다르다)</span>
+<span class="ln">pdPASS, errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY = 1, -1</span>
+<span class="ln"> </span>
+<span class="ln">PREFIX = [("prv", "파일 내부(static) 함수"), ("pv", "void *"), ("pc", "char *"), ("ux", "UBaseType_t"),</span>
+<span class="ln">          ("ul", "uint32_t"), ("v", "void"), ("x", "BaseType_t 또는 핸들·구조체 타입"), ("e", "열거형")]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ms_to_ticks(ms, hz):</span>
+<span class="ln">    return ms * hz // 1000                      # pdMS_TO_TICKS 의 정수 나눗셈</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def read_name(name):</span>
+<span class="ln">    for prefix, meaning in PREFIX:</span>
+<span class="ln">        if name.startswith(prefix) and name[len(prefix)].isupper():</span>
+<span class="ln">            rest = name[len(prefix):]</span>
+<span class="ln">            module = next(m for m in ("Queue", "Semaphore", "Timer", "Port", "Task") if m in rest)</span>
+<span class="ln">            return meaning, module</span>
+<span class="ln">    raise ValueError(name)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("ms →  틱   1000Hz  100Hz   10Hz")</span>
+<span class="ln">for ms in (1, 5, 10, 250, 1000):</span>
+<span class="ln">    print(f"{ms:&gt;5} ms {ms_to_ticks(ms, 1000):&gt;8} {ms_to_ticks(ms, 100):&gt;6} {ms_to_ticks(ms, 10):&gt;6}")</span>
+<span class="ln"> </span>
+<span class="ln">hz = CONFIG["configTICK_RATE_HZ"]</span>
+<span class="ln">print(f"틱 주기 = {1000 // hz} ms, 우선순위 범위 = 0 ~ {CONFIG['configMAX_PRIORITIES'] - 1}")</span>
+<span class="ln"> </span>
+<span class="ln">print("함수 이름 → 반환 타입 / 모듈")</span>
+<span class="ln">for name in ("vTaskDelay", "xTaskCreate", "uxTaskPriorityGet", "pcTaskGetName", "pvPortMalloc",</span>
+<span class="ln">             "ulTaskNotifyTake", "xQueueReceive", "prvIdleTask"):</span>
+<span class="ln">    meaning, module = read_name(name)</span>
+<span class="ln">    print(f"  {name:&lt;18} {meaning:&lt;32} {module}")</span>
+<span class="ln"> </span>
+<span class="ln">free, created = CONFIG["configTOTAL_HEAP_SIZE"], 0</span>
+<span class="ln">need = CONFIG["configMINIMAL_STACK_SIZE"] * WORD_BYTES + TCB_BYTES</span>
+<span class="ln">print(f"태스크 하나에 필요한 힙(모형) = {CONFIG['configMINIMAL_STACK_SIZE']} 워드 × {WORD_BYTES} + {TCB_BYTES} = {need} 바이트")</span>
+<span class="ln">for n in range(1, 9):</span>
+<span class="ln">    result = pdPASS if free &gt;= need else errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY</span>
+<span class="ln">    if result == pdPASS:</span>
+<span class="ln">        free, created = free - need, created + 1</span>
+<span class="ln">    print(f"  xTaskCreate #{n}: 반환 {result:&gt;2}, 남은 힙 {free}")</span>
+<span class="ln"> </span>
+<span class="ln">assert ms_to_ticks(1, 100) == 0 and ms_to_ticks(250, 100) == 25 and ms_to_ticks(250, 1000) == 250</span>
+<span class="ln">assert read_name("uxTaskPriorityGet") == ("UBaseType_t", "Task")</span>
+<span class="ln">assert read_name("pvPortMalloc") == ("void *", "Port")</span>
+<span class="ln">assert (need, created, free) == (608, 6, 448)</span>
+<span class="ln">print("PASS 100Hz 에서 pdMS_TO_TICKS(1)=0, 4096바이트 힙에는 태스크 6개까지 생성")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">ms →  틱   1000Hz  100Hz   10Hz
+    1 ms        1      0      0
+    5 ms        5      0      0
+   10 ms       10      1      0
+  250 ms      250     25      2
+ 1000 ms     1000    100     10
+틱 주기 = 10 ms, 우선순위 범위 = 0 ~ 4
+함수 이름 → 반환 타입 / 모듈
+  vTaskDelay         void                             Task
+  xTaskCreate        BaseType_t 또는 핸들·구조체 타입          Task
+  uxTaskPriorityGet  UBaseType_t                      Task
+  pcTaskGetName      char *                           Task
+  pvPortMalloc       void *                           Port
+  ulTaskNotifyTake   uint32_t                         Task
+  xQueueReceive      BaseType_t 또는 핸들·구조체 타입          Queue
+  prvIdleTask        파일 내부(static) 함수                 Task
+태스크 하나에 필요한 힙(모형) = 128 워드 × 4 + 96 = 608 바이트
+  xTaskCreate #1: 반환  1, 남은 힙 3488
+  xTaskCreate #2: 반환  1, 남은 힙 2880
+  xTaskCreate #3: 반환  1, 남은 힙 2272
+  xTaskCreate #4: 반환  1, 남은 힙 1664
+  xTaskCreate #5: 반환  1, 남은 힙 1056
+  xTaskCreate #6: 반환  1, 남은 힙 448
+  xTaskCreate #7: 반환 -1, 남은 힙 448
+  xTaskCreate #8: 반환 -1, 남은 힙 448
+PASS 100Hz 에서 pdMS_TO_TICKS(1)=0, 4096바이트 힙에는 태스크 6개까지 생성</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>틱 주파수 1000, 100, 10 Hz 에서 1, 5, 10, 250, 1000 ms 가 몇 틱인지 표를 먼저 손으로 채운다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 함수 이름 해석, 태스크 생성 결과를 확인한다. 모형의 TCB 크기 96바이트는 가정한 값이다. 실제 크기는 포트와 설정에 따라 다르고, 실제 힙은 블록마다 관리 정보를 더 쓴다(13주차).</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>ms_to_ticks()</code> 를 올림 방식으로 바꾼 <code>ms_to_ticks_ceil()</code> 을 추가하고, 100 Hz 에서 1, 5, 15 ms 의 결과를 두 방식으로 비교한다. 지연이 요청보다 짧아지는 쪽과 길어지는 쪽 중 어느 것이 안전한지 사례를 들어 쓴다.</li>
 <li><code>CONFIG</code> 의 힙을 2048바이트로 줄였을 때와 스택을 256워드로 늘렸을 때 만들 수 있는 태스크 수를 예측하고 실행해 확인한다.</li>
 <li><code>xSemaphoreTake</code>, <code>vTimerSetTimerID</code>, <code>eTaskGetState</code>, <code>prvAddTaskToReadyList</code> 를 <code>read_name()</code> 으로 해석할 수 있게 목록에 넣고, 결과를 표로 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>100 Hz 에서 내림 방식은 1 ms 와 5 ms 를 0틱으로, 15 ms 를 1틱으로 만든다. 0틱 지연은 블록하지 않으므로 "잠깐 쉰다"는 의도가 사라진다. 올림 방식은 각각 1, 1, 2틱이 된다. 기본 설정에서 태스크 하나는 608바이트라 4096바이트 힙에 여섯 개가 들어가고 448바이트가 남는다. 힙이 2048바이트이면 세 개(224바이트 남음), 스택이 256워드이면 한 개에 1120바이트라 세 개(736바이트 남음)다. 반환값을 검사하지 않으면 만들어지지 않은 태스크를 있는 것으로 여기게 된다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>틱 변환 비교표, 태스크 수 예측과 실행 결과, 함수 이름 해석표를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 시스템과 RTOS 개요">← 1주차</a><a href="../week03/session2_lab.html" title="태스크 관리">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · MCU 구조와 메모리 맵 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 시스템의 정의와 제약">← 1주차</a><a href="../week03/session2_lab.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">3주차 →</a></nav>
+    </div>
+    <h1>MCU 구조와 메모리 맵</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차: Cortex-M 의 4 GB 주소 공간 해석, 리틀 엔디언, 리셋 직후의 SP 와 PC. Cortex-M 이 정해 둔 영역 (시작, 끝, 이름)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">53줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차: Cortex-M 의 4 GB 주소 공간 해석, 리틀 엔디언, 리셋 직후의 SP 와 PC</span>
+<span class="ln"># Cortex-M 이 정해 둔 영역 (시작, 끝, 이름)</span>
+<span class="ln">REGIONS = [(0x00000000, 0x1FFFFFFF, "Code"), (0x20000000, 0x3FFFFFFF, "SRAM"),</span>
+<span class="ln">           (0x40000000, 0x5FFFFFFF, "Peripheral"), (0x60000000, 0x9FFFFFFF, "External RAM"),</span>
+<span class="ln">           (0xA0000000, 0xDFFFFFFF, "External Device"), (0xE0000000, 0xE00FFFFF, "Private Peripheral Bus"),</span>
+<span class="ln">           (0xE0100000, 0xFFFFFFFF, "Vendor")]</span>
+<span class="ln"># 교육용 MCU: 플래시 64 KB, RAM 8 KB 만 실제로 들어 있다</span>
+<span class="ln">FLASH_BASE, FLASH_SIZE = 0x00000000, 64 * 1024</span>
+<span class="ln">RAM_BASE, RAM_SIZE = 0x20000000, 8 * 1024</span>
+<span class="ln">PROBES = [0x00000004, 0x0000FFFF, 0x00010000, 0x20001FFC, 0x20002000, 0x40000000, 0xE000E010]</span>
+<span class="ln">VECTOR0, VECTOR1 = 0x20002000, 0x000000C1     # 초기 SP, 리셋 핸들러 주소(비트 0 = Thumb)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def region(addr):</span>
+<span class="ln">    return next(name for lo, hi, name in REGIONS if lo &lt;= addr &lt;= hi)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def implemented(addr):</span>
+<span class="ln">    """플래시와 RAM 에 대해서만 실제 메모리가 있는지 판정한다.  나머지 영역은 None."""</span>
+<span class="ln">    if region(addr) == "Code":</span>
+<span class="ln">        return FLASH_BASE &lt;= addr &lt; FLASH_BASE + FLASH_SIZE</span>
+<span class="ln">    if region(addr) == "SRAM":</span>
+<span class="ln">        return RAM_BASE &lt;= addr &lt; RAM_BASE + RAM_SIZE</span>
+<span class="ln">    return None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def to_bytes_le(word):</span>
+<span class="ln">    return [(word &gt;&gt; (8 * i)) &amp; 0xFF for i in range(4)]          # 낮은 바이트가 낮은 주소에</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def read_word(mem, addr):</span>
+<span class="ln">    return sum(mem[addr + i] &lt;&lt; (8 * i) for i in range(4))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("주소         영역                     실제 메모리")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for addr in PROBES:</span>
+<span class="ln">    table[addr] = (region(addr), implemented(addr))</span>
+<span class="ln">    note = {True: "있음", False: "없음 → 버스 폴트", None: "-"}[table[addr][1]]</span>
+<span class="ln">    print(f"0x{addr:08X}   {table[addr][0]:&lt;24} {note}")</span>
+<span class="ln"> </span>
+<span class="ln">flash = to_bytes_le(VECTOR0) + to_bytes_le(VECTOR1)              # 플래시 맨 앞 8바이트 = 벡터 0, 1</span>
+<span class="ln">print("플래시 0x00~0x07 바이트:", " ".join(f"{b:02X}" for b in flash))</span>
+<span class="ln">sp, vec = read_word(flash, 0), read_word(flash, 4)</span>
+<span class="ln">pc, thumb = vec &amp; ~1, vec &amp; 1</span>
+<span class="ln">print(f"리셋 직후  SP = 0x{sp:08X}   PC = 0x{pc:08X}   Thumb 비트 = {thumb}")</span>
+<span class="ln">print(f"스택 여유: RAM 끝 0x{RAM_BASE + RAM_SIZE:08X} 에서 아래로 자란다 (RAM {RAM_SIZE} 바이트)")</span>
+<span class="ln"> </span>
+<span class="ln">assert table[0x00010000] == ("Code", False) and table[0x20002000] == ("SRAM", False)</span>
+<span class="ln">assert table[0x20001FFC] == ("SRAM", True) and table[0xE000E010][0] == "Private Peripheral Bus"</span>
+<span class="ln">assert flash == [0x00, 0x20, 0x00, 0x20, 0xC1, 0x00, 0x00, 0x00]</span>
+<span class="ln">assert (sp, pc, thumb) == (0x20002000, 0xC0, 1) and sp == RAM_BASE + RAM_SIZE</span>
+<span class="ln">print("PASS 주소 7개의 영역을 해석했고, 리셋 벡터에서 SP = 0x20002000, PC = 0xC0 을 읽었다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">주소         영역                     실제 메모리
+0x00000004   Code                     있음
+0x0000FFFF   Code                     있음
+0x00010000   Code                     없음 → 버스 폴트
+0x20001FFC   SRAM                     있음
+0x20002000   SRAM                     없음 → 버스 폴트
+0x40000000   Peripheral               -
+0xE000E010   Private Peripheral Bus   -
+플래시 0x00~0x07 바이트: 00 20 00 20 C1 00 00 00
+리셋 직후  SP = 0x20002000   PC = 0x000000C0   Thumb 비트 = 1
+스택 여유: RAM 끝 0x20002000 에서 아래로 자란다 (RAM 8192 바이트)
+PASS 주소 7개의 영역을 해석했고, 리셋 벡터에서 SP = 0x20002000, PC = 0xC0 을 읽었다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>메모리 맵 표를 보고 <code>PROBES</code> 의 주소 일곱 개가 어느 영역인지, 교육용 MCU(플래시 64 KB, RAM 8 KB)에 실제 메모리가 있는지 손으로 판정한다. 0x20002000 과 0x000000C1 을 리틀 엔디언 바이트 열로 써 본 다음, 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>RAM_SIZE</code> 를 16 KB 로 바꾸고 0x20002000 의 판정이 어떻게 바뀌는지 확인한다. 마지막 <code>assert</code> 가 통과하도록 <code>VECTOR0</code> 을 고치고, 고친 값과 플래시의 처음 4바이트를 기록한다.</li>
+<li>워드 0x12345678 을 리틀 엔디언과 빅 엔디언 바이트 열로 바꾸는 함수 <code>to_bytes_be()</code> 를 추가하고 두 결과를 출력한다. 통신으로 받은 빅 엔디언 4바이트를 워드로 되돌리는 식도 쓴다.</li>
+<li><code>PROBES</code> 에 0x1FFFFFFF, 0x3FFFFFFF, 0xE00FFFFF, 0xE0100000 을 넣어 영역의 경계가 맞게 해석되는지 확인하고 결과 표를 만든다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 0x00010000 과 0x20002000 은 영역 안이지만 메모리가 없는 주소이고, 플래시의 처음 8바이트 <code>00 20 00 20 C1 00 00 00</code> 에서 SP = 0x20002000, PC = 0x000000C0 을 읽는다. RAM 을 16 KB 로 늘리면 0x20002000 은 RAM 한가운데가 되어 메모리가 있고, RAM 의 끝은 0x20004000 이므로 <code>VECTOR0</code> 도 0x20004000 으로 바꿔야 한다. 이때 처음 4바이트는 <code>00 40 00 20</code> 이다. 0x12345678 은 리틀 엔디언으로 <code>78 56 34 12</code>, 빅 엔디언으로 <code>12 34 56 78</code> 이고, 빅 엔디언 바이트 b0~b3 은 <code>(b0 &lt;&lt; 24) | (b1 &lt;&lt; 16) | (b2 &lt;&lt; 8) | b3</code> 으로 되돌린다. 경계 주소 네 개는 차례로 Code, SRAM, Private Peripheral Bus, Vendor 영역이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 고친 값, 과제 2의 함수와 출력, 과제 3의 경계 주소 표를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="임베디드 시스템의 정의와 제약">← 1주차</a><a href="../week03/session2_lab.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,45 +1,213 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 실습 · 심화 개관: 커널 내부, 저전력, 멀티코어 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 심화 개관: 커널 내부, 저전력, 멀티코어 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>16주차 실습 · 심화 개관: 커널 내부, 저전력, 멀티코어</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="실시간 분석과 설계 패턴 · 모터 제어기">← 15주차</a></nav>
+    </div>
+    <h1>심화 개관: 커널 내부, 저전력, 멀티코어</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차: tickless idle 의 슬립 시간 계산과 평균 전류, SMP 에서 동시에 실행되는 태스크</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차: tickless idle 의 슬립 시간 계산과 평균 전류, SMP 에서 동시에 실행되는 태스크</span>
+<span class="ln">SIM_TICKS = 1000                        # 틱 주파수 1 kHz 에서 1초</span>
+<span class="ln">TASKS = {"측정": 100, "표시": 250}      # 주기(틱).  깨어날 때마다 1틱 일하고 xTaskDelayUntil 로 잔다</span>
+<span class="ln">POLL = {"버튼 폴링": 10}</span>
+<span class="ln">EXPECTED_IDLE = 2                       # configEXPECTED_IDLE_TIME_BEFORE_SLEEP: 이보다 짧으면 틱을 멈추지 않는다</span>
+<span class="ln">I_RUN, I_SLEEP = 10.0, 0.02             # 동작·슬립 전류 mA (예시 값)</span>
+<span class="ln">TICK_COST = 0.05                        # 틱 인터럽트만 처리하고 다시 잘 때 깨어 있는 시간(틱의 비율, 모형 값)</span>
+<span class="ln">BATTERY_MAH = 1000</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(periods, mode, irq_at=None):</span>
+<span class="ln">    """mode: 'run'(재우지 않음), 'idle'(idle 훅에서 재움, 틱은 계속), 'tickless'.  (깨어 있는 비율, 깬 횟수, 슬립 구간)"""</span>
+<span class="ln">    next_wake = {name: 0 for name in periods}           # 지연 리스트: 태스크마다 깨어날 틱</span>
+<span class="ln">    tick, awake, wakeups, sleeps = 0, 0.0, 0, []</span>
+<span class="ln">    while tick &lt; SIM_TICKS:</span>
+<span class="ln">        due = [name for name in periods if next_wake[name] &lt;= tick]</span>
+<span class="ln">        if due or tick == irq_at:</span>
+<span class="ln">            for name in due:</span>
+<span class="ln">                next_wake[name] += periods[name]</span>
+<span class="ln">            awake, wakeups, tick = awake + 1, wakeups + 1, tick + 1</span>
+<span class="ln">            continue</span>
+<span class="ln">        idle = min(min(next_wake.values()), SIM_TICKS) - tick           # 예상 idle 시간</span>
+<span class="ln">        if irq_at is not None and tick &lt; irq_at &lt; tick + idle:</span>
+<span class="ln">            idle = irq_at - tick                                        # 인터럽트가 먼저 깨웠다</span>
+<span class="ln">        if mode == "tickless" and idle &gt;= EXPECTED_IDLE:</span>
+<span class="ln">            sleeps.append((tick, idle))</span>
+<span class="ln">            tick += idle                                                # 깨어난 뒤 vTaskStepTick(잔 틱 수)</span>
+<span class="ln">        else:</span>
+<span class="ln">            awake += 1 if mode == "run" else TICK_COST</span>
+<span class="ln">            wakeups, tick = wakeups + 1, tick + 1</span>
+<span class="ln">    return awake / SIM_TICKS, wakeups, sleeps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def battery(ratio):</span>
+<span class="ln">    average = I_RUN * ratio + I_SLEEP * (1 - ratio)</span>
+<span class="ln">    return average, BATTERY_MAH / average</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def smp_running(ready_priorities, cores, run_multiple_priorities):</span>
+<span class="ln">    chosen = sorted(ready_priorities, reverse=True)[:cores]</span>
+<span class="ln">    return chosen if run_multiple_priorities else [p for p in chosen if p == chosen[0]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("구성                     깬 횟수  깨어 있는 비율  평균 전류(mA)  수명(시간)")</span>
+<span class="ln">rows = {}</span>
+<span class="ln">for label, periods, mode in (("슬립 없음", TASKS, "run"), ("idle 훅 슬립", TASKS, "idle"), ("tickless", TASKS, "tickless"),</span>
+<span class="ln">                             ("tickless + 10틱 폴링", {**TASKS, **POLL}, "tickless")):</span>
+<span class="ln">    ratio, wakeups, sleeps = simulate(periods, mode)</span>
+<span class="ln">    rows[label] = (wakeups, round(ratio, 4), round(battery(ratio)[1]))</span>
+<span class="ln">    print(f"{label:&lt;20} {wakeups:&gt;6} {ratio:&gt;12.4f} {battery(ratio)[0]:&gt;12.3f} {battery(ratio)[1]:&gt;10.0f}")</span>
+<span class="ln">sleeps = simulate(TASKS, "tickless")[2]</span>
+<span class="ln">print("tickless 의 처음 슬립 구간 (시작 틱, 잔 틱 수):", sleeps[:4])</span>
+<span class="ln">early = simulate(TASKS, "tickless", irq_at=40)[2]</span>
+<span class="ln">print("40틱에 인터럽트가 오면:", early[:3])</span>
+<span class="ln">print("준비 우선순위 [3, 2, 2, 1], 코어 2개 → 동시에 실행:", smp_running([3, 2, 2, 1], 2, True),</span>
+<span class="ln">      "/ configRUN_MULTIPLE_PRIORITIES 0:", smp_running([3, 2, 2, 1], 2, False))</span>
+<span class="ln"> </span>
+<span class="ln">assert rows["슬립 없음"] == (1000, 1.0, 100) and rows["idle 훅 슬립"] == (1000, 0.0614, 1580)</span>
+<span class="ln">assert rows["tickless"] == (12, 0.012, 7155) and rows["tickless + 10틱 폴링"] == (100, 0.1, 982)</span>
+<span class="ln">assert sleeps[:3] == [(1, 99), (101, 99), (201, 49)] and early[:2] == [(1, 39), (41, 59)]</span>
+<span class="ln">assert smp_running([3, 2, 2, 1], 2, True) == [3, 2] and smp_running([3, 2, 2, 1], 2, False) == [3]</span>
+<span class="ln">print("PASS 1초에 깨는 횟수 1000 → 12, 수명 1580 → 7155시간, 10틱 폴링 하나로 982시간까지 떨어진다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">구성                     깬 횟수  깨어 있는 비율  평균 전류(mA)  수명(시간)
+슬립 없음                  1000       1.0000       10.000        100
+idle 훅 슬립              1000       0.0614        0.633       1580
+tickless                 12       0.0120        0.140       7155
+tickless + 10틱 폴링       100       0.1000        1.018        982
+tickless 의 처음 슬립 구간 (시작 틱, 잔 틱 수): [(1, 99), (101, 99), (201, 49), (251, 49)]
+40틱에 인터럽트가 오면: [(1, 39), (41, 59), (101, 99)]
+준비 우선순위 [3, 2, 2, 1], 코어 2개 → 동시에 실행: [3, 2] / configRUN_MULTIPLE_PRIORITIES 0: [3]
+PASS 1초에 깨는 횟수 1000 → 12, 수명 1580 → 7155시간, 10틱 폴링 하나로 982시간까지 떨어진다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>주기 100틱과 250틱인 두 태스크의 1초 동안의 기상 시각을 시간축에 표시하고 그 사이의 슬립 구간(시작 틱, 길이)을 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 네 구성의 깬 횟수와 평균 전류, 수명을 비교한다. 전류와 틱 처리 비용(틱의 5%)은 예시로 정한 값이다. 모형은 슬립에 들어가고 깨어나는 데 걸리는 시간과 틱 보정의 오차를 0 으로 보고, 재우지 않는 구성의 "깬 횟수"는 틱 수를 뜻한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>측정 주기를 1000틱(1초에 한 번)으로 늘리고 tickless 구성의 깬 횟수, 깨어 있는 비율, 수명을 구한다. 측정 주기를 바꿨을 때의 수명 변화를 표로 만든다.</li>
 <li>폴링 주기를 10틱에서 50틱으로 늘린 경우를 구하고, 폴링을 아예 없앤 경우와 비교한다. 버튼을 인터럽트 방식(7주차)으로 바꾸면 어느 쪽에 가까워지는지 쓴다.</li>
 <li><code>EXPECTED_IDLE</code> 을 100 과 50 으로 바꿔 tickless 구성의 슬립 구간 수와 깬 횟수를 기록한다. 그리고 준비 우선순위가 4, 4, 3, 1 일 때와 4, 3, 3, 1 일 때 코어 둘에서 동시에 실행되는 태스크를 <code>configRUN_MULTIPLE_PRIORITIES</code> 0 과 1 에 대해 구한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 수명은 슬립 없음 100시간, idle 훅 1580시간, tickless 7155시간, 폴링 추가 982시간이다. 측정 주기를 1000틱으로 늘리면 1초에 4번만 깨어 비율 0.4%, 평균 0.060 mA, 약 16689시간이 된다. 폴링 주기를 50틱으로 늘리면 20번 깨어 비율 2%, 0.220 mA, 약 4554시간으로, 폴링이 없을 때의 7155시간에 못 미친다. 인터럽트 방식은 버튼이 눌릴 때만 깨므로 폴링이 없는 경우에 가깝다. <code>EXPECTED_IDLE</code> 이 100 이면 99틱과 49틱짜리 구간이 모두 기준에 못 미쳐 슬립 구간이 0 개가 되고 idle 훅 방식과 같아진다(1000번, 6.14%). 50 이면 99틱 구간 8개만 자서 208번 깬다. 우선순위 4, 4, 3, 1 은 설정과 무관하게 4 와 4 가 실행되고, 4, 3, 3, 1 은 1 일 때 4 와 3, 0 일 때 4 만 실행된다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 표를 제출한다. 학기말 프로젝트는 수정 전후의 측정표, 분석표, 메모리 예산표를 담은 보고서와 함께 발표한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="실시간 분석과 설계 패턴 · 모터 제어기">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

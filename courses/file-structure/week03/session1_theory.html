@@ -1,35 +1,85 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 레코드 형식과 레코드 식별자 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 레코드 형식과 레코드 식별자 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 레코드 형식과 레코드 식별자</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 2장 레코드와 페이지 · 2.1 스키마, 2.2 고정 길이 필드, 2.3 가변 길이 필드, 2.4 NULL 표현, 2.5 레코드 식별자</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="레코드 — 학번, 이름, 전공, 점수 · 인코딩 — NULL 비트맵 + 길이 접두어 · 바이트 열 — 35 B, 식별자 (페이지, 슬롯)"><figcaption>스키마에 맞는 필드 값의 묶음을 정해진 규칙으로 바이트 열로 바꾸어 저장합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>고정 길이 레코드에서 필드 오프셋과 i번째 레코드의 위치를 계산한다.</li>
-<li>길이 접두어와 NULL 비트맵을 쓴 가변 길이 레코드의 바이트 수를 계산한다.</li>
-<li>레코드 식별자가 가리키는 것과 물리적 위치를 직접 쓰는 방식의 한계를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 스키마와 고정 길이 필드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="페이지, I/O 횟수와 버퍼 풀">← 2주차</a><a href="../week04/session1_theory.html" title="슬롯 페이지와 직렬화">4주차 →</a></nav>
+    </div>
+    <h1>레코드 형식과 레코드 식별자</h1>
+    <div class="lead"><p><strong>범위</strong> — 2장 레코드와 페이지 · 2.1 스키마, 2.2 고정 길이 필드, 2.3 가변 길이 필드, 2.4 NULL 표현, 2.5 레코드 식별자</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>고정 길이 레코드에서 필드 오프셋과 i번째 레코드의 위치를 계산한다.</li>
+        <li>길이 접두어와 NULL 비트맵을 쓴 가변 길이 레코드의 바이트 수를 계산한다.</li>
+        <li>레코드 식별자가 가리키는 것과 물리적 위치를 직접 쓰는 방식의 한계를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="레코드 — 학번, 이름, 전공, 점수 → 인코딩 — NULL 비트맵 + 길이 접두어 → 바이트 열 — 35 B, 식별자 (페이지, 슬롯)" loading="lazy">
+      <figcaption>스키마에 맞는 필드 값의 묶음을 정해진 규칙으로 바이트 열로 바꾸어 저장합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 레코드 형식과 레코드 식별자" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-스키마와-고정-길이-필드">이론 1교시 · 스키마와 고정 길이 필드</h2>
 <p>스키마는 필드의 이름과 자료형, 제약을 정의한다. 레코드는 스키마에 맞는 필드 값의 묶음이다. 예를 들어 학생 레코드는 학번, 이름, 전공으로 이루어진다. 스키마가 필드의 순서와 크기를 정해 주므로 레코드 자체에는 값만 저장하면 된다.</p>
 <p>필드 크기가 고정이면 시작 위치를 오프셋으로 바로 계산할 수 있다. 학번 4 B, 점수 4 B, 학년 2 B를 패딩 없이 차례로 저장하면 오프셋은 0, 4, 8이고 레코드 크기는 10 B다. 헤더가 없는 파일에서 크기 R인 레코드에 0부터 번호를 매기면 i번째 레코드는 <code>i × R</code>에서 시작한다. 구현은 쉽지만, 고정 크기 문자열 필드는 값이 짧아도 정해진 크기를 차지한다.</p>
 <p>Python의 <code>struct</code> 모듈로 같은 배치를 만들 수 있다. 형식 문자열 <code>"&lt;iih"</code>에서 <code>&lt;</code>는 리틀 엔디언과 패딩 없음을, <code>i</code>는 4바이트 정수를, <code>h</code>는 2바이트 정수를 뜻한다.</p>
 <pre><code class="language-python">struct.pack(&quot;&lt;iih&quot;, 2024001, 91, 3)   # 10바이트
 </code></pre>
-<h2>이론 2교시 · 가변 길이 필드, NULL 표현, 레코드 식별자</h2>
+<h2 id="이론-2교시-가변-길이-필드-null-표현-레코드-식별자">이론 2교시 · 가변 길이 필드, NULL 표현, 레코드 식별자</h2>
 <p>가변 길이 필드는 실제 데이터 길이만큼만 공간을 쓴다. 필드의 경계는 길이 접두어나 오프셋 배열로 기록한다. 실습에서는 문자열 앞에 길이 1바이트를 붙이는 방식을 쓴다. 공간을 아끼지만 i번째 필드를 찾으려면 앞의 필드를 차례로 건너가야 하고, 수정으로 길이가 달라지면 레코드를 옮겨야 할 수 있다.</p>
 <p>NULL은 값이 없거나 알려지지 않은 상태를 표현한다. NULL 비트맵은 필드마다 1비트로 NULL 여부를 표시한다. 필드가 10개면 10비트가 필요하고 바이트 단위로는 최소 2바이트다. 실습의 형식에서는 NULL인 필드의 값을 아예 저장하지 않으므로, 비트맵을 먼저 읽어야 나머지 필드의 위치를 알 수 있다.</p>
 <p>레코드 식별자는 보통 페이지 번호와 그 페이지 안의 슬롯 번호로 레코드를 가리킨다. 인덱스는 이 식별자를 저장해 레코드를 찾는다. 식별자가 바이트 위치를 직접 가리키면 레코드를 옮길 때마다 참조를 모두 고쳐야 하므로, 슬롯이라는 한 단계를 두어 페이지 안의 이동을 숨긴다. 슬롯의 구조는 다음 주에 다룬다. 실습의 형식은 설명을 위한 것이며 실제 DBMS의 레코드 형식과 같지 않다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>"&lt;iih"</code> 레코드는 10 B다. 필드 오프셋은 0, 4, 8이고 7번 레코드는 <code>7 × 10 = 70</code>에서 시작한다.</li>
 <li>필드 10개의 NULL 비트맵은 <code>ceil(10/8) = 2</code>바이트다.</li>
@@ -37,7 +87,26 @@
 <li>(2024002, "이산", NULL, 78): 전공이 2번 필드이므로 비트맵은 <code>0100</code>이고 길이는 1 + 4 + (1 + 6) + 4 = 16 B다. (2024003, "Park", "수학", NULL)은 비트맵 <code>1000</code>, 17 B다.</li>
 <li>페이지당 슬롯이 40개일 때 95번째 레코드(0부터 셈)의 식별자는 <code>divmod(95, 40) = (2, 15)</code>, 곧 2번 페이지의 15번 슬롯이다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-스키마와-고정-길이-필드">이론 1교시 · 스키마와 고정 길이 필드</a></li><li><a href="#이론-2교시-가변-길이-필드-null-표현-레코드-식별자">이론 2교시 · 가변 길이 필드, NULL 표현, 레코드 식별자</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="페이지, I/O 횟수와 버퍼 풀">← 2주차</a><a href="../week04/session1_theory.html" title="슬롯 페이지와 직렬화">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,25 +1,77 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · docker run 한 줄의 여정 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · docker run 한 줄의 여정 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · docker run 한 줄의 여정</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 2장, <code>ch02-docker-run-journey/notes.md</code> · <code>cli/cli/command/container/run.go</code>, <code>moby/daemon/create.go</code>, <code>moby/daemon/start.go</code>, <code>moby/daemon/start_linux.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — run -d -p 8080:80 nginx · 틈 — runc create와 start 사이 · 결과 — eth0을 가진 nginx"><figcaption>create와 start가 두 층에서 나뉘고, 그 틈에서 dockerd가 네트워크를 연결합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>docker run -d -p 8080:80 nginx</code>의 흐름을 20단계 호출 사슬로 요약한다.</li>
-<li>각 단계가 어느 프로세스에서 실행되고 어떤 프로토콜로 경계를 넘는지 추적한다.</li>
-<li>Docker의 create/start와 runc의 create/start를 구분하고, 네트워크가 연결되는 시점을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 위에서 아래로: 20단계</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>docker run 한 줄의 여정</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="저장소 지도와 읽기 환경">← 1주차</a><a href="../week03/session1_theory.html" title="CLI: 명령이 HTTP 요청이 되기까지">3주차 →</a></nav>
+    </div>
+    <h1>docker run 한 줄의 여정</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 2장, <code>ch02-docker-run-journey/notes.md</code> · <code>cli/cli/command/container/run.go</code>, <code>moby/daemon/create.go</code>, <code>moby/daemon/start.go</code>, <code>moby/daemon/start_linux.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>docker run -d -p 8080:80 nginx</code>의 흐름을 20단계 호출 사슬로 요약한다.</li>
+        <li>각 단계가 어느 프로세스에서 실행되고 어떤 프로토콜로 경계를 넘는지 추적한다.</li>
+        <li>Docker의 create/start와 runc의 create/start를 구분하고, 네트워크가 연결되는 시점을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — run -d -p 8080:80 nginx → 틈 — runc create와 start 사이 → 결과 — eth0을 가진 nginx" loading="lazy">
+      <figcaption>create와 start가 두 층에서 나뉘고, 그 틈에서 dockerd가 네트워크를 연결합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: docker run 한 줄의 여정" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-위에서-아래로-20단계">이론 1교시 · 위에서 아래로: 20단계</h2>
 <p>CLI는 값을 해석해 구조체에 담을 뿐이다. <code>runRun()</code>이 플래그를 설정으로 바꾸고 <code>runContainer()</code>가 API 호출을 조율한다. <code>Client.ContainerCreate()</code>가 <code>POST /containers/create</code>를 보내면 dockerd의 <code>postContainersCreate()</code>를 거쳐 <code>Daemon.create()</code>가 이미지를 확인하고 컨테이너 객체, ID, 쓰기 계층을 만든다. 이 시점에는 containerd 호출도, 프로세스도, 네트워크 인터페이스도 없다. 상태는 <code>created</code>, PID는 0이다.</p>
 <p><code>POST /containers/{id}/start</code>를 받은 <code>Daemon.containerStart()</code>가 나머지를 모두 조율한다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -88,18 +140,37 @@
 </tr>
 </tbody>
 </table></div>
-<h2>이론 2교시 · 두 번 나뉘는 create와 start</h2>
+<h2 id="이론-2교시-두-번-나뉘는-create와-start">이론 2교시 · 두 번 나뉘는 create와 start</h2>
 <p>create와 start는 Docker API에서 한 번, runc에서 또 한 번 나뉜다. runc의 create와 start는 둘 다 Docker start의 안쪽에서 일어난다. <code>runc create</code>가 끝나면 namespace와 rootfs와 PID를 가진 <code>runc init</code>이 exec FIFO 앞에서 기다리고, <code>runc start</code>가 그 FIFO를 열면 init이 <code>execve</code>로 사용자 프로그램이 된다. <code>execve</code>는 프로세스를 새로 만들지 않으므로 PID는 그대로다.</p>
 <p>이 틈이 필요한 이유는 네트워크다. <code>eth0</code>을 달려면 네트워크 namespace가 먼저 있어야 하는데 그것은 runc가 만든다. 그래서 <code>containerStart()</code> 안의 호출 순서가 <code>NewTask()</code> → <code>initializeCreatedTask()</code> → task의 <code>Start()</code>다. 가운데 함수가 task의 PID로 <code>/proc/&lt;pid&gt;/ns/net</code>을 찾아 인터페이스와 포트 매핑을 연결하고, 성공해야 다음 줄로 넘어간다. 따라서 nginx는 첫 명령을 실행하는 순간부터 <code>eth0</code>을 본다. <code>--network host</code>처럼 전용 namespace가 없는 경우는 이 설명의 예외다.</p>
 <p>사건은 반대 방향으로 올라온다. 컨테이너 프로세스가 끝나면 부모인 shim이 종료 상태를 수거해 이벤트를 발행하고, containerd의 이벤트 스트림을 구독하던 dockerd의 <code>Daemon.ProcessEvent()</code>가 상태를 바꾼다. runc는 일을 마치면 사라지므로 컨테이너가 실행되는 동안 <code>ps</code>에서 보이지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>모형의 13개 단계를 순서대로 실행하면 프로세스가 9번 바뀐다. docker → dockerd → docker → dockerd → containerd → shim → runc init → dockerd → shim → dockerd.</li>
 <li>Docker create(3, 5단계)까지만 실행하면 생기는 것은 컨테이너 ID와 쓰기 계층뿐이다. PID와 shim은 없다.</li>
 <li>19단계(<code>runc start</code>)를 18단계 앞으로 옮겨도 실행은 끝까지 가지만, <code>execve</code> 순간에 <code>eth0</code>이 없다. 순서는 코드의 호출 순서가 보장한다.</li>
 <li>18단계를 16단계(<code>nsexec()</code>) 앞으로 옮기면 <code>18단계에 필요한 것이 없다: ['PID', 'netns']</code>로 실패한다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-위에서-아래로-20단계">이론 1교시 · 위에서 아래로: 20단계</a></li><li><a href="#이론-2교시-두-번-나뉘는-create와-start">이론 2교시 · 두 번 나뉘는 create와 start</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="저장소 지도와 읽기 환경">← 1주차</a><a href="../week03/session1_theory.html" title="CLI: 명령이 HTTP 요청이 되기까지">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 고전 암호와 빈도 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 고전 암호와 빈도 분석 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 고전 암호와 빈도 분석</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 카이사르 암호, 단일 치환 암호, 비즈네르 암호, 일치 지수, 일회용 패드, 케르크호프스 원칙</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="평문 — SECURITY IS NOT … · 암호화 — 글자마다 7칸 이동 · 빈도 분석 — 가장 흔한 L → E, 키 7"><figcaption>글자를 바꿔도 글자의 빈도는 남아서 암호문만으로 키를 찾을 수 있습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>카이사르·비즈네르 암호의 암호화와 복호화를 손으로 계산한다.</li>
-<li>키 공간의 크기와 통계적 약점을 구별해 고전 암호가 깨지는 이유를 설명한다.</li>
-<li>일치 지수로 비즈네르 키 길이를 추정하는 과정을 추적한다.</li>
-</ul>
-<h2>이론 1교시 · 치환 암호와 키 공간</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="보안 목표와 위험">← 1주차</a><a href="../week03/session1_theory.html" title="대칭 암호와 운용 모드">3주차 →</a></nav>
+    </div>
+    <h1>고전 암호와 빈도 분석</h1>
+    <div class="lead"><p><strong>범위</strong> — 카이사르 암호, 단일 치환 암호, 비즈네르 암호, 일치 지수, 일회용 패드, 케르크호프스 원칙</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>카이사르·비즈네르 암호의 암호화와 복호화를 손으로 계산한다.</li>
+        <li>키 공간의 크기와 통계적 약점을 구별해 고전 암호가 깨지는 이유를 설명한다.</li>
+        <li>일치 지수로 비즈네르 키 길이를 추정하는 과정을 추적한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="평문 — SECURITY IS NOT … → 암호화 — 글자마다 7칸 이동 → 빈도 분석 — 가장 흔한 L → E, 키 7" loading="lazy">
+      <figcaption>글자를 바꿔도 글자의 빈도는 남아서 암호문만으로 키를 찾을 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 고전 암호와 빈도 분석" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-치환-암호와-키-공간">이론 1교시 · 치환 암호와 키 공간</h2>
 <p>암호는 평문과 키를 받아 암호문을 만들고, 같은(또는 짝이 되는) 키로 되돌린다. <strong>케르크호프스 원칙</strong>은 알고리즘이 모두 알려져도 키만 비밀이면 안전해야 한다는 것이다. 알고리즘을 숨겨서 얻는 안전은 오래가지 못하고, 공개된 알고리즘은 많은 사람이 검토할 수 있다.</p>
 <p><strong>카이사르 암호</strong>는 글자를 알파벳에서 k칸 민다. A=0, …, Z=25 로 두면 c = (p + k) mod 26 이다. 키가 26가지뿐이라 모두 해 보면 된다. <strong>단일 치환 암호</strong>는 알파벳 26자를 임의로 섞은 표를 키로 쓴다. 키는 26! ≈ 4×10^26 가지로 전수 조사는 어렵다. 그런데도 깨진다. 같은 평문 글자는 늘 같은 암호문 글자가 되므로 글자의 <strong>빈도</strong>가 그대로 남기 때문이다. 영어에서는 E가 약 12.7%, T가 약 9.1%로 가장 흔하다. 키 공간이 크다는 것은 안전의 필요조건일 뿐 충분조건이 아니다.</p>
 <p>빈도 비교를 자동으로 하려면 후보 키로 복호화한 글의 글자 수가 영어의 기대 빈도에서 얼마나 벗어나는지 재면 된다. 실습에서는 카이제곱 통계량 Σ(관측 − 기대)²/기대 가 가장 작은 키를 고른다.</p>
-<h2>이론 2교시 · 비즈네르 암호와 일회용 패드</h2>
+<h2 id="이론-2교시-비즈네르-암호와-일회용-패드">이론 2교시 · 비즈네르 암호와 일회용 패드</h2>
 <p><strong>비즈네르 암호</strong>는 키 낱말의 글자를 차례로 이동량으로 쓴다. 키가 LEMON이면 첫 글자는 11칸, 둘째는 4칸, … 여섯째는 다시 11칸을 민다. 한 평문 글자가 여러 암호문 글자로 바뀌어 전체 빈도는 평평해진다. 하지만 키 길이가 n이면 n번째마다 뽑은 글자들은 같은 이동량의 카이사르 암호다. 키 길이만 알면 열마다 빈도 분석을 하면 된다.</p>
 <p>키 길이는 <strong>일치 지수</strong>(IC)로 추정한다. IC는 글에서 무작위로 뽑은 두 글자가 같을 확률로, 영어 글은 약 0.067, 26자가 고르게 나오는 글은 1/26 ≈ 0.038 이다. 암호문을 n칸 간격의 열로 나눴을 때 열의 IC가 영어 수준으로 올라가는 n이 키 길이다(그 배수에서도 올라간다).</p>
 <p>키가 메시지만큼 길고, 완전히 무작위이며, 한 번만 쓰이면 <strong>일회용 패드</strong>가 된다. 이때는 어떤 평문도 같은 확률로 그 암호문이 될 수 있어 암호문이 평문에 대한 정보를 주지 않는다. 대신 메시지만큼 긴 키를 안전하게 나눠야 하고 재사용하면 안전이 무너진다. 현대 암호는 짧은 키로 통계적 흔적을 남기지 않는 것을 목표로 한다. 다음 주에 다룬다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>SECURITY</code>를 키 7로 카이사르 암호화하면 S(18)→Z(25), E(4)→L(11), C(2)→J(9) … 로 <code>ZLJBYPAF</code>가 된다.</li>
 <li>실습 평문은 영문자 343자이고 가장 흔한 글자는 E 44번, T 32번, S 28번이다. 키 7의 암호문에서는 L 44번, A 32번, Z 28번이다. L이 E라고 보면 이동량은 11 − 4 = 7 이다.</li>
 <li>같은 평문을 LEMON으로 비즈네르 암호화하면 <code>DIOIETXK…</code>로 시작한다. S+L = 18+11 = 29 mod 26 = 3 → D, E+E = 8 → I 이다.</li>
 <li>암호문을 n열로 나눈 평균 IC는 n=1에서 0.0412, n=5에서 0.0640 이고 나머지 n(2~8)은 0.0389~0.0423 이다. 키 길이는 5이고, 열마다 카이제곱이 가장 작은 이동량을 고르면 L, E, M, O, N 이 나온다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-치환-암호와-키-공간">이론 1교시 · 치환 암호와 키 공간</a></li><li><a href="#이론-2교시-비즈네르-암호와-일회용-패드">이론 2교시 · 비즈네르 암호와 일회용 패드</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="보안 목표와 위험">← 1주차</a><a href="../week03/session1_theory.html" title="대칭 암호와 운용 모드">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

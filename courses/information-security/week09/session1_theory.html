@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9주차 · 전자서명·인증서와 TLS · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 전자서명·인증서와 TLS · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>9주차 · 전자서명·인증서와 TLS</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 해시 후 서명, X.509 인증서와 경로 검증(RFC 5280), 공개키 기반 구조, TLS 1.3 핸드셰이크 개요(RFC 8446)</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="인증서 체인 — 잎 → Campus CA → Root CA · 검증 — 이름, 기간, 서명, CA 여부 · 판정 — 신뢰 저장소의 루트면 유효"><figcaption>서버 인증서에서 신뢰하는 루트까지 서명을 하나씩 확인해 공개키의 주인을 믿습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>전자서명이 MAC과 달리 제공하는 성질을 설명한다.</li>
-<li>인증서 체인을 검증할 때 확인하는 항목을 나열하고 모형에서 판정한다.</li>
-<li>TLS 핸드셰이크가 키 합의, 서버 인증, 무결성 확인을 어떤 순서로 하는지 개념 수준에서 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 전자서명과 인증서</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="디피-헬먼 키 교환">← 8주차</a><a href="../week10/session1_theory.html" title="인증과 비밀번호 저장">10주차 →</a></nav>
+    </div>
+    <h1>전자서명·인증서와 TLS</h1>
+    <div class="lead"><p><strong>범위</strong> — 해시 후 서명, X.509 인증서와 경로 검증(RFC 5280), 공개키 기반 구조, TLS 1.3 핸드셰이크 개요(RFC 8446)</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>전자서명이 MAC과 달리 제공하는 성질을 설명한다.</li>
+        <li>인증서 체인을 검증할 때 확인하는 항목을 나열하고 모형에서 판정한다.</li>
+        <li>TLS 핸드셰이크가 키 합의, 서버 인증, 무결성 확인을 어떤 순서로 하는지 개념 수준에서 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="인증서 체인 — 잎 → Campus CA → Root CA → 검증 — 이름, 기간, 서명, CA 여부 → 판정 — 신뢰 저장소의 루트면 유효" loading="lazy">
+      <figcaption>서버 인증서에서 신뢰하는 루트까지 서명을 하나씩 확인해 공개키의 주인을 믿습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 전자서명·인증서와 TLS" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-전자서명과-인증서">이론 1교시 · 전자서명과 인증서</h2>
 <p><strong>전자서명</strong>은 개인키로 만들고 공개키로 누구나 검증한다. MAC과 달리 검증하는 쪽이 서명을 만들 수 없으므로, 무결성과 출처 인증에 더해 <strong>부인 방지</strong>의 근거가 된다. 긴 메시지는 먼저 해시하고 해시값에 서명한다(해시 후 서명). 그래서 서명의 안전은 해시의 충돌 저항성에도 달려 있다. 서로 다른 두 문서의 해시가 같으면 한쪽의 서명이 다른 쪽에도 통한다.</p>
 <p>8주차의 남은 질문은 "이 공개키가 정말 그 사람의 것인가"였다. <strong>인증서</strong>는 그 답을 서명으로 적은 문서다. 주체의 이름, 주체의 공개키, 발급자, 유효 기간, 용도(다른 인증서를 발급할 수 있는 CA인지 등)를 담고, 발급자인 <strong>인증 기관</strong>(CA)이 전체에 서명한다. 인증서를 발급하고 폐기하는 조직과 절차를 통틀어 <strong>공개키 기반 구조</strong>(PKI)라고 한다.</p>
 <p>검증하는 쪽은 소수의 <strong>루트 CA</strong> 인증서를 운영체제나 브라우저의 <strong>신뢰 저장소</strong>에 미리 가지고 있다. 루트는 보통 중간 CA에 서명하고, 중간 CA가 서버 인증서에 서명한다. 서버 인증서(잎)에서 루트까지 이어지는 줄이 <strong>인증서 체인</strong>이다. 체인을 검증할 때는 적어도 다음을 본다.</p>
@@ -32,7 +82,7 @@
 <li>폐기되지 않았는가(폐기 목록 CRL, 온라인 조회 OCSP)</li>
 </ul>
 <p>하나라도 어긋나면 연결을 거부한다. 경고를 무시하고 넘어가도록 만들면 중간자를 막는 장치가 사라진다.</p>
-<h2>이론 2교시 · TLS 핸드셰이크</h2>
+<h2 id="이론-2교시-tls-핸드셰이크">이론 2교시 · TLS 핸드셰이크</h2>
 <p>TLS는 지금까지 배운 부품을 조립한 프로토콜이다. TLS 1.3의 핸드셰이크는 개념적으로 다음과 같다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -73,14 +123,33 @@
 <p>키 합의는 8주차의 디피-헬먼(일회용 값)이고, 서버 인증은 인증서 체인과 CertificateVerify의 서명이다. 서명 대상에 교환 값이 들어 있으므로 중간자가 값을 바꾸면 서명이 맞지 않는다. Finished는 양쪽이 본 핸드셰이크가 같았는지 확인해, 암호 목록을 약한 것으로 바꿔치기하는 시도를 잡아낸다. 그 뒤의 자료는 합의한 키에서 유도한 키로 인증 암호화(3·5주차)한다. 패킷 수준의 흐름과 레코드 형식은 컴퓨터 네트워크 과목의 TLS 주차에서 다룬다.</p>
 <p>TLS가 보장하는 것은 통로다. 서버가 받은 자료를 어떻게 저장하고 다루는지는 다른 문제이며 10주차부터 다룬다.</p>
 <p>실습의 모형은 실제와 다르다. 인증서는 사전(dict)이고, 서명은 100만 근처의 n을 쓰는 장난감 RSA이며, 날짜는 일 번호다. 실제 인증서는 X.509 형식에 확장 필드와 폐기 확인이 더 있다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>체인은 <code>www.example.kr</code>(유효 100~465일) ← <code>Campus CA</code>(0~1825일) ← <code>Root CA</code>(0~3650일, 자체 서명)이다. 루트의 공개키는 (1022117, 5), 중간 CA의 공개키는 (1040399, 7), 잎 인증서의 서명값은 613911 이다.</li>
 <li>오늘이 200일이고 접속 이름이 <code>www.example.kr</code>이면 이름, 기간, 서명 세 번, CA 표시, 루트 확인을 모두 통과해 "유효"다.</li>
 <li>같은 체인이라도 접속 이름이 <code>mail.example.kr</code>이면 이름 불일치, 오늘이 500일이면 잎의 유효 기간 밖이어서 거부한다.</li>
 <li>잎의 공개키만 바꾸면 서명 대상의 해시가 달라져 서명 불일치, 이름이 같은 가짜 루트로 끝나는 체인은 신뢰 저장소에 없어서 거부, 잎 인증서가 발급한 인증서는 발급자가 CA가 아니어서 거부한다.</li>
 </ol>
-<p><a href="../week08/session1_theory.html">← 8주차</a> · <a href="../">강의계획서</a> · <a href="../week10/session1_theory.html">10주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-전자서명과-인증서">이론 1교시 · 전자서명과 인증서</a></li><li><a href="#이론-2교시-tls-핸드셰이크">이론 2교시 · TLS 핸드셰이크</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="디피-헬먼 키 교환">← 8주차</a><a href="../week10/session1_theory.html" title="인증과 비밀번호 저장">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

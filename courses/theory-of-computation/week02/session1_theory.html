@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 결정적 유한 오토마타 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 결정적 유한 오토마타 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 결정적 유한 오토마타</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — DFA의 형식적 정의, 확장 전이 함수, 정규 언어, 곱 구성과 여집합</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — 1101 (십진 13) · DFA — 상태열 0 → 1 → 0 → 0 → 1 · 판정 — 나머지 1 이므로 거부"><figcaption>결정적 유한 오토마타는 기호 하나마다 상태를 한 번 옮기고, 끝난 상태로 수락 여부를 정합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>DFA를 5-튜플로 쓰고 주어진 입력의 상태열을 추적한다.</li>
-<li>각 상태가 "지금까지 읽은 입력에 대해 무엇을 기억하는지"를 말로 적어 DFA를 설계한다.</li>
-<li>곱 구성으로 두 정규 언어의 교집합과 합집합을 인식하는 DFA를 만든다.</li>
-</ul>
-<h2>이론 1교시 · DFA의 정의</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>결정적 유한 오토마타</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="알파벳·문자열·언어와 증명 기법">← 1주차</a><a href="../week03/session1_theory.html" title="비결정적 유한 오토마타와 부분집합 구성">3주차 →</a></nav>
+    </div>
+    <h1>결정적 유한 오토마타</h1>
+    <div class="lead"><p><strong>범위</strong> — DFA의 형식적 정의, 확장 전이 함수, 정규 언어, 곱 구성과 여집합</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>DFA를 5-튜플로 쓰고 주어진 입력의 상태열을 추적한다.</li>
+        <li>각 상태가 "지금까지 읽은 입력에 대해 무엇을 기억하는지"를 말로 적어 DFA를 설계한다.</li>
+        <li>곱 구성으로 두 정규 언어의 교집합과 합집합을 인식하는 DFA를 만든다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — 1101 (십진 13) → DFA — 상태열 0 → 1 → 0 → 0 → 1 → 판정 — 나머지 1 이므로 거부" loading="lazy">
+      <figcaption>결정적 유한 오토마타는 기호 하나마다 상태를 한 번 옮기고, 끝난 상태로 수락 여부를 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 결정적 유한 오토마타" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-dfa의-정의">이론 1교시 · DFA의 정의</h2>
 <p><strong>결정적 유한 오토마타(DFA)</strong> 는 M = (Q, Σ, δ, q0, F)이다. Q는 상태의 유한 집합, Σ는 알파벳, δ : Q × Σ → Q는 전이 함수, q0 ∈ Q는 시작 상태, F ⊆ Q는 수락 상태의 집합이다. δ는 함수이므로 모든 상태와 모든 기호에 대해 다음 상태가 정확히 하나 있다.</p>
 <p>확장 전이 함수는 δ^(q, ε) = q, δ^(q, wa) = δ(δ^(q, w), a)로 정의한다. M이 w를 <strong>수락</strong>한다는 것은 δ^(q0, w) ∈ F라는 뜻이고, L(M) = {w | M이 w를 수락한다}이다. 어떤 DFA가 인식하는 언어를 <strong>정규 언어</strong>라 한다.</p>
 <p>DFA는 입력을 한 번만 왼쪽에서 오른쪽으로 읽고, 기억은 현재 상태뿐이다. 그래서 설계의 핵심은 "상태마다 무엇을 기억하는가"를 정하는 일이다. 이진수를 앞자리부터 읽을 때, 지금까지의 값이 v이면 기호 b를 읽은 뒤의 값은 2v + b이다. 3으로 나눈 나머지만 기억하면 되므로 상태 r에서 b를 읽으면 (2r + b) mod 3으로 간다. 컴파일러 과목의 어휘 분석기도 이런 DFA로 토큰을 읽는다.</p>
-<h2>이론 2교시 · 곱 구성과 닫힘 성질</h2>
+<h2 id="이론-2교시-곱-구성과-닫힘-성질">이론 2교시 · 곱 구성과 닫힘 성질</h2>
 <p><strong>정리.</strong> 정규 언어는 교집합, 합집합, 여집합에 닫혀 있다.</p>
 <p>증명(구성). M1 = (Q1, Σ, δ1, s1, F1), M2 = (Q2, Σ, δ2, s2, F2)에 대해 상태 집합을 Q1 × Q2, 전이를 δ((p, q), a) = (δ1(p, a), δ2(q, a)), 시작 상태를 (s1, s2)로 둔다. 수락 상태를 F1 × F2로 잡으면 L(M1) ∩ L(M2)를, (F1 × Q2) ∪ (Q1 × F2)로 잡으면 L(M1) ∪ L(M2)를 인식한다. |w|에 대한 귀납법으로 δ^((s1, s2), w) = (δ1^(s1, w), δ2^(s2, w))임을 보이면 된다. 여집합은 수락 상태를 Q − F로 바꾸면 된다. 이것은 δ가 전함수인 DFA이기 때문에 성립하며, 다음 주의 NFA에서는 수락 상태를 뒤집는 것만으로 여집합이 되지 않는다.</p>
 <p>곱 DFA의 상태는 최대 |Q1|·|Q2|개이고, 시작 상태에서 도달할 수 없는 상태는 만들지 않아도 된다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>M3: Q = {0, 1, 2}, δ(r, b) = (2r + b) mod 3, q0 = 0, F = {0}. 전이표는 상태 0에서 0 → 0, 1 → 1, 상태 1에서 0 → 2, 1 → 0, 상태 2에서 0 → 1, 1 → 2이다.</li>
 <li>입력 110(십진 6): 상태열 0 → 1 → 0 → 0, 수락. 입력 1101(십진 13): 상태열 0 → 1 → 0 → 0 → 1, 거부(13 = 3·4 + 1).</li>
 <li>"값이 짝수"를 인식하는 2상태 DFA(마지막 기호가 0이면 상태 e, 1이면 o, 시작과 수락은 e)와 M3의 곱은 상태 6개이고, 수락 상태는 (0, e) 하나다. 이 DFA는 6의 배수를 인식한다. 길이 4인 입력 중 수락되는 것은 0000, 0110, 1100이다.</li>
 <li>이 예에서는 ε을 값 0으로 보아 수락한다. ε을 거부하려면 시작 상태를 따로 두어야 한다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-dfa의-정의">이론 1교시 · DFA의 정의</a></li><li><a href="#이론-2교시-곱-구성과-닫힘-성질">이론 2교시 · 곱 구성과 닫힘 성질</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="알파벳·문자열·언어와 증명 기법">← 1주차</a><a href="../week03/session1_theory.html" title="비결정적 유한 오토마타와 부분집합 구성">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

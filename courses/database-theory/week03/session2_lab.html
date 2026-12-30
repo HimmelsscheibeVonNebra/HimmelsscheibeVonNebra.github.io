@@ -1,45 +1,218 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 실습 · 조인·나눗셈과 관계 해석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 조인·나눗셈과 관계 해석 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>3주차 실습 · 조인·나눗셈과 관계 해석</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="관계 대수: 기본 연산">← 2주차</a><a href="../week04/session2_lab.html" title="SQL의 의미 1: 다중집합, 조인, 그룹과 집계">4주차 →</a></nav>
+    </div>
+    <h1>조인·나눗셈과 관계 해석</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차 · 조인과 나눗셈, 그리고 같은 질의를 튜플 관계 해석으로 쓴다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">68줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 · 조인과 나눗셈, 그리고 같은 질의를 튜플 관계 해석으로 쓴다</span>
+<span class="ln">CUSTOMER = [{"custid": 1, "name": "박지성"}, {"custid": 2, "name": "김연아"}, {"custid": 3, "name": "장미란"},</span>
+<span class="ln">            {"custid": 4, "name": "추신수"}, {"custid": 5, "name": "박세리"}]</span>
+<span class="ln">ORDERS = [{"orderid": o, "custid": c, "bookid": b} for o, c, b in</span>
+<span class="ln">          [(1, 1, 1), (2, 1, 3), (3, 2, 5), (4, 3, 6), (5, 4, 7), (6, 1, 2), (7, 4, 8), (8, 3, 10), (9, 2, 10), (10, 3, 8)]]</span>
+<span class="ln">BOOK = [{"bookid": b, "publisher": p} for b, p in</span>
+<span class="ln">        [(1, "굿스포츠"), (2, "나무수"), (3, "대한미디어"), (4, "대한미디어"), (5, "굿스포츠"), (6, "굿스포츠"),</span>
+<span class="ln">         (7, "이상미디어"), (8, "이상미디어"), (9, "삼성당"), (10, "Pearson")]]</span>
+<span class="ln">PUBLISHER = "이상미디어"                                  # 나눗셈의 제수: 이 출판사의 모든 도서</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def natural_join(r, s):</span>
+<span class="ln">    common = set(r[0]) &amp; set(s[0])</span>
+<span class="ln">    return [{**x, **y} for x in r for y in s if all(x[a] == y[a] for a in common)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def left_outer_join(r, s):</span>
+<span class="ln">    common = set(r[0]) &amp; set(s[0])</span>
+<span class="ln">    only_s = [a for a in s[0] if a not in common]</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for x in r:</span>
+<span class="ln">        matches = [{**x, **y} for y in s if all(x[a] == y[a] for a in common)]</span>
+<span class="ln">        out += matches or [{**x, **{a: None for a in only_s}}]    # 짝이 없으면 NULL 로 채운다</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def semijoin(r, s):</span>
+<span class="ln">    common = set(r[0]) &amp; set(s[0])</span>
+<span class="ln">    return [x for x in r if any(all(x[a] == y[a] for a in common) for y in s)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def divide(r, s, a, b):</span>
+<span class="ln">    """r(a, b) ÷ s(b): s 의 모든 b 값과 짝지어진 a 값."""</span>
+<span class="ln">    pairs = {(t[a], t[b]) for t in r}</span>
+<span class="ln">    need = {t[b] for t in s}</span>
+<span class="ln">    return sorted(x for x in {p[0] for p in pairs} if all((x, y) in pairs for y in need))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">joined = natural_join(CUSTOMER, ORDERS)</span>
+<span class="ln">outer = left_outer_join(CUSTOMER, ORDERS)</span>
+<span class="ln">print("Customer ⋈ Orders        :", len(joined), "튜플")</span>
+<span class="ln">print("Customer ⟕ Orders        :", len(outer), "튜플, NULL 로 채워진 고객:",</span>
+<span class="ln">      [t["name"] for t in outer if t["orderid"] is None])</span>
+<span class="ln">print("Customer ⋉ Orders        :", [t["name"] for t in semijoin(CUSTOMER, ORDERS)])</span>
+<span class="ln">three = natural_join(natural_join(CUSTOMER, ORDERS), BOOK)</span>
+<span class="ln">print("세 릴레이션 조인의 속성 :", sorted(three[0]), "/", len(three), "튜플")</span>
+<span class="ln"> </span>
+<span class="ln">target = [b for b in BOOK if b["publisher"] == PUBLISHER]</span>
+<span class="ln">quotient = divide(ORDERS, target, "custid", "bookid")</span>
+<span class="ln">print(f"{PUBLISHER} 도서 {[b['bookid'] for b in target]} 를 모두 주문한 고객:", quotient)</span>
+<span class="ln"> </span>
+<span class="ln"># 나눗셈은 기본 연산으로 쓸 수 있다: π_a(r) − π_a((π_a(r) × s) − r)</span>
+<span class="ln">pa = {t["custid"] for t in ORDERS}</span>
+<span class="ln">missing = {(c, b["bookid"]) for c in pa for b in target} - {(t["custid"], t["bookid"]) for t in ORDERS}</span>
+<span class="ln">print("  빠진 (고객, 도서) 쌍:", sorted(missing))</span>
+<span class="ln">assert sorted(pa - {c for c, _ in missing}) == quotient == [4]</span>
+<span class="ln"> </span>
+<span class="ln"># 튜플 관계 해석: { c | Customer(c) ∧ ¬∃o (Orders(o) ∧ o.custid = c.custid) }</span>
+<span class="ln">calc_no_order = [c["name"] for c in CUSTOMER if not any(o["custid"] == c["custid"] for o in ORDERS)]</span>
+<span class="ln"># { c | Customer(c) ∧ ∀b (b ∈ target → ∃o (Orders(o) ∧ o.custid = c.custid ∧ o.bookid = b.bookid)) }</span>
+<span class="ln">calc_all = [c["custid"] for c in CUSTOMER</span>
+<span class="ln">            if all(any(o["custid"] == c["custid"] and o["bookid"] == b["bookid"] for o in ORDERS) for b in target)]</span>
+<span class="ln">print("해석 ¬∃ (주문 없는 고객):", calc_no_order, " 해석 ∀ (모두 주문):", calc_all)</span>
+<span class="ln">algebra_no_order = [c["name"] for c in CUSTOMER if c not in semijoin(CUSTOMER, ORDERS)]   # Customer − (Customer ⋉ Orders)</span>
+<span class="ln">assert calc_no_order == algebra_no_order == ["박세리"] and calc_all == quotient</span>
+<span class="ln">assert len(joined) == 10 and len(outer) == 11 and len(three) == 10</span>
+<span class="ln">assert len(semijoin(CUSTOMER, ORDERS)) == 4</span>
+<span class="ln">print("PASS 조인 10튜플, 외부 조인 11튜플, 나눗셈 결과 [4], 대수와 해석의 답이 같다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">Customer ⋈ Orders        : 10 튜플
+Customer ⟕ Orders        : 11 튜플, NULL 로 채워진 고객: ['박세리']
+Customer ⋉ Orders        : ['박지성', '김연아', '장미란', '추신수']
+세 릴레이션 조인의 속성 : ['bookid', 'custid', 'name', 'orderid', 'publisher'] / 10 튜플
+이상미디어 도서 [7, 8] 를 모두 주문한 고객: [4]
+  빠진 (고객, 도서) 쌍: [(1, 7), (1, 8), (2, 7), (2, 8), (3, 7)]
+해석 ¬∃ (주문 없는 고객): ['박세리']  해석 ∀ (모두 주문): [4]
+PASS 조인 10튜플, 외부 조인 11튜플, 나눗셈 결과 [4], 대수와 해석의 답이 같다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 4의 나눗셈을 종이에서 세 단계(곱, 차집합, 차집합)로 푼다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 조인별 튜플 수, 빠진 (고객, 도서) 쌍 다섯 개, 몫을 대조한다. 코드에서 <code>any</code>와 <code>all</code>이 쓰인 줄을 찾아 해석식의 ∃, ∀와 짝지어 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PUBLISHER</code>를 "굿스포츠"로 바꾸면 제수와 몫이 어떻게 되는지 예측하고 실행한다. 몫이 비는 이유를 빠진 쌍으로 설명한다(몫을 <code>[4]</code>와 비교하는 <code>assert</code>는 새 값으로 고친다).</li>
 <li><code>PUBLISHER</code>를 표본에 없는 "없는출판사"로 바꾸어 제수를 공집합으로 만든다. 이번에는 <code>calc_all == quotient</code>를 검사하는 <code>assert</code>가 실패한다. 그 조건을 지우고 <code>divide</code>의 결과와 해석식 <code>calc_all</code>의 결과를 각각 기록한 뒤, 둘이 왜 다른지 정의에서 설명한다.</li>
 <li><code>right_outer_join</code>을 직접 만들지 않고 <code>left_outer_join(ORDERS, CUSTOMER)</code>를 호출해 튜플 수를 구한다. Customer ⟕ Orders와 왜 다른지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1의 제수는 {1, 5, 6}이고 몫은 공집합이다. 세 권을 모두 주문한 고객이 없다(고객 1은 1번, 고객 2는 5번, 고객 3은 6번만 주문했고 고객 4는 한 권도 주문하지 않았다). 과제 2에서 <code>divide</code>는 주문한 적이 있는 고객 [1, 2, 3, 4]를, <code>calc_all</code>은 Customer 전체 [1, 2, 3, 4, 5]를 낸다. 제수가 비면 ∀ 조건은 모든 후보에 대해 참인데, 나눗셈의 후보는 π custid (Orders)이고 해석식의 후보는 Customer이기 때문이다. "모든"이 들어간 질의는 후보의 범위를 먼저 정해야 한다. 과제 3은 10튜플이다. 모든 주문에는 고객이 있으므로 NULL로 채울 튜플이 없다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>나눗셈 세 단계의 손 계산, 과제 1–3의 결과와 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="관계 대수: 기본 연산">← 2주차</a><a href="../week04/session2_lab.html" title="SQL의 의미 1: 다중집합, 조인, 그룹과 집계">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

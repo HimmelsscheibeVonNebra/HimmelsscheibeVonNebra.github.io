@@ -1,45 +1,232 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · 실시간 분석과 설계 패턴 · 모터 제어기 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 실시간 분석과 설계 패턴 · 모터 제어기 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · 실시간 분석과 설계 패턴 · 모터 제어기</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="스택 점검과 디버깅·트레이스">← 14주차</a><a href="../week16/session2_lab.html" title="심화 개관: 커널 내부, 저전력, 멀티코어">16주차 →</a></nav>
+    </div>
+    <h1>실시간 분석과 설계 패턴 · 모터 제어기</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차: 비율 단조(RM) 스케줄 가능성 — 이용률 한계와 응답 시간 분석(RTA), 틱 시뮬레이션으로 검산</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">69줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차: 비율 단조(RM) 스케줄 가능성 — 이용률 한계와 응답 시간 분석(RTA), 틱 시뮬레이션으로 검산</span>
+<span class="ln">import math</span>
+<span class="ln"> </span>
+<span class="ln">MOTOR = [("제어", 1, 5), ("감시", 3, 20), ("텔레메트리", 12, 50)]     # (이름, 최악 실행 시간 C, 주기 T) ms, 데드라인 = 주기</span>
+<span class="ln">BLOCKING = {"제어": 5, "감시": 5}        # 텔레메트리가 뮤텍스를 쥐고 출력하는 5 ms 가 더하는 블로킹 항</span>
+<span class="ln">OTHERS = {"한계 밖이지만 가능": [("t1", 1, 4), ("t2", 2, 6), ("t3", 3, 12)], "U&lt;1 인데 불가능": [("t1", 2, 5), ("t2", 4, 7)]}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def utilisation(tasks):</span>
+<span class="ln">    return sum(c / t for _, c, t in tasks)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def bound(n):</span>
+<span class="ln">    return n * (2 ** (1 / n) - 1)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rta(tasks, blocking=None):</span>
+<span class="ln">    """tasks 는 우선순위가 높은 순.  R = C + B + Σ ceil(R / Tj)·Cj 를 값이 멈출 때까지 반복한다."""</span>
+<span class="ln">    result = {}</span>
+<span class="ln">    for i, (name, c, t) in enumerate(tasks):</span>
+<span class="ln">        b = (blocking or {}).get(name, 0)</span>
+<span class="ln">        steps = [c + b]</span>
+<span class="ln">        while True:</span>
+<span class="ln">            nxt = c + b + sum(math.ceil(steps[-1] / tj) * cj for _, cj, tj in tasks[:i])</span>
+<span class="ln">            if nxt == steps[-1]:</span>
+<span class="ln">                break</span>
+<span class="ln">            steps.append(nxt)</span>
+<span class="ln">            if nxt &gt; t:</span>
+<span class="ln">                break                                   # 데드라인을 넘었다</span>
+<span class="ln">        result[name] = (steps, steps[-1] &lt;= t)</span>
+<span class="ln">    return result</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def measure(tasks):</span>
+<span class="ln">    """모든 태스크가 0 에 함께 도착하는 최악 조건에서 1 ms 단위로 돌려 최대 응답 시간을 잰다."""</span>
+<span class="ln">    horizon = math.lcm(*(t for _, _, t in tasks))</span>
+<span class="ln">    left, released, worst = [0] * len(tasks), [0] * len(tasks), [0] * len(tasks)</span>
+<span class="ln">    for now in range(horizon):</span>
+<span class="ln">        for i, (_, c, t) in enumerate(tasks):</span>
+<span class="ln">            if now % t == 0:</span>
+<span class="ln">                left[i], released[i] = left[i] + c, now</span>
+<span class="ln">        running = next((i for i, rest in enumerate(left) if rest), None)     # 가장 높은 우선순위</span>
+<span class="ln">        if running is not None:</span>
+<span class="ln">            left[running] -= 1</span>
+<span class="ln">            if left[running] == 0:</span>
+<span class="ln">                worst[running] = max(worst[running], now + 1 - released[running])</span>
+<span class="ln">    return worst</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def report(title, tasks, blocking=None):</span>
+<span class="ln">    u, analysis = utilisation(tasks), rta(tasks, blocking)</span>
+<span class="ln">    print(f"{title}: U = {u:.3f}, 한계 {bound(len(tasks)):.3f} → {'통과' if u &lt;= bound(len(tasks)) else '판정 보류'}")</span>
+<span class="ln">    for name, c, t in tasks:</span>
+<span class="ln">        steps, ok = analysis[name]</span>
+<span class="ln">        print(f"  {name:&lt;6} C={c:&gt;2} T={t:&gt;2}  R: {' → '.join(map(str, steps))}  {'지킴' if ok else '놓침'}")</span>
+<span class="ln">    return {name: steps[-1] for name, (steps, _) in analysis.items()}, all(ok for _, ok in analysis.values())</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rm, rm_ok = report("RM 순서", MOTOR)</span>
+<span class="ln">print("  시뮬레이션으로 잰 최대 응답 시간:", measure(MOTOR))</span>
+<span class="ln">blocked, blocked_ok = report("블로킹 5 ms 추가", MOTOR, BLOCKING)</span>
+<span class="ln">wrong, wrong_ok = report("우선순위를 거꾸로", MOTOR[::-1])</span>
+<span class="ln">other = {title: report(title, tasks) for title, tasks in OTHERS.items()}</span>
+<span class="ln"> </span>
+<span class="ln">assert list(rm.values()) == [1, 4, 19] == measure(MOTOR) and rm_ok</span>
+<span class="ln">assert blocked["제어"] == 6 and blocked["감시"] == 10 and not blocked_ok</span>
+<span class="ln">assert wrong["제어"] == 16 and not wrong_ok</span>
+<span class="ln">assert other["한계 밖이지만 가능"] == ({"t1": 1, "t2": 3, "t3": 10}, True) and not other["U&lt;1 인데 불가능"][1]</span>
+<span class="ln">print("PASS 모터 제어기 R = 1·4·19 ms(시뮬레이션과 일치), 블로킹 5 ms 면 제어 6 ms &gt; 5 ms 로 놓침")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">RM 순서: U = 0.590, 한계 0.780 → 통과
+  제어     C= 1 T= 5  R: 1  지킴
+  감시     C= 3 T=20  R: 3 → 4  지킴
+  텔레메트리  C=12 T=50  R: 12 → 18 → 19  지킴
+  시뮬레이션으로 잰 최대 응답 시간: [1, 4, 19]
+블로킹 5 ms 추가: U = 0.590, 한계 0.780 → 통과
+  제어     C= 1 T= 5  R: 6  놓침
+  감시     C= 3 T=20  R: 8 → 10  지킴
+  텔레메트리  C=12 T=50  R: 12 → 18 → 19  지킴
+우선순위를 거꾸로: U = 0.590, 한계 0.780 → 통과
+  텔레메트리  C=12 T=50  R: 12  지킴
+  감시     C= 3 T=20  R: 3 → 15  지킴
+  제어     C= 1 T= 5  R: 1 → 16  놓침
+한계 밖이지만 가능: U = 0.833, 한계 0.780 → 판정 보류
+  t1     C= 1 T= 4  R: 1  지킴
+  t2     C= 2 T= 6  R: 2 → 3  지킴
+  t3     C= 3 T=12  R: 3 → 6 → 7 → 9 → 10  지킴
+U&lt;1 인데 불가능: U = 0.971, 한계 0.828 → 판정 보류
+  t1     C= 2 T= 5  R: 2  지킴
+  t2     C= 4 T= 7  R: 4 → 6 → 8  놓침
+PASS 모터 제어기 R = 1·4·19 ms(시뮬레이션과 일치), 블로킹 5 ms 면 제어 6 ms &gt; 5 ms 로 놓침</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>모터 제어기 태스크 셋의 이용률과 응답 시간을 반복식으로 손계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 반복 과정과 시뮬레이션 측정값을 대조한다. 태스크의 C 와 T 는 실습용으로 정한 값이다. 모형은 문맥 전환 시간과 틱 해상도를 0 으로 보고, 시뮬레이션에는 블로킹을 넣지 않았다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>텔레메트리의 C 를 20 과 30 으로 바꿔 이용률, 한계 판정, 응답 시간을 기록한다. 한계를 넘는데도 스케줄 가능한 경우가 있는지 확인한다.</li>
 <li>제어 태스크가 데드라인을 지키려면 텔레메트리가 뮤텍스를 쥐는 시간이 최대 몇 ms 여야 하는지 <code>BLOCKING</code> 을 바꿔 가며 찾는다. 블로킹 출력을 비블로킹 로거로 바꾸면 이 항이 어떻게 되는지 쓴다.</li>
 <li>엔코더 ISR 을 C = 1, T = 4 인 최고 우선순위 태스크로 맨 앞에 넣고 네 태스크의 응답 시간을 구한다. <code>measure()</code> 의 결과와 일치하는지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 이용률은 0.590, 응답 시간은 1, 4, 19 ms 다. 블로킹 5 ms 를 넣으면 제어가 6 ms 로 놓치고, 우선순위를 거꾸로 주면 제어가 16 ms 로 놓친다. 텔레메트리의 C 가 20 이면 U = 0.75 로 한계 안이고 응답은 20 → 27 → 32 → 33 ms 다. C 가 30 이면 U = 0.95 로 판정 보류지만 응답이 30 → 42 → 48 → 49 ms 로 데드라인 50 ms 를 지킨다. 한계를 넘는다고 불가능한 것은 아니다. 제어의 블로킹은 4 ms 까지 허용된다(1 + 4 = 5). 5 ms 면 놓친다. 비블로킹 로거는 뮤텍스를 쥐는 시간을 버퍼에 복사하는 시간으로 줄인다. ISR 을 넣으면 U = 0.840(한계 0.757, 보류)이고 응답은 ISR 1, 제어 1 → 2, 감시 3 → 5 → 6 → 7, 텔레메트리 12 → 21 → 29 → 32 → 33 → 34 ms 로 모두 지키며, 시뮬레이션 값 1, 2, 7, 34 와 일치한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 분석표를 제출한다. 학기말 프로젝트(모터 제어기 개선 또는 데이터 로거 v1·v2)의 계획서를 함께 낸다. 계획서에는 태스크 모델 표와 측정 방법을 넣는다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="스택 점검과 디버깅·트레이스">← 14주차</a><a href="../week16/session2_lab.html" title="심화 개관: 커널 내부, 저전력, 멀티코어">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

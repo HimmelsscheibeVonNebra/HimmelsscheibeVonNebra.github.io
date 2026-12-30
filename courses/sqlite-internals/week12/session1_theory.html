@@ -1,29 +1,78 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · OS 인터페이스와 VFS · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · OS 인터페이스와 VFS · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · OS 인터페이스와 VFS</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>sqlite3.h</code>의 <code>sqlite3_vfs</code>·<code>sqlite3_io_methods</code>, <code>src/os.c</code>의 <code>sqlite3OsRead</code> 등 래퍼, <code>src/os_unix.c</code>의 <code>unixOpen</code>·<code>unixRead</code>·<code>unixWrite</code>·<code>unixSync</code>·<code>unixLock</code>·<code>unixUnlock</code>, <code>src/os.h</code>의 잠금 상수, <code>ext/misc/vfstrace.c</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — A: RESERVED → EXCLUSIVE · 실제 잠금 — pending 바이트 쓰기 잠금 · 결과 — PENDING, SQLITE_BUSY"><figcaption>다섯 잠금 상태는 파일의 정해진 바이트 영역에 거는 읽기·쓰기 잠금의 조합으로 구현됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>sqlite3_vfs</code>와 <code>sqlite3_io_methods</code> 두 함수 포인터 표가 OS 의존 코드를 숨기는 방식을 설명한다.</li>
-<li>다섯 잠금 상태와 그 전이 규칙을 바이트 영역 잠금으로 추적한다.</li>
-<li>shim VFS가 기존 VFS를 감싸 동작을 바꾸는 구조를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 함수 포인터 표 두 개</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="Pager, 저널, WAL, 트랜잭션">← 11주차</a><a href="../week13/session1_theory.html" title="확장: 가상 테이블, FTS5, JSON">13주차 →</a></nav>
+    </div>
+    <h1>OS 인터페이스와 VFS</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>sqlite3.h</code>의 <code>sqlite3_vfs</code>·<code>sqlite3_io_methods</code>, <code>src/os.c</code>의 <code>sqlite3OsRead</code> 등 래퍼, <code>src/os_unix.c</code>의 <code>unixOpen</code>·<code>unixRead</code>·<code>unixWrite</code>·<code>unixSync</code>·<code>unixLock</code>·<code>unixUnlock</code>, <code>src/os.h</code>의 잠금 상수, <code>ext/misc/vfstrace.c</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>sqlite3_vfs</code>와 <code>sqlite3_io_methods</code> 두 함수 포인터 표가 OS 의존 코드를 숨기는 방식을 설명한다.</li>
+        <li>다섯 잠금 상태와 그 전이 규칙을 바이트 영역 잠금으로 추적한다.</li>
+        <li>shim VFS가 기존 VFS를 감싸 동작을 바꾸는 구조를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — A: RESERVED → EXCLUSIVE → 실제 잠금 — pending 바이트 쓰기 잠금 → 결과 — PENDING, SQLITE_BUSY" loading="lazy">
+      <figcaption>다섯 잠금 상태는 파일의 정해진 바이트 영역에 거는 읽기·쓰기 잠금의 조합으로 구현됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: OS 인터페이스와 VFS" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-함수-포인터-표-두-개">이론 1교시 · 함수 포인터 표 두 개</h2>
 <p>파일을 열고 읽고 잠그는 방법은 OS마다 다르다. SQLite는 이 차이를 함수 포인터 표 두 개 뒤에 숨긴다. 첫째 표 <code>sqlite3_vfs</code>는 파일 시스템 수준의 일이다. <code>xOpen</code>, <code>xDelete</code>, <code>xAccess</code>, <code>xFullPathname</code>, 그리고 난수·시간·잠자기 같은 OS 서비스가 들어 있다. 둘째 표 <code>sqlite3_io_methods</code>는 열린 파일 하나에 대한 일이다. <code>xClose</code>, <code>xRead</code>, <code>xWrite</code>, <code>xTruncate</code>, <code>xSync</code>, <code>xFileSize</code>, <code>xLock</code>, <code>xUnlock</code>, <code>xCheckReservedLock</code>, <code>xFileControl</code> 등이다. <code>xOpen</code>이 파일을 열면서 그 파일의 <code>pMethods</code>에 둘째 표를 걸어 준다. 표 앞의 <code>iVersion</code>은 뒤에 메서드가 추가돼도 옛 구현이 계속 동작하게 한다. WAL의 공유 메모리 메서드 <code>xShmMap</code>, <code>xShmLock</code>은 버전 2에서 추가됐다.</p>
 <p>Pager는 OS 함수를 직접 부르지 않고 <code>os.c</code>의 얇은 래퍼를 부른다. <code>sqlite3OsRead</code>의 본체는 <code>id-&gt;pMethods-&gt;xRead(...)</code>를 부르는 한 줄이다. 유닉스에서 그 포인터가 가리키는 곳이 <code>os_unix.c</code>의 <code>unixRead</code>이고, 거기서 비로소 <code>pread</code> 같은 시스템 호출이 나온다. 3주에 시작한 호출 스택이 여기서 바닥에 닿는다. VFS는 <code>sqlite3_vfs_register</code>로 등록하고 <code>sqlite3_vfs_find</code>로 찾는다.</p>
 <p>표를 갈아 끼울 수 있으므로 <strong>shim</strong>이 가능하다. <code>ext/misc/vfstrace.c</code>는 자기 표의 메서드마다 기록을 남긴 뒤 원래 VFS의 같은 메서드를 부른다. <code>vfstrace_register</code>로 등록하면 SQLite 본체를 고치지 않고 모든 파일 입출력을 로그로 볼 수 있다. 변경 4호가 이 빌드다. 테스트용 VFS가 입출력 오류나 전원 끊김을 흉내 낼 수 있는 것도 같은 구조 덕분이다.</p>
-<h2>이론 2교시 · 다섯 잠금 상태와 <code>unixLock</code></h2>
+<h2 id="이론-2교시-다섯-잠금-상태와-unixlock">이론 2교시 · 다섯 잠금 상태와 <code>unixLock</code></h2>
 <p>롤백 저널 모드에서 여러 연결의 동시 접근은 파일 잠금 다섯 상태로 조정한다. <code>os.h</code>의 번호로 <code>NO_LOCK</code>(0), <code>SHARED_LOCK</code>(1), <code>RESERVED_LOCK</code>(2), <code>PENDING_LOCK</code>(3), <code>EXCLUSIVE_LOCK</code>(4)이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -63,14 +112,33 @@
 </table></div>
 <p><code>unixLock</code>의 머리 주석이 구현을 설명한다. 실제로 잠그는 것은 파일의 정해진 세 곳이다. pending 바이트(<code>PENDING_BYTE</code>, 오프셋 <code>0x40000000</code>), 그다음의 reserved 바이트, 그리고 이어지는 510바이트의 shared 범위다. SHARED는 pending 바이트를 잠깐 읽기 잠금한 뒤 shared 범위를 읽기 잠금하고 pending을 푼다. RESERVED는 SHARED를 가진 연결이 reserved 바이트에 쓰기 잠금을 건다. 하나만 성공하므로 쓰려는 연결은 한 번에 하나다. RESERVED에서 EXCLUSIVE를 요청하면 먼저 pending 바이트에 쓰기 잠금을 걸어 PENDING이 된다. 이제 새 SHARED는 첫 단계에서 막힌다. 그다음 shared 범위 전체에 쓰기 잠금을 시도한다. 읽는 쪽이 남아 있으면 실패하고 <code>SQLITE_BUSY</code>를 돌려주되 PENDING에 머문다. 기다리지 않고 BUSY를 돌려주므로 교착에 빠지지 않고, 다시 시도할지는 호출자가 정한다. PENDING은 읽는 쪽이 끊임없이 들어와 쓰는 쪽이 굶는 일을 막는 장치다.</p>
 <p>POSIX 잠금에는 함정이 있다. 잠금이 파일 디스크립터가 아니라 프로세스와 파일(inode) 쌍에 붙어 있어서, 같은 파일을 가리키는 디스크립터 하나를 닫으면 그 프로세스가 가진 그 파일의 잠금이 모두 풀린다. <code>os_unix.c</code>는 <code>unixInodeInfo</code> 구조체로 inode마다 잠금 상태를 따로 세어 이 문제를 피한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>A와 B가 SHARED를 얻고 A가 RESERVED를 얻는다. B의 RESERVED 요청은 reserved 바이트의 쓰기 잠금이 이미 있어 <code>SQLITE_BUSY</code>다. C의 SHARED는 성공한다.</li>
 <li>A가 EXCLUSIVE를 요청하면 pending 바이트 쓰기 잠금은 성공해 PENDING이 되지만, B와 C의 읽기 잠금 때문에 shared 범위 쓰기 잠금이 실패해 <code>SQLITE_BUSY</code>다. 이때 D의 SHARED 요청도 <code>SQLITE_BUSY</code>다.</li>
 <li>B와 C가 잠금을 풀고 A가 다시 EXCLUSIVE를 요청하면 성공한다. 그 뒤 B의 SHARED는 <code>SQLITE_BUSY</code>다. 요청 11건 중 BUSY는 4건이다.</li>
 <li>reserved 바이트는 <code>0x40000001</code>, shared 범위는 <code>0x40000002</code>부터 <code>0x400001ff</code>까지 510바이트다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-함수-포인터-표-두-개">이론 1교시 · 함수 포인터 표 두 개</a></li><li><a href="#이론-2교시-다섯-잠금-상태와-unixlock">이론 2교시 · 다섯 잠금 상태와 unixLock</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="Pager, 저널, WAL, 트랜잭션">← 11주차</a><a href="../week13/session1_theory.html" title="확장: 가상 테이블, FTS5, JSON">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

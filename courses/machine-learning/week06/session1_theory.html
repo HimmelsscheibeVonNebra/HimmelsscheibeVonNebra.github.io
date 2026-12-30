@@ -1,34 +1,84 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6주차 · k-최근접 이웃과 차원의 저주 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · k-최근접 이웃과 차원의 저주 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>6주차 · k-최근접 이웃과 차원의 저주</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 거리와 특징의 크기 맞추기, k 의 선택, 하나 빼기 교차검증, 차원의 저주</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="질의점 — (4.5, 3.8) · 이웃 — 가까운 k 개의 다수결 · 결과 — k=1 은 A, k=3 은 B"><figcaption>가까운 점 몇 개의 정답으로 예측하며, k 가 작으면 잡음 점 하나에 결과가 바뀝니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>k-최근접 이웃의 예측을 거리 계산과 다수결로 수행한다.</li>
-<li>k 가 편향과 분산에 주는 영향을 설명하고 교차검증으로 k 를 고른다.</li>
-<li>차원이 커질 때 거리가 구별력을 잃는 현상을 수치로 보인다.</li>
-</ul>
-<h2>이론 1교시 · 가까운 것끼리 같은 답</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="평가 지표와 교차검증">← 5주차</a><a href="../week07/session1_theory.html" title="나이브 베이즈">7주차 →</a></nav>
+    </div>
+    <h1>k-최근접 이웃과 차원의 저주</h1>
+    <div class="lead"><p><strong>범위</strong> — 거리와 특징의 크기 맞추기, k 의 선택, 하나 빼기 교차검증, 차원의 저주</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>k-최근접 이웃의 예측을 거리 계산과 다수결로 수행한다.</li>
+        <li>k 가 편향과 분산에 주는 영향을 설명하고 교차검증으로 k 를 고른다.</li>
+        <li>차원이 커질 때 거리가 구별력을 잃는 현상을 수치로 보인다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="질의점 — (4.5, 3.8) → 이웃 — 가까운 k 개의 다수결 → 결과 — k=1 은 A, k=3 은 B" loading="lazy">
+      <figcaption>가까운 점 몇 개의 정답으로 예측하며, k 가 작으면 잡음 점 하나에 결과가 바뀝니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: k-최근접 이웃과 차원의 저주" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-가까운-것끼리-같은-답">이론 1교시 · 가까운 것끼리 같은 답</h2>
 <p>k-최근접 이웃(kNN)은 학습 단계에서 아무것도 계산하지 않고 자료를 그대로 둔다. 새 점이 오면 모든 학습 점까지의 거리를 재서 가장 가까운 k 개를 고르고, 분류면 다수결, 회귀면 평균으로 답한다. 거리는 보통 유클리드 거리를 쓴다.</p>
 <pre><code>d(p, q) = √( Σ_j (p_j − q_j)² )
 </code></pre>
 <p>거리는 단위에 민감하다. 한 특징의 값이 다른 특징보다 수십 배 크면 그 특징이 거리를 거의 결정한다. 그래서 kNN 을 쓰기 전에 특징을 표준화한다. 이때 평균과 표준편차는 학습 자료에서만 구한다.</p>
 <p><code>k = 1</code> 은 1주차의 "외우기" 모형이다. 학습 오차는 0 이고 경계가 잡음 점 하나하나를 따라 구불거린다(분산이 크다). k 를 키우면 경계가 매끈해지지만 너무 키우면 어디서나 다수 클래스만 답한다(편향이 크다). k 는 5주차의 교차검증으로 고른다. kNN 에서는 한 점을 빼고 나머지로 그 점을 예측하는 하나 빼기 방식이 계산하기 쉽다. 이진 분류에서는 동점을 피하려고 홀수 k 를 쓴다.</p>
-<h2>이론 2교시 · 차원의 저주</h2>
+<h2 id="이론-2교시-차원의-저주">이론 2교시 · 차원의 저주</h2>
 <p>kNN 은 "가까운 점은 비슷하다"는 가정에 기대는데, 특징의 수(차원)가 커지면 이 가정이 힘을 잃는다. 첫째, 공간이 너무 넓어진다. 한 변이 1 인 d 차원 상자에서 한 변이 0.5 인 작은 상자가 차지하는 부피는 <code>0.5^d</code> 다. 2차원에서는 0.25 이지만 10차원에서는 약 0.001 이다. 같은 밀도로 공간을 채우려면 자료가 차원에 대해 지수적으로 많아야 한다.</p>
 <p>둘째, 거리가 서로 비슷해진다. 무작위로 흩어진 점들에서 가장 가까운 점까지의 거리와 가장 먼 점까지의 거리의 비는 차원이 커질수록 1 에 가까워진다. 가장 가까운 이웃이 다른 점들보다 특별히 가깝지 않다면 그 점의 정답을 따를 근거도 약해진다. 실제 자료는 특징끼리 관련이 있어 이보다는 사정이 낫지만, 쓸모없는 특징을 줄이거나 12주차의 차원 축소를 먼저 하는 것이 도움이 된다. 계산 면에서도 kNN 은 예측할 때마다 모든 학습 점과의 거리를 구해야 한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <p>자료는 A 6개, B 6개의 2차원 점이다. B 무리 안에 A 하나 <code>(4.5, 3.5)</code>, A 무리 안에 B 하나 <code>(2.0, 2.5)</code> 가 섞여 있다. 질의점은 <code>(4.5, 3.8)</code>.</p>
 <ol>
 <li>거리: <code>(4.5, 3.5)</code> A 까지 0.300, <code>(4.0, 4.0)</code> B 까지 <code>√(0.25 + 0.04) = 0.539</code>, <code>(5.0, 4.5)</code> B 까지 0.860, <code>(5.5, 3.5)</code> B 까지 1.044, <code>(4.5, 5.0)</code> B 까지 1.200.</li>
@@ -36,7 +86,26 @@
 <li>하나 빼기 정확도: <code>k = 1</code> 은 7/12 = 0.583, <code>k = 3, 5, 7</code> 은 10/12 = 0.833. 섞여 있는 두 점은 어떤 k 로도 맞히지 못한다.</li>
 <li>무작위 점 100개에서 (최근접 거리)/(최원 거리)는 d = 1 에서 0.016, d = 2 에서 0.069, d = 10 에서 0.278, d = 100 에서 0.756, d = 1000 에서 0.901 이다.</li>
 </ol>
-<p><a href="../week05/session1_theory.html">← 5주차</a> · <a href="../">강의계획서</a> · <a href="../week07/session1_theory.html">7주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-가까운-것끼리-같은-답">이론 1교시 · 가까운 것끼리 같은 답</a></li><li><a href="#이론-2교시-차원의-저주">이론 2교시 · 차원의 저주</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="평가 지표와 교차검증">← 5주차</a><a href="../week07/session1_theory.html" title="나이브 베이즈">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

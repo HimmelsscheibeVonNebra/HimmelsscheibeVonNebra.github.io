@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 메모리 맵 I/O 와 레지스터 비트 조작 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">← 3주차</a><a href="../week05/session1_theory.html" title="GPIO 입력과 디바운싱">5주차 →</a></nav>
+    </div>
+    <h1>메모리 맵 I/O 와 레지스터 비트 조작</h1>
+    <div class="lead"><p><strong>범위</strong> — 메모리 맵 I/O, <code>volatile</code> 포인터와 구조체로 레지스터에 접근하기, 비트 세트·클리어·토글·필드 수정, GPIO 출력. C 표준의 비트 연산자와 CMSIS 방식의 장치 헤더</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>주변 장치 레지스터를 C 포인터와 구조체로 접근하는 코드를 읽고 쓴다.</li>
+        <li>비트 세트, 클리어, 토글, 여러 비트 필드의 수정을 마스크와 시프트로 계산한다.</li>
+        <li>대입과 읽고-고치고-쓰기의 차이, 그리고 읽고-고치고-쓰기가 인터럽트에 끊길 때의 위험을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="레지스터 — OUT 은 0x90 → 연산 — 비트 5 세트 (OR 연산) → 결과 — 0xB0, 다른 비트 그대로" loading="lazy">
+      <figcaption>레지스터는 읽고 고치고 다시 쓰는 방식으로 다루어, 원하는 비트만 바꾸고 나머지는 그대로 둡니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 메모리 맵 I/O 와 레지스터 비트 조작" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-메모리-맵-io">이론 1교시 · 메모리 맵 I/O</h2>
+<p>주변 장치는 주소 공간의 특정 주소에 놓인 레지스터로 제어한다. 그 주소에 쓰면 장치의 설정이 바뀌고, 읽으면 장치의 상태가 나온다. 메모리처럼 보이지만 메모리가 아니다. 읽을 때마다 값이 달라질 수 있고, 쓰는 행위 자체가 동작을 일으키기도 한다. 그래서 컴파일러가 읽기나 쓰기를 생략하거나 합치지 못하게 <code>volatile</code> 을 붙인다(12주차).</p>
+<pre><code class="language-c">typedef struct {
+    volatile uint32_t MODE;   /* 핀마다 2비트: 00 입력, 01 출력, 10 대체 기능, 11 아날로그 */
+    volatile uint32_t OUT;    /* 출력 값 */
+    volatile uint32_t IN;     /* 핀에서 읽은 값 */
+    volatile uint32_t SET;    /* 1 을 쓴 비트만 OUT 을 1 로 만든다 */
+    volatile uint32_t CLR;    /* 1 을 쓴 비트만 OUT 을 0 으로 만든다 */
+} GPIO_Type;
+
+#define GPIOA ((GPIO_Type *)0x40001000u)      /* 교육용 MCU 의 가상 주소 */
+</code></pre>
+<p>제조사는 장치마다 이런 구조체와 주소를 담은 헤더를 제공한다. 구조체 멤버의 순서와 크기가 레지스터의 배치와 같으므로 <code>GPIOA-&gt;OUT</code> 은 기준 주소에서 4바이트 떨어진 레지스터를 가리킨다. 이 교안의 <code>GPIO_Type</code> 과 주소는 설명을 위한 가상의 장치다. 실제 MCU 는 레지스터의 이름, 개수, 필드 배치가 제조사마다 다르므로 참조 설명서(reference manual)의 레지스터 표를 읽어야 한다.</p>
+<p>핀을 출력으로 쓰려면 먼저 그 포트의 클록을 켜고(6주차), 핀의 모드를 출력으로 정하고, 출력 레지스터에 값을 쓴다.</p>
+<h2 id="이론-2교시-비트-조작">이론 2교시 · 비트 조작</h2>
+<p>레지스터 하나에 여러 핀이나 여러 설정이 함께 들어 있으므로 원하는 비트만 바꿔야 한다. 기본 연산은 넷이다.</p>
+<pre><code class="language-c">GPIOA-&gt;OUT |=  (1u &lt;&lt; 5);      /* 세트: 비트 5 를 1 로 */
+GPIOA-&gt;OUT &amp;= ~(1u &lt;&lt; 7);      /* 클리어: 비트 7 을 0 으로 */
+GPIOA-&gt;OUT ^=  (1u &lt;&lt; 4);      /* 토글: 비트 4 를 뒤집는다 */
+if (GPIOA-&gt;IN &amp; (1u &lt;&lt; 3)) { /* 검사: 비트 3 이 1 인가 */ }
+
+/* 여러 비트 필드: 먼저 지우고, 새 값을 OR 한다 */
+GPIOA-&gt;MODE = (GPIOA-&gt;MODE &amp; ~(3u &lt;&lt; (2 * 5))) | (1u &lt;&lt; (2 * 5));   /* 핀 5 를 출력(01)으로 */
+</code></pre>
+<p><code>GPIOA-&gt;OUT = (1u &lt;&lt; 5);</code> 처럼 대입하면 나머지 비트가 모두 0 이 된다. 여러 비트 필드에서는 지우는 단계를 빠뜨리면 예전 값과 새 값이 OR 되어 엉뚱한 값이 된다. 상수에는 <code>u</code> 를 붙여 부호 없는 연산으로 만든다. <code>1 &lt;&lt; 31</code> 은 부호 있는 <code>int</code> 의 범위를 넘는다.</p>
+<p><code>|=</code> 는 읽기, 고치기, 쓰기의 세 단계다. main 이 읽은 뒤 쓰기 전에 인터럽트 핸들러가 같은 레지스터의 다른 비트를 바꾸면, main 의 쓰기가 그 변경을 덮어쓴다. 그래서 많은 MCU 가 <code>SET</code> 과 <code>CLR</code> 같은 쓰기 전용 레지스터를 따로 둔다. <code>GPIOA-&gt;SET = (1u &lt;&lt; 5);</code> 는 읽지 않고 한 번의 쓰기로 비트 5 만 세트하므로 끊겨도 안전하다. 실습 모형은 레지스터를 보통의 정수로 다룬다. 읽기 전용 비트, 쓰면 지워지는 비트 같은 실제 레지스터의 성질은 흉내 내지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>OUT = 0x90(1001 0000)에서 <code>OUT |= (1u &lt;&lt; 5)</code> 는 0xB0, 이어서 <code>OUT &amp;= ~(1u &lt;&lt; 7)</code> 은 0x30, <code>OUT ^= (1u &lt;&lt; 4)</code> 는 0x20 이다.</li>
+<li>OUT = 0x90 에서 <code>OUT = (1u &lt;&lt; 5)</code> 로 대입하면 0x20 이 되어 핀 7 과 핀 4 가 함께 꺼진다.</li>
+<li>MODE = 0 에서 핀 5 의 필드(비트 11:10)에 출력(01)을 쓰면 0x0400, 아날로그(11)를 쓰면 0x0C00, 다시 대체 기능(10)을 쓰면 0x0800 이다.</li>
+<li>MODE = 0x0C00 에서 지우지 않고 <code>MODE |= (2u &lt;&lt; 10)</code> 만 하면 0x0C00 그대로여서 필드는 여전히 11(아날로그)이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-메모리-맵-io">이론 1교시 · 메모리 맵 I/O</a></li><li><a href="#이론-2교시-비트-조작">이론 2교시 · 비트 조작</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">← 3주차</a><a href="../week05/session1_theory.html" title="GPIO 입력과 디바운싱">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

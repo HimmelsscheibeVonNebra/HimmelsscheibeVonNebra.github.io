@@ -1,45 +1,220 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 실습 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>4주차 실습 · SQL의 의미 1: 다중집합, 조인, 그룹과 집계</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="조인·나눗셈과 관계 해석">← 3주차</a><a href="../week05/session2_lab.html" title="SQL의 의미 2: NULL, 3값 논리, 부속질의">5주차 →</a></nav>
+    </div>
+    <h1>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차 · SQL 의 다중집합 의미와 SELECT 문의 논리적 평가 순서</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 · SQL 의 다중집합 의미와 SELECT 문의 논리적 평가 순서</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"> </span>
+<span class="ln">BOOK = [{"bookid": b, "publisher": p, "price": pr} for b, p, pr in</span>
+<span class="ln">        [(1, "굿스포츠", 7000), (2, "나무수", 13000), (3, "대한미디어", 22000), (4, "대한미디어", 35000),</span>
+<span class="ln">         (5, "굿스포츠", 8000), (6, "굿스포츠", 6000), (7, "이상미디어", 20000), (8, "이상미디어", 13000),</span>
+<span class="ln">         (9, "삼성당", 7500), (10, "Pearson", 13000)]]</span>
+<span class="ln">ORDERS = [{"orderid": o, "custid": c, "bookid": b, "saleprice": s} for o, c, b, s in</span>
+<span class="ln">          [(1, 1, 1, 6000), (2, 1, 3, 21000), (3, 2, 5, 8000), (4, 3, 6, 6000), (5, 4, 7, 20000),</span>
+<span class="ln">           (6, 1, 2, 12000), (7, 4, 8, 13000), (8, 3, 10, 12000), (9, 2, 10, 7000), (10, 3, 8, 13000)]]</span>
+<span class="ln">MIN_COUNT = 3                                             # HAVING COUNT(*) &gt;= MIN_COUNT</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def query(rows, where=None, group_by=None, having=None, select=None, order_by=None):</span>
+<span class="ln">    """FROM 의 결과 rows 에 WHERE → GROUP BY → HAVING → SELECT → ORDER BY 순서로 적용한다."""</span>
+<span class="ln">    if where:</span>
+<span class="ln">        rows = [r for r in rows if where(r)]</span>
+<span class="ln">    if group_by:</span>
+<span class="ln">        groups = {}</span>
+<span class="ln">        for r in rows:                                    # 같은 그룹 키의 행을 모은다</span>
+<span class="ln">            groups.setdefault(r[group_by], []).append(r)</span>
+<span class="ln">        rows = [{group_by: k, "rows": g} for k, g in groups.items()]</span>
+<span class="ln">        if having:</span>
+<span class="ln">            rows = [g for g in rows if having(g["rows"])]</span>
+<span class="ln">    if select:</span>
+<span class="ln">        rows = [select(r) for r in rows]</span>
+<span class="ln">    return sorted(rows, key=order_by) if order_by else rows</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># SELECT publisher FROM Book  /  SELECT DISTINCT publisher FROM Book</span>
+<span class="ln">bag = [r["publisher"] for r in BOOK]</span>
+<span class="ln">print("SELECT publisher         :", len(bag), "행")</span>
+<span class="ln">print("SELECT DISTINCT publisher:", len(set(bag)), "행,  굿스포츠의 중복도", Counter(bag)["굿스포츠"])</span>
+<span class="ln"> </span>
+<span class="ln"># UNION ALL 은 중복도를 더하고 UNION 은 중복을 없앤다. EXCEPT ALL 은 중복도를 뺀다.</span>
+<span class="ln">a, b = Counter(o["bookid"] for o in ORDERS), Counter(r["bookid"] for r in BOOK if r["price"] &gt;= 13000)</span>
+<span class="ln">print("UNION ALL", sum((a + b).values()), "행 / UNION", len(a | b), "행 / INTERSECT", len(a &amp; b),</span>
+<span class="ln">      "행 / EXCEPT", len(set(a) - set(b)), "행 / EXCEPT ALL", sum((a - b).values()), "행")</span>
+<span class="ln"> </span>
+<span class="ln"># SELECT custid, COUNT(*), SUM(saleprice) FROM Orders GROUP BY custid ORDER BY custid</span>
+<span class="ln">summary = query(ORDERS, group_by="custid", order_by=lambda r: r[0],</span>
+<span class="ln">                select=lambda g: (g["custid"], len(g["rows"]), sum(r["saleprice"] for r in g["rows"])))</span>
+<span class="ln">print("custid  건수   합계")</span>
+<span class="ln">for custid, n, total in summary:</span>
+<span class="ln">    print(f"{custid:6d} {n:5d} {total:6d}")</span>
+<span class="ln"> </span>
+<span class="ln"># 같은 질의에 WHERE saleprice &gt;= 8000 과 HAVING COUNT(*) &gt;= 3 을 각각 붙인다</span>
+<span class="ln">with_where = query(ORDERS, where=lambda r: r["saleprice"] &gt;= 8000, group_by="custid", order_by=lambda r: r[0],</span>
+<span class="ln">                   select=lambda g: (g["custid"], len(g["rows"])))</span>
+<span class="ln">with_having = query(ORDERS, group_by="custid", having=lambda g: len(g) &gt;= MIN_COUNT, order_by=lambda r: r[0],</span>
+<span class="ln">                    select=lambda g: (g["custid"], len(g["rows"])))</span>
+<span class="ln">print("WHERE saleprice&gt;=8000 뒤 그룹:", with_where)</span>
+<span class="ln">print(f"HAVING COUNT(*)&gt;={MIN_COUNT}         :", with_having)</span>
+<span class="ln"> </span>
+<span class="ln"># 조인은 행을 늘린다: Book 과 Orders 를 조인한 뒤 SUM(price) 를 구하면 두 번 팔린 책이 두 번 더해진다</span>
+<span class="ln">joined = [{**bk, **o} for bk in BOOK for o in ORDERS if bk["bookid"] == o["bookid"]]</span>
+<span class="ln">sum_joined = sum(r["price"] for r in joined)</span>
+<span class="ln">sum_sold_once = sum(bk["price"] for bk in BOOK if any(o["bookid"] == bk["bookid"] for o in ORDERS))</span>
+<span class="ln">print("조인 뒤 SUM(price):", sum_joined, " 팔린 책의 정가 합(IN 부속질의):", sum_sold_once)</span>
+<span class="ln"> </span>
+<span class="ln">assert len(bag) == 10 and len(set(bag)) == 6</span>
+<span class="ln">assert (sum((a + b).values()), len(a | b), len(a &amp; b), len(set(a) - set(b)), sum((a - b).values())) == (16, 9, 5, 3, 5)</span>
+<span class="ln">assert summary == [(1, 3, 39000), (2, 2, 15000), (3, 3, 31000), (4, 2, 33000)]</span>
+<span class="ln">assert with_where == [(1, 2), (2, 1), (3, 2), (4, 2)] and with_having == [(1, 3), (3, 3)]</span>
+<span class="ln">assert (sum_joined, sum_sold_once) == (128000, 102000)</span>
+<span class="ln">print("PASS 다중집합 10행·집합 6행, 그룹 4개, 조인 중복으로 합계가 26000 커진다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">SELECT publisher         : 10 행
+SELECT DISTINCT publisher: 6 행,  굿스포츠의 중복도 3
+UNION ALL 16 행 / UNION 9 행 / INTERSECT 5 행 / EXCEPT 3 행 / EXCEPT ALL 5 행
+custid  건수   합계
+     1     3  39000
+     2     2  15000
+     3     3  31000
+     4     2  33000
+WHERE saleprice&gt;=8000 뒤 그룹: [(1, 2), (2, 1), (3, 2), (4, 2)]
+HAVING COUNT(*)&gt;=3         : [(1, 3), (3, 3)]
+조인 뒤 SUM(price): 128000  팔린 책의 정가 합(IN 부속질의): 102000
+PASS 다중집합 10행·집합 6행, 그룹 4개, 조인 중복으로 합계가 26000 커진다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 3의 그룹 표를 손으로 만든다. <code>Orders</code> 10행을 <code>custid</code>별로 묶고 건수와 합계를 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 표를 대조하고, <code>query</code> 함수의 <code>if</code> 문 순서가 논리적 평가 순서와 같은지 확인한다. 같은 문장을 DB 마당의 SQLite 실습에서 실행해 보면 실제 DBMS의 결과와도 비교할 수 있다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>MIN_COUNT</code>를 2로 바꾸면 HAVING을 통과하는 그룹이 몇 개인지 예측하고 실행한다(해당 <code>assert</code>는 새 값으로 고친다).</li>
 <li><code>where=</code>와 <code>having=</code>을 함께 주어 "판매가 8000 이상인 주문만 세었을 때 2건 이상인 고객"을 구한다. 같은 조건 <code>saleprice &gt;= 8000</code>을 HAVING 쪽에 쓸 수 없는 이유를 적는다.</li>
 <li>정가 13000 이상인 도서에 대한 주문을 조인으로 구해 <code>COUNT(*)</code>와 <code>COUNT(DISTINCT bookid)</code>에 해당하는 값을 각각 계산한다. 고객별 <code>AVG(saleprice)</code>도 구해 소수 첫째 자리까지 기록한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1은 네 그룹이 모두 통과한다. 과제 2의 답은 고객 1, 3, 4다(각 2건). <code>saleprice</code>는 그룹 안에서 값이 여럿이므로 HAVING에서는 <code>MIN(saleprice) &gt;= 8000</code>처럼 집계로만 쓸 수 있고, 그렇게 쓰면 "모든 주문이 8000 이상인 고객"이라는 다른 질의가 된다. 과제 3에서 조인 결과는 7행이고 서로 다른 도서는 5권(2, 3, 7, 8, 10)이다. 고객별 평균은 13000.0, 7500.0, 10333.3, 16500.0이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 만든 그룹 표, 과제 1–3의 값, 과제 2의 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="조인·나눗셈과 관계 해석">← 3주차</a><a href="../week05/session2_lab.html" title="SQL의 의미 2: NULL, 3값 논리, 부속질의">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

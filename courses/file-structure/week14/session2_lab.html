@@ -1,45 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 외부 정렬의 비용과 병합 우선순위 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 외부 정렬의 비용과 병합 우선순위 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 외부 정렬의 비용과 병합 우선순위</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="외부 정렬: 초기 런과 다중 경로 병합">← 13주차</a><a href="../week15/session2_lab.html" title="장애와 로그, 선행 기록">15주차 →</a></nav>
+    </div>
+    <h1>외부 정렬의 비용과 병합 우선순위</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차 · 외부 정렬의 I/O 비용, 중복 키, 버퍼 크기, 병합 우선순위, 활용</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">66줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차 · 외부 정렬의 I/O 비용, 중복 키, 버퍼 크기, 병합 우선순위, 활용</span>
+<span class="ln">import heapq</span>
+<span class="ln">from math import ceil</span>
+<span class="ln"> </span>
+<span class="ln">N_PAGES = 100                       # 파일 크기 (페이지)</span>
+<span class="ln">BUFFERS = [3, 5, 11, 101]           # 비교할 버퍼 페이지 수</span>
+<span class="ln">RUNS = [[(1, "a"), (4, "b"), (7, "c")],         # (키, 원래 순서를 알려 주는 표시)</span>
+<span class="ln">        [(1, "d"), (4, "e"), (8, "f")],</span>
+<span class="ln">        [(2, "g"), (4, "h"), (9, "i")]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sort_cost(n, b):                # 단순 모델: 패스마다 n페이지를 읽고 n페이지를 쓴다</span>
+<span class="ln">    runs, merges = ceil(n / b), 0</span>
+<span class="ln">    while runs &gt; 1:</span>
+<span class="ln">        runs, merges = ceil(runs / (b - 1)), merges + 1</span>
+<span class="ln">    return ceil(n / b), merges, 2 * n * (1 + merges)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("버퍼  초기 런  병합 패스  총 I/O")</span>
+<span class="ln">for b in BUFFERS:</span>
+<span class="ln">    print(f"{b:4d} {sort_cost(N_PAGES, b)[0]:7d} {sort_cost(N_PAGES, b)[1]:9d} {sort_cost(N_PAGES, b)[2]:8d}")</span>
+<span class="ln">assert sort_cost(100, 11) == (10, 1, 400) and sort_cost(100, 3) == (34, 6, 1400)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">class Counted:                      # 키 비교 횟수를 세는 래퍼</span>
+<span class="ln">    count = 0</span>
+<span class="ln"> </span>
+<span class="ln">    def __init__(self, key, run):</span>
+<span class="ln">        self.key, self.run = key, run</span>
+<span class="ln"> </span>
+<span class="ln">    def __lt__(self, other):        # 키가 같으면 앞선 런이 먼저 -&gt; 원래 순서를 지킨다</span>
+<span class="ln">        Counted.count += 1</span>
+<span class="ln">        return (self.key, self.run) &lt; (other.key, other.run)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def merge_heap(runs):               # 우선순위 큐에 런마다 현재 후보 하나씩만 둔다</span>
+<span class="ln">    heap = [(Counted(run[0][0], r), r, 0) for r, run in enumerate(runs)]</span>
+<span class="ln">    heapq.heapify(heap)</span>
+<span class="ln">    out = []</span>
+<span class="ln">    while heap:</span>
+<span class="ln">        _, r, i = heapq.heappop(heap)</span>
+<span class="ln">        out.append(runs[r][i])</span>
+<span class="ln">        if i + 1 &lt; len(runs[r]):</span>
+<span class="ln">            heapq.heappush(heap, (Counted(runs[r][i + 1][0], r), r, i + 1))</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">merged = merge_heap(RUNS)</span>
+<span class="ln">print()</span>
+<span class="ln">print("병합 결과:", " ".join(f"{k}{tag}" for k, tag in merged))</span>
+<span class="ln">assert [tag for k, tag in merged if k == 4] == ["b", "e", "h"]      # 같은 키의 원래 순서 유지</span>
+<span class="ln">assert [k for k, _ in merged] == sorted(k for run in RUNS for k, _ in run)</span>
+<span class="ln"> </span>
+<span class="ln">print("런 수  항목 수  선형 탐색 비교(최대)  우선순위 큐 비교")</span>
+<span class="ln">for k in (2, 8, 32):</span>
+<span class="ln">    runs = [[(v, "") for v in range(r, 256, k)] for r in range(k)]   # 256개 키를 k개 런으로</span>
+<span class="ln">    Counted.count = 0</span>
+<span class="ln">    assert [key for key, _ in merge_heap(runs)] == list(range(256))</span>
+<span class="ln">    print(f"{k:4d} {256:8d} {256 * (k - 1):14d} {Counted.count:18d}")</span>
+<span class="ln"> </span>
+<span class="ln"># 활용: 정렬된 결과에서는 같은 키가 이웃하므로 한 번 훑어 중복을 없앤다</span>
+<span class="ln">keys = [k for k, _ in merged]</span>
+<span class="ln">distinct = [k for i, k in enumerate(keys) if i == 0 or keys[i - 1] != k]</span>
+<span class="ln">print("중복 제거:", keys, "-&gt;", distinct)</span>
+<span class="ln">assert distinct == [1, 2, 4, 7, 8, 9]</span>
+<span class="ln">print("PASS 버퍼 크기별 정렬 비용과 안정적인 우선순위 큐 병합")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">버퍼  초기 런  병합 패스  총 I/O
+   3      34         6     1400
+   5      20         3      800
+  11      10         1      400
+ 101       1         0      200
 
-<h2>따라 하기 · 30분</h2>
+병합 결과: 1a 1d 2g 4b 4e 4h 7c 8f 9i
+런 수  항목 수  선형 탐색 비교(최대)  우선순위 큐 비교
+   2      256            256                255
+   8      256           1792               1016
+  32      256           7936               1524
+중복 제거: [1, 1, 2, 4, 4, 4, 7, 8, 9] -&gt; [1, 2, 4, 7, 8, 9]
+PASS 버퍼 크기별 정렬 비용과 안정적인 우선순위 큐 병합</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>100페이지 파일을 버퍼 3, 5, 11, 101페이지로 정렬할 때의 초기 런 수, 병합 패스 수, 총 I/O를 먼저 계산한다. 세 런의 병합 결과를 손으로 구하며 키 4의 세 항목이 어떤 순서로 나오는지 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 비용 표, 병합 결과, 비교 횟수 표를 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>N_PAGES</code>를 1000으로 바꿔 비용 표를 기록한다(실패하는 <code>assert</code>는 새 값으로 고친다). 병합 패스가 1번이 되는 가장 작은 버퍼 크기를 <code>sort_cost</code>로 찾아본다.</li>
 <li><code>N_PAGES</code>를 되돌리고 <code>__lt__</code>의 비교를 <code>return self.key &lt; other.key</code>로 바꿔 병합 결과를 기록한다. 같은 키의 순서가 어떻게 되었는지 확인하고 이유를 적는다.</li>
 <li>키로 정렬된 두 리스트 <code>[1, 2, 4, 4, 7]</code>과 <code>[2, 4, 5, 7, 7]</code>에서 키가 같은 쌍을 모두 세는 함수를 작성한다. 두 리스트를 각각 앞에서부터 한 번씩만 읽도록 한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>1000페이지 파일: 버퍼 3이면 런 334개, 병합 9번, 20000 I/O. 버퍼 5는 200개, 4번, 10000 I/O. 버퍼 11은 91개, 2번, 6000 I/O. 버퍼 101은 10개, 1번, 4000 I/O. 병합이 1번이려면 <code>ceil(1000 / B) ≤ B − 1</code>이어야 하고 이를 만족하는 가장 작은 값은 B = 33이다(런 31개, 32방향 병합). 버퍼가 파일 크기의 제곱근 정도면 두 패스로 끝난다. 과제 2에서는 결과가 <code>1d 1a 2g 4e 4b 4h 7c 8f 9i</code>로 바뀌어 같은 키의 원래 순서가 깨진다. 키만 비교하면 같은 키 사이의 순서가 힙 안의 위치에 따라 정해지기 때문이다. 과제 3의 답은 5쌍이다. 키 2에서 1쌍, 키 4에서 2 × 1 = 2쌍, 키 7에서 1 × 2 = 2쌍이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>비용 표 두 개, 과제 2의 병합 결과와 설명, 과제 3의 함수를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="외부 정렬: 초기 런과 다중 경로 병합">← 13주차</a><a href="../week15/session2_lab.html" title="장애와 로그, 선행 기록">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

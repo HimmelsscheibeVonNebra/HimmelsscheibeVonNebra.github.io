@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 지도 제작과 웹 지도 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 지도 제작과 웹 지도 · GIS와 공간 데이터베이스</title>
+  <meta name="description" content="GIS와 공간 데이터베이스 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EGI%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">GIS와 공간 데이터베이스</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 지도 제작과 웹 지도</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 축척과 기호, 주제도와 분류, 타일과 벡터 타일 · <code>ST_TileEnvelope</code>, <code>ST_AsMVTGeom</code>, <code>ST_AsMVT</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="위치 — 광화문점, 줌 12 · 타일 계산 — 경위도 → 3857 → 번호 · 타일 — 12/3492/1586, 30 m/픽셀"><figcaption>웹 지도는 세계를 줌 단계마다 2의 거듭제곱 개의 정사각형 타일로 나누고, 화면에 보이는 타일만 가져와 그립니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>축척으로 지도 위의 길이와 실제 길이를 서로 바꾼다.</li>
-<li>단계구분도의 계급을 등간격과 분위수로 나누고 차이를 설명한다.</li>
-<li>경위도에서 타일 번호 z/x/y와 픽셀의 지상 거리를 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 축척, 기호, 단계구분도</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">GI</span><span>GIS와 공간 데이터베이스</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>지도 제작과 웹 지도</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>GIS와 공간 데이터</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>지오메트리 모델</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>좌표계와 투영</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>측정</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>공간 관계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>공간 인덱스</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공간 조인과 집계</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>지오메트리 가공</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>선과 네트워크</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>데이터 교환</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>래스터와 격자 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>지도 제작과 웹 지도</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>공간 분석</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>프로젝트: 신규 지점 입지 선정</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 복습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="래스터와 격자 분석">← 12주차</a><a href="../week14/session1_theory.html" title="공간 분석">14주차 →</a></nav>
+    </div>
+    <h1>지도 제작과 웹 지도</h1>
+    <div class="lead"><p><strong>범위</strong> — 축척과 기호, 주제도와 분류, 타일과 벡터 타일 · <code>ST_TileEnvelope</code>, <code>ST_AsMVTGeom</code>, <code>ST_AsMVT</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>축척으로 지도 위의 길이와 실제 길이를 서로 바꾼다.</li>
+        <li>단계구분도의 계급을 등간격과 분위수로 나누고 차이를 설명한다.</li>
+        <li>경위도에서 타일 번호 z/x/y와 픽셀의 지상 거리를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="위치 — 광화문점, 줌 12 → 타일 계산 — 경위도 → 3857 → 번호 → 타일 — 12/3492/1586, 30 m/픽셀" loading="lazy">
+      <figcaption>웹 지도는 세계를 줌 단계마다 2의 거듭제곱 개의 정사각형 타일로 나누고, 화면에 보이는 타일만 가져와 그립니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 지도 제작과 웹 지도" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-축척-기호-단계구분도">이론 1교시 · 축척, 기호, 단계구분도</h2>
 <p>축척 1:25,000은 지도 위의 1 cm가 실제 25,000 cm = 250 m라는 뜻이다. 분모가 작을수록 좁은 곳을 자세히 그린 대축척 지도다. 지도는 대상을 기호로 바꿔 그린다. 점은 모양과 크기, 선은 굵기와 무늬, 면은 색으로 속성을 나타낸다. 종류를 구별할 때는 색상을, 크고 작음을 나타낼 때는 밝기나 크기를 쓴다.</p>
 <p>단계구분도는 구역을 값에 따라 색의 단계로 칠한 주제도다. 두 가지를 정해야 한다. 첫째, 무엇을 칠할 것인가. 구역의 넓이가 제각각이면 개수 그대로가 아니라 넓이나 인구로 나눈 밀도·비율을 칠한다. 넓은 구역이 값이 크다는 이유만으로 진하게 보이는 것을 막기 위해서다. 둘째, 계급을 어떻게 나눌 것인가.</p>
 <ul>
@@ -31,7 +81,7 @@
        ntile(4) OVER (ORDER BY density)            AS quantile_class    -- 분위수
 FROM district_density;
 </code></pre>
-<h2>이론 2교시 · 타일과 벡터 타일</h2>
+<h2 id="이론-2교시-타일과-벡터-타일">이론 2교시 · 타일과 벡터 타일</h2>
 <p>웹 지도는 3주의 웹 메르카토르(3857) 평면을 쓴다. 위도 약 ±85.0511도에서 자른 세계는 한 변이 2πR ≈ 40075017 m인 정사각형이다. 줌 z에서는 이것을 가로세로 2^z개씩, 모두 4^z개의 타일로 나눈다. 타일 번호 x는 서쪽에서, y는 북쪽에서 0부터 센다. 경도 λ(도), 위도 φ일 때</p>
 <pre><code>x = ⌊(λ + 180) / 360 · 2^z⌋        y = ⌊(1 − asinh(tan φ) / π) / 2 · 2^z⌋
 </code></pre>
@@ -43,14 +93,33 @@ FROM (SELECT name, ST_AsMVTGeom(ST_Transform(geom, 3857), ST_TileEnvelope(12, 34
       WHERE ST_Transform(geom, 3857) &amp;&amp; ST_TileEnvelope(12, 3492, 1586)) t;
 </code></pre>
 <p><code>lab.py</code>의 구역 값 12개는 가상의 값이고, 위 SQL의 <code>district_density</code>도 설명을 위한 가상의 테이블이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>값 12개 (2, 3, 3, 4, 5, 6, 8, 9, 12, 15, 21, 40)을 4계급 등간격으로 나누면 경계는 11.5, 21, 30.5이고 계급별 개수는 8, 2, 1, 1이다. 분위수의 경계는 3.5, 7, 13.5이고 개수는 3, 3, 3, 3이다.</li>
 <li>광화문점 (126.9769, 37.5708)의 타일은 줌 0에서 0/0, 줌 8에서 218/99, 줌 12에서 3492/1586, 줌 16에서 55883/25377이다.</li>
 <li>줌 12의 타일은 4^12 = 16,777,216장이고 한 변은 3857에서 9783.9 m다. 한 픽셀은 38.219 m이고 광화문의 지상 거리로는 30.292 m다.</li>
 <li>축척 1:25,000에서 지도의 4 cm는 실제 1 km이고, 실제 500 m는 지도에서 2 cm다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-축척-기호-단계구분도">이론 1교시 · 축척, 기호, 단계구분도</a></li><li><a href="#이론-2교시-타일과-벡터-타일">이론 2교시 · 타일과 벡터 타일</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="래스터와 격자 분석">← 12주차</a><a href="../week14/session1_theory.html" title="공간 분석">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    GIS와 공간 데이터베이스 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

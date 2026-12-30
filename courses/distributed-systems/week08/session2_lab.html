@@ -1,48 +1,227 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8주차 실습 · 중간 복습: 고장에서 정족수까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · 중간 복습: 고장에서 정족수까지 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>8주차 실습 · 중간 복습: 고장에서 정족수까지</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="정족수와 CAP·PACELC">← 7주차</a><a href="../week09/session2_lab.html" title="합의 1: FLP, Paxos 개요, Raft 리더 선출">9주차 →</a></nav>
+    </div>
+    <h1>중간 복습: 고장에서 정족수까지</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차 · 중간 복습: 손으로 푼 답(ANSWERS)을 작은 모형으로 다시 계산해 채점한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">72줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 · 중간 복습: 손으로 푼 답(ANSWERS)을 작은 모형으로 다시 계산해 채점한다</span>
+<span class="ln">ANSWERS = {                       # 먼저 손으로 풀고 여기에 적는다. 지금 값은 모범 답이다</span>
+<span class="ln">    "1 램포트 시각": [1, 2, 1, 3, 4, 5],</span>
+<span class="ln">    "2 벡터 비교": ["앞", "동시", "뒤"],</span>
+<span class="ln">    "3 일관된 절단": [True, False],</span>
+<span class="ln">    "4 실행 횟수": (3, 1),</span>
+<span class="ln">    "5 정족수": (4, 3),</span>
+<span class="ln">    "6 불리 메시지": (5, 18),</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln"># 1) 두 프로세스의 사건 여섯 개: (프로세스, 종류, 메시지)</span>
+<span class="ln">EVENTS = [(0, "local", None), (0, "send", "m1"), (1, "local", None), (1, "recv", "m1"), (1, "send", "m2"), (0, "recv", "m2")]</span>
+<span class="ln">clock, carried, stamps = [0, 0], {}, []</span>
+<span class="ln">for p, kind, msg in EVENTS:</span>
+<span class="ln">    if kind == "recv":</span>
+<span class="ln">        clock[p] = max(clock[p], carried[msg])</span>
+<span class="ln">    clock[p] += 1</span>
+<span class="ln">    if kind == "send":</span>
+<span class="ln">        carried[msg] = clock[p]</span>
+<span class="ln">    stamps.append(clock[p])</span>
+<span class="ln"> </span>
+<span class="ln"># 2) 벡터 시계 쌍의 관계</span>
+<span class="ln">def relation(x, y):</span>
+<span class="ln">    le, ge = all(a &lt;= b for a, b in zip(x, y)), all(a &gt;= b for a, b in zip(x, y))</span>
+<span class="ln">    return "같음" if le and ge else "앞" if le else "뒤" if ge else "동시"</span>
+<span class="ln">PAIRS = [((2, 1, 0), (3, 1, 0)), ((2, 1, 0), (1, 2, 0)), ((2, 4, 1), (2, 3, 1))]</span>
+<span class="ln">relations = [relation(x, y) for x, y in PAIRS]</span>
+<span class="ln"> </span>
+<span class="ln"># 3) 절단(cut): 프로세스 i 가 기록한 시점의 벡터 시계가 cut[i]. 모든 i, j 에 대해 cut[i][i] &gt;= cut[j][i] 이면 일관됨</span>
+<span class="ln">def consistent(cut):</span>
+<span class="ln">    return all(cut[i][i] &gt;= cut[j][i] for i in range(len(cut)) for j in range(len(cut)))</span>
+<span class="ln">CUTS = [[(2, 0, 0), (2, 3, 0), (0, 0, 1)], [(1, 0, 0), (2, 3, 0), (0, 0, 1)]]</span>
+<span class="ln">cuts = [consistent(c) for c in CUTS]</span>
+<span class="ln"> </span>
+<span class="ln"># 4) 응답이 두 번 사라지고 세 번째에 도착한 호출: 멱등 키가 없을 때와 있을 때 서버가 실행한 횟수</span>
+<span class="ln">def executions(reply_losses, dedup):</span>
+<span class="ln">    done, seen = 0, set()</span>
+<span class="ln">    for _ in range(reply_losses + 1):</span>
+<span class="ln">        if not (dedup and "key" in seen):</span>
+<span class="ln">            done += 1</span>
+<span class="ln">            seen.add("key")</span>
+<span class="ln">    return done</span>
+<span class="ln">executed = (executions(2, False), executions(2, True))</span>
+<span class="ln"> </span>
+<span class="ln"># 5) N=7: 쓰기끼리도 겹치게 하는 가장 작은 W, 그 W 에서 쓰기가 견디는 고장 수</span>
+<span class="ln">N = 7</span>
+<span class="ln">w_min = min(w for w in range(1, N + 1) if 2 * w &gt; N)</span>
+<span class="ln">quorum = (w_min, N - w_min)</span>
+<span class="ln"> </span>
+<span class="ln"># 6) 불리: 노드 1~7 중 6, 7 이 고장, 3번이 시작. 새 리더와 메시지 총수</span>
+<span class="ln">nodes, crashed, starter = range(1, 8), {6, 7}, 3</span>
+<span class="ln">alive = [p for p in nodes if p not in crashed]</span>
+<span class="ln">runners = [p for p in alive if p &gt;= starter]             # 선거를 시작하게 되는 노드</span>
+<span class="ln">election = sum(len([q for q in nodes if q &gt; p]) for p in runners)</span>
+<span class="ln">ok = sum(len([q for q in runners if q &gt; p]) for p in runners)</span>
+<span class="ln">bully = (max(alive), election + ok + len(nodes) - 1)</span>
+<span class="ln"> </span>
+<span class="ln">truth = {"1 램포트 시각": stamps, "2 벡터 비교": relations, "3 일관된 절단": cuts,</span>
+<span class="ln">         "4 실행 횟수": executed, "5 정족수": quorum, "6 불리 메시지": bully}</span>
+<span class="ln">score = 0</span>
+<span class="ln">print("문제             낸 답                         계산한 답                     채점")</span>
+<span class="ln">for name, expected in truth.items():</span>
+<span class="ln">    right = ANSWERS[name] == expected</span>
+<span class="ln">    score += right</span>
+<span class="ln">    print(f"{name:&lt;12} {str(ANSWERS[name]):&lt;28} {str(expected):&lt;28} {'맞음' if right else '틀림'}")</span>
+<span class="ln">print(f"불리 메시지 내역: ELECTION {election}, OK {ok}, COORDINATOR {len(nodes) - 1}")</span>
+<span class="ln">print(f"점수 {score}/{len(truth)}")</span>
+<span class="ln"> </span>
+<span class="ln">assert stamps == [1, 2, 1, 3, 4, 5] and relations == ["앞", "동시", "뒤"] and cuts == [True, False]</span>
+<span class="ln">assert executed == (3, 1) and quorum == (4, 3) and bully == (5, 18)</span>
+<span class="ln">assert score == len(truth), "ANSWERS 에 틀린 답이 있다"</span>
+<span class="ln">print("PASS 복습 문제 6개의 답이 모형의 계산과 모두 일치한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">문제             낸 답                         계산한 답                     채점
+1 램포트 시각     [1, 2, 1, 3, 4, 5]           [1, 2, 1, 3, 4, 5]           맞음
+2 벡터 비교      ['앞', '동시', '뒤']             ['앞', '동시', '뒤']             맞음
+3 일관된 절단     [True, False]                [True, False]                맞음
+4 실행 횟수      (3, 1)                       (3, 1)                       맞음
+5 정족수        (4, 3)                       (4, 3)                       맞음
+6 불리 메시지     (5, 18)                      (5, 18)                      맞음
+불리 메시지 내역: ELECTION 9, OK 3, COORDINATOR 6
+점수 6/6
+PASS 복습 문제 6개의 답이 모형의 계산과 모두 일치한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>lab.py의 <code>ANSWERS</code> 를 보지 않고 판서 예제의 여섯 문제를 종이에 먼저 푼다. 위의 실행 버튼으로 lab.py를 돌리면 각 문제를 작은 모형으로 다시 계산해 <code>ANSWERS</code> 와 비교하고 "맞음/틀림"을 표로 보여 준다. 자기 답이 달랐던 문제는 해당 부분의 코드를 읽고 어느 단계에서 어긋났는지 찾는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>ANSWERS</code> 의 값을 하나 일부러 틀리게 바꾸어 실행해 채점표와 마지막 <code>assert</code> 가 어떻게 반응하는지 확인한 뒤 되돌린다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <p>문제의 입력을 바꾸고, 손으로 푼 답을 <code>ANSWERS</code> 에 적은 다음 실행해 채점한다. 입력만 바꾸고 답을 고치지 않으면 "틀림"이 나온다. (앞쪽의 값 고정 <code>assert</code> 두 줄은 원래 입력용이므로 지운다.)</p>
 <ol>
 <li>문제 6에서 <code>starter</code> 를 1로 바꾼다. 리더와 메시지 총수를 손으로 구한다.</li>
 <li>문제 5에서 <code>N</code> 을 9로 바꾼다. 가장 작은 W와 견디는 고장 수를 구한다.</li>
 <li>문제 3에 세 번째 절단 P0 (2,0,0), P1 (1,3,0), P2 (1,2,2)를 추가하고 일관된지 판정한다. 이어서 6주차의 검사기를 참고해 일곱 번째 문제(작은 기록의 선형화 가능성 판정)를 직접 만들어 넣는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 6문제 모두 맞음이고 불리 메시지 내역은 ELECTION 9, OK 3, COORDINATOR 6이다. 과제 1에서 1번이 시작하면 살아 있는 1~5번이 모두 선거를 시작한다. ELECTION은 6 + 5 + 4 + 3 + 2 = 20, OK는 다섯 노드 가운데 두 노드를 고르는 10, COORDINATOR는 6이므로 답은 (5, 36)이다. 과제 2는 2W &gt; 9인 가장 작은 W가 5이고 견디는 고장은 4대이므로 (5, 4)다. 과제 3의 세 번째 절단은 일관된다. P0의 사건은 P0이 2개, 남들이 1개까지 알고, P1의 사건은 P1이 3개, P2가 2개까지 알고, P2의 사건은 P2만 안다. 누구도 당사자보다 많이 알지 않는다.</p>
 <p>채점기가 하는 일은 6문제 모두 "정의를 그대로 코드로 옮긴 것"이다. 답이 틀렸다면 계산 실수보다 정의를 잘못 기억한 경우가 많으니 해당 주차의 이론 교안으로 돌아간다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>여섯 문제의 손 풀이, 과제 1~3에서 바꾼 입력과 <code>ANSWERS</code>, 채점 결과, 직접 만든 일곱 번째 문제를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="정족수와 CAP·PACELC">← 7주차</a><a href="../week09/session2_lab.html" title="합의 1: FLP, Paxos 개요, Raft 리더 선출">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

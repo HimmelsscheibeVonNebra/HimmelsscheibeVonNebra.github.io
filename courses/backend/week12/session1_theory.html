@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · 비동기와 백그라운드 작업 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 비동기와 백그라운드 작업 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · 비동기와 백그라운드 작업</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 주교재 7장 7.1 (Lifespan), 7.3 (백그라운드 태스크). 부교재 4장. 『아키텍처 패턴』 8장</p>
-<p>이번 주에 푸는 문제: 오래 걸리는 일 때문에 다른 사용자까지 기다리게 하지 않으려면 어떻게 해야 하는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 10개 — 결제 대기 2초씩 · 이벤트 루프 — 기다리는 동안 다른 요청 · 총 시간 — 20초 → 2초"><figcaption>기다리는 시간에 다른 요청을 처리하면 전체 시간이 줄고, 오래 걸리는 일은 큐에 맡겨 응답 뒤에 처리합니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>요청 처리 시간 가운데 "기다리는 시간"을 구분하고, 이벤트 루프가 그 시간을 활용하는 방식을 설명한다.</li>
-<li><code>async def</code> 안에서 막는 호출을 쓰면 생기는 문제를 총 처리 시간으로 보인다.</li>
-<li>응답 뒤에 처리할 일을 백그라운드 작업이나 큐와 워커로 넘기고, 실패한 작업의 재시도를 설계한다.</li>
-</ul>
-<h2>이론 1교시 · 동기와 비동기, async/await</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="성능: 인덱스, 페이지네이션, 캐시">← 11주차</a><a href="../week13/session1_theory.html" title="보안">13주차 →</a></nav>
+    </div>
+    <h1>비동기와 백그라운드 작업</h1>
+    <div class="lead"><p><strong>범위</strong> — 주교재 7장 7.1 (Lifespan), 7.3 (백그라운드 태스크). 부교재 4장. 『아키텍처 패턴』 8장</p><p>이번 주에 푸는 문제: 오래 걸리는 일 때문에 다른 사용자까지 기다리게 하지 않으려면 어떻게 해야 하는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>요청 처리 시간 가운데 "기다리는 시간"을 구분하고, 이벤트 루프가 그 시간을 활용하는 방식을 설명한다.</li>
+        <li><code>async def</code> 안에서 막는 호출을 쓰면 생기는 문제를 총 처리 시간으로 보인다.</li>
+        <li>응답 뒤에 처리할 일을 백그라운드 작업이나 큐와 워커로 넘기고, 실패한 작업의 재시도를 설계한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 10개 — 결제 대기 2초씩 → 이벤트 루프 — 기다리는 동안 다른 요청 → 총 시간 — 20초 → 2초" loading="lazy">
+      <figcaption>기다리는 시간에 다른 요청을 처리하면 전체 시간이 줄고, 오래 걸리는 일은 큐에 맡겨 응답 뒤에 처리합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 비동기와 백그라운드 작업" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-동기와-비동기-asyncawait">이론 1교시 · 동기와 비동기, async/await</h2>
 <p>서버가 요청 하나에 쓰는 시간의 대부분은 계산이 아니라 기다림이다. DB의 응답, 외부 결제 서버의 응답, 메일 서버의 응답을 기다린다. 한 번에 하나씩만 처리하는 서버는 2초짜리 외부 호출이 있는 요청 10개에 20초가 걸린다. 그 20초 동안 CPU는 거의 놀고 있다.</p>
 <p>비동기 방식에서는 이벤트 루프 하나가 여러 작업을 번갈아 진행한다. 작업이 <code>await</code> 에서 기다리기 시작하면 루프는 그 작업을 세워 두고 다른 작업을 진행하다가, 기다리던 일이 끝나면 이어서 실행한다. 10개가 같은 2초를 겹쳐서 기다리므로 전체가 약 2초에 끝난다.</p>
 <pre><code class="language-python">import asyncio
@@ -31,7 +80,7 @@ async def pay():
     return {&quot;status&quot;: &quot;paid&quot;}
 </code></pre>
 <p>주의할 점은 루프가 하나라는 것이다. <code>async def</code> 안에서 <code>time.sleep(2)</code> 나 동기 방식 DB 드라이버처럼 <strong>막는 호출</strong>을 쓰면 그 2초 동안 루프 전체가 멈춰 다른 모든 요청이 기다린다. <code>await</code> 할 수 있는 비동기 라이브러리를 쓸 때에만 <code>async def</code> 가 이득이다. FastAPI는 <code>def</code> 로 선언한 경로 함수를 별도의 스레드 풀에서 실행하므로, 동기 라이브러리를 쓰는 함수는 <code>def</code> 로 두는 편이 안전하다. 계산이 오래 걸리는 일(CPU를 계속 쓰는 일)은 비동기로 바꿔도 빨라지지 않는다.</p>
-<h2>이론 2교시 · 백그라운드 작업, 메시지 큐와 워커</h2>
+<h2 id="이론-2교시-백그라운드-작업-메시지-큐와-워커">이론 2교시 · 백그라운드 작업, 메시지 큐와 워커</h2>
 <p>예매 확인 메일은 예매의 성공 여부와 상관이 없고, 메일 서버가 느리다고 예매 응답까지 느려질 이유가 없다. 응답을 먼저 보내고 나머지를 뒤에 처리한다. FastAPI의 <code>BackgroundTasks</code> 는 등록한 함수를 응답을 보낸 뒤에 실행한다.</p>
 <pre><code class="language-python">from fastapi import BackgroundTasks
 
@@ -51,14 +100,33 @@ while True:                                                               # 워�
 </code></pre>
 <p>작업은 실패할 수 있으므로 워커는 재시도 규칙을 가진다. 곧바로 다시 하면 장애가 난 상대를 더 몰아붙이므로 간격을 1초, 2초, 4초로 늘리고(지수 백오프), 정해진 횟수를 넘으면 포기하고 따로 보관해 사람이 확인한다. 같은 작업이 두 번 실행될 수 있으므로 작업은 멱등하게 만든다(10주차). 서버가 시작할 때 연결을 만들고 끝날 때 닫는 일은 <code>FastAPI(lifespan=...)</code> 에 넘기는 수명 주기 함수에 둔다.</p>
 <p>lab.py는 <code>asyncio</code> 를 쓰지 않고 이벤트 루프를 제너레이터와 가짜 시계로 만든 모형이다. 작업이 <code>yield ("await", 2)</code> 를 하면 루프는 깨어날 시각만 적어 두고 다른 작업으로 넘어가고, <code>("block", 2)</code> 를 하면 시계를 2초 보내 모두를 기다리게 한다. 워커도 같은 가짜 시계 위에서 정해진 실패 횟수대로 움직이므로 결과가 매번 같다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>2초짜리 결제 호출이 있는 요청 10개를 한 번에 하나씩 처리하면 20초, 이벤트 루프에서 <code>await</code> 로 기다리면 10개가 모두 시각 2에 끝나 2초다.</li>
 <li>같은 루프에서 10개가 모두 막는 호출을 쓰면 다시 20초다. 막는 호출 1개가 먼저 실행되고 나머지 9개가 <code>await</code> 를 쓰면 4초다. 9개가 시각 2에야 시작해 4에 끝나기 때문이다.</li>
 <li>예매 3건의 응답 201을 먼저 보낸 뒤 워커가 메일 3통을 처리한다(한 번 보내는 데 1초). <code>mail-1</code> 은 시각 1에 성공한다. <code>mail-2</code> 는 시각 2와 4에 실패하고 1초, 2초를 기다린 뒤 세 번째 시도인 시각 7에 성공한다.</li>
 <li><code>mail-3</code> 은 시각 3, 5, 8, 13에 네 번 실패한다. 재시도 간격은 1, 2, 4초이고 네 번째 실패에서 포기해 실패 보관함으로 간다. 로그는 모두 8줄이다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-동기와-비동기-asyncawait">이론 1교시 · 동기와 비동기, async/await</a></li><li><a href="#이론-2교시-백그라운드-작업-메시지-큐와-워커">이론 2교시 · 백그라운드 작업, 메시지 큐와 워커</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="성능: 인덱스, 페이지네이션, 캐시">← 11주차</a><a href="../week13/session1_theory.html" title="보안">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

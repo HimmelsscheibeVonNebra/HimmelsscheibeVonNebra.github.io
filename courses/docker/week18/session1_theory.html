@@ -1,29 +1,81 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>18주차 · Docker 밖에서 본 Docker와 종합 과제 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18주차 · Docker 밖에서 본 Docker와 종합 과제 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>18주차 · Docker 밖에서 본 Docker와 종합 과제</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 16장 · <code>containerd/plugins/cri/cri.go</code>, <code>containerd/internal/cri/server/</code>(<code>sandbox_run.go</code>, <code>container_create.go</code>, <code>container_start.go</code>), <code>moby/vendor/github.com/opencontainers/runtime-spec/specs-go/config.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="진입 — docker run, kubelet · 합류 — containerd tasks 서비스 · 공유 — shim과 runc"><figcaption>Docker와 Kubernetes는 진입점이 달라도 같은 task 서비스에서 만나 같은 런타임을 씁니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>OCI의 세 표준(image, runtime, distribution)을 지금까지 읽은 코드의 경계와 짝짓는다.</li>
-<li>kubelet이 CRI로 containerd를 호출해 13~15주차의 경로에 합류하는 지점을 짚는다.</li>
-<li>파드와 컨테이너의 차이, Docker의 설계 선택과 대안을 비교한다.</li>
-</ul>
-<h2>이론 1교시 · 무엇이 표준인가</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html" aria-current="page"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">18주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session1_theory.html" title="빌드: Dockerfile에서 LLB까지">← 17주차</a></nav>
+    </div>
+    <h1>Docker 밖에서 본 Docker와 종합 과제</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 16장 · <code>containerd/plugins/cri/cri.go</code>, <code>containerd/internal/cri/server/</code>(<code>sandbox_run.go</code>, <code>container_create.go</code>, <code>container_start.go</code>), <code>moby/vendor/github.com/opencontainers/runtime-spec/specs-go/config.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>OCI의 세 표준(image, runtime, distribution)을 지금까지 읽은 코드의 경계와 짝짓는다.</li>
+        <li>kubelet이 CRI로 containerd를 호출해 13~15주차의 경로에 합류하는 지점을 짚는다.</li>
+        <li>파드와 컨테이너의 차이, Docker의 설계 선택과 대안을 비교한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="진입 — docker run, kubelet → 합류 — containerd tasks 서비스 → 공유 — shim과 runc" loading="lazy">
+      <figcaption>Docker와 Kubernetes는 진입점이 달라도 같은 task 서비스에서 만나 같은 런타임을 씁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: Docker 밖에서 본 Docker와 종합 과제" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-무엇이-표준인가">이론 1교시 · 무엇이 표준인가</h2>
 <p>지금까지 읽은 것 가운데 Docker 고유가 아닌 경계가 셋 있다. 7주차의 manifest, config, layer 구조는 OCI image-spec이고, 레지스트리와 주고받는 HTTP 규약은 distribution-spec이며, 9주차의 <code>config.json</code>과 14주차의 runc 동작(create, start, 상태)은 runtime-spec이다. Docker로 빌드한 이미지가 Docker 없는 환경에서 실행되는 것은 이미지가 image-spec을 따르고, 받는 쪽이 distribution-spec으로 내려받아 runtime-spec을 구현한 런타임에 넘기기 때문이다.</p>
 <p>Kubernetes의 kubelet은 CRI라는 gRPC 인터페이스로 컨테이너 런타임을 부른다. containerd에서는 CRI가 플러그인이다(<code>containerd/plugins/cri/cri.go</code>). <code>criService.RunPodSandbox()</code>가 파드 샌드박스와 네트워크를 준비하고, <code>criService.CreateContainer()</code>와 <code>criService.StartContainer()</code>가 컨테이너를 만들고 시작하면서 13주차의 task 서비스로 합류한다. 그 아래의 shim과 runc는 Docker의 경로와 같은 코드다. containerd의 메타데이터 namespace만 <code>moby</code>가 아니라 <code>k8s.io</code>다.</p>
 <p>예전에는 kubelet → dockershim → dockerd → containerd → shim → runc였다. Kubernetes 1.24에서 dockershim이 빠지면서 kubelet은 containerd를 직접 부른다. Docker Engine을 계속 런타임으로 쓰려면 cri-dockerd 어댑터가 필요하다.</p>
-<h2>이론 2교시 · 파드, 그리고 같은 문제의 다른 해법</h2>
+<h2 id="이론-2교시-파드-그리고-같은-문제의-다른-해법">이론 2교시 · 파드, 그리고 같은 문제의 다른 해법</h2>
 <p>파드는 네트워크 namespace를 공유하는 컨테이너 묶음이다. 샌드박스(pause 컨테이너)가 namespace를 붙들고 있고, 파드의 컨테이너들은 9주차의 <code>--network container:&lt;id&gt;</code>와 같은 방식으로, 스펙의 <code>linux.namespaces</code>에 경로를 넣어 그 namespace에 들어간다. 그래서 한 파드의 컨테이너들은 주소 하나와 포트 공간 하나를 나눠 쓰고 <code>localhost</code>로 서로에게 닿는다. 같은 일을 하는 코드를 나란히 놓고 읽으면 좋다. dockerd의 <code>createSpec()</code>과 CRI의 스펙 생성(<code>container_create_linux.go</code>), libnetwork와 CNI 플러그인 호출, dockerd의 로그 드라이버와 CRI의 로그 파일(<code>containerd/internal/cri/io/</code>)이 짝이다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -68,14 +120,33 @@
 </tbody>
 </table></div>
 <p>상주 데몬은 상태와 이벤트를 한곳에서 관리하고 API 하나로 모든 것을 제공하지만, 데몬이 단일 장애점이 되고 높은 권한의 프로세스가 항상 떠 있다는 부담이 있다. 종합 과제는 1주차의 구조도와 2주차의 시퀀스 다이어그램을 다시 그리고, 화살표마다 함수 이름을 적는 것이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>docker run</code>의 경로와 kubelet(CRI)의 경로는 모형에서 각각 5단계이고, 끝의 3단계(containerd tasks 서비스, shim, runc)를 공유한다. 합류 지점은 tasks 서비스다.</li>
 <li>dockershim 경로는 6단계다. CRI 경로와 비교하면 dockershim과 dockerd가 빠지고 CRI 플러그인이 들어와 한 단계 짧다.</li>
 <li>Docker 컨테이너 둘은 주소가 <code>172.17.0.2</code>, <code>172.17.0.3</code>으로 달라 둘 다 80번에서 들을 수 있다.</li>
 <li>한 파드의 두 컨테이너는 network 항목의 <code>path</code>가 같다. 주소 <code>10.244.0.5</code> 하나를 나눠 쓰므로 두 번째 80번 사용은 실패하고, 9090번을 쓰면 <code>{80: 'web', 9090: 'sidecar'}</code>가 된다.</li>
 </ol>
-<p><a href="../week17/session1_theory.html">← 17주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-무엇이-표준인가">이론 1교시 · 무엇이 표준인가</a></li><li><a href="#이론-2교시-파드-그리고-같은-문제의-다른-해법">이론 2교시 · 파드, 그리고 같은 문제의 다른 해법</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session1_theory.html" title="빌드: Dockerfile에서 LLB까지">← 17주차</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

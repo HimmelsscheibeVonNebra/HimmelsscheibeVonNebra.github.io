@@ -1,41 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 · 코드는 역사다: 테스트 전략과 커밋 읽기 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 코드는 역사다: 테스트 전략과 커밋 읽기 · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>14주차 · 코드는 역사다: 테스트 전략과 커밋 읽기</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>test/select1.test</code>, <code>doc/testrunner.md</code>, 공식 문서 <code>testing.html</code>(수업 자료), <code>src/sqliteInt.h</code>의 <code>ALWAYS()</code>·<code>NEVER()</code>·<code>testcase()</code>, <code>src/btree.c</code>의 프리리스트 처리(<code>allocateBtreePage</code>, <code>freePage2</code>), <code>src/vacuum.c</code>의 <code>sqlite3RunVacuum</code>, Git 이력</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="무작위 연산 — 할당·해제 300회 · 불변식 — 전체 = 사용 + 프리 · 결과 — 위반 0건, VACUUM 56→53쪽"><figcaption>연산을 무작위로 섞어 돌리면서 매번 불변식을 검사하면 손으로 고른 예가 놓치는 결함이 드러납니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>SQLite의 테스트 하네스와 이상 상황 테스트(메모리 부족, 입출력 오류, 크래시)의 목적을 설명한다.</li>
-<li>프리리스트와 VACUUM의 페이지 회계를 불변식으로 적고 검사한다.</li>
-<li>릴리스 노트에서 커밋과 테스트까지 변경 하나를 역추적하는 절차를 적용한다.</li>
-</ul>
-<h2>이론 1교시 · 테스트가 사양서다</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="확장: 가상 테이블, FTS5, JSON">← 13주차</a><a href="../week15/session1_theory.html" title="종합: 세 번의 변경, 그리고 다른 코드베이스">15주차 →</a></nav>
+    </div>
+    <h1>코드는 역사다: 테스트 전략과 커밋 읽기</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>test/select1.test</code>, <code>doc/testrunner.md</code>, 공식 문서 <code>testing.html</code>(수업 자료), <code>src/sqliteInt.h</code>의 <code>ALWAYS()</code>·<code>NEVER()</code>·<code>testcase()</code>, <code>src/btree.c</code>의 프리리스트 처리(<code>allocateBtreePage</code>, <code>freePage2</code>), <code>src/vacuum.c</code>의 <code>sqlite3RunVacuum</code>, Git 이력</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>SQLite의 테스트 하네스와 이상 상황 테스트(메모리 부족, 입출력 오류, 크래시)의 목적을 설명한다.</li>
+        <li>프리리스트와 VACUUM의 페이지 회계를 불변식으로 적고 검사한다.</li>
+        <li>릴리스 노트에서 커밋과 테스트까지 변경 하나를 역추적하는 절차를 적용한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="무작위 연산 — 할당·해제 300회 → 불변식 — 전체 = 사용 + 프리 → 결과 — 위반 0건, VACUUM 56→53쪽" loading="lazy">
+      <figcaption>연산을 무작위로 섞어 돌리면서 매번 불변식을 검사하면 손으로 고른 예가 놓치는 결함이 드러납니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 코드는 역사다: 테스트 전략과 커밋 읽기" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-테스트가-사양서다">이론 1교시 · 테스트가 사양서다</h2>
 <p>코드 한 줄이 왜 그렇게 생겼는지는 코드만 봐서는 알기 어렵다. 답은 테스트와 커밋 기록에 있다. SQLite는 테스트 코드가 본체보다 훨씬 많은 프로젝트다. 공식 문서 <code>testing.html</code>이 설명하는 하네스는 셋이다. 소스 트리의 <code>test/</code>에 있는 Tcl 테스트, 별도로 관리되는 TH3, 그리고 다른 데이터베이스 엔진과 결과를 비교하는 SQL Logic Test다. 여기에 퍼징이 더해진다. 수업 자료의 실측값으로 <code>test/</code>의 <code>.test</code> 파일은 1,199개다.</p>
 <p>Tcl 테스트 파일은 읽기 쉽다. <code>test/select1.test</code>에는 <code>do_test 이름 {스크립트} {기대 결과}</code>와 <code>do_execsql_test</code> 꼴의 문장이 이어진다. 이름과 실행할 SQL, 기대 결과가 한 묶음이므로 "이 입력에는 이 결과"라는 사양서로 읽을 수 있다. 어떤 동작이 의도인지 헷갈리면 그 동작을 고정한 테스트를 찾는다.</p>
 <p>정상 경로만으로는 부족하다. 메모리 할당이 n번째에서 실패하도록 만들고 n을 바꿔 가며 반복하는 테스트, VFS를 바꿔 끼워 입출력 오류나 전원 끊김을 흉내 내는 테스트가 있다. 12주의 함수 포인터 표가 이런 테스트를 가능하게 한다. 11주의 "크래시 시점별 결과표"를 기계가 모든 시점에 대해 확인하는 셈이다.</p>
 <p>코드 안에도 장치가 있다. <code>assert()</code>는 디버그 빌드에서 불변식을 확인한다. <code>ALWAYS(X)</code>와 <code>NEVER(X)</code>는 "항상 참/거짓이어야 하지만 방어적으로 검사는 남겨 두는" 조건을 표시한다. <code>testcase(X)</code>는 X가 참인 경우가 테스트에서 실제로 일어났는지 커버리지 측정에서 확인하려는 표시다. 2주에 <code>sqliteInt.h</code>에서 본 매크로들이다.</p>
-<h2>이론 2교시 · 불변식의 예: 프리리스트와 VACUUM, 그리고 역추적</h2>
+<h2 id="이론-2교시-불변식의-예-프리리스트와-vacuum-그리고-역추적">이론 2교시 · 불변식의 예: 프리리스트와 VACUUM, 그리고 역추적</h2>
 <p>좋은 테스트는 <strong>불변식</strong>을 검사한다. 10주에 미뤄 둔 프리리스트가 좋은 예다. 행을 지워 페이지가 비면 파일이 줄어들지 않고 그 페이지가 프리리스트에 들어간다. <code>btreeInt.h</code> 주석에 따르면 프리리스트는 <strong>트렁크</strong> 페이지의 연결 리스트이고, 트렁크는 다음 트렁크 번호(4바이트), 리프 수(4바이트), 리프 페이지 번호들을 담는다. 파일 헤더의 오프셋 32가 첫 트렁크, 36이 프리 페이지의 총수다. <code>freePage2</code>는 첫 트렁크에 자리가 있으면 풀린 페이지를 리프로 걸고, 없으면 그 페이지를 새 첫 트렁크로 만든다. <code>allocateBtreePage</code>는 프리리스트가 비어 있지 않으면 거기서 꺼내 쓰고, 비었을 때만 파일을 늘린다. 리프가 없는 트렁크는 자신이 재사용된다.</p>
 <p>여기서 나오는 불변식은 "1번부터 마지막까지 모든 페이지는 쓰는 중이거나 프리리스트에 있고, 두 번 나오지 않는다"이다. <code>PRAGMA integrity_check</code>가 확인하는 것 가운데 하나다. <code>VACUUM</code>(<code>sqlite3RunVacuum</code>)은 쓰는 내용만 새 데이터베이스에 옮겨 담아 프리리스트를 비우고 파일을 줄인다.</p>
 <p>변경의 이유를 찾는 역추적은 다섯 걸음이다. 릴리스 노트에서 수정 항목을 고르고, 재현 SQL을 만들고, 그 수정을 담은 커밋의 메시지를 읽고, diff를 읽고, 같은 커밋에 함께 들어온 테스트를 읽는다. 도구는 <code>git log -S '함수이름'</code>(그 문자열이 추가되거나 지워진 커밋 찾기)과 <code>git blame</code>(이 줄이 언제 왜 들어왔는지)이다. 원본 저장소는 Fossil이고 GitHub 저장소는 그 미러다. 변경 5호는 버그 수정 하나의 전후 바이너리를 같은 재현 SQL로 비교한다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>트렁크 하나에 리프 3개까지인 모형에서 7쪽짜리 DB의 3, 5, 2, 6, 4번을 차례로 풀면 3번이 트렁크가 되어 5, 2, 6을 리프로 가지고, 4번은 자리가 없어 새 첫 트렁크가 된다. 헤더는 (7쪽, 첫 트렁크 4, 프리 5)다.</li>
 <li>이어서 여섯 번 할당하면 4, 5, 2, 6, 3, 8번 순서로 나온다. 프리리스트 다섯 쪽을 다 쓴 뒤에야 파일이 8쪽으로 늘어난다.</li>
 <li>무작위 연산 300회(시드 2026) 뒤 헤더는 (56쪽, 첫 트렁크 20, 프리 3)이고 쓰는 페이지는 53쪽이다. 56 = 53 + 3이 매 연산 뒤에 성립한다. <code>VACUUM</code> 뒤에는 (53, 0, 0)이다.</li>
 <li>쓰는 페이지가 {1, 2, 3}, 프리리스트가 트렁크 4와 리프 3, 전체 5쪽인 결함 DB를 검사하면 "Page 3: 참조 2회"와 "Page 5: 참조 0회"가 나온다.</li>
 </ol>
-<p><a href="../week13/session1_theory.html">← 13주차</a> · <a href="../">강의계획서</a> · <a href="../week15/session1_theory.html">15주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-테스트가-사양서다">이론 1교시 · 테스트가 사양서다</a></li><li><a href="#이론-2교시-불변식의-예-프리리스트와-vacuum-그리고-역추적">이론 2교시 · 불변식의 예: 프리리스트와 VACUUM, 그리고 역추적</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="확장: 가상 테이블, FTS5, JSON">← 13주차</a><a href="../week15/session1_theory.html" title="종합: 세 번의 변경, 그리고 다른 코드베이스">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

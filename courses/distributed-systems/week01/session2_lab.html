@@ -1,47 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 실습 · 분산 시스템이란: 부분 고장과 고장 모형 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 분산 시스템이란: 부분 고장과 고장 모형 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>1주차 실습 · 분산 시스템이란: 부분 고장과 고장 모형</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="통신과 RPC: 재시도와 멱등성">2주차 →</a></nav>
+    </div>
+    <h1>분산 시스템이란: 부분 고장과 고장 모형</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차 · 부분 고장: 노드가 많을수록 &quot;어딘가는 고장&quot;, 그리고 타임아웃만으로는 서버 상태를 알 수 없다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">57줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · 부분 고장: 노드가 많을수록 "어딘가는 고장", 그리고 타임아웃만으로는 서버 상태를 알 수 없다</span>
+<span class="ln">from fractions import Fraction</span>
+<span class="ln">from random import Random</span>
+<span class="ln"> </span>
+<span class="ln">P_NODE = Fraction(1, 1000)      # 노드 하나가 하루 안에 고장 날 확률 (가정한 값)</span>
+<span class="ln">P_LOSS = Fraction(1, 10)        # 메시지 하나가 사라질 확률 (요청·응답 각각, 가정한 값)</span>
+<span class="ln">TRIALS, SEED = 2000, 7</span>
+<span class="ln"> </span>
+<span class="ln"># 1) 노드 n대 중 적어도 하나가 고장 날 확률 = 1 - (1-p)^n</span>
+<span class="ln">print("노드 수   적어도 하나 고장")</span>
+<span class="ln">some_down = {}</span>
+<span class="ln">for n in (1, 10, 100, 1000):</span>
+<span class="ln">    some_down[n] = 1 - (1 - P_NODE) ** n</span>
+<span class="ln">    print(f"{n:&gt;6}   {float(some_down[n]):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln"># 2) 요청 한 번의 네 가지 경과. 클라이언트가 보는 것은 "응답" 또는 "타임아웃" 둘뿐이다</span>
+<span class="ln">def one_call(lost_request, server_crash, lost_reply):</span>
+<span class="ln">    if lost_request:</span>
+<span class="ln">        return "타임아웃", "실행 안 됨 (요청 손실)"</span>
+<span class="ln">    if server_crash:</span>
+<span class="ln">        return "타임아웃", "실행 안 됨 (실행 전 서버 고장)"</span>
+<span class="ln">    if lost_reply:</span>
+<span class="ln">        return "타임아웃", "실행됨 (응답 손실)"</span>
+<span class="ln">    return "응답", "실행됨"</span>
+<span class="ln"> </span>
+<span class="ln">exact = {"응답": Fraction(0), "타임아웃·실행됨": Fraction(0), "타임아웃·실행 안 됨": Fraction(0)}</span>
+<span class="ln">for lost_request in (False, True):</span>
+<span class="ln">    for lost_reply in (False, True):</span>
+<span class="ln">        p = (P_LOSS if lost_request else 1 - P_LOSS) * (P_LOSS if lost_reply else 1 - P_LOSS)</span>
+<span class="ln">        seen, truth = one_call(lost_request, False, lost_reply)</span>
+<span class="ln">        key = seen if seen == "응답" else "타임아웃·" + truth.split(" (")[0]</span>
+<span class="ln">        exact[key] += p</span>
+<span class="ln">print("\n경과 (정확한 확률, 서버 고장은 없다고 둠)")</span>
+<span class="ln">for key, p in exact.items():</span>
+<span class="ln">    print(f"  {key:&lt;14} {p} = {float(p):.2f}")</span>
+<span class="ln">timeout = exact["타임아웃·실행됨"] + exact["타임아웃·실행 안 됨"]</span>
+<span class="ln">executed_given_timeout = exact["타임아웃·실행됨"] / timeout</span>
+<span class="ln">print(f"타임아웃을 본 클라이언트에게: 실제로는 실행됐을 확률 {executed_given_timeout} = {float(executed_given_timeout):.3f}")</span>
+<span class="ln"> </span>
+<span class="ln"># 3) 같은 모형을 난수로 돌려 본다 (시드를 고정했으므로 매번 같은 결과)</span>
+<span class="ln">rng = Random(SEED)</span>
+<span class="ln">count = {}</span>
+<span class="ln">for _ in range(TRIALS):</span>
+<span class="ln">    result = one_call(rng.random() &lt; P_LOSS, False, rng.random() &lt; P_LOSS)</span>
+<span class="ln">    count[result] = count.get(result, 0) + 1</span>
+<span class="ln">print(f"\n모의 실행 {TRIALS}회 (시드 {SEED})")</span>
+<span class="ln">for (seen, truth), c in sorted(count.items()):</span>
+<span class="ln">    print(f"  클라이언트: {seen:&lt;5} 서버: {truth:&lt;16} {c:&gt;5}회")</span>
+<span class="ln">timeouts = sum(c for (seen, _), c in count.items() if seen == "타임아웃")</span>
+<span class="ln">hidden = count[("타임아웃", "실행됨 (응답 손실)")]</span>
+<span class="ln">print(f"  타임아웃 {timeouts}회 가운데 {hidden}회는 서버에서 이미 실행됐다 ({hidden / timeouts:.3f})")</span>
+<span class="ln"> </span>
+<span class="ln">assert some_down[1] == P_NODE and float(some_down[1000]) &gt; 0.63</span>
+<span class="ln">assert exact["응답"] == Fraction(81, 100) and executed_given_timeout == Fraction(9, 19)</span>
+<span class="ln">assert sum(exact.values()) == 1 and sum(count.values()) == TRIALS</span>
+<span class="ln">assert abs(hidden / timeouts - float(executed_given_timeout)) &lt; 0.08</span>
+<span class="ln">print("PASS 노드 1000대면 하루에 적어도 하나가 고장 날 확률이 0.63을 넘고, 타임아웃의 9/19는 이미 실행된 요청이다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">노드 수   적어도 하나 고장
+     1   0.0010
+    10   0.0100
+   100   0.0952
+  1000   0.6323
 
-<h2>따라 하기 · 30분</h2>
+경과 (정확한 확률, 서버 고장은 없다고 둠)
+  응답             81/100 = 0.81
+  타임아웃·실행됨       9/100 = 0.09
+  타임아웃·실행 안 됨    1/10 = 0.10
+타임아웃을 본 클라이언트에게: 실제로는 실행됐을 확률 9/19 = 0.474
+
+모의 실행 2000회 (시드 7)
+  클라이언트: 응답    서버: 실행됨               1614회
+  클라이언트: 타임아웃  서버: 실행 안 됨 (요청 손실)     204회
+  클라이언트: 타임아웃  서버: 실행됨 (응답 손실)        182회
+  타임아웃 386회 가운데 182회는 서버에서 이미 실행됐다 (0.472)
+PASS 노드 1000대면 하루에 적어도 하나가 고장 날 확률이 0.63을 넘고, 타임아웃의 9/19는 이미 실행된 요청이다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제 1의 표를 계산기로 먼저 채운다(1 − 0.999ⁿ). 이어서 요청 손실과 응답 손실의 네 조합을 표로 그리고 각 칸의 확률과 클라이언트가 보는 결과(응답, 타임아웃)를 적는다. 위의 실행 버튼으로 lab.py를 돌려 정확한 확률 세 줄과 모의 실행의 횟수를 자기 표와 비교한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>one_call</code> 이 돌려주는 값은 (클라이언트가 본 것, 서버에서 실제로 일어난 일) 한 쌍이다. 클라이언트는 앞의 값만 볼 수 있다는 점을 확인한다. 모의 실행은 시드를 고정했으므로 몇 번을 돌려도 같은 횟수가 나온다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>P_LOSS</code> 를 <code>Fraction(1, 5)</code> 로 바꾸고 세 경과의 정확한 확률과 "타임아웃일 때 이미 실행됐을 확률"을 기록한다. 값이 바뀌므로 <code>assert</code> 의 기댓값도 손으로 계산해 고친다.</li>
 <li>노드의 고장 확률이 1/1000일 때, 적어도 한 대가 고장 날 확률이 처음으로 1/2을 넘는 노드 수를 반복문으로 찾는다.</li>
 <li>정확한 확률 계산에 "서버가 요청을 받은 뒤 실행 전에 멈출 확률 1/20"을 추가한다(<code>one_call</code> 의 두 번째 인수를 쓴다). 응답을 받을 확률과 타임아웃일 때 이미 실행됐을 확률을 다시 구한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1에서 응답 16/25(0.64), 타임아웃·실행됨 4/25(0.16), 타임아웃·실행 안 됨 1/5(0.20)이고, 타임아웃일 때 실행됐을 확률은 4/9 ≈ 0.444다. 같은 시드의 모의 실행은 응답 1260회, 요청 손실 426회, 응답 손실 314회다. 과제 2의 답은 693대다. 과제 3에서 응답을 받을 확률은 9/10 × 19/20 × 9/10 = 1539/2000 ≈ 0.770, 타임아웃·실행됨은 171/2000, 타임아웃·실행 안 됨은 1/10 + 9/10 × 1/20 = 29/200이므로 타임아웃일 때 실행됐을 확률은 171/461 ≈ 0.371이다.</p>
 <p>어느 경우든 클라이언트는 타임아웃만으로 두 상황을 가르지 못한다. 손실률을 낮추면 타임아웃이 줄 뿐 모호함은 남는다. 그래서 "다시 보내도 안전한가"를 프로토콜이 따로 보장해야 하며, 이것이 2주차의 주제다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>네 조합의 확률표, 과제 1~3의 계산 과정과 실행 결과, 그리고 "타임아웃은 실패가 아니다"를 자기 말로 설명한 세 문장을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="통신과 RPC: 재시도와 멱등성">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

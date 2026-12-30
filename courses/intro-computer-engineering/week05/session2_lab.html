@@ -1,45 +1,221 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 실습 · 컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>5주차 실습 · 컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="컴퓨터 해부: CPU, 메모리, 명령어 실행 주기">← 4주차</a><a href="../week06/session2_lab.html" title="입출력, 통신, 데이터 조직">6주차 →</a></nav>
+    </div>
+    <h1>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 실습: 호출 스택 추적과 직접 사상 캐시 모형 (시간 측정이 아니라 적중 횟수를 센다)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">60줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 실습: 호출 스택 추적과 직접 사상 캐시 모형 (시간 측정이 아니라 적중 횟수를 센다)</span>
+<span class="ln">N = 3                                   # 재귀 합계의 입력</span>
+<span class="ln">ROWS, COLS, ELEM = 8, 8, 4              # 8×8 배열, 원소 4바이트</span>
+<span class="ln">BLOCK, LINES = 16, 4                    # 캐시 블록 16바이트, 줄 4개</span>
+<span class="ln">HIT_COST, MISS_EXTRA = 1, 50            # 평균 접근 비용 모형의 단위</span>
+<span class="ln"> </span>
+<span class="ln">def sum_to(n):</span>
+<span class="ln">    """재귀 sum_to(n) = n + sum_to(n-1) 을 명시적 스택으로 흉내 낸다."""</span>
+<span class="ln">    stack, max_depth = [], 0</span>
+<span class="ln">    while True:                         # 호출: 프레임을 쌓는다</span>
+<span class="ln">        stack.append({"n": n})</span>
+<span class="ln">        max_depth = max(max_depth, len(stack))</span>
+<span class="ln">        print(f"  호출 sum_to({n})  스택 = {[f['n'] for f in stack]}")</span>
+<span class="ln">        if n == 0:</span>
+<span class="ln">            break</span>
+<span class="ln">        n -= 1</span>
+<span class="ln">    result = 0</span>
+<span class="ln">    while stack:                        # 복귀: 프레임을 꺼내며 값을 돌려준다</span>
+<span class="ln">        frame = stack.pop()</span>
+<span class="ln">        result += frame["n"]</span>
+<span class="ln">        print(f"  복귀 sum_to({frame['n']}) → {result}  스택 = {[f['n'] for f in stack]}")</span>
+<span class="ln">    return result, max_depth</span>
+<span class="ln"> </span>
+<span class="ln">def simulate(addresses, block=BLOCK, lines=LINES):</span>
+<span class="ln">    """직접 사상 캐시. 접근마다 적중(True)/실패(False)를 돌려준다."""</span>
+<span class="ln">    cache, hits = [None] * lines, []</span>
+<span class="ln">    for address in addresses:</span>
+<span class="ln">        number = address // block       # 메모리 블록 번호</span>
+<span class="ln">        slot = number % lines           # 캐시 위치</span>
+<span class="ln">        hits.append(cache[slot] == number)</span>
+<span class="ln">        cache[slot] = number</span>
+<span class="ln">    return hits</span>
+<span class="ln"> </span>
+<span class="ln">def average_cost(hits):</span>
+<span class="ln">    misses = hits.count(False)</span>
+<span class="ln">    return (len(hits) * HIT_COST + misses * MISS_EXTRA) / len(hits)</span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 호출 스택")</span>
+<span class="ln">total, depth = sum_to(N)</span>
+<span class="ln">assert total == N * (N + 1) // 2 and depth == N + 1</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 줄 2개 캐시에서 주소 0, 4, 32, 0")</span>
+<span class="ln">small = simulate([0, 4, 32, 0], block=16, lines=2)</span>
+<span class="ln">for address, hit in zip([0, 4, 32, 0], small):</span>
+<span class="ln">    print(f"  주소 {address:&gt;2} → 블록 {address // 16}, 위치 {address // 16 % 2}: {'적중' if hit else '실패'}")</span>
+<span class="ln">assert small == [False, True, False, False]</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] {ROWS}×{COLS} 배열 순회 (행 우선 배치, 원소 {ELEM}바이트)")</span>
+<span class="ln">address = lambda r, c: (r * COLS + c) * ELEM</span>
+<span class="ln">row_order = [address(r, c) for r in range(ROWS) for c in range(COLS)]</span>
+<span class="ln">col_order = [address(r, c) for c in range(COLS) for r in range(ROWS)]</span>
+<span class="ln">print("  순서      접근  적중  실패  평균 비용")</span>
+<span class="ln">for name, order in (("행 먼저", row_order), ("열 먼저", col_order)):</span>
+<span class="ln">    hits = simulate(order)</span>
+<span class="ln">    print(f"  {name}   {len(hits):&gt;4}  {hits.count(True):&gt;4}  {hits.count(False):&gt;4}  {average_cost(hits):&gt;6.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert sorted(row_order) == sorted(col_order)            # 같은 원소, 순서만 다르다</span>
+<span class="ln">assert simulate(row_order).count(True) &gt;= simulate(col_order).count(True)</span>
+<span class="ln">assert abs(average_cost([True] * 95 + [False] * 5) - (HIT_COST + 0.05 * MISS_EXTRA)) &lt; 1e-12</span>
+<span class="ln">print("PASS 스택 깊이, 캐시 충돌 4회 추적, 순회 순서별 적중 횟수 비교 완료")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 호출 스택
+  호출 sum_to(3)  스택 = [3]
+  호출 sum_to(2)  스택 = [3, 2]
+  호출 sum_to(1)  스택 = [3, 2, 1]
+  호출 sum_to(0)  스택 = [3, 2, 1, 0]
+  복귀 sum_to(0) → 0  스택 = [3, 2, 1]
+  복귀 sum_to(1) → 1  스택 = [3, 2]
+  복귀 sum_to(2) → 3  스택 = [3]
+  복귀 sum_to(3) → 6  스택 = []
+[2] 줄 2개 캐시에서 주소 0, 4, 32, 0
+  주소  0 → 블록 0, 위치 0: 실패
+  주소  4 → 블록 0, 위치 0: 적중
+  주소 32 → 블록 2, 위치 0: 실패
+  주소  0 → 블록 0, 위치 0: 실패
+[3] 8×8 배열 순회 (행 우선 배치, 원소 4바이트)
+  순서      접근  적중  실패  평균 비용
+  행 먼저     64    48    16   13.50
+  열 먼저     64     0    64   51.00
+PASS 스택 깊이, 캐시 충돌 4회 추적, 순회 순서별 적중 횟수 비교 완료</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>sum_to(3)</code>의 스택 그림을 호출 네 번, 복귀 네 번으로 그린다. 주소 0, 4, 32, 0의 블록 번호와 캐시 위치를 손으로 구해 적중·실패를 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>[1]</code>, <code>[2]</code>와 대조한 뒤 <code>[3]</code>의 순회 순서별 적중 횟수를 읽는다. 강의계획의 실행 시간 측정 대신 이 실습은 캐시 모형에서 적중 횟수를 센다. 브라우저에서는 시간 측정이 불안정하고 Python 리스트는 숫자가 연속으로 놓인 배열이 아니기 때문이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>N</code>을 5로 바꿔 스택의 최대 깊이와 복귀값의 순서를 예측한 뒤 확인한다.</li>
 <li><code>BLOCK, LINES</code>를 <code>32, 4</code>와 <code>16, 16</code>으로 각각 바꿔 행 먼저·열 먼저의 적중 횟수를 표로 만든다. 열 먼저 순회의 적중이 늘어나는 조건을 설명한다.</li>
 <li><code>average_cost</code>로 적중률 90%와 99%의 평균 비용을 계산한다(접근 100번 기준). 적중률 4%p 차이가 평균 비용을 얼마나 바꾸는지 적는다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>N=5이면 최대 깊이는 6이고 복귀값은 0, 1, 3, 6, 10, 15다. 블록을 32바이트로 키우면 행 먼저는 56번 적중(평균 7.25단위)으로 늘지만 열 먼저는 여전히 0번이다. 줄을 16개로 늘리면 배열 전체(16블록)가 캐시에 들어가므로 두 순서 모두 48번 적중으로 같아진다. 순회 순서의 차이는 데이터가 캐시보다 클 때 드러난다. 평균 비용은 적중률 90%에서 6.0단위, 95%에서 3.5단위, 99%에서 1.5단위다. 실패 비용이 클수록 적중률의 작은 차이가 평균을 크게 바꾼다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>스택 그림, 캐시 구성별 적중 횟수 표, 평균 비용 계산과 해석을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="컴퓨터 해부: CPU, 메모리, 명령어 실행 주기">← 4주차</a><a href="../week06/session2_lab.html" title="입출력, 통신, 데이터 조직">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

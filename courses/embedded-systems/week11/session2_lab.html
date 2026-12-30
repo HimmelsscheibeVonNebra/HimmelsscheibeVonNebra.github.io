@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · SPI 와 I2C · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>SPI 와 I2C</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="UART">← 10주차</a><a href="../week12/session2_lab.html" title="고정소수점, volatile 과 const, 링 버퍼">12주차 →</a></nav>
+    </div>
+    <h1>SPI 와 I2C</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차: SPI 는 시프트 레지스터 두 개의 맞교환, I2C 는 주소와 ACK 로 진행하는 상태 기계</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">57줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차: SPI 는 시프트 레지스터 두 개의 맞교환, I2C 는 주소와 ACK 로 진행하는 상태 기계</span>
+<span class="ln">MASTER_TX, SLAVE_TX = 0xA5, 0x3C                  # SPI 로 주고받을 바이트</span>
+<span class="ln">I2C_DEVICES = {0x48: "온도 센서", 0x68: "시계"}    # 버스에 달린 가상의 슬레이브 (7비트 주소)</span>
+<span class="ln">I2C_HZ = 100_000</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def spi_exchange(master, slave):</span>
+<span class="ln">    """클록 한 번마다 양쪽이 MSB 를 내보내고 상대의 비트를 LSB 로 받는다 (모드 0, MSB 먼저)."""</span>
+<span class="ln">    log = []</span>
+<span class="ln">    for clk in range(8):</span>
+<span class="ln">        mosi, miso = (master &gt;&gt; 7) &amp; 1, (slave &gt;&gt; 7) &amp; 1</span>
+<span class="ln">        master = ((master &lt;&lt; 1) &amp; 0xFF) | miso</span>
+<span class="ln">        slave = ((slave &lt;&lt; 1) &amp; 0xFF) | mosi</span>
+<span class="ln">        log.append((clk + 1, mosi, miso, master, slave))</span>
+<span class="ln">    return master, slave, log</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def wired_and(*drivers):</span>
+<span class="ln">    return int(all(drivers))                      # 오픈 드레인: 하나라도 0 을 내면 선은 0</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def i2c_write(addr, data):</span>
+<span class="ln">    """START, 주소 + W, 데이터 바이트들, STOP.  9번째 클록에서 SDA 가 0 이면 ACK 다."""</span>
+<span class="ln">    trace = ["S", f"{(addr &lt;&lt; 1) | 0:02X}"]</span>
+<span class="ln">    ack = wired_and(1, 0 if addr in I2C_DEVICES else 1) == 0     # 주소가 맞는 슬레이브만 SDA 를 당긴다</span>
+<span class="ln">    trace.append("A" if ack else "N")</span>
+<span class="ln">    sent = 0</span>
+<span class="ln">    if ack:</span>
+<span class="ln">        for byte in data:</span>
+<span class="ln">            trace += [f"{byte:02X}", "A"]</span>
+<span class="ln">            sent += 1</span>
+<span class="ln">    trace.append("P")                             # NACK 를 받으면 바로 STOP 으로 버스를 놓는다</span>
+<span class="ln">    clocks = 9 * (1 + sent)                       # 바이트마다 8비트 + ACK 1비트</span>
+<span class="ln">    return trace, sent, clocks</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">m, s, log = spi_exchange(MASTER_TX, SLAVE_TX)</span>
+<span class="ln">print("SPI  클록  MOSI  MISO  마스터 레지스터  슬레이브 레지스터")</span>
+<span class="ln">for clk, mosi, miso, mreg, sreg in log:</span>
+<span class="ln">    print(f"     {clk:&gt;3} {mosi:&gt;5} {miso:&gt;5}      {mreg:08b}        {sreg:08b}")</span>
+<span class="ln">print(f"8 클록 뒤: 마스터 0x{m:02X}, 슬레이브 0x{s:02X}  (서로의 바이트가 맞바뀌었다)")</span>
+<span class="ln">print("모드  CPOL  CPHA  샘플링 에지")</span>
+<span class="ln">for mode in range(4):</span>
+<span class="ln">    cpol, cpha = mode &gt;&gt; 1, mode &amp; 1</span>
+<span class="ln">    print(f"  {mode} {cpol:&gt;5} {cpha:&gt;5}   {'상승' if cpol == cpha else '하강'} 에지")</span>
+<span class="ln">ok, sent_ok, clocks_ok = i2c_write(0x48, [0x01, 0x60])</span>
+<span class="ln">bad, sent_bad, clocks_bad = i2c_write(0x50, [0x01, 0x60])</span>
+<span class="ln">print("I2C 0x48 에 쓰기:", " ".join(ok), f" 보낸 데이터 {sent_ok}바이트, 클록 {clocks_ok}개,",</span>
+<span class="ln">      f"{clocks_ok / I2C_HZ * 1e6:.0f} us")</span>
+<span class="ln">print("I2C 0x50 에 쓰기:", " ".join(bad), f" 보낸 데이터 {sent_bad}바이트 (응답하는 장치가 없다)")</span>
+<span class="ln">print(f"주소 바이트: 0x48 쓰기 = 0x{0x48 &lt;&lt; 1:02X}, 0x48 읽기 = 0x{(0x48 &lt;&lt; 1) | 1:02X}")</span>
+<span class="ln"> </span>
+<span class="ln">assert (m, s) == (SLAVE_TX, MASTER_TX) and log[0][1:3] == (1, 0)</span>
+<span class="ln">assert ok == ["S", "90", "A", "01", "A", "60", "A", "P"] and (sent_ok, clocks_ok) == (2, 27)</span>
+<span class="ln">assert bad == ["S", "A0", "N", "P"] and sent_bad == 0</span>
+<span class="ln">assert wired_and(1, 1) == 1 and wired_and(1, 0) == 0</span>
+<span class="ln">print("PASS SPI 8 클록에 0xA5 와 0x3C 가 맞바뀌고, I2C 0x48 쓰기는 S 90 A 01 A 60 A P (270 us) 다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">SPI  클록  MOSI  MISO  마스터 레지스터  슬레이브 레지스터
+       1     1     0      01001010        01111001
+       2     0     0      10010100        11110010
+       3     1     1      00101001        11100101
+       4     0     1      01010011        11001010
+       5     0     1      10100111        10010100
+       6     1     1      01001111        00101001
+       7     0     0      10011110        01010010
+       8     1     0      00111100        10100101
+8 클록 뒤: 마스터 0x3C, 슬레이브 0xA5  (서로의 바이트가 맞바뀌었다)
+모드  CPOL  CPHA  샘플링 에지
+  0     0     0   상승 에지
+  1     0     1   하강 에지
+  2     1     0   하강 에지
+  3     1     1   상승 에지
+I2C 0x48 에 쓰기: S 90 A 01 A 60 A P  보낸 데이터 2바이트, 클록 27개, 270 us
+I2C 0x50 에 쓰기: S A0 N P  보낸 데이터 0바이트 (응답하는 장치가 없다)
+주소 바이트: 0x48 쓰기 = 0x90, 0x48 읽기 = 0x91
+PASS SPI 8 클록에 0xA5 와 0x3C 가 맞바뀌고, I2C 0x48 쓰기는 S 90 A 01 A 60 A P (270 us) 다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>0xA5 와 0x3C 를 2진수로 쓰고 클록마다 두 시프트 레지스터가 어떻게 바뀌는지 여덟 줄의 표로 따라간다. 주소 0x48 에 두 바이트를 쓰는 I2C 트랜잭션을 START 부터 STOP 까지 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 표와 추적 결과를 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>MASTER_TX</code> 를 0x81, <code>SLAVE_TX</code> 를 0x7E 로 바꾸고 4 클록 뒤와 8 클록 뒤의 두 레지스터 값을 기록한다.</li>
+<li><code>i2c_read(addr, n)</code> 을 추가한다. 주소 바이트는 읽기 방향이고, 마스터는 마지막 바이트에만 NACK 를 낸다. 0x48 에서 2바이트를 읽는 추적 결과를 출력한다(데이터는 임의의 값으로 둔다).</li>
+<li>0x68 에 1바이트를 쓰는 트랜잭션의 클록 수와 400 kHz 에서 걸리는 시간을 구한다. 같은 2바이트를 SPI 1 MHz 로 보낼 때의 시간과 비교하고, 센서 다섯 개를 달 때 두 버스에 필요한 선의 수를 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 SPI 는 8 클록 뒤 0xA5 와 0x3C 가 맞바뀌고, I2C 쓰기는 <code>S 90 A 01 A 60 A P</code>(클록 27개, 270 us), 없는 주소는 <code>S A0 N P</code> 다. 0x81 과 0x7E 로 바꾸면 4 클록 뒤 마스터는 0x17, 슬레이브는 0xE8 이고 8 클록 뒤에는 0x7E 와 0x81 이다. 0x48 에서 2바이트를 읽는 추적은 <code>S 91 A xx A xx N P</code> 꼴이다. 0x68 에 1바이트를 쓰면 주소와 데이터 두 바이트에 클록 18개, 400 kHz 에서 45 us 다. SPI 1 MHz 로 2바이트는 16 클록, 16 us 다. 센서 다섯 개를 달면 I2C 는 선 2개 그대로이고, SPI 는 공통 선 3개에 CS 5개를 더해 8개다. SPI 는 빠르고 단순하지만 선이 늘고, I2C 는 선이 적고 응답을 확인할 수 있지만 느리다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1의 표, 과제 2의 함수와 추적 결과, 과제 3의 비교를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="UART">← 10주차</a><a href="../week12/session2_lab.html" title="고정소수점, volatile 과 const, 링 버퍼">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

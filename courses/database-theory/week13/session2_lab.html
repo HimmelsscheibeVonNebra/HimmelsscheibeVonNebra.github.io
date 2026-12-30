@@ -1,45 +1,218 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 실습 · 트랜잭션과 직렬 가능성 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 트랜잭션과 직렬 가능성 · 데이터베이스 이론</title>
+  <meta name="description" content="데이터베이스 이론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">데이터베이스 이론</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>13주차 실습 · 트랜잭션과 직렬 가능성</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DB</span><span>데이터베이스 이론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>데이터 모델과 관계 모델</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>관계 대수: 기본 연산</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조인·나눗셈과 관계 해석</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>SQL의 의미 1: 다중집합, 조인, 그룹과 집계</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>SQL의 의미 2: NULL, 3값 논리, 부속질의</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>ER 모델과 관계 스키마로의 사상</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>함수 종속: 폐포, 암스트롱 공리, 후보 키, 최소 덮개</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>정규형과 BCNF 분해, 무손실 조인</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>3NF 합성, 종속성 보존, 4NF 개요</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>저장과 인덱스 개요</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>질의 처리와 최적화</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>트랜잭션과 직렬 가능성</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>동시성 제어: 2PL, 교착, 타임스탬프, MVCC</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>회복: WAL과 ARIES 개요</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 정리와 설계 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="질의 처리와 최적화">← 12주차</a><a href="../week14/session2_lab.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">14주차 →</a></nav>
+    </div>
+    <h1>트랜잭션과 직렬 가능성</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 스케줄의 충돌 직렬 가능성을 선행 그래프로 판정한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 스케줄의 충돌 직렬 가능성을 선행 그래프로 판정한다</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln">SCHEDULES = {                                             # r1(A) = T1 이 A 를 읽는다, w2(B) = T2 가 B 에 쓴다</span>
+<span class="ln">    "S1 직렬":     "r1(A) w1(A) r1(B) w1(B) r2(A) w2(A) r2(B) w2(B)",</span>
+<span class="ln">    "S2 교차":     "r1(A) w1(A) r2(A) w2(A) r1(B) w1(B) r2(B) w2(B)",</span>
+<span class="ln">    "S3 갱신 손실": "r1(A) r2(A) w1(A) w2(A)",</span>
+<span class="ln">    "S4 세 개":    "r2(A) r1(B) w2(A) r3(A) w1(B) w3(A) r2(B) w2(B)",</span>
+<span class="ln">}</span>
+<span class="ln">PROGRAMS = {1: lambda v: v + 50, 2: lambda v: v + 30}     # S3 에서 각 트랜잭션이 A 에 하는 일</span>
+<span class="ln">INITIAL_A = 100</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def parse(text):</span>
+<span class="ln">    return [(int(t), op, item) for op, t, item in re.findall(r"([rw])(\d+)\((\w+)\)", text)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def precedence_graph(ops):</span>
+<span class="ln">    """다른 트랜잭션의 두 연산이 같은 항목을 건드리고 하나라도 쓰기면 충돌: 먼저 한 쪽 → 나중 쪽."""</span>
+<span class="ln">    edges = set()</span>
+<span class="ln">    for i, (t1, op1, x1) in enumerate(ops):</span>
+<span class="ln">        for t2, op2, x2 in ops[i + 1:]:</span>
+<span class="ln">            if t1 != t2 and x1 == x2 and "w" in (op1, op2):</span>
+<span class="ln">                edges.add((t1, t2))</span>
+<span class="ln">    return edges</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def serial_order(nodes, edges):</span>
+<span class="ln">    """위상 정렬. 들어오는 간선이 없는 정점을 차례로 뗀다. 남으면 사이클이 있다."""</span>
+<span class="ln">    nodes, edges, order = set(nodes), set(edges), []</span>
+<span class="ln">    while nodes:</span>
+<span class="ln">        free = sorted(n for n in nodes if not any(b == n for _, b in edges))</span>
+<span class="ln">        if not free:</span>
+<span class="ln">            return None</span>
+<span class="ln">        order.append(free[0])</span>
+<span class="ln">        nodes.discard(free[0])</span>
+<span class="ln">        edges = {(a, b) for a, b in edges if a != free[0]}</span>
+<span class="ln">    return order</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run_lost_update(ops, programs, a):</span>
+<span class="ln">    """각 트랜잭션은 읽은 값을 지역 변수에 두었다가 계산 결과를 쓴다."""</span>
+<span class="ln">    local = {}</span>
+<span class="ln">    for t, op, _ in ops:</span>
+<span class="ln">        if op == "r":</span>
+<span class="ln">            local[t] = a</span>
+<span class="ln">        else:</span>
+<span class="ln">            a = programs[t](local[t])</span>
+<span class="ln">    return a</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">results = {}</span>
+<span class="ln">for name, text in SCHEDULES.items():</span>
+<span class="ln">    ops = parse(text)</span>
+<span class="ln">    edges = precedence_graph(ops)</span>
+<span class="ln">    order = serial_order({t for t, _, _ in ops}, edges)</span>
+<span class="ln">    results[name[:2]] = (sorted(edges), order)</span>
+<span class="ln">    verdict = "직렬 가능, 동등한 직렬 순서 " + " → ".join(f"T{t}" for t in order) if order else "사이클: 직렬 가능하지 않다"</span>
+<span class="ln">    print(f"{name:10s} 간선 {['T%d→T%d' % e for e in sorted(edges)]}  {verdict}")</span>
+<span class="ln"> </span>
+<span class="ln">s3 = parse(SCHEDULES["S3 갱신 손실"])</span>
+<span class="ln">got = run_lost_update(s3, PROGRAMS, INITIAL_A)</span>
+<span class="ln">serial = [run_lost_update(parse(s), PROGRAMS, INITIAL_A) for s in ("r1(A) w1(A) r2(A) w2(A)", "r2(A) w2(A) r1(A) w1(A)")]</span>
+<span class="ln">print(f"S3 실행: A = {INITIAL_A} → {got}   직렬 실행이면 {serial[0]} (T1;T2) 또는 {serial[1]} (T2;T1)")</span>
+<span class="ln"> </span>
+<span class="ln">assert results["S1"] == ([(1, 2)], [1, 2]) and results["S2"] == ([(1, 2)], [1, 2])</span>
+<span class="ln">assert results["S3"] == ([(1, 2), (2, 1)], None)</span>
+<span class="ln">assert results["S4"] == ([(1, 2), (2, 3)], [1, 2, 3])</span>
+<span class="ln">assert got == 130 and serial == [180, 180]</span>
+<span class="ln">print("PASS S2·S4 는 충돌 직렬 가능, S3 은 사이클이 있고 갱신 50 이 사라진다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">S1 직렬      간선 ['T1→T2']  직렬 가능, 동등한 직렬 순서 T1 → T2
+S2 교차      간선 ['T1→T2']  직렬 가능, 동등한 직렬 순서 T1 → T2
+S3 갱신 손실   간선 ['T1→T2', 'T2→T1']  사이클: 직렬 가능하지 않다
+S4 세 개     간선 ['T1→T2', 'T2→T3']  직렬 가능, 동등한 직렬 순서 T1 → T2 → T3
+S3 실행: A = 100 → 130   직렬 실행이면 180 (T1;T2) 또는 180 (T2;T1)
+PASS S2·S4 는 충돌 직렬 가능, S3 은 사이클이 있고 갱신 50 이 사라진다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서 예제의 S2, S3, S4에서 충돌하는 연산 쌍을 모두 찾아 선행 그래프를 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 간선 목록과 판정, S3의 실행 결과 130을 대조한다. 두 트랜잭션이 동시에 도는 모습을 실제로 보려면 DB 마당의 PostgreSQL 실습에서 두 번째 세션을 열어 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>SCHEDULES</code>에 <code>"S5 덮어쓰기": "r1(A) w2(A) w1(A) w3(A)"</code>를 추가해 판정을 기록한다. 이 스케줄의 최종 결과가 직렬 순서 T1, T2, T3과 같은 이유를 적고, 그런데도 "직렬 가능하지 않다"고 나오는 까닭을 충돌 직렬 가능성의 정의로 설명한다.</li>
 <li>S4의 마지막 두 연산을 <code>r3(B) w3(B)</code>로 바꾸면 간선과 직렬 순서가 어떻게 되는지 예측하고 실행한다. 동등한 직렬 순서가 하나뿐인지 적는다(S4에 대한 <code>assert</code>는 새 값으로 고친다).</li>
 <li><code>PROGRAMS</code>에서 T2를 <code>lambda v: v * 2</code>로 바꾼다. S3의 결과와 두 직렬 실행의 결과를 기록하고, 직렬 결과 둘이 서로 다른데 어느 것이 "정답"인지 적는다(결과를 검사하는 <code>assert</code>는 새 값으로 고친다).</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1의 간선은 T1 → T2, T2 → T1, T1 → T3, T2 → T3이고 사이클이 있다. T3이 아무것도 읽지 않고 마지막에 덮어쓰므로 최종 값은 T1, T2, T3 순서의 직렬 실행과 같다. 뷰 직렬 가능하지만 충돌 직렬 가능하지는 않은 예다. 과제 2의 간선은 T1 → T3, T2 → T3이고 프로그램은 T1, T2, T3을 낸다. T1과 T2 사이에는 간선이 없으므로 T2, T1, T3도 동등한 직렬 순서다. 과제 3에서 S3의 결과는 200이고 직렬 실행은 300(T1 먼저) 또는 250(T2 먼저)이다. 직렬 가능성은 어느 직렬 순서와 같아도 되므로 300과 250은 둘 다 올바르고, 200은 어느 것과도 다르므로 올바르지 않다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>선행 그래프 그림 세 개, 과제 1–3의 판정과 설명을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="질의 처리와 최적화">← 12주차</a><a href="../week14/session2_lab.html" title="동시성 제어: 2PL, 교착, 타임스탬프, MVCC">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    데이터베이스 이론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

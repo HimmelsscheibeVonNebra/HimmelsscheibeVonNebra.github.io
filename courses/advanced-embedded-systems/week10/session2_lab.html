@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 머신 설정과 BSP 레이어 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="이미지와 배포판 설정">← 9주차</a><a href="../week11/session2_lab.html" title="커널 레시피, 설정 조각, 디바이스 트리">11주차 →</a></nav>
+    </div>
+    <h1>머신 설정과 BSP 레이어</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차: 머신 설정이 커널을 고른다 — MACHINEOVERRIDES, COMPATIBLE_MACHINE, PREFERRED_PROVIDER, PREFERRED_VERSION</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">68줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차: 머신 설정이 커널을 고른다 — MACHINEOVERRIDES, COMPATIBLE_MACHINE, PREFERRED_PROVIDER, PREFERRED_VERSION</span>
+<span class="ln">import re</span>
+<span class="ln"> </span>
+<span class="ln"># conf/machine/&lt;이름&gt;.conf 의 내용</span>
+<span class="ln">MACHINES = {</span>
+<span class="ln">    "qemuarm64": {"MACHINEOVERRIDES": "qemuall:qemuarm64", "PREFERRED_PROVIDER_virtual/kernel": "linux-yocto",</span>
+<span class="ln">                  "PREFERRED_VERSION_linux-yocto": "6.6%"},</span>
+<span class="ln">    "myboard": {"MACHINEOVERRIDES": "mysoc:myboard", "PREFERRED_PROVIDER_virtual/kernel": "linux-myboard"},</span>
+<span class="ln">    "otherboard": {"MACHINEOVERRIDES": "mysoc:otherboard", "PREFERRED_PROVIDER_virtual/kernel": "linux-myboard",</span>
+<span class="ln">                   "PREFERRED_VERSION_linux-myboard": "6.1%"},</span>
+<span class="ln">}</span>
+<span class="ln"># (PN, PV, PROVIDES, DEFAULT_PREFERENCE, COMPATIBLE_MACHINE)</span>
+<span class="ln">RECIPES = [</span>
+<span class="ln">    ("linux-yocto", "6.6.50", "virtual/kernel", 0, "^(qemuarm64|qemux86-64)$"),</span>
+<span class="ln">    ("linux-yocto", "6.12.9", "virtual/kernel", 0, "^(qemuarm64|qemux86-64)$"),</span>
+<span class="ln">    ("linux-yocto-dev", "6.14", "virtual/kernel", -1, "^(qemuarm64|qemux86-64)$"),</span>
+<span class="ln">    ("linux-myboard", "6.1.80", "virtual/kernel", 0, "^myboard$"),</span>
+<span class="ln">    ("linux-myboard", "6.6.20", "virtual/kernel", 0, "^mysoc$"),</span>
+<span class="ln">]</span>
+<span class="ln"># 변수[override] — 머신 override 가 붙은 값</span>
+<span class="ln">SERIAL = {"": "115200;ttyS0", "qemuall": "115200;ttyAMA0", "mysoc": "115200;ttymxc0", "myboard": "115200;ttymxc1"}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def version_key(version):</span>
+<span class="ln">    return tuple(int(x) for x in version.split("."))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def compatible(pattern, overrides):</span>
+<span class="ln">    """base.bbclass 처럼 MACHINEOVERRIDES 의 각 항목에 정규식을 re.match 로 맞춰 본다."""</span>
+<span class="ln">    return any(re.match(pattern, o) for o in overrides)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def select(machine, target="virtual/kernel"):</span>
+<span class="ln">    conf = MACHINES[machine]</span>
+<span class="ln">    overrides = conf["MACHINEOVERRIDES"].split(":")</span>
+<span class="ln">    provider = conf[f"PREFERRED_PROVIDER_{target}"]</span>
+<span class="ln">    found = [r for r in RECIPES if r[0] == provider and r[2] == target]</span>
+<span class="ln">    usable = [r for r in found if compatible(r[4], overrides)]</span>
+<span class="ln">    skipped = [r[1] for r in found if r not in usable]</span>
+<span class="ln">    wanted = conf.get(f"PREFERRED_VERSION_{provider}")</span>
+<span class="ln">    preferred = [r for r in usable if wanted and r[1].startswith(wanted.rstrip("%"))]</span>
+<span class="ln">    note = f"경고: {wanted} 가 없어 기본 선택으로 돌아감" if wanted and not preferred else ""</span>
+<span class="ln">    usable = preferred or usable</span>
+<span class="ln">    best = max(usable, key=lambda r: (r[3], version_key(r[1])))</span>
+<span class="ln">    return provider, best[1], skipped, note</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def resolve(values, overrides):</span>
+<span class="ln">    value = values[""]</span>
+<span class="ln">    for o in overrides:                                # 오른쪽 override 가 이긴다</span>
+<span class="ln">        value = values.get(o, value)</span>
+<span class="ln">    return value</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"{'MACHINE':11} {'virtual/kernel':20} {'건너뛴 버전':12} {'SERIAL_CONSOLES':17} 비고")</span>
+<span class="ln">picked = {}</span>
+<span class="ln">for machine, conf in MACHINES.items():</span>
+<span class="ln">    provider, version, skipped, note = select(machine)</span>
+<span class="ln">    serial = resolve(SERIAL, conf["MACHINEOVERRIDES"].split(":"))</span>
+<span class="ln">    picked[machine] = (provider, version, serial)</span>
+<span class="ln">    print(f"{machine:11} {provider + '_' + version:20} {','.join(skipped) or '-':12} {serial:17} {note}")</span>
+<span class="ln"> </span>
+<span class="ln">assert picked["qemuarm64"] == ("linux-yocto", "6.6.50", "115200;ttyAMA0")</span>
+<span class="ln">assert picked["myboard"] == ("linux-myboard", "6.6.20", "115200;ttymxc1")</span>
+<span class="ln">assert picked["otherboard"] == ("linux-myboard", "6.6.20", "115200;ttymxc0")</span>
+<span class="ln">assert select("otherboard")[2] == ["6.1.80"] and select("otherboard")[3].startswith("경고")</span>
+<span class="ln">assert compatible("myboard", ["mysoc", "myboard2"]) and not compatible("^myboard$", ["mysoc", "myboard2"])</span>
+<span class="ln">print("PASS qemuarm64 는 linux-yocto 6.6.50, myboard 와 otherboard 는 linux-myboard 6.6.20, 콘솔은 가장 오른쪽 override 가 정한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">MACHINE     virtual/kernel       건너뛴 버전       SERIAL_CONSOLES   비고
+qemuarm64   linux-yocto_6.6.50   -            115200;ttyAMA0    
+myboard     linux-myboard_6.6.20 -            115200;ttymxc1    
+otherboard  linux-myboard_6.6.20 6.1.80       115200;ttymxc0    경고: 6.1% 가 없어 기본 선택으로 돌아감
+PASS qemuarm64 는 linux-yocto 6.6.50, myboard 와 otherboard 는 linux-myboard 6.6.20, 콘솔은 가장 오른쪽 override 가 정한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>MACHINES</code>와 <code>RECIPES</code> 표를 보고 세 머신에서 <code>virtual/kernel</code>로 어느 레시피의 어느 버전이 뽑히는지, 콘솔 변수가 무엇이 되는지 먼저 적는다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형의 버전 번호와 보드 이름은 예시이고, 선택 규칙에서 레이어 우선순위와 <code>REQUIRED_VERSION</code>을 뺐다. 리눅스 PC가 있으면 머신을 바꿔 가며 실제 선택을 본다. 머신만 바꾸면 대부분의 패키지가 캐시에서 오는 것도 함께 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">MACHINE=qemuarm64 bitbake -e virtual/kernel | grep -E '^(PN|PV|MACHINEOVERRIDES|COMPATIBLE_MACHINE)='
+MACHINE=qemuarm64 bitbake core-image-minimal &amp;&amp; runqemu qemuarm64 nographic
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>myboard</code>에 <code>"PREFERRED_VERSION_linux-myboard": "6.1%"</code>를 넣고 선택 결과를 기록한다. 같은 설정이 <code>otherboard</code>에서는 왜 통하지 않는지 쓴다.</li>
+<li><code>qemuarm64</code>에서 <code>PREFERRED_VERSION_linux-yocto</code>를 지우면 무엇이 뽑히는지, 제공자를 <code>linux-yocto-dev</code>로 바꾸면 무엇이 뽑히는지 기록한다. <code>DEFAULT_PREFERENCE = -1</code>이 언제 효과가 있는지 설명한다.</li>
+<li><code>MACHINEOVERRIDES</code>가 <code>mysoc:myboard2</code>인 머신 <code>myboard2</code>를 추가한다. 6.1.80의 <code>COMPATIBLE_MACHINE</code>을 <code>"^myboard"</code>로 바꿨을 때와 원래대로일 때의 선택을 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 myboard는 6.1.80이 뽑힌다. otherboard는 6.1.80의 <code>COMPATIBLE_MACHINE</code>(<code>^myboard$</code>)에 맞는 override가 없어 후보에서 빠지므로 같은 지정이 경고만 남긴다. 2번에서 버전 지정을 지우면 6.12.9, 제공자를 <code>linux-yocto-dev</code>로 바꾸면 6.14가 뽑힌다. <code>DEFAULT_PREFERENCE = -1</code>은 같은 이름의 레시피에 여러 버전이 있을 때 그 버전이 저절로 뽑히지 않게 하는 장치다. 제공자로 직접 지정하면 후보가 그것뿐이므로 뽑힌다. 3번에서 <code>"^myboard"</code>이면 myboard2에서 6.1.80과 6.6.20이 모두 후보가 되어 6.6.20이 뽑히고, <code>PREFERRED_VERSION</code>을 <code>6.1%</code>로 주면 6.1.80이 뽑힌다. 원래대로(<code>^myboard$</code>)면 6.6.20만 후보다. 끝을 막지 않은 정규식은 이름이 비슷한 새 보드에 뜻하지 않게 적용된다. 보드를 더할 때마다 <code>COMPATIBLE_MACHINE</code>과 override가 어디에 걸리는지 <code>bitbake -e</code>로 확인한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 선택 결과표와 설명을 제출한다. 실제 빌드를 한 학생은 <code>bitbake -e</code> 출력의 해당 줄을 덧붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="이미지와 배포판 설정">← 9주차</a><a href="../week11/session2_lab.html" title="커널 레시피, 설정 조각, 디바이스 트리">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 · 저전력 모드와 배터리 예산 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">← 13주차</a><a href="../week15/session1_theory.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">15주차 →</a></nav>
+    </div>
+    <h1>저전력 모드와 배터리 예산</h1>
+    <div class="lead"><p><strong>범위</strong> — 전력 소비의 요인, 저전력 모드와 깨어나는 원천, 듀티 사이클링, 평균 전류와 배터리 수명 계산. Cortex-M 의 <code>WFI</code> 명령과 SLEEPDEEP 비트</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>MCU 의 전력 소비를 정하는 요인과 저전력 모드 사이의 맞바꿈을 설명한다.</li>
+        <li>동작 구간별 전류와 시간에서 평균 전류와 배터리 수명을 계산한다.</li>
+        <li>깨어나는 주기, 쉬는 모드, 활동 시간 중 무엇을 줄여야 수명이 느는지 숫자로 판단한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="활동 — 10 s 마다 25 ms → 쉬는 모드 — Stop, 5 uA → 결과 — 평균 41.49 uA, 176.8 일" loading="lazy">
+      <figcaption>배터리 수명은 평균 전류가 정하고, 평균 전류는 깨어 있는 시간의 비율과 잠든 동안의 전류로 정해집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 저전력 모드와 배터리 예산" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-전력-소비와-저전력-모드">이론 1교시 · 전력 소비와 저전력 모드</h2>
+<p>디지털 회로가 쓰는 전력에는 두 부분이 있다. 동적 전력은 신호가 바뀔 때마다 쓰이며 클록 주파수와 전원 전압의 제곱에 비례한다. 정적 전력은 아무것도 하지 않아도 새는 전류다. 그러므로 전력을 줄이는 방법은 클록을 멈추거나 늦추고, 쓰지 않는 회로의 클록과 전원을 끄고, 전압을 낮추는 것이다.</p>
+<p>MCU 는 이것을 단계별 저전력 모드로 제공한다. 이름과 단계 수는 제조사마다 다르지만 구조는 비슷하다. 이 과목에서는 다음 네 단계의 이름을 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>모드</th>
+<th>멈추는 것</th>
+<th>유지되는 것</th>
+<th>깨어나는 시간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run</td>
+<td>없음</td>
+<td>전부</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Sleep</td>
+<td>코어의 클록</td>
+<td>주변 장치, RAM</td>
+<td>매우 짧다</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>대부분의 클록과 발진기</td>
+<td>RAM, 레지스터</td>
+<td>발진기가 다시 안정될 때까지</td>
+</tr>
+<tr>
+<td>Standby</td>
+<td>거의 모든 전원</td>
+<td>일부 백업 영역</td>
+<td>리셋과 비슷하다</td>
+</tr>
+</tbody>
+</table></div>
+<p>깊이 잘수록 전류는 줄지만 깨어나는 데 오래 걸리고, 깨울 수 있는 원천이 줄어든다. Sleep 은 어떤 인터럽트로도 깨어나지만 깊은 모드에서는 외부 핀, 저전력 타이머, 실시간 시계 같은 몇 가지만 남는다. Standby 는 RAM 을 잃으므로 깨어나면 프로그램이 처음부터 시작한다.</p>
+<pre><code class="language-c">for (;;) {
+    measure_and_send();                    /* 깨어 있는 시간을 가능한 한 짧게 */
+    rtc_set_wakeup_seconds(10);            /* 깨워 줄 타이머를 건다 (가상의 드라이버 함수) */
+    SCB-&gt;SCR |= SCB_SCR_SLEEPDEEP_Msk;     /* 깊은 잠을 고른다. 0 이면 Sleep */
+    __WFI();                               /* 인터럽트가 올 때까지 멈춘다 */
+}
+</code></pre>
+<p><code>__WFI()</code> 와 <code>SCB-&gt;SCR</code> 의 SLEEPDEEP 비트는 Cortex-M 과 CMSIS 가 정한 것이다. 깊은 잠이 구체적으로 어느 모드가 되는지는 제조사의 전원 제어 레지스터가 정한다.</p>
+<h2 id="이론-2교시-배터리-예산">이론 2교시 · 배터리 예산</h2>
+<p>배터리 용량은 mAh 로 적는다. 수명은 쓸 수 있는 용량을 평균 전류로 나눈 값이다. 평균 전류는 구간마다 전류와 시간을 곱해 더한 뒤 주기로 나눈다.</p>
+<p>평균 전류 = Σ(전류 × 시간) / 주기,  수명(시간) = 용량 × 사용 가능 비율 / 평균 전류</p>
+<p>대부분의 시간을 자는 장치에서는 깨어 있는 구간의 전하와 잠든 구간의 전하 중 어느 쪽이 큰지 먼저 본다. 깨어 있는 쪽이 크면 깨는 횟수를 줄이거나 깨어 있는 시간을 줄여야 하고, 잠든 쪽이 크면 더 깊은 모드나 누설이 적은 부품이 필요하다. 깨어나는 주기를 한없이 늘려도 수명은 잠든 전류가 정하는 상한을 넘지 못한다.</p>
+<p>MCU 만 보면 안 된다. 켜 둔 센서, 전압 레귤레이터의 자체 소비 전류, 풀업 저항에 흐르는 전류, 떠 있는 입력 핀이 모두 잠든 동안의 전류에 더해진다. 배터리는 온도가 낮거나 큰 전류를 순간적으로 뽑으면 표시 용량을 다 내지 못하고, 오래 두면 스스로 방전한다. 그래서 사용 가능 비율을 곱해 낮춰 잡는다. 실습의 전류 값은 가상의 교육용 MCU 의 값이며 실제 값은 데이터시트의 전기적 특성 표에서 읽는다. 모형은 전류가 구간 안에서 일정하다고 보고 배터리의 자기 방전은 넣지 않았다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>10 s 마다 측정(12 mA, 20 ms)과 무선 송신(25 mA, 5 ms)을 한다. 활동 구간의 전하는 12 × 20 + 25 × 5 = 365 mA·ms = 0.365 mA·s 이고 활동 듀티는 0.25 % 다.</li>
+<li>나머지 9975 ms 를 Stop(5 uA)으로 보내면 평균 전류는 (365 + 0.005 × 9975) / 10000 = 0.0414875 mA, 약 41.49 uA 다. 쉬는 구간의 몫은 12.0 % 다.</li>
+<li>220 mAh 의 80 % 인 176 mAh 를 쓰면 수명은 4242.2 시간, 176.8 일이다. 쉬는 동안 Run 을 유지하면 14.7 시간, Sleep(2 mA)이면 86.6 시간이다.</li>
+<li>Stop 모드에서 주기를 1, 10, 60, 600 s 로 바꾸면 수명은 19.8, 176.8, 661.8, 1307.6 일이다. 한 번도 깨어나지 않을 때의 상한은 1467 일이다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-전력-소비와-저전력-모드">이론 1교시 · 전력 소비와 저전력 모드</a></li><li><a href="#이론-2교시-배터리-예산">이론 2교시 · 배터리 예산</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session1_theory.html" title="펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링">← 13주차</a><a href="../week15/session1_theory.html" title="워치독, 폴트 처리, 부트로더와 펌웨어 갱신">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

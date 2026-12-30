@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 공유 상태 캐시와 태스크 서명 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="U-Boot와 부트 흐름, systemd 서비스">← 12주차</a><a href="../week14/session1_theory.html" title="SDK와 devtool 작업 흐름">14주차 →</a></nav>
+    </div>
+    <h1>공유 상태 캐시와 태스크 서명</h1>
+    <div class="lead"><p><strong>범위</strong> — Overview and Concepts Manual의 Shared State Cache, Checksums (Signatures), Setscene Tasks · Reference Manual의 <code>SSTATE_DIR</code>, <code>SSTATE_MIRRORS</code>, <code>DL_DIR</code>, <code>BB_NO_NETWORK</code> · Test Environment Manual의 Reproducible Builds</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>태스크 서명에 들어가는 입력을 들고, 입력 변화가 어디까지 퍼지는지 예측한다.</li>
+        <li>공유 상태 캐시와 setscene 태스크로 빌드가 생략되는 과정을 설명한다.</li>
+        <li>다운로드 디렉터리와 캐시를 팀이 함께 쓰는 설정과 재현 가능한 빌드의 조건을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 변화 — libfoo 의 CFLAGS 를 -Os 로 → 서명 — libfoo, app 의 6개가 달라짐 → 결과 — 재사용 6, 실행 6" loading="lazy">
+      <figcaption>태스크의 서명은 입력 전체의 해시이고, 같은 서명의 결과가 캐시에 있으면 태스크를 실행하지 않고 꺼내 씁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 공유 상태 캐시와 태스크 서명" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-서명과-공유-상태-캐시">이론 1교시 · 서명과 공유 상태 캐시</h2>
+<p>첫 빌드에 몇 시간이 걸리는 시스템을 매일 쓸 수 있는 것은 두 번째 빌드부터 대부분을 다시 하지 않기 때문이다. BitBake는 태스크마다 서명(해시)을 계산한다. 서명에 들어가는 것은 그 태스크의 코드, 코드가 읽는 변수들의 값, 그리고 이 태스크가 의존하는 태스크들의 서명이다. 의존하는 태스크의 서명이 들어가므로 아래쪽이 바뀌면 그 위가 모두 바뀐다.</p>
+<p>결과물에 영향이 없는 변수는 서명에서 뺀다. <code>DL_DIR</code>, <code>TMPDIR</code>, 병렬 수(<code>BB_NUMBER_THREADS</code>, <code>PARALLEL_MAKE</code>) 같은 것이다(<code>BB_BASEHASH_IGNORE_VARS</code>). 빌드 디렉터리의 위치나 CPU 수가 달라도 서명이 같아야 캐시를 함께 쓸 수 있다.</p>
+<p>공유 상태 캐시(sstate)는 태스크의 결과물을 서명을 이름에 넣은 압축 파일로 <code>SSTATE_DIR</code>에 저장한다. 모든 태스크가 대상은 아니고, 결과를 다른 곳으로 내놓는 태스크가 대상이다: <code>do_populate_sysroot</code>, <code>do_package</code>, <code>do_packagedata</code>, <code>do_package_write_*</code>, <code>do_deploy</code>, <code>do_populate_lic</code> 등. 이 태스크마다 <code>_setscene</code> 변형이 있어, 빌드를 시작할 때 BitBake는 필요한 서명의 파일이 캐시에 있는지 먼저 찾는다. 있으면 setscene 태스크가 그것을 풀어 놓고, 그 결과를 만들기 위한 앞 태스크(<code>do_fetch</code>부터 <code>do_install</code>까지)는 통째로 생략된다. 이미지를 다시 만들 때 화면에 setscene 태스크만 지나가는 것이 그 모습이다.</p>
+<pre><code class="language-sh">bitbake -S none core-image-minimal            # 서명 정보만 쓴다 (빌드하지 않는다)
+bitbake -S printdiff core-image-minimal       # 캐시에 있는 것과 무엇이 달라 다시 빌드하는지
+bitbake-diffsigs tmp/stamps/…/a.sigdata tmp/stamps/…/b.sigdata     # 두 서명의 입력 비교
+</code></pre>
+<p>"왜 이것이 다시 빌드되는가"의 답은 언제나 "서명의 입력 가운데 무엇이 바뀌었는가"다. 추측하지 않고 <code>printdiff</code>와 <code>bitbake-diffsigs</code>로 바뀐 변수를 찾는다. <code>-c cleansstate</code>로 캐시를 지우는 것은 원인을 가릴 뿐이다.</p>
+<h2 id="이론-2교시-팀에서-쓰기와-재현성">이론 2교시 · 팀에서 쓰기와 재현성</h2>
+<pre><code class="language-text">DL_DIR = &quot;/srv/yocto/downloads&quot;
+SSTATE_DIR = &quot;/srv/yocto/sstate-cache&quot;
+SSTATE_MIRRORS ?= &quot;file://.* https://sstate.example.com/PATH;downloadfilename=PATH&quot;
+BB_GENERATE_MIRROR_TARBALLS = &quot;1&quot;
+BB_NO_NETWORK = &quot;1&quot;
+</code></pre>
+<p><code>DL_DIR</code>은 받은 소스를 모아 두는 곳이다. 한 번 받은 것은 다시 받지 않고, 여러 빌드 디렉터리와 사용자가 함께 쓸 수 있다. <code>BB_GENERATE_MIRROR_TARBALLS</code>는 git 저장소도 압축 파일로 만들어 두게 해서, 이 디렉터리를 사내 미러(<code>PREMIRRORS</code>, <code>SOURCE_MIRROR_URL</code>)로 올려 둘 수 있다. 상위 서버가 사라져도 몇 년 뒤에 같은 소스로 다시 빌드하기 위한 준비다. <code>BB_NO_NETWORK</code>는 네트워크 접근을 막아 빠진 소스가 없는지 확인하는 데 쓴다. <code>SSTATE_MIRRORS</code>는 내 캐시에 없는 결과를 찾아볼 다른 곳이다. CI 서버가 채운 캐시를 개발자가 받아 쓰면 처음 빌드도 짧아진다.</p>
+<p>캐시가 믿을 만하려면 같은 입력이 같은 출력을 내야 한다. 이것이 재현 가능한 빌드다. 출력에 빌드 시각, 빌드 경로, 호스트 이름, 파일 목록의 순서 같은 것이 섞이면 깨진다. OpenEmbedded-Core는 타임스탬프를 <code>SOURCE_DATE_EPOCH</code>로 고정하고, 컴파일러에 경로를 바꿔 적는 옵션을 주고, 호스트의 도구가 아니라 직접 빌드한 네이티브 도구를 써서 이를 맞춘다. 레시피를 쓰는 쪽에서 지킬 것은 셋이다: <code>git://</code> 소스는 <code>SRCREV</code>로 고정하고(<code>AUTOREV</code>는 개발 중에만), 태스크 안에서 날짜나 호스트 정보를 결과물에 넣지 않고, 필요한 것은 모두 <code>DEPENDS</code>에 적어 호스트에 우연히 있는 것에 기대지 않는다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>zlib ← libfoo ← app 세 레시피에 태스크 넷(fetch, compile, populate_sysroot, package)씩 12개가 있다. 처음에는 12개를 모두 실행하고, 그대로 다시 빌드하면 12개 모두 재사용한다.</li>
+<li><code>DL_DIR</code>만 바꾸면 서명이 그대로여서 실행 0이다.</li>
+<li>libfoo의 <code>CFLAGS</code>를 <code>-Os</code>로 바꾸면 libfoo의 compile, populate_sysroot, package와 app의 같은 셋, 모두 6개가 다시 돈다. zlib의 넷과 두 레시피의 fetch는 재사용한다. 값을 <code>-O2</code>로 되돌리면 이전 결과가 캐시에 남아 있어 실행 0이다.</li>
+<li>zlib의 <code>SRC_URI</code>를 바꾸면 zlib 4, libfoo 3, app 3의 10개가 다시 돌고 libfoo와 app의 fetch 2개만 재사용한다. 여기까지 캐시에는 서명 28개의 결과가 쌓인다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-서명과-공유-상태-캐시">이론 1교시 · 서명과 공유 상태 캐시</a></li><li><a href="#이론-2교시-팀에서-쓰기와-재현성">이론 2교시 · 팀에서 쓰기와 재현성</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="U-Boot와 부트 흐름, systemd 서비스">← 12주차</a><a href="../week14/session1_theory.html" title="SDK와 devtool 작업 흐름">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,45 +1,200 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1주차 실습 · 임베디드 시스템과 RTOS 개요 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 임베디드 시스템과 RTOS 개요 · FreeRTOS</title>
+  <meta name="description" content="FreeRTOS — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERT%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">FreeRTOS</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>1주차 실습 · 임베디드 시스템과 RTOS 개요</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RT</span><span>FreeRTOS</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>임베디드 시스템과 RTOS 개요</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>개발 환경과 첫 태스크</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>태스크 관리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>스케줄러: 틱, 선점, 타임 슬라이싱</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>정확한 주기와 프로젝트 1 · 디지털 시계</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>큐</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트 관리</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>세마포어</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>뮤텍스와 자원 관리</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>소프트웨어 타이머</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>이벤트 그룹과 태스크 알림·버퍼</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>프로젝트 2 · 디지털 도어락</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>메모리 관리</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>스택 점검과 디버깅·트레이스</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>실시간 분석과 설계 패턴 · 모터 제어기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>심화 개관: 커널 내부, 저전력, 멀티코어</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="개발 환경과 첫 태스크">2주차 →</a></nav>
+    </div>
+    <h1>임베디드 시스템과 RTOS 개요</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차: 슈퍼루프에서 버튼 응답 시간과 LED 주기 오차를 계산한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">51줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차: 슈퍼루프에서 버튼 응답 시간과 LED 주기 오차를 계산한다.</span>
+<span class="ln">JOBS = [("LED 갱신", 1), ("버튼 검사", 1), ("가짜 연산", 80)]   # (작업, 실행 시간 ms) — 루프 한 바퀴의 순서</span>
+<span class="ln">EXTRA = ("통신 처리", 200)                                      # 나중에 추가되는 기능</span>
+<span class="ln">LED_PERIOD = 500                                                # LED 를 뒤집고 싶은 주기 ms</span>
+<span class="ln">POLL_PERIOD, POLL_COST = 20, 1                                  # RTOS 버튼 태스크의 폴링 주기와 실행 시간 ms</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def button_response(jobs):</span>
+<span class="ln">    """버튼을 누른 시각(루프 안의 ms)마다, 검사가 끝날 때까지 걸리는 시간을 돌려준다."""</span>
+<span class="ln">    period = sum(cost for _, cost in jobs)</span>
+<span class="ln">    names = [name for name, _ in jobs]</span>
+<span class="ln">    start = sum(cost for _, cost in jobs[:names.index("버튼 검사")])   # 검사가 시작되는 시각</span>
+<span class="ln">    cost = dict(jobs)["버튼 검사"]</span>
+<span class="ln">    times = []</span>
+<span class="ln">    for press in range(period):</span>
+<span class="ln">        next_check = start if press &lt;= start else start + period      # 누른 뒤 처음 오는 검사</span>
+<span class="ln">        times.append(next_check + cost - press)</span>
+<span class="ln">    return period, times</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def led_lateness(jobs, toggles=5):</span>
+<span class="ln">    """타임스탬프 비교 방식: 루프가 LED 작업에 올 때만 시각을 확인하므로 늦게 뒤집힌다."""</span>
+<span class="ln">    period = sum(cost for _, cost in jobs)</span>
+<span class="ln">    late, due, now = [], LED_PERIOD, 0</span>
+<span class="ln">    while len(late) &lt; toggles:</span>
+<span class="ln">        if now &gt;= due:</span>
+<span class="ln">            late.append(now - due)</span>
+<span class="ln">            due += LED_PERIOD</span>
+<span class="ln">        now += period</span>
+<span class="ln">    return late</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("구성              루프 주기  최선  평균    최악   (버튼 응답 ms)")</span>
+<span class="ln">results = {}</span>
+<span class="ln">for label, jobs in (("기본 3작업", JOBS), ("통신 처리 추가", JOBS + [EXTRA])):</span>
+<span class="ln">    period, times = button_response(jobs)</span>
+<span class="ln">    results[label] = (period, min(times), max(times))</span>
+<span class="ln">    print(f"{label:&lt;14} {period:&gt;8} {min(times):&gt;6} {sum(times) / len(times):&gt;6.1f} {max(times):&gt;6}")</span>
+<span class="ln"> </span>
+<span class="ln">late_a, late_b = led_lateness(JOBS), led_lateness(JOBS + [EXTRA])</span>
+<span class="ln">print("LED 가 늦게 뒤집힌 시간(ms), 기본 3작업    :", late_a)</span>
+<span class="ln">print("LED 가 늦게 뒤집힌 시간(ms), 통신 처리 추가:", late_b)</span>
+<span class="ln"> </span>
+<span class="ln">rtos_worst = POLL_PERIOD + POLL_COST      # 최고 우선순위 버튼 태스크: 다른 작업 길이와 무관</span>
+<span class="ln">print(f"RTOS 버튼 태스크(주기 {POLL_PERIOD} ms) 최악 응답: {rtos_worst} ms — 가짜 연산이 길어져도 같다")</span>
+<span class="ln"> </span>
+<span class="ln">assert results["기본 3작업"] == (82, 1, 82)</span>
+<span class="ln">assert results["통신 처리 추가"] == (282, 1, 282)</span>
+<span class="ln">assert late_a == [74, 66, 58, 50, 42] and max(late_b) &lt; 282</span>
+<span class="ln">assert rtos_worst == 21</span>
+<span class="ln">print("PASS 슈퍼루프의 최악 응답은 루프 한 바퀴(82 → 282 ms), 버튼 태스크는 21 ms")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">구성              루프 주기  최선  평균    최악   (버튼 응답 ms)
+기본 3작업               82      1   41.5     82
+통신 처리 추가            282      1  141.5    282
+LED 가 늦게 뒤집힌 시간(ms), 기본 3작업    : [74, 66, 58, 50, 42]
+LED 가 늦게 뒤집힌 시간(ms), 통신 처리 추가: [64, 128, 192, 256, 38]
+RTOS 버튼 태스크(주기 20 ms) 최악 응답: 21 ms — 가짜 연산이 길어져도 같다
+PASS 슈퍼루프의 최악 응답은 루프 한 바퀴(82 → 282 ms), 버튼 태스크는 21 ms</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>LED 갱신 1 ms, 버튼 검사 1 ms, 가짜 연산 80 ms 인 루프에서 버튼을 0 ms, 1 ms, 2 ms, 50 ms 에 눌렀을 때의 응답 시간을 먼저 종이에 구한다. 그다음 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 최선·평균·최악 값과 맞춰 본다. 이 모형은 작업의 실행 시간이 늘 같다고 가정한다. 실제 보드에서는 실행 시간이 입력에 따라 달라지므로 측정값이 흩어진다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>JOBS</code> 에서 버튼 검사를 가짜 연산 뒤로 옮기고 최선·평균·최악 응답이 달라지는지 기록한다. 달라지지 않는다면 이유를 한 문장으로 쓴다.</li>
 <li>버튼 검사를 루프에 두 번 넣으면(가짜 연산 앞과 뒤) 최악 응답이 얼마가 되는지 <code>button_response()</code> 를 고쳐 구한다. 가짜 연산을 40 ms 짜리 둘로 쪼개고 그 사이에 검사를 넣은 경우와 비교한다.</li>
 <li>에어백 제어기, 음악 재생기, 실내 온도 조절기를 경성·연성 실시간으로 분류하고, 각각 데드라인을 놓치면 어떤 일이 생기는지 근거를 쓴다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 루프는 주기 82 ms, 최선 1 ms, 평균 41.5 ms, 최악 82 ms 다. 통신 처리 200 ms 를 넣으면 주기와 최악이 282 ms, 평균이 141.5 ms 가 된다. 작업 순서를 바꿔도 루프 한 바퀴의 길이가 같으므로 세 값은 그대로다. 검사를 가짜 연산 앞뒤에 두 번 넣어도 80 ms 연산이 통째로 남아 있으면 최악은 81 ms 로 거의 그대로다. 연산을 40 ms 둘로 쪼개고 그 사이에 검사를 넣어야 최악이 42 ms 로 줄어든다. 최악 응답을 줄이려면 검사 사이의 가장 긴 간격을 줄여야 한다. LED 의 늦음은 기본 루프에서 74, 66, 58, 50, 42 ms 이고 통신 처리를 넣으면 64, 128, 192, 256, 38 ms 로 커진다. 최고 우선순위 버튼 태스크의 최악 응답 21 ms 는 다른 작업이 길어져도 변하지 않는다. 3주차에 같은 프로그램을 태스크로 다시 구성한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1·2의 응답 시간 표와 고친 코드, 과제 3의 분류와 근거를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="개발 환경과 첫 태스크">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    FreeRTOS · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

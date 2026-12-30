@@ -1,32 +1,82 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7주차 · 동기화 2 · 세마포어·모니터와 고전 문제 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 동기화 2 · 세마포어·모니터와 고전 문제 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>7주차 · 동기화 2 · 세마포어·모니터와 고전 문제</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 세마포어, 조건 변수와 모니터, 유한 버퍼, 독자·저자, 식사하는 철학자</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="생산자 — P(empty) P(mutex) put · 세마포어 — empty 1, full 0, mutex 1 · 소비자 — P(full) P(mutex) get"><figcaption>빈 칸과 찬 칸의 수를 세마포어가 세고, 버퍼를 건드리는 동안에는 mutex 가 한 스레드만 들여보냅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>세마포어의 P·V 연산을 정의하고 상호 배제와 조건 동기화에 각각 쓰는 방법을 설명한다.</li>
-<li>유한 버퍼 문제의 세마포어 해법에서 연산 순서가 왜 중요한지 교착 상태의 예로 보인다.</li>
-<li>모니터와 조건 변수에서 조건을 <code>while</code> 로 다시 검사하는 이유를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 세마포어와 유한 버퍼</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="동기화 1 · 경쟁 조건과 락">← 6주차</a><a href="../week08/session1_theory.html" title="중간 복습 · 프로세스에서 동기화까지">8주차 →</a></nav>
+    </div>
+    <h1>동기화 2 · 세마포어·모니터와 고전 문제</h1>
+    <div class="lead"><p><strong>범위</strong> — 세마포어, 조건 변수와 모니터, 유한 버퍼, 독자·저자, 식사하는 철학자</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>세마포어의 P·V 연산을 정의하고 상호 배제와 조건 동기화에 각각 쓰는 방법을 설명한다.</li>
+        <li>유한 버퍼 문제의 세마포어 해법에서 연산 순서가 왜 중요한지 교착 상태의 예로 보인다.</li>
+        <li>모니터와 조건 변수에서 조건을 <code>while</code> 로 다시 검사하는 이유를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="생산자 — P(empty) P(mutex) put → 세마포어 — empty 1, full 0, mutex 1 → 소비자 — P(full) P(mutex) get" loading="lazy">
+      <figcaption>빈 칸과 찬 칸의 수를 세마포어가 세고, 버퍼를 건드리는 동안에는 mutex 가 한 스레드만 들여보냅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 동기화 2 · 세마포어·모니터와 고전 문제" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-세마포어와-유한-버퍼">이론 1교시 · 세마포어와 유한 버퍼</h2>
 <p>락은 "한 번에 하나"만 표현한다. "버퍼에 물건이 있을 때까지 기다린다" 같은 <strong>조건 동기화</strong>에는 다른 도구가 필요하다. <strong>세마포어</strong>는 음이 아닌 정수 하나와 두 연산으로 이루어진다. <code>P</code>(wait)는 값이 0보다 크면 1 줄이고 지나가며, 0이면 잠들어 기다린다. <code>V</code>(signal)는 기다리는 스레드가 있으면 하나를 깨우고, 없으면 값을 1 늘린다. 두 연산은 원자적이다. 초깃값 1인 세마포어는 락처럼 쓰이고, 초깃값 N 인 세마포어는 자원 N 개를 센다.</p>
 <p><strong>유한 버퍼</strong>(생산자·소비자) 문제는 크기 N 의 버퍼에 생산자가 넣고 소비자가 꺼내는 문제다. 세마포어 셋을 쓴다. <code>empty</code>(빈 칸 수, 초깃값 N), <code>full</code>(찬 칸 수, 초깃값 0), <code>mutex</code>(버퍼 보호, 초깃값 1).</p>
 <pre><code class="language-c">/* 생산자 */  P(empty); P(mutex); put(item); V(mutex); V(full);
 /* 소비자 */  P(full);  P(mutex); item = get(); V(mutex); V(empty);
 </code></pre>
 <p>순서가 중요하다. 생산자가 <code>P(mutex)</code> 를 먼저 하고 <code>P(empty)</code> 를 하면, 버퍼가 가득 찼을 때 <code>mutex</code> 를 쥔 채 잠든다. 소비자는 <code>mutex</code> 를 얻지 못해 칸을 비울 수 없고, 둘 다 영원히 기다린다. 조건을 기다리는 연산은 락을 잡기 전에 한다.</p>
-<h2>이론 2교시 · 모니터와 고전 문제</h2>
+<h2 id="이론-2교시-모니터와-고전-문제">이론 2교시 · 모니터와 고전 문제</h2>
 <p>세마포어는 강력하지만 P 와 V 의 짝과 순서를 프로그래머가 직접 맞춰야 한다. <strong>모니터</strong>는 공유 자료와 그것을 다루는 함수를 묶고 한 번에 한 스레드만 안에서 실행되게 하는 구조다. 조건을 기다릴 때에는 <strong>조건 변수</strong>를 쓴다. <code>wait</code> 는 모니터의 락을 놓으면서 잠들고, 깨어나면 락을 다시 얻은 뒤 돌아온다. <code>signal</code> 은 기다리는 스레드 하나를 깨운다.</p>
 <pre><code class="language-c">pthread_mutex_lock(&amp;m);
 while (count == 0)                 /* if 가 아니라 while */
@@ -37,14 +87,33 @@ pthread_mutex_unlock(&amp;m);
 <p>깨어난 스레드가 실제로 실행되기 전에 다른 스레드가 먼저 들어와 물건을 가져갈 수 있다. 대부분의 시스템이 따르는 이 방식에서는 깨어났다는 사실이 조건의 성립을 보장하지 않으므로 <code>while</code> 로 다시 검사한다.</p>
 <p><strong>독자·저자</strong> 문제는 읽기만 하는 스레드는 여럿이 함께 들어가도 되고 쓰는 스레드는 혼자여야 하는 경우다. 독자를 우선하면 저자가 굶을 수 있어 공정성을 따로 설계해야 한다. <strong>식사하는 철학자</strong> 문제는 다섯 철학자가 양옆의 포크 두 개를 모두 쥐어야 먹을 수 있는 경우다. 모두가 왼쪽 포크부터 집으면 순환 대기가 생겨 멈춘다. 한 명만 집는 순서를 바꾸면 순환이 끊어진다. 이 관찰은 9주차 교착 상태 예방으로 이어진다.</p>
 <p>실습 모형은 잠든 스레드의 대기 큐를 만들지 않고 "값이 0인 세마포어에 대한 P 는 지금 실행할 수 없다"로 표현한다. 그리고 도달할 수 있는 모든 상태를 탐색해, 아무도 실행할 수 없는데 끝나지 않은 상태를 교착으로 센다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>버퍼 크기 1, 생산·소비 각 2회일 때 올바른 순서의 해법은 도달 상태가 21개이고 교착 상태는 0개다. 모든 상태에서 버퍼의 물건 수는 0 또는 1이다.</li>
 <li>두 스레드가 <code>P(mutex)</code> 를 먼저 하도록 바꾸면 도달 상태 27개 가운데 교착이 3개다.</li>
 <li>그중 하나는 시작하자마자 소비자가 <code>mutex</code> 를 잡고 <code>P(full)</code> 에서 멈춘 상태다(생산자 pc 0, 소비자 pc 1, <code>full = 0</code>, <code>mutex = 0</code>).</li>
 <li>또 하나는 생산자가 물건을 하나 넣고 다시 <code>mutex</code> 를 잡은 뒤 <code>P(empty)</code> 에서 멈춘 상태다(생산자 pc 6, 소비자 pc 0, <code>empty = 0</code>, <code>mutex = 0</code>).</li>
 </ol>
-<p><a href="../week06/session1_theory.html">← 6주차</a> · <a href="../">강의계획서</a> · <a href="../week08/session1_theory.html">8주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-세마포어와-유한-버퍼">이론 1교시 · 세마포어와 유한 버퍼</a></li><li><a href="#이론-2교시-모니터와-고전-문제">이론 2교시 · 모니터와 고전 문제</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="동기화 1 · 경쟁 조건과 락">← 6주차</a><a href="../week08/session1_theory.html" title="중간 복습 · 프로세스에서 동기화까지">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

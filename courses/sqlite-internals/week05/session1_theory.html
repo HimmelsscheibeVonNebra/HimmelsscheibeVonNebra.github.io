@@ -1,25 +1,74 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 · 파서와 Lemon · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 파서와 Lemon · SQLite 소스 분석</title>
+  <meta name="description" content="SQLite 소스 분석 — 15주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ESQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">SQLite 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>5주차 · 파서와 Lemon</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — <code>src/parse.y</code>의 선언부와 <code>cmd</code>·<code>select</code>·<code>expr</code> 규칙, ★<code>parse.c</code>, <code>tool/lemon.c</code>, <code>tool/lempar.c</code>, <code>doc/lemon.html</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="토큰 — ID a, EQ, INTEGER 2 · 규칙 — expr → expr EQ expr · 트리 — EQ(ID a, INTEGER 2)"><figcaption>파서는 토큰 열이 문법 규칙에 맞는지 확인하면서 규칙마다 붙은 동작으로 트리 노드를 만듭니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li><code>parse.y</code>의 규칙 하나를 "문법 + 그 규칙에서 실행할 C 코드"로 읽는다.</li>
-<li>예시 쿼리의 <code>Select</code> 트리를 그리고 연산자 우선순위가 트리 모양을 어떻게 정하는지 설명한다.</li>
-<li>문법 오류와 의미 오류가 서로 다른 단계에서 나온다는 것을 예로 구별한다.</li>
-</ul>
-<h2>이론 1교시 · <code>parse.y</code>는 문법과 동작의 묶음이다</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">SQ</span><span>SQLite 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>파서와 Lemon</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>코드 읽기 방법론, SQLite 개요, 빌드</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>코드베이스 지도: 공개 API와 8계층</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>쿼리 하나의 일생</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>토크나이저</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>파서와 Lemon</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>코드 생성: 이름 해석과 표현식</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>VDBE: 바이트코드 가상머신</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리와 첫 변경: SQL 함수 추가</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>쿼리 플래너와 비용 모델</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B-Tree와 파일 포맷</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>Pager, 저널, WAL, 트랜잭션</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>OS 인터페이스와 VFS</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>확장: 가상 테이블, FTS5, JSON</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>코드는 역사다: 테스트 전략과 커밋 읽기</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>종합: 세 번의 변경, 그리고 다른 코드베이스</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="토크나이저">← 4주차</a><a href="../week06/session1_theory.html" title="코드 생성: 이름 해석과 표현식">6주차 →</a></nav>
+    </div>
+    <h1>파서와 Lemon</h1>
+    <div class="lead"><p><strong>범위</strong> — <code>src/parse.y</code>의 선언부와 <code>cmd</code>·<code>select</code>·<code>expr</code> 규칙, ★<code>parse.c</code>, <code>tool/lemon.c</code>, <code>tool/lempar.c</code>, <code>doc/lemon.html</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>parse.y</code>의 규칙 하나를 "문법 + 그 규칙에서 실행할 C 코드"로 읽는다.</li>
+        <li>예시 쿼리의 <code>Select</code> 트리를 그리고 연산자 우선순위가 트리 모양을 어떻게 정하는지 설명한다.</li>
+        <li>문법 오류와 의미 오류가 서로 다른 단계에서 나온다는 것을 예로 구별한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="토큰 — ID a, EQ, INTEGER 2 → 규칙 — expr → expr EQ expr → 트리 — EQ(ID a, INTEGER 2)" loading="lazy">
+      <figcaption>파서는 토큰 열이 문법 규칙에 맞는지 확인하면서 규칙마다 붙은 동작으로 트리 노드를 만듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 파서와 Lemon" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-parsey는-문법과-동작의-묶음이다">이론 1교시 · <code>parse.y</code>는 문법과 동작의 묶음이다</h2>
 <p>파서는 토큰 열이 문법에 맞는지 확인하고 구조를 만든다. SQLite는 파서를 손으로 쓰지 않고 <code>parse.y</code>에서 생성한다. 생성기는 SQLite가 직접 유지하는 <strong>Lemon</strong>이고, LALR(1) 방식의 표 구동 파서를 만든다. LALR(1) 파서는 토큰을 스택에 쌓다가(shift) 스택 윗부분이 어떤 규칙의 오른쪽과 맞으면 그 규칙의 왼쪽 기호로 바꾼다(reduce). 무엇을 할지는 현재 상태와 다음 토큰 하나로 표에서 찾는다. 원리는 컴파일러 과목에서 다루는 LR 구문 분석과 같다.</p>
 <p><code>parse.y</code>의 앞부분은 선언이다. <code>%token_prefix TK_</code>는 토큰 이름 앞에 <code>TK_</code>를 붙이게 하고, <code>%extra_context {Parse *pParse}</code>는 모든 동작에서 <code>pParse</code>를 쓸 수 있게 한다. <code>%name sqlite3Parser</code>가 생성되는 함수들의 이름 머리를 정한다. 우선순위는 낮은 것부터 적는다.</p>
 <pre><code>%left OR.
@@ -32,7 +81,7 @@
 %left STAR SLASH REM.
 </code></pre>
 <p>규칙에는 중괄호로 C 코드가 붙는다. <code>expr(A) ::= expr(A) EQ|NE(OP) expr(Y). {A=sqlite3PExpr(pParse,@OP,A,Y);}</code>는 "식 = 식 이면 <code>sqlite3PExpr</code>로 이항 노드를 만든다"는 뜻이다. reduce가 일어날 때 이 코드가 실행된다. 생성된 <code>parse.c</code>의 뼈대는 <code>tool/lempar.c</code>에서 오고, 그 안의 <code>yy_shift</code>와 <code>yy_reduce</code>가 위의 두 동작이다.</p>
-<h2>이론 2교시 · 트리와 그 한계</h2>
+<h2 id="이론-2교시-트리와-그-한계">이론 2교시 · 트리와 그 한계</h2>
 <p>파서가 만드는 자료구조는 <code>sqliteInt.h</code>의 <code>Expr</code>, <code>ExprList</code>, <code>SrcList</code>, <code>Select</code>다. <code>Expr</code>은 연산 종류 <code>op</code>와 자식 <code>pLeft</code>·<code>pRight</code>를 가진다. <code>Select</code>는 결과 컬럼 목록 <code>pEList</code>, FROM 절 <code>pSrc</code>, WHERE 식 <code>pWhere</code>를 가진다. 예시 쿼리의 트리는 다음과 같다.</p>
 <pre><code>Select
 ├─ pEList: [ ID b ]
@@ -42,14 +91,33 @@
 </code></pre>
 <p>이 트리의 <code>a</code>와 <code>b</code>는 아직 글자일 뿐이다. 파서는 <code>t</code>라는 테이블이 있는지, <code>b</code>가 그 컬럼인지 모른다. 그래서 <code>SELECT nosuch FROM t</code>는 문법으로는 통과하고 <code>no such column</code> 오류는 6주의 이름 해석 단계에서 난다. 반대로 <code>SELECT b FROM t WHERE a = 2 2</code>는 파서가 <code>near "2": syntax error</code>로 거절한다.</p>
 <p>SQLite는 프로그램 전체의 트리를 다 만든 뒤 코드 생성을 시작하지 않는다. <code>cmd ::= select(X).</code> 규칙의 동작이 <code>sqlite3Select</code>를 불러 그 자리에서 명령어를 발행한다. 문장 하나의 트리는 완성되지만 파싱과 코드 생성이 같은 호출 흐름 안에서 이어진다. 변경 2호는 <code>parse.y</code>에 규칙 한 줄을 더해 4주에 추가한 키워드를 문법이 받게 하는 일이고, 빌드하면 <code>parse.c</code>가 다시 생성된다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>SELECT b FROM t WHERE a = 2</code>의 <code>pWhere</code>는 <code>EQ(ID a, INTEGER 2)</code>, 노드 3개다.</li>
 <li><code>a = 2 OR b = 'x' AND a + 1 &gt; 3</code>의 루트는 <code>OR</code>다. <code>AND</code>가 <code>OR</code>보다 우선순위가 높아 오른쪽 가지 <code>AND(EQ(b,'x'), GT(PLUS(a,1), 3))</code>가 먼저 묶인다. 노드는 모두 13개다.</li>
 <li>같은 식에 괄호를 쳐 <code>(a = 2 OR b = 'x') AND a &gt; 3</code>으로 쓰면 루트가 <code>AND</code>로 바뀐다. 괄호는 트리에 노드로 남지 않고 모양만 바꾼다.</li>
 <li>실습 모형에 <code>SELECT b t WHERE a = 2</code>를 넣으면 <code>near "t": syntax error</code>가 난다.</li>
 </ol>
-<p><a href="../week04/session1_theory.html">← 4주차</a> · <a href="../">강의계획서</a> · <a href="../week06/session1_theory.html">6주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-parsey는-문법과-동작의-묶음이다">이론 1교시 · parse.y는 문법과 동작의 묶음이다</a></li><li><a href="#이론-2교시-트리와-그-한계">이론 2교시 · 트리와 그 한계</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="토크나이저">← 4주차</a><a href="../week06/session1_theory.html" title="코드 생성: 이름 해석과 표현식">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    SQLite 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

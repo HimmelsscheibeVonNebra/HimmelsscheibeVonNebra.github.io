@@ -1,40 +1,109 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 페이지, I/O 횟수와 버퍼 풀 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 페이지, I/O 횟수와 버퍼 풀 · 파일 구조</title>
+  <meta name="description" content="파일 구조 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EFS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">파일 구조</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 페이지, I/O 횟수와 버퍼 풀</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 1장 저장 장치와 I/O · 1.6 페이지, 1.7 I/O 횟수, 1.8 버퍼 풀, 1.9 지역성, 1.10 페이지 크기</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="페이지 요청 — 1 2 1 2 3 1 2 3 1 2 · 버퍼 풀 — 프레임 3개, LRU 교체 · 결과 — 적중 7회, 디스크 읽기 3회"><figcaption>필요한 페이지가 버퍼 풀에 이미 있으면 저장 장치를 다시 읽지 않습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>레코드 크기와 페이지 크기에서 페이지당 레코드 수와 필요한 페이지 수를 계산한다.</li>
-<li>참조열이 주어졌을 때 LRU 버퍼 풀의 적중과 디스크 읽기 횟수를 추적한다.</li>
-<li>페이지 크기를 키울 때 얻는 것과 잃는 것을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 페이지와 I/O 횟수</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">FS</span><span>파일 구조</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장 계층과 저장 장치 접근</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>페이지, I/O 횟수와 버퍼 풀</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>레코드 형식과 레코드 식별자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>슬롯 페이지와 직렬화</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>힙 파일과 정렬 파일의 검색</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>삽입·갱신·삭제와 작업 부하</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>검색 키와 밀집·희소 인덱스</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>보조 인덱스, 클러스터링과 복합 인덱스</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이진 탐색에서 B+ 트리 구조까지</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>B+ 트리의 탐색·삽입·삭제와 범위 검색</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>해시 함수, 버킷과 오버플로 체인</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정적 해싱과 확장·선형 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>외부 정렬: 초기 런과 다중 경로 병합</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>외부 정렬의 비용과 병합 우선순위</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>장애와 로그, 선행 기록</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>재실행·취소와 복구 연습</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="저장 계층과 저장 장치 접근">← 1주차</a><a href="../week03/session1_theory.html" title="레코드 형식과 레코드 식별자">3주차 →</a></nav>
+    </div>
+    <h1>페이지, I/O 횟수와 버퍼 풀</h1>
+    <div class="lead"><p><strong>범위</strong> — 1장 저장 장치와 I/O · 1.6 페이지, 1.7 I/O 횟수, 1.8 버퍼 풀, 1.9 지역성, 1.10 페이지 크기</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>레코드 크기와 페이지 크기에서 페이지당 레코드 수와 필요한 페이지 수를 계산한다.</li>
+        <li>참조열이 주어졌을 때 LRU 버퍼 풀의 적중과 디스크 읽기 횟수를 추적한다.</li>
+        <li>페이지 크기를 키울 때 얻는 것과 잃는 것을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="페이지 요청 — 1 2 1 2 3 1 2 3 1 2 → 버퍼 풀 — 프레임 3개, LRU 교체 → 결과 — 적중 7회, 디스크 읽기 3회" loading="lazy">
+      <figcaption>필요한 페이지가 버퍼 풀에 이미 있으면 저장 장치를 다시 읽지 않습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 페이지, I/O 횟수와 버퍼 풀" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-페이지와-io-횟수">이론 1교시 · 페이지와 I/O 횟수</h2>
 <p>데이터 관리 프로그램은 페이지 단위로 저장과 버퍼링을 수행한다. 지난주의 블록이 파일 시스템이 공간을 할당하는 단위라면, 페이지는 DBMS 같은 프로그램이 읽고 쓰는 단위다. 레코드 하나를 조회해도 그 레코드가 든 페이지 전체를 읽을 수 있다.</p>
 <p>외부 저장소 접근은 메모리 안의 계산보다 비용이 클 수 있으므로, 이 과목에서는 알고리즘의 비용을 페이지 I/O 횟수로 센다. 캐시가 비어 있고 500페이지 파일을 한 번 훑으면 단순 비용은 500페이지 I/O다. 필요한 데이터가 서로 다른 10페이지에 있고 그 위치를 안다면 데이터 페이지 읽기는 최대 10회다. 실제 지연은 장치, 캐시, 접근 패턴에 따라 달라지므로 I/O 횟수는 비교를 위한 모델이지 측정값이 아니다.</p>
 <p>고정 길이 레코드라면 페이지당 레코드 수는 <code>floor(페이지 크기 / 레코드 크기)</code>, 필요한 페이지 수는 <code>ceil(레코드 수 / 페이지당 레코드 수)</code>다. 이번 주에는 페이지 헤더를 계산에서 제외하고, 4주차에 헤더와 슬롯을 넣어 다시 계산한다.</p>
-<h2>이론 2교시 · 버퍼 풀, 지역성, 페이지 크기</h2>
+<h2 id="이론-2교시-버퍼-풀-지역성-페이지-크기">이론 2교시 · 버퍼 풀, 지역성, 페이지 크기</h2>
 <p>버퍼 풀은 디스크 페이지의 복사본을 메모리의 프레임에 둔다. 필요한 페이지가 이미 있으면(적중) 저장 장치를 다시 읽지 않는다. 없으면 디스크에서 읽어 와야 하고, 프레임이 모두 찼다면 한 페이지를 내보내야 한다. 실습에서는 가장 오래전에 쓴 페이지를 내보내는 LRU 정책을 쓴다. LRU는 여러 교체 정책 가운데 하나다.</p>
 <p>버퍼가 효과를 내는 까닭은 지역성이다. 시간 지역성은 최근 접근한 데이터에 다시 접근하는 성질이고, 공간 지역성은 인접한 데이터에 이어서 접근하는 성질이다. 참조가 몇 페이지에 몰리면 적은 프레임으로도 대부분 적중하고, 참조가 프레임 수보다 많은 페이지에 고르게 흩어지면 버퍼가 있어도 거의 매번 읽는다.</p>
 <p>큰 페이지는 순차 읽기에서 한 번에 더 많은 데이터를 가져오고 같은 파일을 더 적은 페이지로 담는다. 반면 레코드 하나만 필요한 임의 조회에서는 쓰지 않는 데이터까지 읽는 양이 늘고, 같은 메모리에 올릴 수 있는 페이지 수가 줄어든다. 실습 모형은 페이지를 읽기만 하며, 수정된 페이지를 내보낼 때 필요한 쓰기는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>4 KiB(4096 B) 페이지에 100 B 레코드: 페이지당 <code>floor(4096/100) = 40</code>개, 96 B가 남는다. 10,000건에는 <code>ceil(10000/40) = 250</code>페이지가 필요하다.</li>
 <li>같은 레코드를 8 KiB 페이지에 담으면 페이지당 81개, 124페이지이고, 16 KiB 페이지에서는 163개, 62페이지다.</li>
 <li>프레임 3개, 참조열 <code>1 2 1 2 3 1 2 3 1 2</code>: 페이지 1, 2, 3을 처음 만날 때만 읽으므로 디스크 읽기 3회, 적중 7회다.</li>
 <li>프레임 3개, 참조열 <code>1 2 3 4 5 6 1 2 3 4</code>: 다시 필요한 페이지가 이미 내보내진 뒤라 적중 0회, 읽기 10회다. 프레임을 6개로 늘리면 적중 4회, 읽기 6회가 된다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-페이지와-io-횟수">이론 1교시 · 페이지와 I/O 횟수</a></li><li><a href="#이론-2교시-버퍼-풀-지역성-페이지-크기">이론 2교시 · 버퍼 풀, 지역성, 페이지 크기</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="저장 계층과 저장 장치 접근">← 1주차</a><a href="../week03/session1_theory.html" title="레코드 형식과 레코드 식별자">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    파일 구조 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

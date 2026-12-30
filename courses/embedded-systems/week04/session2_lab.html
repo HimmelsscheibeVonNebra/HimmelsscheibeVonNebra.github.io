@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 메모리 맵 I/O 와 레지스터 비트 조작 · 임베디드 시스템</title>
+  <meta name="description" content="임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ES</span><span>임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 시스템의 정의와 제약</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>MCU 구조와 메모리 맵</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>크로스 툴체인, 스타트업 코드, 링커 스크립트</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>메모리 맵 I/O 와 레지스터 비트 조작</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>GPIO 입력과 디바운싱</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>클록, 타이머, PWM</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인터럽트, 벡터 테이블, NVIC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 정리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>ADC 와 DAC: 샘플링과 양자화</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>UART</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>SPI 와 I2C</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고정소수점, volatile 과 const, 링 버퍼</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>펌웨어 구조: 슈퍼루프, 상태 기계, 협조형 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>저전력 모드와 배터리 예산</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>워치독, 폴트 처리, 부트로더와 펌웨어 갱신</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 설계 검토</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">← 3주차</a><a href="../week05/session2_lab.html" title="GPIO 입력과 디바운싱">5주차 →</a></nav>
+    </div>
+    <h1>메모리 맵 I/O 와 레지스터 비트 조작</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차: 레지스터 비트 조작 — 세트, 클리어, 토글, 필드 수정 (교육용 MCU 의 가상 GPIO 레지스터)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">53줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차: 레지스터 비트 조작 — 세트, 클리어, 토글, 필드 수정 (교육용 MCU 의 가상 GPIO 레지스터)</span>
+<span class="ln">MASK32 = 0xFFFFFFFF</span>
+<span class="ln">OUT_INIT = 0x90            # OUT 레지스터의 처음 값: 핀 7 과 핀 4 가 1</span>
+<span class="ln">LED_PIN = 5</span>
+<span class="ln">MODE_INPUT, MODE_OUTPUT, MODE_ALT, MODE_ANALOG = 0, 1, 2, 3     # MODE 는 핀마다 2비트</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def set_bit(reg, n):</span>
+<span class="ln">    return (reg | (1 &lt;&lt; n)) &amp; MASK32               # reg |= (1u &lt;&lt; n);</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def clear_bit(reg, n):</span>
+<span class="ln">    return reg &amp; ~(1 &lt;&lt; n) &amp; MASK32                # reg &amp;= ~(1u &lt;&lt; n);</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def toggle_bit(reg, n):</span>
+<span class="ln">    return (reg ^ (1 &lt;&lt; n)) &amp; MASK32               # reg ^= (1u &lt;&lt; n);</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def write_field(reg, pos, width, value):</span>
+<span class="ln">    mask = ((1 &lt;&lt; width) - 1) &lt;&lt; pos               # 먼저 필드를 지우고, 그다음 새 값을 OR 한다</span>
+<span class="ln">    return ((reg &amp; ~mask) | ((value &lt;&lt; pos) &amp; mask)) &amp; MASK32</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def read_field(reg, pos, width):</span>
+<span class="ln">    return (reg &gt;&gt; pos) &amp; ((1 &lt;&lt; width) - 1)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def show(label, value, bits=8):</span>
+<span class="ln">    print(f"{label:&lt;28} 0x{value:0{bits // 4}X}  {value:0{bits}b}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">out = OUT_INIT</span>
+<span class="ln">show("OUT 처음 값", out)</span>
+<span class="ln">s = set_bit(out, LED_PIN);    show(f"OUT |=  (1 &lt;&lt; {LED_PIN})", s)</span>
+<span class="ln">c = clear_bit(s, 7);          show("OUT &amp;= ~(1 &lt;&lt; 7)", c)</span>
+<span class="ln">t = toggle_bit(c, 4);         show("OUT ^=  (1 &lt;&lt; 4)", t)</span>
+<span class="ln">wrong = (1 &lt;&lt; LED_PIN) &amp; MASK32</span>
+<span class="ln">show(f"잘못: OUT = (1 &lt;&lt; {LED_PIN})", wrong)</span>
+<span class="ln">print("  → 대입은 핀 7 과 핀 4 를 함께 지운다.  읽고-고치고-쓰기를 해야 한다")</span>
+<span class="ln"> </span>
+<span class="ln">mode = 0</span>
+<span class="ln">m1 = write_field(mode, 2 * LED_PIN, 2, MODE_OUTPUT);   show("MODE 핀 5 = 출력(01)", m1, 16)</span>
+<span class="ln">m2 = write_field(m1, 2 * LED_PIN, 2, MODE_ANALOG);     show("MODE 핀 5 = 아날로그(11)", m2, 16)</span>
+<span class="ln">m3 = write_field(m2, 2 * LED_PIN, 2, MODE_ALT);        show("MODE 핀 5 = 대체 기능(10)", m3, 16)</span>
+<span class="ln">or_only = m2 | (MODE_ALT &lt;&lt; (2 * LED_PIN));            show("잘못: 지우지 않고 OR 만", or_only, 16)</span>
+<span class="ln">print("핀 5 의 MODE 필드 읽기:", read_field(m3, 2 * LED_PIN, 2), "/ OR 만 했을 때:", read_field(or_only, 2 * LED_PIN, 2))</span>
+<span class="ln"> </span>
+<span class="ln">assert (s, c, t, wrong) == (0xB0, 0x30, 0x20, 0x20)</span>
+<span class="ln">assert (m1, m2, m3, or_only) == (0x400, 0xC00, 0x800, 0xC00)</span>
+<span class="ln">assert read_field(m3, 10, 2) == MODE_ALT and read_field(or_only, 10, 2) == MODE_ANALOG</span>
+<span class="ln">assert clear_bit(0xFFFFFFFF, 31) == 0x7FFFFFFF</span>
+<span class="ln">print("PASS OUT 0x90 → 0xB0 → 0x30 → 0x20, MODE 필드는 지우고 써야 0x800 이 된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">OUT 처음 값                     0x90  10010000
+OUT |=  (1 &lt;&lt; 5)             0xB0  10110000
+OUT &amp;= ~(1 &lt;&lt; 7)             0x30  00110000
+OUT ^=  (1 &lt;&lt; 4)             0x20  00100000
+잘못: OUT = (1 &lt;&lt; 5)           0x20  00100000
+  → 대입은 핀 7 과 핀 4 를 함께 지운다.  읽고-고치고-쓰기를 해야 한다
+MODE 핀 5 = 출력(01)            0x0400  0000010000000000
+MODE 핀 5 = 아날로그(11)          0x0C00  0000110000000000
+MODE 핀 5 = 대체 기능(10)         0x0800  0000100000000000
+잘못: 지우지 않고 OR 만              0x0C00  0000110000000000
+핀 5 의 MODE 필드 읽기: 2 / OR 만 했을 때: 3
+PASS OUT 0x90 → 0xB0 → 0x30 → 0x20, MODE 필드는 지우고 써야 0x800 이 된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>OUT = 0x90 을 2진수로 쓰고 세트, 클리어, 토글을 차례로 손으로 계산한다. MODE 레지스터에서 핀 5 의 필드가 어느 비트인지 찾고 세 번의 필드 쓰기 결과를 16진수로 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 대조하고, 잘못된 두 경우(대입, 지우지 않은 OR)가 왜 틀렸는지 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>핀 3 을 출력으로 설정하고 켜는 순서를 <code>write_field()</code> 와 <code>set_bit()</code> 로 쓴다. MODE = 0, OUT = 0x90 에서 시작했을 때 두 레지스터의 값을 기록한다.</li>
+<li>쓰기 전용 레지스터를 흉내 내는 <code>write_set(out, value)</code> 와 <code>write_clr(out, value)</code> 를 추가한다. OUT = 0x90 에 <code>SET = 0x21</code>, <code>CLR = 0x80</code> 을 차례로 썼을 때의 값을 구하고, 읽기 단계가 없다는 점이 왜 중요한지 쓴다.</li>
+<li>16비트 레지스터 값 0xABCD 의 비트 7:4 에 있는 4비트 필드를 5 로 바꾼 결과를 <code>write_field()</code> 로 구하고, 같은 일을 하는 C 문장을 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>기본 실행에서 OUT 은 0x90 → 0xB0 → 0x30 → 0x20 으로 바뀌고, MODE 는 0x0400, 0x0C00, 0x0800 이 된다. 과제 1에서 핀 3 의 필드는 비트 7:6 이므로 MODE = 0x0040, OUT = 0x98 이다. 과제 2에서 <code>SET = 0x21</code> 뒤의 OUT 은 0xB1, <code>CLR = 0x80</code> 뒤에는 0x31 이다. 쓰기 한 번으로 끝나므로 중간에 인터럽트가 끼어들어 다른 비트를 바꿔도 잃지 않는다. 과제 3의 결과는 0xAB5D 이고 C 문장은 <code>reg = (reg &amp; ~(0xFu &lt;&lt; 4)) | (5u &lt;&lt; 4);</code> 다. 필드 수정은 언제나 지우기와 쓰기의 두 단계이며, 마스크는 <code>((1u &lt;&lt; 폭) - 1) &lt;&lt; 위치</code> 로 만든다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1·3의 계산과 C 문장, 과제 2의 함수와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="크로스 툴체인, 스타트업 코드, 링커 스크립트">← 3주차</a><a href="../week05/session2_lab.html" title="GPIO 입력과 디바운싱">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,45 +1,213 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 실습 · 프로세스와 스레드 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 프로세스와 스레드 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>16주차 실습 · 프로세스와 스레드</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>프로세스와 스레드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="시그널과 비지역 분기">← 15주차</a></nav>
+    </div>
+    <h1>프로세스와 스레드</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차: fork 는 메모리를 복사하고 clone(CLONE_VM) 은 공유한다. 공유 카운터의 끼어들기를 모두 세어 본다 (단순화한 모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">61줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차: fork 는 메모리를 복사하고 clone(CLONE_VM) 은 공유한다. 공유 카운터의 끼어들기를 모두 세어 본다 (단순화한 모형)</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"> </span>
+<span class="ln">print("1) fork 와 clone(CLONE_VM): 자식이 counter 에 1 을 더한 뒤 부모가 읽는 값")</span>
+<span class="ln">def spawn(share_memory):</span>
+<span class="ln">    parent = {"counter": 10}</span>
+<span class="ln">    child = parent if share_memory else dict(parent)   # CLONE_VM: 같은 주소 공간 / fork: 복사본</span>
+<span class="ln">    child["counter"] += 1</span>
+<span class="ln">    return parent["counter"]</span>
+<span class="ln"> </span>
+<span class="ln">print(f"   fork -&gt; {spawn(False)}   clone(CLONE_VM) -&gt; {spawn(True)}")</span>
+<span class="ln">assert (spawn(False), spawn(True)) == (10, 11)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(schedule, programs):</span>
+<span class="ln">    """schedule: 스레드 번호의 열. 각 스레드는 자기 레지스터(eax)를 갖고 counter 는 공유한다."""</span>
+<span class="ln">    counter, eax, pc = 0, [0, 0], [0, 0]</span>
+<span class="ln">    for t in schedule:</span>
+<span class="ln">        op = programs[t][pc[t]]</span>
+<span class="ln">        pc[t] += 1</span>
+<span class="ln">        if op == "load":                  # mov eax, [counter]</span>
+<span class="ln">            eax[t] = counter</span>
+<span class="ln">        elif op == "inc":                 # inc eax</span>
+<span class="ln">            eax[t] += 1</span>
+<span class="ln">        elif op == "store":               # mov [counter], eax</span>
+<span class="ln">            counter = eax[t]</span>
+<span class="ln">        elif op == "lock inc":            # lock inc dword [counter] : 한 명령, 중간에 끼어들 수 없다</span>
+<span class="ln">            counter += 1</span>
+<span class="ln">    return counter</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def all_schedules(programs):</span>
+<span class="ln">    n, total = len(programs[0]), len(programs[0]) + len(programs[1])</span>
+<span class="ln">    return [tuple(0 if i in chosen else 1 for i in range(total))      # 스레드 A 가 실행될 자리를 고른다</span>
+<span class="ln">            for chosen in combinations(range(total), n)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">THREE = ["load", "inc", "store"]</span>
+<span class="ln">print("2) 두 스레드가 각각 load / inc / store 를 한 번씩: 모든 실행 순서")</span>
+<span class="ln">outcomes = {}</span>
+<span class="ln">for s in all_schedules([THREE, THREE]):</span>
+<span class="ln">    outcomes.setdefault(run(s, [THREE, THREE]), []).append("".join("AB"[t] for t in s))</span>
+<span class="ln">for value, group in sorted(outcomes.items()):</span>
+<span class="ln">    print(f"   counter={value}: {len(group):&gt;2}가지  예 {group[0]}")</span>
+<span class="ln">assert {k: len(v) for k, v in outcomes.items()} == {2: 2, 1: 18}</span>
+<span class="ln"> </span>
+<span class="ln">print("3) 끼어들기 한 번을 따라가 보기: A load, B load, A inc, A store, B inc, B store")</span>
+<span class="ln">lost = run((0, 1, 0, 0, 1, 1), [THREE, THREE])</span>
+<span class="ln">print(f"   둘 다 0 을 읽고 둘 다 1 을 쓴다 -&gt; counter={lost} (한 번이 사라졌다)")</span>
+<span class="ln">assert lost == 1</span>
+<span class="ln"> </span>
+<span class="ln">ONE = ["lock inc"]</span>
+<span class="ln">atomic = {run(s, [ONE, ONE]) for s in all_schedules([ONE, ONE])}</span>
+<span class="ln">print(f"4) lock inc 한 명령씩: 순서 {len(all_schedules([ONE, ONE]))}가지, 결과 {atomic}")</span>
+<span class="ln">assert atomic == {2}</span>
+<span class="ln"> </span>
+<span class="ln">LOOPS = 2                                 # 각자 LOOPS 번 올릴 때 가능한 가장 작은 값</span>
+<span class="ln">low = min(run(s, [THREE * LOOPS, THREE * LOOPS]) for s in all_schedules([THREE * LOOPS, THREE * LOOPS]))</span>
+<span class="ln">print(f"5) 각자 {LOOPS}번씩(합계 {2 * LOOPS}번) 올릴 때 가장 나쁜 순서의 결과: {low}")</span>
+<span class="ln">assert low == 2</span>
+<span class="ln">print("PASS fork 10 / clone 11, 순서 20가지 중 18가지에서 갱신 손실, lock inc 는 항상 2 임을 확인했다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">1) fork 와 clone(CLONE_VM): 자식이 counter 에 1 을 더한 뒤 부모가 읽는 값
+   fork -&gt; 10   clone(CLONE_VM) -&gt; 11
+2) 두 스레드가 각각 load / inc / store 를 한 번씩: 모든 실행 순서
+   counter=1: 18가지  예 AABABB
+   counter=2:  2가지  예 AAABBB
+3) 끼어들기 한 번을 따라가 보기: A load, B load, A inc, A store, B inc, B store
+   둘 다 0 을 읽고 둘 다 1 을 쓴다 -&gt; counter=1 (한 번이 사라졌다)
+4) lock inc 한 명령씩: 순서 2가지, 결과 {2}
+5) 각자 2번씩(합계 4번) 올릴 때 가장 나쁜 순서의 결과: 2
+PASS fork 10 / clone 11, 순서 20가지 중 18가지에서 갱신 손실, lock inc 는 항상 2 임을 확인했다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>두 스레드 A, B 가 load·inc·store 를 한 번씩 하는 실행 순서 가운데 <code>AAABBB</code>, <code>ABAABB</code>, <code>AABABB</code> 세 가지를 골라 명령마다 A 의 <code>eax</code>, B 의 <code>eax</code>, <code>counter</code> 를 표로 적는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 20가지 순서의 결과 분포와 대조한다. 모형은 스레드 둘과 명령 네 가지만 흉내 낸 단순화한 것이다. 실제 스레드는 Assembly Lab 16장의 <code>clone</code>·<code>pthread</code> 예제에서 <code>strace -f</code> 로 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>한 스레드는 <code>THREE</code>(load·inc·store), 다른 스레드는 <code>ONE</code>(<code>lock inc</code>)을 쓰게 하고 모든 순서의 결과 분포를 구한다. 결과가 1 이 되는 순서를 하나 골라 설명한다.</li>
 <li><code>LOOPS</code> 를 3 으로 바꾸어 가장 나쁜 결과를 구하고(브라우저에서는 몇 초 걸릴 수 있다), 각자 n 번씩 할 때 순서의 수가 <code>LOOPS</code> 1, 2, 3 에서 20, 924, 48620 인 까닭을 조합의 식으로 적는다.</li>
 <li><code>LOOPS = 2</code> 에서 결과가 2 가 되는 순서 하나를 손으로 찾아 <code>run()</code> 으로 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>과제 1: 순서는 4가지이고 결과 2 가 2가지, 1 이 2가지다. <code>lock inc</code> 가 상대의 load 와 store 사이에 들어가면 상대가 옛 값에 1 을 더한 값을 덮어쓰므로 <code>lock inc</code> 의 증가가 사라진다. 한쪽만 원자적 명령을 써서는 소용없다. 과제 2: 가장 나쁜 결과는 여전히 2 다. 각 스레드가 명령 3n 개를 실행하므로 순서의 수는 6n 개 자리에서 3n 개를 고르는 C(6n, 3n)이다. 과제 3의 한 예: A 가 load(0), B 가 첫 번째 증가를 모두 마침(1), A 가 inc·store(1), B 가 load(1), A 가 두 번째 증가를 모두 마침(2), B 가 inc·store(2). 순서 튜플로는 <code>(0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1)</code> 이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>세 순서의 추적표, 과제 1의 분포와 설명, 과제 2·3의 결과를 제출한다. 기말 과제의 안내는 강의계획서의 "과제"를 따른다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="시그널과 비지역 분기">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

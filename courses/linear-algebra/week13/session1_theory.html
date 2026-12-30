@@ -1,43 +1,112 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13주차 · 대각화와 거듭제곱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 대각화와 거듭제곱 · 선형대수</title>
+  <meta name="description" content="선형대수 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">선형대수</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>13주차 · 대각화와 거듭제곱</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 대각화 A = XΛX⁻¹, 행렬의 거듭제곱, 점화식과 피보나치 수, 마르코프 연쇄와 정상 상태, 페이지랭크와 거듭제곱법</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="대각화 — A = X D X^-1 (D 는 대각) · 거듭제곱 — A^k = X D^k X^-1 · k 가 커지면 — 정상 상태 (0.6, 0.4)"><figcaption>고유벡터를 기저로 쓰면 행렬을 여러 번 곱하는 일이 고윳값을 거듭제곱하는 일로 바뀝니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>고유벡터가 충분한 행렬을 대각화하고 Aᵏ 을 계산한다.</li>
-<li>uₖ₊₁ = Auₖ 꼴의 점화식을 고윳값과 고유벡터로 푼다.</li>
-<li>마르코프 행렬의 정상 상태를 구하고 페이지랭크를 거듭제곱법으로 계산한다.</li>
-</ul>
-<h2>이론 1교시 · 대각화</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LA</span><span>선형대수</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>대각화와 거듭제곱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>벡터와 선형결합</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>연립일차방정식과 가우스 소거</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>행렬 연산</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>역행렬과 LU 분해</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>벡터 공간과 부분공간</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>일차독립, 기저, 차원, 랭크</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>네 기본 부분공간</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>직교성과 사영</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>최소제곱</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>그람–슈미트와 QR 분해</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>행렬식</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>고윳값과 고유벡터</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>대각화와 거듭제곱</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>대칭 행렬과 스펙트럼 정리</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>특잇값 분해와 저랭크 근사</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>응용 종합</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="고윳값과 고유벡터">← 12주차</a><a href="../week14/session1_theory.html" title="대칭 행렬과 스펙트럼 정리">14주차 →</a></nav>
+    </div>
+    <h1>대각화와 거듭제곱</h1>
+    <div class="lead"><p><strong>범위</strong> — 대각화 A = XΛX⁻¹, 행렬의 거듭제곱, 점화식과 피보나치 수, 마르코프 연쇄와 정상 상태, 페이지랭크와 거듭제곱법</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>고유벡터가 충분한 행렬을 대각화하고 Aᵏ 을 계산한다.</li>
+        <li>uₖ₊₁ = Auₖ 꼴의 점화식을 고윳값과 고유벡터로 푼다.</li>
+        <li>마르코프 행렬의 정상 상태를 구하고 페이지랭크를 거듭제곱법으로 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="대각화 — A = X D X^-1 (D 는 대각) → 거듭제곱 — A^k = X D^k X^-1 → k 가 커지면 — 정상 상태 (0.6, 0.4)" loading="lazy">
+      <figcaption>고유벡터를 기저로 쓰면 행렬을 여러 번 곱하는 일이 고윳값을 거듭제곱하는 일로 바뀝니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 대각화와 거듭제곱" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-대각화">이론 1교시 · 대각화</h2>
 <p>n×n 행렬 A 에 일차독립인 고유벡터가 n개 있으면 그것을 열로 세운 X 와 고윳값을 대각선에 놓은 Λ 로 AX = XΛ, 곧</p>
 <pre><code>A = XΛX⁻¹
 </code></pre>
 <p>로 쓸 수 있다. 이것이 <strong>대각화</strong>다. 고윳값이 모두 다르면 고유벡터가 일차독립이므로 대각화된다. 12주차의 층밀림처럼 고유벡터가 모자라면 대각화되지 않는다.</p>
 <p>대각화하면 거듭제곱이 쉽다. A² = XΛX⁻¹XΛX⁻¹ = XΛ²X⁻¹ 이고 일반적으로 Aᵏ = XΛᵏX⁻¹ 이다. 점화식 uₖ₊₁ = Auₖ 의 해 uₖ = Aᵏu₀ 는, u₀ 를 고유벡터의 결합 c₁x₁ + … + cₙxₙ 으로 쓰면 uₖ = c₁λ₁ᵏx₁ + … + cₙλₙᵏxₙ 이다. k 가 커지면 절댓값이 가장 큰 고윳값의 항이 지배한다.</p>
 <p>피보나치 수 Fₖ₊₂ = Fₖ₊₁ + Fₖ 는 uₖ = (Fₖ₊₁, Fₖ) 로 두면 uₖ₊₁ = <code>[[1, 1], [1, 0]]</code> uₖ 다. 고윳값은 λ² − λ − 1 = 0 의 근 (1 ± √5)/2 이고, Fₖ = (λ₁ᵏ − λ₂ᵏ)/√5 다. |λ₂| &lt; 1 이므로 Fₖ 는 λ₁ᵏ/√5 에 가장 가까운 정수다. 한편 Aᵏ 자체는 제곱을 되풀이하면 행렬 곱셈을 log₂ k 에 비례하는 횟수만 써서 구할 수 있다.</p>
-<h2>이론 2교시 · 마르코프 연쇄와 페이지랭크</h2>
+<h2 id="이론-2교시-마르코프-연쇄와-페이지랭크">이론 2교시 · 마르코프 연쇄와 페이지랭크</h2>
 <p>성분이 0 이상이고 열마다 합이 1 인 행렬을 <strong>마르코프 행렬</strong>이라 한다. (j열은 상태 j 에서 각 상태로 옮겨 갈 확률이다.) 확률 벡터 uₖ 는 uₖ₊₁ = Muₖ 로 변한다. 마르코프 행렬은 언제나 λ = 1 을 고윳값으로 가지며 다른 고윳값은 절댓값이 1 이하다. 모든 성분이 양수이면 나머지 고윳값의 절댓값이 1 보다 작아서, 어떤 확률 벡터에서 출발하든 λ = 1 의 고유벡터(성분의 합을 1 로 맞춘 것)인 <strong>정상 상태</strong>로 수렴한다. 수렴 속도는 둘째로 큰 |λ| 가 정한다.</p>
 <p><strong>페이지랭크</strong>는 웹을 마르코프 연쇄로 본다. 쪽 i 가 가리키는 쪽이 L개이면 그 각각으로 1/L 의 확률로 옮겨 간다. 여기에 감쇠 계수 d (보통 0.85) 를 넣어, 확률 d 로는 링크를 따라가고 1 − d 로는 n개의 쪽 가운데 아무 곳으로나 뛴다고 본다. 전이행렬 G = d·M + ((1 − d)/n)·(모든 성분이 1 인 행렬) 은 성분이 모두 양수이므로 정상 상태가 하나로 정해지고, 그 값이 쪽의 순위 점수다.</p>
 <p>큰 행렬에서는 특성방정식을 풀지 않고 r ← Gr 을 되풀이한다. 이것이 <strong>거듭제곱법</strong>이다. 실습의 모형은 모든 쪽에 나가는 링크가 하나 이상 있다고 가정하며, 나가는 링크가 없는 쪽의 처리는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>[[1, 1], [1, 0]]</code> 의 30제곱의 (1, 2) 성분은 F₃₀ = 832040 이다. 30 = 11110₂ 이므로 제곱 4번과 곱셈 4번, 모두 8번의 행렬 곱셈으로 구한다.</li>
 <li>M = <code>[[0.8, 0.3], [0.2, 0.7]]</code> 의 고윳값은 1, 0.5 이고 고유벡터는 (3, 2), (1, −1) 이다. X = <code>[[3, 1], [2, -1]]</code>, Λ = <code>[[1, 0], [0, 0.5]]</code>, X⁻¹ = (1/5)·<code>[[1, 1], [2, -3]]</code>.</li>
 <li>u₀ = (1, 0) = (0.6, 0.4) + (0.4, −0.4) 이므로 uₖ = (0.6, 0.4) + 0.5ᵏ·(0.4, −0.4). u₁ = (0.8, 0.2), u₂ = (0.7, 0.3), u₃ = (0.65, 0.35) 이고 정상 상태 (0.6, 0.4) 와의 차가 매번 절반이 된다.</li>
 <li>쪽 네 개, 링크 0→1, 0→2, 1→2, 2→0, 3→2, d = 0.85. 균등한 (0.25, 0.25, 0.25, 0.25) 에서 한 번 곱하면 (0.2500, 0.1438, 0.5687, 0.0375) 다. 수렴값은 (0.3725, 0.1958, 0.3941, 0.0375) 로 순위는 2 &gt; 0 &gt; 1 &gt; 3 이다. 들어오는 링크가 없는 쪽 3 의 점수는 (1 − d)/4 = 0.0375 다.</li>
 </ol>
-<p><a href="../week12/session1_theory.html">← 12주차</a> · <a href="../">강의계획서</a> · <a href="../week14/session1_theory.html">14주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-대각화">이론 1교시 · 대각화</a></li><li><a href="#이론-2교시-마르코프-연쇄와-페이지랭크">이론 2교시 · 마르코프 연쇄와 페이지랭크</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="고윳값과 고유벡터">← 12주차</a><a href="../week14/session1_theory.html" title="대칭 행렬과 스펙트럼 정리">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    선형대수 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

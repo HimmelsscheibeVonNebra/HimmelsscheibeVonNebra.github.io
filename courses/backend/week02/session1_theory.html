@@ -1,26 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · HTTP와 요청 다루기 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · HTTP와 요청 다루기 · 백엔드 프로그래밍</title>
+  <meta name="description" content="백엔드 프로그래밍 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EBE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">백엔드 프로그래밍</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · HTTP와 요청 다루기</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 주교재 2장 (HTTP 개요, 경로, 쿼리 파라미터, Pydantic, 요청·응답 본문). 참고 『HTTP 완벽 가이드』</p>
-<p>이번 주에 푸는 문제: 서버는 클라이언트가 무엇을 원하는지 어떻게 알아듣고, 결과를 어떻게 알려 주는가?</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 줄 — GET /shows/abc HTTP/1.1 · 검증 — show_id: int 변환 실패 · 응답 — 422 (오류 위치와 이유)"><figcaption>서버는 요청 줄·헤더·본문을 해석하고, 타입에 맞지 않는 입력은 함수에 들어가기 전에 422로 돌려보냅니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>HTTP 요청과 응답 메시지에서 시작 줄, 헤더, 본문을 구분한다.</li>
-<li>상황에 맞는 메서드와 상태 코드(200, 201, 404, 422)를 고른다.</li>
-<li>경로 파라미터, 쿼리 파라미터, 요청 본문을 타입 힌트와 Pydantic 모델로 받아 검증한다.</li>
-</ul>
-<h2>이론 1교시 · HTTP 메시지, 메서드, 상태 코드</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">BE</span><span>백엔드 프로그래밍</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>HTTP와 요청 다루기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>백엔드란 무엇인가</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>HTTP와 요청 다루기</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>REST API 설계와 CRUD</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>데이터베이스 연결</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>ORM과 마이그레이션</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>구조화: 계층과 의존성 주입</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>인증과 인가</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>테스트</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>트랜잭션과 동시성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>성능: 인덱스, 페이지네이션, 캐시</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>비동기와 백그라운드 작업</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>컨테이너와 배포</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>관측성과 운영</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말 발표</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="백엔드란 무엇인가">← 1주차</a><a href="../week03/session1_theory.html" title="REST API 설계와 CRUD">3주차 →</a></nav>
+    </div>
+    <h1>HTTP와 요청 다루기</h1>
+    <div class="lead"><p><strong>범위</strong> — 주교재 2장 (HTTP 개요, 경로, 쿼리 파라미터, Pydantic, 요청·응답 본문). 참고 『HTTP 완벽 가이드』</p><p>이번 주에 푸는 문제: 서버는 클라이언트가 무엇을 원하는지 어떻게 알아듣고, 결과를 어떻게 알려 주는가?</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>HTTP 요청과 응답 메시지에서 시작 줄, 헤더, 본문을 구분한다.</li>
+        <li>상황에 맞는 메서드와 상태 코드(200, 201, 404, 422)를 고른다.</li>
+        <li>경로 파라미터, 쿼리 파라미터, 요청 본문을 타입 힌트와 Pydantic 모델로 받아 검증한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 줄 — GET /shows/abc HTTP/1.1 → 검증 — show_id: int 변환 실패 → 응답 — 422 (오류 위치와 이유)" loading="lazy">
+      <figcaption>서버는 요청 줄·헤더·본문을 해석하고, 타입에 맞지 않는 입력은 함수에 들어가기 전에 422로 돌려보냅니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: HTTP와 요청 다루기" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-http-메시지-메서드-상태-코드">이론 1교시 · HTTP 메시지, 메서드, 상태 코드</h2>
 <p>HTTP/1.1 메시지는 텍스트다. 요청은 요청 줄(<code>메서드 대상 버전</code>), 헤더 여러 줄, 빈 줄, 본문 순서이고, 응답은 상태 줄(<code>버전 상태코드 이유</code>), 헤더, 빈 줄, 본문 순서다. 줄은 <code>\r\n</code> 으로 끝나고, 빈 줄이 헤더와 본문을 가른다. 본문이 JSON이면 <code>Content-Type: application/json</code> 헤더로 알린다.</p>
 <pre><code>POST /shows HTTP/1.1
 Host: localhost:8000
@@ -29,7 +78,7 @@ Content-Type: application/json
 {&quot;title&quot;: &quot;오페라의 유령&quot;, &quot;genre&quot;: &quot;musical&quot;, &quot;price&quot;: 120000}
 </code></pre>
 <p>메서드는 무엇을 하려는지를 나타낸다. GET은 조회, POST는 생성, PUT은 전체 교체, PATCH는 부분 수정, DELETE는 삭제다(3주차에 자세히). 상태 코드는 결과를 나타낸다. 2xx는 성공(200 OK, 201 Created, 204 No Content), 4xx는 클라이언트가 고쳐야 하는 문제(400, 401, 403, 404, 422), 5xx는 서버 쪽 문제(500)다. 없는 공연을 조회했을 때 200에 "없음"이라는 본문을 담지 않고 404를 돌려주는 이유는, 클라이언트가 본문을 읽지 않고도 결과를 판단할 수 있어야 하기 때문이다.</p>
-<h2>이론 2교시 · 경로·쿼리 파라미터와 Pydantic</h2>
+<h2 id="이론-2교시-경로쿼리-파라미터와-pydantic">이론 2교시 · 경로·쿼리 파라미터와 Pydantic</h2>
 <p>"어떤 리소스인가"를 가리키는 값은 경로에, "어떻게 걸러서 볼 것인가"는 쿼리에 넣는다. <code>/shows/2</code> 의 2는 공연을 식별하므로 경로, <code>?genre=musical&amp;limit=1</code> 은 거르는 조건이므로 쿼리다. 주소에 실린 값은 모두 문자열이다. FastAPI는 함수 인자의 타입 힌트를 보고 변환과 검증을 한다. 경로에 이름이 있는 인자는 경로 파라미터, 나머지 단순 타입 인자는 쿼리 파라미터, Pydantic 모델 인자는 요청 본문으로 읽는다.</p>
 <pre><code class="language-python">from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -56,14 +105,33 @@ def create_show(show: ShowCreate):
 </code></pre>
 <p><code>show_id: int</code> 에 <code>abc</code> 가 오거나 본문의 <code>price</code> 가 음수이면 함수는 실행되지 않고, FastAPI가 422와 함께 어느 위치(<code>loc</code>)의 값이 왜(<code>msg</code>) 틀렸는지를 목록으로 돌려준다. 함수 안에는 "올바른 입력이 들어왔을 때의 일"만 남는다.</p>
 <p>lab.py는 이 과정을 문자열 처리로 직접 구현한 모형이다. 실제와 다른 점은 두 가지다. Pydantic은 기본 설정에서 <code>"120000"</code> 같은 숫자 문자열을 정수로 바꿔 받지만 모형은 타입이 정확히 맞아야 통과시키고, 오류 본문은 <code>loc</code> 과 <code>msg</code> 만 남긴 단순한 꼴이다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>GET /shows?genre=musical&amp;limit=1 HTTP/1.1</code> 을 해석하면 메서드 GET, 경로 <code>/shows</code>, 쿼리 <code>{"genre": "musical", "limit": "1"}</code> 이다. musical 공연은 레미제라블과 캣츠 둘이지만 <code>limit=1</code> 이라 레미제라블만 돌려준다(200).</li>
 <li><code>GET /shows/99</code> 는 형식은 맞지만 그런 공연이 없으므로 404, <code>GET /shows/abc</code> 는 <code>show_id</code> 를 정수로 바꿀 수 없으므로 422다. 두 경우를 구분한다.</li>
 <li><code>POST /shows</code> 에 <code>"price": -5</code> 를 보내면 422이고 오류 위치는 <code>["body", "price"]</code> 다. <code>"price": 120000</code> 으로 고쳐 보내면 201이고 새 공연의 id는 4다.</li>
 <li>마지막 응답은 <code>HTTP/1.1 201 Created</code>, <code>content-type: application/json</code>, <code>content-length: 78</code>, 빈 줄, JSON 본문 순서다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-http-메시지-메서드-상태-코드">이론 1교시 · HTTP 메시지, 메서드, 상태 코드</a></li><li><a href="#이론-2교시-경로쿼리-파라미터와-pydantic">이론 2교시 · 경로·쿼리 파라미터와 Pydantic</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="백엔드란 무엇인가">← 1주차</a><a href="../week03/session1_theory.html" title="REST API 설계와 CRUD">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    백엔드 프로그래밍 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

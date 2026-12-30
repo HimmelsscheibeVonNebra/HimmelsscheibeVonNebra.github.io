@@ -1,45 +1,229 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5주차 실습 · 메시지 인증 코드 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 메시지 인증 코드 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>5주차 실습 · 메시지 인증 코드</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>메시지 인증 코드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="해시 함수">← 4주차</a><a href="../week06/session2_lab.html" title="정수론 기초">6주차 →</a></nav>
+    </div>
+    <h1>메시지 인증 코드</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 실습: HMAC 검증, 상수 시간 비교, 길이 확장이 통하는 구조와 막는 구조</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">71줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 실습: HMAC 검증, 상수 시간 비교, 길이 확장이 통하는 구조와 막는 구조</span>
+<span class="ln">import hashlib</span>
+<span class="ln">import hmac</span>
+<span class="ln"> </span>
+<span class="ln">KEY = b"shared-secret-key"</span>
+<span class="ln">MESSAGE = b"amount=100&amp;to=alice"</span>
+<span class="ln">BLOCK = 64                       # SHA-256의 블록 크기(바이트)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def my_hmac(key, message):</span>
+<span class="ln">    """HMAC(K, m) = H((K xor opad) || H((K xor ipad) || m))"""</span>
+<span class="ln">    if len(key) &gt; BLOCK:</span>
+<span class="ln">        key = hashlib.sha256(key).digest()</span>
+<span class="ln">    key = key.ljust(BLOCK, b"\x00")</span>
+<span class="ln">    inner = hashlib.sha256(bytes(k ^ 0x36 for k in key) + message).digest()</span>
+<span class="ln">    return hashlib.sha256(bytes(k ^ 0x5C for k in key) + inner).digest()</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def naive_equal(a, b):</span>
+<span class="ln">    """첫 불일치에서 멈추는 비교. 비교한 바이트 수가 곧 걸린 시간이다."""</span>
+<span class="ln">    steps = 0</span>
+<span class="ln">    for x, y in zip(a, b):</span>
+<span class="ln">        steps += 1</span>
+<span class="ln">        if x != y:</span>
+<span class="ln">            return False, steps</span>
+<span class="ln">    return len(a) == len(b), steps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">tag = my_hmac(KEY, MESSAGE)</span>
+<span class="ln">assert tag == hmac.new(KEY, MESSAGE, hashlib.sha256).digest()</span>
+<span class="ln">print("HMAC-SHA256 태그 앞 8바이트:", tag[:8].hex())</span>
+<span class="ln"> </span>
+<span class="ln">print("\n받은 메시지             검증")</span>
+<span class="ln">for received in (MESSAGE, b"amount=900&amp;to=alice"):</span>
+<span class="ln">    ok = hmac.compare_digest(my_hmac(KEY, received), tag)</span>
+<span class="ln">    print(f"{received.decode():&lt;22} {'통과' if ok else '거부'}")</span>
+<span class="ln">assert not hmac.compare_digest(my_hmac(KEY, b"amount=900&amp;to=alice"), tag)</span>
+<span class="ln">assert not hmac.compare_digest(my_hmac(b"wrong-key", MESSAGE), tag)</span>
+<span class="ln"> </span>
+<span class="ln">print("\n추측한 태그가 맞은 앞 바이트 수 -&gt; 단순 비교가 본 바이트 수")</span>
+<span class="ln">steps_seen = []</span>
+<span class="ln">for correct in (0, 1, 8, 31):</span>
+<span class="ln">    guess = tag[:correct] + bytes(b ^ 0xFF for b in tag[correct:])</span>
+<span class="ln">    steps_seen.append(naive_equal(guess, tag)[1])</span>
+<span class="ln">    print(f"{correct:&gt;4} -&gt; {steps_seen[-1]}")</span>
+<span class="ln">assert steps_seen == [1, 2, 9, 32]          # 시간이 맞은 길이를 알려 준다</span>
+<span class="ln">print("hmac.compare_digest 는 불일치 위치와 무관하게 끝까지 비교한다")</span>
+<span class="ln"> </span>
+<span class="ln"># 장난감 Merkle-Damgard 해시(상태 2바이트, 블록 4바이트)로 보는 길이 확장</span>
+<span class="ln">def toy_pad(length):</span>
+<span class="ln">    pad = b"\x80"</span>
+<span class="ln">    while (length + len(pad) + 1) % 4:</span>
+<span class="ln">        pad += b"\x00"</span>
+<span class="ln">    return pad + bytes([length])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def toy_hash(data, state=b"\x12\x34", already=0):</span>
+<span class="ln">    data += toy_pad(already + len(data))</span>
+<span class="ln">    for i in range(0, len(data), 4):</span>
+<span class="ln">        state = hashlib.sha256(state + data[i:i + 4]).digest()[:2]</span>
+<span class="ln">    return state</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">naive_tag = toy_hash(KEY + MESSAGE)                      # 나쁜 설계: 태그 = H(키 || 메시지)</span>
+<span class="ln">glue = toy_pad(len(KEY + MESSAGE))</span>
+<span class="ln">extra = b"&amp;x=1"</span>
+<span class="ln">continued = toy_hash(extra, state=naive_tag, already=len(KEY + MESSAGE + glue))   # 키 없이 계산</span>
+<span class="ln">print("\nH(키||메시지) 태그", naive_tag.hex(), "에서 키 없이 이어 계산한 태그", continued.hex())</span>
+<span class="ln">assert continued == toy_hash(KEY + MESSAGE + glue + extra)</span>
+<span class="ln">print("HMAC 은 바깥 해시가 안쪽 결과를 한 번 더 감싸므로 이어 계산할 상태가 드러나지 않는다")</span>
+<span class="ln">print("PASS HMAC 직접 구현이 표준 구현과 일치, 변조 거부, 단순 비교의 단계 수 1/2/9/32")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">HMAC-SHA256 태그 앞 8바이트: 59e5942172df4b9d
 
-<h2>따라 하기 · 30분</h2>
+받은 메시지             검증
+amount=100&amp;to=alice    통과
+amount=900&amp;to=alice    거부
+
+추측한 태그가 맞은 앞 바이트 수 -&gt; 단순 비교가 본 바이트 수
+   0 -&gt; 1
+   1 -&gt; 2
+   8 -&gt; 9
+  31 -&gt; 32
+hmac.compare_digest 는 불일치 위치와 무관하게 끝까지 비교한다
+
+H(키||메시지) 태그 179d 에서 키 없이 이어 계산한 태그 fec0
+HMAC 은 바깥 해시가 안쪽 결과를 한 번 더 감싸므로 이어 계산할 상태가 드러나지 않는다
+PASS HMAC 직접 구현이 표준 구현과 일치, 변조 거부, 단순 비교의 단계 수 1/2/9/32</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>HMAC의 식을 보고 <code>my_hmac</code>의 각 줄이 식의 어느 부분인지 표시한다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 태그, 변조된 메시지의 거부, 단순 비교가 본 바이트 수, 장난감 해시의 이어 계산 결과를 차례로 확인한다. 장난감 해시는 상태가 16비트뿐인 설명용 모형이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>KEY</code>의 마지막 글자를 <code>z</code>로 바꿔 태그를 다시 계산하고, 원래 태그와 몇 비트가 다른지 센다. 4주차의 쇄도 효과와 연결해 설명한다.</li>
 <li><code>naive_equal</code>을 고쳐 <code>constant_equal</code>을 만든다. 모든 바이트의 XOR을 OR로 모아 끝까지 본 뒤 한 번에 판정하게 하고, 앞 0, 1, 8, 31바이트가 맞는 추측에서 단계 수가 모두 32임을 <code>assert</code>로 보인다.</li>
 <li>메시지에 일련번호를 넣는다(<code>seq=7&amp;amount=100&amp;to=alice</code>). 받는 쪽이 마지막으로 본 번호보다 큰 메시지만 받도록 검사 함수를 쓰고, 같은 메시지를 두 번 보냈을 때 두 번째가 거부되는 것을 보인다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행의 태그는 <code>59e5942172df4b9d…</code>, 단순 비교의 단계 수는 1, 2, 9, 32, 장난감 해시의 두 값은 <code>179d</code>와 <code>fec0</code>이다. 과제 1에서 키 한 글자를 바꾼 태그는 <code>b45683092f93a66a…</code>로 시작하고 256비트 중 137비트가 다르다. 키를 조금이라도 모르면 태그를 맞힐 실마리가 없다. 과제 2의 비교는 단계 수가 입력과 무관하게 32로 같다. 과제 3은 태그가 맞아도 번호가 새롭지 않으면 거부한다. 세 과제가 각각 위조, 시간 정보 누출, 재전송에 대한 대응이다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 비트 수, 과제 2·3의 함수와 검사 출력을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="해시 함수">← 4주차</a><a href="../week06/session2_lab.html" title="정수론 기초">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

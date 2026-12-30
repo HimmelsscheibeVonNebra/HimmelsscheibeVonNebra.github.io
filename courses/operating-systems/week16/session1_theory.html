@@ -1,29 +1,79 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16주차 · 보호·가상 머신과 종합 정리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 · 보호·가상 머신과 종합 정리 · 운영체제</title>
+  <meta name="description" content="운영체제 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EOS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">운영체제</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>16주차 · 보호·가상 머신과 종합 정리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 보호와 접근 제어, 트랩-에뮬레이트 가상화, 전체 복습</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="게스트 커널 — cli (특권 명령) · 트랩 — VMM 이 가로챈다 · 가상 CPU — 가상 IF 만 0 으로"><figcaption>게스트의 특권 명령은 실제 하드웨어 대신 가상 머신 모니터가 관리하는 가상 상태에만 반영됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>유닉스 권한 비트로 접근 허용 여부를 판정하고 최소 권한 원칙을 설명한다.</li>
-<li>트랩-에뮬레이트 방식에서 게스트의 특권 명령이 처리되는 과정을 추적한다.</li>
-<li>한 학기의 주제를 가상화, 병행성, 영속성으로 묶어 서로의 연결을 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 보호와 접근 제어</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">OS</span><span>운영체제</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>운영체제의 역할과 시스템 콜</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>프로세스와 상태 전이</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>스레드와 문맥 교환</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>CPU 스케줄링 1 · 기본 정책</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>CPU 스케줄링 2 · 피드백 큐와 비례 배분</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>동기화 1 · 경쟁 조건과 락</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>동기화 2 · 세마포어·모니터와 고전 문제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습 · 프로세스에서 동기화까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>교착 상태</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>주소 공간 · 세그먼테이션과 페이징</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>TLB와 다단계 페이지 테이블</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>요구 페이징과 페이지 교체</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>입출력 장치와 디스크 스케줄링</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>파일 시스템 · 배치와 아이노드</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>충돌 일관성과 저널링</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>보호·가상 머신과 종합 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="충돌 일관성과 저널링">← 15주차</a></nav>
+    </div>
+    <h1>보호·가상 머신과 종합 정리</h1>
+    <div class="lead"><p><strong>범위</strong> — 보호와 접근 제어, 트랩-에뮬레이트 가상화, 전체 복습</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>유닉스 권한 비트로 접근 허용 여부를 판정하고 최소 권한 원칙을 설명한다.</li>
+        <li>트랩-에뮬레이트 방식에서 게스트의 특권 명령이 처리되는 과정을 추적한다.</li>
+        <li>한 학기의 주제를 가상화, 병행성, 영속성으로 묶어 서로의 연결을 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="게스트 커널 — cli (특권 명령) → 트랩 — VMM 이 가로챈다 → 가상 CPU — 가상 IF 만 0 으로" loading="lazy">
+      <figcaption>게스트의 특권 명령은 실제 하드웨어 대신 가상 머신 모니터가 관리하는 가상 상태에만 반영됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 보호·가상 머신과 종합 정리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-보호와-접근-제어">이론 1교시 · 보호와 접근 제어</h2>
 <p>1주차의 이중 모드와 10주차의 주소 변환은 프로세스를 서로에게서, 커널을 프로세스에게서 지키는 <strong>기제</strong>다. 그 위에서 "누가 무엇을 할 수 있는가"를 정하는 것이 <strong>정책</strong>이다. 유닉스 계열은 프로세스마다 사용자 번호(UID)와 그룹 번호를, 파일마다 소유자, 그룹, 9비트 권한을 둔다. 권한은 소유자, 그룹, 그 밖의 사용자 순으로 읽기·쓰기·실행 3비트씩이다.</p>
 <p>검사 순서가 중요하다. 프로세스의 UID 가 소유자와 같으면 <strong>소유자 칸만</strong> 본다. 아니고 그룹이 맞으면 그룹 칸만, 둘 다 아니면 나머지 칸만 본다. 그래서 모드 <code>077</code> 인 파일은 다른 사용자는 읽을 수 있어도 소유자는 읽지 못한다. 관리자(UID 0)는 전통적으로 이 검사를 통과한다. 검사는 <code>open</code> 때 하고, 그 뒤의 <code>read</code>·<code>write</code> 는 열 때 얻은 파일 디스크립터로 한다.</p>
 <p>모든 권한을 가진 관리자와 아무 권한 없는 사용자의 둘로만 나누면, 작은 일을 위해 큰 권한을 줘야 한다. <strong>최소 권한 원칙</strong>은 각 구성 요소에 그 일에 필요한 권한만 주라는 것이다. 관리자 권한을 여러 개의 능력으로 쪼개거나, 사용자별 접근 제어 목록을 두는 방식이 그 연장이다. MINIX Lab 의 "보안과 최소 권한" 장은 드라이버와 서버마다 허용된 커널 호출과 통신 상대를 따로 정하는 설계를 보여 준다.</p>
-<h2>이론 2교시 · 가상 머신과 한 학기 정리</h2>
+<h2 id="이론-2교시-가상-머신과-한-학기-정리">이론 2교시 · 가상 머신과 한 학기 정리</h2>
 <p>운영체제가 프로세스에 "혼자 쓰는 컴퓨터"의 환상을 주듯, <strong>가상 머신 모니터</strong>(VMM, 하이퍼바이저)는 운영체제 전체에 같은 환상을 준다. 고전적인 방법이 <strong>트랩-에뮬레이트</strong>다. 게스트 운영체제의 커널을 실제로는 특권이 없는 모드에서 실행한다. 일반 명령은 CPU 가 그대로 실행한다. 게스트 커널이 인터럽트 금지나 장치 입출력 같은 특권 명령을 실행하면 트랩이 나서 VMM 으로 넘어가고, VMM 은 실제 하드웨어 대신 그 가상 머신의 <strong>가상 CPU 상태</strong>와 가상 장치에 효과를 반영한 뒤 게스트로 돌아간다.</p>
 <p>이 방법이 통하려면 하드웨어 상태를 건드리거나 드러내는 명령이 비특권 모드에서 빠짐없이 트랩을 일으켜야 한다. 초기의 x86 에는 트랩 없이 조용히 다르게 동작하는 명령이 있어서 이진 변환 같은 우회가 필요했고, 뒤에 CPU 가 가상화 전용 모드를 지원하게 되었다. 트랩이 잦으면 느려지므로 게스트의 페이지 테이블과 입출력을 얼마나 적은 트랩으로 처리하느냐가 성능의 관건이다.</p>
 <p>한 학기를 세 묶음으로 정리한다.</p>
@@ -54,14 +104,33 @@
 </tbody>
 </table></div>
 <p>세 묶음을 꿰는 것은 기제와 정책의 분리, 그리고 모든 추상화에 비용이 있다는 사실이다. 실습 모형의 가상 머신은 명령 일곱 개짜리이며 메모리와 인터럽트 전달은 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>모드 <code>640</code>, 소유자 1000, 그룹 100인 <code>notes.txt</code>: 소유자의 쓰기는 허용, 그룹 구성원의 읽기는 허용이고 쓰기는 거부, 그 밖의 사용자의 읽기는 거부다.</li>
 <li>모드 <code>077</code> 인 <code>locked</code>: 소유자의 읽기는 거부, 그룹에도 속하지 않은 다른 사용자의 읽기는 허용이다.</li>
 <li>검사 9건 가운데 허용이 5건, 거부가 4건이다.</li>
 <li>게스트 프로그램 <code>mov 5, cli, add 3, out, sti, add 1, hlt</code> 에서 <code>cli</code>, <code>out</code>, <code>sti</code>, <code>hlt</code> 네 개가 트랩되고 세 개는 직접 실행된다. 끝난 뒤 가상 CPU 의 <code>acc</code> 는 9이고, 실제 인터럽트 허용 비트는 내내 1이다.</li>
 </ol>
-<p><a href="../week15/session1_theory.html">← 15주차</a> · <a href="../">강의계획서</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-보호와-접근-제어">이론 1교시 · 보호와 접근 제어</a></li><li><a href="#이론-2교시-가상-머신과-한-학기-정리">이론 2교시 · 가상 머신과 한 학기 정리</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session1_theory.html" title="충돌 일관성과 저널링">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    운영체제 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · 클래스와 패키징 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>클래스와 패키징</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="레이어와 bbappend">← 6주차</a><a href="../week08/session1_theory.html" title="중간 점검: 빌드 디버깅">8주차 →</a></nav>
+    </div>
+    <h1>클래스와 패키징</h1>
+    <div class="lead"><p><strong>범위</strong> — Reference Manual의 Classes 장(<code>base</code>, <code>autotools</code>, <code>cmake</code>, <code>systemd</code>, <code>package</code>) · Variables Glossary의 <code>PACKAGES</code>, <code>FILES</code>, <code>DEPENDS</code>, <code>RDEPENDS</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li><code>inherit</code>가 하는 일을 설명하고 빌드 도구에 맞는 클래스를 골라 레시피를 줄인다.</li>
+        <li><code>PACKAGES</code>와 <code>FILES</code>의 규칙으로 설치된 파일이 어느 패키지에 들어가는지 판정한다.</li>
+        <li><code>DEPENDS</code>와 <code>RDEPENDS</code>의 차이를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="D 의 파일 — 13개, 1276K → 규칙 — PACKAGES 순서 + FILES → 타깃에 설치 — libfoo 231K" loading="lazy">
+      <figcaption>설치된 파일은 PACKAGES의 앞에서부터 FILES 패턴에 맞는 첫 패키지에 들어가고, 이미지에는 필요한 패키지만 설치됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 클래스와 패키징" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-클래스">이론 1교시 · 클래스</h2>
+<p>클래스(<code>.bbclass</code>)는 여러 레시피가 함께 쓰는 변수와 태스크를 모은 파일이다. 레시피에서 <code>inherit 이름</code>이라고 쓰면 그 내용이 들어온다. 모든 레시피는 <code>base</code> 클래스를 자동으로 물려받고, 표준 태스크가 거기에 정의되어 있다. 4주차의 레시피는 <code>do_compile</code>과 <code>do_install</code>을 손으로 썼지만, 소스가 CMake를 쓰면 다음으로 충분하다.</p>
+<pre><code class="language-text">SUMMARY = &quot;foo 라이브러리&quot;
+LICENSE = &quot;MIT&quot;
+LIC_FILES_CHKSUM = &quot;file://LICENSE;md5=&lt;LICENSE 파일의 md5&gt;&quot;
+SRC_URI = &quot;https://example.com/libfoo-${PV}.tar.gz&quot;
+SRC_URI[sha256sum] = &quot;&lt;sha256&gt;&quot;
+DEPENDS = &quot;zlib&quot;
+
+inherit cmake pkgconfig
+EXTRA_OECMAKE = &quot;-DFOO_BUILD_TESTS=OFF&quot;
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>클래스</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autotools</code></td>
+<td><code>configure</code>, <code>make</code>, <code>make install</code>을 교차 빌드 옵션과 함께 실행 (<code>EXTRA_OECONF</code>)</td>
+</tr>
+<tr>
+<td><code>cmake</code>, <code>meson</code></td>
+<td>툴체인 파일을 만들어 넘기고 소스와 분리된 빌드 디렉터리에서 빌드 (<code>EXTRA_OECMAKE</code>, <code>EXTRA_OEMESON</code>)</td>
+</tr>
+<tr>
+<td><code>pkgconfig</code></td>
+<td><code>pkg-config</code>를 빌드 도구로 더한다</td>
+</tr>
+<tr>
+<td><code>systemd</code></td>
+<td>유닛 파일이 든 패키지에 서비스 등록 스크립트를 붙인다 (<code>SYSTEMD_SERVICE</code>)</td>
+</tr>
+<tr>
+<td><code>update-rc.d</code></td>
+<td>SysV init 스크립트를 등록한다</td>
+</tr>
+<tr>
+<td><code>useradd</code></td>
+<td>패키지 설치 때 사용자와 그룹을 만든다</td>
+</tr>
+<tr>
+<td><code>kernel</code>, <code>module</code></td>
+<td>커널과 외부 커널 모듈을 빌드한다</td>
+</tr>
+<tr>
+<td><code>core-image</code>, <code>image</code></td>
+<td>이미지 레시피의 태스크를 제공한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>클래스는 레이어의 <code>classes/</code> 디렉터리에서 찾는다(최근 릴리스는 쓰임에 따라 <code>classes-recipe/</code>, <code>classes-global/</code>로 나눈다). 설정 파일에서 <code>INHERIT += "이름"</code>이라고 쓰면 모든 레시피가 물려받는다. 클래스가 정의한 태스크를 조금 고칠 때는 <code>do_install:append() { … }</code>처럼 태스크에도 3주차의 <code>:append</code>를 쓴다.</p>
+<h2 id="이론-2교시-패키지-나누기와-두-종류의-의존">이론 2교시 · 패키지 나누기와 두 종류의 의존</h2>
+<p><code>do_install</code>이 <code>${D}</code>에 놓은 파일은 <code>do_package</code>에서 여러 패키지로 나뉜다. <code>PACKAGES</code>는 패키지 이름의 목록이고 기본값은 다음과 같다.</p>
+<pre><code class="language-text">PACKAGES = &quot;${PN}-src ${PN}-dbg ${PN}-staticdev ${PN}-dev ${PN}-doc ${PN}-locale ${PACKAGE_BEFORE_PN} ${PN}&quot;
+</code></pre>
+<p>패키지마다 <code>FILES:패키지</code>에 파일·디렉터리 패턴이 있다. 목록의 앞에서부터 보아 패턴에 맞는 첫 패키지가 그 파일을 가져간다. 기본 패턴에 따르면 헤더, <code>lib*.so</code> 심볼릭 링크, pkg-config 파일은 <code>${PN}-dev</code>로, 정적 라이브러리는 <code>${PN}-staticdev</code>로, 분리된 디버그 정보는 <code>${PN}-dbg</code>로, 문서는 <code>${PN}-doc</code>으로, <code>lib*.so.*</code>와 실행 파일과 <code>/etc</code>는 <code>${PN}</code>으로 간다. 타깃 이미지에는 보통 <code>${PN}</code>만 설치하므로 헤더와 디버그 정보가 저장 공간을 차지하지 않는다. 어느 패키지에도 들어가지 못한 파일이 있으면 QA 검사(<code>installed-vs-shipped</code>)가 알린다. 그때는 <code>FILES:${PN} += "/opt/foo"</code>처럼 패턴을 더한다. 실행 파일을 따로 떼려면 <code>PACKAGE_BEFORE_PN = "${PN}-bin"</code>과 <code>FILES:${PN}-bin = "${bindir}/*"</code>을 쓴다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>변수</th>
+<th>대상</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEPENDS</code></td>
+<td>레시피</td>
+<td>빌드할 때 sysroot에 있어야 하는 것 (헤더, 라이브러리, 네이티브 도구)</td>
+</tr>
+<tr>
+<td><code>RDEPENDS:${PN}</code></td>
+<td>패키지</td>
+<td>타깃에서 실행할 때 함께 설치되어야 하는 것</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>RDEPENDS</code>는 패키지에 붙는 변수이므로 반드시 <code>:패키지 이름</code>을 달아 쓴다. 공유 라이브러리 의존은 손으로 적지 않는다. <code>do_package</code>가 실행 파일이 링크한 라이브러리를 조사해 자동으로 더한다. 손으로 적어야 하는 것은 빌드 시스템이 볼 수 없는 의존, 예를 들어 스크립트가 부르는 <code>bash</code>나 <code>python3</code>, 실행 중에 여는 설정 패키지다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>libfoo</code>의 <code>${D}</code>에 파일 13개(1276K)가 있다. 기본 규칙에 <code>${PN}-bin</code>을 더하면 <code>libfoo-dbg</code> 736K(2개), <code>libfoo-staticdev</code> 260K, <code>libfoo-dev</code> 13K(<code>libfoo.so</code>, <code>foo.pc</code>, <code>foo.h</code>), <code>libfoo-doc</code> 12K, <code>libfoo-bin</code> 24K, <code>libfoo</code> 181K(<code>libfoo.so.1.2.0</code>, <code>libfoo.so.1</code>, <code>foo.conf</code>)로 나뉜다.</li>
+<li><code>/opt/foo/extra.dat</code>(50K)는 어느 패턴에도 맞지 않아 QA 경고의 대상이 된다. <code>FILES:${PN} += "/opt/foo"</code>를 넣으면 <code>libfoo</code>가 231K가 된다.</li>
+<li><code>/usr/bin/foo-tool</code>은 <code>libfoo-bin</code>과 <code>libfoo</code>의 패턴에 모두 맞지만 <code>PACKAGES</code>에서 앞에 있는 <code>libfoo-bin</code>이 가져간다.</li>
+<li>타깃에 <code>libfoo</code>만 설치하면 231K, <code>libfoo-bin</code>까지 설치하면 255K다. 나머지 1021K는 개발과 디버깅에만 쓰인다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-클래스">이론 1교시 · 클래스</a></li><li><a href="#이론-2교시-패키지-나누기와-두-종류의-의존">이론 2교시 · 패키지 나누기와 두 종류의 의존</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="레이어와 bbappend">← 6주차</a><a href="../week08/session1_theory.html" title="중간 점검: 빌드 디버깅">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

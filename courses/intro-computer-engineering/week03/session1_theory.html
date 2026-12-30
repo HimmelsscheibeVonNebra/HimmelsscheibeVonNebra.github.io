@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3주차 · 조합 논리와 순차 논리 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 조합 논리와 순차 논리 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>3주차 · 조합 논리와 순차 논리</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — SLoP 2~3장 · 강의 슬라이드 week03</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="입력 — A=1, B=1, Cin=1 · 전가산기 — XOR·AND·OR 조합 · 출력 — S=1, Cout=1"><figcaption>한 자리의 세 비트를 더해 합 비트와 자리올림 비트를 내는 회로가 전가산기입니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>기본 게이트의 진리표를 쓰고 NAND만으로 다른 게이트를 구성한다.</li>
-<li>반가산기·전가산기를 이어 여러 비트 덧셈의 자리올림을 추적한다.</li>
-<li>피드백이 있는 회로(래치)가 1비트를 기억하는 원리를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 게이트와 조합 회로</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>조합 논리와 순차 논리</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="수 표현: 정수, 2의 보수, 부동소수점">← 2주차</a><a href="../week04/session1_theory.html" title="컴퓨터 해부: CPU, 메모리, 명령어 실행 주기">4주차 →</a></nav>
+    </div>
+    <h1>조합 논리와 순차 논리</h1>
+    <div class="lead"><p><strong>범위</strong> — SLoP 2~3장 · 강의 슬라이드 week03</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>기본 게이트의 진리표를 쓰고 NAND만으로 다른 게이트를 구성한다.</li>
+        <li>반가산기·전가산기를 이어 여러 비트 덧셈의 자리올림을 추적한다.</li>
+        <li>피드백이 있는 회로(래치)가 1비트를 기억하는 원리를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="입력 — A=1, B=1, Cin=1 → 전가산기 — XOR·AND·OR 조합 → 출력 — S=1, Cout=1" loading="lazy">
+      <figcaption>한 자리의 세 비트를 더해 합 비트와 자리올림 비트를 내는 회로가 전가산기입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 조합 논리와 순차 논리" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-게이트와-조합-회로">이론 1교시 · 게이트와 조합 회로</h2>
 <p>논리 게이트는 비트를 받아 비트를 내는 함수다. AND는 두 입력이 모두 1일 때, OR는 하나라도 1일 때, XOR는 두 입력이 서로 다를 때 1을 낸다. NOT은 입력을 뒤집는다. NAND는 AND의 출력을 뒤집은 것인데, NAND만 있으면 나머지 게이트를 모두 만들 수 있다. NOT(a) = NAND(a, a), AND(a, b) = NOT(NAND(a, b))이고, 드모르간 법칙에 따라 OR(a, b) = NAND(NOT a, NOT b)다.</p>
 <p>조합 회로는 출력이 현재 입력만으로 정해지는 회로다. 두 비트를 더하는 반가산기는 합 S = A XOR B와 자리올림 C = A AND B를 낸다. 아랫자리에서 올라온 올림까지 세 비트를 더해야 하는 자리에는 전가산기를 쓴다. 전가산기는 반가산기 두 개와 OR 하나로 만든다.</p>
 <ul>
@@ -27,17 +77,36 @@
 <li>Cout = (A AND B) OR (Cin AND (A XOR B))</li>
 </ul>
 <p>전가산기의 Cout을 윗자리의 Cin에 연결해 나가면 여러 비트 덧셈기(리플 캐리 가산기)가 된다. 2주차의 캐리 C는 맨 윗자리 전가산기의 Cout이다.</p>
-<h2>이론 2교시 · 기억하는 회로</h2>
+<h2 id="이론-2교시-기억하는-회로">이론 2교시 · 기억하는 회로</h2>
 <p>순차 회로의 출력은 현재 입력뿐 아니라 저장된 상태에도 좌우된다. 상태는 출력을 다시 입력으로 되돌리는 피드백으로 만든다. NOR 두 개를 교차 연결한 SR 래치는 S=1로 Q를 1로 만들고(set), R=1로 0으로 만든다(reset). S=R=0이면 직전의 Q를 그대로 유지한다. 이것이 1비트 기억이다. S=R=1은 Q와 Q'가 모두 0이 되어 쓰지 않는 입력이다.</p>
 <p>D 래치는 허용 신호가 1인 동안 입력 D를 그대로 받아들이고 0이 되면 마지막 값을 붙잡는다. D 플립플롭은 클록이 0에서 1로 바뀌는 순간(상승 에지)의 D만 저장한다. 플립플롭 여러 개를 같은 클록에 묶으면 레지스터가 되고, 레지스터의 값에 1을 더해 다시 저장하게 하면 카운터가 된다. 같은 클록을 쓰는 플립플롭들은 모두 에지 직전의 값을 읽고 동시에 갱신된다는 점이 중요하다.</p>
 <p><code>lab.py</code>는 게이트를 지연 시간이 없는 함수로 다루고, 래치는 출력이 더 바뀌지 않을 때까지 두 NOR를 번갈아 계산한다. 실제 회로의 전파 지연과 타이밍 문제는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>전가산기에 A=1, B=1, Cin=1을 넣으면 1 + 1 + 1 = 3 = <code>11</code>₂이므로 S=1, Cout=1이다. A=0, B=1, Cin=1이면 S=0, Cout=1이다.</li>
 <li><code>0111</code> + <code>0001</code>: 자리 0에서 1 + 1 → S=0, Cout=1. 자리 1과 2에서 1 + 0 + 올림 1 → S=0, Cout=1. 자리 3에서 0 + 0 + 올림 1 → S=1, Cout=0. 결과는 <code>1000</code>(7 + 1 = 8), 마지막 자리올림은 0이다.</li>
 <li>SR 래치에 (S, R) = (1, 0), (0, 0), (0, 1), (0, 0)을 차례로 넣으면 Q는 1, 1, 0, 0이다. 둘째와 넷째 입력은 같은 (0, 0)인데 Q가 다르다. 출력이 입력만으로 정해지지 않는다.</li>
 </ol>
-<p><a href="../week02/session1_theory.html">← 2주차</a> · <a href="../">강의계획서</a> · <a href="../week04/session1_theory.html">4주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-게이트와-조합-회로">이론 1교시 · 게이트와 조합 회로</a></li><li><a href="#이론-2교시-기억하는-회로">이론 2교시 · 기억하는 회로</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="수 표현: 정수, 2의 보수, 부동소수점">← 2주차</a><a href="../week04/session1_theory.html" title="컴퓨터 해부: CPU, 메모리, 명령어 실행 주기">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

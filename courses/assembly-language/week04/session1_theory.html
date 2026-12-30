@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4주차 · 산술 연산과 플래그 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 산술 연산과 플래그 · 어셈블리 언어</title>
+  <meta name="description" content="어셈블리 언어 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">어셈블리 언어</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>4주차 · 산술 연산과 플래그</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — Assembly Lab 04장 「산술 연산과 플래그」 · 예제 <code>addsub</code>, <code>muldiv</code>, <code>flags</code>, <code>setcc_cmov</code>, <code>print_uint</code>, <code>bits</code>, <code>divzero</code> · 읽기 <code>linux/arch/x86/kernel/traps.c</code> 의 <code>exc_divide_error</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="연산 — add: 0x7fffffff + 1 · 결과 — 0x80000000 · 플래그 — CF=0 ZF=0 SF=1 OF=1"><figcaption>같은 덧셈이 부호 없는 수로는 맞고 부호 있는 수로는 넘쳤다는 것을 CF 와 OF 가 따로 알려 줍니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>32비트 덧셈·뺄셈의 결과와 CF, ZF, SF, OF 를 계산한다.</li>
-<li>자리올림(CF)과 부호 있는 넘침(OF)을 구별해 설명한다.</li>
-<li><code>mul</code>·<code>div</code> 가 쓰는 <code>edx:eax</code> 와 나눗셈 오류가 나는 조건을 말한다.</li>
-</ul>
-<h2>이론 1교시 · 덧셈, 뺄셈과 네 플래그</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">AS</span><span>어셈블리 언어</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>산술 연산과 플래그</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>어셈블리와 도구 사슬</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>레지스터와 데이터 이동</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>메모리와 주소 지정</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>산술 연산과 플래그</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>분기와 반복</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>함수와 호출 규약</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>C 와 링크하기</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>인라인 어셈블리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>시스템 콜과 vDSO</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문자열과 버퍼</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>구조체와 배열</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>ELF, 재배치와 PIC</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>gdb 와 스택 보호</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>부동소수점과 SIMD</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>시그널과 비지역 분기</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>프로세스와 스레드</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="메모리와 주소 지정">← 3주차</a><a href="../week05/session1_theory.html" title="분기와 반복">5주차 →</a></nav>
+    </div>
+    <h1>산술 연산과 플래그</h1>
+    <div class="lead"><p><strong>범위</strong> — Assembly Lab 04장 「산술 연산과 플래그」 · 예제 <code>addsub</code>, <code>muldiv</code>, <code>flags</code>, <code>setcc_cmov</code>, <code>print_uint</code>, <code>bits</code>, <code>divzero</code> · 읽기 <code>linux/arch/x86/kernel/traps.c</code> 의 <code>exc_divide_error</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>32비트 덧셈·뺄셈의 결과와 CF, ZF, SF, OF 를 계산한다.</li>
+        <li>자리올림(CF)과 부호 있는 넘침(OF)을 구별해 설명한다.</li>
+        <li><code>mul</code>·<code>div</code> 가 쓰는 <code>edx:eax</code> 와 나눗셈 오류가 나는 조건을 말한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="연산 — add: 0x7fffffff + 1 → 결과 — 0x80000000 → 플래그 — CF=0 ZF=0 SF=1 OF=1" loading="lazy">
+      <figcaption>같은 덧셈이 부호 없는 수로는 맞고 부호 있는 수로는 넘쳤다는 것을 CF 와 OF 가 따로 알려 줍니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 산술 연산과 플래그" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-덧셈-뺄셈과-네-플래그">이론 1교시 · 덧셈, 뺄셈과 네 플래그</h2>
 <p>레지스터의 32비트에는 부호가 적혀 있지 않다. <code>0xffffffff</code> 는 부호 없는 수로 4294967295, 2의 보수로 −1 이다. <code>add</code> 와 <code>sub</code> 는 두 해석에 대해 똑같은 비트를 만들고, 그 결과에 대해 CPU 가 플래그를 남긴다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
 <thead>
@@ -54,12 +104,12 @@
 </table></div>
 <p>덧셈에서 OF 는 부호가 같은 두 수를 더했는데 결과의 부호가 달라질 때 1 이다. 뺄셈 <code>a − b</code> 에서 CF 는 부호 없는 수로 <code>a &lt; b</code> 일 때 1 이다. <code>cmp a, b</code> 는 <code>a − b</code> 를 계산해 플래그만 남기고 결과를 버린다. <code>inc</code> 와 <code>dec</code> 는 CF 를 바꾸지 않고, <code>neg</code> 는 0 에서 빼는 것과 같다. <code>mov</code> 와 <code>lea</code> 는 플래그를 바꾸지 않는다.</p>
 <p><code>adc</code> 는 CF 까지 더한다. 64비트 덧셈은 아래 32비트를 <code>add</code> 로, 위 32비트를 <code>adc</code> 로 더하면 된다. <code>sbb</code> 는 뺄셈에서 같은 일을 한다. 플래그를 값으로 꺼내는 명령으로 <code>setcc</code>(조건이 참이면 1바이트에 1)와 <code>cmovcc</code>(조건이 참일 때만 복사)가 있고 조건의 이름은 5주차의 조건 점프와 같다.</p>
-<h2>이론 2교시 · 곱셈, 나눗셈, 시프트</h2>
+<h2 id="이론-2교시-곱셈-나눗셈-시프트">이론 2교시 · 곱셈, 나눗셈, 시프트</h2>
 <p><code>mul r32</code> 는 <code>eax</code> 와 피연산자를 부호 없이 곱해 64비트 결과를 <code>edx:eax</code>(위 32비트가 <code>edx</code>)에 놓는다. <code>imul</code> 은 부호 있는 곱셈이고 <code>imul eax, ebx</code> 처럼 피연산자 둘을 쓰는 형태는 아래 32비트만 남긴다. <code>div r32</code> 는 <code>edx:eax</code> 를 피연산자로 나누어 몫을 <code>eax</code>, 나머지를 <code>edx</code> 에 놓는다. 그러므로 32비트 수를 나누기 전에는 <code>xor edx, edx</code>(부호 없는 경우)나 <code>cdq</code>(<code>eax</code> 의 부호를 <code>edx</code> 에 채움, <code>idiv</code> 앞)를 해야 한다. <code>idiv</code> 의 몫은 0 쪽으로 버려지고 나머지는 나뉘는 수의 부호를 따른다.</p>
 <p>0 으로 나누거나 몫이 32비트에 들어가지 않으면 CPU 는 나눗셈 오류 예외를 일으키고 리눅스는 프로그램에 SIGFPE 를 보낸다. 셸에는 <code>Arithmetic exception</code> 이 보이고 종료 상태는 136 이다(<code>divzero</code> 예제). <code>INT_MIN / −1</code> 의 <code>idiv</code> 도 같은 예외다.</p>
 <p><code>shl</code>·<code>shr</code> 은 왼쪽·오른쪽으로 밀고 빈자리를 0 으로 채운다. <code>sar</code> 은 오른쪽으로 밀면서 부호 비트를 채운다. <code>and</code>·<code>or</code>·<code>xor</code>·<code>not</code>·<code>test</code> 로 비트를 다룬다. 10진수 출력은 <code>xor edx, edx</code> / <code>div</code> 10 을 반복해 나머지를 버퍼의 뒤부터 채우는 방식으로 만든다(<code>print_uint</code> 예제).</p>
 <p>실습의 Python 모형은 32비트 정수와 네 플래그만 계산한다. PF·AF 는 다루지 않는다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li><code>0x7fffffff + 1 = 0x80000000</code>, CF=0 ZF=0 SF=1 OF=1. 부호 없는 수로는 2147483648 로 맞고 부호 있는 수로는 −2147483648 이 되어 넘쳤다.</li>
 <li><code>0xffffffff + 1 = 0</code>, CF=1 ZF=1 SF=0 OF=0. 부호 있는 수로는 −1 + 1 = 0 으로 맞다.</li>
@@ -67,7 +117,26 @@
 <li><code>0x00000001_ffffffff + 1</code>: <code>add</code> 로 아래쪽 <code>0x00000000</code>(CF=1), <code>adc</code> 로 위쪽 <code>1 + 0 + 1 = 2</code>.</li>
 <li><code>div</code>: <code>edx:eax = 100</code>, 나누는 수 7 → <code>eax = 14</code>, <code>edx = 2</code>. <code>idiv</code>: −7 / 2 → 몫 −3, 나머지 −1.</li>
 </ol>
-<p><a href="../week03/session1_theory.html">← 3주차</a> · <a href="../">강의계획서</a> · <a href="../week05/session1_theory.html">5주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-덧셈-뺄셈과-네-플래그">이론 1교시 · 덧셈, 뺄셈과 네 플래그</a></li><li><a href="#이론-2교시-곱셈-나눗셈-시프트">이론 2교시 · 곱셈, 나눗셈, 시프트</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="메모리와 주소 지정">← 3주차</a><a href="../week05/session1_theory.html" title="분기와 반복">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    어셈블리 언어 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

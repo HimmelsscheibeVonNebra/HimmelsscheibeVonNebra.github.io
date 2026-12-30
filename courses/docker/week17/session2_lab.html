@@ -1,46 +1,227 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>17주차 실습 · 빌드: Dockerfile에서 LLB까지 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17주차 실습 · 빌드: Dockerfile에서 LLB까지 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>17주차 실습 · 빌드: Dockerfile에서 LLB까지</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week17&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html" aria-current="page"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">17주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="미니 런타임 발표: 권한 축소">← 16주차</a><a href="../week18/session2_lab.html" title="Docker 밖에서 본 Docker와 종합 과제">18주차 →</a></nav>
+    </div>
+    <h1>빌드: Dockerfile에서 LLB까지</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week17</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week17</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week17</span></h2>
+        <p>17주차 실습: Dockerfile 명령 -&gt; 캐시 키 사슬과 캐시 무효화 (BuildKit 을 단순화한 모형)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">65줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 17주차 실습: Dockerfile 명령 -&gt; 캐시 키 사슬과 캐시 무효화 (BuildKit 을 단순화한 모형)</span>
+<span class="ln">import hashlib</span>
+<span class="ln"> </span>
+<span class="ln">def h(*parts):</span>
+<span class="ln">    return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:12]</span>
+<span class="ln"> </span>
+<span class="ln">def cache_keys(dockerfile, files, base_digests):</span>
+<span class="ln">    """명령마다 키 = 해시(부모의 키, 명령, [COPY 라면 파일 내용의 해시])."""</span>
+<span class="ln">    keys, parent = [], ""</span>
+<span class="ln">    for line in dockerfile:</span>
+<span class="ln">        op, arg = line.split(" ", 1)</span>
+<span class="ln">        if op == "FROM":</span>
+<span class="ln">            key = h("source", base_digests[arg])           # 태그가 아니라 다이제스트가 들어간다</span>
+<span class="ln">        elif op == "COPY":</span>
+<span class="ln">            source = arg.split()[0]</span>
+<span class="ln">            key = h(parent, line, h(files[source]["content"]))   # 수정 시각(mtime)은 키에 없다</span>
+<span class="ln">        else:</span>
+<span class="ln">            key = h(parent, line)                          # RUN: 명령 문자열과 입력 상태만 본다</span>
+<span class="ln">        keys.append(key)</span>
+<span class="ln">        parent = key</span>
+<span class="ln">    return keys</span>
+<span class="ln"> </span>
+<span class="ln">def build(dockerfile, files, base_digests, cache):</span>
+<span class="ln">    result = []</span>
+<span class="ln">    for line, key in zip(dockerfile, cache_keys(dockerfile, files, base_digests)):</span>
+<span class="ln">        result.append((line, key, "CACHED" if key in cache else "실행"))</span>
+<span class="ln">        cache.add(key)</span>
+<span class="ln">    return result</span>
+<span class="ln"> </span>
+<span class="ln">def executed(result):</span>
+<span class="ln">    return sum(status == "실행" for _, _, status in result)</span>
+<span class="ln"> </span>
+<span class="ln">GOOD = ["FROM python:3.12", "COPY requirements.txt .", "RUN pip install -r requirements.txt",</span>
+<span class="ln">        "COPY app.py .", "RUN python -m compileall ."]</span>
+<span class="ln">BAD = [GOOD[0], GOOD[3], GOOD[1], GOOD[2], GOOD[4]]        # 자주 바뀌는 app.py 를 먼저 복사</span>
+<span class="ln">BASES = {"python:3.12": "sha256:1111"}</span>
+<span class="ln">files = {"requirements.txt": {"content": "flask==3.0", "mtime": 100},</span>
+<span class="ln">         "app.py": {"content": "print('v1')", "mtime": 100}}</span>
+<span class="ln"> </span>
+<span class="ln">cache, runs = set(), {}</span>
+<span class="ln">first = build(GOOD, files, BASES, cache)</span>
+<span class="ln">for line, key, status in first:</span>
+<span class="ln">    print(f"  {key}  {status:6}  {line}")</span>
+<span class="ln">runs["첫 빌드"] = executed(first)</span>
+<span class="ln">runs["그대로 다시"] = executed(build(GOOD, files, BASES, cache))</span>
+<span class="ln">files["app.py"]["mtime"] = 200                              # touch app.py</span>
+<span class="ln">runs["mtime 만 변경"] = executed(build(GOOD, files, BASES, cache))</span>
+<span class="ln">files["app.py"]["content"] = "print('v2')"</span>
+<span class="ln">changed = build(GOOD, files, BASES, cache)</span>
+<span class="ln">runs["app.py 내용 변경"] = executed(changed)</span>
+<span class="ln">for line, key, status in changed:</span>
+<span class="ln">    print(f"  {key}  {status:6}  {line}")</span>
+<span class="ln"> </span>
+<span class="ln">bad_cache = set()</span>
+<span class="ln">files["app.py"]["content"] = "print('v1')"</span>
+<span class="ln">build(BAD, files, BASES, bad_cache)</span>
+<span class="ln">files["app.py"]["content"] = "print('v2')"</span>
+<span class="ln">runs["순서가 나쁜 Dockerfile 에서 app.py 변경"] = executed(build(BAD, files, BASES, bad_cache))</span>
+<span class="ln">runs["베이스 태그가 새 다이제스트로"] = executed(build(GOOD, files, {"python:3.12": "sha256:2222"}, cache))</span>
+<span class="ln">for label, count in runs.items():</span>
+<span class="ln">    print(f"{label:38} 실행 {count}단계")</span>
+<span class="ln">assert list(runs.values()) == [5, 0, 0, 2, 4, 5]</span>
+<span class="ln">assert [s for _, _, s in changed] == ["CACHED", "CACHED", "CACHED", "실행", "실행"]</span>
+<span class="ln">assert cache_keys(GOOD, files, BASES)[2] == first[2][1]     # pip install 의 키는 app.py 와 무관하다</span>
+<span class="ln">print("PASS 내용이 바뀐 COPY 부터 아래만 다시 실행한다: 좋은 순서 2단계, 나쁜 순서 4단계")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">  0c29af57bb45  실행      FROM python:3.12
+  0bb5f78c8401  실행      COPY requirements.txt .
+  96530b10dcf9  실행      RUN pip install -r requirements.txt
+  7d7fa12b5002  실행      COPY app.py .
+  82e1499e1b17  실행      RUN python -m compileall .
+  0c29af57bb45  CACHED  FROM python:3.12
+  0bb5f78c8401  CACHED  COPY requirements.txt .
+  96530b10dcf9  CACHED  RUN pip install -r requirements.txt
+  b6a91a539837  실행      COPY app.py .
+  26c2170a5ed2  실행      RUN python -m compileall .
+첫 빌드                                   실행 5단계
+그대로 다시                                 실행 0단계
+mtime 만 변경                             실행 0단계
+app.py 내용 변경                           실행 2단계
+순서가 나쁜 Dockerfile 에서 app.py 변경         실행 4단계
+베이스 태그가 새 다이제스트로                       실행 5단계
+PASS 내용이 바뀐 COPY 부터 아래만 다시 실행한다: 좋은 순서 2단계, 나쁜 순서 4단계</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>판서의 Dockerfile 다섯 줄을 위에서 아래로 적고, 줄마다 캐시 키의 재료(부모의 키, 명령, 파일 내용)를 옆에 쓴다. <code>app.py</code>의 내용을 바꿨을 때 키가 달라지는 줄에 표시한 뒤, 위의 실행 버튼으로 <code>lab.py</code>를 돌려 <code>CACHED</code>와 <code>실행</code>을 대조한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>lab.py</code>는 명령을 한 줄 사슬로 보고 "부모의 키 + 명령 (+ 파일 내용)"을 해시하는 모형이다. 실제 BuildKit은 LLB 정점의 다이제스트와 내용 기반 키를 함께 쓰고, 스테이지가 여럿이면 사슬이 아니라 그래프가 된다. 출력의 12자리 키는 모형의 값이다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>좋은 순서의 Dockerfile에서 <code>requirements.txt</code>의 내용을 <code>flask==3.1</code>로 바꾸고 다시 실행되는 단계 수를 기록한다.</li>
 <li>이어서 <code>RUN pip install -r requirements.txt</code>를 <code>RUN pip install --no-cache-dir -r requirements.txt</code>로 바꿔 빌드하고 실행 단계 수를 기록한다. 그다음 Dockerfile과 파일을 처음 상태로 되돌려 빌드하면 몇 단계가 실행되는지 확인한다.</li>
 <li><code>ADD https://…</code> 같은 외부 입력이나 <code>RUN apt-get update</code>가 캐시될 때 생길 수 있는 문제를 한 가지 적고, 모형의 <code>cache_keys</code>에 "빌드 인자(<code>ARG</code>)가 바뀌면 키가 바뀐다"를 추가하는 방법을 설계한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>requirements.txt</code>의 내용이 바뀌면 <code>FROM</code>만 <code>CACHED</code>이고 4단계가 다시 실행된다. <code>RUN</code>의 명령 문자열을 바꾸면 그 줄과 아래의 3단계가 실행되고 위의 두 줄은 <code>CACHED</code>다. 처음 상태로 되돌리면 실행 0단계다. 예전 키들이 캐시에 그대로 남아 있기 때문이며, 캐시는 "마지막 빌드"가 아니라 "키"로 찾는다는 뜻이다. <code>RUN apt-get update</code>의 키에는 저장소의 현재 상태가 들어가지 않으므로 오래된 패키지 목록이 계속 쓰일 수 있다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>줄별 키 재료 표, 과제별 실행 단계 수, "명령 순서를 바꾸면 캐시가 깨지는 이유"를 그래프의 말로 설명한 문단을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="미니 런타임 발표: 권한 축소">← 16주차</a><a href="../week18/session2_lab.html" title="Docker 밖에서 본 Docker와 종합 과제">18주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,46 +1,212 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15주차 실습 · NP-완전성과 다항 시간 환원 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · NP-완전성과 다항 시간 환원 · 계산 이론·오토마타</title>
+  <meta name="description" content="계산 이론·오토마타 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ETC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">계산 이론·오토마타</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>15주차 실습 · NP-완전성과 다항 시간 환원</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">TC</span><span>계산 이론·오토마타</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>알파벳·문자열·언어와 증명 기법</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>결정적 유한 오토마타</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>비결정적 유한 오토마타와 부분집합 구성</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>정규 표현식과 유한 오토마타의 동치</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>DFA 최소화와 Myhill–Nerode 정리</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정규 언어의 펌핑 보조정리와 닫힘 성질</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>문맥 자유 문법·유도·모호성</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>촘스키 정규형과 CYK 알고리즘</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>푸시다운 오토마타와 CFG의 동치</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>문맥 자유 언어의 펌핑 보조정리와 닫힘·결정 성질</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>튜링 기계와 변형</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>처치–튜링 논제와 결정 가능·인식 가능 언어</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>결정 불가능성과 환원</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>시간 복잡도와 P, NP</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>NP-완전성과 다항 시간 환원</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 공간 복잡도 개관</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="시간 복잡도와 P, NP">← 14주차</a><a href="../week16/session2_lab.html" title="종합 복습과 공간 복잡도 개관">16주차 →</a></nav>
+    </div>
+    <h1>NP-완전성과 다항 시간 환원</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차: 3SAT ≤p 독립 집합 환원을 작은 식에서 양방향으로 확인한다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">61줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차: 3SAT ≤p 독립 집합 환원을 작은 식에서 양방향으로 확인한다.</span>
+<span class="ln">from itertools import combinations, product</span>
+<span class="ln"> </span>
+<span class="ln"># 3CNF: 절마다 리터럴 3개. k 는 x_k, -k 는 ¬x_k.</span>
+<span class="ln">PHI_SAT = [(1, 2, 3), (-1, -2, 3), (1, -2, -3), (-1, 2, -3)]</span>
+<span class="ln">PHI_UNSAT = [tuple(s * v for s, v in zip(signs, (1, 2, 3))) for signs in product((1, -1), repeat=3)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def reduce_to_graph(phi):</span>
+<span class="ln">    """f(φ) = (G, k): 절마다 삼각형, 서로 모순인 리터럴(x 와 ¬x) 사이에 간선, k = 절의 수."""</span>
+<span class="ln">    nodes = [(c, i) for c in range(len(phi)) for i in range(3)]</span>
+<span class="ln">    lit = lambda v: phi[v[0]][v[1]]</span>
+<span class="ln">    edges = {frozenset((u, v)) for u, v in combinations(nodes, 2)</span>
+<span class="ln">             if u[0] == v[0] or lit(u) == -lit(v)}</span>
+<span class="ln">    return nodes, edges, len(phi)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def independent_set(nodes, edges, k):</span>
+<span class="ln">    """크기 k 인 독립 집합을 되추적으로 찾는다 (없으면 None)."""</span>
+<span class="ln">    def search(chosen, rest):</span>
+<span class="ln">        if len(chosen) == k:</span>
+<span class="ln">            return chosen</span>
+<span class="ln">        for idx, v in enumerate(rest):</span>
+<span class="ln">            if len(chosen) + len(rest) - idx &lt; k:</span>
+<span class="ln">                return None</span>
+<span class="ln">            if all(frozenset((u, v)) not in edges for u in chosen):</span>
+<span class="ln">                found = search(chosen + [v], rest[idx + 1:])</span>
+<span class="ln">                if found:</span>
+<span class="ln">                    return found</span>
+<span class="ln">        return None</span>
+<span class="ln">    return search([], nodes)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def satisfiable(phi):</span>
+<span class="ln">    n = max(abs(l) for c in phi for l in c)</span>
+<span class="ln">    for bits in product([False, True], repeat=n):</span>
+<span class="ln">        if all(any(bits[abs(l) - 1] == (l &gt; 0) for l in c) for c in phi):</span>
+<span class="ln">            return bits</span>
+<span class="ln">    return None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("식        변수  절  정점  간선  k  만족 가능  크기 k 독립 집합")</span>
+<span class="ln">for name, phi in [("PHI_SAT", PHI_SAT), ("PHI_UNSAT", PHI_UNSAT), ("절 2개", PHI_SAT[:2])]:</span>
+<span class="ln">    nodes, edges, k = reduce_to_graph(phi)</span>
+<span class="ln">    chosen, model = independent_set(nodes, edges, k), satisfiable(phi)</span>
+<span class="ln">    print(f"{name:&lt;9} {3:&gt;4} {len(phi):&gt;3} {len(nodes):&gt;5} {len(edges):&gt;5} {k:&gt;2}  "</span>
+<span class="ln">          f"{'예' if model else '아니오':&lt;8} {'있다' if chosen else '없다'}")</span>
+<span class="ln">    assert (model is not None) == (chosen is not None)          # φ ∈ 3SAT ⇔ f(φ) ∈ INDEPENDENT-SET</span>
+<span class="ln">    assert len(nodes) == 3 * len(phi)                           # 출력 크기는 입력에 대해 다항식</span>
+<span class="ln">    if chosen:                                                  # 독립 집합 → 만족하는 배정 복원</span>
+<span class="ln">        lits = {phi[c][i] for c, i in chosen}</span>
+<span class="ln">        assert not any(-l in lits for l in lits)</span>
+<span class="ln">        back = [v in lits for v in (1, 2, 3)]                   # 선택되지 않은 변수는 거짓으로 둔다</span>
+<span class="ln">        assert all(any(back[abs(l) - 1] == (l &gt; 0) for l in c) for c in phi)</span>
+<span class="ln">        print(f"   독립 집합 {chosen} → 리터럴 {sorted(lits, key=abs)} → x1..x3 = {back}")</span>
+<span class="ln"> </span>
+<span class="ln">nodes, edges, k = reduce_to_graph(PHI_SAT)</span>
+<span class="ln">cover = [v for v in nodes if v not in independent_set(nodes, edges, k)]</span>
+<span class="ln">assert all(e &amp; set(cover) for e in edges) and len(cover) == len(nodes) - k</span>
+<span class="ln">print(f"여집합은 크기 {len(cover)} 인 정점 덮개다 (|V| − k = {len(nodes)} − {k})")</span>
+<span class="ln">print(f"PASS 식 3개에서 '만족 가능 ⇔ 크기 k 독립 집합 존재' 확인, PHI_UNSAT 그래프는 정점 {3 * len(PHI_UNSAT)}개")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">식        변수  절  정점  간선  k  만족 가능  크기 k 독립 집합
+PHI_SAT      3   4    12    24  4  예        있다
+   독립 집합 [(0, 0), (1, 1), (2, 0), (3, 2)] → 리터럴 [1, -2, -3] → x1..x3 = [True, False, False]
+PHI_UNSAT    3   8    24    72  8  아니오      없다
+절 2개         3   2     6     8  2  예        있다
+   독립 집합 [(0, 0), (1, 1)] → 리터럴 [1, -2] → x1..x3 = [True, False, False]
+여집합은 크기 8 인 정점 덮개다 (|V| − k = 12 − 4)
+PASS 식 3개에서 '만족 가능 ⇔ 크기 k 독립 집합 존재' 확인, PHI_UNSAT 그래프는 정점 24개</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>φ의 앞 두 절로 그래프(정점 6개, 간선 8개)를 종이에 그린다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 세 식의 정점·간선 수, 만족 가능 여부와 독립 집합 존재 여부가 일치하는지, 독립 집합에서 복원한 배정을 확인한다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p>정점은 (절 번호, 절 안의 위치)다. <code>reduce_to_graph</code>가 환원 함수 f이고 다항 시간에 돈다. <code>independent_set</code>과 <code>satisfiable</code>은 양쪽 문제를 각각 지수 시간 탐색으로 풀어 "⇔"를 확인하는 검산 도구일 뿐, 환원의 일부가 아니다. 환원은 문제를 풀지 않고 옮기기만 한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>PHI_SAT</code>의 마지막 절을 <code>(-1, -2, -3)</code>으로 바꿔 간선 수와 복원된 배정을 기록한다. 모순 간선 수를 변수별 (양의 출현 수 × 음의 출현 수)의 합으로 계산해 출력과 맞춘다.</li>
 <li><code>reduce_to_graph</code>에서 삼각형 간선(<code>u[0] == v[0]</code>)을 빼면 "⇔" 중 어느 방향이 깨지는지 예측하고, <code>PHI_UNSAT</code>에서 실행해 확인한다(<code>assert</code>가 실패하는 지점을 기록).</li>
 <li>독립 집합 → 클릭 환원 <code>to_clique(nodes, edges, k)</code>(여그래프를 만든다)를 작성하고, 클릭을 찾는 함수는 <code>independent_set</code>을 여그래프의 여그래프에 적용하는 대신 직접 "모든 쌍이 간선"인지 검사하도록 만들어 세 식에서 결과가 같은지 확인한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>마지막 절을 (¬x1 ∨ ¬x2 ∨ ¬x3)으로 바꾸면 모순 간선은 x1: 2 × 2 = 4, x2: 1 × 3 = 3, x3: 2 × 2 = 4로 11개, 전체 간선은 23개다. 삼각형 간선을 빼면 한 절에서 리터럴을 여러 개 고를 수 있게 되어, 식이 만족 불가능해도 크기 k인 독립 집합이 생긴다. 즉 "독립 집합이 있으면 만족 가능"(⇐) 방향이 깨진다. <code>PHI_UNSAT</code>에서는 예를 들어 x1의 양의 출현들과 x2의 양의 출현들만으로 8개를 채울 수 있다. 여그래프에서는 간선의 유무가 뒤집히므로 독립 집합의 조건 "모든 쌍이 간선이 아니다"가 클릭의 조건 "모든 쌍이 간선이다"로 바뀐다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1의 계산, 과제 2의 예측과 실패 기록, 과제 3의 함수와 확인 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="시간 복잡도와 P, NP">← 14주차</a><a href="../week16/session2_lab.html" title="종합 복습과 공간 복잡도 개관">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    계산 이론·오토마타 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

@@ -1,45 +1,219 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 실습 · 고전 암호와 빈도 분석 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 고전 암호와 빈도 분석 · 정보보안</title>
+  <meta name="description" content="정보보안 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EIS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">정보보안</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>2주차 실습 · 고전 암호와 빈도 분석</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">IS</span><span>정보보안</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>보안 목표와 위험</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>고전 암호와 빈도 분석</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>대칭 암호와 운용 모드</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>해시 함수</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>메시지 인증 코드</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>정수론 기초</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>공개키 암호 RSA</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>디피-헬먼 키 교환</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>전자서명·인증서와 TLS</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>인증과 비밀번호 저장</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>접근 통제 · DAC와 RBAC</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>강제 접근 통제 모델</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>소프트웨어 보안</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>웹 보안</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>네트워크 보안</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>사고 대응과 법·윤리, 총정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="보안 목표와 위험">← 1주차</a><a href="../week03/session2_lab.html" title="대칭 암호와 운용 모드">3주차 →</a></nav>
+    </div>
+    <h1>고전 암호와 빈도 분석</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 실습: 카이사르·비즈네르 암호와 빈도 분석</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">61줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 실습: 카이사르·비즈네르 암호와 빈도 분석</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"> </span>
+<span class="ln">PLAIN = ("security is not a product but a process the defender must protect every door "</span>
+<span class="ln">         "while the attacker needs only one open window so we study how attacks work in order "</span>
+<span class="ln">         "to build systems that fail safely we keep keys secret and algorithms public "</span>
+<span class="ln">         "we log what happens and we review the logs because a control that nobody checks "</span>
+<span class="ln">         "is only a decoration good design assumes that mistakes will happen "</span>
+<span class="ln">         "and limits the damage when they do")</span>
+<span class="ln">CAESAR_KEY = 7</span>
+<span class="ln">VIGENERE_KEY = "LEMON"</span>
+<span class="ln">A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"</span>
+<span class="ln"># 영어 글자 빈도(%), A~Z</span>
+<span class="ln">ENGLISH = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.8, 4.0, 2.4,</span>
+<span class="ln">           6.7, 7.5, 1.9, 0.1, 6.0, 6.3, 9.1, 2.8, 1.0, 2.4, 0.15, 2.0, 0.07]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def vigenere(text, key, sign=1):</span>
+<span class="ln">    """글자마다 키 글자만큼 민다. 키가 한 글자면 카이사르 암호다."""</span>
+<span class="ln">    return "".join(A[(A.index(c) + sign * A.index(key[i % len(key)])) % 26] for i, c in enumerate(text))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def chi2(text):</span>
+<span class="ln">    """영어 빈도와의 차이. 작을수록 영어에 가깝다."""</span>
+<span class="ln">    count = Counter(text)</span>
+<span class="ln">    return sum((count[c] - len(text) * p / 100) ** 2 / (len(text) * p / 100) for c, p in zip(A, ENGLISH))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def best_shift(text):</span>
+<span class="ln">    return min(A, key=lambda k: chi2(vigenere(text, k, -1)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ic(text):</span>
+<span class="ln">    """일치 지수: 무작위로 뽑은 두 글자가 같을 확률"""</span>
+<span class="ln">    count = Counter(text)</span>
+<span class="ln">    return sum(v * (v - 1) for v in count.values()) / (len(text) * (len(text) - 1))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">letters = "".join(c for c in PLAIN.upper() if c in A)</span>
+<span class="ln">print("평문 글자 수:", len(letters), " 가장 흔한 글자:", Counter(letters).most_common(3))</span>
+<span class="ln"> </span>
+<span class="ln">c1 = vigenere(letters, A[CAESAR_KEY])</span>
+<span class="ln">print("카이사르 암호문 앞 30자:", c1[:30], " 가장 흔한 글자:", Counter(c1).most_common(3))</span>
+<span class="ln">found = best_shift(c1)</span>
+<span class="ln">print("빈도 분석으로 찾은 이동량:", A.index(found))</span>
+<span class="ln">assert A.index(found) == CAESAR_KEY and vigenere(c1, found, -1) == letters</span>
+<span class="ln"> </span>
+<span class="ln">c2 = vigenere(letters, VIGENERE_KEY)</span>
+<span class="ln">print("\n비즈네르 암호문 앞 30자:", c2[:30])</span>
+<span class="ln">print("키 길이  열별 평균 일치 지수")</span>
+<span class="ln">ics = {}</span>
+<span class="ln">for n in range(1, 9):</span>
+<span class="ln">    ics[n] = sum(ic(c2[i::n]) for i in range(n)) / n</span>
+<span class="ln">    print(f"{n:&gt;5}    {ics[n]:.4f}")</span>
+<span class="ln">length = next(n for n in ics if ics[n] &gt; 0.058)</span>
+<span class="ln">key = "".join(best_shift(c2[i::length]) for i in range(length))</span>
+<span class="ln">print("추정 키 길이:", length, " 복원한 키:", key)</span>
+<span class="ln">assert length == len(VIGENERE_KEY) and key == VIGENERE_KEY</span>
+<span class="ln">assert vigenere(c2, key, -1) == letters</span>
+<span class="ln">assert ic(letters) &gt; 0.06 and ics[1] &lt; 0.05</span>
+<span class="ln">print(f"PASS 카이사르 이동량 {CAESAR_KEY}과 비즈네르 키 {key}를 빈도만으로 복원")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">평문 글자 수: 343  가장 흔한 글자: [('E', 44), ('T', 32), ('S', 28)]
+카이사르 암호문 앞 30자: ZLJBYPAFPZUVAHWYVKBJAIBAHWYVJL  가장 흔한 글자: [('L', 44), ('A', 32), ('Z', 28)]
+빈도 분석으로 찾은 이동량: 7
 
-<h2>따라 하기 · 30분</h2>
+비즈네르 암호문 앞 30자: DIOIETXKWFYSFOCCSPIPEFGHNAVAQR
+키 길이  열별 평균 일치 지수
+    1    0.0412
+    2    0.0423
+    3    0.0404
+    4    0.0413
+    5    0.0640
+    6    0.0420
+    7    0.0389
+    8    0.0423
+추정 키 길이: 5  복원한 키: LEMON
+PASS 카이사르 이동량 7과 비즈네르 키 LEMON를 빈도만으로 복원</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>SECURITY</code>를 키 7로 손으로 암호화한 뒤 위의 실행 버튼으로 <code>lab.py</code>를 돌려 암호문 앞 8자와 대조한다. 출력의 "가장 흔한 글자"가 평문과 암호문에서 어떻게 대응하는지, 키 길이별 일치 지수 표에서 어느 줄이 튀는지 확인한다. 평문은 교안용으로 쓴 영어 글이다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li><code>CAESAR_KEY</code>를 13으로 바꾼다. 찾은 이동량을 기록하고, 이동량 13은 암호화와 복호화가 같은 연산인 이유를 설명한다.</li>
 <li><code>VIGENERE_KEY</code>를 <code>KEY</code>로 바꿔 일치 지수 표를 기록한다. 어느 키 길이에서 값이 올라가는지, 프로그램이 왜 그중 가장 작은 길이를 고르는지 설명한다.</li>
 <li>암호문을 앞 60자로 줄여(<code>letters = ...[:60]</code>) 다시 실행한다. 어느 단계가 실패하는지 기록하고 그 이유를 글자 수와 연결해 설명한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행은 이동량 7과 키 LEMON을 복원한다. 과제 1에서 이동량 13이 나오며, 13칸을 두 번 밀면 26칸으로 제자리이므로 같은 연산이 복호화가 된다. 과제 2에서는 키 길이 3과 그 배수 6에서 일치 지수가 올라가고, 프로그램은 기준(0.058)을 넘는 가장 작은 길이 3을 골라 KEY를 복원한다. 과제 3에서 카이사르 이동량 7은 60자로도 찾지만, 비즈네르는 키 길이를 3으로 잘못 추정해 검사가 실패한다. 열 하나에 글자가 12자뿐이라 통계가 불안정하기 때문이다. 빈도 분석은 암호문이 충분히 길 때 통한다는 점과, 반대로 긴 글을 짧은 키로 암호화하면 흔적이 남는다는 점을 함께 정리한다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>과제 1~3의 출력과 설명, 손으로 계산한 <code>SECURITY</code>의 암호화 과정을 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="보안 목표와 위험">← 1주차</a><a href="../week03/session2_lab.html" title="대칭 암호와 운용 모드">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    정보보안 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

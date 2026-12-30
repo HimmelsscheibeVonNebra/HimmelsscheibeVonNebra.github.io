@@ -1,25 +1,75 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2주차 · 수 표현: 정수, 2의 보수, 부동소수점 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 수 표현: 정수, 2의 보수, 부동소수점 · 컴퓨터공학 개론</title>
+  <meta name="description" content="컴퓨터공학 개론 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ECE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">컴퓨터공학 개론</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>2주차 · 수 표현: 정수, 2의 보수, 부동소수점</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — SLoP 1장, Write Great Code Vol.1(교수자용 심화) · 강의 슬라이드 week02</p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="덧셈 — 120 + 20 (8비트) · 비트 패턴 — 10001100 · 부호 있는 해석 — -116, V=1"><figcaption>폭이 정해진 정수에서는 같은 비트 패턴이 해석에 따라 140도 되고 -116도 됩니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>n비트 정수의 범위를 구하고 음수를 2의 보수로 표현한다.</li>
-<li>고정 폭 덧셈의 결과 패턴, 캐리, 부호 오버플로를 계산한다.</li>
-<li>binary32의 세 필드를 읽고 0.1 + 0.2가 0.3과 다른 이유를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 고정 폭 정수와 2의 보수</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">CE</span><span>컴퓨터공학 개론</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>컴퓨터의 언어: 비트, 2진수, 문자 인코딩</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>수 표현: 정수, 2의 보수, 부동소수점</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>조합 논리와 순차 논리</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>컴퓨터 해부: CPU, 메모리, 명령어 실행 주기</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컴퓨터 구조: 스택, 인터럽트, 캐시, 메모리 계층</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>입출력, 통신, 데이터 조직</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>언어 처리와 운영체제</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간고사: 1~7주 복습과 모의문제</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>AI 기초: 데이터, 모델, 손실, 경사하강법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>신경망: 퍼셉트론, XOR 문제, MLP, 역전파</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>CNN: 합성곱, 풀링, 이미지 분류</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>RNN: 순차 데이터, LSTM/GRU, 기울기 소실</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>어텐션과 Transformer</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>LLM: 토큰화, 사전학습, 생성</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>AI와 하드웨어: GPU, 양자화, 한계와 윤리</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>기말고사: 9~15주 복습과 모의문제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="컴퓨터의 언어: 비트, 2진수, 문자 인코딩">← 1주차</a><a href="../week03/session1_theory.html" title="조합 논리와 순차 논리">3주차 →</a></nav>
+    </div>
+    <h1>수 표현: 정수, 2의 보수, 부동소수점</h1>
+    <div class="lead"><p><strong>범위</strong> — SLoP 1장, Write Great Code Vol.1(교수자용 심화) · 강의 슬라이드 week02</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>n비트 정수의 범위를 구하고 음수를 2의 보수로 표현한다.</li>
+        <li>고정 폭 덧셈의 결과 패턴, 캐리, 부호 오버플로를 계산한다.</li>
+        <li>binary32의 세 필드를 읽고 0.1 + 0.2가 0.3과 다른 이유를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="덧셈 — 120 + 20 (8비트) → 비트 패턴 — 10001100 → 부호 있는 해석 — -116, V=1" loading="lazy">
+      <figcaption>폭이 정해진 정수에서는 같은 비트 패턴이 해석에 따라 140도 되고 -116도 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 수 표현: 정수, 2의 보수, 부동소수점" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-고정-폭-정수와-2의-보수">이론 1교시 · 고정 폭 정수와 2의 보수</h2>
 <p>비트 수를 정하면 표현할 수 있는 정수의 범위가 정해진다. 부호 없는 n비트는 0부터 2ⁿ − 1까지다. 8비트면 0~255이므로 300은 담기지 않고, 넘친 결과는 2⁸ = 256으로 나눈 나머지만 남는다(래핑).</p>
 <p>2의 보수는 최상위 비트의 자리값을 음수로 읽는 방식이다. 8비트에서 자리값은 −128, 64, 32, …, 1이고 범위는 −128~127이다. −13의 패턴은 13(<code>00001101</code>)의 모든 비트를 뒤집고 1을 더한 <code>11110011</code>이며, 256 − 13 = 243의 패턴과 같다. 더 넓은 폭으로 옮길 때 부호 있는 값은 최상위 비트를 복사해 채우고(부호 확장), 부호 없는 값은 0으로 채운다.</p>
 <p>덧셈 회로는 부호 있는 수와 부호 없는 수를 구별하지 않는다. 같은 결과 패턴을 두 방식으로 읽을 뿐이다. 그래서 넘침을 알리는 신호도 둘이다.</p>
@@ -28,18 +78,37 @@
 <li>오버플로 V — 부호가 같은 두 수를 더했는데 결과의 부호가 다르다. 부호 있는 해석에서 범위를 넘었다는 뜻이다.</li>
 </ul>
 <p>뺄셈 a − b는 a + (−b)로 계산한다.</p>
-<h2>이론 2교시 · 부동소수점</h2>
+<h2 id="이론-2교시-부동소수점">이론 2교시 · 부동소수점</h2>
 <p>부동소수점은 수를 ±1.f × 2ᵉ 꼴로 저장한다. IEEE 754 binary32는 부호 1비트, 지수 8비트, 가수 23비트로 이루어지고, 지수 필드에는 실제 지수에 127(바이어스)을 더한 값을 넣는다. binary64는 부호 1, 지수 11, 가수 52비트이고 바이어스는 1023이다. Python의 <code>float</code>은 일반적으로 binary64다. 지수 필드가 모두 0이거나 모두 1인 패턴은 0, 비정규수, 무한대, NaN을 나타내는 데 쓴다.</p>
 <p>가수의 비트 수가 유한하므로 2의 거듭제곱의 합으로 끝나지 않는 수는 가장 가까운 값으로 반올림되어 저장된다. 0.5와 0.75는 정확히 저장되지만 0.1과 0.2는 2진수로 무한소수여서 근삿값이 저장되고, 그 합은 0.3의 근삿값과 마지막 비트에서 달라진다. 큰 수에서는 이웃한 표현 가능한 수 사이의 간격이 1보다 커져서 2⁵³ + 1은 2⁵³과 같은 값으로 저장된다.</p>
 <p>실수를 비교할 때는 <code>==</code> 대신 허용 오차를 두고 비교하고(<code>math.isclose</code>), 금액처럼 십진 자리가 중요한 계산에는 <code>decimal.Decimal</code>이나 정수 단위를 쓴다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>−13의 8비트 패턴: <code>00001101</code> → 뒤집어 <code>11110010</code> → 1을 더해 <code>11110011</code>(0xF3). 자리값으로 검산하면 −128 + 64 + 32 + 16 + 2 + 1 = −13.</li>
 <li>120 + 20의 패턴은 <code>10001100</code>이다. 부호 없이 읽으면 140(C=0), 부호 있게 읽으면 −116이고 양수끼리 더해 음수가 되었으므로 V=1이다.</li>
 <li>200 + 100 = 300은 8비트에서 300 − 256 = 44로 래핑되고 C=1이다. 250 + 10의 패턴 <code>00000100</code>은 부호 없이 4(C=1), 부호 있게는 −6 + 10 = 4(V=0)다.</li>
 <li>5.75 = <code>101.11</code>₂ = 1.0111₂ × 2². 부호 0, 지수 필드 2 + 127 = 129, 가수 <code>0111000…</code>이므로 0x40B80000이다. 0xC0200000은 부호 1, 지수 필드 128(실제 +1), 가수 0.25이므로 −1.25 × 2 = −2.5다.</li>
 </ol>
-<p><a href="../week01/session1_theory.html">← 1주차</a> · <a href="../">강의계획서</a> · <a href="../week03/session1_theory.html">3주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-고정-폭-정수와-2의-보수">이론 1교시 · 고정 폭 정수와 2의 보수</a></li><li><a href="#이론-2교시-부동소수점">이론 2교시 · 부동소수점</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="컴퓨터의 언어: 비트, 2진수, 문자 인코딩">← 1주차</a><a href="../week03/session1_theory.html" title="조합 논리와 순차 논리">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    컴퓨터공학 개론 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

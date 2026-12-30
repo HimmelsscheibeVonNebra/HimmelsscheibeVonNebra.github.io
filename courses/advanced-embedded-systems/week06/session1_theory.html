@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 레이어와 bbappend · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>레이어와 bbappend</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="태스크와 태스크 의존성">← 5주차</a><a href="../week07/session1_theory.html" title="클래스와 패키징">7주차 →</a></nav>
+    </div>
+    <h1>레이어와 bbappend</h1>
+    <div class="lead"><p><strong>범위</strong> — Development Tasks Manual의 Understanding and Creating Layers · Reference Manual의 <code>BBFILE_PRIORITY</code>, <code>LAYERSERIES_COMPAT</code>, <code>FILESEXTRAPATHS</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>레이어의 디렉터리 구조와 <code>conf/layer.conf</code>의 변수를 설명한다.</li>
+        <li>같은 레시피가 여러 레이어에 있을 때와 bbappend가 여럿일 때의 선택·적용 순서를 구한다.</li>
+        <li><code>bitbake-layers</code>로 사용자 레이어를 만들고 bbappend로 기존 레시피를 고친다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="레이어 — meta 5, vendor 7, 제품 10 → 레시피 — busybox_1.36.1.bb + 둘 → 적용 순서 — 우선순위 7 다음 10" loading="lazy">
+      <figcaption>레이어는 남의 메타데이터를 고치지 않고 자기 변경을 얹는 단위이고, 겹칠 때는 우선순위가 순서를 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 레이어와 bbappend" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-레이어와-layerconf">이론 1교시 · 레이어와 layer.conf</h2>
+<p>레이어는 레시피, 클래스, 설정 파일을 담은 디렉터리다. 이름은 관례로 <code>meta-</code>로 시작한다. 레이어를 나누는 이유는 남이 관리하는 메타데이터(OpenEmbedded-Core, 칩 제조사의 BSP 레이어)를 고치지 않고 내 변경을 따로 얹기 위해서다. 그래야 위쪽이 새 릴리스를 냈을 때 내 레이어만 맞춰 고치면 된다. 종류는 대략 셋이다: 보드를 지원하는 BSP 레이어, 정책을 담은 배포판 레이어, 응용과 라이브러리를 담은 소프트웨어 레이어.</p>
+<pre><code class="language-text">meta-custom/
+  conf/layer.conf
+  recipes-app/hello/hello_1.0.bb
+  recipes-app/hello/files/hello.conf
+  recipes-core/busybox/busybox_%.bbappend
+  recipes-core/busybox/files/custom.cfg
+</code></pre>
+<pre><code class="language-text">BBPATH .= &quot;:${LAYERDIR}&quot;
+BBFILES += &quot;${LAYERDIR}/recipes-*/*/*.bb ${LAYERDIR}/recipes-*/*/*.bbappend&quot;
+BBFILE_COLLECTIONS += &quot;custom&quot;
+BBFILE_PATTERN_custom = &quot;^${LAYERDIR}/&quot;
+BBFILE_PRIORITY_custom = &quot;10&quot;
+LAYERDEPENDS_custom = &quot;core&quot;
+LAYERSERIES_COMPAT_custom = &quot;scarthgap&quot;
+</code></pre>
+<p><code>BBFILES</code>는 이 레이어의 레시피를 찾는 패턴, <code>BBFILE_PRIORITY</code>는 우선순위(큰 수가 높다), <code>LAYERDEPENDS</code>는 이 레이어가 필요로 하는 다른 레이어, <code>LAYERSERIES_COMPAT</code>은 맞춰 본 릴리스 이름이다. 릴리스가 맞지 않으면 BitBake가 오류를 낸다. 레이어를 만들고 빌드에 넣는 일은 <code>bitbake-layers</code>로 한다.</p>
+<pre><code class="language-sh">bitbake-layers create-layer ../meta-custom      # 뼈대와 예제 레시피를 만든다
+bitbake-layers add-layer ../meta-custom         # conf/bblayers.conf 의 BBLAYERS 에 더한다
+bitbake-layers show-layers                      # 레이어와 우선순위
+bitbake-layers show-appends                     # 어떤 bbappend 가 어디에 붙는지
+</code></pre>
+<h2 id="이론-2교시-bbappend와-우선순위">이론 2교시 · bbappend와 우선순위</h2>
+<p><code>.bbappend</code>는 같은 이름의 레시피 뒤에 이어 붙는 파일이다. BitBake는 레시피를 읽은 다음 맞는 bbappend를 차례로 읽는다. 한 파일인 것처럼 해석되므로 3주차의 연산자 규칙이 그대로 적용된다. 이름의 버전 자리에 <code>%</code>를 쓰면 그 뒤가 무엇이든 맞는다. <code>busybox_%.bbappend</code>는 모든 버전에, <code>busybox_1.36.%.bbappend</code>는 1.36 계열에만 붙는다.</p>
+<pre><code class="language-text">FILESEXTRAPATHS:prepend := &quot;${THISDIR}/files:&quot;
+SRC_URI += &quot;file://custom.cfg&quot;
+</code></pre>
+<p><code>FILESEXTRAPATHS:prepend</code>는 <code>file://</code>을 찾을 경로에 이 레이어의 <code>files/</code>를 더한다. <code>:=</code>를 쓰는 이유는 <code>${THISDIR}</code>가 "지금 읽고 있는 파일의 디렉터리"라서 그 자리에서 확장해야 하기 때문이다.</p>
+<p>우선순위가 쓰이는 곳은 두 군데다. 첫째, 같은 이름의 레시피가 여러 레이어에 있으면 우선순위가 높은 레이어의 것이 뽑힌다. 버전이 더 낮아도 그렇다. 둘째, 한 레시피에 bbappend가 여럿이면 우선순위에 따라 차례로 적용되고, 높은 레이어의 것이 뒤에 읽혀 <code>=</code> 대입에서 이긴다. <code>BBLAYERS</code>에 적은 순서는 <code>BBPATH</code>의 순서, 곧 같은 이름의 설정 파일과 클래스 가운데 무엇이 먼저 발견되는지를 정한다.</p>
+<p>맞는 레시피가 없는 bbappend가 있으면 BitBake는 파싱 단계에서 오류로 멈춘다. 위쪽 레이어가 버전을 올려 <code>busybox_1.35.%.bbappend</code>가 붙을 곳을 잃은 경우가 흔하다. 조용히 무시하면 내 변경이 빠진 이미지가 만들어지므로 멈추는 편이 안전하다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>우선순위가 meta 5, meta-vendor 7, meta-custom 10일 때 <code>busybox</code>에는 <code>meta/busybox_1.36.1.bb</code> → <code>meta-vendor/busybox_%.bbappend</code> → <code>meta-custom/busybox_1.36.%.bbappend</code> 순서로 읽힌다.</li>
+<li>그 결과 <code>SRC_URI</code>는 <code>"busybox-1.36.1.tar.bz2 file://vendor.cfg file://custom.cfg"</code>다. 두 bbappend가 같은 변수를 <code>=</code>로 정하면(<code>off</code>, <code>on</code>) 뒤에 읽힌 meta-custom의 <code>on</code>이 남는다.</li>
+<li><code>hello</code>는 meta-vendor에 1.2, meta-custom에 1.0이 있다. 우선순위가 10인 meta-custom의 1.0이 뽑힌다.</li>
+<li><code>busybox_1.35.%.bbappend</code>와 <code>linux-myboard_%.bbappend</code>는 맞는 레시피가 없어 오류의 원인이 된다.</li>
+</ol>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-레이어와-layerconf">이론 1교시 · 레이어와 layer.conf</a></li><li><a href="#이론-2교시-bbappend와-우선순위">이론 2교시 · bbappend와 우선순위</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="태스크와 태스크 의존성">← 5주차</a><a href="../week07/session1_theory.html" title="클래스와 패키징">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

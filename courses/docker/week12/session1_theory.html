@@ -1,25 +1,77 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 · containerd 1: 플러그인과 서비스 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · containerd 1: 플러그인과 서비스 · Docker 소스 분석</title>
+  <meta name="description" content="Docker 소스 분석 — 18주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDK%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
 </head>
 <body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">Docker 소스 분석</a><a href="session2_lab.html">이 주차 실습</a></nav></header>
-<main>
-<h1>12주차 · containerd 1: 플러그인과 서비스</h1>
-<p>이론 2시간 · <a href="session2_lab.html">실습 교안</a></p>
-<p><strong>범위</strong> — 설계서 11장 · <code>containerd/cmd/containerd/server/server.go</code>, <code>containerd/cmd/containerd/builtins/</code>, <code>containerd/plugins/services/</code>, <code>containerd/core/metadata/</code>, <code>containerd/core/leases/</code>, <code>moby/daemon/internal/libcontainerd/remote/client.go</code></p>
-<figure class="concept"><img src="concept.png" width="960" height="264" alt="요청 — gRPC Containers.Create · 경로 — 서비스, 로컬, 메타데이터 · 결과 — container 레코드"><figcaption>containerd는 플러그인의 의존 그래프로 기동하고, 요청은 서비스 계층을 지나 메타데이터에 닿습니다.</figcaption></figure>
-<h2>학습 목표</h2>
-<ul>
-<li>containerd가 플러그인의 의존 그래프로 기동하는 방식을 설명한다.</li>
-<li>gRPC 서비스 → 로컬 서비스 → 코어 구현의 3단 구조를 요청 한 건으로 추적한다.</li>
-<li>container와 task를 구분하고, 메타데이터·lease·가비지 컬렉션의 관계를 설명한다.</li>
-</ul>
-<h2>이론 1교시 · 플러그인으로 조립된 데몬</h2>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DK</span><span>Docker 소스 분석</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>저장소 지도와 읽기 환경</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>docker run 한 줄의 여정</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>CLI: 명령이 HTTP 요청이 되기까지</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>dockerd 기동과 API 서버</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>컨테이너 생명주기와 상태</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>exec, attach, logs와 I/O 스트림</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>이미지: pull과 콘텐츠 스토어</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>스토리지: 스냅샷, overlayfs, 볼륨</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>중간 점검: 시퀀스 다시 그리기와 OCI 스펙</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>네트워킹 1: libnetwork와 bridge</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>네트워킹 2: 포트 매핑, 방화벽, DNS</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>containerd 1: 플러그인과 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>containerd 2: shim과 task</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>runc 1: namespace와 init</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>runc 2: cgroup과 보안 경계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>미니 런타임 발표: 권한 축소</span></a></li>
+          <li><a href="../week17/session1_theory.html"><span class="toc-num">17</span><span>빌드: Dockerfile에서 LLB까지</span></a></li>
+          <li><a href="../week18/session1_theory.html"><span class="toc-num">18</span><span>Docker 밖에서 본 Docker와 종합 과제</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">← 11주차</a><a href="../week13/session1_theory.html" title="containerd 2: shim과 task">13주차 →</a></nav>
+    </div>
+    <h1>containerd 1: 플러그인과 서비스</h1>
+    <div class="lead"><p><strong>범위</strong> — 설계서 11장 · <code>containerd/cmd/containerd/server/server.go</code>, <code>containerd/cmd/containerd/builtins/</code>, <code>containerd/plugins/services/</code>, <code>containerd/core/metadata/</code>, <code>containerd/core/leases/</code>, <code>moby/daemon/internal/libcontainerd/remote/client.go</code></p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>containerd가 플러그인의 의존 그래프로 기동하는 방식을 설명한다.</li>
+        <li>gRPC 서비스 → 로컬 서비스 → 코어 구현의 3단 구조를 요청 한 건으로 추적한다.</li>
+        <li>container와 task를 구분하고, 메타데이터·lease·가비지 컬렉션의 관계를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="요청 — gRPC Containers.Create → 경로 — 서비스, 로컬, 메타데이터 → 결과 — container 레코드" loading="lazy">
+      <figcaption>containerd는 플러그인의 의존 그래프로 기동하고, 요청은 서비스 계층을 지나 메타데이터에 닿습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: containerd 1: 플러그인과 서비스" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-플러그인으로-조립된-데몬">이론 1교시 · 플러그인으로 조립된 데몬</h2>
 <p>containerd의 <code>main()</code>은 설정을 읽고 <code>server.New()</code>를 부른다. <code>LoadPlugins()</code>가 등록된 플러그인을 모으고, 의존 순서대로 초기화한 뒤 gRPC와 ttrpc 서버가 듣기 시작한다. 플러그인은 각 패키지의 <code>init()</code>에서 자신을 등록하고, 내장 플러그인은 <code>containerd/cmd/containerd/builtins/</code>의 빈 import로 묶인다. 콘텐츠 스토어, snapshotter, 메타데이터, 런타임, gRPC 서비스가 모두 플러그인이며 종류는 <code>containerd/plugins/types.go</code>에 상수로 있다.</p>
 <p>요청 한 건은 세 층을 지난다. 예를 들어 gRPC <code>Containers.Create</code>는 <code>containerd/plugins/services/</code> 아래의 서비스가 받아 로컬 구현으로 넘기고, 로컬 구현이 메타데이터 DB에 쓴다. task 서비스는 <code>service.go</code>(gRPC 계층)와 <code>local.go</code>(로컬 구현)로 나뉘어 있어 이 분리를 보기 좋다. dockerd는 <code>moby/daemon/internal/libcontainerd/remote/client.go</code>의 <code>NewContainer()</code>와 <code>NewTask()</code>에서 containerd의 Go 클라이언트(<code>containerd/client/</code>)를 쓴다.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
@@ -53,18 +105,37 @@
 </tr>
 </tbody>
 </table></div>
-<h2>이론 2교시 · 메타데이터, lease, 가비지 컬렉션</h2>
+<h2 id="이론-2교시-메타데이터-lease-가비지-컬렉션">이론 2교시 · 메타데이터, lease, 가비지 컬렉션</h2>
 <p>메타데이터는 임베디드 키-값 저장소 bbolt에 있고, 버킷 구조는 <code>containerd/core/metadata/buckets.go</code>의 주석에 전체가 적혀 있다. 최상위는 namespace로 나뉜다. 이것은 리눅스 namespace와 무관한 멀티테넌시 구분이며 Docker는 <code>moby</code>, Kubernetes는 <code>k8s.io</code>를 쓴다. <code>ctr containers ls</code>에 Docker 컨테이너가 보이지 않는다면 <code>-n moby</code>를 빠뜨린 것이다.</p>
 <p>blob과 스냅샷은 여러 이미지와 컨테이너가 공유하므로 "이미지를 지울 때 바로 지우는" 방식을 쓸 수 없다. containerd는 이미지, 컨테이너, lease 같은 루트에서 레이블과 참조를 따라가며 그래프를 만들고, 어디서도 닿지 않는 content와 snapshot을 제거한다(<code>containerd/core/metadata/gc.go</code>, <code>containerd/pkg/gc/gc.go</code>). 공유 layer는 그것을 가리키는 마지막 객체가 사라질 때까지 남는다.</p>
 <p>lease는 아직 어떤 이미지에도 속하지 않은 자원을 보호하는 장치다(<code>containerd/core/leases/</code>). pull 도중의 layer는 manifest가 다 받아져 이미지 레코드가 생기기 전까지 참조하는 객체가 없다. 그동안 수거되지 않도록 lease에 걸어 두고, 작업이 끝나거나 lease가 만료되면 보호가 풀린다.</p>
-<h2>판서 예제</h2>
+<h2 id="판서-예제">판서 예제</h2>
 <ol>
 <li>모형의 플러그인 7개는 content, snapshotter → metadata → runtime v2 → 서비스들 → gRPC 서버의 순서로 초기화된다. 어느 플러그인도 자기가 의존하는 것보다 먼저 초기화되지 않는다.</li>
 <li>처음 객체는 16개이고 <code>blob:layer-base</code>와 <code>snap:base</code>의 참조 수는 각각 2다. 이 상태에서 수거되는 것은 없다.</li>
 <li><code>image:app</code>을 지우면 app의 manifest, config, layer, 스냅샷 4개가 수거되고 <code>layer-base</code>의 참조 수는 1이 된다. lease가 만료되면 <code>blob:layer-new</code>가 수거된다.</li>
 <li><code>image:nginx</code>를 지우면 blob 4개(공유하던 <code>layer-base</code> 포함)는 수거되지만 <code>snap:nginx</code>와 <code>snap:base</code>는 실행 중인 컨테이너의 쓰기 계층이 참조하므로 남는다. 컨테이너를 지워야 스냅샷 3개가 수거된다.</li>
 </ol>
-<p><a href="../week11/session1_theory.html">← 11주차</a> · <a href="../">강의계획서</a> · <a href="../week13/session1_theory.html">13주차 →</a></p>
-</main>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-플러그인으로-조립된-데몬">이론 1교시 · 플러그인으로 조립된 데몬</a></li><li><a href="#이론-2교시-메타데이터-lease-가비지-컬렉션">이론 2교시 · 메타데이터, lease, 가비지 컬렉션</a></li><li><a href="#판서-예제">판서 예제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="네트워킹 2: 포트 매핑, 방화벽, DNS">← 11주차</a><a href="../week13/session1_theory.html" title="containerd 2: shim과 task">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    Docker 소스 분석 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
 </body>
 </html>

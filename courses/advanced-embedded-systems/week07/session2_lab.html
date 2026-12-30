@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 실습 · 클래스와 패키징 · 고급 임베디드 시스템</title>
+  <meta name="description" content="고급 임베디드 시스템 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EYP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week07&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">YP</span><span>고급 임베디드 시스템</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>클래스와 패키징</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>임베디드 리눅스의 구조와 빌드 시스템</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>Yocto Project와 빌드 디렉터리</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>BitBake 문법과 변수 연산자</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>레시피: SRC_URI, 체크섬, 작업 디렉터리</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>태스크와 태스크 의존성</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>레이어와 bbappend</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>클래스와 패키징</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 점검: 빌드 디버깅</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>이미지와 배포판 설정</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>머신 설정과 BSP 레이어</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>커널 레시피, 설정 조각, 디바이스 트리</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>U-Boot와 부트 흐름, systemd 서비스</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>공유 상태 캐시와 태스크 서명</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>SDK와 devtool 작업 흐름</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>라이선스 준수, SBOM, CVE 점검</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 프로젝트: OTA 갱신과 보안 강화</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="레이어와 bbappend">← 6주차</a><a href="../week08/session2_lab.html" title="중간 점검: 빌드 디버깅">8주차 →</a></nav>
+    </div>
+    <h1>클래스와 패키징</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week07</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week07</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week07</span></h2>
+        <p>7주차: 패키지 나누기 — do_install 이 D 에 놓은 파일을 PACKAGES 순서대로 FILES 패턴에 맞춰 배정한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">62줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 7주차: 패키지 나누기 — do_install 이 D 에 놓은 파일을 PACKAGES 순서대로 FILES 패턴에 맞춰 배정한다</span>
+<span class="ln">from fnmatch import fnmatch</span>
+<span class="ln"> </span>
+<span class="ln">PN = "libfoo"</span>
+<span class="ln"># D 아래의 파일과 크기(KiB)</span>
+<span class="ln">INSTALLED = {"/usr/bin/foo-tool": 24, "/usr/bin/.debug/foo-tool": 96, "/usr/lib/libfoo.so.1.2.0": 180,</span>
+<span class="ln">             "/usr/lib/libfoo.so.1": 0, "/usr/lib/libfoo.so": 0, "/usr/lib/.debug/libfoo.so.1.2.0": 640,</span>
+<span class="ln">             "/usr/lib/libfoo.a": 260, "/usr/lib/pkgconfig/foo.pc": 1, "/usr/include/foo.h": 12,</span>
+<span class="ln">             "/usr/share/doc/libfoo/README": 8, "/usr/share/man/man1/foo-tool.1": 4, "/etc/foo.conf": 1,</span>
+<span class="ln">             "/opt/foo/extra.dat": 50}</span>
+<span class="ln">PACKAGES = ["-dbg", "-staticdev", "-dev", "-doc", "-bin", ""]          # PACKAGE_BEFORE_PN = "${PN}-bin"</span>
+<span class="ln">FILES = {"-dbg": ["*/.debug"], "-staticdev": ["/usr/lib/*.a"],</span>
+<span class="ln">         "-dev": ["/usr/include", "/usr/lib/lib*.so", "/usr/lib/pkgconfig"],</span>
+<span class="ln">         "-doc": ["/usr/share/doc", "/usr/share/man"], "-bin": ["/usr/bin/*"],</span>
+<span class="ln">         "": ["/usr/bin/*", "/usr/lib/lib*.so.*", "/etc"]}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def owner(path, files):</span>
+<span class="ln">    """PACKAGES 의 앞에서부터 보아, 패턴이 파일이나 그 위 디렉터리와 맞는 첫 패키지가 가져간다."""</span>
+<span class="ln">    parts = path.split("/")</span>
+<span class="ln">    candidates = ["/".join(parts[:i]) for i in range(2, len(parts) + 1)]      # /usr, /usr/bin, /usr/bin/foo-tool</span>
+<span class="ln">    for suffix in PACKAGES:</span>
+<span class="ln">        if any(fnmatch(c, pattern) for pattern in files[suffix] for c in candidates):</span>
+<span class="ln">            return PN + suffix</span>
+<span class="ln">    return None</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def split_packages(files):</span>
+<span class="ln">    result = {PN + suffix: [] for suffix in PACKAGES}</span>
+<span class="ln">    unshipped = []</span>
+<span class="ln">    for path in INSTALLED:</span>
+<span class="ln">        package = owner(path, files)</span>
+<span class="ln">        (result[package] if package else unshipped).append(path)</span>
+<span class="ln">    return result, unshipped</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def report(result):</span>
+<span class="ln">    sizes = {}</span>
+<span class="ln">    for package, paths in result.items():</span>
+<span class="ln">        sizes[package] = sum(INSTALLED[p] for p in paths)</span>
+<span class="ln">        print(f"  {package:17} {len(paths)}개 {sizes[package]:&gt;5}K  " + " ".join(p.rsplit('/', 1)[1] for p in paths))</span>
+<span class="ln">    return sizes</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">result, unshipped = split_packages(FILES)</span>
+<span class="ln">print("기본 FILES 로 나눈 결과")</span>
+<span class="ln">sizes = report(result)</span>
+<span class="ln">print("  어느 패키지에도 안 들어간 파일 (QA: installed-vs-shipped):", unshipped)</span>
+<span class="ln">assert unshipped == ["/opt/foo/extra.dat"]</span>
+<span class="ln">assert result["libfoo-bin"] == ["/usr/bin/foo-tool"] and result["libfoo-dev"][0] == "/usr/lib/libfoo.so"</span>
+<span class="ln">assert result["libfoo"] == ["/usr/lib/libfoo.so.1.2.0", "/usr/lib/libfoo.so.1", "/etc/foo.conf"]</span>
+<span class="ln">assert sizes == {"libfoo-dbg": 736, "libfoo-staticdev": 260, "libfoo-dev": 13, "libfoo-doc": 12, "libfoo-bin": 24, "libfoo": 181}</span>
+<span class="ln"> </span>
+<span class="ln">fixed = dict(FILES)</span>
+<span class="ln">fixed[""] = FILES[""] + ["/opt/foo"]                                  # FILES:${PN} += "/opt/foo"</span>
+<span class="ln">result, unshipped = split_packages(fixed)</span>
+<span class="ln">print('FILES:${PN} += "/opt/foo" 뒤')</span>
+<span class="ln">sizes = report(result)</span>
+<span class="ln">total = sum(INSTALLED.values())</span>
+<span class="ln">print(f"  D 전체 {total}K 가운데 타깃에 libfoo 만 설치하면 {sizes['libfoo']}K, libfoo-bin 까지 {sizes['libfoo'] + sizes['libfoo-bin']}K")</span>
+<span class="ln">assert unshipped == [] and sizes["libfoo"] == 231 and total == 1276</span>
+<span class="ln">print("PASS D 의 1276K 가운데 libfoo 패키지는 231K, 디버그 정보 736K 와 헤더·정적 라이브러리는 타깃에 가지 않는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">기본 FILES 로 나눈 결과
+  libfoo-dbg        2개   736K  foo-tool libfoo.so.1.2.0
+  libfoo-staticdev  1개   260K  libfoo.a
+  libfoo-dev        3개    13K  libfoo.so foo.pc foo.h
+  libfoo-doc        2개    12K  README foo-tool.1
+  libfoo-bin        1개    24K  foo-tool
+  libfoo            3개   181K  libfoo.so.1.2.0 libfoo.so.1 foo.conf
+  어느 패키지에도 안 들어간 파일 (QA: installed-vs-shipped): ['/opt/foo/extra.dat']
+FILES:${PN} += "/opt/foo" 뒤
+  libfoo-dbg        2개   736K  foo-tool libfoo.so.1.2.0
+  libfoo-staticdev  1개   260K  libfoo.a
+  libfoo-dev        3개    13K  libfoo.so foo.pc foo.h
+  libfoo-doc        2개    12K  README foo-tool.1
+  libfoo-bin        1개    24K  foo-tool
+  libfoo            4개   231K  libfoo.so.1.2.0 libfoo.so.1 foo.conf extra.dat
+  D 전체 1276K 가운데 타깃에 libfoo 만 설치하면 231K, libfoo-bin 까지 255K
+PASS D 의 1276K 가운데 libfoo 패키지는 231K, 디버그 정보 736K 와 헤더·정적 라이브러리는 타깃에 가지 않는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>INSTALLED</code>의 파일 13개가 <code>PACKAGES</code>와 <code>FILES</code> 규칙에 따라 어느 패키지로 가는지 표로 먼저 나눈다. 위의 실행 버튼으로 <code>lab.py</code>를 돌려 패키지별 파일과 크기, 배정되지 않은 파일을 대조한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>모형은 패턴을 <code>fnmatch</code>로 맞추고, 디버그 파일을 <code>*/.debug</code> 패턴 하나로 다룬다. 실제로는 <code>do_package</code>가 실행 파일에서 디버그 정보를 떼어 내 <code>${PN}-dbg</code>에 넣고, 빈 패키지는 만들지 않으며, 공유 라이브러리 의존을 <code>RDEPENDS</code>에 자동으로 더한다. 리눅스 PC가 있으면 빌드한 레시피의 결과를 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">oe-pkgdata-util list-pkgs -p zlib           # 레시피가 만든 패키지
+oe-pkgdata-util list-pkg-files zlib-dev     # 패키지에 든 파일
+oe-pkgdata-util find-path /usr/lib/libz.so.1
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>PACKAGES</code>에서 <code>"-bin"</code>을 빼고 <code>libfoo</code>의 파일과 크기를 기록한다. (뒤쪽 <code>assert</code>는 주석으로 막는다.)</li>
+<li><code>PACKAGES</code>를 <code>["-staticdev", "-dev", "-doc", "-bin", "", "-dbg"]</code>로 바꿔 <code>-dbg</code>를 맨 뒤로 보낸다. <code>libfoo-bin</code>과 <code>libfoo-dbg</code>의 내용이 어떻게 달라지는지 기록하고 이유를 쓴다.</li>
+<li><code>INSTALLED</code>에 <code>"/usr/lib/foo/plugins/p.so": 30</code>을 추가한다. 이 파일이 어디에도 배정되지 않는 것을 확인하고, <code>libfoo</code>에 들어가도록 <code>FILES</code>를 고친다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 <code>foo-tool</code>은 <code>libfoo</code>로 가서 4개 205K가 된다. 2번에서 <code>libfoo-bin</code>은 <code>foo-tool</code>과 <code>.debug/foo-tool</code>을 함께 가져가 120K가 되고 <code>libfoo-dbg</code>에는 640K짜리 하나만 남는다. <code>/usr/bin/*</code> 패턴이 <code>/usr/bin/.debug</code> 디렉터리와 맞고, 앞에 있는 패키지가 먼저 가져가기 때문이다. 그래서 기본 <code>PACKAGES</code>는 범위가 좁고 특별한 패키지를 앞에, 무엇이든 받는 <code>${PN}</code>을 맨 뒤에 둔다. 3번의 파일은 <code>lib*.so</code> 패턴이 <code>/usr/lib</code> 바로 아래만 보므로 배정되지 않는다. <code>FILES[""]</code>에 <code>"/usr/lib/foo"</code>를 더하면 <code>libfoo</code>로 간다. 실제 <code>bitbake.conf</code>의 기본 <code>FILES:${PN}</code>에는 <code>${libdir}/${BPN}/*</code>가 들어 있어 이런 플러그인 디렉터리를 받는다. 다만 <code>PN</code>이 <code>libfoo</code>이고 디렉터리가 <code>foo</code>인 이 예처럼 이름이 다르면 직접 적어야 한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1~3의 패키지 표와 과제 2의 설명, 과제 3의 고친 <code>FILES</code>를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="레이어와 bbappend">← 6주차</a><a href="../week08/session2_lab.html" title="중간 점검: 빌드 디버깅">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    고급 임베디드 시스템 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

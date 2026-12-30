@@ -1,47 +1,226 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14주차 실습 · 깊은 신경망의 학습과 CNN·순차 모형 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14주차 실습 · 깊은 신경망의 학습과 CNN·순차 모형 · 머신러닝</title>
+  <meta name="description" content="머신러닝 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EML%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">머신러닝</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>14주차 실습 · 깊은 신경망의 학습과 CNN·순차 모형</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
-
-<h2>따라 하기 · 30분</h2>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week14&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">ML</span><span>머신러닝</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>학습이란 무엇인가: 분할과 일반화</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>선형 회귀와 경사하강법</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>다항 특징, 과적합, 규제</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>로지스틱 회귀와 교차 엔트로피</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>평가 지표와 교차검증</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>k-최근접 이웃과 차원의 저주</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>나이브 베이즈</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>결정 트리</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>앙상블: 배깅, 랜덤 포레스트, 부스팅</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>서포트 벡터 머신과 마진</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>군집화: k-평균과 계층적 군집화</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>차원 축소: 주성분 분석</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>신경망: 퍼셉트론, 다층 퍼셉트론, 역전파</span></a></li>
+          <li><a href="../week14/session1_theory.html" aria-current="page"><span class="toc-num">14</span><span>깊은 신경망의 학습과 CNN·순차 모형</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>모형 구축 절차와 책임 있는 사용</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">14주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="신경망: 퍼셉트론, 다층 퍼셉트론, 역전파">← 13주차</a><a href="../week15/session2_lab.html" title="모형 구축 절차와 책임 있는 사용">15주차 →</a></nav>
+    </div>
+    <h1>깊은 신경망의 학습과 CNN·순차 모형</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week14</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week14</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week14</span></h2>
+        <p>14주차 · 깊은 신경망 학습: 초기화, 옵티마이저, 드롭아웃, 합성곱을 작은 수치 실험으로 본다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">70줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 14주차 · 깊은 신경망 학습: 초기화, 옵티마이저, 드롭아웃, 합성곱을 작은 수치 실험으로 본다</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(0)</span>
+<span class="ln"> </span>
+<span class="ln"># 1) 초기화: ReLU 층 8개(폭 40)를 지날 때 신호 크기(활성값 제곱의 평균)가 어떻게 변하는가</span>
+<span class="ln">WIDTH, LAYERS = 40, 8</span>
+<span class="ln">print("초기화 분산       1층 뒤      4층 뒤      8층 뒤")</span>
+<span class="ln">last = {}</span>
+<span class="ln">for name, var in (("0.01", 0.01), ("1/n", 1 / WIDTH), ("2/n (He)", 2 / WIDTH)):</span>
+<span class="ln">    a = [rng.gauss(0, 1) for _ in range(WIDTH)]</span>
+<span class="ln">    sizes = []</span>
+<span class="ln">    for _ in range(LAYERS):</span>
+<span class="ln">        a = [max(0.0, sum(rng.gauss(0, math.sqrt(var)) * v for v in a)) for _ in range(WIDTH)]</span>
+<span class="ln">        sizes.append(sum(v * v for v in a) / WIDTH)</span>
+<span class="ln">    last[name] = sizes[-1]</span>
+<span class="ln">    print(f"{name:&lt;10} {sizes[0]:11.4f} {sizes[3]:11.6f} {sizes[7]:11.8f}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># 2) 옵티마이저: 길쭉한 그릇 f(x,y) = (x² + 100y²)/2 에서 (10, 1) 부터 100걸음</span>
+<span class="ln">def grad(p):</span>
+<span class="ln">    return [p[0], 100 * p[1]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(method, eta, steps=100):</span>
+<span class="ln">    p, v, m, s, first = [10.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], None</span>
+<span class="ln">    for t in range(1, steps + 1):</span>
+<span class="ln">        g = grad(p)</span>
+<span class="ln">        if method == "경사하강":                          # θ ← θ − η·g</span>
+<span class="ln">            step = [eta * gi for gi in g]</span>
+<span class="ln">        elif method == "모멘텀":                          # v ← 0.9·v + g,  θ ← θ − η·v</span>
+<span class="ln">            v = [0.9 * vi + gi for vi, gi in zip(v, g)]</span>
+<span class="ln">            step = [eta * vi for vi in v]</span>
+<span class="ln">        else:                                             # Adam: 1차·2차 모멘트의 편향 보정 뒤 θ ← θ − η·m̂/(√ŝ + ε)</span>
+<span class="ln">            m = [0.9 * mi + 0.1 * gi for mi, gi in zip(m, g)]</span>
+<span class="ln">            s = [0.999 * si + 0.001 * gi * gi for si, gi in zip(s, g)]</span>
+<span class="ln">            step = [eta * (mi / (1 - 0.9 ** t)) / (math.sqrt(si / (1 - 0.999 ** t)) + 1e-8) for mi, si in zip(m, s)]</span>
+<span class="ln">        first = first or step</span>
+<span class="ln">        p = [pi - di for pi, di in zip(p, step)]</span>
+<span class="ln">    return (p[0] ** 2 + 100 * p[1] ** 2) / 2, first</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("옵티마이저   학습률   100걸음 뒤 f      첫 걸음 (Δx, Δy)")</span>
+<span class="ln">result = {}</span>
+<span class="ln">for method, eta in (("경사하강", 0.018), ("모멘텀", 0.03), ("Adam", 0.5), ("경사하강", 0.021)):</span>
+<span class="ln">    f_end, first = run(method, eta)</span>
+<span class="ln">    result[(method, eta)] = (f_end, first)</span>
+<span class="ln">    print(f"{method:&lt;8} {eta:6.3f} {f_end:14.6g}      ({first[0]:.3f}, {first[1]:.3f})")</span>
+<span class="ln"> </span>
+<span class="ln"># 3) 드롭아웃(역 드롭아웃): 확률 p 로 남기고 1/p 를 곱하면 기댓값이 그대로다</span>
+<span class="ln">KEEP, a, trials = 0.8, [1.0, 2.0, 3.0, 4.0], 5000</span>
+<span class="ln">mean = [0.0] * 4</span>
+<span class="ln">for _ in range(trials):</span>
+<span class="ln">    dropped = [v / KEEP if rng.random() &lt; KEEP else 0.0 for v in a]</span>
+<span class="ln">    mean = [m + d / trials for m, d in zip(mean, dropped)]</span>
+<span class="ln">print(f"드롭아웃 한 번의 예: {dropped},  {trials}번 평균: " + ", ".join(f"{m:.2f}" for m in mean))</span>
+<span class="ln"> </span>
+<span class="ln"># 4) 합성곱: 5×5 그림에 3×3 필터를 한 칸씩 옮기면 출력은 (5 − 3)/1 + 1 = 3 칸</span>
+<span class="ln">IMAGE = [[0, 0, 1, 1, 1]] * 5        # 왼쪽은 어둡고 오른쪽은 밝은 그림</span>
+<span class="ln">KERNEL = [[-1, 0, 1]] * 3            # 세로 경계를 찾는 필터</span>
+<span class="ln">out = [[sum(IMAGE[i + u][j + v] * KERNEL[u][v] for u in range(3) for v in range(3)) for j in range(3)] for i in range(3)]</span>
+<span class="ln">print("합성곱 출력:", out, " 가중치 수: 합성곱 3×3+1 =", 3 * 3 + 1, ", 완전 연결 25×9+9 =", 25 * 9 + 9)</span>
+<span class="ln"> </span>
+<span class="ln">gd, mom, adam, gd_big = (result[k] for k in (("경사하강", 0.018), ("모멘텀", 0.03), ("Adam", 0.5), ("경사하강", 0.021)))</span>
+<span class="ln">assert last["0.01"] &lt; 1e-5 &lt; last["1/n"] &lt; last["2/n (He)"] and 0.2 &lt; last["2/n (He)"] &lt; 5</span>
+<span class="ln">assert mom[0] &lt; gd[0] and gd_big[0] &gt; 100                 # 학습률 0.021 &gt; 2/100 이면 y 방향이 발산한다</span>
+<span class="ln">assert all(abs(d - 0.5) &lt; 1e-6 for d in adam[1])          # Adam 의 첫 걸음은 기울기 크기와 무관하게 η</span>
+<span class="ln">assert all(abs(m - v) &lt; 0.1 for m, v in zip(mean, a)) and out == [[3, 3, 0]] * 3</span>
+<span class="ln">print(f"PASS He 초기화가 신호를 유지({last['2/n (He)']:.2f}), 모멘텀 f={mom[0]:.2g} &lt; 경사하강 f={gd[0]:.2g}, 합성곱 출력 3×3")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">초기화 분산       1층 뒤      4층 뒤      8층 뒤
+0.01            0.1343    0.000994  0.00000252
+1/n             0.4544    0.215923  0.01514073
+2/n (He)        1.1428    0.587568  1.46177378
+옵티마이저   학습률   100걸음 뒤 f      첫 걸음 (Δx, Δy)
+경사하강      0.018        1.32211      (0.180, 1.800)
+모멘텀       0.030      0.0062577      (0.300, 3.000)
+Adam      0.500     0.00183111      (0.500, 0.500)
+경사하강      0.021    9.49526e+09      (0.210, 2.100)
+드롭아웃 한 번의 예: [1.25, 2.5, 3.75, 0.0],  5000번 평균: 1.00, 2.00, 3.00, 3.99
+합성곱 출력: [[3, 3, 0], [3, 3, 0], [3, 3, 0]]  가중치 수: 합성곱 3×3+1 = 10 , 완전 연결 25×9+9 = 234
+PASS He 초기화가 신호를 유지(1.46), 모멘텀 f=0.0063 &lt; 경사하강 f=1.3, 합성곱 출력 3×3</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p><code>lab.py</code> 는 네 개의 작은 실험으로 되어 있다. 실행하기 전에 판서 예제 2 의 첫 걸음 세 개와 판서 예제 4 의 합성곱 출력을 손으로 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 비교하고, 초기화 표에서 분산이 작을 때 신호가 층마다 줄어드는 것을 확인한다. 이 실험은 순전파의 신호 크기만 재며 실제 신경망을 학습하지는 않는다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>초기화 목록에 <code>("4/n", 4 / WIDTH)</code> 를 추가해 8층 뒤의 값을 기록한다. 한 층마다 몇 배가 될 것으로 예상했는지와 비교한다.</li>
 <li>옵티마이저 목록에 경사하강 <code>η = 0.0199</code>, 모멘텀 <code>η = 0.018</code>, Adam <code>η = 0.05</code> 와 <code>η = 5.0</code> 을 추가해 100걸음 뒤의 <code>f</code> 를 기록한다. 각 방법이 학습률에 얼마나 민감한지 적는다.</li>
 <li><code>KEEP</code> 을 0.5 로 바꿔 드롭아웃 한 번의 예와 평균을 기록한다. 이어서 <code>KERNEL</code> 을 <code>[[1, 0, -1]] * 3</code> 으로, <code>IMAGE</code> 를 위쪽 두 행이 0 이고 아래쪽 세 행이 1 인 그림으로 각각 바꿔 합성곱 출력을 기록한다. 합성곱 출력을 검사하는 <code>assert</code> 는 지운다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p><code>σ² = 4/n</code> 이면 한 층마다 2배가 예상되고 8층 뒤 <code>2⁸ = 256</code> 배다. 실행값은 551.55 로, 정확한 값은 아니지만 폭주한다는 것은 분명하다(1층 뒤 2.24, 4층 뒤 34.29).</p>
 <p>경사하강은 한계 바로 아래인 <code>η = 0.0199</code> 에서 <code>f = 7.60</code> 으로 0.018 때의 1.32 보다 나쁘다. 가파른 방향에서 좌우로 튀며 거의 줄지 않기 때문이다. 모멘텀은 <code>η = 0.018</code> 에서 0.0015 다. Adam 은 <code>η = 0.05</code> 에서 15.08 로 아직 멀고(한 걸음이 약 0.05 여서 100걸음에 5 쯤 간다), <code>η = 5.0</code> 에서 0.016 이다. 어느 방법이든 학습률은 직접 찾아야 한다.</p>
 <p><code>KEEP = 0.5</code> 에서는 남은 값이 2배가 되어 예가 <code>(2.0, 4.0, 6.0, 0.0)</code>, 평균은 <code>(1.02, 2.05, 3.01, 4.03)</code> 이다. 필터의 부호를 뒤집으면 출력이 <code>(−3, −3, 0)</code> 으로 부호만 바뀐다. 가로 경계 그림에서는 이 필터의 출력이 모두 0 이다. 세로 경계를 찾는 필터는 가로 경계에 반응하지 않는다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>네 실험 각각의 손 계산과 실행 결과 비교표, 과제 2의 학습률 민감도 정리를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week13/session2_lab.html" title="신경망: 퍼셉트론, 다층 퍼셉트론, 역전파">← 13주차</a><a href="../week15/session2_lab.html" title="모형 구축 절차와 책임 있는 사용">15주차 →</a></nav></div>
+  <footer class="site-foot">
+    머신러닝 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>

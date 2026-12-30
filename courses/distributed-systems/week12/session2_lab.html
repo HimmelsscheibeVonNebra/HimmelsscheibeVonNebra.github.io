@@ -1,47 +1,208 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12주차 실습 · 파티셔닝과 일관된 해싱 · HimmelsscheibeVonNebra</title>
-<link rel="stylesheet" href="/courses/course.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 파티셔닝과 일관된 해싱 · 분산 시스템·클라우드</title>
+  <meta name="description" content="분산 시스템·클라우드 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3EDC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
 </head>
-<body>
-<header class="site-header"><nav aria-label="과목 탐색"><a href="/#courses">과목 목록</a><a href="../">분산 시스템·클라우드</a><a href="session1_theory.html">이 주차 교안</a><a class="download" href="lab.py" download>실습 코드 다운로드 (lab.py)</a></nav></header>
-<main>
-<h1>12주차 실습 · 파티셔닝과 일관된 해싱</h1>
-<p>실습 2시간 · <a href="session1_theory.html">이론 교안</a></p>
-<section class="lab-console" id="run-lab" aria-labelledby="lab-console-title" data-lab-source="lab.py" data-runner="python">
-<h2 id="lab-console-title">브라우저 실습</h2>
-<p>브라우저의 Python에서 이 주차 예제를 실행합니다.</p>
-<div class="lab-controls">
-<button type="button" data-run>▶ 실습 실행</button>
-<button type="button" data-stop disabled>중지</button>
-<span role="status">실행 대기</span>
-</div>
-<pre tabindex="0" aria-label="실습 실행 결과"></pre>
-<noscript><p>브라우저에서 코드를 실행하려면 JavaScript를 켜야 합니다.</p></noscript>
-</section>
-<script type="module" src="/courses/lab-runner.js?v=2"></script>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">DC</span><span>분산 시스템·클라우드</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>분산 시스템이란: 부분 고장과 고장 모형</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>통신과 RPC: 재시도와 멱등성</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>시간과 순서: 물리 시계, 램포트 시계, 벡터 시계</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>전역 상태와 분산 스냅샷</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>상호 배제와 리더 선출</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>복제와 일관성 모형</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>정족수와 CAP·PACELC</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>중간 복습: 고장에서 정족수까지</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>합의 1: FLP, Paxos 개요, Raft 리더 선출</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>합의 2: Raft 로그 복제와 안전성</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>분산 트랜잭션: 2PC, 3PC, 사가</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>파티셔닝과 일관된 해싱</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>가십·장애 감지와 CRDT</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>클라우드 기초: 가상화, 서비스 모델, 부하 분산과 오토스케일링</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>클라우드 저장소와 데이터 처리: 객체 저장소, Dynamo, GFS, 맵리듀스</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>관측성과 신뢰성, 학기 정리</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="분산 트랜잭션: 2PC, 3PC, 사가">← 11주차</a><a href="../week13/session2_lab.html" title="가십·장애 감지와 CRDT">13주차 →</a></nav>
+    </div>
+    <h1>파티셔닝과 일관된 해싱</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 파티셔닝: 나머지 연산 배치와 일관된 해싱(가상 노드)에서 노드를 추가할 때 옮겨지는 키를 센다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">53줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 파티셔닝: 나머지 연산 배치와 일관된 해싱(가상 노드)에서 노드를 추가할 때 옮겨지는 키를 센다</span>
+<span class="ln">import hashlib</span>
+<span class="ln">from bisect import bisect_right</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"> </span>
+<span class="ln">KEYS = [f"user-{i}" for i in range(2000)]</span>
+<span class="ln">NODES = ["A", "B", "C", "D"]</span>
+<span class="ln">NEW_NODE = "E"</span>
+<span class="ln">VNODES = [1, 10, 100]            # 노드 하나가 링 위에 갖는 점의 수</span>
+<span class="ln"> </span>
+<span class="ln">def h(text):                                             # 실행할 때마다 같은 값을 내는 해시 (0 ~ 2^32-1)</span>
+<span class="ln">    return int.from_bytes(hashlib.md5(text.encode()).digest()[:4], "big")</span>
+<span class="ln"> </span>
+<span class="ln">def mod_owner(key, nodes):</span>
+<span class="ln">    return nodes[h(key) % len(nodes)]</span>
+<span class="ln"> </span>
+<span class="ln">class Ring:</span>
+<span class="ln">    def __init__(self, nodes, vnodes):</span>
+<span class="ln">        self.points = sorted((h(f"{n}#{v}"), n) for n in nodes for v in range(vnodes))</span>
+<span class="ln">        self.hashes = [p for p, _ in self.points]</span>
+<span class="ln">    def owner(self, key):                                # 키의 해시에서 시계 방향으로 처음 만나는 점의 노드</span>
+<span class="ln">        i = bisect_right(self.hashes, h(key)) % len(self.points)</span>
+<span class="ln">        return self.points[i][1]</span>
+<span class="ln"> </span>
+<span class="ln">def moved(before, after):</span>
+<span class="ln">    return [k for k in KEYS if before(k) != after(k)]</span>
+<span class="ln"> </span>
+<span class="ln">m = moved(lambda k: mod_owner(k, NODES), lambda k: mod_owner(k, NODES + [NEW_NODE]))</span>
+<span class="ln">mod_moved = len(m)</span>
+<span class="ln">print(f"키 {len(KEYS)}개, 노드 {NODES} 에 {NEW_NODE} 추가")</span>
+<span class="ln">print(f"나머지 연산(hash % N): 옮겨진 키 {mod_moved}개 ({mod_moved / len(KEYS):.1%})")</span>
+<span class="ln"> </span>
+<span class="ln">print("\n가상 노드  옮겨진 키   비율    노드별 키 수(추가 전)                 최대/평균")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for v in VNODES:</span>
+<span class="ln">    old, new = Ring(NODES, v), Ring(NODES + [NEW_NODE], v)</span>
+<span class="ln">    m = moved(old.owner, new.owner)</span>
+<span class="ln">    assert all(new.owner(k) == NEW_NODE for k in m)      # 옮겨진 키는 모두 새 노드로만 간다</span>
+<span class="ln">    load = Counter(old.owner(k) for k in KEYS)</span>
+<span class="ln">    skew = max(load.values()) / (len(KEYS) / len(NODES))</span>
+<span class="ln">    table[v] = (len(m), round(skew, 2))</span>
+<span class="ln">    print(f"  {v:&gt;4}     {len(m):&gt;6}    {len(m) / len(KEYS):&gt;5.1%}   {str(dict(sorted(load.items()))):&lt;38} {skew:.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">ring = Ring(NODES, 100)</span>
+<span class="ln">sample = {k: ring.owner(k) for k in KEYS[:4]}</span>
+<span class="ln">print("\n키 → 노드 (가상 노드 100):", sample)</span>
+<span class="ln">ideal = len(KEYS) / (len(NODES) + 1)</span>
+<span class="ln">print(f"이상적인 이동량 K/(N+1) = {ideal:.0f}개")</span>
+<span class="ln"> </span>
+<span class="ln">assert mod_moved &gt; 0.7 * len(KEYS)                       # 나머지 연산은 대부분의 키를 옮긴다</span>
+<span class="ln">assert abs(table[100][0] - ideal) &lt; 0.25 * ideal         # 가상 노드가 많으면 약 1/5 만 옮긴다</span>
+<span class="ln">assert table[100][1] &lt; table[1][1]                       # 가상 노드가 많을수록 부하가 고르다</span>
+<span class="ln">print(f"PASS 노드 추가 때 나머지 연산은 {mod_moved}개, 일관된 해싱(가상 노드 100)은 {table[100][0]}개를 옮긴다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">키 2000개, 노드 ['A', 'B', 'C', 'D'] 에 E 추가
+나머지 연산(hash % N): 옮겨진 키 1590개 (79.5%)
 
-<h2>따라 하기 · 30분</h2>
+가상 노드  옮겨진 키   비율    노드별 키 수(추가 전)                 최대/평균
+     1        343    17.2%   {'A': 53, 'B': 30, 'C': 806, 'D': 1111} 2.22
+    10        479    23.9%   {'A': 235, 'B': 821, 'C': 426, 'D': 518} 1.64
+   100        388    19.4%   {'A': 494, 'B': 506, 'C': 492, 'D': 508} 1.02
+
+키 → 노드 (가상 노드 100): {'user-0': 'B', 'user-1': 'A', 'user-2': 'C', 'user-3': 'D'}
+이상적인 이동량 K/(N+1) = 400개
+PASS 노드 추가 때 나머지 연산은 1590개, 일관된 해싱(가상 노드 100)은 388개를 옮긴다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
 <p>작은 링을 손으로 만들어 본다. 원 위에 0~99의 눈금을 두고 노드 A, B, C를 20, 55, 80에, 키 다섯 개를 10, 30, 60, 85, 95에 놓은 뒤 각 키의 담당 노드를 적는다(85와 95는 한 바퀴 돌아 A가 맡는다). 노드 D를 70에 추가하면 어느 키가 옮겨지는지 확인한다(60 하나). 위의 실행 버튼으로 lab.py를 돌려 나머지 연산 배치와 일관된 해싱의 이동량을 비교하고, 가상 노드 수에 따른 노드별 키 수를 본다.</p>
-<p class="local-run">로컬에서 다시 실행하는 명령</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
 <pre><code class="language-sh">python3 lab.py
 </code></pre>
 <p><code>Ring.owner</code> 가 이분 탐색(<code>bisect_right</code>)으로 "시계 방향 첫 점"을 찾는 방법과, 마지막 점을 지나면 <code>%</code> 로 첫 점에 돌아가는 부분을 확인한다.</p>
-<h2>개인 과제 · 70분</h2>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
 <ol>
 <li>노드를 추가하는 대신 B를 제거하는 경우를 계산한다(<code>Ring(NODES, v)</code> 와 <code>Ring(["A", "C", "D"], v)</code> 를 비교). 점이 1개일 때와 100개일 때 옮겨지는 키의 수, 옮겨진 키가 어느 노드로 가는지 기록한다.</li>
 <li><code>VNODES</code> 에 1000을 추가한다. 부하 균형(최대/평균)이 100일 때보다 좋아지는지 확인하고 이유를 쓴다.</li>
 <li>복제본 3개를 둘 노드 목록을 구하는 함수 <code>preference_list(key, n=3)</code> 를 <code>Ring</code> 에 추가한다. 키의 위치에서 시계 방향으로 가며 서로 다른 노드 n개를 모은다. 점이 100개인 링에서 <code>user-0</code> 과 <code>user-1</code> 의 목록을 출력한다.</li>
 </ol>
-<h2>풀이와 정리 · 20분</h2>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <p>기본 실행에서 옮겨진 키는 나머지 연산 1590개, 일관된 해싱은 점 1개 343개, 10개 479개, 100개 388개다. 과제 1에서 B를 빼면 B가 맡던 키만 옮겨진다. 점이 1개이면 30개가 모두 C로 가고, 100개이면 506개가 C 215, A 180, D 111로 나뉜다. 가상 노드는 빠진 노드의 부하를 여러 노드에 나눈다. 과제 2에서 점이 1000개이면 최대/평균이 1.06, 옮겨진 키가 422개로 100개일 때(1.02, 388개)보다 좋아지지 않는다. 키가 2000개뿐이어서 링의 구간이 고른 정도보다 키 자체의 표본 편차가 더 크기 때문이다. 점을 늘리면 링 구조가 커지고 탐색이 느려지므로 무작정 늘리지 않는다.</p>
 <p>과제 3의 답은 <code>user-0</code> 이 [B, C, A], <code>user-1</code> 이 [A, D, C]다. 같은 노드의 점이 연달아 나오면 건너뛰어야 복제본 세 개가 서로 다른 노드에 놓인다.</p>
-<h2>제출물</h2>
+<h2 id="제출물">제출물</h2>
 <p>손으로 만든 링, 이동량과 부하 표, 과제 1~3의 코드와 결과를 제출한다.</p>
-<p><a href="../">강의계획서</a></p>
-</main>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="분산 트랜잭션: 2PC, 3PC, 사가">← 11주차</a><a href="../week13/session2_lab.html" title="가십·장애 감지와 CRDT">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    분산 시스템·클라우드 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
 </body>
 </html>
