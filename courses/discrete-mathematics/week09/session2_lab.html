@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="점화식·재귀 트리와 분할 정복">← 8주차</a><a href="../week10/session2_lab.html" title="증명 전략·반례와 경계 조건">10주차 →</a></nav>
     </div>
     <h1>귀납·강한 귀납과 루프 불변식</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week09.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week09.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week09</span></h2>
-        <p>%% 1단계 · 기저와 귀납 단계</p>
+        <p>9주차 종합 실습 · 귀납 단계, 삽입 정렬의 불변식, 종료 조건</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -182,49 +182,119 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">26줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 기저와 귀납 단계</span>
-<span class="ln">for n in range(8):</span>
-<span class="ln">    total = sum(range(1, n+1))</span>
-<span class="ln">    assert total + n + 1 == (n+1)*(n+2)//2</span>
-<span class="ln">    print(n, total)</span>
+        <summary>lab.py <span class="muted src-lines">79줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 종합 실습 · 귀납 단계, 삽입 정렬의 불변식, 종료 조건</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln">from itertools import permutations, product</span>
+<span class="ln"> </span>
+<span class="ln">LAST = 8                                   # 1단계: 검사할 n 의 개수</span>
+<span class="ln">DATA = [3, 1, 2, 1]                        # 2단계: 정렬할 배열</span>
+<span class="ln">BASE, EXPONENT = 3, 13                     # 2단계: 거듭제곱</span>
+<span class="ln">CASES = ([3, 2, 1], [2, 1, 3])             # 3단계</span>
+<span class="ln"> </span>
+<span class="ln"># %% 1단계 · 기저와 귀납 단계</span>
+<span class="ln">print("[1단계] n, 합, 다음 항을 더한 값, 공식 (n+1)(n+2)/2")</span>
+<span class="ln">for n in range(LAST):</span>
+<span class="ln">    total = sum(range(1, n + 1))</span>
+<span class="ln">    assert total + n + 1 == (n + 1) * (n + 2) // 2</span>
+<span class="ln">    print(n, total, total + n + 1, (n + 1) * (n + 2) // 2)</span>
+<span class="ln">step_ok = all((n * n + n) % 2 == 0 or ((n + 1)**2 + n + 1) % 2 == 1 for n in range(100))</span>
+<span class="ln">true_at = [n for n in range(100) if (n * n + n) % 2 == 1]</span>
+<span class="ln">print(f"거짓 주장 'n²+n 은 홀수다': 귀납 단계 {step_ok}, 0~99 에서 성립하는 n {len(true_at)}개, 첫 반례 n=0")</span>
+<span class="ln">assert step_ok and not true_at</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln"># %% 2단계 · 정렬 접두부 추적</span>
-<span class="ln">from collections import Counter</span>
-<span class="ln">data = [3, 1, 2, 1]</span>
-<span class="ln">original = data.copy()</span>
-<span class="ln">for end in range(1, len(data)):</span>
-<span class="ln">    value = data[end]</span>
-<span class="ln">    i = end</span>
-<span class="ln">    while i and data[i-1] &gt; value:</span>
-<span class="ln">        data[i] = data[i-1]</span>
-<span class="ln">        i -= 1</span>
-<span class="ln">    data[i] = value</span>
-<span class="ln">    prefix = data[:end+1]</span>
-<span class="ln">    assert prefix == sorted(prefix)</span>
-<span class="ln">    assert Counter(prefix) == Counter(original[:end+1])</span>
-<span class="ln">    print(end, prefix)</span>
+<span class="ln">def insertion_sort(values, trace=False):</span>
+<span class="ln">    data = list(values)</span>
+<span class="ln">    original = data.copy()</span>
+<span class="ln">    for end in range(1, len(data)):</span>
+<span class="ln">        value = data[end]</span>
+<span class="ln">        i = end</span>
+<span class="ln">        while i and data[i - 1] &gt; value:</span>
+<span class="ln">            data[i] = data[i - 1]</span>
+<span class="ln">            i -= 1</span>
+<span class="ln">        data[i] = value</span>
+<span class="ln">        prefix = data[:end + 1]</span>
+<span class="ln">        assert prefix == sorted(prefix), "정렬성이 깨졌다"</span>
+<span class="ln">        assert Counter(prefix) == Counter(original[:end + 1]), "원소 보존이 깨졌다"</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(end, prefix, f" 넣은 값 {value}, 옮긴 칸 {end - i}, 남은 부분 {data[end + 1:]}")</span>
+<span class="ln">    return data</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def power(b, e, trace=False):              # 불변식 r·b^e = B^E, 종료를 보이는 값은 e</span>
+<span class="ln">    r, goal = 1, b**e</span>
+<span class="ln">    while e:</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  r={r}, b={b}, e={e}: r·b^e = {r * b**e}")</span>
+<span class="ln">        assert r * b**e == goal</span>
+<span class="ln">        if e % 2:</span>
+<span class="ln">            r *= b</span>
+<span class="ln">        b, e = b * b, e // 2</span>
+<span class="ln">    return r</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[2단계] 입력", DATA)</span>
+<span class="ln">insertion_sort(DATA, trace=True)</span>
+<span class="ln">tested = [xs for k in range(5) for xs in product(range(3), repeat=k)]</span>
+<span class="ln">assert all(insertion_sort(xs) == sorted(xs) for xs in tested)</span>
+<span class="ln">print(f"  길이 0~4, 값 0~2 인 입력 {len(tested)}개에서 불변식이 모두 유지된다")</span>
+<span class="ln">print(f"  {BASE}^{EXPONENT} = {power(BASE, EXPONENT, trace=True)}")</span>
+<span class="ln">assert all(power(b, e) == b**e for b in range(5) for e in range(12))</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln"># %% 3단계 · 종료 조건이 틀린 구현</span>
-<span class="ln">for values in ([3, 2, 1], [2, 1, 3]):</span>
-<span class="ln">    partial = sorted(values[:-1]) + values[-1:]</span>
-<span class="ln">    print(values, "접두부", partial[:-1], "전체 성공", partial == sorted(values))</span></code></pre>
+<span class="ln">def stops_early(values):                   # 마지막 원소를 처리하지 않는다</span>
+<span class="ln">    return sorted(values[:-1]) + list(values[-1:])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[3단계] 마지막 원소를 빼먹은 정렬")</span>
+<span class="ln">for values in CASES:</span>
+<span class="ln">    partial = stops_early(values)</span>
+<span class="ln">    print(values, "접두부", partial[:-1], "전체 성공", partial == sorted(values))</span>
+<span class="ln">factorial = 1</span>
+<span class="ln">for n in range(1, 6):</span>
+<span class="ln">    good = [p for p in permutations(range(1, n + 1)) if stops_early(p) == sorted(p)]</span>
+<span class="ln">    print(f"  길이 {n}: 순열 {factorial * n}개 중 우연히 성공 {len(good)}개")</span>
+<span class="ln">    assert len(good) == factorial and all(p[-1] == n for p in good)</span>
+<span class="ln">    factorial *= n</span>
+<span class="ln">counter = next(p for n in range(1, 6) for p in permutations(range(1, n + 1)) if stops_early(p) != sorted(p))</span>
+<span class="ln">print(f"거짓 주장 '이 구현은 항상 정렬한다': 가장 짧은 반례 {list(counter)}")</span>
+<span class="ln">print("PASS 불변식은 모든 작은 입력에서 유지되고, 기저나 종료가 틀린 주장은 반례가 나온다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">0 0
-1 1
-2 3
-3 6
-4 10
-5 15
-6 21
-7 28
-1 [1, 3]
-2 [1, 2, 3]
-3 [1, 1, 2, 3]
+        <pre class="output">[1단계] n, 합, 다음 항을 더한 값, 공식 (n+1)(n+2)/2
+0 0 1 1
+1 1 3 3
+2 3 6 6
+3 6 10 10
+4 10 15 15
+5 15 21 21
+6 21 28 28
+7 28 36 36
+거짓 주장 'n²+n 은 홀수다': 귀납 단계 True, 0~99 에서 성립하는 n 0개, 첫 반례 n=0
+[2단계] 입력 [3, 1, 2, 1]
+1 [1, 3]  넣은 값 1, 옮긴 칸 1, 남은 부분 [2, 1]
+2 [1, 2, 3]  넣은 값 2, 옮긴 칸 1, 남은 부분 [1]
+3 [1, 1, 2, 3]  넣은 값 1, 옮긴 칸 2, 남은 부분 []
+  길이 0~4, 값 0~2 인 입력 121개에서 불변식이 모두 유지된다
+  r=1, b=3, e=13: r·b^e = 1594323
+  r=3, b=9, e=6: r·b^e = 1594323
+  r=3, b=81, e=3: r·b^e = 1594323
+  r=243, b=6561, e=1: r·b^e = 1594323
+  3^13 = 1594323
+[3단계] 마지막 원소를 빼먹은 정렬
 [3, 2, 1] 접두부 [2, 3] 전체 성공 False
-[2, 1, 3] 접두부 [1, 2] 전체 성공 True</pre>
+[2, 1, 3] 접두부 [1, 2] 전체 성공 True
+  길이 1: 순열 1개 중 우연히 성공 1개
+  길이 2: 순열 2개 중 우연히 성공 1개
+  길이 3: 순열 6개 중 우연히 성공 2개
+  길이 4: 순열 24개 중 우연히 성공 6개
+  길이 5: 순열 120개 중 우연히 성공 24개
+거짓 주장 '이 구현은 항상 정렬한다': 가장 짧은 반례 [2, 1]
+PASS 불변식은 모든 작은 입력에서 유지되고, 기저나 종료가 틀린 주장은 반례가 나온다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -319,7 +389,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -328,22 +398,34 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>각 단계에서 결과를 먼저 예측하고 실행한다. 이어서 단계 안내의 "입력 바꾸기"를 해 본 뒤 종합 실습으로 넘어간다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">기저와 귀납 단계</a> — 첫 n개 양의 정수의 합 공식을 전개한 뒤 n=0과 n=1을 비교한다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">정렬 접두부 추적</a> — 각 반복에서 정렬된 범위와 아직 처리하지 않은 범위를 기록한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">종료 조건이 틀린 구현</a> — 마지막 원소를 처리하지 않는 범위에서 불변식이 어디까지만 성립하는지 예측한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">기저와 귀납 단계</a> — n=0과 n=1의 합을 쓰고, n까지의 합에 n+1을 더한 식을 공식 (n+1)(n+2)/2로 정리한다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">정렬 접두부 추적</a> — [3,1,2,1]의 접두부를 반복마다 적는다. 출력은 [1,3], [1,2,3], [1,1,2,3]이다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">종료 조건이 틀린 구현</a> — 마지막 원소를 빼고 정렬할 때 [3,2,1]과 [2,1,3] 중 어느 쪽이 우연히 성공하는지 예측한다.</li>
+<li><code>lab.py</code> — 1단계의 셋째 열과 넷째 열이 같은지 확인하고, "n²+n은 홀수다"가 귀납 단계를 통과하고도 거짓인 이유를 기저에서 찾는다. 2단계의 "옮긴 칸"을 손으로 센다. 3¹³의 네 줄에서 r·b^e가 1594323으로 일정하고 e가 13, 6, 3, 1로 줄어드는지 본다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
-<ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
-</ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 experiment-01.py
+python3 experiment-02.py
+python3 experiment-03.py
+python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<p>과제마다 <code>lab.py</code>의 원본에서 시작한다.</p>
+<ol>
+<li><code>DATA</code>를 <code>[3, -1, 2, -1, 3]</code>으로, <code>BASE, EXPONENT</code>를 <code>2, 10</code>으로 바꾼다. 접두부와 옮긴 칸, (r, b, e)의 변화를 기록한다.</li>
+<li><code>insertion_sort</code>의 <code>&gt;</code>를 <code>&gt;=</code>로 바꾼다. 기본 <code>DATA</code>에서 옮긴 칸이 달라지는 줄을 찾고, 불변식이 그대로 유지되는데도 달라지는 것이 무엇인지 쓴다.</li>
+<li><code>insertion_sort</code>에서 <code>data[i] = value</code> 줄을 지운다. 어느 불변식이 멈추는지 기록한다. 이어서 그 원소 보존 <code>assert</code>도 지우고 <code>DATA</code>의 접두부를 기록해, 정렬성만 검사하면 무엇을 놓치는지 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><strong>입력 바꾸기</strong> — 1단계에서 합을 <code>sum(range(1, 2*n, 2))</code>로 바꾸면 0, 1, 4, 9, 16, 25, 36, 49로 n²이다. 귀납 단계의 <code>assert</code>도 <code>total + 2*n + 1 == (n+1)**2</code>로 고친다. 2단계에 <code>[3, -1, 2, -1, 3]</code>을 넣으면 접두부는 [−1,3], [−1,2,3], [−1,−1,2,3], [−1,−1,2,3,3]이고 순열 조건이 계속 통과한다. 3단계에서 <code>[2, 1, 3, 3]</code>은 우연히 성공하고 <code>[1, 3, 2]</code>는 실패한다. 마지막 원소가 최댓값이면 처리하지 않아도 제자리이기 때문이다.</p>
+<p><strong>과제 1</strong> — 옮긴 칸은 1, 1, 2, 0이다. (r, b, e)는 (1, 2, 10), (1, 4, 5), (4, 16, 2), (4, 256, 1)이고 r·b^e는 모두 1024다. <strong>과제 2</strong> — 세 번째 줄의 옮긴 칸이 2에서 3으로 늘어난다. 접두부와 불변식은 같고 121개 입력도 모두 통과하지만, 같은 값끼리의 원래 순서가 뒤집힌다. 안정성은 이 불변식에 적혀 있지 않은 성질이다.</p>
+<p><strong>과제 3</strong> — 첫 반복에서 "원소 보존이 깨졌다"로 멈춘다. 원소 보존 검사까지 지우면 [3,3], [3,3,3], [3,3,3,3]이 정렬성 검사를 통과하고, 그 뒤 121개 입력을 <code>sorted</code>와 비교하는 <code>assert</code>에서야 멈춘다. 정렬돼 있다는 말만으로는 원래 입력을 정렬했다고 할 수 없다. 한편 마지막 원소를 빼먹은 구현은 길이 5의 순열 120개 중 24개에서 성공하므로, 성공한 예 몇 개로는 종료 조건의 오류를 놓칠 수 있다.</p>
+<p><code>assert</code>는 실행한 입력에서만 불변식을 확인하는 모형이므로, 모든 입력에 대한 보장은 초기화·유지·종료를 글로 증명해야 얻는다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과 개인 과제의 추적표를 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
   </article>
     <article class="notes" id="lab-guide">
       <h2 class="notes-title">함의, 대우, 반례</h2>

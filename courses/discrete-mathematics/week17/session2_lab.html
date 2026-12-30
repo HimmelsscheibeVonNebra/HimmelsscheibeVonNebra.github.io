@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="이분 그래프·Hall 조건·증가 경로">← 16주차</a><a href="../week18/session2_lab.html" title="생성함수와 합성곱">18주차 →</a></nav>
     </div>
     <h1>정수론·유클리드 알고리즘과 모듈러 역원</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week17.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week17.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week17</span></h2>
-        <p>%% 1단계 · 나머지 전이</p>
+        <p>17주차 종합 실습 · 나머지 전이, 베주 계수, 모듈러 역원</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,42 +163,117 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">25줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 나머지 전이</span>
-<span class="ln">from math import gcd</span>
-<span class="ln">a,b=252,105</span>
-<span class="ln">original=gcd(a,b)</span>
-<span class="ln">while b:</span>
-<span class="ln">    a,b=b,a%b</span>
-<span class="ln">    assert gcd(a,b)==original</span>
-<span class="ln">    print(a,b)</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 17주차 종합 실습 · 나머지 전이, 베주 계수, 모듈러 역원</span>
+<span class="ln">from math import gcd, log2</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 베주 계수 구하기</span>
-<span class="ln">def extended(a,b):</span>
+<span class="ln">PAIR = (252, 105)                                               # 실험 1</span>
+<span class="ln">BEZOUT = ((17, 43), (12, 18))                                   # 실험 2</span>
+<span class="ln">INVERSES = ((17, 43), (6, 15))                                  # 실험 3 · (a, 법)</span>
+<span class="ln">LIMIT = 30                                                      # 전수 검사할 수의 범위</span>
+<span class="ln">MODULI = range(2, 16)                                           # 반례를 찾을 법의 범위</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def common_divisors(a, b):                                      # 독립 검산: 1부터 하나씩 나누어 본다</span>
+<span class="ln">    return [d for d in range(1, max(a, b) + 1) if a % d == b % d == 0]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def steps(a, b):</span>
+<span class="ln">    return 0 if b == 0 else 1 + steps(b, a % b)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def extended(a, b):                                             # (최대공약수, x, y): ax + by = 최대공약수</span>
 <span class="ln">    if not b:</span>
-<span class="ln">        return a,1,0</span>
-<span class="ln">    gcd,x,y=extended(b,a%b)</span>
-<span class="ln">    return gcd,y,x-(a//b)*y</span>
+<span class="ln">        return a, 1, 0</span>
+<span class="ln">    g, x, y = extended(b, a % b)</span>
+<span class="ln">    return g, y, x - (a // b) * y</span>
 <span class="ln"> </span>
-<span class="ln">for a,b in ((17,43),(12,18)):</span>
-<span class="ln">    gcd,x,y=extended(a,b)</span>
-<span class="ln">    assert a*x+b*y==gcd</span>
-<span class="ln">    print(a,b,gcd,x,y)</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 역원 존재 판정</span>
-<span class="ln">for a,modulus in ((17,43),(6,15)):</span>
-<span class="ln">    inverses = [x for x in range(modulus) if a*x % modulus == 1]</span>
-<span class="ln">    print(a,modulus,inverses)</span></code></pre>
+<span class="ln">def bezout_table(a, b):                                         # 두 수를 늘 '원래 a의 몇 배 + 원래 b의 몇 배'로 적어 둔다</span>
+<span class="ln">    old, now = (a, 1, 0), (b, 0, 1)</span>
+<span class="ln">    print(f"  {a} = {a}×1 + {b}×0\n  {b} = {a}×0 + {b}×1")</span>
+<span class="ln">    while now[0]:</span>
+<span class="ln">        q = old[0] // now[0]</span>
+<span class="ln">        old, now = now, tuple(s - q * t for s, t in zip(old, now))</span>
+<span class="ln">        assert now[0] == a * now[1] + b * now[2]</span>
+<span class="ln">        print(f"  {now[0]:2d} = {a}×({now[1]}) + {b}×({now[2]})   몫 {q}")</span>
+<span class="ln">    return old</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 나머지로 바꾸어도 공약수의 집합은 그대로다")</span>
+<span class="ln">a, b = PAIR</span>
+<span class="ln">start = common_divisors(a, b)</span>
+<span class="ln">while b:</span>
+<span class="ln">    print(f"  {a} = {a // b}×{b} + {a % b}   ({b}, {a % b})의 공약수 {common_divisors(b, a % b)}")</span>
+<span class="ln">    a, b = b, a % b</span>
+<span class="ln">    assert common_divisors(a, b) == start</span>
+<span class="ln">print(f"  최대공약수 {a}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[2] 베주 계수")</span>
+<span class="ln">for a, b in BEZOUT:</span>
+<span class="ln">    g, x, y = extended(a, b)</span>
+<span class="ln">    assert a * x + b * y == g == max(common_divisors(a, b))</span>
+<span class="ln">    print(f"  {a}×({x}) + {b}×({y}) = {g}")</span>
+<span class="ln">print("  법이 43일 때 계수를 줄마다 함께 계산하면")</span>
+<span class="ln">y = bezout_table(43, 17)[2]</span>
+<span class="ln">print(f"  17의 계수 {y} → 역원 {y % 43}, 검산 17×{y % 43} = {17 * (y % 43)} = {17 * (y % 43) // 43}×43 + 1")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 역원을 열거로 찾기")</span>
+<span class="ln">for a, m in INVERSES:</span>
+<span class="ln">    print(f"  a={a}, 법 {m}: 최대공약수 {gcd(a, m)}, 역원 {[x for x in range(m) if a * x % m == 1]}")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[4] 1~{LIMIT}의 모든 쌍에서 확인")</span>
+<span class="ln">first = {}</span>
+<span class="ln">for a in range(1, LIMIT + 1):</span>
+<span class="ln">    for b in range(1, LIMIT + 1):</span>
+<span class="ln">        g, x, y = extended(a, b)</span>
+<span class="ln">        assert g == max(common_divisors(a, b)) and a * x + b * y == g</span>
+<span class="ln">        assert ([x % b] if g == 1 else []) == [k for k in range(b) if a * k % b == 1 % b]</span>
+<span class="ln">        if a &gt; b:</span>
+<span class="ln">            assert steps(a, b) &lt;= 2 * log2(a) + 1</span>
+<span class="ln">            first.setdefault(steps(a, b), (a, b))</span>
+<span class="ln">print(f"  {LIMIT ** 2}쌍: 최대공약수, 베주 등식, 역원이 열거와 일치")</span>
+<span class="ln">print("  나눗셈 단계 수마다 처음 나오는 쌍", dict(sorted(first.items())))</span>
+<span class="ln">print(f"  (1000, 500)은 {steps(1000, 500)}단계, (13, 8)은 {steps(13, 8)}단계: 큰 수가 늘 느린 것은 아니다")</span>
+<span class="ln"> </span>
+<span class="ln">print("[5] 거짓 주장 'ax와 ay의 나머지가 같으면 a를 지워 x와 y의 나머지도 같다'의 반례 찾기")</span>
+<span class="ln">bad = [(m, a, x, y) for m in MODULI for a in range(1, m) for y in range(m) for x in range(y) if a * x % m == a * y % m]</span>
+<span class="ln">assert bad, "이 범위에는 반례가 없다"</span>
+<span class="ln">m, a, x, y = bad[0]</span>
+<span class="ln">print(f"  첫 반례: 법 {m}에서 {a}×{x} = {a * x}, {a}×{y} = {a * y}의 나머지가 모두 {a * x % m}이지만 {x} ≠ {y}")</span>
+<span class="ln">broken = sorted({b[0] for b in bad})</span>
+<span class="ln">print(f"  반례가 있는 법 {broken}, 없는 법 {[m for m in MODULI if m not in broken]}")</span>
+<span class="ln">print("PASS 나머지 전이, 베주 계수, 역원을 열거와 맞추고 약분의 반례를 찾았다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">105 42
-42 21
-21 0
-17 43 1 -5 2
-12 18 6 -1 1
-17 43 [38]
-6 15 []</pre>
+        <pre class="output">[1] 나머지로 바꾸어도 공약수의 집합은 그대로다
+  252 = 2×105 + 42   (105, 42)의 공약수 [1, 3, 7, 21]
+  105 = 2×42 + 21   (42, 21)의 공약수 [1, 3, 7, 21]
+  42 = 2×21 + 0   (21, 0)의 공약수 [1, 3, 7, 21]
+  최대공약수 21
+[2] 베주 계수
+  17×(-5) + 43×(2) = 1
+  12×(-1) + 18×(1) = 6
+  법이 43일 때 계수를 줄마다 함께 계산하면
+  43 = 43×1 + 17×0
+  17 = 43×0 + 17×1
+   9 = 43×(1) + 17×(-2)   몫 2
+   8 = 43×(-1) + 17×(3)   몫 1
+   1 = 43×(2) + 17×(-5)   몫 1
+   0 = 43×(-17) + 17×(43)   몫 8
+  17의 계수 -5 → 역원 38, 검산 17×38 = 646 = 15×43 + 1
+[3] 역원을 열거로 찾기
+  a=17, 법 43: 최대공약수 1, 역원 [38]
+  a=6, 법 15: 최대공약수 3, 역원 []
+[4] 1~30의 모든 쌍에서 확인
+  900쌍: 최대공약수, 베주 등식, 역원이 열거와 일치
+  나눗셈 단계 수마다 처음 나오는 쌍 {1: (2, 1), 2: (3, 2), 3: (5, 3), 4: (8, 5), 5: (13, 8), 6: (21, 13)}
+  (1000, 500)은 1단계, (13, 8)은 5단계: 큰 수가 늘 느린 것은 아니다
+[5] 거짓 주장 'ax와 ay의 나머지가 같으면 a를 지워 x와 y의 나머지도 같다'의 반례 찾기
+  첫 반례: 법 4에서 2×0 = 0, 2×2 = 4의 나머지가 모두 0이지만 0 ≠ 2
+  반례가 있는 법 [4, 6, 8, 9, 10, 12, 14, 15], 없는 법 [2, 3, 5, 7, 11, 13]
+PASS 나머지 전이, 베주 계수, 역원을 열거와 맞추고 약분의 반례를 찾았다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -255,7 +330,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -264,22 +339,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">나머지 전이</a> — 252와 105의 나머지 전이와 최종 최대공약수를 예상한다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">베주 계수 구하기</a> — 17과 43에서 구한 x,y가 원래 수식을 만족하는지 검산한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">역원 존재 판정</a> — 역원 하나가 존재할 때 같은 나머지류 안에서 유일한 이유를 설명한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">나머지 전이</a> — 252와 105의 나머지 전이를 끝까지 적고 최대공약수를 구한다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">베주 계수 구하기</a> — 43과 17을 역대입해 얻은 계수가 원래 수식을 만족하는지 검산한다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">역원 존재 판정</a> — 17의 법 43에서의 역원이 38인지 곱해서 확인한다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]에서 두 수가 바뀌어도 공약수 목록이 그대로인지 본다. [2]의 표에서 1이 적힌 줄이 판서의 1=2×43−5×17과 같은지, −5가 어떻게 38이 되는지 확인한다. [4]는 1~30의 모든 쌍에서 최대공약수와 역원을 열거와 비교하고, [5]는 “ax와 ay의 나머지가 같으면 a를 지울 수 있다”라는 거짓 주장의 반례를 찾는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>PAIR</code> 를 <code>(391, 299)</code> 로, <code>INVERSES</code> 를 <code>((7, 26), (6, 26), (6, 25))</code> 로 바꾼다. 나머지 전이와 공약수 목록, 세 역원을 기록하고 이론 교안 확인 문제 1, 2의 답과 맞춘다.</li>
+<li><code>LIMIT</code> 을 60으로 바꾸고 단계 수마다 처음 나오는 쌍을 기록한다. 60까지에서 가장 많은 단계 수는 얼마이고, 새로 나온 쌍은 앞의 쌍들과 어떤 관계인가?</li>
+<li><code>MODULI</code> 를 <code>(5, 7, 11, 13)</code> 으로 바꾼다. [5]가 어떻게 되는지 기록하고, <code>(13, 15)</code> 의 결과와 비교해 어떤 법에서 약분이 안전한지 추측한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: 43과 17로 바꾸면 <code>17 9</code>, <code>9 8</code>, <code>8 1</code>, <code>1 0</code> 의 네 단계를 거쳐 최대공약수 1을 얻는다. 단계마다 최대공약수를 비교하는 <code>assert</code> 도 통과한다.</li>
+<li>실험 2 입력 바꾸기: 서로소가 아니어도 계수는 구해진다. 12×(−1)+18×1=6, 252×(−2)+105×5=21, 391×(−3)+299×4=23이다. 다만 오른쪽이 1이 아니라 최대공약수다.</li>
+<li>실험 3 입력 바꾸기: a=6, 법 15에서는 0~14를 모두 곱해 보아도 나머지 1이 나오지 않아 빈 목록이다. 이유를 증명하는 것은 이론 교안의 과제다. 같은 6이라도 법을 25로 바꾸면 역원 21이 있다(6×21=126=5×25+1).</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>(391, 299) → (299, 92) → (92, 23) → (23, 0)이고 공약수는 내내 1과 23이다. 7의 법 26에서의 역원은 15, 6의 법 26에서의 역원은 없고, 6의 법 25에서의 역원은 21이다.</li>
+<li>7단계에 (34, 21), 8단계에 (55, 34)가 새로 나오고 8단계가 최대다. 다음 쌍의 큰 수는 앞 쌍의 두 수를 더한 값이다(21+13=34, 34+21=55). 수가 두 배로 커져도 단계는 6에서 8로 늘 뿐이다.</li>
+<li>반례가 하나도 없어 “이 범위에는 반례가 없다”로 멈춘다. <code>(13, 15)</code> 에서는 15에만 있고, 첫 반례는 3×0과 3×5다. 2부터 15까지의 법에서 반례가 없는 것은 2, 3, 5, 7, 11, 13으로 모두 소수다. 소수 p에서는 1~p−1이 모두 p와 서로소라 역원을 곱해 a를 지울 수 있으므로, 이 경우에는 범위를 넓혀도 반례가 없다.</li>
+</ol>
+<p>이 모형은 작은 수로 열거와 비교한다. 실제 암호 계산은 수백 자리 이상의 정수를 다루므로 열거는 불가능하고, 확장 유클리드 알고리즘 같은 방법만 쓸 수 있다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 전이 표·단계 수 표·반례가 있는 법을 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week16/session2_lab.html" title="이분 그래프·Hall 조건·증가 경로">← 16주차</a><a href="../week18/session2_lab.html" title="생성함수와 합성곱">18주차 →</a></nav></div>
   <footer class="site-foot">

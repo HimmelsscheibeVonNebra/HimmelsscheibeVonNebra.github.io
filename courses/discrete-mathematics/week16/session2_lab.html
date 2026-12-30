@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="평면성·색칠·오일러 순회">← 15주차</a><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">17주차 →</a></nav>
     </div>
     <h1>이분 그래프·Hall 조건·증가 경로</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week16.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week16.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week16</span></h2>
-        <p>%% 1단계 · Hall 위반 탐색</p>
+        <p>16주차 종합 실습 · Hall 조건 검사, 증가 경로, 매칭의 전수 검사</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,35 +163,114 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">22줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · Hall 위반 탐색</span>
-<span class="ln">from itertools import combinations</span>
-<span class="ln">options = {"A":{"x"},"B":{"x"},"C":{"y","z"}}</span>
-<span class="ln">for size in range(1,len(options)+1):</span>
-<span class="ln">    for vertices in combinations(options,size):</span>
-<span class="ln">        neighbors = set.union(*(options[v] for v in vertices))</span>
-<span class="ln">        if len(neighbors)&lt;size:</span>
-<span class="ln">            print("위반", vertices, neighbors)</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차 종합 실습 · Hall 조건 검사, 증가 경로, 매칭의 전수 검사</span>
+<span class="ln">from itertools import combinations, permutations, product</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 매칭 간선 뒤집기</span>
-<span class="ln">matching = {("B","x")}</span>
-<span class="ln">path_edges = {("A","x"),("B","x"),("B","y")}</span>
-<span class="ln">improved = matching ^ path_edges</span>
-<span class="ln">assert len(improved) == len(matching)+1</span>
-<span class="ln">print("전", sorted(matching), "후", sorted(improved))</span>
+<span class="ln">OPTIONS = {"A": "x", "B": "x", "C": "yz"}                       # 실험 1 · 왼쪽 정점의 이웃</span>
+<span class="ln">MATCHING, PATH = {("B", "x")}, [("A", "x"), ("B", "x"), ("B", "y")]  # 실험 2 · 판서 예제</span>
+<span class="ln">EDGES = [("A", "x"), ("B", "x"), ("B", "y"), ("C", "y")]        # 실험 3</span>
+<span class="ln">JOBS = {"A": "xy", "B": "xz", "C": "yw", "D": "z"}              # 증가 경로를 추적할 그래프</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 완전탐색으로 결과 검산</span>
-<span class="ln">from itertools import combinations</span>
-<span class="ln">edges = [("A","x"),("B","x"),("B","y"),("C","y")]</span>
-<span class="ln">candidates = [m for n in range(len(edges)+1) for m in combinations(edges,n)</span>
-<span class="ln">              if len({a for a,b in m}) == len({b for a,b in m}) == n]</span>
-<span class="ln">print("최대 매칭", max(candidates,key=len))</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">def subsets(items):</span>
+<span class="ln">    return ["".join(g) for k in range(1, len(items) + 1) for g in combinations(items, k)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def neighbors(options, group):                                  # N(S): 부분집합의 이웃을 모은다</span>
+<span class="ln">    return "".join(sorted(set().union(*(options[v] for v in group))))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def augment(options, owner, start):                             # 증가 경로를 찾으면 뒤집고, 못 찾으면 살펴본 왼쪽 집합을 준다</span>
+<span class="ln">    seen, explored = set(), []</span>
+<span class="ln"> </span>
+<span class="ln">    def visit(u):</span>
+<span class="ln">        explored.append(u)</span>
+<span class="ln">        for r in options[u]:</span>
+<span class="ln">            if r not in seen:</span>
+<span class="ln">                seen.add(r)</span>
+<span class="ln">                tail = visit(owner[r]) if r in owner else []    # 이미 배정되었으면 그 짝을 옮겨 본다</span>
+<span class="ln">                if tail is not None:</span>
+<span class="ln">                    owner[r] = u                                # 경로 위의 간선 소속을 뒤집는다</span>
+<span class="ln">                    return [u, r] + tail</span>
+<span class="ln">        return None</span>
+<span class="ln"> </span>
+<span class="ln">    return visit(start), explored</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matching(options, trace=False):</span>
+<span class="ln">    owner, stuck = {}, []</span>
+<span class="ln">    for u in options:</span>
+<span class="ln">        path, explored = augment(options, owner, u)</span>
+<span class="ln">        stuck += [] if path else ["".join(sorted(explored))]</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            result = "-".join(path) if path else f"경로 없음, S={stuck[-1]} N(S)={neighbors(options, stuck[-1])}"</span>
+<span class="ln">            print(f"  {u}에서 출발: {result}  → 매칭 {' '.join(sorted(f'{l}-{r}' for r, l in owner.items()))}")</span>
+<span class="ln">    return owner, stuck</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def brute(options, right):                                      # 독립 검산: 오른쪽을 나열하는 모든 방법 중 최대 쌍의 수</span>
+<span class="ln">    return max(sum(r in options[u] for u, r in zip(options, p)) for p in permutations(right, len(options)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 부분집합마다 이웃의 수를 센다")</span>
+<span class="ln">for g in subsets(OPTIONS):</span>
+<span class="ln">    near = neighbors(OPTIONS, g)</span>
+<span class="ln">    print(f"  S={g:4} N(S)={near:4} {len(near)} ≥ {len(g)}  {'통과' if len(near) &gt;= len(g) else '위반'}")</span>
+<span class="ln">improved = MATCHING ^ set(PATH)</span>
+<span class="ln">print("[2] 간선 뒤집기\n  전", sorted(MATCHING), "후", sorted(improved))</span>
+<span class="ln">assert len(improved) == len(MATCHING) + 1, "크기가 늘지 않았다"</span>
+<span class="ln">sizes = {n: [m for m in combinations(EDGES, n) if len(set(sum(m, ()))) == 2 * n] for n in range(len(EDGES) + 1)}</span>
+<span class="ln">best = max(n for n in sizes if sizes[n])</span>
+<span class="ln">print("[3] 매칭의 수", {n: len(ms) for n, ms in sizes.items()}, "→ 최대 매칭", sizes[best][0])</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 증가 경로로 배정하기")</span>
+<span class="ln">assert len(matching(JOBS, trace=True)[0]) == brute(JOBS, neighbors(JOBS, JOBS) + "-" * len(JOBS)), "최대 매칭이 아니다"</span>
+<span class="ln">print("  실험 1의 그래프")</span>
+<span class="ln">matching(OPTIONS, trace=True)</span>
+<span class="ln">full = 0</span>
+<span class="ln">for options in (dict(zip("ABC", choice)) for choice in product([""] + subsets("xyz"), repeat=3)):</span>
+<span class="ln">    owner, stuck = matching(options)</span>
+<span class="ln">    assert len(owner) == brute(options, "xyz"), f"최대가 아니다: {options}"</span>
+<span class="ln">    assert (len(owner) == 3) == all(len(neighbors(options, s)) &gt;= len(s) for s in subsets("ABC"))</span>
+<span class="ln">    assert all(len(neighbors(options, s)) &lt; len(s) for s in stuck)</span>
+<span class="ln">    full += len(owner) == 3</span>
+<span class="ln">print(f"  3×3 그래프 512개: 왼쪽을 모두 덮는 것 {full}개 = Hall 위반이 없는 것, 크기는 모두 전수 검사와 일치")</span>
+<span class="ln"> </span>
+<span class="ln">print("[5] 거짓 주장 '더 붙일 간선이 없으면 최대 매칭이다'의 반례 찾기 (2×2 그래프)")</span>
+<span class="ln">graphs = [g for k in range(5) for g in combinations(("Ax", "Ay", "Bx", "By"), k)]</span>
+<span class="ln">bigger = [g for g in graphs if any(not set(a) &amp; set(b) for a, b in combinations(g, 2))]     # 크기 2인 매칭이 있다</span>
+<span class="ln">bad = [(g, e) for g in bigger for e in g if all(set(e) &amp; set(f) for f in g)]                # e에 더 붙일 간선이 없다</span>
+<span class="ln">print(f"  반례 {len(bad)}개. 첫 반례: 간선 {' '.join(bad[0][0])}에서 {bad[0][1]} 하나만 고르면 더 붙일 수 없지만 최대는 2다")</span>
+<span class="ln">assert (("Ax", "Bx", "By"), "Bx") in bad                    # 판서 예제</span>
+<span class="ln">print("PASS 증가 경로는 512개 그래프에서 최대 매칭을 찾고, 실패할 때마다 Hall 위반 집합을 준다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">위반 ('A', 'B') {'x'}
-전 [('B', 'x')] 후 [('A', 'x'), ('B', 'y')]
-최대 매칭 (('A', 'x'), ('B', 'y'))</pre>
+        <pre class="output">[1] 부분집합마다 이웃의 수를 센다
+  S=A    N(S)=x    1 ≥ 1  통과
+  S=B    N(S)=x    1 ≥ 1  통과
+  S=C    N(S)=yz   2 ≥ 1  통과
+  S=AB   N(S)=x    1 ≥ 2  위반
+  S=AC   N(S)=xyz  3 ≥ 2  통과
+  S=BC   N(S)=xyz  3 ≥ 2  통과
+  S=ABC  N(S)=xyz  3 ≥ 3  통과
+[2] 간선 뒤집기
+  전 [('B', 'x')] 후 [('A', 'x'), ('B', 'y')]
+[3] 매칭의 수 {0: 1, 1: 4, 2: 3, 3: 0, 4: 0} → 최대 매칭 (('A', 'x'), ('B', 'y'))
+[4] 증가 경로로 배정하기
+  A에서 출발: A-x  → 매칭 A-x
+  B에서 출발: B-x-A-y  → 매칭 A-y B-x
+  C에서 출발: C-y-A-x-B-z  → 매칭 A-x B-z C-y
+  D에서 출발: D-z-B-x-A-y-C-w  → 매칭 A-y B-x C-w D-z
+  실험 1의 그래프
+  A에서 출발: A-x  → 매칭 A-x
+  B에서 출발: 경로 없음, S=AB N(S)=x  → 매칭 A-x
+  C에서 출발: C-y  → 매칭 A-x C-y
+  3×3 그래프 512개: 왼쪽을 모두 덮는 것 247개 = Hall 위반이 없는 것, 크기는 모두 전수 검사와 일치
+[5] 거짓 주장 '더 붙일 간선이 없으면 최대 매칭이다'의 반례 찾기 (2×2 그래프)
+  반례 4개. 첫 반례: 간선 Ax Ay Bx에서 Ax 하나만 고르면 더 붙일 수 없지만 최대는 2다
+PASS 증가 경로는 512개 그래프에서 최대 매칭을 찾고, 실패할 때마다 Hall 위반 집합을 준다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -241,7 +320,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -250,22 +329,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">Hall 위반 탐색</a> — A,B가 x만 바라보는 배정에서 위반 부분집합을 찾는다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">매칭 간선 뒤집기</a> — 증가 경로 A–x–B–y에서 제거할 것과 추가할 것을 표시한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">완전탐색으로 결과 검산</a> — 작은 그래프에서 가능한 매칭만 남겨 최댓값을 찾는다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">Hall 위반 탐색</a> — A와 B가 x만 바라보는 배정에서 이웃이 부족한 부분집합을 찾는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">매칭 간선 뒤집기</a> — 증가 경로 A–x–B–y에서 뺄 간선과 넣을 간선을 표시한다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">완전탐색으로 결과 검산</a> — 간선 네 개에서 끝점이 겹치지 않는 묶음을 적어 가장 큰 것을 찾는다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]의 표에서 위반이 한 줄뿐인지, [2]의 결과가 판서 예제와 같은지 확인한다. [4]는 이론 교안 확인 문제 1의 이웃 목록으로 A부터 배정한다. D의 경로를 먼저 손으로 구해 맞추고, 실험 1의 그래프에서 B의 탐색이 실패할 때 나오는 S가 [1]의 위반 집합과 같은지 본다. [5]는 “더 붙일 간선이 없으면 최대 매칭이다”라는 거짓 주장의 반례를 찾는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>JOBS</code> 의 순서를 <code>{"D": "z", "C": "yw", "B": "xz", "A": "xy"}</code> 로 바꾼다. 각 정점의 증가 경로를 기록하고, 최종 매칭과 경로 길이가 어떻게 달라지는지 비교한다.</li>
+<li><code>JOBS</code> 끝에 <code>"E": "z"</code> 를 더하고, 다음에는 <code>"E": "xyz"</code> 로 바꾼다. E의 탐색이 실패할 때 나오는 S와 N(S)를 기록하고 왜 배정할 수 없는지 한 문장으로 설명한다.</li>
+<li><code>augment</code> 의 <code>tail = visit(owner[r]) if r in owner else []</code> 를 <code>tail = None if r in owner else []</code> 로 바꿔 이미 배정된 짝을 옮기지 못하게 한다. <code>JOBS</code> 의 매칭 크기와 멈춘 곳을 기록하고, 이때 나온 S가 Hall 위반인지 검사한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: B의 이웃에 y를 넣으면 아무것도 출력되지 않는다. {A, B}의 이웃이 {x, y}로 둘이 되고, 나머지 부분집합도 모두 통과한다.</li>
+<li>실험 2 입력 바꾸기: 현재 매칭을 A–x로 바꾸면 A가 이미 배정되어 있어 같은 경로는 증가 경로가 아니다. 뒤집은 결과 B–x, B–y는 크기가 2라 <code>assert</code> 를 통과하지만 B를 두 번 쓰므로 매칭이 아니다. 크기만 검사하는 것으로는 부족하다.</li>
+<li>실험 3 입력 바꾸기: C–z를 더하면 최대 크기가 2에서 3이 된다. A–z, B–z, C–z를 한꺼번에 더해도 3이다. 새 정점 z를 쓰는 간선은 매칭에 많아야 하나이므로, 그것을 빼면 원래 그래프의 매칭이 되어 증가는 1을 넘지 못한다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>D–z, C–y, B–x가 바로 배정되고 A만 A–y–C–w로 한 번 옮긴다. 최종 매칭은 A–y, B–x, C–w, D–z로 원래와 같다. 원래 순서에서는 D의 경로가 D–z–B–x–A–y–C–w로 간선 7개였다. 순서는 과정을 바꾸지만 최대 크기 4는 바꾸지 못한다.</li>
+<li><code>"z"</code> 이면 S={D, E}, N(S)={z}이고, <code>"xyz"</code> 이면 S={A, B, D, E}, N(S)={x, y, z}다. 두 경우 모두 S의 정점이 이웃보다 하나 많아 모두를 배정할 수 없다. 오른쪽이 4개뿐이므로 매칭 크기는 4에 머문다.</li>
+<li>A–x, B–z, C–y까지 배정하고 D에서 실패해 크기가 3이며, <code>assert</code> 가 “최대 매칭이 아니다”로 멈춘다. 이때 S={D}, N(S)={z}는 1≥1이라 Hall 위반이 아니다. 끝까지 탐색하지 않은 실패는 불가능의 증거가 되지 못한다.</li>
+</ol>
+<p>이 모형은 배정이 되는지만 보며 선호나 비용은 다루지 않는다. 실제 배정 문제에서는 그런 조건이 더해져 다른 알고리즘이 필요할 수 있다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 증가 경로·위반 집합·매칭 크기를 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="평면성·색칠·오일러 순회">← 15주차</a><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">17주차 →</a></nav></div>
   <footer class="site-foot">

@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="수열·합과 점근 표기">← 7주차</a><a href="../week09/session2_lab.html" title="귀납·강한 귀납과 루프 불변식">9주차 →</a></nav>
     </div>
     <h1>점화식·재귀 트리와 분할 정복</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week08.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week08.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week08</span></h2>
-        <p>%% 1단계 · 재귀 트리 레벨</p>
+        <p>8주차 종합 실습 · 재귀 트리의 레벨 합, 갈래 수 비교, 이진 탐색의 최악 비교</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,44 +163,116 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">23줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 재귀 트리 레벨</span>
-<span class="ln">n = 8</span>
-<span class="ln">depth = n.bit_length() - 1</span>
-<span class="ln">levels = [(2**i, n // 2**i, n) for i in range(depth)]</span>
-<span class="ln">print("문제 수, 문제 크기, 레벨 비용:", levels)</span>
-<span class="ln">print("잎 포함", sum(row[2] for row in levels) + n)</span>
+        <summary>lab.py <span class="muted src-lines">78줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 종합 실습 · 재귀 트리의 레벨 합, 갈래 수 비교, 이진 탐색의 최악 비교</span>
+<span class="ln">N = 8                                      # 1단계: 2의 거듭제곱</span>
+<span class="ln">SIZES = (4, 8, 16)                         # 2단계</span>
+<span class="ln">BASE = 1                                   # 크기 1인 문제의 비용</span>
+<span class="ln">BIG = 1024                                 # 2단계: 갈래 수를 비교할 크기</span>
+<span class="ln">COUNTS = (0, 1, 7, 8, 15, 16)              # 3단계: 후보 수</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 세 점화식 비교</span>
-<span class="ln">def cost(n, branches, linear):</span>
+<span class="ln"> </span>
+<span class="ln"># %% 1단계 · 재귀 트리 레벨</span>
+<span class="ln">def level_table(n, branches):              # (문제 수, 문제 크기, 레벨 비용)</span>
+<span class="ln">    depth = n.bit_length() - 1</span>
+<span class="ln">    return [(branches**i, n // 2**i, branches**i * (n // 2**i)) for i in range(depth)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def cost(n, branches, linear):             # 점화식을 정의 그대로 계산한다</span>
 <span class="ln">    if n == 1:</span>
-<span class="ln">        return 1</span>
+<span class="ln">        return BASE</span>
 <span class="ln">    return branches * cost(n // 2, branches, linear) + (n if linear else 1)</span>
 <span class="ln"> </span>
-<span class="ln">for n in (4, 8, 16):</span>
+<span class="ln"> </span>
+<span class="ln">levels = level_table(N, 2)</span>
+<span class="ln">print(f"[1단계] T(n) = 2T(n/2) + n, n = {N}")</span>
+<span class="ln">total = 0</span>
+<span class="ln">for i, (count, size, work) in enumerate(levels):</span>
+<span class="ln">    total += work</span>
+<span class="ln">    print(f"  깊이 {i}: 문제 {count}개 × 크기 {size} = {work}, 누적 {total}")</span>
+<span class="ln">leaves = 2**len(levels)</span>
+<span class="ln">print(f"  깊이 {len(levels)}: 잎 {leaves}개 × 비용 {BASE} = {leaves * BASE}, 누적 {total + leaves * BASE}")</span>
+<span class="ln">print("문제 수, 문제 크기, 레벨 비용:", levels)</span>
+<span class="ln">print("잎 포함", total + leaves * BASE)</span>
+<span class="ln">for k in range(11):                        # 재귀, 레벨 합, 닫힌 식을 비교한다</span>
+<span class="ln">    n = 2**k</span>
+<span class="ln">    by_levels = sum(row[2] for row in level_table(n, 2)) + n * BASE</span>
+<span class="ln">    assert cost(n, 2, True) == by_levels == n * k + n * BASE</span>
+<span class="ln"> </span>
+<span class="ln"># %% 2단계 · 세 점화식 비교</span>
+<span class="ln">print("[2단계] n, 2T(n/2)+n, 2T(n/2)+1, T(n/2)+n")</span>
+<span class="ln">for n in SIZES:</span>
 <span class="ln">    print(n, cost(n, 2, True), cost(n, 2, False), cost(n, 1, True))</span>
+<span class="ln">print(f"  갈래 수만 바꾼 bT(n/2)+n, n={BIG}")</span>
+<span class="ln">for branches in (2, 3, 4):</span>
+<span class="ln">    rows = level_table(BIG, branches)</span>
+<span class="ln">    value = cost(BIG, branches, True)</span>
+<span class="ln">    print(f"  b={branches}: 첫 레벨 {rows[0][2]}, 마지막 내부 레벨 {rows[-1][2]}, 전체 {value}")</span>
+<span class="ln">    assert value == sum(row[2] for row in rows) + branches**len(rows) * BASE</span>
+<span class="ln">print("거짓 주장 'T(n) = 2T(n/2)+n 은 c·n 이하다'")</span>
+<span class="ln">for c in (2, 4, 8):</span>
+<span class="ln">    n = 1</span>
+<span class="ln">    while cost(n, 2, True) &lt;= c * n:</span>
+<span class="ln">        n *= 2</span>
+<span class="ln">    print(f"  c={c}: 첫 반례 n={n}, T(n)={cost(n, 2, True)}, c·n={c * n}")</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln"># %% 3단계 · 이진 탐색 경계</span>
 <span class="ln">def comparisons(n):</span>
 <span class="ln">    return 0 if n == 0 else 1 + comparisons(n // 2)</span>
 <span class="ln"> </span>
-<span class="ln">for n in (0, 1, 7, 8, 15, 16):</span>
+<span class="ln"> </span>
+<span class="ln">def search_steps(n, target):               # 0~n-1 에서 실제로 찾으며 가운데를 본 횟수를 센다</span>
+<span class="ln">    low, high, steps = 0, n, 0</span>
+<span class="ln">    while low &lt; high:</span>
+<span class="ln">        middle, steps = (low + high) // 2, steps + 1</span>
+<span class="ln">        if target == middle:</span>
+<span class="ln">            break</span>
+<span class="ln">        low, high = (middle + 1, high) if target &gt; middle else (low, middle)</span>
+<span class="ln">    return steps</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[3단계] 후보 수, 최악 비교")</span>
+<span class="ln">for n in COUNTS:</span>
 <span class="ln">    assert comparisons(n) == n.bit_length()</span>
-<span class="ln">    print(n, comparisons(n))</span></code></pre>
+<span class="ln">    print(n, comparisons(n))</span>
+<span class="ln">half = [t / 2 for t in range(-1, 80)]      # 있는 값(정수)과 없는 값(사이)을 모두 찾는다</span>
+<span class="ln">for n in range(40):</span>
+<span class="ln">    assert comparisons(n) == max(search_steps(n, t) for t in half if t &lt; n)</span>
+<span class="ln">broken = [n for n in range(1, 40) if comparisons(n) != (n - 1).bit_length()]</span>
+<span class="ln">print(f"거짓 주장 '최악 비교는 log2(n) 을 올림한 값': 1~39 의 반례 {broken}")</span>
+<span class="ln">print(f"PASS 레벨 합과 재귀가 같고 T({N}) = {cost(N, 2, True)}, 이진 탐색의 최악 비교는 실제 탐색과 같다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">문제 수, 문제 크기, 레벨 비용: [(1, 8, 8), (2, 4, 8), (4, 2, 8)]
+        <pre class="output">[1단계] T(n) = 2T(n/2) + n, n = 8
+  깊이 0: 문제 1개 × 크기 8 = 8, 누적 8
+  깊이 1: 문제 2개 × 크기 4 = 8, 누적 16
+  깊이 2: 문제 4개 × 크기 2 = 8, 누적 24
+  깊이 3: 잎 8개 × 비용 1 = 8, 누적 32
+문제 수, 문제 크기, 레벨 비용: [(1, 8, 8), (2, 4, 8), (4, 2, 8)]
 잎 포함 32
+[2단계] n, 2T(n/2)+n, 2T(n/2)+1, T(n/2)+n
 4 12 7 7
 8 32 15 15
 16 80 31 31
+  갈래 수만 바꾼 bT(n/2)+n, n=1024
+  b=2: 첫 레벨 1024, 마지막 내부 레벨 1024, 전체 11264
+  b=3: 첫 레벨 1024, 마지막 내부 레벨 39366, 전체 175099
+  b=4: 첫 레벨 1024, 마지막 내부 레벨 524288, 전체 2096128
+거짓 주장 'T(n) = 2T(n/2)+n 은 c·n 이하다'
+  c=2: 첫 반례 n=4, T(n)=12, c·n=8
+  c=4: 첫 반례 n=16, T(n)=80, c·n=64
+  c=8: 첫 반례 n=256, T(n)=2304, c·n=2048
+[3단계] 후보 수, 최악 비교
 0 0
 1 1
 7 3
 8 4
 15 4
-16 5</pre>
+16 5
+거짓 주장 '최악 비교는 log2(n) 을 올림한 값': 1~39 의 반례 [1, 2, 4, 8, 16, 32]
+PASS 레벨 합과 재귀가 같고 T(8) = 32, 이진 탐색의 최악 비교는 실제 탐색과 같다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -259,7 +331,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -268,22 +340,34 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>각 단계에서 결과를 먼저 예측하고 실행한다. 이어서 단계 안내의 "입력 바꾸기"를 해 본 뒤 종합 실습으로 넘어간다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">재귀 트리 레벨</a> — n=8의 내부 레벨과 잎의 비용을 표로 쓴다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">세 점화식 비교</a> — 한 레벨의 비용이 일정한 모형과 줄어드는 모형을 분류한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">이진 탐색 경계</a> — 후보가 7개일 때와 8개일 때의 최악 비교 횟수를 도출한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">재귀 트리 레벨</a> — n=8의 트리를 그리고 레벨 비용 8, 8, 8과 잎 비용 8을 쓴다. 출력의 32와 맞춘다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">세 점화식 비교</a> — n=4에서 세 점화식을 대입으로 계산해 12, 7, 7을 얻는다. 레벨별 비용의 비교는 증명·서술 과제에서 다룬다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">이진 탐색 경계</a> — 후보 7개와 8개에서 가운데를 뺀 큰 쪽의 크기를 따라가 최악 비교 3과 4를 구한다.</li>
+<li><code>lab.py</code> — "깊이" 줄의 누적 8, 16, 24, 32를 그린 트리와 비교한다. 갈래 수만 바꾼 표에서 b=2는 레벨 비용이 일정하고 b=3, 4는 아래로 갈수록 커지는지 본다. "2T(n/2)+n은 c·n 이하다"의 반례 n을 T(n)/n=log₂ n+1로 설명한다. 마지막 거짓 주장의 반례가 모두 2의 거듭제곱인지 확인한다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
-<ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
-</ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 experiment-01.py
+python3 experiment-02.py
+python3 experiment-03.py
+python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<p>과제마다 <code>lab.py</code>의 원본에서 시작한다.</p>
+<ol>
+<li><code>N</code>을 32로 바꾼다. 깊이, 잎의 수, 전체 비용을 먼저 예측하고 출력과 비교한다.</li>
+<li><code>BASE</code>를 0으로 바꾼다. n=16의 세 값, b=2, 3, 4의 전체 비용, c=4의 첫 반례를 기본값과 나란히 기록하고 무엇이 바뀌고 무엇이 그대로인지 쓴다.</li>
+<li><code>comparisons</code>의 <code>n // 2</code>를 <code>(n + 1) // 2</code>로 바꾼다. 어떤 오류가 어느 후보 수에서 나는지 기록하고, 재귀가 끝나려면 무엇이 줄어들어야 하는지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><strong>입력 바꾸기</strong> — 1단계에서 n=32이면 내부 레벨 5개의 비용이 각각 32이고 잎이 32개라 32×6=192다. 2단계에서 기저 비용을 0으로 바꾸면 n=4, 8, 16의 세 값이 (8, 3, 6), (24, 7, 14), (64, 15, 30)이 된다. 정확식은 n log₂ n, n−1, 2n−2로 달라지지만 점근 차수는 각각 Θ(n log n), Θ(n), Θ(n) 그대로다. 3단계에서 3, 5, 6, 12, 100, 1000을 넣으면 2, 3, 3, 4, 7, 10이고 0이면 0이다. 모두 이진 표기의 자릿수와 같다.</p>
+<p><strong>과제 1</strong> — 깊이 5, 잎 32개, 전체 192다. <strong>과제 2</strong> — n=16은 80, 31, 31에서 64, 15, 30이 된다. n=1024에서 b=2, 3, 4는 11264, 175099, 2096128에서 10240, 116050, 1047552가 된다. c=4의 첫 반례는 16에서 32로 밀린다. 반례가 나타나는 위치만 늦어지고, 어떤 상수로도 막을 수 없다는 결론은 같다.</p>
+<p><strong>과제 3</strong> — 후보 1개에서 <code>(1 + 1) // 2</code>가 다시 1이라 <code>RecursionError</code>가 난다. 재귀 호출마다 음이 아닌 정수인 후보 수가 엄격히 줄어야 끝난다. 가운데 원소를 이미 비교했으므로 남는 후보는 많아야 <code>n // 2</code>개이고, 이 값은 n≥1에서 항상 n보다 작다.</p>
+<p>점화식은 나누는 비용과 결합 비용만 세는 모형이므로, 함수 호출 비용과 메모리 복사가 드는 실제 프로그램의 시간과는 상수가 다르다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과 개인 과제의 비용표, 오류 기록을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="수열·합과 점근 표기">← 7주차</a><a href="../week09/session2_lab.html" title="귀납·강한 귀납과 루프 불변식">9주차 →</a></nav></div>
   <footer class="site-foot">

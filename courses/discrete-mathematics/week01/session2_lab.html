@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="집합·함수와 표현의 정확성">2주차 →</a></nav>
     </div>
     <h1>명제·양화사와 알고리즘 명세</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week01.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week01.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week01</span></h2>
-        <p>%% 1단계 · 양화 순서 비교</p>
+        <p>1주차 종합 실습 · 양화사의 순서, 정렬 명세, 유한 검증의 범위</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,35 +163,105 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">20줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 양화 순서 비교</span>
-<span class="ln">domain = [0, 1]</span>
-<span class="ln">answers = (</span>
-<span class="ln">    all(any(x == y for y in domain) for x in domain),</span>
-<span class="ln">    any(all(x == y for x in domain) for y in domain),</span>
-<span class="ln">)</span>
-<span class="ln">print("∀x∃y, ∃y∀x:", answers)</span>
+        <summary>lab.py <span class="muted src-lines">76줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 종합 실습 · 양화사의 순서, 정렬 명세, 유한 검증의 범위</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln">DOMAIN = [0, 1]                            # 1단계: x 와 y 의 영역</span>
+<span class="ln">ORIGINAL = [2, 1, 1]                       # 2단계: 정렬할 입력</span>
+<span class="ln">RESULTS = [[], [1, 2, 2], [1, 1, 2]]       # 2단계: 검사할 출력 후보</span>
+<span class="ln">MAX_LEN, VALUES = 3, 2                     # 3단계: 길이 0~MAX_LEN, 원소 0~VALUES-1</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># %% 1단계 · 양화 순서 비교</span>
+<span class="ln">def forall_exists(true_pairs):             # ∀x∃y: x 마다 증인 y 가 있는가</span>
+<span class="ln">    return all(any((x, y) in true_pairs for y in DOMAIN) for x in DOMAIN)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def exists_forall(true_pairs):             # ∃y∀x: y 하나가 모든 x 에 통하는가</span>
+<span class="ln">    return any(all((x, y) in true_pairs for x in DOMAIN) for y in DOMAIN)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1단계] 술어 y = x")</span>
+<span class="ln">equal = {(x, x) for x in DOMAIN}</span>
+<span class="ln">for x in DOMAIN:</span>
+<span class="ln">    print(f"  x={x}: 증인 y = {[y for y in DOMAIN if (x, y) in equal]}")</span>
+<span class="ln">for y in DOMAIN:</span>
+<span class="ln">    print(f"  공통 증인 후보 y={y}: 실패하는 x = {[x for x in DOMAIN if (x, y) not in equal]}")</span>
+<span class="ln">print("∀x∃y, ∃y∀x:", (forall_exists(equal), exists_forall(equal)))</span>
+<span class="ln"> </span>
+<span class="ln">pairs, n = list(product(DOMAIN, repeat=2)), len(DOMAIN)</span>
+<span class="ln">tables = [{p for p, bit in zip(pairs, bits) if bit} for bits in product((0, 1), repeat=len(pairs))]</span>
+<span class="ln">fe, ef = [t for t in tables if forall_exists(t)], [t for t in tables if exists_forall(t)]</span>
+<span class="ln">print(f"진리표 {len(tables)}개 중 ∀x∃y 참 {len(fe)}개, ∃y∀x 참 {len(ef)}개")</span>
+<span class="ln">assert len(fe) == (2**n - 1)**n            # 행마다 비어 있지 않다</span>
+<span class="ln">assert len(ef) == 2**(n * n) - (2**n - 1)**n   # 전체에서 '꽉 찬 열이 없는 표'를 뺀다</span>
+<span class="ln">assert all(forall_exists(t) for t in ef)   # ∃y∀x 이면 ∀x∃y</span>
+<span class="ln">broken = [t for t in fe if not exists_forall(t)]</span>
+<span class="ln">print(f"거짓 주장 '∀x∃y 이면 ∃y∀x': 반례 {len(broken)}개, 첫 반례의 참인 (x,y) = {sorted(broken[0]) if broken else '없음'}")</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln"># %% 2단계 · 약한 정렬 명세 깨기</span>
-<span class="ln">from collections import Counter</span>
-<span class="ln">original = [2, 1, 1]</span>
-<span class="ln">for result in ([], [1, 2, 2], [1, 1, 2]):</span>
-<span class="ln">    ordered = all(a &lt;= b for a, b in zip(result, result[1:]))</span>
-<span class="ln">    print(result, "순서", ordered, "원소 보존", Counter(original) == Counter(result))</span>
+<span class="ln">def ordered(xs):</span>
+<span class="ln">    return all(a &lt;= b for a, b in zip(xs, xs[1:]))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def same_items(xs, ys):</span>
+<span class="ln">    return Counter(xs) == Counter(ys)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[2단계] 입력", ORIGINAL)</span>
+<span class="ln">for result in RESULTS:</span>
+<span class="ln">    print(" ", result, "순서", ordered(result), "원소 보존", same_items(ORIGINAL, result))</span>
+<span class="ln">symbols = sorted(set(ORIGINAL))</span>
+<span class="ln">outputs = [list(r) for k in range(len(ORIGINAL) + 1) for r in product(symbols, repeat=k)]</span>
+<span class="ln">weak = [r for r in outputs if ordered(r)]</span>
+<span class="ln">strong = [r for r in weak if same_items(ORIGINAL, r)]</span>
+<span class="ln">print(f"  출력 후보 {len(outputs)}개: 순서만 검사하면 {len(weak)}개 통과, 두 조건이면 {len(strong)}개 {strong}")</span>
+<span class="ln">assert strong == [sorted(ORIGINAL)]</span>
+<span class="ln"> </span>
 <span class="ln"> </span>
 <span class="ln"># %% 3단계 · 유한 검증 범위 표시</span>
-<span class="ln">from itertools import product</span>
-<span class="ln">inputs = [list(xs) for n in range(4) for xs in product(range(2), repeat=n)]</span>
-<span class="ln">assert len(inputs) == 15</span>
-<span class="ln">print(len(inputs), "개 입력에서 결과 길이 보존:", all(len(sorted(xs)) == len(xs) for xs in inputs))</span></code></pre>
+<span class="ln">def drop_duplicates(xs):                   # 중복을 잃는 구현</span>
+<span class="ln">    return sorted(set(xs))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def late_bug(xs):                          # 길이 4 부터 원소를 잃는 구현</span>
+<span class="ln">    return sorted(xs)[:3]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">inputs = [list(xs) for k in range(MAX_LEN + 1) for xs in product(range(VALUES), repeat=k)]</span>
+<span class="ln">print("[3단계] 길이별 입력 수", [VALUES**k for k in range(MAX_LEN + 1)], "합계", len(inputs))</span>
+<span class="ln">assert len(inputs) == sum(VALUES**k for k in range(MAX_LEN + 1))</span>
+<span class="ln">print(len(inputs), "개 입력에서 결과 길이 보존:", all(len(sorted(xs)) == len(xs) for xs in inputs))</span>
+<span class="ln">for name, algorithm in (("sorted", sorted), ("drop_duplicates", drop_duplicates), ("late_bug", late_bug)):</span>
+<span class="ln">    bad = [xs for xs in inputs if not (ordered(algorithm(xs)) and same_items(xs, algorithm(xs)))]</span>
+<span class="ln">    print(f"  {name:16s} 실패 {len(bad):2d}건, 첫 반례 {bad[0] if bad else '없음'}")</span>
+<span class="ln">    assert algorithm is not sorted or not bad</span>
+<span class="ln">print("PASS 양화사의 순서와 정렬 명세를 전수 검사했다. 반례가 없다는 말은 검사한 범위까지만 뜻한다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">∀x∃y, ∃y∀x: (True, False)
-[] 순서 True 원소 보존 False
-[1, 2, 2] 순서 True 원소 보존 False
-[1, 1, 2] 순서 True 원소 보존 True
-15 개 입력에서 결과 길이 보존: True</pre>
+        <pre class="output">[1단계] 술어 y = x
+  x=0: 증인 y = [0]
+  x=1: 증인 y = [1]
+  공통 증인 후보 y=0: 실패하는 x = [1]
+  공통 증인 후보 y=1: 실패하는 x = [0]
+∀x∃y, ∃y∀x: (True, False)
+진리표 16개 중 ∀x∃y 참 9개, ∃y∀x 참 7개
+거짓 주장 '∀x∃y 이면 ∃y∀x': 반례 2개, 첫 반례의 참인 (x,y) = [(0, 1), (1, 0)]
+[2단계] 입력 [2, 1, 1]
+  [] 순서 True 원소 보존 False
+  [1, 2, 2] 순서 True 원소 보존 False
+  [1, 1, 2] 순서 True 원소 보존 True
+  출력 후보 15개: 순서만 검사하면 10개 통과, 두 조건이면 1개 [[1, 1, 2]]
+[3단계] 길이별 입력 수 [1, 2, 4, 8] 합계 15
+15 개 입력에서 결과 길이 보존: True
+  sorted           실패  0건, 첫 반례 없음
+  drop_duplicates  실패 10건, 첫 반례 [0, 0]
+  late_bug         실패  0건, 첫 반례 없음
+PASS 양화사의 순서와 정렬 명세를 전수 검사했다. 반례가 없다는 말은 검사한 범위까지만 뜻한다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -241,7 +311,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -250,22 +320,34 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>각 단계에서 결과를 먼저 예측하고 실행한다. 이어서 단계 안내의 "입력 바꾸기"를 해 본 뒤 종합 실습으로 넘어간다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">양화 순서 비교</a> — 영역 {0,1}에서 y=x의 증인을 직접 쓰고 두 식의 참·거짓을 예상한다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">약한 정렬 명세 깨기</a> — 출력이 정렬돼 있다는 조건만 검사할 때 빈 배열이 통과하는지 예측한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">유한 검증 범위 표시</a> — 길이 0~3이고 원소가 0 또는 1인 리스트가 몇 개인지 예상한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">양화 순서 비교</a> — 영역 {0,1}에서 y=x의 증인을 x마다 쓰고, 두 식의 참·거짓을 예상한다. 출력 <code>(True, False)</code>와 비교한다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">약한 정렬 명세 깨기</a> — 빈 배열이 순서 조건과 원소 보존 조건을 각각 통과하는지 예측한다. 두 열이 모두 True인 줄은 하나뿐이다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">유한 검증 범위 표시</a> — 길이 0~3인 0·1 리스트의 수를 1+2+4+8로 구하고 출력의 15와 맞춘다.</li>
+<li><code>lab.py</code> — 두 원소 영역의 진리표 16개 중 ∀x∃y가 참인 것과 ∃y∀x가 참인 것을 손으로 센 뒤 "진리표 16개 중" 줄과 비교한다. 이어서 "거짓 주장" 줄의 첫 반례를 표로 그려 직접 확인한다. 3단계에서는 <code>late_bug</code>가 원소를 잃는 구현인데도 실패 0건인 까닭을 코드에서 찾는다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
-<ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
-</ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 experiment-01.py
+python3 experiment-02.py
+python3 experiment-03.py
+python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<p>과제마다 <code>lab.py</code>의 원본에서 시작한다.</p>
+<ol>
+<li><code>DOMAIN</code>을 <code>[0, 1, 2]</code>로 바꾼다. 진리표 수, 두 양화식이 참인 수, 반례 수를 기록하고 <code>(2**n - 1)**n</code>으로 검산한다.</li>
+<li><code>MAX_LEN, VALUES</code>를 <code>4, 2</code>와 <code>3, 3</code>으로 각각 바꾼다. 입력 수와 <code>late_bug</code>의 실패 건수를 기록하고, 어느 쪽 확장이 결함을 찾는지 설명한다.</li>
+<li><code>same_items</code>의 반환식을 <code>set(xs) == set(ys)</code>로 바꾼다. 두 조건을 통과한 출력과 멈춘 <code>assert</code>를 기록하고, 이 명세가 놓치는 성질을 쓴다. 되돌린 뒤 <code>DOMAIN</code>을 네 원소로 늘려 실행 시간을 보고, 다섯 원소이면 진리표가 몇 개인지 계산한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><strong>입력 바꾸기</strong> — 1단계에서 영역이 <code>[0]</code>이면 <code>(True, True)</code>, 공집합이면 <code>(True, False)</code>다. 공집합에는 반례가 될 x가 없어 전칭은 참이고, 증인이 될 y가 없어 존재는 거짓이다. 2단계에 <code>[1, 1, 1, 2]</code>를 더하면 순서 True, 원소 보존 False다. 1이 둘이 아니라 셋이기 때문이다. 3단계에서 <code>range(5)</code>로 바꾸면 31개다. <code>assert len(inputs) == 15</code>가 먼저 멈추므로 31로 함께 고친다. 31개를 통과해도 길이 5 이상에 대해서는 아무것도 말하지 않는다.</p>
+<p><strong>과제 1</strong> — 진리표 512개 중 ∀x∃y는 7³=343개, ∃y∀x는 169개, 반례는 343−169=174개다. <strong>과제 2</strong> — <code>4, 2</code>는 입력 31개 중 <code>late_bug</code>가 16건 실패하고 첫 반례는 <code>[0, 0, 0, 0]</code>이다. <code>3, 3</code>은 입력이 40개로 더 많지만 실패가 0건이다. 결함이 길이 4부터 나타나므로 값의 종류를 늘려서는 찾지 못한다.</p>
+<p><strong>과제 3</strong> — <code>[1, 2]</code>, <code>[1, 1, 2]</code>, <code>[1, 2, 2]</code>의 3개가 통과해 <code>assert strong == [sorted(ORIGINAL)]</code>에서 멈춘다. 집합 비교는 중복도를 놓친다. 네 원소이면 진리표가 65536개라 실행이 눈에 띄게 느려지고, 다섯 원소이면 2²⁵=33554432개라 전수 검사가 현실적이지 않다.</p>
+<p>이 실습은 작은 유한 영역을 모두 훑는 모형이므로, 임의 길이의 입력을 받는 실제 정렬 프로그램의 정확성은 별도의 증명이 있어야 한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과 개인 과제의 기록표를 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="집합·함수와 표현의 정확성">2주차 →</a></nav></div>
   <footer class="site-foot">

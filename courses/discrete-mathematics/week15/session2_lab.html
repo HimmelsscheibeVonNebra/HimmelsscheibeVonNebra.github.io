@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="가중 경로·완화와 최단 거리">← 14주차</a><a href="../week16/session2_lab.html" title="이분 그래프·Hall 조건·증가 경로">16주차 →</a></nav>
     </div>
     <h1>평면성·색칠·오일러 순회</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week15.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week15.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week15</span></h2>
-        <p>%% 1단계 · 평면성 필요조건</p>
+        <p>15주차 종합 실습 · 평면성의 필요조건, 순환의 색칠 수, 오일러 회로 만들기</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,32 +163,110 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">17줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 평면성 필요조건</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 종합 실습 · 평면성의 필요조건, 순환의 색칠 수, 오일러 회로 만들기</span>
+<span class="ln">from itertools import combinations, product</span>
 <span class="ln">from math import comb</span>
-<span class="ln">for n in (4,5):</span>
-<span class="ln">    print(n, "간선", comb(n,2), "상한", 3*n-6, "상한 위반", comb(n,2)&gt;3*n-6)</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 홀수와 짝수 순환 색칠</span>
-<span class="ln">from itertools import product</span>
-<span class="ln">for n in (3,4):</span>
-<span class="ln">    witnesses = [c for c in product(range(2),repeat=n) if all(c[i]!=c[(i+1)%n] for i in range(n))]</span>
-<span class="ln">    print(n, witnesses)</span>
+<span class="ln">COMPLETE = (4, 5)                                               # 실험 1 · 완전 그래프의 정점 수</span>
+<span class="ln">CYCLES, COLORS = (3, 4, 5, 6), 2                                # 실험 2 · 순환의 길이와 색의 수</span>
+<span class="ln">EDGES = [(0, 1), (1, 2), (2, 0), (2, 3), (3, 4), (4, 5), (5, 3)]</span>
+<span class="ln">TRAIL = [2, 0, 1, 2, 3, 4, 5, 3]                                # 실험 3</span>
+<span class="ln">CIRCUIT = list(combinations(range(5), 2))                       # 오일러 회로를 만들 그래프 · K5</span>
+<span class="ln">TWO_TRIANGLES = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)]  # 판서 예제</span>
+<span class="ln">CLAIM_N = 5                                                     # 반례를 찾을 정점 수</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 간선 한 번씩 사용 검증</span>
-<span class="ln">edges = [(0,1),(1,2),(2,0),(2,3),(3,4),(4,5),(5,3)]</span>
-<span class="ln">trail = [2,0,1,2,3,4,5,3]</span>
-<span class="ln">normalize = lambda pairs: sorted(tuple(sorted(pair)) for pair in pairs)</span>
-<span class="ln">assert normalize(zip(trail,trail[1:])) == normalize(edges)</span>
-<span class="ln">print(trail, "모든 간선을 한 번씩 사용")</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">def colorings(n, edges, colors):                                # 이웃끼리 색이 다른 배정을 모두 나열</span>
+<span class="ln">    return [c for c in product(range(colors), repeat=n) if all(c[u] != c[v] for u, v in edges)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def uses_all(trail, edges):                                     # 경로가 모든 간선을 꼭 한 번씩 쓰는가</span>
+<span class="ln">    def normalize(pairs):</span>
+<span class="ln">        return sorted(tuple(sorted(p)) for p in pairs)</span>
+<span class="ln">    return normalize(zip(trail, trail[1:])) == normalize(edges)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def euler_circuit(edges, trace=False):                          # 막힐 때까지 걷고, 남은 간선이 있는 곳에 끼워 넣는다</span>
+<span class="ln">    unused, circuit = [set(e) for e in edges], [edges[0][0]]</span>
+<span class="ln">    while spots := [i for i, v in enumerate(circuit) if any(v in e for e in unused)]:</span>
+<span class="ln">        at, walk = spots[0], [circuit[spots[0]]]</span>
+<span class="ln">        while step := next((e for e in unused if walk[-1] in e), None):</span>
+<span class="ln">            unused.remove(step)</span>
+<span class="ln">            walk += step - {walk[-1]}</span>
+<span class="ln">        circuit[at:at + 1] = walk</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  {walk[0]}에서 걷기 {walk} → 전체 {circuit}, 남은 간선 {len(unused)}개")</span>
+<span class="ln">        if walk[0] != walk[-1]:</span>
+<span class="ln">            return None                                         # 출발점이 아닌 곳에서 막혔다</span>
+<span class="ln">    return circuit if not unused else None                      # 남은 간선이 회로에 닿지 않으면 실패</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def search_circuit(edges):                                      # 독립 검산: 가능한 걸음을 모두 시도</span>
+<span class="ln">    def go(v, left):</span>
+<span class="ln">        return v == edges[0][0] if not left else any(</span>
+<span class="ln">            go(e[1] if e[0] == v else e[0], left[:i] + left[i + 1:]) for i, e in enumerate(left) if v in e)</span>
+<span class="ln">    return go(edges[0][0], tuple(edges))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 단순 평면 그래프의 필요조건 E ≤ 3V-6, 삼각형이 없으면 E ≤ 2V-4")</span>
+<span class="ln">for name, v, e, bound in [(f"K{n}", n, comb(n, 2), 3 * n - 6) for n in COMPLETE] + [("K3,3", 6, 9, 12), ("K3,3", 6, 9, 8)]:</span>
+<span class="ln">    print(f"  {name:5}V={v} E={e:2d} 상한 {bound:2d} → {'위반: 평면이 아니다' if e &gt; bound else '통과: 결론 없음'}")</span>
+<span class="ln">print(f"[2] 순환을 {COLORS}색으로 칠하는 방법")</span>
+<span class="ln">for n in CYCLES:</span>
+<span class="ln">    found = colorings(n, [(i, (i + 1) % n) for i in range(n)], COLORS)</span>
+<span class="ln">    print(f"  길이 {n}: {len(found):2d}가지", found[:2])</span>
+<span class="ln">    assert len(found) == (COLORS - 1) ** n + (-1) ** n * (COLORS - 1)   # 순환의 색칠 수 공식</span>
+<span class="ln">print("[3] 주어진 경로 검사:", TRAIL, uses_all(TRAIL, EDGES))</span>
+<span class="ln">assert uses_all(TRAIL, EDGES)</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 오일러 회로 만들기")</span>
+<span class="ln">circuit = euler_circuit(CIRCUIT, trace=True)</span>
+<span class="ln">assert circuit and circuit[0] == circuit[-1] and uses_all(circuit, CIRCUIT), "회로를 만들지 못했다"</span>
+<span class="ln">print("  떨어진 두 삼각형:", euler_circuit(TWO_TRIANGLES), "/ 모든 걸음 시도:", search_circuit(TWO_TRIANGLES))</span>
+<span class="ln">pairs, having = list(combinations(range(4), 2)), 0</span>
+<span class="ln">graphs = [g for k in range(1, 7) for g in combinations(pairs, k)]</span>
+<span class="ln">for g in graphs:</span>
+<span class="ln">    made = euler_circuit(g)</span>
+<span class="ln">    assert (made is not None) == search_circuit(g) and (made is None or uses_all(made, g))</span>
+<span class="ln">    having += made is not None</span>
+<span class="ln">print(f"  정점 4개인 그래프 {len(graphs)}개 중 회로가 있는 것 {having}개, 모든 걸음을 시도한 결과와 일치")</span>
+<span class="ln"> </span>
+<span class="ln">print("[5] 거짓 주장 '삼각형이 없으면 2색칠할 수 있다'의 반례를 간선이 적은 것부터 찾기")</span>
+<span class="ln">pairs, tried, bad = list(combinations(range(CLAIM_N), 2)), 0, None</span>
+<span class="ln">for g in (g for k in range(len(pairs) + 1) for g in combinations(pairs, k)):</span>
+<span class="ln">    tried += 1</span>
+<span class="ln">    if not any({(a, b), (b, c), (a, c)} &lt;= set(g) for a, b, c in combinations(range(CLAIM_N), 3)):</span>
+<span class="ln">        if not colorings(CLAIM_N, g, 2):                        # 삼각형이 없는데 2색칠도 없다</span>
+<span class="ln">            bad = g</span>
+<span class="ln">            break</span>
+<span class="ln">print(f"  정점 {CLAIM_N}개, 그래프 {tried}개 확인 → {bad}")</span>
+<span class="ln">assert bad, "이 크기에는 반례가 없다. 더 큰 그래프를 확인해야 한다"</span>
+<span class="ln">print(f"  3색으로 칠하는 방법은 {len(colorings(CLAIM_N, bad, 3))}가지")</span>
+<span class="ln">print("PASS 필요조건, 색칠 수, 오일러 회로를 전수 검사와 맞추고 반례로 길이 5인 순환을 찾았다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">4 간선 6 상한 6 상한 위반 False
-5 간선 10 상한 9 상한 위반 True
-3 []
-4 [(0, 1, 0, 1), (1, 0, 1, 0)]
-[2, 0, 1, 2, 3, 4, 5, 3] 모든 간선을 한 번씩 사용</pre>
+        <pre class="output">[1] 단순 평면 그래프의 필요조건 E ≤ 3V-6, 삼각형이 없으면 E ≤ 2V-4
+  K4   V=4 E= 6 상한  6 → 통과: 결론 없음
+  K5   V=5 E=10 상한  9 → 위반: 평면이 아니다
+  K3,3 V=6 E= 9 상한 12 → 통과: 결론 없음
+  K3,3 V=6 E= 9 상한  8 → 위반: 평면이 아니다
+[2] 순환을 2색으로 칠하는 방법
+  길이 3:  0가지 []
+  길이 4:  2가지 [(0, 1, 0, 1), (1, 0, 1, 0)]
+  길이 5:  0가지 []
+  길이 6:  2가지 [(0, 1, 0, 1, 0, 1), (1, 0, 1, 0, 1, 0)]
+[3] 주어진 경로 검사: [2, 0, 1, 2, 3, 4, 5, 3] True
+[4] 오일러 회로 만들기
+  0에서 걷기 [0, 1, 2, 0, 3, 1, 4, 0] → 전체 [0, 1, 2, 0, 3, 1, 4, 0], 남은 간선 3개
+  2에서 걷기 [2, 3, 4, 2] → 전체 [0, 1, 2, 3, 4, 2, 0, 3, 1, 4, 0], 남은 간선 0개
+  떨어진 두 삼각형: None / 모든 걸음 시도: False
+  정점 4개인 그래프 63개 중 회로가 있는 것 7개, 모든 걸음을 시도한 결과와 일치
+[5] 거짓 주장 '삼각형이 없으면 2색칠할 수 있다'의 반례를 간선이 적은 것부터 찾기
+  정점 5개, 그래프 438개 확인 → ((0, 1), (0, 2), (1, 3), (2, 4), (3, 4))
+  3색으로 칠하는 방법은 30가지
+PASS 필요조건, 색칠 수, 오일러 회로를 전수 검사와 맞추고 반례로 길이 5인 순환을 찾았다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -235,7 +313,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -244,22 +322,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">평면성 필요조건</a> — K₄와 K₅의 간선 수를 평면 그래프 상한과 비교한다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">홀수와 짝수 순환 색칠</a> — 삼각형과 사각형의 2색칠 가능성을 예상한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">간선 한 번씩 사용 검증</a> — 제시한 열린 경로가 연결된 두 삼각형의 모든 간선을 쓰는지 점검한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">평면성 필요조건</a> — K₄와 K₅의 간선 수를 구해 3V−6과 비교한다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">홀수와 짝수 순환 색칠</a> — 삼각형과 사각형을 두 색으로 칠할 수 있는지 그려 본다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">간선 한 번씩 사용 검증</a> — 제시된 경로가 지나는 간선을 하나씩 지워 빠지거나 겹친 것이 없는지 본다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]에서 “통과”가 “평면이다”를 뜻하지 않는다는 점을 K₃,₃의 두 줄로 확인한다. [4]는 K₅에서 막힐 때까지 걷고 남은 간선으로 만든 회로를 끼워 넣는 과정을 보여 준다. 떨어진 두 삼각형에는 회로가 없음을 모든 걸음을 시도해 확인한다. [5]는 “삼각형이 없으면 2색칠할 수 있다”라는 거짓 주장의 반례를 간선이 적은 그래프부터 찾는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>COLORS</code> 를 3으로 바꿔 길이 3, 4, 5, 6인 순환의 색칠 수를 기록한다. 길이 5의 값을 이론 교안 확인 문제 3의 계산과 맞춘다.</li>
+<li><code>CIRCUIT</code> 을 두 정점 0, 1과 네 정점 2, 3, 4, 5를 모두 이은 그래프 <code>[(a, b) for a in (0, 1) for b in (2, 3, 4, 5)]</code> 로 바꾸고, 다음에 <code>list(combinations(range(4), 2))</code> 로 바꾼다. 걸은 순서와 남은 간선 수를 기록하고, 회로가 없는 쪽에서 어디서 막혔는지 쓴다.</li>
+<li><code>CLAIM_N</code> 을 4로, 다음에 6으로 바꾼다. 확인한 그래프 수와 결과를 기록하고, 4에서 반례가 없다는 사실을 어떻게 말해야 옳은지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: K₃,₃은 간선 9개가 상한 12 이하라 부등식을 통과하지만 평면이 아니다. 따라서 이 코드는 “평면이 아니다”만 확정할 수 있고 “평면이다”는 말할 수 없다.</li>
+<li>실험 2 입력 바꾸기: 길이 5는 0가지, 길이 6은 <code>010101</code> 과 <code>101010</code> 의 2가지다. 색은 한 걸음마다 바뀌므로 출발점으로 돌아왔을 때 같은 색이 되려면 걸음 수가 짝수여야 한다.</li>
+<li>실험 3 입력 바꾸기: 마지막 두 정점을 바꿔 <code>4, 3, 5</code> 로 끝내면 3–4를 두 번 지나고 4–5를 빠뜨려 <code>assert</code> 가 멈춘다. 간선 수는 7개로 같으므로 개수만 세면 이 오류를 놓친다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>6, 18, 30, 66가지다. 길이 5의 30은 3×2⁴−18=48−18과 같다. 색칠 수 공식을 검사하는 <code>assert</code> 도 통과한다.</li>
+<li>첫 그래프는 <code>0 2 1 3 0 4 1 5 0</code> 을 한 번에 걸어 간선 8개를 모두 쓴다. K₄는 <code>0 1 2 0 3 1</code> 에서 막히고 2–3이 남는다. 출발점 0이 아닌 1에서 더 나갈 간선이 없어 회로를 만들지 못하고 <code>assert</code> 가 멈춘다. K₄는 모든 차수가 3으로 홀수다.</li>
+<li>4이면 그래프 64개를 모두 보고도 반례가 없어 <code>assert</code> 가 멈춘다. “정점 4개까지는 주장이 성립한다”만 말할 수 있다. 6이면 2163번째에 같은 길이 5 순환을 찾고, 떨어진 정점 하나를 자유롭게 칠할 수 있어 3색칠은 30×3=90가지다.</li>
+</ol>
+<p>이 모형은 평면성을 판정하지 않고 필요조건만 검사하며, 색칠과 회로의 존재를 전수 검사로 확인하므로 작은 그래프에만 쓸 수 있다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 색칠 수·걸은 순서·확인한 그래프 수를 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="가중 경로·완화와 최단 거리">← 14주차</a><a href="../week16/session2_lab.html" title="이분 그래프·Hall 조건·증가 경로">16주차 →</a></nav></div>
   <footer class="site-foot">

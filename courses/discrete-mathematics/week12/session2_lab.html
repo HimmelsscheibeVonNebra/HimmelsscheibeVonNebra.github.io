@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="그래프 모델링·연결성·너비 우선 탐색">← 11주차</a><a href="../week13/session2_lab.html" title="트리·절단과 최소 신장 트리">13주차 →</a></nav>
     </div>
     <h1>유향 그래프·DFS와 위상 순서</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week12.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week12.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week12</span></h2>
-        <p>%% 1단계 · 순서가 유일한가</p>
+        <p>12주차 종합 실습 · 위상 순서를 세 방법으로 구하고 순환을 증명서로 검사한다</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,35 +163,109 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">20줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 순서가 유일한가</span>
-<span class="ln">from itertools import permutations</span>
-<span class="ln">edges = [("A","B"),("A","C"),("B","D"),("C","D")]</span>
-<span class="ln">orders = [order for order in permutations("ABCD")</span>
-<span class="ln">          if all(order.index(u)&lt;order.index(v) for u,v in edges)]</span>
-<span class="ln">print(orders)</span>
-<span class="ln"> </span>
-<span class="ln"># %% 2단계 · 진입차수 제거</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 종합 실습 · 위상 순서를 세 방법으로 구하고 순환을 증명서로 검사한다</span>
+<span class="ln">import random</span>
 <span class="ln">from graphlib import TopologicalSorter</span>
-<span class="ln">predecessors = {"A":set(),"B":{"A"},"C":{"A"},"D":{"B","C"}}</span>
-<span class="ln">order = list(TopologicalSorter(predecessors).static_order())</span>
-<span class="ln">assert all(order.index(u)&lt;order.index(v) for v, parents in predecessors.items() for u in parents)</span>
-<span class="ln">print(order)</span>
+<span class="ln">from itertools import combinations, permutations</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 순환을 증명서로 검증</span>
-<span class="ln">edges = {("A","B"),("A","C"),("B","D"),("C","D"),("D","A")}</span>
-<span class="ln">for route in ("ABDA","ABCA","ABD"):</span>
-<span class="ln">    closed = route[0] == route[-1]</span>
-<span class="ln">    valid = closed and all(e in edges for e in zip(route,route[1:]))</span>
-<span class="ln">    print(route, valid)</span></code></pre>
+<span class="ln">EDGES = [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")]        # 실험 1, 2 · 판서 예제</span>
+<span class="ln">BACK_EDGE = ("D", "A")                                          # 실험 3 · 이 간선을 더하면 순환이 생긴다</span>
+<span class="ln">ROUTES = ("ABDA", "ABCA", "ABD")                                # 실험 3 · 순환 후보</span>
+<span class="ln">SEED, SAMPLES = 12, 150</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def all_orders(vertices, edges):                                # 독립 검산: 모든 간선이 앞에서 뒤로 향하는 순열</span>
+<span class="ln">    return ["".join(p) for p in permutations(vertices) if all(p.index(u) &lt; p.index(v) for u, v in edges)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def kahn(vertices, edges, trace=False):                         # 진입차수 0인 정점을 하나씩 제거</span>
+<span class="ln">    order, indegree = [], {v: sum(e[1] == v for e in edges) for v in vertices}</span>
+<span class="ln">    while ready := [v for v in vertices if v not in order and indegree[v] == 0]:</span>
+<span class="ln">        u = ready[0]</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  진입차수 {indegree}  후보 {ready} → {u} 제거")</span>
+<span class="ln">        order.append(u)</span>
+<span class="ln">        for a, b in edges:</span>
+<span class="ln">            indegree[b] -= a == u                               # u에서 나가는 간선을 지운다</span>
+<span class="ln">    return "".join(order)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dfs(vertices, edges):                                       # 방문 순서, 완료의 역순, 순환 여부</span>
+<span class="ln">    state, visited, finished, cyclic = {}, [], [], False</span>
+<span class="ln"> </span>
+<span class="ln">    def visit(u):</span>
+<span class="ln">        nonlocal cyclic</span>
+<span class="ln">        state[u] = "탐색 중"</span>
+<span class="ln">        visited.append(u)</span>
+<span class="ln">        for v in (b for a, b in edges if a == u):</span>
+<span class="ln">            if v not in state:</span>
+<span class="ln">                visit(v)</span>
+<span class="ln">            elif state[v] == "탐색 중":</span>
+<span class="ln">                cyclic = True</span>
+<span class="ln">        state[u] = "완료"</span>
+<span class="ln">        finished.append(u)</span>
+<span class="ln"> </span>
+<span class="ln">    for v in vertices:</span>
+<span class="ln">        if v not in state:</span>
+<span class="ln">            visit(v)</span>
+<span class="ln">    return "".join(visited), "".join(finished[::-1]), cyclic</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">V = "".join(sorted({v for e in EDGES for v in e}))</span>
+<span class="ln">orders, CYCLIC = all_orders(V, EDGES), EDGES + [BACK_EDGE]</span>
+<span class="ln">print(f"[1] 순열 전부에서 고른 위상 순서 {len(orders)}개: {orders}")</span>
+<span class="ln">print("[2] 진입차수가 0인 정점부터 제거")</span>
+<span class="ln">order, (visited, topo, cyclic) = kahn(V, EDGES, trace=True), dfs(V, EDGES)</span>
+<span class="ln">print(f"  제거 순서 {order} / DFS 방문 {visited}, 완료의 역순 {topo}, 순환 {cyclic}")</span>
+<span class="ln">assert {order, topo} &lt;= set(orders), f"순환이 있으면 순서가 없다: 제거된 정점 '{order}'"</span>
+<span class="ln">library = TopologicalSorter({v: [a for a, b in EDGES if b == v] for v in V})</span>
+<span class="ln">print("  graphlib이 준 순서도 모든 제약을 만족:", "".join(library.static_order()) in orders)</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[3] {BACK_EDGE[0]}→{BACK_EDGE[1]} 추가 후 순환 증명서 검사")</span>
+<span class="ln">for r in ROUTES:</span>
+<span class="ln">    closed, missing = r[0] == r[-1], [a + b for a, b in zip(r, r[1:]) if (a, b) not in CYCLIC]</span>
+<span class="ln">    print(f"  {r:5} 닫힘 {closed!s:5} 없는 간선 {missing} → {closed and not missing}")</span>
+<span class="ln">print("  진입차수 제거가 처리한 정점:", kahn(V, CYCLIC) or "없음", "/ DFS 순환", dfs(V, CYCLIC)[2])</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] 정점 3개인 유향 그래프 전부와 정점 4개인 무작위 그래프에서 비교")</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">graphs = [("ABC", c) for k in range(7) for c in combinations(list(permutations("ABC", 2)), k)]</span>
+<span class="ln">graphs += [("ABCD", [a for a in permutations("ABCD", 2) if rng.random() &lt; 0.3]) for _ in range(SAMPLES)]</span>
+<span class="ln">acyclic, wrong = 0, []</span>
+<span class="ln">for vertices, g in graphs:</span>
+<span class="ln">    truth, (seen, topo, cyclic) = all_orders(vertices, g), dfs(vertices, g)</span>
+<span class="ln">    assert cyclic == (not truth), f"DFS의 순환 판정이 틀렸다: {[a + b for a, b in g]}"</span>
+<span class="ln">    assert (kahn(vertices, g) in truth) == bool(truth) and (not truth or topo in truth)</span>
+<span class="ln">    acyclic += bool(truth)</span>
+<span class="ln">    wrong += [([a + "→" + b for a, b in g], seen, topo)] if truth and seen not in truth else []</span>
+<span class="ln">print(f"  {len(graphs)}개 중 순환 없음 {acyclic}개, 두 알고리즘과 순열 검사가 모두 일치")</span>
+<span class="ln">print(f"[5] 거짓 주장 'DFS 방문 순서가 위상 순서다'의 반례 {len(wrong)}개")</span>
+<span class="ln">for g, seen, topo in (wrong[0], next(c for c in wrong if len(c[0]) == 3 and c[1][0] == c[2][0])):</span>
+<span class="ln">    print(f"  {g}  방문 순서 {seen} 위반 {[e for e in g if seen.index(e[0]) &gt; seen.index(e[2])]}, 완료의 역순 {topo}는 옳다")</span>
+<span class="ln">print(f"PASS 위상 순서와 순환 판정을 그래프 {len(graphs)}개에서 순열 전수 검사로 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">[('A', 'B', 'C', 'D'), ('A', 'C', 'B', 'D')]
-['A', 'B', 'C', 'D']
-ABDA True
-ABCA False
-ABD False</pre>
+        <pre class="output">[1] 순열 전부에서 고른 위상 순서 2개: ['ABCD', 'ACBD']
+[2] 진입차수가 0인 정점부터 제거
+  진입차수 {'A': 0, 'B': 1, 'C': 1, 'D': 2}  후보 ['A'] → A 제거
+  진입차수 {'A': 0, 'B': 0, 'C': 0, 'D': 2}  후보 ['B', 'C'] → B 제거
+  진입차수 {'A': 0, 'B': 0, 'C': 0, 'D': 1}  후보 ['C'] → C 제거
+  진입차수 {'A': 0, 'B': 0, 'C': 0, 'D': 0}  후보 ['D'] → D 제거
+  제거 순서 ABCD / DFS 방문 ABDC, 완료의 역순 ACBD, 순환 False
+  graphlib이 준 순서도 모든 제약을 만족: True
+[3] D→A 추가 후 순환 증명서 검사
+  ABDA  닫힘 True  없는 간선 [] → True
+  ABCA  닫힘 True  없는 간선 ['BC', 'CA'] → False
+  ABD   닫힘 False 없는 간선 [] → False
+  진입차수 제거가 처리한 정점: 없음 / DFS 순환 True
+[4] 정점 3개인 유향 그래프 전부와 정점 4개인 무작위 그래프에서 비교
+  214개 중 순환 없음 97개, 두 알고리즘과 순열 검사가 모두 일치
+[5] 거짓 주장 'DFS 방문 순서가 위상 순서다'의 반례 68개
+  ['B→A']  방문 순서 ABC 위반 ['B→A'], 완료의 역순 CBA는 옳다
+  ['A→B', 'A→C', 'C→B']  방문 순서 ABC 위반 ['C→B'], 완료의 역순 ACB는 옳다
+PASS 위상 순서와 순환 판정을 그래프 214개에서 순열 전수 검사로 확인했다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -241,7 +315,7 @@ ABD False</pre>
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -250,22 +324,39 @@ ABD False</pre>
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">순서가 유일한가</a> — 작은 DAG의 가능한 순서를 둘 이상 찾아본다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">진입차수 제거</a> — 초기에 제거할 수 있는 정점과 다음 후보를 구해본다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">순환을 증명서로 검증</a> — A→B→D→A의 모든 간선이 실제 그래프에 있는지 검사한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">순서가 유일한가</a> — A→B, A→C, B→D, C→D의 가능한 순서를 둘 이상 적는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">진입차수 제거</a> — 각 정점의 진입차수를 적고, 처음 제거할 수 있는 정점과 다음 후보를 구한다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">순환을 증명서로 검증</a> — A→B→D→A의 모든 간선이 실제 그래프에 있는지 하나씩 표시한다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[2]의 진입차수 줄을 손으로 만든 표와 맞추고, B를 제거하기 직전에 후보가 B와 C 둘인 것이 [1]의 순서 두 개와 어떻게 이어지는지 본다. [4]는 진입차수 제거와 DFS를 그래프 214개에서 순열 전수 검사와 비교하고, [5]는 “DFS 방문 순서가 위상 순서다”라는 거짓 주장의 반례를 보인다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>EDGES</code> 를 <code>[("A", "C"), ("B", "C"), ("C", "D"), ("C", "E")]</code> 로 바꾼다. 위상 순서의 수를 예측한 뒤 [1]의 목록, [2]의 후보가 둘인 단계, DFS의 방문 순서와 완료의 역순을 기록한다.</li>
+<li><code>dfs</code> 의 <code>elif state[v] == "탐색 중":</code> 을 <code>else:</code> 로 바꾼다. [2]의 순환 판정이 어떻게 되는지, [4]의 <code>assert</code> 가 어떤 그래프에서 멈추는지 기록한다.</li>
+<li><code>EDGES</code> 끝에 <code>("D", "B")</code> 를 더한다. 진입차수 제거가 어디까지 진행되는지, 멈춘 순간 남은 정점의 진입차수가 얼마인지 적고 왜 더 나아갈 수 없는지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: B→C를 더하면 A, B, C, D 하나만 남는다. 이웃한 두 정점 사이에 모두 간선이 있어 맞바꿀 곳이 없다.</li>
+<li>실험 2 입력 바꾸기: D의 선행 조건에서 B를 빼도, A를 더해도 이 환경의 <code>graphlib</code> 은 A, B, C, D를 돌려주고 모든 제약을 만족한다. A를 더하는 것은 A→B→D로 이미 정해진 순서라 가능한 순서를 줄이지 않는다. B를 빼면 A 다음에 C, D, B로 가는 것처럼 새 순서가 허용된다.</li>
+<li>실험 3 입력 바꾸기: <code>ACDA</code> 와 <code>BDAB</code> 는 True다. 뒤의 것은 <code>ABDA</code> 와 같은 순환을 B부터 적은 것이다. <code>ABD</code> 는 닫히지 않아서, <code>ABCA</code> 는 B→C와 C→A가 없어서, <code>ACBA</code> 는 C→B와 B→A가 없어서 False다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>순서는 <code>ABCDE</code>, <code>ABCED</code>, <code>BACDE</code>, <code>BACED</code> 의 4개다. 후보가 둘인 단계는 처음(A, B)과 C를 제거한 뒤(D, E)이며 2×2=4와 맞는다. DFS 방문은 <code>ACDEB</code>, 완료의 역순은 <code>BACED</code> 다.</li>
+<li>순환이 없는 [2]의 그래프에서도 순환이 True로 나온다. C에서 이미 완료된 D를 다시 만난 것을 순환으로 센 탓이다. [4]는 간선이 B→A 하나뿐인 그래프에서 멈춘다. B를 시작할 때 A는 벌써 완료되어 있다.</li>
+<li>A와 C를 제거한 뒤 멈춘다. 남은 B와 D의 진입차수는 1씩이고, B는 D를, D는 B를 기다린다. 위상 순서가 0개이므로 <code>assert</code> 가 “제거된 정점 'AC'”로 멈춘다.</li>
+</ol>
+<p>이 모형은 정점마다 간선 목록 전체를 다시 훑는다. 실제 빌드 도구나 패키지 관리자는 인접 리스트를 두어 간선을 한 번씩만 보고, 후보가 여럿이면 동시에 실행하기도 한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 순서 목록·멈춘 그래프·남은 진입차수를 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="그래프 모델링·연결성·너비 우선 탐색">← 11주차</a><a href="../week13/session2_lab.html" title="트리·절단과 최소 신장 트리">13주차 →</a></nav></div>
   <footer class="site-foot">

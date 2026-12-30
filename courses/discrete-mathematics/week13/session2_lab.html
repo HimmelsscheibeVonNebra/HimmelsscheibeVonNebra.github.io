@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="유향 그래프·DFS와 위상 순서">← 12주차</a><a href="../week14/session2_lab.html" title="가중 경로·완화와 최단 거리">14주차 →</a></nav>
     </div>
     <h1>트리·절단과 최소 신장 트리</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week13.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week13.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week13</span></h2>
-        <p>%% 1단계 · 간선 제거의 효과</p>
+        <p>13주차 종합 실습 · 트리 판정, 절단의 최소 간선, Kruskal과 전수 검사</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,35 +163,116 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">18줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 간선 제거의 효과</span>
-<span class="ln">edges = {("A","B"),("B","C"),("A","C")}</span>
-<span class="ln">for removed in (set(), {("A","C")}, {("A","C"),("B","C")}):</span>
-<span class="ln">    current = edges-removed</span>
-<span class="ln">    print(sorted(current), "간선 수", len(current))</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 종합 실습 · 트리 판정, 절단의 최소 간선, Kruskal과 전수 검사</span>
+<span class="ln">from itertools import combinations, permutations, product</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 절단을 건너는 간선</span>
-<span class="ln">edges = [(1,"A","B"),(2,"B","C"),(4,"A","C")]</span>
-<span class="ln">left = {"A"}</span>
-<span class="ln">crossing = sorted(e for e in edges if (e[1] in left) != (e[2] in left))</span>
-<span class="ln">print("후보", crossing, "최소", crossing[0])</span>
+<span class="ln">TRIANGLE = [(1, "A", "B"), (2, "B", "C"), (4, "A", "C")]        # 실험 1~3 · 판서 예제</span>
+<span class="ln">LEFT = {"A"}                                                    # 실험 2 · 절단의 왼쪽</span>
+<span class="ln">NETWORK = [(1, "A", "C"), (2, "D", "E"), (3, "A", "B"), (4, "B", "C"), (5, "C", "D"), (6, "B", "D"), (7, "B", "E")]</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 작은 그래프에서 최적성 확인</span>
-<span class="ln">from itertools import combinations</span>
-<span class="ln">edges = [(1,"A","B"),(2,"B","C"),(4,"A","C")]</span>
-<span class="ln">for selected in combinations(edges,2):</span>
-<span class="ln">    assert len({v for _,u,w in selected for v in (u,w)}) == 3</span>
-<span class="ln">    print(selected, "비용", sum(weight for weight,_,_ in selected))</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">def cost(edges):</span>
+<span class="ln">    return sum(e[0] for e in edges)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def components(vertices, edges):                                # 정점 집합들을 합쳐 연결 성분을 만든다</span>
+<span class="ln">    groups = [{v} for v in vertices]</span>
+<span class="ln">    for _, u, v in edges:</span>
+<span class="ln">        a, b = (next(g for g in groups if x in g) for x in (u, v))</span>
+<span class="ln">        if a is not b:</span>
+<span class="ln">            groups.remove(b)</span>
+<span class="ln">            a |= b</span>
+<span class="ln">    return groups</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def is_tree(vertices, edges):                                   # 연결 + 간선 n-1개</span>
+<span class="ln">    return len(components(vertices, edges)) == 1 and len(edges) == len(vertices) - 1</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def kruskal(vertices, edges, trace=False):</span>
+<span class="ln">    chosen = []</span>
+<span class="ln">    for w, u, v in sorted(edges):</span>
+<span class="ln">        side = next(g for g in components(vertices, chosen) if u in g)</span>
+<span class="ln">        accept = v not in side                                  # 서로 다른 성분을 이을 때만 받는다</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            why = "절단의 최소 교차 간선" if accept else "두 끝이 같은 성분이라 순환"</span>
+<span class="ln">            print(f"  {u}{v}={w} {'받음' if accept else '버림'}  {u}의 성분 {{{','.join(sorted(side))}}}: {why}")</span>
+<span class="ln">        if accept:</span>
+<span class="ln">            chosen.append((w, u, v))</span>
+<span class="ln">    return chosen</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def names(edges):</span>
+<span class="ln">    return " ".join(f"{u}{v}={w}" for w, u, v in edges)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def brute(vertices, edges):                                     # 간선 n-1개를 고르는 모든 방법 중 트리의 최소 비용</span>
+<span class="ln">    return min(cost(t) for t in combinations(edges, len(vertices) - 1) if is_tree(vertices, t))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 간선을 빼면")</span>
+<span class="ln">for removed in ((), ("AC",), ("AC", "BC")):</span>
+<span class="ln">    now = [e for e in TRIANGLE if e[1] + e[2] not in removed]</span>
+<span class="ln">    print(f"  {names(now)}: 간선 {len(now)}, 성분 {len(components('ABC', now))}, 트리 {is_tree('ABC', now)}")</span>
+<span class="ln">print("[2] 절단을 건너는 간선")</span>
+<span class="ln">for left in (LEFT, {"B"}, {"C"}):</span>
+<span class="ln">    crossing = sorted(e for e in TRIANGLE if (e[1] in left) != (e[2] in left))</span>
+<span class="ln">    print(f"  {{{','.join(sorted(left))}}} | {{{','.join(sorted(set('ABC') - left))}}}: 후보 {names(crossing)} / 최소 {names(crossing[:1])}")</span>
+<span class="ln">print("[3] 삼각형의 신장 트리 전부")</span>
+<span class="ln">for selected in combinations(TRIANGLE, 2):</span>
+<span class="ln">    print(f"  {names(selected)}  비용 {cost(selected)}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[4] Kruskal 추적 (정점 5개)")</span>
+<span class="ln">tree = kruskal("ABCDE", NETWORK, trace=True)</span>
+<span class="ln">spanning = sum(is_tree("ABCDE", t) for t in combinations(NETWORK, 4))</span>
+<span class="ln">print(f"  선택 {names(tree)}, 비용 {cost(tree)} / 신장 트리 {spanning}개의 최소 비용 {brute('ABCDE', NETWORK)}")</span>
+<span class="ln">assert is_tree("ABCDE", tree) and cost(tree) == brute("ABCDE", NETWORK), "Kruskal의 결과가 최소 신장 트리가 아니다"</span>
+<span class="ln">assert cost(kruskal("ABC", TRIANGLE)) == brute("ABC", TRIANGLE)</span>
+<span class="ln">pairs = list(combinations("ABCD", 2))</span>
+<span class="ln">trees = [t for t in combinations(range(6), 3) if is_tree("ABCD", [(0, *pairs[i]) for i in t])]</span>
+<span class="ln">for weights in product((1, 2), repeat=6):</span>
+<span class="ln">    picked = kruskal("ABCD", [(w, *p) for w, p in zip(weights, pairs)])</span>
+<span class="ln">    assert cost(picked) == min(sum(weights[i] for i in t) for t in trees)</span>
+<span class="ln">print(f"  정점 4개 완전 그래프: 비용 1, 2의 배정 64가지 모두 신장 트리 {len(trees)}개의 최솟값과 일치")</span>
+<span class="ln"> </span>
+<span class="ln">print("[5] 거짓 주장 '가장 가벼운 n-1개를 고르면 최소 신장 트리다'의 반례 찾기")</span>
+<span class="ln">ranked = (sorted((w, *p) for w, p in zip(ws, pairs)) for ws in permutations(range(1, 7)))</span>
+<span class="ln">tried, edges = next((i, e) for i, e in enumerate(ranked, 1) if not is_tree("ABCD", e[:3]))</span>
+<span class="ln">right = kruskal("ABCD", edges)</span>
+<span class="ln">print(f"  {tried}번째 배정: 가벼운 3개 {names(edges[:3])}만으로는 성분 {len(components('ABCD', edges[:3]))}개, 비용 {cost(edges[:3])}")</span>
+<span class="ln">print(f"  최소 신장 트리 {names(right)}, 비용 {cost(right)}")</span>
+<span class="ln">assert not is_tree("ABCD", edges[:3]) and cost(right) &gt; cost(edges[:3])</span>
+<span class="ln">print("PASS Kruskal은 전수 검사와 같은 비용을 내고, 가벼운 순서만으로는 트리가 되지 않는다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">[('A', 'B'), ('A', 'C'), ('B', 'C')] 간선 수 3
-[('A', 'B'), ('B', 'C')] 간선 수 2
-[('A', 'B')] 간선 수 1
-후보 [(1, 'A', 'B'), (4, 'A', 'C')] 최소 (1, 'A', 'B')
-((1, 'A', 'B'), (2, 'B', 'C')) 비용 3
-((1, 'A', 'B'), (4, 'A', 'C')) 비용 5
-((2, 'B', 'C'), (4, 'A', 'C')) 비용 6</pre>
+        <pre class="output">[1] 간선을 빼면
+  AB=1 BC=2 AC=4: 간선 3, 성분 1, 트리 False
+  AB=1 BC=2: 간선 2, 성분 1, 트리 True
+  AB=1: 간선 1, 성분 2, 트리 False
+[2] 절단을 건너는 간선
+  {A} | {B,C}: 후보 AB=1 AC=4 / 최소 AB=1
+  {B} | {A,C}: 후보 AB=1 BC=2 / 최소 AB=1
+  {C} | {A,B}: 후보 BC=2 AC=4 / 최소 BC=2
+[3] 삼각형의 신장 트리 전부
+  AB=1 BC=2  비용 3
+  AB=1 AC=4  비용 5
+  BC=2 AC=4  비용 6
+[4] Kruskal 추적 (정점 5개)
+  AC=1 받음  A의 성분 {A}: 절단의 최소 교차 간선
+  DE=2 받음  D의 성분 {D}: 절단의 최소 교차 간선
+  AB=3 받음  A의 성분 {A,C}: 절단의 최소 교차 간선
+  BC=4 버림  B의 성분 {A,B,C}: 두 끝이 같은 성분이라 순환
+  CD=5 받음  C의 성분 {A,B,C}: 절단의 최소 교차 간선
+  BD=6 버림  B의 성분 {A,B,C,D,E}: 두 끝이 같은 성분이라 순환
+  BE=7 버림  B의 성분 {A,B,C,D,E}: 두 끝이 같은 성분이라 순환
+  선택 AC=1 DE=2 AB=3 CD=5, 비용 11 / 신장 트리 21개의 최소 비용 11
+  정점 4개 완전 그래프: 비용 1, 2의 배정 64가지 모두 신장 트리 16개의 최솟값과 일치
+[5] 거짓 주장 '가장 가벼운 n-1개를 고르면 최소 신장 트리다'의 반례 찾기
+  7번째 배정: 가벼운 3개 AB=1 AC=2 BC=3만으로는 성분 2개, 비용 6
+  최소 신장 트리 AB=1 AC=2 AD=4, 비용 7
+PASS Kruskal은 전수 검사와 같은 비용을 내고, 가벼운 순서만으로는 트리가 되지 않는다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -241,7 +322,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -250,22 +331,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">간선 제거의 효과</a> — 삼각형에서 간선을 하나 뺀 결과와 트리에서 간선을 하나 더 뺀 결과를 비교한다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">절단을 건너는 간선</a> — 절단의 양쪽에 속한 정점 목록을 쓰고 교차 간선만 골라낸다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">작은 그래프에서 최적성 확인</a> — 삼각형에서 간선을 두 개씩 골라 각각의 비용을 검사한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">간선 제거의 효과</a> — 삼각형에서 간선을 하나 뺀 결과와 거기서 하나 더 뺀 결과의 연결 여부를 적는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">절단을 건너는 간선</a> — 절단 <code>{A} | {B, C}</code> 의 양쪽 정점을 쓰고 교차 간선만 골라낸다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">작은 그래프에서 최적성 확인</a> — 삼각형에서 간선을 두 개씩 골라 각각의 비용을 구한다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]에서 트리가 True인 줄이 하나뿐인지, [3]의 최소 비용이 판서 예제의 3인지 확인한다. [4]는 이론 교안 확인 문제 2의 그래프에서 Kruskal이 간선을 받고 버린 이유를 적는다. 먼저 손으로 풀어 본 뒤 맞춘다. [5]는 “가장 가벼운 n−1개를 고르면 최소 신장 트리다”라는 거짓 주장의 반례를 찾는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>NETWORK</code> 의 <code>(5, "C", "D")</code> 를 <code>(-5, "C", "D")</code> 로 바꾼다. 간선을 받는 순서, 선택한 간선, 비용을 기록하고 음수 가중치에서도 전수 검사와 일치하는지 확인한다.</li>
+<li><code>kruskal</code> 의 <code>sorted(edges)</code> 를 <code>sorted(edges, reverse=True)</code> 로 바꾼다. 선택한 간선과 비용을 기록한다. 그때 “절단의 최소 교차 간선”이라는 출력이 왜 거짓이 되는지 쓴다.</li>
+<li><code>accept = v not in side</code> 를 <code>accept = len(chosen) &lt; len(vertices) - 1</code> 로 바꾼다. [4]의 비용이 최솟값보다 작게 나오는지 보고, 그런데도 답이 아닌 이유를 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: 삼각형에 고립 정점 D를 더하면 정점 4개에 간선 3개다. 간선 수는 n−1과 같지만 순환이 있고 D가 떨어져 있어 트리가 아니다.</li>
+<li>실험 2 입력 바꾸기: <code>left = {"C"}</code> 로 바꾸고 A–C의 비용을 2로 낮추면 후보 AC=2와 BC=2가 동률이다. 둘 다 안전하며, 어느 쪽을 골라 AB와 합쳐도 비용이 3이다. 코드는 정렬에서 앞선 AC 하나만 보여 준다.</li>
+<li>실험 3 입력 바꾸기: 정점 D와 간선 CD=10을 더하고 세 개씩 고르면 후보는 4개다. 가장 싼 AB, BC, AC는 비용이 7이지만 삼각형이라 D에 닿지 않는다. 세 정점을 확인하던 <code>assert</code> 의 3을 4로 고치면 이 후보에서 멈춘다. 신장 트리 중 최소는 AB, BC, CD의 13이다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>CD=−5, AC=1, DE=2, AB=3을 차례로 받고 비용은 1이다. 신장 트리 21개의 최소 비용과 같다. 선택한 간선은 원래와 같고 받는 순서만 바뀐다. 증명은 크기 비교만 쓰므로 부호는 상관없다.</li>
+<li>BE=7, BD=6, CD=5, AB=3을 골라 비용이 21이고, <code>assert</code> 가 멈춘다. 무거운 간선부터 보면 받은 간선은 절단에서 가장 무거운 교차 간선이므로 이 결과는 최대 신장 트리다. 출력 문구는 가벼운 순서로 본다는 전제에서만 참이다.</li>
+<li>AC=1, DE=2, AB=3, BC=4를 받아 비용이 10이다. 최솟값 11보다 작지만 A, B, C가 순환을 이루고 {A, B, C}와 {D, E}가 끊겨 있어 신장 트리가 아니다. <code>assert</code> 가 멈춘다. 비용만 비교하면 틀린 답이 더 좋아 보이므로, 트리인지부터 검사해야 한다.</li>
+</ol>
+<p>이 모형은 간선마다 연결 성분을 처음부터 다시 만든다. 실제 구현은 3주차의 서로소 집합으로 같은 질문에 훨씬 빠르게 답한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제에서 선택된 간선·비용·트리 여부의 표를 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="유향 그래프·DFS와 위상 순서">← 12주차</a><a href="../week14/session2_lab.html" title="가중 경로·완화와 최단 거리">14주차 →</a></nav></div>
   <footer class="site-foot">

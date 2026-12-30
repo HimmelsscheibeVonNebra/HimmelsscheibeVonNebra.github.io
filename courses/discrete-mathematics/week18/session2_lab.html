@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">← 17주차</a><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">19주차 →</a></nav>
     </div>
     <h1>생성함수와 합성곱</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week18.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week18.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week18</span></h2>
-        <p>%% 1단계 · 항의 쌍으로 계수 구하기</p>
+        <p>18주차 종합 실습 · 다항식 곱의 계수, 값으로 검산하기, 역수 급수로 세기</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,33 +163,115 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">20줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 항의 쌍으로 계수 구하기</span>
-<span class="ln">left,right=[1,1,1],[1,1]</span>
-<span class="ln">degree=2</span>
-<span class="ln">pairs=[(i,j) for i in range(len(left)) for j in range(len(right)) if i+j==degree]</span>
-<span class="ln">print(pairs, "계수", sum(left[i]*right[j] for i,j in pairs))</span>
-<span class="ln"> </span>
-<span class="ln"># %% 2단계 · 합성곱 전체 구현</span>
-<span class="ln">a,b=[1,1,1],[1,0,1]</span>
-<span class="ln">result=[0]*(len(a)+len(b)-1)</span>
-<span class="ln">for i,x in enumerate(a):</span>
-<span class="ln">    for j,y in enumerate(b):</span>
-<span class="ln">        result[i+j]+=x*y</span>
-<span class="ln">assert result==[1,1,2,1,1]</span>
-<span class="ln">print(result)</span>
-<span class="ln"> </span>
-<span class="ln"># %% 3단계 · 두 선택 집합 검산</span>
+        <summary>lab.py <span class="muted src-lines">75줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 18주차 종합 실습 · 다항식 곱의 계수, 값으로 검산하기, 역수 급수로 세기</span>
 <span class="ln">from collections import Counter</span>
 <span class="ln">from itertools import product</span>
-<span class="ln">counts=Counter(a+3*b for a,b in product(range(3),range(2)))</span>
-<span class="ln">print(dict(sorted(counts.items())))</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">LEFT, RIGHT = [1, 1, 1], [1, 1]                                 # 실험 1 · 판서 예제 (낮은 차수부터)</span>
+<span class="ln">A, B = [1, 1, 1], [1, 0, 1]                                     # 실험 2</span>
+<span class="ln">COINS = [(1, 2), (3, 1)]                                        # 실험 3 · (금액, 최대 개수)</span>
+<span class="ln">POINTS = (-2, -1, 0, 1, 2)                                      # 값으로 검산할 점</span>
+<span class="ln">PARTS, N = (1, 2), 8                                            # 1과 2를 늘어놓아 n을 만드는 방법</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def convolve(a, b, trace=False):</span>
+<span class="ln">    result = [0] * (len(a) + len(b) - 1)</span>
+<span class="ln">    for i, x in enumerate(a):</span>
+<span class="ln">        for j, y in enumerate(b):</span>
+<span class="ln">            result[i + j] += x * y</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  {x}·x^{i}까지 {result}")</span>
+<span class="ln">    return result</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def value(p, x):</span>
+<span class="ln">    return sum(c * x ** k for k, c in enumerate(p))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def inverse(a, n):                                              # A·B = 1 이 되도록 b_0, b_1, … 을 차례로 정한다</span>
+<span class="ln">    b = [1 // a[0]]</span>
+<span class="ln">    for k in range(1, n + 1):</span>
+<span class="ln">        b.append(-sum(a[i] * b[k - i] for i in range(1, min(k, len(a) - 1) + 1)) // a[0])</span>
+<span class="ln">    return b</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ordered_sums(n):                                            # 독립 검산: 순서를 구별해 직접 늘어놓는다</span>
+<span class="ln">    return [()] if n == 0 else [(p,) + rest for p in PARTS if p &lt;= n for rest in ordered_sums(n - p)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] {LEFT} × {RIGHT}: 차수의 합이 같은 쌍을 모은다")</span>
+<span class="ln">coefficients = []</span>
+<span class="ln">for degree in range(len(LEFT) + len(RIGHT)):</span>
+<span class="ln">    pairs = [(i, degree - i) for i in range(len(LEFT)) if 0 &lt;= degree - i &lt; len(RIGHT)]</span>
+<span class="ln">    coefficients.append(sum(LEFT[i] * RIGHT[j] for i, j in pairs))</span>
+<span class="ln">    print(f"  x^{degree}: 쌍 {pairs} → 계수 {coefficients[-1]}")</span>
+<span class="ln">assert coefficients[:-1] == convolve(LEFT, RIGHT) and coefficients[-1] == 0</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] {A} × {B}: 왼쪽 항을 하나씩 곱해 더한다")</span>
+<span class="ln">result = convolve(A, B, trace=True)</span>
+<span class="ln">va, vb = [value(A, x) for x in POINTS], [value(B, x) for x in POINTS]</span>
+<span class="ln">print(f"  점 {POINTS}의 값 {va} × {vb}\n  점별 곱 {[p * q for p, q in zip(va, vb)]} = 결과의 값 {[value(result, x) for x in POINTS]}")</span>
+<span class="ln">assert len(result) == len(A) + len(B) - 1 and [p * q for p, q in zip(va, vb)] == [value(result, x) for x in POINTS]</span>
+<span class="ln">for a, b in product(product(range(3), repeat=3), repeat=2):     # 100을 넣은 정수 곱의 자리를 읽어 검산</span>
+<span class="ln">    whole = value(a, 100) * value(b, 100)</span>
+<span class="ln">    assert convolve(a, b) == [whole // 100 ** k % 100 for k in range(5)]</span>
+<span class="ln">print("  계수가 0~2이고 길이가 3인 729쌍이 정수 곱의 자릿값과 일치")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 동전을 직접 골라 금액 세기")</span>
+<span class="ln">counts = Counter(sum(c * k for (c, _), k in zip(COINS, pick)) for pick in product(*(range(m + 1) for _, m in COINS)))</span>
+<span class="ln">print(" ", dict(sorted(counts.items())))</span>
+<span class="ln"> </span>
+<span class="ln">denominator = [1] + [-(k in PARTS) for k in range(1, max(PARTS) + 1)]</span>
+<span class="ln">series = inverse(denominator, N)</span>
+<span class="ln">print(f"[4] {denominator}의 역수 급수: 계수는 {PARTS}를 순서대로 늘어놓아 n을 만드는 방법의 수")</span>
+<span class="ln">for n in range(N + 1):</span>
+<span class="ln">    ways = ordered_sums(n)</span>
+<span class="ln">    print(f"  n={n} 계수 {series[n]:2d}  직접 열거 {len(ways):2d}개 {['+'.join(map(str, w)) for w in ways] if 0 &lt; n &lt; 5 else ''}")</span>
+<span class="ln">    assert len(ways) == series[n]</span>
+<span class="ln">assert convolve(denominator, series)[:N + 1] == [1] + [0] * N   # 역연산: 다시 곱하면 1</span>
+<span class="ln"> </span>
+<span class="ln">print("[5] 거짓 주장 '곱의 계수는 같은 차수끼리 곱하면 된다'의 반례 찾기")</span>
+<span class="ln">candidates = [(a, b) for a in product((0, 1), repeat=2) for b in product((0, 1), repeat=2)]</span>
+<span class="ln">bad = [(a, b) for a, b in candidates if convolve(a, b) != [x * y for x, y in zip(a, b)] + [0]]</span>
+<span class="ln">print(f"  계수가 0, 1이고 길이가 2인 16쌍 중 반례 {len(bad)}개")</span>
+<span class="ln">for a, b in (bad[0], bad[-1]):</span>
+<span class="ln">    print(f"  {list(a)}·{list(b)}: 주장 {[x * y for x, y in zip(a, b)] + [0]}, 실제 {convolve(a, b)}")</span>
+<span class="ln">assert ((1, 1), (1, 1)) in bad</span>
+<span class="ln">print("PASS 합성곱을 값과 정수 곱으로, 역수 급수를 직접 열거로 확인했다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">[(1, 1), (2, 0)] 계수 2
-[1, 1, 2, 1, 1]
-{0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}</pre>
+        <pre class="output">[1] [1, 1, 1] × [1, 1]: 차수의 합이 같은 쌍을 모은다
+  x^0: 쌍 [(0, 0)] → 계수 1
+  x^1: 쌍 [(0, 1), (1, 0)] → 계수 2
+  x^2: 쌍 [(1, 1), (2, 0)] → 계수 2
+  x^3: 쌍 [(2, 1)] → 계수 1
+  x^4: 쌍 [] → 계수 0
+[2] [1, 1, 1] × [1, 0, 1]: 왼쪽 항을 하나씩 곱해 더한다
+  1·x^0까지 [1, 0, 1, 0, 0]
+  1·x^1까지 [1, 1, 1, 1, 0]
+  1·x^2까지 [1, 1, 2, 1, 1]
+  점 (-2, -1, 0, 1, 2)의 값 [3, 1, 1, 3, 7] × [5, 2, 1, 2, 5]
+  점별 곱 [15, 2, 1, 6, 35] = 결과의 값 [15, 2, 1, 6, 35]
+  계수가 0~2이고 길이가 3인 729쌍이 정수 곱의 자릿값과 일치
+[3] 동전을 직접 골라 금액 세기
+  {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1}
+[4] [1, -1, -1]의 역수 급수: 계수는 (1, 2)를 순서대로 늘어놓아 n을 만드는 방법의 수
+  n=0 계수  1  직접 열거  1개 
+  n=1 계수  1  직접 열거  1개 ['1']
+  n=2 계수  2  직접 열거  2개 ['1+1', '2']
+  n=3 계수  3  직접 열거  3개 ['1+1+1', '1+2', '2+1']
+  n=4 계수  5  직접 열거  5개 ['1+1+1+1', '1+1+2', '1+2+1', '2+1+1', '2+2']
+  n=5 계수  8  직접 열거  8개 
+  n=6 계수 13  직접 열거 13개 
+  n=7 계수 21  직접 열거 21개 
+  n=8 계수 34  직접 열거 34개 
+[5] 거짓 주장 '곱의 계수는 같은 차수끼리 곱하면 된다'의 반례 찾기
+  계수가 0, 1이고 길이가 2인 16쌍 중 반례 8개
+  [0, 1]·[0, 1]: 주장 [0, 1, 0], 실제 [0, 0, 1]
+  [1, 1]·[1, 1]: 주장 [1, 1, 0], 실제 [1, 2, 1]
+PASS 합성곱을 값과 정수 곱으로, 역수 급수를 직접 열거로 확인했다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -237,7 +319,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -246,22 +328,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">항의 쌍으로 계수 구하기</a> — 두 인수의 차수 합이 2가 되는 쌍을 직접 적는다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">합성곱 전체 구현</a> — 결과 배열의 길이가 m+n−1인 이유를 최고차수로 설명한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">두 선택 집합 검산</a> — 1원과 3원의 선택에서 크기별 경우의 수를 직접 세어본다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">항의 쌍으로 계수 구하기</a> — (1+x+x²)(1+x)에서 차수의 합이 2가 되는 쌍을 적는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">합성곱 전체 구현</a> — (1+x+x²)(1+x²)의 결과가 몇 칸인지 최고차수로 설명하고 계수를 구한다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">두 선택 집합 검산</a> — 1원 최대 두 개와 3원 최대 한 개의 선택을 모두 적어 금액별로 센다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]의 x² 줄이 판서 예제의 두 쌍인지, [2]의 마지막 줄이 <code>[1, 1, 2, 1, 1]</code> 인지 확인한다. 이어지는 점별 곱은 이론 교안의 다섯 점 계산과 같다. [4]는 1−x−x²의 역수 급수 계수를 직접 열거한 개수와 비교하고, [5]는 “곱의 계수는 같은 차수끼리 곱하면 된다”라는 거짓 주장의 반례를 찾는다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>B</code> 를 <code>[1, 1, 1]</code> 로 바꿔 (1+x+x²)²을 계산한다. 왼쪽 항을 하나 더할 때마다의 배열과 다섯 점의 값을 기록한다.</li>
+<li><code>PARTS</code> 를 <code>(1, 3)</code> 으로 바꾼다. 분모의 계수와 n=0~8의 계수를 기록하고, n=3부터 계수가 어떤 점화식을 따르는지 쓴다.</li>
+<li>[4]의 <code>denominator = [1] + …</code> 에서 <code>[1]</code> 을 <code>[0]</code> 으로, 다음에 <code>[2]</code> 로 바꾼다. 각각 어떻게 실패하는지 기록하고, 두 실패의 원인이 어떻게 다른지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: 차수 3은 쌍 (2,1) 하나라 계수가 1이다. 차수 4는 최고차수 2+1=3을 넘어 쌍이 없고 계수가 0이다.</li>
+<li>실험 2 입력 바꾸기: <code>b</code> 를 상수 <code>[3]</code> 으로 바꾸면 결과는 <code>[3, 3, 3]</code> 으로 모든 계수가 3배가 되고 길이는 3+1−1=3이다. 원래 답을 적어 둔 <code>assert</code> 는 멈추므로 함께 고친다.</li>
+<li>실험 3 입력 바꾸기: 5원을 최대 한 개 더하면 금액 0~10이 모두 나오고, 5원만 2가지(5원 하나, 또는 3원과 1원 두 개), 나머지는 1가지다. 세 다항식을 곱한 계수 <code>1,1,1,1,1,2,1,1,1,1,1</code> 과 같고 합은 3×2×2=12다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li><code>[1,1,1,0,0]</code> → <code>[1,2,2,1,0]</code> → <code>[1,2,3,2,1]</code> 이다. 점의 값은 <code>3, 1, 1, 3, 7</code> 의 제곱인 <code>9, 1, 1, 9, 49</code> 다. x²의 계수 3은 쌍 (0,2), (1,1), (2,0)에서 나온다.</li>
+<li>분모는 <code>[1, -1, 0, -1]</code> 이고 계수는 1, 1, 1, 2, 3, 4, 6, 9, 13이다. n≥3에서 <code>b_n = b_(n-1) + b_(n-3)</code> 이며, 마지막에 1을 놓은 경우와 3을 놓은 경우를 더한 것이다.</li>
+<li><code>[0]</code> 이면 0으로 나누어 <code>ZeroDivisionError</code> 가 난다. 상수항이 0이면 곱의 상수항을 1로 만들 수 없어 역수 자체가 없다. <code>[2]</code> 이면 역수는 있지만 b₀=1/2이라 정수가 아니다. 정수 나눗셈이 0을 주므로 n=0에서 <code>assert</code> 가 멈춘다. 앞은 수학의 한계이고 뒤는 정수만 쓰는 이 코드의 한계다.</li>
+</ol>
+<p>이 모형은 계수를 이중 반복으로 곱하므로 길이가 n이면 n²번 곱한다. 긴 다항식을 다루는 실제 라이브러리는 FFT 같은 빠른 변환을 쓴다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 배열 변화·계수 표·두 실패의 원인을 제출한다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week17/session2_lab.html" title="정수론·유클리드 알고리즘과 모듈러 역원">← 17주차</a><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">19주차 →</a></nav></div>
   <footer class="site-foot">

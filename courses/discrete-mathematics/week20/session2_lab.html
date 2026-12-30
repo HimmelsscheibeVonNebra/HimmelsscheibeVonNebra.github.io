@@ -55,7 +55,7 @@
       <nav class="pager" aria-label="이전·다음 주차"><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">← 19주차</a></nav>
     </div>
     <h1>종합 프로젝트 · 정점 커버의 정확해와 근사</h1>
-    <div class="lead"><p><a href="session1_theory.html">이론 교안</a> · <a href="week20.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+    <div class="lead"><p>실습 2시간 · <a href="session1_theory.html">이론 교안</a> · <a href="week20.ipynb">전체 노트북 받기</a> · <a href="lab.py">Python 예제 받기</a></p><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
   </header>
   <main id="run-lab">
     <section class="machine">
@@ -83,12 +83,12 @@
       </nav>
       <section class="ex-panel" data-ex="lab">
         <h2>lab.py <span class="muted">~/week20</span></h2>
-        <p>%% 1단계 · 정확해 기준 만들기</p>
+        <p>20주차 종합 실습 · 정점 커버의 정확해, 두 끝을 넣는 근사, 탐욕 규칙의 반례</p>
         <h3>실행 순서</h3>
         <ol class="steps">
           <li>
             <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
-            <p>예제를 실행하고 출력을 예측과 비교한다.</p>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
@@ -163,48 +163,114 @@
     <h2>소스와 실행 결과</h2>
     <div class="ex-sources" data-ex="lab">
       <details class="source" open data-file="lab.py">
-        <summary>lab.py <span class="muted src-lines">33줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
-        <pre class="code"><code><span class="ln"># %% 1단계 · 정확해 기준 만들기</span>
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 20주차 종합 실습 · 정점 커버의 정확해, 두 끝을 넣는 근사, 탐욕 규칙의 반례</span>
+<span class="ln">from collections import Counter</span>
 <span class="ln">from itertools import combinations</span>
-<span class="ln">vertices=range(5)</span>
-<span class="ln">edges=[{0,leaf} for leaf in range(1,5)]</span>
-<span class="ln">answer=next(candidate for k in range(6) for candidate in combinations(vertices,k)</span>
-<span class="ln">            if all(edge.intersection(candidate) for edge in edges))</span>
-<span class="ln">print("정확해",answer)</span>
 <span class="ln"> </span>
-<span class="ln"># %% 2단계 · 근사해와 독립 간선 하한</span>
-<span class="ln">edges=[{0,1},{0,2},{0,3},{0,4}]</span>
-<span class="ln">cover=set()</span>
-<span class="ln">selected=[]</span>
-<span class="ln">for edge in edges:</span>
-<span class="ln">    if not edge &amp; cover:</span>
-<span class="ln">        selected.append(edge)</span>
-<span class="ln">        cover.update(edge)</span>
-<span class="ln">assert all(edge &amp; cover for edge in edges)</span>
-<span class="ln">print("근사해",sorted(cover),"선택 간선 하한",len(selected))</span>
+<span class="ln">STAR = [(0, 1), (0, 2), (0, 3), (0, 4)]                         # 실험 1, 2 · 판서 예제</span>
+<span class="ln">CASES = {"별": [(0, 1), (0, 2), (0, 3)], "경로": [(0, 1), (1, 2), (2, 3)], "삼각형": [(0, 1), (1, 2), (2, 0)]}  # 실험 3</span>
+<span class="ln">CLAIM_N = 5                                                     # 전수 검사와 반례 찾기의 정점 수</span>
 <span class="ln"> </span>
-<span class="ln"># %% 3단계 · 비교 실험과 평가</span>
-<span class="ln">from itertools import combinations</span>
-<span class="ln">cases={"별":[(0,1),(0,2),(0,3)],"경로":[(0,1),(1,2),(2,3)],"삼각형":[(0,1),(1,2),(2,0)]}</span>
-<span class="ln">for name, pairs in cases.items():</span>
-<span class="ln">    edges=[set(e) for e in pairs]</span>
-<span class="ln">    vertices=sorted(set.union(*edges))</span>
-<span class="ln">    optimum=next(k for k in range(len(vertices)+1)</span>
-<span class="ln">                 if any(all(e.intersection(s) for e in edges) for s in combinations(vertices,k)))</span>
-<span class="ln">    approximate=set()</span>
-<span class="ln">    for e in edges:</span>
-<span class="ln">        if not e &amp; approximate:</span>
-<span class="ln">            approximate |= e</span>
-<span class="ln">    assert optimum&lt;=len(approximate)&lt;=2*optimum</span>
-<span class="ln">    print(name,optimum,len(approximate),len(approximate)/optimum)</span></code></pre>
+<span class="ln"> </span>
+<span class="ln">def is_cover(edges, c):</span>
+<span class="ln">    return all(u in c or v in c for u, v in edges)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def exact(edges, vertices, trace=False):                        # 크기 0부터 모든 부분집합을 검사</span>
+<span class="ln">    for k in range(len(vertices) + 1):</span>
+<span class="ln">        tried = 0</span>
+<span class="ln">        for c in combinations(vertices, k):</span>
+<span class="ln">            tried += 1</span>
+<span class="ln">            if is_cover(edges, c):</span>
+<span class="ln">                if trace:</span>
+<span class="ln">                    print(f"  크기 {k}: {tried}번째 후보 {c}가 커버")</span>
+<span class="ln">                return c</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  크기 {k}: 후보 {tried}개 모두 실패")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def both_ends(edges, trace=False):                              # 덮이지 않은 간선의 양 끝을 넣는다</span>
+<span class="ln">    cover, selected = [], []</span>
+<span class="ln">    for u, v in edges:</span>
+<span class="ln">        free = u not in cover and v not in cover</span>
+<span class="ln">        if free:</span>
+<span class="ln">            selected.append((u, v))</span>
+<span class="ln">            cover += [u, v]</span>
+<span class="ln">        if trace:</span>
+<span class="ln">            print(f"  간선 {u}-{v}: {'선택' if free else '이미 덮임'}  커버 {cover}  하한 {len(selected)}")</span>
+<span class="ln">    return cover, selected</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def max_degree(edges):                                          # 남은 간선에 가장 많이 닿는 정점을 하나씩 넣는다</span>
+<span class="ln">    cover, left = [], list(edges)</span>
+<span class="ln">    while left:</span>
+<span class="ln">        degree = Counter(sorted(v for e in left for v in e))</span>
+<span class="ln">        cover.append(max(degree, key=degree.get))               # 동률이면 번호가 작은 정점</span>
+<span class="ln">        left = [e for e in left if cover[-1] not in e]</span>
+<span class="ln">    return cover</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("[1] 별 그래프의 정확해")</span>
+<span class="ln">assert exact(STAR, range(5), trace=True) == (0,)</span>
+<span class="ln">print("[2] 별 그래프의 근사해와 하한")</span>
+<span class="ln">cover, selected = both_ends(STAR, trace=True)</span>
+<span class="ln">assert is_cover(STAR, cover) and len(cover) == 2 * len(selected)</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 비교\n  그래프  하한  정확해  근사해  비율")</span>
+<span class="ln">for name, edges in CASES.items():</span>
+<span class="ln">    vertices = sorted({v for e in edges for v in e})</span>
+<span class="ln">    best, (cover, selected) = len(exact(edges, vertices)), both_ends(edges)</span>
+<span class="ln">    print(f"  {name:4}  {len(selected):3d} {best:6d} {len(cover):7d} {len(cover) / best:7.2f}")</span>
+<span class="ln">    assert len(selected) &lt;= best &lt;= len(cover) &lt;= 2 * best, f"{name}: 두 배 보장이 깨졌다"</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[4] 정점 {CLAIM_N}개인 그래프 전부에서 하한 ≤ 정확해 ≤ 근사해 ≤ 2×정확해")</span>
+<span class="ln">pairs, ratios, wrong = list(combinations(range(CLAIM_N), 2)), Counter(), []</span>
+<span class="ln">for g in (g for k in range(len(pairs) + 1) for g in combinations(pairs, k)):</span>
+<span class="ln">    best, (cover, selected) = len(exact(g, range(CLAIM_N))), both_ends(g)</span>
+<span class="ln">    assert is_cover(g, cover) and len(selected) &lt;= best &lt;= len(cover) &lt;= 2 * best</span>
+<span class="ln">    ratios[f"{len(cover)}/{best}"] += 1</span>
+<span class="ln">    greedy = max_degree(g)</span>
+<span class="ln">    assert is_cover(g, greedy)</span>
+<span class="ln">    if len(greedy) &gt; best:</span>
+<span class="ln">        wrong.append((g, greedy))</span>
+<span class="ln">for ratio, count in sorted(ratios.items()):</span>
+<span class="ln">    print(f"  근사해/정확해 = {ratio}: {count:3d}개{'  (비율을 정의하지 않는다)' if ratio == '0/0' else ''}")</span>
+<span class="ln">assert sum(ratios.values()) == 2 ** len(pairs)</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[5] 거짓 주장 '차수가 가장 큰 정점을 계속 고르면 최적이다'의 반례 {len(wrong)}개")</span>
+<span class="ln">assert wrong, "이 크기에는 반례가 없다. 주장이 참이라는 증명은 아니다"</span>
+<span class="ln">g, greedy = wrong[0]</span>
+<span class="ln">print(f"  첫 반례: 간선 {list(g)}")</span>
+<span class="ln">print(f"  탐욕 {greedy} 크기 {len(greedy)}, 정확해 {list(exact(g, range(CLAIM_N)))}")</span>
+<span class="ln">print(f"PASS 그래프 {2 ** len(pairs)}개에서 두 배 보장을 확인하고, 최대 차수 규칙의 반례를 찾았다")</span></code></pre>
       </details>
       <details class="source output" open>
         <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
-        <pre class="output">정확해 (0,)
-근사해 [0, 1] 선택 간선 하한 1
-별 1 2 2.0
-경로 2 4 2.0
-삼각형 2 2 1.0</pre>
+        <pre class="output">[1] 별 그래프의 정확해
+  크기 0: 후보 1개 모두 실패
+  크기 1: 1번째 후보 (0,)가 커버
+[2] 별 그래프의 근사해와 하한
+  간선 0-1: 선택  커버 [0, 1]  하한 1
+  간선 0-2: 이미 덮임  커버 [0, 1]  하한 1
+  간선 0-3: 이미 덮임  커버 [0, 1]  하한 1
+  간선 0-4: 이미 덮임  커버 [0, 1]  하한 1
+[3] 비교
+  그래프  하한  정확해  근사해  비율
+  별       1      1       2    2.00
+  경로      2      2       4    2.00
+  삼각형     1      2       2    1.00
+[4] 정점 5개인 그래프 전부에서 하한 ≤ 정확해 ≤ 근사해 ≤ 2×정확해
+  근사해/정확해 = 0/0:   1개  (비율을 정의하지 않는다)
+  근사해/정확해 = 2/1:  65개
+  근사해/정확해 = 2/2:  90개
+  근사해/정확해 = 4/2: 480개
+  근사해/정확해 = 4/3: 387개
+  근사해/정확해 = 4/4:   1개
+[5] 거짓 주장 '차수가 가장 큰 정점을 계속 고르면 최적이다'의 반례 20개
+  첫 반례: 간선 [(0, 1), (0, 2), (1, 3), (2, 4)]
+  탐욕 [0, 1, 2] 크기 3, 정확해 [1, 2]
+PASS 그래프 1024개에서 두 배 보장을 확인하고, 최대 차수 규칙의 반례를 찾았다</pre>
       </details>
     </div>
     <div class="ex-sources" data-ex="experiment-01" hidden>
@@ -267,7 +333,7 @@
   </section>
   <article class="notes" id="lab-notes">
     <h2 class="notes-title">실습 교안</h2>
-    <p class="lab-toc"><a href="#실험-순서">실험 순서</a><a href="#실습-2시간">실습 2시간</a><a href="#제출">제출</a></p>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
     <figure class="note-figure fig-code">
       <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
       <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
@@ -276,22 +342,39 @@
       <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
       <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
     </figure>
-<h2 id="실험-순서">실험 순서</h2>
-<p>각 단계에서 먼저 결과를 예측하고, 브라우저에서 코드를 실행한 뒤 입력을 바꾸어 다시 실행한다.</p>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>먼저 세 실험을 차례로 한다. 실행하기 전에 결과를 종이에 적고, 실행한 뒤 각 실험의 “입력 바꾸기”까지 해 본다.</p>
 <ol>
-<li><a href="session2_lab.html#ex=experiment-01">정확해 기준 만들기</a> — 별 그래프에서 최소 크기의 커버를 손으로 찾는다.</li>
-<li><a href="session2_lab.html#ex=experiment-02">근사해와 독립 간선 하한</a> — 별 그래프의 첫 간선을 고르고 커버와 하한을 구한다.</li>
-<li><a href="session2_lab.html#ex=experiment-03">비교 실험과 평가</a> — 별·경로·삼각형에서 근사비를 예상한다.</li>
+<li><a href="session2_lab.html#ex=experiment-01">정확해 기준 만들기</a> — 중심과 잎 네 개로 된 별 그래프에서 가장 작은 커버를 찾는다.</li>
+<li><a href="session2_lab.html#ex=experiment-02">근사해와 독립 간선 하한</a> — 별 그래프의 첫 간선을 골라 양 끝을 넣고 커버와 하한을 적는다.</li>
+<li><a href="session2_lab.html#ex=experiment-03">비교 실험과 평가</a> — 별·경로·삼각형의 정확해와 근사해를 구해 비율을 예상한다.</li>
 </ol>
-<h2 id="실습-2시간">실습 2시간</h2>
+<p>이어서 세 실험을 한 번에 묶은 종합 실습 <code>lab.py</code> 를 위의 실행 버튼으로 돌린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>[1]에서 크기 0이 실패하고 크기 1에서 중심이 나오는지, [2]에서 첫 간선 뒤로는 모두 “이미 덮임”인지 확인한다. [4]는 정점 5개인 그래프 1024개 전부에서 하한, 정확해, 근사해의 순서를 검사하며, 간선이 없는 그래프는 0/0으로 따로 센다. [5]는 “차수가 가장 큰 정점을 계속 고르면 최적이다”라는 거짓 주장의 반례를 찾는다. 첫 반례를 그려 탐욕의 첫 선택이 왜 낭비인지 본다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>CASES</code> 의 경로를 <code>[(1, 2), (0, 1), (2, 3)]</code> 순서로 바꾼다. 하한, 정확해, 근사해, 비율을 바꾸기 전과 비교한다.</li>
+<li><code>CLAIM_N</code> 을 3으로, 다음에 4로 바꾼다. [4]의 비율별 그래프 수와 [5]의 결과를 기록하고, 프로그램이 멈춘 뒤 무엇을 결론으로 말할 수 있는지 쓴다.</li>
+<li><code>both_ends</code> 의 <code>cover += [u, v]</code> 를 <code>cover += [v]</code> 로 바꿔 한 끝만 넣는다. 어디서 멈추는지, 그때의 커버와 정확해의 크기가 얼마인지 기록하고 이론 교안의 어느 문장이 더는 성립하지 않는지 찾는다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
 <ul>
-<li><strong>30분</strong> — 1단계의 예측과 검산</li>
-<li><strong>40분</strong> — 2단계의 입력 변경 및 표 작성</li>
-<li><strong>30분</strong> — 3단계에서 경계 사례 또는 반례 검증</li>
-<li><strong>20분</strong> — 증명·서술 과제의 가정과 결론을 짝과 대조</li>
+<li>실험 1 입력 바꾸기: 간선을 0–1, 1–2, 2–3, 3–4로 바꾸면 정확해는 (1, 3)이다. 크기 1인 후보 5개는 모두 실패한다. 한 정점은 간선을 많아야 두 개 덮는데 간선이 네 개이기 때문이다.</li>
+<li>실험 2 입력 바꾸기: 별 그래프에서 0–3을 맨 앞에 두면 커버가 {0, 1}에서 {0, 3}으로 바뀌지만 크기 2와 하한 1은 그대로다. 별의 모든 간선이 중심을 공유해 첫 간선 하나로 끝난다. 크기까지 달라지는 예는 과제 1의 경로다.</li>
+<li>실험 3 입력 바꾸기: 빈 간선 목록을 그대로 넣으면 <code>set.union(*edges)</code> 에 인수가 없어 <code>TypeError</code> 가 난다. 정점 목록을 따로 주어야 하고, 최적값이 0이므로 비율도 계산하지 않는다. 길이 6인 순환은 정확해 3, 근사해 6으로 비율 2.0이고, 정점 6개의 완전 그래프는 5와 6으로 1.2다. 이 값들은 관찰이고, 모든 그래프에서 두 배 이하라는 말은 이론 2교시의 하한 논증이 맡는다.</li>
 </ul>
-<h2 id="제출">제출</h2>
-<p>세 단계의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>을 제출한다. 이론 교안의 증명·서술 과제는 입력 실험과 별도로 풀이한다.</p>
+<p><strong>개인 과제</strong></p>
+<ol>
+<li>하한 2, 정확해 2, 근사해 4, 비율 2.00이 하한 1, 정확해 2, 근사해 2, 비율 1.00으로 바뀐다. 순서에 따라 근사해와 하한은 달라지지만 정확해는 그대로이고, 두 배 보장은 양쪽에서 성립한다.</li>
+<li>3이면 그래프 8개가 0/0 1개, 2/1 6개, 2/2 1개이고, 4이면 64개가 0/0 1개, 2/1 22개, 2/2 13개, 4/2 27개, 4/3 1개다. 두 경우 모두 탐욕 규칙의 반례가 없어 <code>assert</code> 가 멈춘다. “정점 4개까지는 이 규칙이 최적이다”만 말할 수 있고, 정점 5개에서 반례가 20개 나온다.</li>
+<li>[2]의 별 그래프에서 잎 1, 2, 3, 4를 차례로 넣어 커버의 크기가 4가 되고, <code>assert</code> 가 멈춘다. 정확해는 1이다. 고른 간선이 모두 중심 0을 공유하므로 “서로 끝을 공유하지 않는 간선 집합”이라는 문장이 깨지고, 출력된 4는 하한이 아니다.</li>
+</ol>
+<p>이 모형의 정확해는 모든 부분집합을 훑어 구하므로 작은 그래프에만 쓸 수 있다. 큰 그래프에서는 정확해 대신 하한과 근사해 사이의 구간으로 품질을 보고한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 실험의 <strong>입력 · 예측 · 실제 결과 · 설명</strong>과, 개인 과제의 비교표·비율별 그래프 수·멈춘 지점을 제출한다. 종합 프로젝트에 쓸 그래프는 여기 나온 것과 다른 것으로 고른다. 이론 교안의 증명·서술 과제는 따로 풀어 낸다.</p>
   </article>
   <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week19/session2_lab.html" title="결정 문제·증명서·다항 시간 환원">← 19주차</a></nav></div>
   <footer class="site-foot">
