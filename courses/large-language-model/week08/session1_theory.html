@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · 데이터와 스케일링 법칙 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="사전 학습: 손실과 최적화">← 7주차</a><a href="../week09/session1_theory.html" title="생성: 디코딩 방법">9주차 →</a></nav>
+    </div>
+    <h1>데이터와 스케일링 법칙</h1>
+    <div class="lead"><p><strong>범위</strong> — 자료의 수집과 정제, 민해시 중복 제거, 평가 자료의 오염, 거듭제곱 법칙 맞추기, 연산 예산의 최적 분할</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>자카드 유사도를 계산하고 민해시가 그것을 추정하는 원리를 설명한다.</li>
+        <li>로그 축에서 거듭제곱 법칙의 지수를 추정하고, 하한을 무시할 때의 오류를 설명한다.</li>
+        <li>가정한 법칙 아래에서 연산 예산을 모형 크기와 자료량으로 나누는 최적 조건을 유도한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="자료 — 수집, 정제, 중복 제거 → 법칙 — 손실 = 하한 + A·N^(-a) → 예산 — N·D 를 둘로 나누기" loading="lazy">
+      <figcaption>겹치는 자료를 걷어 낸 뒤, 작은 실험에서 맞춘 거듭제곱 법칙으로 정해진 연산 예산을 나눕니다. 그림의 a 는 본문의 α 입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 데이터와 스케일링 법칙" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-자료를-고르고-겹침을-걷어-내기">이론 1교시 · 자료를 고르고 겹침을 걷어 내기</h2>
+<p>사전 학습 자료는 대개 웹 문서, 책, 코드처럼 출처가 다른 글을 모은 것이다. 모은 그대로 쓰지 않고 여러 단계를 거친다. 본문만 뽑고, 언어를 가리고, 깨졌거나 반복뿐인 글을 버리고, 개인정보와 권리 문제가 있는 자료를 걸러 내고, 겹치는 문서를 없앤다. 각 단계는 무엇이 "좋은 글"인지에 대한 판단이다. 거르는 규칙이 특정 방언이나 주제를 더 많이 버릴 수 있으므로 버린 것의 표본도 살펴본다.</p>
+<p>중복은 세 가지로 해롭다. 같은 글을 다시 보느라 연산을 쓰고, 되풀이된 문장을 외우게 하며, 학습 자료와 평가 자료에 같은 글이 있으면 성적을 부풀린다. 글자 하나까지 같은 사본은 문서 전체의 해시로 찾지만, 한 단어만 다른 글은 못 찾는다. 그래서 문서를 길이가 일정한 조각(shingle)의 집합으로 바꾸고 겹치는 비율을 잰다.</p>
+<pre><code>J(A, B) = (A 와 B 의 공통 조각 수) / (A 와 B 를 합친 조각 수)        자카드 유사도
+</code></pre>
+<p>문서가 많으면 집합을 통째로 견주기 어렵다. <strong>민해시</strong>는 해시 함수마다 집합에서 가장 작은 해시값 하나만 남긴다. 두 집합의 최솟값이 같을 확률이 정확히 <code>J</code> 이므로, 해시 <code>k</code> 개 가운데 일치한 비율이 <code>J</code> 의 추정값이다. 문서가 아무리 길어도 수 <code>k</code> 개로 줄어든다. 표준오차는 <code>√(J(1 − J)/k)</code> 로, <code>J = 0.5</code>, <code>k = 128</code> 이면 0.044 다.</p>
+<p><strong>오염</strong>은 평가 문항이나 그와 거의 같은 글이 학습 자료에 들어 있는 것이다. 학습 자료 안의 중복 제거와는 별개의 일이다. 중복 제거는 사본 가운데 하나를 남기므로, 그 하나가 평가 문항과 같으면 오염은 그대로다. 평가 자료를 기준으로 학습 자료를 따로 검사해야 한다. 오염이 평가를 어떻게 왜곡하는지는 15주차에서 다룬다.</p>
+<h2 id="이론-2교시-거듭제곱-법칙과-연산-예산">이론 2교시 · 거듭제곱 법칙과 연산 예산</h2>
+<p>모형을 키우거나 자료를 늘리면 손실이 매끄럽게 줄어드는 일이 많고, 그 모양을 거듭제곱 법칙으로 근사하곤 한다. 매개변수 수를 <code>N</code>, 학습 토큰 수를 <code>D</code> 라 할 때 이 주에는 다음 꼴을 가정한다.</p>
+<pre><code>L(N, D) = C + A·N^(−α) + B·D^(−β)
+</code></pre>
+<p><code>C</code> 는 아무리 키워도 남는 손실이다. 7주차의 <code>ln 3/4</code> 처럼 자료 자체의 불확실성에서 온다. 자료가 충분해 셋째 항을 무시할 수 있으면 <code>ln(L − C) = ln A − α·ln N</code> 이므로 로그-로그 축에서 직선이고, 최소제곱으로 <code>α</code> 를 구한다. 이것은 관찰을 요약하는 경험식이지 증명된 법칙이 아니다. 지수는 구조, 자료, 최적화에 따라 달라지므로 실험마다 새로 맞춘다. 이 강의의 <code>α</code>, <code>β</code>, <code>A</code>, <code>B</code>, <code>C</code> 는 모두 설명을 위해 지어낸 값이다.</p>
+<p>지수가 작다는 것은 갈수록 비싸다는 뜻이다. <code>α = 0.3</code> 이면 줄일 수 있는 손실 <code>A·N^(−α)</code> 를 절반으로 만드는 데 <code>N</code> 이 <code>2^(1/0.3) = 10.1</code> 배 필요하다.</p>
+<p>학습의 연산량은 토큰마다 매개변수를 한 번씩 쓰므로 대략 <code>N·D</code> 에 비례한다(6주차에서 <code>T</code> 가 <code>d</code> 에 견주어 작을 때). 비례상수를 묶어 예산을 <code>N·D = F</code> 라 하면, 모형을 키울수록 읽을 수 있는 토큰이 준다. <code>D = F/N</code> 을 넣고 <code>N</code> 으로 미분해 0 으로 두면</p>
+<pre><code>α·A·N^(−α) = β·B·D^(−β)      →      N* = (αA/(βB) · F^β)^(1/(α + β)),   D* = F/N*
+</code></pre>
+<p>이다. 지수를 곱한 두 오차가 같아지는 곳이 최적이다. 예산이 늘면 <code>N*</code> 는 <code>F^(β/(α+β))</code>, <code>D*</code> 는 <code>F^(α/(α+β))</code> 로 함께 자란다. 한쪽만 키우는 것은 최적이 아니다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>A = {0, 1, 2, 3}</code>, <code>B = {2, 3, 4}</code> 의 자카드는 <code>2/5 = 0.4</code>. 다섯 수의 순열 120개를 모두 세면 두 집합의 최솟값이 같은 것이 48개이고 <code>48/120 = 0.4</code> 다.</li>
+<li>실습의 문서 0 과 1 은 <code>small</code> 과 <code>tiny</code> 한 단어만 다르다. 세 글자 조각이 41개와 40개, 공통 34개, 합집합 47개이므로 <code>J = 0.723</code> 이다. 해시 128개의 추정값은 0.758 이다.</li>
+<li><code>α = 0.3</code>, <code>A = 6</code>, <code>C = 1.5</code> 로 만든 점 9개(잡음 2%)에 직선을 맞추면 <code>α = 0.298</code>, <code>A = 5.87</code> 이다. <code>C</code> 를 빼지 않고 맞추면 기울기가 작은 쪽 절반에서 −0.101, 큰 쪽 절반에서 −0.035 로 달라진다. 직선이 아니라는 신호다.</li>
+<li><code>B = 9</code>, <code>β = 0.4</code>, 예산 <code>F = 10¹⁰</code> 에서 <code>N* = 1.92×10⁵</code>, <code>D* = 5.2×10⁴</code>, 손실 1.773. 두 오차는 0.156 과 0.117 이고 비가 <code>β/α = 4/3</code> 이다. <code>N</code> 을 최적의 10배나 1/10 로 두면 손실이 1.872, 1.858 로 는다.</li>
+</ol>
+<h2 id="깊이-보기-민해시는-왜-맞고-외삽은-왜-위험한가">깊이 보기 · 민해시는 왜 맞고 외삽은 왜 위험한가</h2>
+<p>민해시의 원리를 증명하자. <code>A</code> 와 <code>B</code> 의 합집합에 원소가 <code>u</code> 개, 교집합에 <code>c</code> 개 있고, 해시가 원소들의 순서를 고르게 섞는다고 하자. 합집합에서 가장 작은 값을 가진 원소를 <code>x</code> 라 하면, 대칭성에 따라 <code>x</code> 는 <code>u</code> 개 가운데 어느 것이든 될 확률이 <code>1/u</code> 다. <code>x</code> 가 교집합에 있으면 <code>A</code> 의 최솟값도 <code>B</code> 의 최솟값도 <code>x</code> 이므로 둘이 같다. <code>x</code> 가 한쪽에만 있으면 그쪽의 최솟값은 <code>x</code> 이고 다른 쪽에는 <code>x</code> 가 없으므로 둘이 다르다. 따라서 같을 확률은 <code>c/u = J</code> 다. 실습의 <code>(a·x + b) mod p</code> 는 모든 순서를 고르게 만들지는 못하므로 이 등식을 근사로만 만족한다. 순열을 모두 센 판서 예제 1 에서는 정확히 맞는다.</p>
+<p>서명으로 줄여도 모든 쌍을 비교하면 문서 수의 제곱만큼 일이 든다. 그래서 서명을 <code>r</code> 개씩 <code>b</code> 묶음으로 나누고, 한 묶음이라도 완전히 같은 쌍만 후보로 삼는다. 후보가 될 확률은 <code>1 − (1 − J^r)^b</code> 다. <code>k = 128</code> 을 <code>r = 8</code>, <code>b = 16</code> 으로 나누면 <code>J = 0.3, 0.5, 0.7, 0.8, 0.9</code> 에서 0.001, 0.061, 0.613, 0.947, 0.9999 다. 비슷하지 않은 쌍은 거의 건너뛰고 아주 비슷한 쌍은 거의 잡는다. 대신 경계 근처에서는 놓치거나 잘못 잡는 일을 피할 수 없다.</p>
+<p>거듭제곱 법칙의 약점은 <code>C</code> 다. <code>C</code> 를 모르고 짐작해서 빼면 지수가 함께 흔들린다. 실습의 같은 점 9개(<code>N</code> 은 10² 에서 10⁶)에 <code>C</code> 를 달리 가정하면 다음과 같다. 참값은 <code>C = 1.5</code>, <code>α = 0.3</code> 이고 <code>N = 10⁹</code> 의 손실은 1.512 다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>가정한 C</th>
+<th>맞춘 α</th>
+<th>로그 잔차의 크기</th>
+<th>N = 10⁹ 의 예측</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.40</td>
+<td>0.229</td>
+<td>0.057</td>
+<td>1.436</td>
+</tr>
+<tr>
+<td>1.45</td>
+<td>0.258</td>
+<td>0.038</td>
+<td>1.473</td>
+</tr>
+<tr>
+<td>1.50</td>
+<td>0.298</td>
+<td>0.014</td>
+<td>1.512</td>
+</tr>
+<tr>
+<td>1.55</td>
+<td>0.366</td>
+<td>0.105</td>
+<td>1.554</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>C</code> 가 0.1 어긋나면 지수가 0.3 에서 0.23 으로 바뀌고 예측도 0.08 가까이 틀린다. 잔차를 견주면 여기서는 옳은 <code>C</code> 를 고를 수 있지만, 그것은 잡음이 2% 이고 자료가 정말로 이 식에서 나왔기 때문이다. 실제 자료는 식의 꼴부터 확실하지 않다. 측정한 범위 바깥의 예측은 식이 그곳에서도 유지된다는 가정을 함께 사는 것이다.</p>
+<p>최적 분할도 가정에 매여 있다. <code>N·D</code> 에는 학습 비용만 들어 있다. 한 번 학습해 오래 쓰는 모형이라면 사용할 때마다 <code>N</code> 에 비례하는 비용이 들므로, 전체 비용으로는 <code>N*</code> 보다 작은 모형을 더 오래 학습하는 편이 나을 수 있다. 읽을 자료가 <code>D*</code> 보다 적어도 답이 달라진다. 또 손실이 매끄럽게 준다고 해서 특정 과제의 정답률이 같은 모양으로 오른다는 뜻은 아니다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 문서 전체의 해시가 모두 다르면 중복은 없다 → 실제로는 실습의 문서 다섯 개가 모두 서로 다른 글이지만 0 과 3 의 자카드는 0.891, 0 과 1 은 0.723 이다. 한 단어만 달라도 전체 해시는 달라진다.</li>
+<li><strong>오해</strong> 학습 자료의 중복을 제거하면 평가 오염도 해결된다 → 실제로는 실습에서 중복 제거 뒤에 남은 문서 2 가 평가 문항과 자카드 0.833 으로 거의 같다. 학습 자료 안에 사본이 없으니 중복 제거는 이 문서를 건드리지 않는다.</li>
+<li><strong>오해</strong> 연산 예산이 정해졌으면 모형을 되도록 크게 만드는 것이 낫다 → 실제로는 <code>F = 10¹⁰</code> 에서 <code>N</code> 을 최적의 10배로 하면 손실이 1.773 에서 1.872 로 는다. 크기에서 온 오차는 0.156 에서 0.078 로 줄지만 자료 부족에서 온 오차가 0.117 에서 0.294 로 늘기 때문이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>abcd</code> 와 <code>bcde</code> 를 두 글자 조각으로 나눠 자카드를 구하라. 해시 100개로 추정할 때의 표준오차는 얼마인가.</li>
+<li><code>L = 2 + 8·N^(−0.5)</code> 다. <code>N = 100</code> 과 <code>10000</code> 에서 손실을 구하고, 줄일 수 있는 손실이 0.04 가 되는 <code>N</code> 을 구하라.</li>
+<li><code>α = β = 0.5</code>, <code>A = 1</code>, <code>B = 4</code>, 예산 <code>F = 10⁶</code> 일 때 <code>N*</code> 와 <code>D*</code> 를 구하라.</li>
+<li>최적점에서 두 오차 <code>A·N*^(−α)</code> 와 <code>B·D*^(−β)</code> 의 비가 예산과 무관함을 보이고, 예산을 늘릴 때 <code>L − C</code> 가 <code>F</code> 의 몇 제곱으로 주는지 유도하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>{ab, bc, cd}</code> 와 <code>{bc, cd, de}</code> 이므로 <code>2/4 = 0.5</code>, 표준오차 <code>√(0.25/100) = 0.05</code>. 2. <code>2.8</code> 과 <code>2.08</code>. <code>8/√N = 0.04</code> 에서 <code>N = 40000</code>. 3. <code>N^(−1/2) = 4·D^(−1/2)</code> 에서 <code>D = 16N</code>. <code>16N² = 10⁶</code> 이므로 <code>N* = 250</code>, <code>D* = 4000</code>. 4. 최적 조건 <code>α·A·N*^(−α) = β·B·D*^(−β)</code> 를 옮기면 두 오차의 비가 <code>β/α</code> 로, <code>F</code> 가 들어 있지 않다. 따라서 <code>L − C = (1 + α/β)·A·N*^(−α)</code> 이고 <code>N*</code> 는 <code>F^(β/(α+β))</code> 에 비례하므로 <code>L − C</code> 는 <code>F^(−αβ/(α+β))</code> 에 비례한다. <code>α = 0.3</code>, <code>β = 0.4</code> 이면 지수가 −0.171 로 <code>α</code>, <code>β</code> 어느 쪽보다도 느리다. 예산을 둘로 나눠 써야 하기 때문이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-자료를-고르고-겹침을-걷어-내기">이론 1교시 · 자료를 고르고 겹침을 걷어 내기</a></li><li><a href="#이론-2교시-거듭제곱-법칙과-연산-예산">이론 2교시 · 거듭제곱 법칙과 연산 예산</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-민해시는-왜-맞고-외삽은-왜-위험한가">깊이 보기 · 민해시는 왜 맞고 외삽은 왜 위험한가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="사전 학습: 손실과 최적화">← 7주차</a><a href="../week09/session1_theory.html" title="생성: 디코딩 방법">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

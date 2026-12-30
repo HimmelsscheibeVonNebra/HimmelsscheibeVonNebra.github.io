@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 실습 · 생성: 디코딩 방법 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week09&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>생성: 디코딩 방법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="데이터와 스케일링 법칙">← 8주차</a><a href="../week10/session2_lab.html" title="추론의 효율: KV 캐시와 양자화">10주차 →</a></nav>
+    </div>
+    <h1>생성: 디코딩 방법</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week09</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week09</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week09</span></h2>
+        <p>9주차 · 디코딩: 탐욕, 빔 탐색, 온도, top-k, top-p, 제약 디코딩</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">91줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 9주차 · 디코딩: 탐욕, 빔 탐색, 온도, top-k, top-p, 제약 디코딩</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">WORDS = ["비", "눈", "바람", "구름", "해", "달"]</span>
+<span class="ln">Z = [3.0, 2.0, 1.5, 1.0, 0.0, -1.0]       # 다음 토큰의 로짓</span>
+<span class="ln">TOP_K, TOP_P = 2, 0.8</span>
+<span class="ln">BEAM, MAX_LEN, BANNED = 2, 9, "온다"</span>
+<span class="ln">SEED, SAMPLES = 9, 4000</span>
+<span class="ln">END = "끝"</span>
+<span class="ln">MODEL = {                                 # 바이그램 언어 모형: 앞 토큰 → 다음 토큰의 확률</span>
+<span class="ln">    "시작": {"날이": 0.5, "비가": 0.4, "참": 0.1},</span>
+<span class="ln">    "날이": {"맑다": 0.35, "흐리다": 0.33, "춥다": 0.32},</span>
+<span class="ln">    "비가": {"온다": 0.9, "그친다": 0.1},</span>
+<span class="ln">    "참": {"맑다": 0.5, "춥다": 0.5},</span>
+<span class="ln">    "또": {"온다": 0.6, "맑다": 0.4},</span>
+<span class="ln">    **{w: {END: 0.9, "또": 0.1} for w in ("맑다", "흐리다", "춥다", "온다", "그친다")},</span>
+<span class="ln">}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z, temp=1.0):</span>
+<span class="ln">    e = [math.exp((v - max(z)) / temp) for v in z]</span>
+<span class="ln">    return [v / sum(e) for v in e]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def entropy(p):</span>
+<span class="ln">    return sum(-v * math.log(v) for v in p if v &gt; 0)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def truncate(p, k, limit):                # 확률이 큰 순서로 k 개까지, 누적 확률이 limit 이상이 될 때까지 남긴다</span>
+<span class="ln">    chosen, mass = [], 0.0</span>
+<span class="ln">    for i in sorted(range(len(p)), key=lambda i: -p[i])[:k]:</span>
+<span class="ln">        if mass &lt; limit:</span>
+<span class="ln">            chosen.append(i)</span>
+<span class="ln">            mass += p[i]</span>
+<span class="ln">    return [p[i] / mass if i in chosen else 0.0 for i in range(len(p))], mass</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def beam_search(model, width):            # 끝나지 않은 후보를 width 개만 남긴다</span>
+<span class="ln">    beams, done = [(0.0, ["시작"])], []</span>
+<span class="ln">    for _ in range(MAX_LEN):</span>
+<span class="ln">        grown = [(s + math.log(q), seq + [w]) for s, seq in beams for w, q in model[seq[-1]].items()]</span>
+<span class="ln">        grown = sorted(grown, reverse=True)[:width]</span>
+<span class="ln">        done += [b for b in grown if b[1][-1] == END]</span>
+<span class="ln">        beams = [b for b in grown if b[1][-1] != END]</span>
+<span class="ln">    return max(done)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def all_sequences(model, seq=("시작",), prob=1.0):    # 길이 MAX_LEN 까지 전수 열거</span>
+<span class="ln">    if seq[-1] == END:</span>
+<span class="ln">        yield seq, prob</span>
+<span class="ln">    elif len(seq) &lt;= MAX_LEN:</span>
+<span class="ln">        for w, q in model[seq[-1]].items():</span>
+<span class="ln">            yield from all_sequences(model, seq + (w,), prob * q)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">p = softmax(Z)</span>
+<span class="ln">print("방법        " + "".join(f"{w:&gt;7}" for w in WORDS) + "   엔트로피  남긴 확률")</span>
+<span class="ln">rows = [(f"온도 {t}", softmax(Z, t), 1.0) for t in (0.5, 1.0, 2.0)]</span>
+<span class="ln">rows += [(f"top-k {TOP_K}", *truncate(p, TOP_K, 1.0)), (f"top-p {TOP_P}", *truncate(p, len(p), TOP_P))]</span>
+<span class="ln">for name, q, mass in rows:</span>
+<span class="ln">    print(f"{name:&lt;10}" + "".join(f"{v:8.3f}" for v in q) + f"{entropy(q):9.3f}{mass:9.3f}")</span>
+<span class="ln">    if mass &lt; 1:                          # 잘라 낸 분포: KL(q‖p) = −ln m, 총변동거리 = 1 − m</span>
+<span class="ln">        assert abs(sum(a * math.log(a / b) for a, b in zip(q, p) if a &gt; 0) + math.log(mass)) &lt; 1e-12</span>
+<span class="ln">        assert abs(sum(abs(a - b) for a, b in zip(q, p)) / 2 - (1 - mass)) &lt; 1e-12</span>
+<span class="ln"> </span>
+<span class="ln">table = sorted(all_sequences(MODEL), key=lambda s: -s[1])</span>
+<span class="ln">greedy, beam = beam_search(MODEL, 1), beam_search(MODEL, BEAM)</span>
+<span class="ln">print(f"\n전수 열거 {len(table)}개, 확률 합 {sum(q for _, q in table):.4f}")</span>
+<span class="ln">for name, (score, seq) in (("탐욕", greedy), (f"빔 {BEAM}", beam), ("전수", (math.log(table[0][1]), table[0][0]))):</span>
+<span class="ln">    print(f"{name:&lt;4} {' '.join(seq[1:]):&lt;14} 확률 {math.exp(score):.4f}")</span>
+<span class="ln">assert tuple(beam[1]) == table[0][0] and greedy[0] &lt;= beam[0]</span>
+<span class="ln"> </span>
+<span class="ln">rng, hits = random.Random(SEED), 0</span>
+<span class="ln">for _ in range(SAMPLES):</span>
+<span class="ln">    w = "시작"</span>
+<span class="ln">    seq = [w]</span>
+<span class="ln">    while w != END:</span>
+<span class="ln">        w = rng.choices(list(MODEL[w]), list(MODEL[w].values()))[0]</span>
+<span class="ln">        seq.append(w)</span>
+<span class="ln">    hits += tuple(seq) == table[0][0]</span>
+<span class="ln">print(f"표본 {SAMPLES}개 가운데 최빈 문장의 비율 {hits / SAMPLES:.4f} (이론 {table[0][1]:.4f})")</span>
+<span class="ln">assert abs(hits / SAMPLES - table[0][1]) &lt; 0.03       # 표준 오차의 약 4배</span>
+<span class="ln"> </span>
+<span class="ln">masked = {c: {w: q / sum(v for u, v in d.items() if u != BANNED) for w, q in d.items() if w != BANNED}</span>
+<span class="ln">          for c, d in MODEL.items()}      # 금지 토큰을 막고 단계마다 정규화</span>
+<span class="ln">allowed = [(s, q) for s, q in table if BANNED not in s]</span>
+<span class="ln">true_rain = sum(q for s, q in allowed if s[1] == "비가") / sum(q for _, q in allowed)</span>
+<span class="ln">print(f"'{BANNED}' 금지: 첫 토큰이 '비가'일 확률  마스크 {masked['시작']['비가']:.4f}, 조건부 분포 {true_rain:.4f}")</span>
+<span class="ln">assert all(BANNED not in s for s, _ in all_sequences(masked)) and abs(true_rain - masked["시작"]["비가"]) &gt; 0.001</span>
+<span class="ln">print("PASS 빔 탐색은 최빈 문장을 찾았고, 단계별 마스크는 조건부 분포와 다르다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">방법              비      눈     바람     구름      해      달   엔트로피  남긴 확률
+온도 0.5       0.829   0.112   0.041   0.015   0.002   0.000    0.611    1.000
+온도 1.0       0.557   0.205   0.124   0.075   0.028   0.010    1.251    1.000
+온도 2.0       0.356   0.216   0.168   0.131   0.080   0.048    1.613    1.000
+top-k 2      0.731   0.269   0.000   0.000   0.000   0.000    0.582    0.762
+top-p 0.8    0.629   0.231   0.140   0.000   0.000   0.000    0.906    0.887
+
+전수 열거 105개, 확률 합 0.9999
+탐욕   날이 맑다 끝        확률 0.1575
+빔 2  비가 온다 끝        확률 0.3240
+전수   비가 온다 끝        확률 0.3240
+표본 4000개 가운데 최빈 문장의 비율 0.3295 (이론 0.3240)
+'온다' 금지: 첫 토큰이 '비가'일 확률  마스크 0.4000, 조건부 분포 0.0625
+PASS 빔 탐색은 최빈 문장을 찾았고, 단계별 마스크는 조건부 분포와 다르다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 과 2 의 확률을 계산기로 구하고, 예제 3 의 빔 탐색을 표로 그린다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 첫 표의 "온도 1.0", "top-k 2", "top-p 0.8" 줄과 맞춘다. 이어서 탐욕, 빔 2, 전수 열거의 문장을 비교하고, 마지막 줄에서 마스크와 조건부 분포의 차이를 확인한다. 실습의 모형은 바로 앞 토큰만 보는 손으로 적은 확률표이고, 실제 모형은 앞의 모든 토큰을 보고 확률을 계산한다. 디코딩 규칙은 같다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>TOP_K = 3</code>, <code>TOP_P = 0.95</code> 로, 이어서 <code>TOP_P = 0.5</code> 로 바꿔 남는 토큰 수, 엔트로피, 남긴 확률을 기록한다. 온도 목록을 <code>(0.1, 1.0, 10.0)</code> 으로 바꾸고 엔트로피가 어떤 두 값 사이에서 움직이는지 쓴다.</li>
+<li>"시작"의 확률을 "날이" 0.6 과 "비가" 0.3, 이어서 0.8 과 0.1 로 바꾼다. 탐욕과 빔 탐색의 답이 언제 같아지는지 기록한다. 원래 값으로 되돌리고 <code>BEAM = 1</code> 로 실행해 어느 검사가 실패하는지 본다.</li>
+<li><code>BANNED</code> 를 "맑다", "또", "날이"로 바꿔 마스크와 조건부 분포의 값을 기록한다. 둘이 같은 경우와 다른 경우를 나누고 이유를 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><code>TOP_K = 3</code> 은 엔트로피 0.906, 남긴 확률 0.887 로 top-p 0.8 과 같은 결과다. <code>TOP_P = 0.95</code> 는 네 개를 남겨 1.110 과 0.962, <code>TOP_P = 0.5</code> 는 하나만 남겨 0 과 0.557 이다. 엔트로피는 온도 0.1 에서 0.001, 온도 10 에서 1.783 이다. 아래로는 0, 위로는 여섯 개가 고른 <code>ln 6 = 1.792</code> 가 한계다.</p>
+<p>0.6 과 0.3 이면 탐욕 0.1890, 빔 0.2430 으로 여전히 다르다. 0.8 과 0.1 이면 둘 다 "날이 맑다 끝" 0.2520 이다. "비가 온다"가 이기려면 <code>0.9·P(비가)</code> 가 <code>0.35·P(날이)</code> 보다 커야 한다. <code>BEAM = 1</code> 은 탐욕과 같아 0.1575 의 문장을 내고, 빔의 답이 전수 열거의 답과 같은지 보는 검사가 실패한다.</p>
+<p>"맑다"를 막으면 마스크 0.4000, 조건부 0.5161 이다. 이번에는 "날이"와 "참" 쪽이 제약에 자주 걸리므로 "비가"의 몫이 커진다. "또"는 0.4000 으로 같고(어느 첫 토큰이든 "또"를 만날 확률이 같다), "날이"는 0.8000 으로 같다(막히는 일이 첫 단계에서만 생긴다). 이 두 경우에는 다름을 확인하는 마지막 검사가 실패하는데, 틀린 것이 아니라 두 분포가 정말 같기 때문이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1 의 표, 과제 2 의 탐욕과 빔의 답, 과제 3 의 세 금지어 비교와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session2_lab.html" title="데이터와 스케일링 법칙">← 8주차</a><a href="../week10/session2_lab.html" title="추론의 효율: KV 캐시와 양자화">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

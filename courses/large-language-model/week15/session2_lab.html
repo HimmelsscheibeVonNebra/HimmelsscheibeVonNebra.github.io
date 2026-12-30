@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 평가, 안전, 한계 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>평가, 안전, 한계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="검색 증강 생성과 도구 사용">← 14주차</a><a href="../week16/session2_lab.html" title="종합: 작은 언어 모형 처음부터 끝까지">16주차 →</a></nav>
+    </div>
+    <h1>평가, 안전, 한계</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · 평가의 숫자 다루기: 신뢰구간, 짝지은 비교, 보정 오차, 판정자의 위치 편향, 오염. 채점 결과는 모두 모의 자료다. 실제 모형이나 판정자를 부르지 않는다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">84줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 평가의 숫자 다루기: 신뢰구간, 짝지은 비교, 보정 오차, 판정자의 위치 편향, 오염</span>
+<span class="ln"># 채점 결과는 모두 모의 자료다. 실제 모형이나 판정자를 부르지 않는다.</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">SEED, Z = 7, 1.96</span>
+<span class="ln">CORRECT, ITEMS = 18, 20                      # 시험 문제 20개 가운데 18개 정답</span>
+<span class="ln">BOTH, ONLY_A, ONLY_B, NONE = 150, 18, 6, 26   # 같은 200문제에서 두 모형의 채점표</span>
+<span class="ln">ANSWERS, OVER = 2000, 2.0                    # 자신감이 로짓에서 OVER 배 부풀려진 모의 응답</span>
+<span class="ln">PAIRS, WIN_A, BIAS = 4000, 0.6, 0.3          # A 가 정말 나은 비율, 내용과 상관없이 앞의 답을 고를 확률</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def wald(k, n):</span>
+<span class="ln">    p = k / n</span>
+<span class="ln">    half = Z * math.sqrt(p * (1 - p) / n)</span>
+<span class="ln">    return p - half, p + half</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def wilson(k, n):                            # |k/n − p| = Z·√(p(1 − p)/n) 의 두 근</span>
+<span class="ln">    p, c = k / n, Z * Z / n</span>
+<span class="ln">    half = Z * math.sqrt(p * (1 - p) / n + c / (4 * n))</span>
+<span class="ln">    return (p + c / 2 - half) / (1 + c), (p + c / 2 + half) / (1 + c)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def coverage(interval, n, p):                # 구간이 참값 p 를 담을 확률: 모든 k 를 더한 정확한 값</span>
+<span class="ln">    return sum(math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)</span>
+<span class="ln">               if interval(k, n)[0] &lt;= p &lt;= interval(k, n)[1])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] {ITEMS}문제 중 {CORRECT}개 정답의 95% 구간")</span>
+<span class="ln">for name, f in (("단순", wald), ("윌슨", wilson)):</span>
+<span class="ln">    lo, hi = f(CORRECT, ITEMS)</span>
+<span class="ln">    print(f"  {name} [{lo:.3f}, {hi:.3f}]  참값이 0.9 일 때 실제로 담을 확률 {coverage(f, ITEMS, 0.9):.3f}")</span>
+<span class="ln">for edge in wilson(CORRECT, ITEMS):</span>
+<span class="ln">    assert abs((CORRECT / ITEMS - edge)**2 - Z * Z * edge * (1 - edge) / ITEMS) &lt; 1e-12</span>
+<span class="ln"> </span>
+<span class="ln">n = BOTH + ONLY_A + ONLY_B + NONE</span>
+<span class="ln">pa, pb, m = (BOTH + ONLY_A) / n, (BOTH + ONLY_B) / n, ONLY_A + ONLY_B</span>
+<span class="ln">z_free = (pa - pb) / math.sqrt((pa * (1 - pa) + pb * (1 - pb)) / n)</span>
+<span class="ln">z_pair = (pa - pb) / (math.sqrt(m - (ONLY_A - ONLY_B)**2 / n) / n)</span>
+<span class="ln">exact = min(1.0, 2 * sum(math.comb(m, k) for k in range(min(ONLY_A, ONLY_B) + 1)) / 2**m)</span>
+<span class="ln">flips = [2 * rng.getrandbits(m).bit_count() - m for _ in range(4000)]      # 엇갈린 문제의 승자를 동전으로 정한다</span>
+<span class="ln">shuffled = sum(abs(d) &gt;= abs(ONLY_A - ONLY_B) for d in flips) / len(flips)</span>
+<span class="ln">print(f"[2] A {pa:.3f}, B {pb:.3f}: 따로 본 z={z_free:.2f}, 짝지은 z={z_pair:.2f}, 정확 p={exact:.4f}, 뒤집기 모의 p={shuffled:.4f}")</span>
+<span class="ln">assert abs(shuffled - exact) &lt; 4 * math.sqrt(exact * (1 - exact) / len(flips)) + 1e-12</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sigmoid(z):</span>
+<span class="ln">    return 1 / (1 + math.exp(-z))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def ece(pairs, bins=10):                     # Σ (칸의 비율)·|칸의 정답률 − 칸의 평균 자신감|</span>
+<span class="ln">    cells = [[0, 0.0] for _ in range(bins)]</span>
+<span class="ln">    for conf, ok in pairs:</span>
+<span class="ln">        cell = cells[min(bins - 1, int(conf * bins))]</span>
+<span class="ln">        cell[0], cell[1] = cell[0] + 1, cell[1] + ok - conf</span>
+<span class="ln">    return sum(abs(gap) for _, gap in cells) / len(pairs)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">truth = [rng.uniform(0, 3) for _ in range(ANSWERS)]                       # 정답일 확률의 로짓</span>
+<span class="ln">data = [(OVER * z, rng.random() &lt; sigmoid(z)) for z in truth]             # 모형이 말하는 로짓, 정답 여부</span>
+<span class="ln">half = ANSWERS // 2                          # 앞의 절반으로 온도를 맞추고 뒤의 절반으로 잰다</span>
+<span class="ln">nll = {t: -sum(math.log(sigmoid(z / t if ok else -z / t)) for z, ok in data[:half]) / half</span>
+<span class="ln">       for t in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0)}</span>
+<span class="ln">best = min(nll, key=nll.get)</span>
+<span class="ln">before, after = (ece([(sigmoid(z / t), ok) for z, ok in data[half:]]) for t in (1.0, best))</span>
+<span class="ln">print(f"[3] 정답률 {sum(ok for _, ok in data[half:]) / half:.3f}, 평균 자신감 {sum(sigmoid(z) for z, _ in data[half:]) / half:.3f}, "</span>
+<span class="ln">      f"ECE {before:.3f} → 온도 {best} 로 나눈 뒤 {after:.3f}")</span>
+<span class="ln">assert best == OVER and after &lt; before / 2</span>
+<span class="ln"> </span>
+<span class="ln">first = second = agree_a = agree = 0</span>
+<span class="ln">for _ in range(PAIRS):</span>
+<span class="ln">    better = rng.random() &lt; WIN_A                                         # 이 문제에서 A 가 정말 나은가</span>
+<span class="ln">    one, two = rng.random() &lt; BIAS or better, rng.random() &gt;= BIAS and better      # A 를 앞에, 뒤에 놓은 판정</span>
+<span class="ln">    first, second, agree, agree_a = first + one, second + two, agree + (one == two), agree_a + (one and two)</span>
+<span class="ln">rates = [first / PAIRS, second / PAIRS, (first + second) / 2 / PAIRS, agree_a / agree]</span>
+<span class="ln">theory = [BIAS + (1 - BIAS) * WIN_A, (1 - BIAS) * WIN_A, BIAS / 2 + (1 - BIAS) * WIN_A, WIN_A]</span>
+<span class="ln">print(f"[4] A 의 승률 (참값 {WIN_A})   모의 / 이론")</span>
+<span class="ln">for name, r, t in zip(("늘 앞에", "늘 뒤에", "두 순서 평균", "두 판정이 같은 것만"), rates, theory):</span>
+<span class="ln">    print(f"  {name}: {r:.3f} / {t:.3f}")</span>
+<span class="ln">    assert abs(r - t) &lt; 4 * math.sqrt(t * (1 - t) / (PAIRS * (1 - BIAS)))</span>
+<span class="ln">print("[5] 오염 비율 c 일 때 보이는 점수 c + (1 − c)·a:  " + "  ".join(f"c={c}: {c + (1 - c) * 0.6:.2f}" for c in (0, 0.1, 0.3)))</span>
+<span class="ln">print(f"PASS 짝지은 비교 p={exact:.4f}, ECE {before:.3f} → {after:.3f}, 위치 편향은 순서를 바꿔 드러난다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 20문제 중 18개 정답의 95% 구간
+  단순 [0.769, 1.031]  참값이 0.9 일 때 실제로 담을 확률 0.876
+  윌슨 [0.699, 0.972]  참값이 0.9 일 때 실제로 담을 확률 0.957
+[2] A 0.840, B 0.780: 따로 본 z=1.53, 짝지은 z=2.49, 정확 p=0.0227, 뒤집기 모의 p=0.0230
+[3] 정답률 0.800, 평균 자신감 0.888, ECE 0.088 → 온도 2.0 로 나눈 뒤 0.021
+[4] A 의 승률 (참값 0.6)   모의 / 이론
+  늘 앞에: 0.718 / 0.720
+  늘 뒤에: 0.416 / 0.420
+  두 순서 평균: 0.567 / 0.570
+  두 판정이 같은 것만: 0.596 / 0.600
+[5] 오염 비율 c 일 때 보이는 점수 c + (1 − c)·a:  c=0: 0.60  c=0.1: 0.64  c=0.3: 0.72
+PASS 짝지은 비교 p=0.0227, ECE 0.088 → 0.021, 위치 편향은 순서를 바꿔 드러난다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 두 구간과 예제 2 의 두 <code>z</code> 값을 계산기로 구한다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 [1] 의 "실제로 담을 확률"이 95% 와 얼마나 다른지, [2] 의 정확한 <code>p</code> 와 뒤집기 모의실험이 가까운지, [4] 의 모의와 이론이 맞는지 확인한다. 채점표, 자신감, 판정은 모두 정해 둔 확률로 만든 모의 자료다. 실제 평가에서는 진짜 정답률이나 <code>BIAS</code> 를 미리 알 수 없고 이 실습처럼 답과 맞춰 볼 수 없다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>CORRECT, ITEMS</code> 를 <code>90, 100</code>, <code>900, 1000</code>, <code>20, 20</code> 으로 바꿔 두 구간과 담을 확률을 기록한다. 폭이 문제 수의 몇 제곱으로 주는지 본다.</li>
+<li>둘째 채점표를 <code>138, 30, 18, 14</code> 와 <code>156, 12, 0, 32</code> 로 바꾼다. 두 정답률이 그대로임을 확인하고 짝지은 <code>z</code> 와 정확한 <code>p</code> 를 기록한다. 정답률만 공개한 비교가 왜 부족한지 쓴다.</li>
+<li><code>BIAS</code> 를 0.0 과 0.6 으로 바꿔 네 승률을 기록한다. 이어서 <code>BIAS = 0.3</code>, <code>WIN_A = 0.45</code> 로 두고, A 를 늘 앞에 놓은 실험만 했다면 어떤 결론을 냈을지 쓴다. <code>OVER</code> 는 3.0 과 0.5 로 바꿔 ECE 와 맞춘 온도를 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>100문제에서 단순 구간은 <code>[0.841, 0.959]</code>, 윌슨은 <code>[0.826, 0.945]</code> 이고 담을 확률은 0.932 와 0.936 이다. 1000문제에서는 <code>[0.881, 0.919]</code> 와 <code>[0.880, 0.917]</code>, 0.953 과 0.949 로 거의 같다. 문제를 10배로 늘려도 폭은 약 <code>√10 = 3.2</code> 분의 1 로만 준다. 20문제를 모두 맞히면 단순 구간은 폭이 0 이고 윌슨은 <code>[0.839, 1.000]</code> 이다.</p>
+<p>채점표를 바꿔도 정답률 0.840, 0.780 과 따로 본 <code>z = 1.53</code> 은 그대로다. 30 대 18 이면 짝지은 <code>z = 1.75</code>, <code>p = 0.1114</code>, 12 대 0 이면 <code>z = 3.57</code>, <code>p = 0.0005</code> 다. 같은 6%p 차이가 우연일 수도, 거의 확실할 수도 있고, 그것을 가르는 정보는 정답률 표에 없다.</p>
+<p><code>BIAS = 0.0</code> 이면 네 값이 모두 0.602 로 같다. <code>BIAS = 0.6</code> 이면 늘 앞 0.843, 늘 뒤 0.232, 평균 0.537, 판정이 같은 것만 0.596 이다. <code>WIN_A = 0.45</code> 에서는 늘 앞이 0.610 이라 A 가 낫다고 잘못 결론 낸다. 두 순서 평균 0.459 와 판정이 같은 것만 센 0.441 은 둘 다 1/2 아래로, B 가 낫다는 바른 방향을 가리킨다. <code>OVER = 3.0</code> 이면 ECE 0.126 과 온도 3.0, <code>OVER = 0.5</code> 면 0.125 와 온도 0.5 이고 둘 다 맞춘 뒤 0.021 이다. 0.5 는 자신감이 모자란 경우라 1 보다 작은 온도로 키운다.</p>
+<h2 id="제출물">제출물</h2>
+<p>구간 표, 채점표 세 개의 비교, 편향 실험 표와 함께, 기말 프로젝트의 평가 계획(문제 수, 짝지은 비교 방법, 오염을 확인할 방법)을 반 쪽으로 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="검색 증강 생성과 도구 사용">← 14주차</a><a href="../week16/session2_lab.html" title="종합: 작은 언어 모형 처음부터 끝까지">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 다중 슬롯머신과 탐험 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="강화학습이란: 에이전트, 환경, 보상">← 1주차</a><a href="../week03/session1_theory.html" title="마르코프 결정 과정과 벨만 방정식">3주차 →</a></nav>
+    </div>
+    <h1>다중 슬롯머신과 탐험</h1>
+    <div class="lead"><p><strong>범위</strong> — 행동가치의 추정과 점진적 평균, 탐욕과 ε-탐욕, UCB, 후회. 상태가 하나뿐인 문제에서 탐험과 활용의 균형만 떼어 본다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>표본 평균을 점진적으로 갱신하는 식을 유도하고 손으로 계산한다.</li>
+        <li>후회를 팔마다의 격차와 횟수로 나누어 계산한다.</li>
+        <li>UCB 보너스의 꼴이 어디서 나오는지 확률 부등식으로 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="추정 — Q ← Q + (r − Q)/N → 선택 — Q + √(2·ln t / N) → 후회 — 격차 × 횟수의 합" loading="lazy">
+      <figcaption>팔의 평균 보상을 추정하고, 덜 당겨 본 팔에 보너스를 주어 고르고, 놓친 보상을 후회로 잽니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 다중 슬롯머신과 탐험" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-행동가치의-추정과-ε-탐욕">이론 1교시 · 행동가치의 추정과 ε-탐욕</h2>
+<p>팔이 <code>K</code> 개인 슬롯머신이 있다. 팔 <code>a</code> 를 당기면 평균이 <code>q(a)</code> 인 보상이 나오는데 에이전트는 <code>q(a)</code> 를 모른다. 상태가 바뀌지 않으므로 지금의 선택이 미래의 문제를 바꾸지 않는다. 남는 어려움은 하나다. 지금까지 가장 좋아 보이는 팔을 당길지(활용), 덜 아는 팔을 당겨 정보를 얻을지(탐험)를 정해야 한다.</p>
+<p>팔 <code>a</code> 를 <code>N</code> 번 당긴 보상의 평균을 추정값 <code>Q(a)</code> 로 쓴다. 보상을 모두 저장할 필요는 없다.</p>
+<pre><code>Q_N = (r_1 + … + r_N)/N = ( (N − 1)·Q_(N−1) + r_N )/N = Q_(N−1) + (r_N − Q_(N−1))/N
+</code></pre>
+<p>"새 추정 = 옛 추정 + 걸음 크기 × (목표 − 옛 추정)" 꼴이고, 앞으로 나올 거의 모든 학습 규칙이 이 모양이다. 걸음 크기를 <code>1/N</code> 대신 상수 <code>α</code> 로 두면 <code>k</code> 번 전의 보상에 <code>(1 − α)^k</code> 에 비례하는 무게가 실린다. 오래된 보상을 잊으므로 <code>q(a)</code> 가 시간에 따라 변하는 문제에 쓴다.</p>
+<p>탐욕은 언제나 <code>Q</code> 가 가장 큰 팔을 고른다. ε-탐욕은 확률 <code>1 − ε</code> 로 탐욕을 따르고 확률 <code>ε</code> 로 모든 팔 가운데 하나를 고르게 뽑는다. 탐욕은 초반의 불운 때문에 좋은 팔을 영영 버릴 수 있고, ε-탐욕은 모든 팔을 끝없이 다시 보지만 다 배운 뒤에도 같은 비율로 나쁜 팔을 당긴다.</p>
+<h2 id="이론-2교시-후회와-ucb">이론 2교시 · 후회와 UCB</h2>
+<p>가장 좋은 팔의 평균을 <code>q*</code>, 팔 <code>a</code> 의 격차를 <code>Δ_a = q* − q(a)</code> 라 하자. <code>T</code> 번 당길 때의 후회는 처음부터 최선의 팔만 당겼을 때와의 기대 보상 차이다.</p>
+<pre><code>후회(T) = Σ_t ( q* − q(a_t) ) = Σ_a Δ_a · N_a(T)
+</code></pre>
+<p>둘째 식은 같은 합을 팔별로 묶은 것이다. 보상의 운을 빼고 "나쁜 팔을 몇 번 당겼는가"만 세므로 알고리즘을 비교하기 좋다. 후회가 <code>T</code> 에 비례하면 끝까지 같은 비율로 실수하는 것이고, <code>ln T</code> 에 비례하면 실수의 비율이 0 으로 간다.</p>
+<p>UCB 는 추정값에 불확실한 정도를 더한 점수가 가장 큰 팔을 고른다.</p>
+<pre><code>점수(a) = Q(a) + C·√( ln t / N_a ),      실습은 C = √2
+</code></pre>
+<p>조금 당겨 본 팔은 <code>N_a</code> 가 작아 보너스가 크고, 당길수록 준다. 안 당기는 동안에는 <code>ln t</code> 가 천천히 커져서 언젠가 다시 본다. 점수가 높은 까닭은 정말 좋아서이거나 잘 몰라서이거나 둘 중 하나다. 앞의 경우는 당기는 것이 이득이고, 뒤의 경우는 당기면 보너스가 줄어 잘못을 바로잡는다. ε-탐욕의 탐험이 아무 팔이나 고르는 것과 달리 UCB 는 아직 가망이 있는 팔로 탐험을 몰아 준다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>한 팔의 보상이 <code>1, 0, 0, 1, 1</code> 로 나왔다. 점진적 평균은 <code>1.0000, 0.5000, 0.3333, 0.5000, 0.6000</code> 이고 마지막 값은 <code>3/5</code> 과 같다.</li>
+<li><code>t = 30</code>, 세 팔의 <code>N = (20, 8, 2)</code>, <code>Q = (0.6, 0.5, 0.4)</code> 다. 보너스는 <code>0.583, 0.922, 1.844</code>, 점수는 <code>1.183, 1.422, 2.244</code> 이므로 UCB 는 추정값이 가장 작은 셋째 팔을 당긴다. 탐욕은 첫째 팔을 당긴다.</li>
+<li>평균 0.3, 0.5, 0.7 인 세 팔을 8번 당길 때의 기대 후회를 가능한 결과를 모두 따라가 구하면 탐욕 1.3893, UCB 1.4354 다. 2000번 모의실험의 평균은 1.3684, 1.4237 로 표준오차의 4배 안에서 맞는다. 이렇게 짧으면 탐험은 비용만 들고 되찾을 시간이 없다.</li>
+<li>500번 당기기를 40번 반복한 평균 후회는 탐욕 56.34, ε-탐욕 21.72, UCB 31.52 다. 탐욕의 팔별 횟수 <code>51.8, 178.2, 270.1</code> 로 검산하면 <code>0.4·51.8 + 0.2·178.2 = 56.36</code> 이고, 차이는 횟수를 반올림한 탓이다. 탐욕은 40번 가운데 18번이나 최선의 팔을 절반도 당기지 못했다.</li>
+</ol>
+<h2 id="깊이-보기-ucb-의-보너스는-어디서-오는가">깊이 보기 · UCB 의 보너스는 어디서 오는가</h2>
+<p>보상이 0 과 1 사이라 하자. 서로 독립인 보상 <code>n</code> 개의 평균이 참값에서 한쪽으로 <code>u</code> 넘게 벗어날 확률은 <code>exp(−2nu²)</code> 이하다(회프딩 부등식). 이 확률을 <code>t^(−4)</code> 로 맞추려면 <code>2nu² = 4·ln t</code>, 곧 <code>u = √(2·ln t / n)</code> 이다. 보너스는 "시각 <code>t</code> 에 이만큼 틀릴 확률이 <code>t^(−4)</code> 이하인 오차의 폭"이다. <code>ln t</code> 는 시간이 갈수록 더 드물게 틀리라는 요구에서, <code>1/n</code> 은 평균의 정밀도에서 나온다.</p>
+<p>이제 나쁜 팔 <code>a</code> 를 당기는 횟수를 센다. 시각 <code>t</code> 까지 두 팔 모두 추정이 폭 안에 있다고 하자. UCB 가 <code>a</code> 를 골랐다면 <code>a</code> 의 점수가 최선의 팔의 점수 이상이므로 다음이 이어진다.</p>
+<pre><code>q* &lt; (최선의 팔의 점수) ≤ (a 의 점수) = Q(a) + u_a &lt; q(a) + 2u_a
+→  Δ_a &lt; 2·√(2·ln t / N_a)   →   N_a &lt; 8·ln T / Δ_a²
+</code></pre>
+<p><code>a</code> 를 <code>8·ln T/Δ_a²</code> 번 당긴 뒤에는 추정이 폭 밖으로 나간 때에만 다시 당긴다. <code>n</code> 이 얼마인지는 미리 모르므로 1 부터 <code>t</code> 까지 모두 더하면 한 팔이 빗나갈 확률은 <code>t·t^(−4) = t^(−3)</code> 이하이고, 두 팔을 합쳐 모든 시각에 대해 더해도 <code>2·Σ t^(−3)</code> 은 2.41 을 넘지 않는다. 그래서 <code>E[N_a]</code> 는 <code>8·ln T/Δ_a² + 3.41</code> 이하이고 후회는 <code>ln T</code> 의 상수배로 묶인다. 지수 4 는 이 합이 유한하도록 넉넉히 고른 값이다.</p>
+<p>이 한계가 실제 횟수를 잘 맞힌다는 뜻은 아니다. 실습의 둘째 팔(<code>Δ = 0.2</code>)에서 <code>T = 500</code> 이면 한계의 첫 항이 1242.9 로 전체 횟수보다도 크다. 실제 평균은 83.1 이다. 한계가 말하는 것은 <code>T</code> 가 커질 때의 자람새다. 반대쪽 한계도 있다. 어떤 문제에서든 후회가 느리게 자라는 알고리즘이라면 <code>N_a</code> 는 <code>T</code> 가 클 때 적어도 <code>ln T / KL</code> 의 비율로 자라야 한다(라이–로빈스 하한). <code>KL</code> 은 두 팔의 보상 분포 사이의 쿨백–라이블러 발산으로, 0.5 와 0.7 이면 0.0872 다. 두 팔을 구별하는 데 필요한 표본은 없앨 수 없으므로 <code>ln T</code> 보다 느린 후회는 바랄 수 없다.</p>
+<p>증명은 어디에 기댔는가. 보상이 0 과 1 사이여야 하고, 팔의 평균이 변하지 않아야 하며, 보상이 독립이어야 한다. 보상의 범위가 100배이면 보너스도 100배여야 한다. 상태가 여럿이면 한 번의 행동이 다음에 볼 상태를 바꾸어 <code>N</code> 을 세는 것만으로는 부족하다. 이후 주차의 제어 알고리즘이 대개 단순한 ε-탐욕으로 돌아가는 까닭이다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 탐욕도 오래 하면 결국 최선의 팔을 찾는다 → 실제로는 확률이 있는 만큼 영영 못 찾는다. 0.3, 0.5, 0.7 의 팔에서 첫 바퀴에 셋째 팔이 0 을 내고 나머지 중 하나라도 1 을 내면 셋째 팔의 <code>Q</code> 는 0 에 머물고 다른 팔의 <code>Q</code> 는 늘 양수라 다시 뽑히지 않는다. 이 확률만 <code>0.3·(1 − 0.7·0.5) = 0.195</code> 다.</li>
+<li><strong>오해</strong> ε-탐욕은 팔을 다 배우고 나면 후회가 늘지 않는다 → 실제로는 <code>ε</code> 이 상수면 끝까지 는다. <code>ε = 0.1</code> 이면 최선의 팔을 정확히 알아도 한 번에 평균 <code>0.1·(0.4 + 0.2 + 0)/3 = 0.02</code>, 만 번에 200 의 후회가 쌓인다.</li>
+<li><strong>오해</strong> UCB 는 이론이 보장하니 언제나 ε-탐욕보다 후회가 작다 → 실제로는 기간에 달렸다. 500번에서는 UCB 31.52, ε-탐욕 21.72 로 진다. 20000번을 20번 반복하면 116.27 대 414.35 로 뒤집힌다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>네 번 당긴 팔의 <code>Q</code> 가 0.5 다. 다섯째 보상이 1 일 때 표본 평균의 새 값과, 걸음 크기 <code>α = 0.1</code> 일 때의 새 값을 구하라.</li>
+<li><code>t = 100</code>, <code>N = (70, 30)</code>, <code>Q = (0.6, 0.5)</code> 다. <code>C = √2</code> 인 UCB 는 어느 팔을 고르는가.</li>
+<li>평균 0.3, 0.5, 0.7 의 팔을 각각 50, 30, 20번 당겼다. 후회를 구하라.</li>
+<li><code>ε</code> 이 상수인 ε-탐욕의 기대 후회가 <code>T</code> 에 비례해 자람을 증명하라(팔의 평균이 모두 같지는 않다).</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>0.5 + (1 − 0.5)/5 = 0.6</code>, <code>0.5 + 0.1·0.5 = 0.55</code>. 2. 보너스가 0.363, 0.554 이므로 점수는 0.963, 1.054 이고 둘째 팔을 고른다. 3. <code>0.4·50 + 0.2·30 + 0 = 26</code>. 4. 어느 시각에든 확률 <code>ε</code> 로 팔을 고르게 뽑으므로 팔 <code>a</code> 를 당길 확률은 그때까지의 기록과 상관없이 <code>ε/K</code> 이상이다. 한 번의 기대 후회는 <code>Σ_a Δ_a·P(a_t = a) ≥ (ε/K)·Σ_a Δ_a</code> 이고, 평균이 모두 같지 않으므로 이 수는 양의 상수다. <code>T</code> 번 더하면 후회는 <code>T·(ε/K)·Σ Δ_a</code> 이상이다. 격차는 1 을 넘지 않으므로(보상이 0 과 1 사이) 위로도 <code>T</code> 를 넘지 못한다. 따라서 <code>T</code> 에 비례해 자란다. 처음에 팔을 한 번씩 당기는 <code>K</code> 번은 상수만큼만 영향을 준다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-행동가치의-추정과-ε-탐욕">이론 1교시 · 행동가치의 추정과 ε-탐욕</a></li><li><a href="#이론-2교시-후회와-ucb">이론 2교시 · 후회와 UCB</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-ucb-의-보너스는-어디서-오는가">깊이 보기 · UCB 의 보너스는 어디서 오는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="강화학습이란: 에이전트, 환경, 보상">← 1주차</a><a href="../week03/session1_theory.html" title="마르코프 결정 과정과 벨만 방정식">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 멀티헤드 어텐션과 위치 정보 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="어텐션: 질의, 키, 값">← 4주차</a><a href="../week06/session1_theory.html" title="트랜스포머 블록">6주차 →</a></nav>
+    </div>
+    <h1>멀티헤드 어텐션과 위치 정보</h1>
+    <div class="lead"><p><strong>범위</strong> — 헤드 나누기와 출력 투영, 어텐션의 순서 불변성, 사인파 위치 부호화, RoPE. 4주차의 스케일드 내적 어텐션과 인과 마스크를 그대로 쓴다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>멀티헤드 어텐션의 각 행렬 모양을 쓰고, 헤드 수가 매개변수 수를 바꾸지 않는 이유를 설명한다.</li>
+        <li>위치 정보가 없는 어텐션이 토큰의 순서를 구별하지 못함을 증명한다.</li>
+        <li>사인파와 RoPE 를 작은 벡터에 계산하고, RoPE 의 내적이 상대 위치에만 달림을 보인다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="헤드 나누기 — d 를 h 개의 d_k 로 → 위치 넣기 — q 와 k 를 위치만큼 회전 → 점수 — 상대 위치 m - n 에만 의존" loading="lazy">
+      <figcaption>헤드마다 다른 기준으로 토큰을 고르고, 질의와 키를 위치만큼 돌려 순서를 점수에 넣습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 멀티헤드 어텐션과 위치 정보" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-헤드를-나누는-이유">이론 1교시 · 헤드를 나누는 이유</h2>
+<p>어텐션 한 번은 토큰마다 확률분포 하나를 만든다. 한 토큰이 "앞의 주어"와 "바로 앞의 조사"를 함께 보아야 할 때, 분포가 하나뿐이면 두 요구가 한 점수로 섞인다. 멀티헤드 어텐션은 폭 <code>d</code> 를 <code>h</code> 조각으로 나눠 폭 <code>d_k = d/h</code> 인 어텐션을 <code>h</code> 번 따로 하고 결과를 이어 붙인다.</p>
+<pre><code>Q = X·W_Q,  K = X·W_K,  V = X·W_V            (모두 T × d, W 는 d × d)
+Q, K, V 의 열을 h 조각으로 나눈다              (조각마다 T × d_k)
+A_i = softmax(Q_i·K_iᵀ / √d_k)               (T × T, 헤드마다 하나)
+O = [A_1·V_1, … , A_h·V_h]·W_O                (이어 붙이면 T × d, W_O 는 d × d)
+</code></pre>
+<p>헤드를 나누는 일은 이미 만든 <code>Q</code>, <code>K</code>, <code>V</code> 를 자르는 것뿐이다. 그래서 매개변수는 헤드 수와 상관없이 <code>4d²</code> 개다. 늘어나는 것은 가중치 표의 개수(<code>h</code> 개의 <code>T × T</code>)이고, 줄어드는 것은 헤드 하나가 비교에 쓰는 폭 <code>d_k</code> 다. 나누는 값이 <code>√d</code> 가 아니라 <code>√d_k</code> 라는 점에 주의한다. 내적하는 벡터의 길이가 <code>d_k</code> 이기 때문이다.</p>
+<p>이어 붙이기만 하면 헤드 1 의 결과는 앞쪽 칸에, 헤드 2 의 결과는 뒤쪽 칸에 갇힌다. <code>W_O</code> 가 이 칸들을 섞어 다음 층이 함께 쓰게 한다.</p>
+<h2 id="이론-2교시-순서를-넣는-두-가지-방법">이론 2교시 · 순서를 넣는 두 가지 방법</h2>
+<p>어텐션의 점수는 두 벡터의 내적일 뿐, 토큰이 몇 번째인지는 어디에도 들어가지 않는다. 입력 행을 섞으면 출력 행도 똑같이 섞일 뿐이다. 마스크가 없는 어텐션에게 "개가 사람을"과 "사람을 개가"는 같은 모음이다. 순서는 따로 넣어 주어야 한다.</p>
+<p><strong>사인파 위치 부호화</strong>는 위치마다 정해진 벡터를 임베딩에 더한다. 위치 <code>pos</code> 의 <code>i</code> 번째 짝(<code>i = 0, …, d/2 − 1</code>)은 다음과 같다.</p>
+<pre><code>θ_i = 10000^(−2i/d)
+PE(pos) 의 2i 번째 칸 = sin(pos·θ_i),   2i+1 번째 칸 = cos(pos·θ_i)
+</code></pre>
+<p>앞쪽 짝은 빨리 돌아 가까운 위치를 가르고, 뒤쪽 짝은 천천히 돌아 먼 위치를 가른다. 시계의 초침과 시침에 해당한다. <code>d = 8</code> 이면 파장이 약 6.3, 62.8, 628, 6283 이다. 덧셈 공식 때문에 <code>PE(pos + k)</code> 는 <code>PE(pos)</code> 를 짝마다 <code>k·θ_i</code> 만큼 돌린 것이고, 이 회전은 <code>pos</code> 와 무관하다.</p>
+<p><strong>RoPE</strong>(회전 위치 임베딩)는 이 회전을 직접 쓴다. 임베딩에 더하지 않고, 투영이 끝난 질의와 키를 어텐션 안에서 돌린다. 짝 <code>(a, b)</code> 를 위치 <code>m</code> 에서 다음과 같이 바꾼다.</p>
+<pre><code>(a, b)  →  (a·cos mθ_i − b·sin mθ_i,   a·sin mθ_i + b·cos mθ_i)
+</code></pre>
+<p>질의는 자기 위치 <code>m</code> 만큼, 키는 자기 위치 <code>n</code> 만큼 돈다. 둘의 내적에는 각의 차이 <code>(m − n)θ_i</code> 만 남는다. 값 <code>V</code> 는 돌리지 않는다. 위치는 "누구를 볼지"에만 쓰이고, 가져오는 내용은 그대로다. 멀티헤드에서는 헤드마다 폭 <code>d_k</code> 의 조각에 적용하므로 <code>d_k</code> 가 짝수여야 한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>토큰 <code>(2,0,0,1)</code>, <code>(0,2,2,0)</code>, <code>(2,0,2,0)</code> 에 투영 없이(<code>W</code> 가 모두 단위행렬) 헤드 두 개를 쓴다. 토큰 3 의 헤드 1 점수는 <code>(4, 0, 4)/√2</code> 이고 가중치는 <code>0.486, 0.029, 0.486</code>, 헤드 2 점수는 <code>(0, 4, 4)/√2</code> 이고 가중치는 <code>0.029, 0.486, 0.486</code> 이다. 헤드 1 은 토큰 1 을, 헤드 2 는 토큰 2 를 고른다.</li>
+<li>같은 토큰에 헤드 하나(<code>d_k = 4</code>)를 쓰면 점수가 <code>(4, 4, 8)/2</code>, 가중치가 <code>0.107, 0.107, 0.787</code> 이다. 토큰 1 과 2 를 구별하지 못한다. 헤드 두 개의 출력은 <code>(1.943, 0.057, 1.943, 0.029)</code> 다.</li>
+<li><code>d = 4</code> 의 사인파는 <code>PE(0) = (0, 1, 0, 1)</code>, <code>PE(1) = (0.841, 0.540, 0.010, 1.000)</code> 이다. 뒤쪽 짝은 한 칸 움직여도 거의 그대로다.</li>
+<li>폭 2, <code>θ = 30°</code>, <code>q = (2, 0)</code>, <code>k = (1, 1)</code> 로 RoPE 를 계산한다. <code>m = 3</code>, <code>n = 1</code> 이면 <code>q</code> 는 90° 돌아 <code>(0, 2)</code>, <code>k</code> 는 30° 돌아 <code>(0.366, 1.366)</code> 이고 내적은 2.732 다. <code>m = 2</code>, <code>n = 0</code> 이면 <code>(1, 1.732)</code> 와 <code>(1, 1)</code> 의 내적으로 역시 2.732 다. 차이가 둘 다 2 이기 때문이다.</li>
+</ol>
+<h2 id="깊이-보기-rope-의-내적은-왜-상대-위치에만-달리는가">깊이 보기 · RoPE 의 내적은 왜 상대 위치에만 달리는가</h2>
+<p>짝 하나에서 각 <code>φ</code> 의 회전을 <code>R(φ)</code> 라 하자. 회전에는 두 성질이 있다. 내적을 보존하고(<code>R(φ)ᵀR(φ) = I</code>), 이어서 돌리면 각이 더해진다(<code>R(α)R(β) = R(α + β)</code>). 열벡터로 쓰면</p>
+<pre><code>(R(mθ)q)ᵀ(R(nθ)k) = qᵀ R(mθ)ᵀ R(nθ) k = qᵀ R(−mθ) R(nθ) k = qᵀ R((n − m)θ) k
+</code></pre>
+<p>이다. <code>m</code> 과 <code>n</code> 은 차이로만 남는다. 풀어 쓰면 <code>Δ = m − n</code> 일 때 <code>(q₁k₁ + q₂k₂)·cos Δθ + (q₁k₂ − q₂k₁)·sin Δθ</code> 이고, 전체 내적은 짝마다 이 값을 더한 것이다. 실습은 회전으로 구한 표와 이 닫힌 식을 맞춘다. 둘째 항 때문에 <code>Δ</code> 의 부호도 구별된다. 앞의 토큰과 뒤의 토큰은 거리가 같아도 점수가 다르다.</p>
+<p>사인파를 더하는 방식에도 상대 위치가 숨어 있다. <code>PE(m)·PE(n) = Σ cos((m − n)θ_i)</code> 이기 때문이다. 그러나 실제 점수는 <code>(x + PE(m))W_Q</code> 와 <code>(y + PE(n))W_K</code> 의 내적이고, 전개하면 네 항이 나온다. <code>x</code> 와 <code>PE(n)</code>, <code>PE(m)</code> 과 <code>y</code> 가 만나는 항은 절대 위치에 달리고, <code>PE(m)</code> 과 <code>PE(n)</code> 의 항도 사이에 <code>W_Q·W_Kᵀ</code> 가 끼어 차이만의 함수가 아니다. 실습의 가중치로 같은 두 벡터를 <code>(m, n) = (1,0), (2,1), (3,2)</code> 에 놓으면 점수가 −8.15, −24.10, −22.00 으로 달라진다. 모형이 배워서 상대 위치를 쓸 수는 있어도 식이 보장하지는 않는다.</p>
+<p>증명은 회전이 내적 바로 앞에 있을 때만 성립한다. 회전을 <code>W_Q</code>, <code>W_K</code> 의 앞, 곧 임베딩에 적용하면 두 회전 사이에 <code>W_Q·W_Kᵀ</code> 가 끼어 합쳐지지 않는다. 같은 시험에서 점수가 −1.22, 3.30, −4.30 으로 변하고, 투영한 뒤에 돌리면 세 번 모두 −5.40 이다.</p>
+<p>보장되는 것은 "차이에만 달린다"까지다. 차이가 클수록 점수가 작아진다거나, 서로 다른 차이가 늘 다른 점수를 준다는 말은 아니다. 폭이 2 이고 <code>θ = 1</code> 이면 44 칸은 <code>14π ≈ 43.98</code> 과 거의 같아 일곱 바퀴를 돈 자리다. <code>q = (1, 0.5)</code>, <code>k = (0.6, −1)</code> 의 점수는 차이 0 에서 0.100, 차이 44 에서 0.077 로 거의 구별되지 않는다. 천천히 도는 짝을 함께 두는 까닭이다. 또 학습 때 본 적 없는 큰 차이에서는 천천히 도는 짝이 처음 보는 각에 놓인다. 식이 계산된다는 것과 모형이 긴 문맥에서 잘 작동한다는 것은 다른 문제다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 헤드를 늘리면 매개변수가 늘어난다 → 실제로는 <code>d = 8</code> 에서 헤드가 1, 2, 4, 8 개 가운데 무엇이든 네 행렬이 <code>8 × 8</code> 이라 <code>4·64 = 256</code> 개다. 헤드마다 폭이 8, 4, 2, 1 로 줄어들 뿐이다.</li>
+<li><strong>오해</strong> 인과 마스크가 있으면 순서를 아는 셈이니 위치 정보가 필요 없다 → 실제로는 한 층에서 마지막 토큰은 앞 토큰을 모두 보므로 앞의 두 토큰을 맞바꿔도 출력이 그대로다(실습의 가중치로 차이 0). 층을 하나 더 쌓으면 앞 토큰들이 본 범위가 달라 차이가 생기지만(같은 시험에서 18.6), 거리를 직접 알려 주는 것은 아니다.</li>
+<li><strong>오해</strong> RoPE 는 멀리 있는 토큰의 점수를 깎는다 → 실제로는 회전이라 오르내린다. 실습의 <code>q</code>, <code>k</code> 에서 차이 <code>m − n</code> 이 1, 2, 3, 4 일 때 점수는 −1.158, −1.349, −0.416, +0.777 로 가장 먼 것이 가장 크다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>d = 12</code>, <code>h = 3</code>, <code>T = 5</code> 다. <code>d_k</code>, 헤드 하나의 가중치 표의 모양, 한 층이 만드는 가중치의 개수, 네 행렬의 매개변수 수를 구하라.</li>
+<li><code>d = 2</code> 의 사인파에서 <code>PE(3)·PE(1)</code> 을 구하고, <code>PE(10)·PE(8)</code> 과 비교하라.</li>
+<li>폭 2, <code>θ = 90°</code>, <code>q = (1, 2)</code>, <code>k = (3, −1)</code>, <code>m = 2</code>, <code>n = 1</code> 에서 RoPE 내적을 회전으로 직접 구하고 닫힌 식과 맞춰라.</li>
+<li>마스크와 위치 정보가 없는 셀프 어텐션에서 입력의 행을 섞으면 출력의 행이 똑같이 섞임을 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>d_k = 4</code>, 표는 <code>5 × 5</code>, 가중치는 <code>3·25 = 75</code> 개, 매개변수는 <code>4·144 = 576</code> 개. 2. <code>sin 3·sin 1 + cos 3·cos 1 = cos 2 = −0.416</code>. 차이가 같은 <code>PE(10)·PE(8)</code> 도 <code>cos 2</code> 로 같다. 3. <code>q</code> 는 180° 돌아 <code>(−1, −2)</code>, <code>k</code> 는 90° 돌아 <code>(1, 3)</code>, 내적은 −7. 닫힌 식에서 <code>cos 90° = 0</code>, <code>sin 90° = 1</code> 이므로 <code>q₁k₂ − q₂k₁ = −1 − 6 = −7</code>. 4. 섞기를 순열행렬 <code>P</code> 로 쓰면 입력은 <code>PX</code>, 질의·키·값은 <code>PQ</code>, <code>PK</code>, <code>PV</code> 다. 점수는 <code>PQKᵀPᵀ</code> 로 행과 열이 함께 섞인다. 소프트맥스는 행 안에서 계산하고 칸의 순서와 무관하므로 <code>softmax(PSPᵀ) = P·softmax(S)·Pᵀ</code> 다. 출력은 <code>P·softmax(S)·Pᵀ·P·V = P·softmax(S)·V</code> 로(<code>PᵀP = I</code>) 원래 출력의 행을 섞은 것이다. 헤드마다 성립하고, 이어 붙이기와 <code>W_O</code> 는 행마다 따로 하는 계산이므로 멀티헤드에서도 성립한다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-헤드를-나누는-이유">이론 1교시 · 헤드를 나누는 이유</a></li><li><a href="#이론-2교시-순서를-넣는-두-가지-방법">이론 2교시 · 순서를 넣는 두 가지 방법</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-rope-의-내적은-왜-상대-위치에만-달리는가">깊이 보기 · RoPE 의 내적은 왜 상대 위치에만 달리는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="어텐션: 질의, 키, 값">← 4주차</a><a href="../week06/session1_theory.html" title="트랜스포머 블록">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 몬테카를로 방법 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>몬테카를로 방법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="동적 계획법: 정책 반복과 가치 반복">← 4주차</a><a href="../week06/session2_lab.html" title="시간차 학습 TD(0)">6주차 →</a></nav>
+    </div>
+    <h1>몬테카를로 방법</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 · 몬테카를로: 첫 방문·매 방문, 중요도 표집의 분산 (5상태 무작위 행보)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">77줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · 몬테카를로: 첫 방문·매 방문, 중요도 표집의 분산 (5상태 무작위 행보)</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">N = 5                                # 상태 A..E = 1..5, 0 과 6 은 종료. 오른쪽 끝으로 나가면 보상 1</span>
+<span class="ln">START = 3                            # C 에서 출발</span>
+<span class="ln">B_RIGHT, PI_RIGHT = 0.5, 0.7         # 행동 정책 b 와 목표 정책 π 가 오른쪽을 고를 확률</span>
+<span class="ln">EPISODES, BATCH, REPEAT = 1000, 50, 300</span>
+<span class="ln">SEED = 5</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def solve(left, right):              # x(s) = left·x(s−1) + right·x(s+1), x(0)=0, x(6)=1 을 소거법으로 푼다</span>
+<span class="ln">    c, d = [0.0], [0.0]              # x(s) = c[s]·x(s+1) + d[s]</span>
+<span class="ln">    for s in range(1, N + 1):</span>
+<span class="ln">        m = 1 - left * c[-1]</span>
+<span class="ln">        c.append(right / m)</span>
+<span class="ln">        d.append(left * d[-1] / m)</span>
+<span class="ln">    x = [0.0] * (N + 1) + [1.0]</span>
+<span class="ln">    for s in range(N, 0, -1):</span>
+<span class="ln">        x[s] = c[s] * x[s + 1] + d[s]</span>
+<span class="ln">    return x</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def episode(p_right, s=START):       # 지나간 상태들과 마지막 상태를 돌려준다</span>
+<span class="ln">    path = []</span>
+<span class="ln">    while 0 &lt; s &lt;= N:</span>
+<span class="ln">        path.append(s)</span>
+<span class="ln">        s += 1 if rng.random() &lt; p_right else -1</span>
+<span class="ln">    return path, 1.0 if s &gt; N else 0.0</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">v_b, v_pi = solve(1 - B_RIGHT, B_RIGHT), solve(1 - PI_RIGHT, PI_RIGHT)</span>
+<span class="ln">first, every = [[0, 0.0] for _ in range(N + 1)], [[0, 0.0] for _ in range(N + 1)]</span>
+<span class="ln">for _ in range(EPISODES):            # γ = 1 이고 보상이 끝에만 있어 모든 시점의 이득이 같다</span>
+<span class="ln">    path, g = episode(B_RIGHT)</span>
+<span class="ln">    for table, visits in ((first, set(path)), (every, path)):</span>
+<span class="ln">        for s in visits:</span>
+<span class="ln">            table[s][0] += 1</span>
+<span class="ln">            table[s][1] += g</span>
+<span class="ln">print(f"정책 b 의 가치, 에피소드 {EPISODES}개\n상태  정확값  첫 방문(횟수)   매 방문(횟수)")</span>
+<span class="ln">for s in range(1, N + 1):</span>
+<span class="ln">    print(f"  {'ABCDE'[s - 1]}   {v_b[s]:.3f}   {first[s][1] / first[s][0]:.3f} ({first[s][0]:4d})   "</span>
+<span class="ln">          f"{every[s][1] / every[s][0]:.3f} ({every[s][0]:4d})")</span>
+<span class="ln"> </span>
+<span class="ln"># 중요도 표집: b 로 만든 에피소드로 π 의 가치를 잰다</span>
+<span class="ln">up, down = PI_RIGHT / B_RIGHT, (1 - PI_RIGHT) / (1 - B_RIGHT)</span>
+<span class="ln">second = solve((1 - PI_RIGHT) * down, PI_RIGHT * up)[START]   # E[(ρG)²] 도 같은 꼴의 연립방정식</span>
+<span class="ln">var_exact = second - v_pi[START] ** 2</span>
+<span class="ln">ordinary, weighted, singles = [], [], []</span>
+<span class="ln">for _ in range(REPEAT):</span>
+<span class="ln">    top = bottom = 0.0</span>
+<span class="ln">    for _ in range(BATCH):</span>
+<span class="ln">        path, g = episode(B_RIGHT)</span>
+<span class="ln">        end = N + 1 if g else 0</span>
+<span class="ln">        ups = (len(path) + end - START) // 2                  # 오른쪽 걸음 수</span>
+<span class="ln">        rho = up ** ups * down ** (len(path) - ups)</span>
+<span class="ln">        singles.append(rho * g)</span>
+<span class="ln">        top, bottom = top + rho * g, bottom + rho</span>
+<span class="ln">    ordinary.append(top / BATCH)</span>
+<span class="ln">    weighted.append(top / bottom)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def stats(xs, truth):                # 평균과 평균 제곱 오차</span>
+<span class="ln">    return sum(xs) / len(xs), sum((x - truth) ** 2 for x in xs) / len(xs)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">(o_mean, o_mse), (w_mean, w_mse), (s_mean, s_var) = (stats(x, v_pi[START]) for x in (ordinary, weighted, singles))</span>
+<span class="ln">print(f"\n목표 정책의 V(C) 정확값 {v_pi[START]:.4f},  b 의 V(C) {v_b[START]:.4f}")</span>
+<span class="ln">print(f"ρG 하나의 분산: 정확값 {var_exact:.4f}, 표본 {s_var:.4f}")</span>
+<span class="ln">print(f"에피소드 {BATCH}개 추정을 {REPEAT}번 반복\n  보통 중요도 표집: 평균 {o_mean:.4f}, 평균 제곱 오차 {o_mse:.5f} (이론 {var_exact / BATCH:.5f})")</span>
+<span class="ln">print(f"  가중 중요도 표집: 평균 {w_mean:.4f}, 평균 제곱 오차 {w_mse:.5f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert all(abs(v_b[s] - s / 6) &lt; 1e-12 for s in range(1, N + 1))</span>
+<span class="ln">assert all(abs(t[s][1] / t[s][0] - v_b[s]) &lt; 0.08 for t in (first, every) for s in range(1, N + 1))</span>
+<span class="ln">assert abs(o_mean - v_pi[START]) &lt; 4 * (var_exact / BATCH / REPEAT) ** 0.5     # 표준오차의 4배 이내</span>
+<span class="ln">assert abs(s_var - var_exact) &lt; 0.15 * var_exact and w_mse &lt; o_mse</span>
+<span class="ln">print("PASS 표본 이득의 평균이 정확한 가치에 가깝고, 가중 중요도 표집의 오차가 더 작다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">정책 b 의 가치, 에피소드 1000개
+상태  정확값  첫 방문(횟수)   매 방문(횟수)
+  A   0.167   0.182 ( 610)   0.202 (1002)
+  B   0.333   0.333 ( 748)   0.373 (1934)
+  C   0.500   0.501 (1000)   0.535 (2869)
+  D   0.667   0.678 ( 739)   0.710 (1866)
+  E   0.833   0.873 ( 574)   0.873 ( 929)
+
+목표 정책의 V(C) 정확값 0.9270,  b 의 V(C) 0.5000
+ρG 하나의 분산: 정확값 1.1398, 표본 1.1345
+에피소드 50개 추정을 300번 반복
+  보통 중요도 표집: 평균 0.9335, 평균 제곱 오차 0.02488 (이론 0.02280)
+  가중 중요도 표집: 평균 0.9248, 평균 제곱 오차 0.00051
+PASS 표본 이득의 평균이 정확한 가치에 가깝고, 가중 중요도 표집의 오차가 더 작다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>C → D → E → 종료(1)</code> 의 <code>ρ = 1.4³ = 2.744</code> 를 먼저 손으로 계산하고, 왼쪽 걸음이 하나 섞이면 얼마가 되는지 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 첫 표에서 첫 방문과 매 방문 추정을 정확값과 견준다. 이어서 "ρG 하나의 분산"의 정확값과 표본값이 가까운지, 두 추정의 평균 제곱 오차가 몇 배 차이 나는지 확인한다. <code>solve</code> 함수는 가치와 <code>(ρG)²</code> 의 기댓값을 같은 꼴의 연립방정식으로 푼다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>이 실습은 두 정책의 확률을 모두 알고 상태가 다섯 개뿐이다. 실제 자료에서는 행동 정책의 확률부터 추정해야 하는 경우가 많고 에피소드도 훨씬 길어 분산 문제가 더 심하다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>PI_RIGHT</code> 를 0.6, 0.8, 0.9 로 바꿔 <code>ρG</code> 의 분산(정확값)과 두 추정의 평균 제곱 오차를 표로 적는다. 목표 정책이 행동 정책에서 멀어질 때 두 추정이 어떻게 달라지는지 쓴다.</li>
+<li><code>PI_RIGHT = 0.5</code> 로 두고 <code>B_RIGHT</code> 를 0.4, 0.3, 0.2 로 바꾼다. 정확값과 표본의 분산을 적고, 0.2 에서 정확값 칸에 나온 수가 왜 말이 안 되는지 설명한다. (첫 <code>assert</code> 는 <code>b</code> 가 반반일 때의 검사라서 멈추지만, 필요한 출력은 그 앞에 모두 나온다.)</li>
+<li>확률 0.8 로 제자리에 남고 걸음마다 보상 1 을 받는 한 상태짜리 문제를 짧은 코드로 만든다. 에피소드 1개, 10개, 100개로 추정하는 일을 2000번씩 되풀이해 첫 방문과 매 방문 추정의 평균과 평균 제곱 오차를 적는다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1 의 결과는 다음과 같다. 기본값 0.7 도 함께 적었다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>PI_RIGHT</th>
+<th>V(C) 정확값</th>
+<th>ρG 의 분산</th>
+<th>보통의 오차</th>
+<th>가중의 오차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.6</td>
+<td>0.7714</td>
+<td>0.6136</td>
+<td>0.01307</td>
+<td>0.00272</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>0.9270</td>
+<td>1.1398</td>
+<td>0.02488</td>
+<td>0.00051</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>0.9846</td>
+<td>2.0576</td>
+<td>0.04557</td>
+<td>0.00004</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>0.9986</td>
+<td>3.7120</td>
+<td>0.08166</td>
+<td>0.00000</td>
+</tr>
+</tbody>
+</table></div>
+<p>보통 추정은 정책이 멀어질수록 나빠진다. 가중 추정이 좋아지는 것은 이 문제의 특징이다. 이득이 거의 늘 1 이 되는 정책이라 가중 평균도 1 근처에 모이기 때문이며, 일반 법칙은 아니다.</p>
+<p>과제 2 에서 분산의 정확값은 <code>B_RIGHT = 0.4</code> 에서 0.8661, 0.3 에서 5.1512 이고 표본값은 0.8828, 5.3537 로 가깝다. 0.2 에서는 정확값 칸이 −11.6136 이다. 분산은 음수일 수 없다. 참 분산이 무한대인데 연립방정식은 형식적인 해를 내놓았을 뿐이다. 표본의 분산은 129.2 로 유한하게 보이지만 표본을 바꾸면 크게 달라진다. 이때 평균 제곱 오차는 보통 2.48994, 가중 0.13788 이다. 가중 추정의 평균은 0.3008 로 참값 0.5 보다 작아 편향이 눈에 띈다.</p>
+<p>과제 3 의 참값은 5 다. <code>random.Random(1)</code> 로 돌린 예에서 첫 방문의 평균은 4.93, 4.96, 5.00, 매 방문은 2.97, 4.60, 4.97 이다. 평균 제곱 오차는 첫 방문이 19.0, 1.97, 0.198, 매 방문이 8.89, 2.61, 0.339 다. 에피소드가 하나일 때는 편향이 있는 매 방문의 오차가 오히려 작고, 늘어나면 뒤집힌다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1 과 2 의 표, 무한 분산에 대한 설명, 과제 3 의 코드와 결과를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="동적 계획법: 정책 반복과 가치 반복">← 4주차</a><a href="../week06/session2_lab.html" title="시간차 학습 TD(0)">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

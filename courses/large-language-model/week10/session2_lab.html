@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 추론의 효율: KV 캐시와 양자화 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="생성: 디코딩 방법">← 9주차</a><a href="../week11/session2_lab.html" title="미세조정: 지시 학습과 LoRA">11주차 →</a></nav>
+    </div>
+    <h1>추론의 효율: KV 캐시와 양자화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 · 추론의 효율: KV 캐시, 메모리, 양자화, 추측 디코딩</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">91줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · 추론의 효율: KV 캐시, 메모리, 양자화, 추측 디코딩</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">SEED, D, LAYERS, T = 10, 4, 2, 10          # 모형 너비, 층 수, 토큰 수</span>
+<span class="ln">BITS = (8, 4, 2)</span>
+<span class="ln">P = [0.5, 0.3, 0.15, 0.05]                 # 큰 모형(목표)의 다음 토큰 분포</span>
+<span class="ln">Q = [0.3, 0.4, 0.1, 0.2]                   # 작은 모형(초안)의 분포</span>
+<span class="ln">GAMMA, ROUNDS = 3, 6000                    # 한 번에 제안하는 토큰 수, 모의실험 횟수</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">mults = 0                                  # 스칼라 곱셈 횟수</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dot(a, b):</span>
+<span class="ln">    global mults</span>
+<span class="ln">    mults += len(a)</span>
+<span class="ln">    return sum(x * y for x, y in zip(a, b))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matrix(rows, cols):</span>
+<span class="ln">    return [[rng.gauss(0, 0.5) for _ in range(cols)] for _ in range(rows)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">W = [[matrix(D, D) for _ in range(3)] for _ in range(LAYERS)]    # 층마다 W_Q, W_K, W_V (열 단위로 저장)</span>
+<span class="ln">X = matrix(T, D)                           # 입력 토큰의 벡터</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def attend(x, layer, keys, values):        # 새 토큰 하나: k, v 를 붙이고 앞의 모든 k 와 내적한다</span>
+<span class="ln">    q, k, v = ([dot(x, col) for col in w] for w in W[layer])</span>
+<span class="ln">    keys.append(k)</span>
+<span class="ln">    values.append(v)</span>
+<span class="ln">    s = [dot(q, key) / math.sqrt(D) for key in keys]</span>
+<span class="ln">    e = [math.exp(a - max(s)) for a in s]</span>
+<span class="ln">    return [xi + dot([a / sum(e) for a in e], col) for xi, col in zip(x, zip(*values))]   # 잔차 연결</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(tokens, cache):                    # cache[층] = (키 목록, 값 목록)</span>
+<span class="ln">    for x in tokens:</span>
+<span class="ln">        for layer in range(LAYERS):</span>
+<span class="ln">            x = attend(x, layer, *cache[layer])</span>
+<span class="ln">    return x</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def new_cache():</span>
+<span class="ln">    return [([], []) for _ in range(LAYERS)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">slow = [run(X[:t], new_cache()) for t in range(1, T + 1)]        # 캐시 없음: 매번 처음부터</span>
+<span class="ln">no_cache, mults = mults, 0</span>
+<span class="ln">cache = new_cache()</span>
+<span class="ln">fast = [run([x], cache) for x in X]                              # 캐시 있음: 새 토큰만</span>
+<span class="ln">with_cache = mults</span>
+<span class="ln">gap = max(abs(a - b) for u, v in zip(slow, fast) for a, b in zip(u, v))</span>
+<span class="ln">formula_no = LAYERS * (3 * D * D * T * (T + 1) // 2 + D * T * (T + 1) * (T + 2) // 3)</span>
+<span class="ln">formula_yes = LAYERS * (3 * D * D * T + D * T * (T + 1))</span>
+<span class="ln">stored = sum(len(v) for pair in cache for part in pair for v in part)</span>
+<span class="ln">print(f"곱셈 수: 캐시 없음 {no_cache} (공식 {formula_no}), 캐시 있음 {with_cache} (공식 {formula_yes}), {no_cache / with_cache:.2f}배")</span>
+<span class="ln">print(f"출력의 최대 차이 {gap:.1e}, 캐시에 든 수 {stored}개 = 2·L·T·d")</span>
+<span class="ln">assert gap &lt; 1e-12 and (no_cache, with_cache) == (formula_no, formula_yes) and stored == 2 * LAYERS * T * D</span>
+<span class="ln"> </span>
+<span class="ln">row = [w for mat in W[0] for col in mat for w in col]            # 양자화할 가중치 48개</span>
+<span class="ln">print("비트   간격 Δ    최대 오차   Δ/2      평균제곱오차  Δ²/12")</span>
+<span class="ln">for bits in BITS:</span>
+<span class="ln">    top = 2 ** (bits - 1) - 1                                    # 대칭 양자화: 정수 −top … top</span>
+<span class="ln">    step = max(abs(w) for w in row) / top</span>
+<span class="ln">    ints = [round(w / step) for w in row]</span>
+<span class="ln">    err = [abs(w - i * step) for w, i in zip(row, ints)]</span>
+<span class="ln">    mse = sum(e * e for e in err) / len(err)</span>
+<span class="ln">    print(f"{bits:3d} {step:9.5f} {max(err):10.5f} {step / 2:9.5f} {mse:12.2e} {step ** 2 / 12:10.2e}")</span>
+<span class="ln">    assert max(err) &lt;= step / 2 + 1e-12 and max(map(abs, ints)) == top</span>
+<span class="ln"> </span>
+<span class="ln">alpha = sum(map(min, P, Q))                                      # 초안 토큰을 받아들일 확률</span>
+<span class="ln">residual = [max(0, a - b) / (1 - alpha) for a, b in zip(P, Q)]   # 거절했을 때 뽑는 분포</span>
+<span class="ln">output = [b * min(1, a / b) + (1 - alpha) * r for a, b, r in zip(P, Q, residual)]</span>
+<span class="ln">print(f"수락률 {alpha:.2f}, 잔여 분포 {[round(r, 3) for r in residual]}, 출력 분포 {[round(o, 3) for o in output]}")</span>
+<span class="ln">assert all(abs(o - a) &lt; 1e-12 for o, a in zip(output, P))</span>
+<span class="ln">counts = [0] * len(P)</span>
+<span class="ln">for _ in range(ROUNDS):                                          # 큰 모형 호출 한 번 = 한 라운드</span>
+<span class="ln">    for _ in range(GAMMA):</span>
+<span class="ln">        x = rng.choices(range(len(Q)), Q)[0]</span>
+<span class="ln">        if rng.random() &gt; P[x] / Q[x]:                           # 거절: 잔여 분포에서 뽑고 라운드 끝</span>
+<span class="ln">            counts[rng.choices(range(len(P)), residual)[0]] += 1</span>
+<span class="ln">            break</span>
+<span class="ln">        counts[x] += 1</span>
+<span class="ln">    else:                                                        # 모두 수락: 목표 분포에서 하나 더</span>
+<span class="ln">        counts[rng.choices(range(len(P)), P)[0]] += 1</span>
+<span class="ln">per_call = sum(counts) / ROUNDS</span>
+<span class="ln">expected = (1 - alpha ** (GAMMA + 1)) / (1 - alpha)</span>
+<span class="ln">print(f"모의실험 빈도 {[round(c / sum(counts), 3) for c in counts]}, 호출당 토큰 {per_call:.3f} (이론 {expected:.3f})")</span>
+<span class="ln">assert max(abs(c / sum(counts) - a) for c, a in zip(counts, P)) &lt; 0.02 and abs(per_call - expected) &lt; 0.08</span>
+<span class="ln">print(f"PASS 캐시는 같은 출력을 {no_cache / with_cache:.2f}배 적은 곱셈으로 내고, 추측 디코딩은 목표 분포를 보존한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">곱셈 수: 캐시 없음 8800 (공식 8800), 캐시 있음 1840 (공식 1840), 4.78배
+출력의 최대 차이 0.0e+00, 캐시에 든 수 160개 = 2·L·T·d
+비트   간격 Δ    최대 오차   Δ/2      평균제곱오차  Δ²/12
+  8   0.01033    0.00514   0.00517     7.91e-06   8.90e-06
+  4   0.18746    0.08916   0.09373     3.22e-03   2.93e-03
+  2   1.31224    0.63494   0.65612     1.19e-01   1.43e-01
+수락률 0.75, 잔여 분포 [0.8, 0.0, 0.2, 0.0], 출력 분포 [0.5, 0.3, 0.15, 0.05]
+모의실험 빈도 [0.5, 0.302, 0.148, 0.05], 호출당 토큰 2.731 (이론 2.734)
+PASS 캐시는 같은 출력을 4.78배 적은 곱셈으로 내고, 추측 디코딩은 목표 분포를 보존한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 두 곱셈 수와 예제 4 의 수락률, 잔여 분포를 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 첫 줄의 센 값과 공식이 같은지, 캐시를 쓴 출력과 처음부터 계산한 출력의 차이가 0 인지 확인한다. <code>run</code> 함수가 두 경우에 똑같이 쓰이고 넘겨주는 캐시만 다르다는 점을 코드에서 찾는다. 실습의 층은 헤드가 하나이고 피드포워드와 정규화가 없으며, 추측 디코딩의 두 분포는 앞 토큰과 무관하게 고정했다. 실제 모형에서는 자리마다 분포와 수락률이 다르다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>T</code> 를 20, 40 으로 바꿔 두 곱셈 수와 비율, 캐시에 든 수를 기록한다. <code>T</code> 가 두 배일 때 각각 몇 배가 되는지 적는다.</li>
+<li><code>GAMMA</code> 를 1, 5 로 바꿔 호출당 토큰 수를 이론값과 비교한다. <code>GAMMA = 3</code> 으로 되돌리고 <code>Q</code> 를 <code>[0.05, 0.15, 0.3, 0.5]</code> 로 바꿔 수락률, 출력 분포, 호출당 토큰 수를 기록한다.</li>
+<li>거절했을 때 뽑는 분포를 <code>residual</code> 에서 <code>P</code> 로 바꿔(모의실험의 <code>rng.choices(range(len(P)), residual)</code>) 실행한다. 모의실험 빈도가 어떻게 달라지고 어느 검사가 실패하는지 쓰고, 방향이 그렇게 치우친 이유를 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>T</th>
+<th>캐시 없음</th>
+<th>캐시 있음</th>
+<th>비율</th>
+<th>캐시에 든 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>8800</td>
+<td>1840</td>
+<td>4.78</td>
+<td>160</td>
+</tr>
+<tr>
+<td>20</td>
+<td>44800</td>
+<td>5280</td>
+<td>8.48</td>
+<td>320</td>
+</tr>
+<tr>
+<td>40</td>
+<td>262400</td>
+<td>16960</td>
+<td>15.47</td>
+<td>640</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>T</code> 가 20 에서 40 으로 갈 때 캐시가 없으면 5.9배, 있으면 3.2배가 되고 저장량은 정확히 두 배다. <code>T</code> 가 아주 커지면 앞의 둘은 8배와 4배에 가까워진다. 각각 <code>T³</code> 과 <code>T²</code> 항이 지배하기 때문이다.</p>
+<p><code>GAMMA = 1</code> 은 1.751(이론 1.750), <code>GAMMA = 5</code> 는 3.281(이론 3.288)이다. 제안을 다섯 배로 늘려도 호출당 토큰은 두 배가 안 된다. 나쁜 초안 <code>Q</code> 에서는 수락률이 0.40, 잔여 분포가 <code>(0.75, 0.25, 0, 0)</code> 이고 호출당 1.633(이론 1.624) 토큰으로 줄지만 출력 분포는 여전히 <code>(0.5, 0.3, 0.15, 0.05)</code> 다.</p>
+<p>잔여 분포 대신 <code>P</code> 를 쓰면 빈도가 <code>(0.436, 0.366, 0.138, 0.060)</code> 이 되어 목표와의 차이를 보는 마지막 검사가 실패한다. 초안이 너무 자주 내는 둘째와 넷째 토큰이 늘었다. 이 둘은 수락 단계에서 이미 자기 몫 <code>p(x)</code> 를 다 채웠는데 거절 뒤에 또 뽑히기 때문이다. 이론 교안의 <code>(0.425, 0.375, 0.1375, 0.0625)</code> 보다 덜 치우친 것은 모두 수락한 뒤의 덤 토큰이 올바르게 <code>P</code> 에서 나오기 때문이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1 의 표, 과제 2 의 이론값 비교, 과제 3 의 틀린 빈도와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="생성: 디코딩 방법">← 9주차</a><a href="../week11/session2_lab.html" title="미세조정: 지시 학습과 LoRA">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

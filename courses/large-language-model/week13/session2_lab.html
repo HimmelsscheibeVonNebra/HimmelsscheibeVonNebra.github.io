@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 프롬프트, 문맥 내 학습, 추론 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="선호 학습: 보상 모형, RLHF, DPO">← 12주차</a><a href="../week14/session2_lab.html" title="검색 증강 생성과 도구 사용">14주차 →</a></nav>
+    </div>
+    <h1>프롬프트, 문맥 내 학습, 추론</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 표본을 늘리는 효과: 다수결, 상관된 오류, 불완전한 검증기. 언어 모형 대신 &quot;정답률이 P 인 모의 응답기&quot;를 쓴다. 실제 모형을 부르지 않는다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">84줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 표본을 늘리는 효과: 다수결, 상관된 오류, 불완전한 검증기</span>
+<span class="ln"># 언어 모형 대신 "정답률이 P 인 모의 응답기"를 쓴다. 실제 모형을 부르지 않는다.</span>
+<span class="ln">import itertools</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">P = 0.6                      # 모의 응답기가 한 번에 맞힐 확률</span>
+<span class="ln">RHO = 0.3                    # 모든 표본이 같은 답을 베낄 확률 (상관된 오류)</span>
+<span class="ln">P_LOW, WRONG = 0.4, 4        # 답이 여럿인 문제: 정답률과 오답의 종류 수</span>
+<span class="ln">TPR, FPR = 0.9, 0.2          # 검증기가 정답을 통과시킬 확률, 오답을 통과시킬 확률</span>
+<span class="ln">NS = (1, 3, 5, 9, 15)</span>
+<span class="ln">SEED, TRIALS = 13, 3000</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def majority(n, p):          # 독립 표본 n개(홀수)의 과반이 정답일 확률</span>
+<span class="ln">    return sum(math.comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n // 2 + 1, n + 1))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def plurality(n, p, wrong):  # 최다 득표, 동점이면 그 가운데 하나를 고르게 뽑는다</span>
+<span class="ln">    def rest(slots, left, top, ties, ways):       # 남은 표를 오답들에 나눠 준다</span>
+<span class="ln">        if slots == 0:</span>
+<span class="ln">            return ways / ties if left == 0 else 0.0</span>
+<span class="ln">        return sum(rest(slots - 1, left - c, top, ties + (c == top), ways * math.comb(left, c))</span>
+<span class="ln">                   for c in range(min(left, top) + 1))</span>
+<span class="ln">    q = (1 - p) / wrong</span>
+<span class="ln">    return sum(math.comb(n, k) * p**k * q**(n - k) * rest(wrong, n - k, k, 1, 1) for k in range(1, n + 1))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def best_of(n, p, tpr, fpr):  # 통과한 답 가운데 하나, 모두 떨어지면 아무거나 하나</span>
+<span class="ln">    q = p * tpr + (1 - p) * fpr                   # 표본 하나가 통과할 확률</span>
+<span class="ln">    none = (1 - q)**n</span>
+<span class="ln">    return (1 - none) * p * tpr / q + none * p * (1 - tpr) / (1 - q)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def simulate(trial):</span>
+<span class="ln">    return sum(trial() for _ in range(TRIALS)) / TRIALS</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def vote_trial(n, rho):</span>
+<span class="ln">    n = 1 if rng.random() &lt; rho else n            # 한 답을 모두가 베끼면 표본 하나와 같다</span>
+<span class="ln">    return sum(rng.random() &lt; P for _ in range(n)) &gt; n / 2</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def verify_trial(n):</span>
+<span class="ln">    drawn = [rng.random() &lt; P for _ in range(n)]</span>
+<span class="ln">    passed = [ok for ok in drawn if rng.random() &lt; (TPR if ok else FPR)]</span>
+<span class="ln">    return rng.choice(passed or drawn)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def close(sim, exact):       # 표준오차의 4배 안인가</span>
+<span class="ln">    return abs(sim - exact) &lt;= 4 * math.sqrt(exact * (1 - exact) / TRIALS)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 표본 수와 정답률 (P={P}, RHO={RHO}, 검증기 {TPR}/{FPR}, 모의실험 {TRIALS}회, 시드 {SEED})")</span>
+<span class="ln">print("  n | 독립 다수결 이론 모의 | 상관 다수결 이론 모의 | 검증기 이론 모의")</span>
+<span class="ln">for n in NS:</span>
+<span class="ln">    exact = (majority(n, P), RHO * P + (1 - RHO) * majority(n, P), best_of(n, P, TPR, FPR))</span>
+<span class="ln">    sims = (simulate(lambda: vote_trial(n, 0)), simulate(lambda: vote_trial(n, RHO)), simulate(lambda: verify_trial(n)))</span>
+<span class="ln">    print(f" {n:2d} |      {exact[0]:.4f} {sims[0]:.4f}    |      {exact[1]:.4f} {sims[1]:.4f}    |  {exact[2]:.4f} {sims[2]:.4f}")</span>
+<span class="ln">    assert all(close(s, e) for s, e in zip(sims, exact))</span>
+<span class="ln">limit_ind = 1.0 if P &gt; 0.5 else 0.5 if P == 0.5 else 0.0      # 독립 다수결의 극한은 P 가 1/2 의 어느 쪽인지로 갈린다</span>
+<span class="ln">limit_rho, limit_ver = RHO * P + (1 - RHO) * limit_ind, P * TPR / (P * TPR + (1 - P) * FPR)</span>
+<span class="ln">print(f"n 을 끝없이 늘린 한계: 독립 {limit_ind}, 상관 {limit_rho:.4f}, 검증기 {limit_ver:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[2] 정답률 {P_LOW} 인 응답기: 오답이 한 가지일 때와 {WRONG}가지로 흩어질 때")</span>
+<span class="ln">for n in NS[:4]:</span>
+<span class="ln">    print(f"  n={n:2d}  오답 1가지 {plurality(n, P_LOW, 1):.4f}   오답 {WRONG}가지 {plurality(n, P_LOW, WRONG):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 단계별 정답률 r, 단계 수 k 일 때 풀이 전체가 맞을 확률 r^k")</span>
+<span class="ln">print("  r=0.95  " + "  ".join(f"k={k}: {0.95**k:.3f}" for k in (1, 5, 10, 20)))</span>
+<span class="ln"> </span>
+<span class="ln"># 독립 검산: 공식을 쓰지 않고 표본의 모든 조합을 하나씩 더한다</span>
+<span class="ln">brute = sum(math.prod(P if ok else 1 - P for ok in c) for c in itertools.product((0, 1), repeat=5) if sum(c) &gt; 2)</span>
+<span class="ln">brute_pl = 0.0</span>
+<span class="ln">for c in itertools.product(range(WRONG + 1), repeat=5):      # 0 이 정답</span>
+<span class="ln">    votes = [c.count(a) for a in range(WRONG + 1)]</span>
+<span class="ln">    if votes[0] == max(votes):</span>
+<span class="ln">        brute_pl += P_LOW**votes[0] * ((1 - P_LOW) / WRONG)**(5 - votes[0]) / votes.count(votes[0])</span>
+<span class="ln">print(f"전수 검산 n=5: 다수결 {brute:.6f}, 최다 득표 {brute_pl:.6f}")</span>
+<span class="ln">assert abs(brute - majority(5, P)) &lt; 1e-12 and abs(brute_pl - plurality(5, P_LOW, WRONG)) &lt; 1e-12</span>
+<span class="ln">for p in (P, P_LOW):         # P 가 1/2 보다 크면 표본을 늘릴수록 오르고, 작으면 내린다</span>
+<span class="ln">    assert (majority(15, p) - majority(5, p)) * (p - 0.5) &gt;= 0</span>
+<span class="ln">print(f"PASS 다수결 {P} → {majority(15, P):.3f} (n=15), 상관이 있으면 한계 {limit_rho:.2f}, 검증기의 한계 {limit_ver:.3f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 표본 수와 정답률 (P=0.6, RHO=0.3, 검증기 0.9/0.2, 모의실험 3000회, 시드 13)
+  n | 독립 다수결 이론 모의 | 상관 다수결 이론 모의 | 검증기 이론 모의
+  1 |      0.6000 0.6007    |      0.6000 0.6003    |  0.6000 0.5987
+  3 |      0.6480 0.6607    |      0.6336 0.6453    |  0.8318 0.8323
+  5 |      0.6826 0.6907    |      0.6578 0.6697    |  0.8653 0.8640
+  9 |      0.7334 0.7453    |      0.6934 0.6863    |  0.8708 0.8777
+ 15 |      0.7869 0.7833    |      0.7308 0.7530    |  0.8710 0.8773
+n 을 끝없이 늘린 한계: 독립 1.0, 상관 0.8800, 검증기 0.8710
+[2] 정답률 0.4 인 응답기: 오답이 한 가지일 때와 4가지로 흩어질 때
+  n= 1  오답 1가지 0.4000   오답 4가지 0.4000
+  n= 3  오답 1가지 0.3520   오답 4가지 0.4600
+  n= 5  오답 1가지 0.3174   오답 4가지 0.5491
+  n= 9  오답 1가지 0.2666   오답 4가지 0.6647
+[3] 단계별 정답률 r, 단계 수 k 일 때 풀이 전체가 맞을 확률 r^k
+  r=0.95  k=1: 0.950  k=5: 0.774  k=10: 0.599  k=20: 0.358
+전수 검산 n=5: 다수결 0.682560, 최다 득표 0.549100
+PASS 다수결 0.6 → 0.787 (n=15), 상관이 있으면 한계 0.88, 검증기의 한계 0.871</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1, 2, 4 의 <code>n = 3</code> 값을 먼저 손으로 구한다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 표 [1] 의 이론 열과 맞는지, 모의실험 열이 이론에서 표준오차의 네 배 안에 있는지 확인한다. 이 실습에는 언어 모형이 없다. 정해 둔 확률로 맞히는 <strong>모의 응답기</strong>가 대신 답한다. 실제 모형은 문제마다 정답률이 다르고 그 값을 미리 알 수 없다는 점이 가장 크게 다르다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>P</code> 를 0.5, 0.4, 0.8 로 바꿔 <code>n = 15</code> 의 독립 다수결과 검증기의 이론값을 기록한다. 다수결은 나빠지는데 검증기는 나아지는 <code>P</code> 가 있는지 찾고 이유를 쓴다.</li>
+<li><code>RHO</code> 를 0.0, 0.7, 1.0 으로 바꿔 상관 다수결의 <code>n = 15</code> 값과 한계를 기록한다. <code>RHO = 0.7</code> 에서 표본을 1개에서 15개로 늘려 얻는 이득을 <code>RHO = 0.0</code> 의 이득과 비교한다.</li>
+<li><code>FPR</code> 을 0.02, 0.6, 0.9 로 바꿔 검증기 열의 <code>n = 3</code>, <code>n = 15</code> 값과 한계를 기록한다. 한계에 닿은 뒤에 표본을 더 뽑는 것과 <code>FPR</code> 을 줄이는 것 가운데 무엇이 나은지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><code>n = 15</code> 의 다수결은 <code>P = 0.5, 0.4, 0.8</code> 에서 0.5000, 0.2131, 0.9958 이고 검증기는 0.8182, 0.7500, 0.9474 다. <code>P = 0.4</code> 가 찾던 경우다. 다수결은 가장 흔한 답을 고르므로 오답이 더 흔하면 오답을 고르지만, 검증기는 흔한지가 아니라 통과했는지를 보므로 드문 정답도 건진다. 반대로 <code>P = 0.8</code> 에서는 독립 다수결이 검증기의 한계 0.9474 를 넘어선다.</p>
+<p>상관 다수결의 <code>n = 15</code> 값은 <code>RHO = 0.0, 0.7, 1.0</code> 에서 0.7869, 0.6561, 0.6000 이고 한계는 1, 0.72, 0.6 이다. 15배의 비용으로 얻는 이득은 <code>RHO = 0.0</code> 에서 0.187, <code>RHO = 0.7</code> 에서 0.056 이다. 모두 같은 답을 내면(<code>RHO = 1.0</code>) 이득은 0 이다.</p>
+<p><code>FPR = 0.02</code> 이면 <code>n = 3</code> 에서 0.9067, <code>n = 15</code> 에서 0.9854 이고 한계도 0.9854 다. <code>FPR = 0.6</code> 이면 0.6878, 0.6923 이고 한계는 0.6923 이다. <code>FPR = 0.9</code> 는 <code>TPR</code> 과 같아 모두 0.6000 이다. 원래의 <code>FPR = 0.2</code> 는 <code>n = 9</code> 에서 0.8708 로 이미 한계 0.8710 에 닿으므로, 그 뒤에는 표본보다 검증기를 고치는 편이 낫다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 과제의 결과표와, 자신이 고른 문제(예: 코드 작성, 번역) 하나에 다수결과 검증기 가운데 무엇이 맞는지 판단한 근거를 다섯 문장으로 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="선호 학습: 보상 모형, RLHF, DPO">← 12주차</a><a href="../week14/session2_lab.html" title="검색 증강 생성과 도구 사용">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

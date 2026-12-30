@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 임베딩과 신경망 언어 모형 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="토큰화: BPE와 유니코드">← 2주차</a><a href="../week04/session2_lab.html" title="어텐션: 질의, 키, 값">4주차 →</a></nav>
+    </div>
+    <h1>임베딩과 신경망 언어 모형</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차 · 신경 바이그램 언어 모형: z = E[x]·Wᵀ, 소프트맥스, 교차 엔트로피의 경사하강 → 개수의 비율과 비교</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 · 신경 바이그램 언어 모형: z = E[x]·Wᵀ, 소프트맥스, 교차 엔트로피의 경사하강 → 개수의 비율과 비교</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">VOCAB = ["나는", "너는", "밥을", "물을", "먹고", "마시고"]</span>
+<span class="ln">COUNTS = [[1, 1, 8, 6, 2, 2],        # 행 = 앞 토큰, 열 = 다음 토큰. 모두 1 이상이라 최적해가 유한하다</span>
+<span class="ln">          [1, 1, 4, 3, 1, 1],        # "너는"의 비율은 "나는"과 거의 같다</span>
+<span class="ln">          [1, 1, 1, 1, 15, 1],</span>
+<span class="ln">          [1, 1, 1, 1, 1, 15],</span>
+<span class="ln">          [6, 4, 1, 4, 1, 1],</span>
+<span class="ln">          [6, 4, 4, 1, 1, 1]]</span>
+<span class="ln">D, ETA, STEPS, SEED = 5, 2.0, 600, 3</span>
+<span class="ln">V, N = len(VOCAB), sum(map(sum, COUNTS))</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z):</span>
+<span class="ln">    m = max(z)                       # 최댓값을 빼도 결과는 같고 넘침을 막는다</span>
+<span class="ln">    e = [math.exp(v - m) for v in z]</span>
+<span class="ln">    s = sum(e)</span>
+<span class="ln">    return [v / s for v in e]</span>
+<span class="ln"> </span>
+<span class="ln">def forward(E, W, x):                # 임베딩은 원-핫 × E, 곧 E 의 x 번째 행을 꺼내는 일이다</span>
+<span class="ln">    return softmax([sum(e * w for e, w in zip(E[x], col)) for col in W])</span>
+<span class="ln"> </span>
+<span class="ln">def loss(E, W):</span>
+<span class="ln">    return -sum(c * math.log(p) for x in range(V) for c, p in zip(COUNTS[x], forward(E, W, x))) / N</span>
+<span class="ln"> </span>
+<span class="ln">def grads(E, W):                     # W 는 토큰마다 출력 벡터 한 줄 (V × D)</span>
+<span class="ln">    gE, gW = [[0.0] * D for _ in E], [[0.0] * D for _ in W]</span>
+<span class="ln">    for x in range(V):</span>
+<span class="ln">        p, n = forward(E, W, x), sum(COUNTS[x])</span>
+<span class="ln">        for y in range(V):</span>
+<span class="ln">            g = (n * p[y] - COUNTS[x][y]) / N          # ∂L/∂z_y = (예측 개수 − 실제 개수)/N</span>
+<span class="ln">            for k in range(D):</span>
+<span class="ln">                gE[x][k] += g * W[y][k]</span>
+<span class="ln">                gW[y][k] += g * E[x][k]</span>
+<span class="ln">    return gE, gW</span>
+<span class="ln"> </span>
+<span class="ln">def cosine(a, b):</span>
+<span class="ln">    return sum(x * y for x, y in zip(a, b)) / math.hypot(*a) / math.hypot(*b)</span>
+<span class="ln"> </span>
+<span class="ln">E = [[rng.gauss(0, 0.5) for _ in range(D)] for _ in range(V)]</span>
+<span class="ln">W = [[rng.gauss(0, 0.5) for _ in range(D)] for _ in range(V)]</span>
+<span class="ln">(gE, gW), gap = grads(E, W), 0.0</span>
+<span class="ln">for M, G in ((E, gE), (W, gW)):      # 중심 차분으로 매개변수 2·V·D개의 기울기를 모두 검산한다</span>
+<span class="ln">    for row, grow in zip(M, G):</span>
+<span class="ln">        for k in range(D):</span>
+<span class="ln">            old = row[k]</span>
+<span class="ln">            row[k] = old + 1e-5</span>
+<span class="ln">            hi = loss(E, W)</span>
+<span class="ln">            row[k] = old - 1e-5</span>
+<span class="ln">            gap = max(gap, abs((hi - loss(E, W)) / 2e-5 - grow[k]))</span>
+<span class="ln">            row[k] = old</span>
+<span class="ln">print(f"V={V}, d={D}: 매개변수 {2 * V * D}개, 기울기와 수치 미분의 최대 차이 {gap:.1e}")</span>
+<span class="ln"> </span>
+<span class="ln">best = [[c / sum(row) for c in row] for row in COUNTS]</span>
+<span class="ln">H = -sum(c / N * math.log(q) for row, qs in zip(COUNTS, best) for c, q in zip(row, qs) if c)</span>
+<span class="ln">print(f"균등 모형의 손실 ln V = {math.log(V):.4f}, 개수로 센 답의 손실 H = {H:.4f}")</span>
+<span class="ln">sim0 = cosine(E[0], E[1])</span>
+<span class="ln">for step in range(STEPS + 1):</span>
+<span class="ln">    if step in (0, 10, 50, 200, STEPS):</span>
+<span class="ln">        print(f"  {step:4d}걸음  손실 {loss(E, W):.4f}  H 와의 차이 {loss(E, W) - H:.6f}")</span>
+<span class="ln">    if step &lt; STEPS:</span>
+<span class="ln">        gE, gW = grads(E, W)</span>
+<span class="ln">        E = [[a - ETA * g for a, g in zip(r, s)] for r, s in zip(E, gE)]</span>
+<span class="ln">        W = [[a - ETA * g for a, g in zip(r, s)] for r, s in zip(W, gW)]</span>
+<span class="ln"> </span>
+<span class="ln">print("앞 토큰   신경망의 확률 / 개수의 비율")</span>
+<span class="ln">P = [forward(E, W, x) for x in range(V)]</span>
+<span class="ln">for name, p, q in zip(VOCAB, P, best):</span>
+<span class="ln">    print(f"  {name}\t" + " ".join(f"{v:.3f}" for v in p) + "  /  " + " ".join(f"{v:.3f}" for v in q))</span>
+<span class="ln">kl = sum(sum(c) / N * sum(q * math.log(q / v) for q, v in zip(qs, p) if q) for c, qs, p in zip(COUNTS, best, P))</span>
+<span class="ln">worst = max(abs(a - b) for p, q in zip(P, best) for a, b in zip(p, q))</span>
+<span class="ln">sims = sorted(((cosine(E[0], E[j]), VOCAB[j]) for j in range(1, V)), reverse=True)</span>
+<span class="ln">print(f"최대 확률 차이 {worst:.4f}, KL 의 가중 평균 {kl:.6f}")</span>
+<span class="ln">print("'나는'과의 코사인 유사도: " + ", ".join(f"{n} {s:.2f}" for s, n in sims) + f"  (학습 전 너는 {sim0:.2f})")</span>
+<span class="ln"> </span>
+<span class="ln">assert gap &lt; 1e-8 and abs(loss(E, W) - H - kl) &lt; 1e-12 and loss(E, W) &gt; H - 1e-12</span>
+<span class="ln">assert D &lt; V - 1 or min(map(min, COUNTS)) == 0 or worst &lt; 0.01    # d ≥ V-1 이고 0 인 칸이 없으면 개수의 비율에 닿는다</span>
+<span class="ln">print(f"PASS 손실 {loss(E, W):.4f} = 엔트로피 {H:.4f} + KL {kl:.4f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">V=6, d=5: 매개변수 60개, 기울기와 수치 미분의 최대 차이 2.6e-11
+균등 모형의 손실 ln V = 1.7918, 개수로 센 답의 손실 H = 1.3193
+     0걸음  손실 2.0150  H 와의 차이 0.695674
+    10걸음  손실 1.3789  H 와의 차이 0.059574
+    50걸음  손실 1.3232  H 와의 차이 0.003907
+   200걸음  손실 1.3193  H 와의 차이 0.000004
+   600걸음  손실 1.3193  H 와의 차이 0.000000
+앞 토큰   신경망의 확률 / 개수의 비율
+  나는	0.050 0.050 0.400 0.300 0.100 0.100  /  0.050 0.050 0.400 0.300 0.100 0.100
+  너는	0.091 0.091 0.364 0.273 0.091 0.091  /  0.091 0.091 0.364 0.273 0.091 0.091
+  밥을	0.050 0.050 0.050 0.050 0.750 0.050  /  0.050 0.050 0.050 0.050 0.750 0.050
+  물을	0.050 0.050 0.050 0.050 0.050 0.750  /  0.050 0.050 0.050 0.050 0.050 0.750
+  먹고	0.353 0.235 0.059 0.235 0.059 0.059  /  0.353 0.235 0.059 0.235 0.059 0.059
+  마시고	0.353 0.235 0.235 0.059 0.059 0.059  /  0.353 0.235 0.235 0.059 0.059 0.059
+최대 확률 차이 0.0004, KL 의 가중 평균 0.000000
+'나는'과의 코사인 유사도: 너는 0.93, 마시고 -0.05, 물을 -0.08, 먹고 -0.15, 밥을 -0.23  (학습 전 너는 0.51)
+PASS 손실 1.3193 = 엔트로피 1.3193 + KL 0.0000</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1과 2의 확률, 로짓의 기울기, 임베딩의 기울기를 손으로 구한다. 이어서 <code>lab.py</code> 의 <code>grads</code> 함수를 이론의 식과 한 줄씩 맞대어 본다. <code>g</code> 가 "(기대한 개수 − 실제 개수)/N" 이다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 수치 미분과의 차이가 아주 작은지, 손실이 균등 모형의 1.7918 을 지나 1.3193 으로 다가가는지, 표의 왼쪽(신경망)과 오른쪽(개수)이 같은지 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>D</code> 를 1, 2, 3, 4, 5 로 바꿔 600걸음 뒤의 "H 와의 차이"와 "최대 확률 차이"를 기록한다. d 가 얼마일 때 개수의 답에 닿는지 계수(rank)로 설명한다.</li>
+<li><code>grads</code> 의 <code>g</code> 를 <code>(p[y] - COUNTS[x][y] / n) / V</code> 로 바꿔 모든 앞 토큰을 같은 무게로 다루게 한다. 기울기 검산의 결과와 600걸음 뒤의 손실을 기록하고, 검산에 실패한 기울기로도 같은 답에 닿는 이유를 생각해 쓴다.</li>
+<li><code>COUNTS</code> 의 <code>밥을</code> 행(셋째 줄)을 <code>[0, 0, 0, 0, 15, 0]</code> 으로 바꾸고 <code>STEPS</code> 를 600 과 2400 으로 실행해 "H 와의 차이"를 비교한다. 이 차이가 정확히 0이 될 수 있는지, 개수 모형이 본 적 없는 쌍에 주는 확률과 무엇이 다른지 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 결과는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>d</th>
+<th>H 와의 차이</th>
+<th>최대 확률 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.183920</td>
+<td>0.2333</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.066858</td>
+<td>0.1096</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.018488</td>
+<td>0.0810</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.000515</td>
+<td>0.0096</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.000000</td>
+<td>0.0004</td>
+</tr>
+</tbody>
+</table></div>
+<p>V = 6 이고 행마다 상수를 더할 자유가 있으므로 d = 5 = V − 1 이면 어떤 양수 개수표든 나타낼 수 있다. d = 4 의 차이가 이미 아주 작은 것은 이 개수표가 계수 4로도 거의 설명되기 때문이다. 큰 어휘에서도 d 를 V 보다 훨씬 작게 잡을 수 있는 것은 이런 구조를 기대해서다.</p>
+<p>과제 2. 수치 미분과의 최대 차이가 <code>2.6e-11</code> 에서 <code>2.5e-02</code> 로 커져 마지막 <code>assert</code> 가 실패한다. 그런데 600걸음 뒤의 손실은 1.3193 으로 같다. 바꾼 식은 앞 토큰마다의 평균 손실을 같은 무게로 평균한 다른 목적함수의 기울기다. d = 5 이면 모든 행을 동시에 정확히 맞힐 수 있어 무게를 어떻게 주어도 최적해가 같다. d 가 작아 행끼리 양보해야 할 때는 무게가 답을 바꾼다.</p>
+<p>과제 3. 바닥 H 는 1.1923 으로 바뀌고, 그와의 차이는 600걸음에서 0.000043, 2400걸음에서 0.000009 다. 소프트맥스는 유한한 로짓에서 0을 낼 수 없으므로 차이는 줄기만 하고 정확히 0이 되지 않는다. 개수 모형은 본 적 없는 쌍에 정확히 0을 주지만, 멈춘 신경망은 작은 양수를 준다. 그래서 새 글에서 손실이 무한대가 되지는 않는다. 다만 오래 학습할수록 그 확률이 0에 다가가므로 새 글에서의 손실은 나빠질 수 있다.</p>
+<p>정리하면, 교차 엔트로피로 학습한 신경 바이그램은 개수의 비율을 향해 간다. 신경망의 값어치는 이 답을 더 잘 외우는 데 있지 않고, 벡터를 나누어 써서 개수가 비어 있는 긴 문맥까지 예측하는 데 있다.</p>
+<h2 id="제출물">제출물</h2>
+<p>손으로 구한 기울기, d 별 결과표, 과제 2와 3의 출력과 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="토큰화: BPE와 유니코드">← 2주차</a><a href="../week04/session2_lab.html" title="어텐션: 질의, 키, 값">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

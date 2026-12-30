@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 실습 · 마르코프 결정 과정과 벨만 방정식 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week03&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="다중 슬롯머신과 탐험">← 2주차</a><a href="../week04/session2_lab.html" title="동적 계획법: 정책 반복과 가치 반복">4주차 →</a></nav>
+    </div>
+    <h1>마르코프 결정 과정과 벨만 방정식</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week03</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week03</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week03</span></h2>
+        <p>3주차 · MDP 와 벨만 방정식: 기계 정비 문제를 연립방정식으로 푼다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">74줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 3주차 · MDP 와 벨만 방정식: 기계 정비 문제를 연립방정식으로 푼다</span>
+<span class="ln">from fractions import Fraction as F</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln">GAMMA = F(9, 10)</span>
+<span class="ln">S, A = ["좋음", "낡음", "고장"], ["가동", "정비"]</span>
+<span class="ln"># MODEL[s][a] = (기대 보상, [다음 상태의 확률 3개])</span>
+<span class="ln">MODEL = [</span>
+<span class="ln">    [(10, [F(7, 10), F(3, 10), 0]), (0, [1, 0, 0])],</span>
+<span class="ln">    [(6, [0, F(6, 10), F(4, 10)]), (-3, [1, 0, 0])],</span>
+<span class="ln">    [(0, [0, 0, 1]), (-20, [1, 0, 0])],</span>
+<span class="ln">]</span>
+<span class="ln">n = len(S)</span>
+<span class="ln"> </span>
+<span class="ln">def solve(m, b):                         # 가우스 소거 (분수라서 오차가 없다)</span>
+<span class="ln">    m = [[F(x) for x in row] + [F(y)] for row, y in zip(m, b)]</span>
+<span class="ln">    for c in range(n):</span>
+<span class="ln">        k = next((i for i in range(c, n) if m[i][c] != 0), None)</span>
+<span class="ln">        if k is None:</span>
+<span class="ln">            return None                  # 특이 행렬: 해가 없거나 여럿</span>
+<span class="ln">        m[c], m[k] = m[k], m[c]</span>
+<span class="ln">        m[c] = [x / m[c][c] for x in m[c]]</span>
+<span class="ln">        for i in range(n):</span>
+<span class="ln">            if i != c:</span>
+<span class="ln">                m[i] = [x - m[i][c] * y for x, y in zip(m[i], m[c])]</span>
+<span class="ln">    return [row[-1] for row in m]</span>
+<span class="ln"> </span>
+<span class="ln">def induced(pi):                         # 정책 pi[s][a] 가 만드는 보상 벡터 r_π 와 전이 행렬 P_π</span>
+<span class="ln">    r = [sum(pi[s][a] * MODEL[s][a][0] for a in range(2)) for s in range(n)]</span>
+<span class="ln">    p = [[sum(pi[s][a] * MODEL[s][a][1][t] for a in range(2)) for t in range(n)] for s in range(n)]</span>
+<span class="ln">    return r, p</span>
+<span class="ln"> </span>
+<span class="ln">def value(pi, gamma=GAMMA):              # (I − γP_π)V = r_π</span>
+<span class="ln">    r, p = induced(pi)</span>
+<span class="ln">    return solve([[int(i == j) - gamma * p[i][j] for j in range(n)] for i in range(n)], r)</span>
+<span class="ln"> </span>
+<span class="ln">def q_values(v):                         # Q(s, a) = r + γ·Σ P(다음)·V(다음)</span>
+<span class="ln">    return [[r + GAMMA * sum(p * x for p, x in zip(ps, v)) for r, ps in MODEL[s]] for s in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln">def show(v):</span>
+<span class="ln">    return "  ".join(f"{float(x):8.3f}" for x in v)</span>
+<span class="ln"> </span>
+<span class="ln">half = [[F(1, 2)] * 2] * n</span>
+<span class="ln">v = value(half)</span>
+<span class="ln">print("무작위 정책의 V      ", show(v))</span>
+<span class="ln">q = q_values(v)</span>
+<span class="ln">assert all(v[s] == sum(half[s][a] * q[s][a] for a in range(2)) for s in range(n))   # 벨만 기대 방정식</span>
+<span class="ln"> </span>
+<span class="ln">r, p = induced(half)                     # 독립 검산: V = Σ γ^k·P^k·r 를 300항까지 더한다</span>
+<span class="ln">term, total = [float(x) for x in r], [0.0] * n</span>
+<span class="ln">for k in range(300):</span>
+<span class="ln">    total = [x + y for x, y in zip(total, term)]</span>
+<span class="ln">    term = [float(GAMMA) * sum(float(p[i][j]) * term[j] for j in range(n)) for i in range(n)]</span>
+<span class="ln">print("할인 보상의 합 300항 ", show(total))</span>
+<span class="ln">assert max(abs(x - float(y)) for x, y in zip(total, v)) &lt; 1e-9</span>
+<span class="ln"> </span>
+<span class="ln">print("\n정책(좋음/낡음/고장)       V(좋음)   V(낡음)   V(고장)")</span>
+<span class="ln">table = {}</span>
+<span class="ln">for acts in product(range(2), repeat=n):</span>
+<span class="ln">    table[acts] = value([[int(a == b) for b in range(2)] for a in acts])</span>
+<span class="ln">    print("  " + "/".join(A[a] for a in acts) + "      " + show(table[acts]))</span>
+<span class="ln">star = [max(v[s] for v in table.values()) for s in range(n)]</span>
+<span class="ln">winners = [acts for acts, v in table.items() if v == star]      # 모든 상태에서 동시에 가장 좋은 정책</span>
+<span class="ln">assert winners</span>
+<span class="ln"> </span>
+<span class="ln">q = q_values(star)</span>
+<span class="ln">print("\n최적 행동가치 Q*       가동      정비")</span>
+<span class="ln">for s in range(n):</span>
+<span class="ln">    print(f"  {S[s]}           " + show(q[s]) + f"   → {A[q[s].index(max(q[s]))]}")</span>
+<span class="ln">assert all(star[s] == max(q[s]) for s in range(n))              # 벨만 최적 방정식</span>
+<span class="ln">assert tuple(row.index(max(row)) for row in q) == winners[0]</span>
+<span class="ln">print("γ = 1 이면 무작위 정책의 연립방정식은", "풀린다" if value(half, F(1)) else "풀리지 않는다 (특이 행렬)")</span>
+<span class="ln">assert value(half, F(1)) is None</span>
+<span class="ln">print("PASS 최적 정책은", "/".join(A[a] for a in winners[0]), "이고 V* 가 벨만 최적 방정식을 정확히 만족한다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">무작위 정책의 V         37.514    28.265    12.511
+할인 보상의 합 300항    37.514    28.265    12.511
+
+정책(좋음/낡음/고장)       V(좋음)   V(낡음)   V(고장)
+  가동/가동/가동        36.545    13.043     0.000
+  가동/가동/정비        51.692    33.801    26.523
+  가동/정비/가동        72.362    62.126     0.000
+  가동/정비/정비        72.362    62.126    45.126
+  정비/가동/가동         0.000    13.043     0.000
+  정비/가동/정비         0.000    -2.609   -20.000
+  정비/정비/가동         0.000    -3.000     0.000
+  정비/정비/정비         0.000    -3.000   -20.000
+
+최적 행동가치 Q*       가동      정비
+  좋음             72.362    65.126   → 가동
+  낡음             55.793    62.126   → 정비
+  고장             40.613    45.126   → 정비
+γ = 1 이면 무작위 정책의 연립방정식은 풀리지 않는다 (특이 행렬)
+PASS 최적 정책은 가동/정비/정비 이고 V* 가 벨만 최적 방정식을 정확히 만족한다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>이론 교안의 표를 <code>lab.py</code> 의 <code>MODEL</code> 과 한 줄씩 맞댄다. 두 행동을 절반씩 고르는 정책의 <code>r_π</code> 와 <code>P_π</code> 를 손으로 만들고, 구해진 <code>V = (37.514, 28.265, 12.511)</code> 을 고장 상태의 식에 넣어 양변이 같은지 본다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌리면 같은 값을 두 가지 방법으로 구한다. 하나는 분수로 하는 가우스 소거이고, 하나는 할인된 보상을 300항까지 더하는 것이다.</p>
+<p>그 아래 표는 결정적 정책 8개의 가치다. 세 열이 모두 가장 큰 줄이 하나 있는지 찾고, <code>Q*</code> 표에서 상태마다 큰 쪽이 그 줄의 행동과 같은지 확인한다. 여기서는 전이 확률을 다 안다고 두었지만 실제 설비에서는 고장 확률을 기록에서 추정해야 한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>낡음에서 정비하는 보상 <code>-3</code> 을 −10, −12, −13, −20 으로 바꾼다. 최적 정책이 언제 바뀌는지 찾고, 그때 낡음의 두 <code>Q*</code> 값을 적는다.</li>
+<li><code>GAMMA</code> 를 0.5, 0.6, 0.7, 0.8 로 바꾸어(<code>F(5, 10)</code> 꼴로 쓴다) 최적 정책을 적는다. 멀리 볼수록 정비를 더 하는지 살핀다.</li>
+<li><code>GAMMA = F(99, 100)</code> 으로 바꾸면 <code>assert</code> 하나가 실패한다. 어느 검산인지 찾고, 이론의 오차 한계로 까닭을 설명한 뒤 <code>range(300)</code> 을 고쳐 통과시킨다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 비용이 10 이면 가동 39.959, 정비 41.732 이고 12 이면 35.435, 35.906 으로 아직 정비가 낫다. 13 이면 33.801, 33.523 으로 가동이 앞선다. 20 이면 33.801, 26.523 이다. 경계는 12 와 13 사이다. 가동으로 바뀐 뒤에는 비용을 더 올려도 가동의 <code>Q*</code> 가 33.801 에서 변하지 않는다. 최적 정책이 그 행동을 더는 쓰지 않기 때문이다.</p>
+<p>과제 2. 0.5 와 0.6 에서는 세 상태 모두 가동, 0.7 에서는 가동/정비/가동, 0.8 에서는 가동/정비/정비다. 정비는 지금 비용을 내고 나중에 버는 투자라서 <code>γ</code> 가 커질수록 하는 곳이 늘어난다. 고장의 정비가 낡음의 정비보다 비싸므로 더 큰 <code>γ</code> 에서야 나타난다.</p>
+<p>과제 3. 실패하는 것은 "할인 보상의 합"과 정확한 값의 비교다. <code>γ = 0.99</code> 이면 정확한 <code>V</code> 가 <code>(346.865, 336.553, 320.194)</code> 인데 300항의 합은 <code>(330.024, 319.712, 303.353)</code> 이다. <code>0.99^300</code> 이 0.049 라서 오차 한계 <code>0.049·10/0.01</code> 은 49 나 된다. 실제 차이 16.84 는 그 안에 있다. <code>range(3000)</code> 으로 늘리면 통과한다. 할인율이 1 에 가까울수록 같은 정확도에 훨씬 긴 합이 필요하고, 4주차의 가치 반복도 같은 까닭으로 느려진다.</p>
+<h2 id="제출물">제출물</h2>
+<p>정비 비용과 <code>γ</code> 에 따른 최적 정책 표, 과제 3 의 원인 설명을 제출한다. 표의 한 줄을 골라 벨만 최적 방정식을 손으로 검산한 계산을 붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="다중 슬롯머신과 탐험">← 2주차</a><a href="../week04/session2_lab.html" title="동적 계획법: 정책 반복과 가치 반복">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

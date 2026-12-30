@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 실습 · 액터-크리틱과 GAE · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week13&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>액터-크리틱과 GAE</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="정책 경사와 REINFORCE">← 12주차</a><a href="../week14/session2_lab.html" title="신뢰 영역과 PPO, 연속 행동">14주차 →</a></nav>
+    </div>
+    <h1>액터-크리틱과 GAE</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week13</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week13</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week13</span></h2>
+        <p>13주차 · 액터-크리틱과 GAE: 손 계산, λ에 따른 편향과 분산, 복도 학습 (동적 계획법으로 검산)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">98줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 13주차 · 액터-크리틱과 GAE: 손 계산, λ에 따른 편향과 분산, 복도 학습 (동적 계획법으로 검산)</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">GAMMA, LAM, SLIP = 0.9, 0.8, 0.1</span>
+<span class="ln">ENDS = {0: 0.7, 6: 1.0}              # 종료 칸에 들어갈 때의 보상. 나머지 이동의 보상은 0</span>
+<span class="ln">STATES, ACTS = range(1, 6), (0, 1)   # 칸 1~5, 행동 0=왼쪽 1=오른쪽 (확률 SLIP 로 반대로 간다)</span>
+<span class="ln">SEED, EPISODES, ALPHA, ALPHA_V, BETA = 1, 1500, 0.3, 0.1, 0.005</span>
+<span class="ln">R, V_HAND = [0.0, 0.0, 1.0], [0.5, 0.6, 0.8, 0.0]    # 판서 예제: 세 걸음 뒤 종료</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln">def gae(rewards, values, lam):       # values 는 보상보다 하나 길고, 종료 상태의 값은 0</span>
+<span class="ln">    adv, acc = [0.0] * len(rewards), 0.0</span>
+<span class="ln">    for t in reversed(range(len(rewards))):</span>
+<span class="ln">        acc = rewards[t] + GAMMA * values[t + 1] - values[t] + GAMMA * lam * acc</span>
+<span class="ln">        adv[t] = acc</span>
+<span class="ln">    return adv</span>
+<span class="ln"> </span>
+<span class="ln">def mixture(rewards, values, lam, t):   # 정의대로: n-단계 이점의 가중 평균 (남은 무게는 마지막 항에)</span>
+<span class="ln">    N, total = len(rewards) - t, 0.0</span>
+<span class="ln">    for n in range(1, N + 1):</span>
+<span class="ln">        a_n = sum(GAMMA ** k * rewards[t + k] for k in range(n)) + GAMMA ** n * values[t + n] - values[t]</span>
+<span class="ln">        total += (1 if n == N else 1 - lam) * lam ** (n - 1) * a_n</span>
+<span class="ln">    return total</span>
+<span class="ln"> </span>
+<span class="ln">def moves(s, a):                     # (확률, 다음 칸, 보상)</span>
+<span class="ln">    d = 1 if a else -1</span>
+<span class="ln">    return [(p, n, ENDS.get(n, 0.0)) for p, n in ((1 - SLIP, s + d), (SLIP, s - d))]</span>
+<span class="ln"> </span>
+<span class="ln">def q(V, s, a):</span>
+<span class="ln">    return sum(p * (r + GAMMA * V[n]) for p, n, r in moves(s, a))</span>
+<span class="ln"> </span>
+<span class="ln">def solve(backup):                   # 고정점까지 반복 (종료 칸의 값은 0)</span>
+<span class="ln">    V = [0.0] * 7</span>
+<span class="ln">    for _ in range(120):</span>
+<span class="ln">        V = [backup(V, s) if s in STATES else 0.0 for s in range(7)]</span>
+<span class="ln">    return V</span>
+<span class="ln"> </span>
+<span class="ln">def value_of(pi):                    # 정책의 정확한 가치</span>
+<span class="ln">    return solve(lambda V, s: sum(pi[s][a] * q(V, s, a) for a in ACTS))</span>
+<span class="ln"> </span>
+<span class="ln">def episode(s, pi, first=None):</span>
+<span class="ln">    S, A, Rw = [s], [], []</span>
+<span class="ln">    while s in STATES:</span>
+<span class="ln">        a = first if first is not None and not A else int(rng.random() &lt; pi[s][1])</span>
+<span class="ln">        s += 1 if (a == 1) != (rng.random() &lt; SLIP) else -1</span>
+<span class="ln">        S.append(s), A.append(a), Rw.append(ENDS.get(s, 0.0))</span>
+<span class="ln">    return S, A, Rw</span>
+<span class="ln"> </span>
+<span class="ln">def softmax(h):</span>
+<span class="ln">    e = [math.exp(x - max(h)) for x in h]</span>
+<span class="ln">    return [x / sum(e) for x in e]</span>
+<span class="ln"> </span>
+<span class="ln">print("손 계산 예: r =", R, " V =", V_HAND)</span>
+<span class="ln">for lam in (0.0, LAM, 1.0):</span>
+<span class="ln">    a = gae(R, V_HAND, lam)</span>
+<span class="ln">    print(f"  λ={lam:.1f}  GAE = " + "  ".join(f"{x:+.4f}" for x in a))</span>
+<span class="ln">    assert all(abs(a[t] - mixture(R, V_HAND, lam, t)) &lt; 1e-12 for t in range(3))</span>
+<span class="ln"> </span>
+<span class="ln">uniform, V_hat = {s: (0.5, 0.5) for s in STATES}, [0.0] + [0.2] * 5 + [0.0]   # 일부러 틀린 크리틱</span>
+<span class="ln">V_pi, runs = value_of(uniform), [episode(3, uniform, 1) for _ in range(1000)]</span>
+<span class="ln">truth, bias, sd = q(V_pi, 3, 1) - q(V_pi, 3, 0), [], []</span>
+<span class="ln">print(f"틀린 크리틱으로 본 칸 3 의 A(오른쪽) − A(왼쪽), 참값 {truth:+.4f}\n   λ   기댓값    편향    Â(오른쪽)의 표준편차")</span>
+<span class="ln">for lam in (0.0, 0.5, 0.8, 1.0):</span>
+<span class="ln">    def later(D, s, a):              # E[δ + γλ·(다음 상태부터의 GAE)] 를 정확히 계산</span>
+<span class="ln">        return q(V_hat, s, a) - V_hat[s] + GAMMA * lam * sum(p * D[n] for p, n, _ in moves(s, a))</span>
+<span class="ln">    D = solve(lambda D, s: (later(D, s, 0) + later(D, s, 1)) / 2)</span>
+<span class="ln">    xs = [gae(Rw, [V_hat[s] for s in S], lam)[0] for S, _, Rw in runs]</span>
+<span class="ln">    m = sum(xs) / len(xs)</span>
+<span class="ln">    sd.append(math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1)))</span>
+<span class="ln">    bias.append(later(D, 3, 1) - later(D, 3, 0) - truth)</span>
+<span class="ln">    print(f"  {lam:.1f}  {bias[-1] + truth:+.4f}  {round(bias[-1], 4) + 0:+.4f}   {sd[-1]:.4f}")</span>
+<span class="ln">    assert abs(m - later(D, 3, 1)) &lt; 4 * sd[-1] / math.sqrt(len(xs)) + 1e-9   # 표본 평균 ≈ 기댓값</span>
+<span class="ln"> </span>
+<span class="ln">theta, V = {s: [0.0, 0.0] for s in STATES}, [0.0] * 7</span>
+<span class="ln">print("에피소드  평균 V^π(정확)  크리틱 최대 오차   π(오른쪽) 칸 1~5")</span>
+<span class="ln">for ep in range(EPISODES + 1):</span>
+<span class="ln">    pi = {s: softmax(theta[s]) for s in STATES}</span>
+<span class="ln">    if ep in (0, 100, 500, EPISODES):</span>
+<span class="ln">        U = value_of(pi)</span>
+<span class="ln">        print(f"{ep:6d}     {sum(U) / 5:.4f}         {max(abs(U[s] - V[s]) for s in STATES):.4f}        "</span>
+<span class="ln">              + " ".join(f"{pi[s][1]:.2f}" for s in STATES))</span>
+<span class="ln">    S, A, Rw = episode(rng.choice(STATES), pi)</span>
+<span class="ln">    adv = gae(Rw, [V[s] for s in S], LAM)</span>
+<span class="ln">    for s, a, x, target in zip(S, A, adv, [x + V[s] for x, s in zip(adv, S)]):   # λ-이득 = GAE + V</span>
+<span class="ln">        now = softmax(theta[s])</span>
+<span class="ln">        H = -sum(p * math.log(p) for p in now)</span>
+<span class="ln">        for b in ACTS:               # 액터: A·∇ln π + β·∇H</span>
+<span class="ln">            theta[s][b] += ALPHA * (x * ((b == a) - now[b]) - BETA * now[b] * (math.log(now[b]) + H))</span>
+<span class="ln">        V[s] += ALPHA_V * (target - V[s])                    # 크리틱</span>
+<span class="ln">V_star = solve(lambda V, s: max(q(V, s, 0), q(V, s, 1)))</span>
+<span class="ln">best = [int(q(V_star, s, 1) &gt; q(V_star, s, 0)) for s in STATES]</span>
+<span class="ln">learned, gap = [int(pi[s][1] &gt; 0.5) for s in STATES], (sum(V_star) - sum(U)) / 5</span>
+<span class="ln">print("V* (가치 반복):", " ".join(f"{V_star[s]:.4f}" for s in STATES), f" 평균 {sum(V_star) / 5:.4f}")</span>
+<span class="ln">print("최적 행동(1=오른쪽):", best, " 배운 행동:", learned)</span>
+<span class="ln">assert abs(bias[-1]) &lt; 1e-9 and abs(bias[0]) &gt; abs(bias[1]) &gt; abs(bias[2]) and sd == sorted(sd)</span>
+<span class="ln">assert best == learned and 0 &lt;= gap &lt; 0.02</span>
+<span class="ln">print(f"PASS GAE 는 n-단계 이점의 가중 평균이고, 배운 정책의 가치는 최적보다 {gap:.4f} 낮다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">손 계산 예: r = [0.0, 0.0, 1.0]  V = [0.5, 0.6, 0.8, 0.0]
+  λ=0.0  GAE = +0.0400  +0.1200  +0.2000
+  λ=0.8  GAE = +0.2301  +0.2640  +0.2000
+  λ=1.0  GAE = +0.3100  +0.3000  +0.2000
+틀린 크리틱으로 본 칸 3 의 A(오른쪽) − A(왼쪽), 참값 +0.0609
+   λ   기댓값    편향    Â(오른쪽)의 표준편차
+  0.0  +0.0000  -0.0609   0.0000
+  0.5  +0.0128  -0.0481   0.0697
+  0.8  +0.0357  -0.0252   0.1735
+  1.0  +0.0609  +0.0000   0.2502
+에피소드  평균 V^π(정확)  크리틱 최대 오차   π(오른쪽) 칸 1~5
+     0     0.5403         0.7383        0.50 0.50 0.50 0.50 0.50
+   100     0.7361         0.0293        0.23 0.46 0.73 0.90 0.91
+   500     0.7745         0.0131        0.08 0.63 0.92 0.96 0.98
+  1500     0.7862         0.0352        0.04 0.85 0.98 0.99 0.99
+V* (가치 반복): 0.6908 0.6756 0.7573 0.8598 0.9774  평균 0.7922
+최적 행동(1=오른쪽): [0, 1, 1, 1, 1]  배운 행동: [0, 1, 1, 1, 1]
+PASS GAE 는 n-단계 이점의 가중 평균이고, 배운 정책의 가치는 최적보다 0.0060 낮다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제의 세 걸음짜리 에피소드에서 TD 오차와 <code>λ = 0.8</code> 의 GAE 를 종이에 뒤에서부터 계산한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 첫 표와 맞춘다. 환경은 칸 1~5 의 복도다. 왼쪽 끝에 닿으면 보상 0.7, 오른쪽 끝에 닿으면 1 을 받고 끝나며, 행동은 확률 0.1 로 반대로 움직인다. 둘째 표에서 λ 가 커질 때 편향이 0 으로 줄고 표준편차가 커지는지 본다. 마지막 표에서는 배운 정책의 정확한 가치가 가치 반복으로 구한 최적값에 다가가는지, 칸 1 만 왼쪽을 고르는 정책이 되는지 확인한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>LAM</code> 을 0.0, 0.5, 1.0 으로 바꾸고 각각 <code>SEED</code> 1, 2, 3 으로 실행한다. 1500 에피소드 뒤의 평균 가치와 칸 2 의 <code>π(오른쪽)</code> 을 표로 만든다. 칸 2 가 다른 칸보다 느리게 배우는 까닭을 최적값으로 설명한다.</li>
+<li>틀린 크리틱의 값 0.2 를 0.9 로 바꿔 둘째 표가 어떻게 달라지는지 기록한다. 이어서 <code>V_pi</code> 를 계산한 다음 줄에 <code>V_hat = V_pi</code> 를 넣어 정확한 크리틱일 때를 본다(이때 마지막의 <code>assert</code> 는 실패하는 것이 맞다. 그 이유도 쓴다).</li>
+<li><code>BETA</code> 를 0, 0.05, 0.2 로 바꿔 1500 에피소드 뒤의 평균 가치와 정책을 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1 의 결과는 다음과 같다. 괄호 안이 칸 2 의 <code>π(오른쪽)</code> 이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>LAM</th>
+<th>SEED 1</th>
+<th>SEED 2</th>
+<th>SEED 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0</td>
+<td>0.7827 (0.60)</td>
+<td>0.7791 (0.27)</td>
+<td>0.7850 (0.74)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>0.7841 (0.70)</td>
+<td>0.7840 (0.65)</td>
+<td>0.7862 (0.87)</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>0.7861 (0.89)</td>
+<td>0.7849 (0.75)</td>
+<td>0.7868 (0.88)</td>
+</tr>
+</tbody>
+</table></div>
+<p>최적 평균은 0.7922 다. 칸 2 에서 오른쪽의 최적 행동가치는 0.6756, 왼쪽은 0.6277 로 차이가 작아 이점의 신호가 약하다. <code>LAM = 0</code>, <code>SEED = 2</code> 는 아직 칸 2 에서 왼쪽을 고르므로 <code>assert</code> 가 실패한다. 이 환경에서는 큰 λ 가 조금 나아 보이지만 시드 세 개로 단정할 수는 없다. 비교하는 법은 16주차에서 다룬다.</p>
+<p>과제 2 에서 0.9 로 바꾸면 기댓값과 편향은 0.2 일 때와 같고, 표준편차만 <code>λ = 0.5</code> 에서 0.0224, <code>0.8</code> 에서 0.0859 로 줄며 <code>λ = 1</code> 에서는 0.2502 그대로다. 균등 정책의 복도는 칸 3 을 중심으로 대칭이라, 모든 칸에 같은 값을 준 크리틱의 오차가 두 행동에 똑같이 들어가기 때문이다. 정확한 크리틱이면 모든 λ 에서 편향이 0 이고 표준편차는 0.0217, 0.0742, 0.1486, 0.2502 다. 편향이 λ 에 따라 줄어든다는 <code>assert</code> 는 편향이 처음부터 0 이라 실패한다. 이때는 <code>λ = 0</code> 이 가장 좋다.</p>
+<p>과제 3 의 평균 가치는 <code>BETA = 0</code> 에서 0.7869, 0.05 에서 0.7696, 0.2 에서 0.6831 이다. 0.2 이면 칸 2 의 <code>π(오른쪽)</code> 이 0.45, 칸 5 도 0.82 로 뾰족해지지 못한다. 0.05 와 0.2 는 최적과의 차이가 0.02 를 넘어 <code>assert</code> 가 실패한다. 이 작은 환경은 탐험이 쉬워 보너스가 없어도 잘 배운다.</p>
+<h2 id="제출물">제출물</h2>
+<p>손으로 계산한 GAE, λ 와 시드별 결과표, 크리틱을 바꾼 두 번의 편향·표준편차 표와 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session2_lab.html" title="정책 경사와 REINFORCE">← 12주차</a><a href="../week14/session2_lab.html" title="신뢰 영역과 PPO, 연속 행동">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

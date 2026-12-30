@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 실습 · 사전 학습: 손실과 최적화 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week07&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="트랜스포머 블록">← 6주차</a><a href="../week08/session2_lab.html" title="데이터와 스케일링 법칙">8주차 →</a></nav>
+    </div>
+    <h1>사전 학습: 손실과 최적화</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week07</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week07</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week07</span></h2>
+        <p>7주차 · 사전 학습: 한 층 어텐션 모형의 역전파, 기울기 검산, AdamW, 학습률 일정, 기울기 자르기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">111줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 7주차 · 사전 학습: 한 층 어텐션 모형의 역전파, 기울기 검산, AdamW, 학습률 일정, 기울기 자르기</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">V, T, D, SEED = 3, 4, 6, 3                           # 어휘 3, 입력 길이 4, 폭 6</span>
+<span class="ln">STEPS, WARMUP, LR, DECAY, CLIP = 50, 5, 0.15, 0.01, 0.15</span>
+<span class="ln">B1, B2, EPS = 0.9, 0.99, 1e-8</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">DATA = [[a, b, a, b, a] for a in range(V) for b in range(V)]     # 두 글자가 번갈아 나오는 문장 전부</span>
+<span class="ln">SHAPE = {"E": (V, D), "P": (T, D), "Q": (D, D), "K": (D, D), "W": (D, D), "U": (D, V)}</span>
+<span class="ln">par = {n: [[rng.gauss(0, 0.3) for _ in range(c)] for _ in range(r)] for n, (r, c) in SHAPE.items()}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def times(x, M):                                     # 행벡터 × 행렬</span>
+<span class="ln">    return [sum(a * b for a, b in zip(x, col)) for col in zip(*M)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z):</span>
+<span class="ln">    e = [math.exp(v - max(z)) for v in z]</span>
+<span class="ln">    s = sum(e)</span>
+<span class="ln">    return [v / s for v in e]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def forward(p, seq):                                 # x = E + P,  y = x + 어텐션(x),  로짓 = y·U</span>
+<span class="ln">    X = [[a + b for a, b in zip(p["E"][seq[t]], p["P"][t])] for t in range(T)]</span>
+<span class="ln">    Q, K, W = ([times(x, p[n]) for x in X] for n in "QKW")</span>
+<span class="ln">    A = [softmax([sum(a * b for a, b in zip(Q[t], K[j])) / math.sqrt(D) for j in range(t + 1)]) for t in range(T)]</span>
+<span class="ln">    Y = [[x + sum(A[t][j] * W[j][i] for j in range(t + 1)) for i, x in enumerate(X[t])] for t in range(T)]</span>
+<span class="ln">    return X, Q, K, W, A, Y, [softmax(times(y, p["U"])) for y in Y]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def loss(p, data):                                   # 정답은 한 칸 뒤의 토큰 seq[t + 1]</span>
+<span class="ln">    return -sum(math.log(P[t][s[t + 1]]) for s in data for P in [forward(p, s)[-1]] for t in range(T)) / len(data) / T</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def outer(G, x, g):                                  # G += xᵀg  (들어온 값 × 되돌아온 기울기)</span>
+<span class="ln">    for row, a in zip(G, x):</span>
+<span class="ln">        for i, b in enumerate(g):</span>
+<span class="ln">            row[i] += a * b</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def backward(p, data):</span>
+<span class="ln">    G, n = {k: [[0.0] * c for _ in range(r)] for k, (r, c) in SHAPE.items()}, len(data) * T</span>
+<span class="ln">    for seq in data:</span>
+<span class="ln">        X, Q, K, W, A, Y, P = forward(p, seq)</span>
+<span class="ln">        dX, dQ, dK, dW = ([[0.0] * D for _ in range(T)] for _ in range(4))</span>
+<span class="ln">        for t in range(T):</span>
+<span class="ln">            dz = [(P[t][v] - (v == seq[t + 1])) / n for v in range(V)]         # ∂L/∂로짓 = p − 정답</span>
+<span class="ln">            outer(G["U"], Y[t], dz)</span>
+<span class="ln">            dy = [sum(u * g for u, g in zip(row, dz)) for row in p["U"]]</span>
+<span class="ln">            outer(dX, [float(j == t) for j in range(T)], dy)                   # 잔차 경로</span>
+<span class="ln">            outer(dW, A[t], dy)</span>
+<span class="ln">            c = [sum(g * w for g, w in zip(dy, W[j])) for j in range(t + 1)]   # ∂L/∂A</span>
+<span class="ln">            mean = sum(a * g for a, g in zip(A[t], c))</span>
+<span class="ln">            ds = [a * (g - mean) / math.sqrt(D) for a, g in zip(A[t], c)]      # 소프트맥스를 거꾸로</span>
+<span class="ln">            for j, s in enumerate(ds):</span>
+<span class="ln">                dQ[t] = [g + s * k for g, k in zip(dQ[t], K[j])]</span>
+<span class="ln">                dK[j] = [g + s * q for g, q in zip(dK[j], Q[t])]</span>
+<span class="ln">        for name, dM in (("Q", dQ), ("K", dK), ("W", dW)):</span>
+<span class="ln">            for t in range(T):</span>
+<span class="ln">                outer(G[name], X[t], dM[t])</span>
+<span class="ln">                dX[t] = [g + sum(m * d for m, d in zip(row, dM[t])) for g, row in zip(dX[t], p[name])]</span>
+<span class="ln">        for t in range(T):</span>
+<span class="ln">            for M, r in ((G["E"], seq[t]), (G["P"], t)):</span>
+<span class="ln">                M[r] = [a + b for a, b in zip(M[r], dX[t])]</span>
+<span class="ln">    return G</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">probe, worst = DATA[1:3], {}</span>
+<span class="ln">grad = backward(par, probe)</span>
+<span class="ln">for name, (r, c) in SHAPE.items():                   # 행렬마다 네 칸을 골라 중심 차분과 비교한다</span>
+<span class="ln">    worst[name] = 0.0</span>
+<span class="ln">    for i, j in [(rng.randrange(r), rng.randrange(c)) for _ in range(4)]:</span>
+<span class="ln">        keep, side = par[name][i][j], []</span>
+<span class="ln">        for h in (1e-5, -1e-5):</span>
+<span class="ln">            par[name][i][j] = keep + h</span>
+<span class="ln">            side.append(loss(par, probe))</span>
+<span class="ln">        par[name][i][j] = keep</span>
+<span class="ln">        worst[name] = max(worst[name], abs((side[0] - side[1]) / 2e-5 - grad[name][i][j]))</span>
+<span class="ln">print("역전파와 수치 미분의 차이:", " ".join(f"{n} {'1e-8 미만' if w &lt; 1e-8 else format(w, '.0e')}" for n, w in worst.items()))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rate(step):                                      # 선형 예열 뒤 코사인 감소</span>
+<span class="ln">    if step &lt;= WARMUP:</span>
+<span class="ln">        return LR * step / WARMUP</span>
+<span class="ln">    return LR * 0.5 * (1 + math.cos(math.pi * (step - WARMUP) / (STEPS - WARMUP)))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">floor, start = math.log(V) / T, loss(par, DATA)      # 첫 예측만 알 수 없으므로 손실의 하한은 ln V / T</span>
+<span class="ln">m, v = ({n: [[0.0] * c for _ in range(r)] for n, (r, c) in SHAPE.items()} for _ in range(2))</span>
+<span class="ln">print(f"하한 {floor:.4f}, 바이그램의 한계 {math.log(V):.4f}\n단계  손실    기울기 크기  학습률")</span>
+<span class="ln">print(f"{0:3d}  {start:.4f}")</span>
+<span class="ln">for step in range(1, STEPS + 1):</span>
+<span class="ln">    G, lr = backward(par, DATA), rate(step)</span>
+<span class="ln">    norm = math.sqrt(sum(g * g for M in G.values() for r in M for g in r))</span>
+<span class="ln">    scale = min(1.0, CLIP / norm)                    # 전체 크기가 CLIP 을 넘으면 방향은 두고 줄인다</span>
+<span class="ln">    for n in SHAPE:</span>
+<span class="ln">        for w, g, mm, vv in zip(par[n], G[n], m[n], v[n]):</span>
+<span class="ln">            for i in range(len(w)):</span>
+<span class="ln">                mm[i] = B1 * mm[i] + (1 - B1) * g[i] * scale</span>
+<span class="ln">                vv[i] = B2 * vv[i] + (1 - B2) * (g[i] * scale) ** 2</span>
+<span class="ln">                step_i = mm[i] / (1 - B1 ** step) / (math.sqrt(vv[i] / (1 - B2 ** step)) + EPS)</span>
+<span class="ln">                w[i] -= lr * step_i + lr * DECAY * w[i]                        # AdamW: 감쇠를 따로 뺀다</span>
+<span class="ln">    if step in (1, 5, 10, 20, 30, STEPS):</span>
+<span class="ln">        print(f"{step:3d}  {loss(par, DATA):.4f}  {norm:.4f}       {lr:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">final, A = loss(par, DATA), forward(par, [0, 1, 0, 1, 0])[4]</span>
+<span class="ln">print("문장 0 1 0 1 의 어텐션:", " / ".join(" ".join(f"{a:.2f}" for a in row) for row in A))</span>
+<span class="ln">assert max(worst.values()) &lt; 1e-8</span>
+<span class="ln">assert floor - 1e-12 &lt;= final &lt; floor + 0.1 and start &gt; 1.0</span>
+<span class="ln">print(f"PASS 역전파가 수치 미분과 맞고, 손실이 {start:.3f} 에서 하한 {floor:.3f} 근처 {final:.3f} 까지 준다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">역전파와 수치 미분의 차이: E 1e-8 미만 P 1e-8 미만 Q 1e-8 미만 K 1e-8 미만 W 1e-8 미만 U 1e-8 미만
+하한 0.2747, 바이그램의 한계 1.0986
+단계  손실    기울기 크기  학습률
+  0  1.1562
+  1  1.1261  0.1839       0.0300
+  5  0.9022  0.1569       0.1500
+ 10  0.5925  0.4142       0.1455
+ 20  0.4079  0.1819       0.1125
+ 30  0.3329  0.1093       0.0620
+ 50  0.3102  0.0423       0.0000
+문장 0 1 0 1 의 어텐션: 1.00 / 0.91 0.09 / 0.00 1.00 0.00 / 0.99 0.01 0.00 0.00
+PASS 역전파가 수치 미분과 맞고, 손실이 1.156 에서 하한 0.275 근처 0.310 까지 준다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 하한 <code>ln 3/4</code> 와 예제 4 의 학습률을 먼저 계산한다. 이론 교안의 역전파 식을 <code>backward</code> 함수와 한 줄씩 맞대어 본다. <code>dz</code>, <code>dy</code>, <code>c</code>, <code>ds</code> 가 식의 이름과 같고, 값 행렬 <code>W_V</code> 는 코드에서 <code>W</code> 라고 쓴다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 "역전파와 수치 미분의 차이"가 모두 1e-8 보다 작은지, 손실이 하한 쪽으로 내려가는지 확인한다. 시드는 3 으로 고정했다.</p>
+<p>마지막 줄 위의 어텐션 표도 읽는다. 문장 <code>0 1 0 1</code> 의 세 번째 토큰은 두 번째 토큰을 1.00 으로 본다. 답인 <code>1</code> 이 거기 있기 때문이다. 네 번째 토큰은 바로 앞이 아니라 첫 번째 토큰을 0.99 로 본다. 둘 다 <code>0</code> 이라 어느 쪽을 보아도 답이 같다.</p>
+<p>실제 사전 학습은 층이 많고 자료에서 배치를 무작위로 뽑지만, 여기서는 한 층 모형에 문장 9개 전부를 매번 넣는다.</p>
+<p>학습을 실제로 하는 실습이라 브라우저의 가상 머신에서는 결과가 다 나오기까지 20초 안팎이 걸린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>backward</code> 를 두 가지로 하나씩 망가뜨린다. (가) "잔차 경로" 줄을 지운다. (나) <code>ds</code> 식의 <code>(g - mean)</code> 을 <code>g</code> 로 바꾼다. 어느 행렬의 검산이 틀어지는지, 손실이 어떻게 되는지 기록하고 그 행렬들인 까닭을 설명한다.</li>
+<li><code>LR</code> 을 0.01 과 1.0 으로 바꿔 5, 10, 50단계의 손실을 기록한다. 이어서 <code>LR = 0.15</code> 로 되돌리고 <code>DECAY</code> 를 0.0 과 1.0 으로 바꿔 마지막 손실을 비교한다.</li>
+<li>(가) <code>loss</code> 의 <code>s[t + 1]</code> 과 <code>backward</code> 의 <code>seq[t + 1]</code> 을 <code>s[t]</code>, <code>seq[t]</code> 로 바꿔 정답을 밀지 않는다. (나) 원래대로 되돌리고 <code>range(t + 1)</code> 을 모두 <code>range(T)</code> 로 바꿔 인과 마스크를 없앤다. 손실이 하한 0.275 와 어떤 관계가 되는지 쓰고, 이 모형을 글 생성에 쓰면 어떻게 될지 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번 (가)는 <code>E</code> 와 <code>P</code> 의 차이가 <code>4e-02</code>, <code>8e-02</code> 로 커지고 나머지는 그대로다. 잔차 경로의 기울기는 <code>dX</code> 로만 가고, <code>dX</code> 는 <code>E</code> 와 <code>P</code> 에만 쓰이기 때문이다. 손실은 0.408 까지 줄어 겉으로는 학습이 되는 듯 보인다. (나)는 <code>Q</code>, <code>K</code> 와 그 앞의 <code>E</code>, <code>P</code> 가 <code>2e-04</code>~<code>8e-04</code> 로 틀어지고 <code>W</code> 와 <code>U</code> 는 맞는다. 차이는 (가)보다 작지만 손실은 12.790 까지 치솟는다. 검산의 차이가 작다고 덜 위험한 실수인 것은 아니다. 두 경우 모두 첫 <code>assert</code> 가 실패한다.</p>
+<p>2번의 결과는 다음과 같다. 0.01 은 틀린 것이 아니라 50단계로는 모자란 것이고, 1.0 은 초반에 손실이 튀어 오른다. 두 경우 모두 하한에서 0.1 안에 들지 못해 <code>assert</code> 가 실패한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>LR</th>
+<th>5단계</th>
+<th>10단계</th>
+<th>50단계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.01</td>
+<td>1.1259</td>
+<td>1.0970</td>
+<td>0.9537</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>0.9022</td>
+<td>0.5925</td>
+<td>0.3102</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>1.7687</td>
+<td>3.6381</td>
+<td>0.5201</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>DECAY</code> 가 0.0 이면 0.3147, 0.01 이면 0.3102, 1.0 이면 0.4494 다. 0.0 과 0.01 의 차이는 작아 의미를 두기 어렵다. 1.0 은 가중치를 너무 줄여, 확률을 1 가까이 올리는 데 필요한 큰 로짓을 만들지 못한다.</p>
+<p>3번은 둘 다 손실이 하한 아래인 0.0000 이 되어 마지막 <code>assert</code> 가 실패한다. (가)는 입력을 그대로 베끼는 법을 배운 것이라 생성에 쓰면 마지막 글자만 되풀이한다. (나)는 다음 토큰을 미리 보고 맞힌 것이라, 다음 토큰이 아직 없는 생성에서는 쓸모가 없다. 하한보다 좋은 손실은 자랑이 아니라 경보다.</p>
+<h2 id="제출물">제출물</h2>
+<p>망가뜨린 역전파 두 가지의 검산 결과와 설명, 학습률과 감쇠별 손실 표, 정보가 새는 두 실험의 출력과 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session2_lab.html" title="트랜스포머 블록">← 6주차</a><a href="../week08/session2_lab.html" title="데이터와 스케일링 법칙">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

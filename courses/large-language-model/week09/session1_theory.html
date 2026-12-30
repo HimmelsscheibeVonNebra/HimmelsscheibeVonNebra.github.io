@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 생성: 디코딩 방법 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>생성: 디코딩 방법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="데이터와 스케일링 법칙">← 8주차</a><a href="../week10/session1_theory.html" title="추론의 효율: KV 캐시와 양자화">10주차 →</a></nav>
+    </div>
+    <h1>생성: 디코딩 방법</h1>
+    <div class="lead"><p><strong>범위</strong> — 탐욕 디코딩과 빔 탐색, 온도, top-k, top-p, 제약 디코딩. 1주차의 연쇄 법칙과 3주차의 소프트맥스를 쓴다. 모형의 가중치는 바꾸지 않는다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>로짓에 온도, top-k, top-p 를 적용한 분포와 엔트로피를 계산한다.</li>
+        <li>탐욕 디코딩이 놓치는 문장을 빔 탐색으로 찾고, 가장 확률이 큰 문장이 좋은 표본이 아닐 수 있는 이유를 설명한다.</li>
+        <li>단계마다 토큰을 막는 제약 디코딩이 조건부 분포와 어떻게 다른지 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="분포 — 로짓 z → 확률 p → 고치기 — 온도, top-k, top-p, 마스크 → 고르기 — 탐욕, 빔 탐색, 표본 추출" loading="lazy">
+      <figcaption>모형이 주는 것은 다음 토큰의 확률분포이고, 디코딩은 그 분포를 고치고 하나를 고르는 규칙입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 생성: 디코딩 방법" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-가장-확률이-큰-문장을-찾기">이론 1교시 · 가장 확률이 큰 문장을 찾기</h2>
+<p>언어 모형은 문장을 내놓지 않는다. 앞의 토큰을 받아 다음 토큰의 확률분포를 낼 뿐이다. 문장 전체의 확률은 연쇄 법칙으로 곱하고, 실제 계산에서는 로그를 더한다.</p>
+<pre><code>ln P(x_1 … x_T) = Σ_t ln p(x_t | x_1 … x_(t−1))
+</code></pre>
+<p>탐욕 디코딩은 단계마다 확률이 가장 큰 토큰을 고른다. 빠르지만 앞에서 조금 손해를 보고 뒤에서 크게 버는 길을 놓친다. 실습의 모형은 첫 토큰으로 "날이"를 0.5, "비가"를 0.4 로 준다. "날이" 뒤에는 세 낱말이 0.35, 0.33, 0.32 로 갈리고 "비가" 뒤에는 "온다"가 0.9 다. 탐욕은 "날이 맑다"로 가지만 문장 전체의 확률은 "비가 온다"가 두 배쯤 크다.</p>
+<p>모든 문장을 살피면 정확한 답을 얻지만 후보가 어휘 크기의 T 제곱으로 는다. 빔 탐색은 단계마다 로그확률의 합이 큰 앞부분을 <code>B</code> 개만 남긴다. <code>B = 1</code> 이면 탐욕이다. 남긴 것 바깥은 버리므로 최적을 보장하지는 않는다. 또 로그확률은 0 이하라 토큰을 붙일수록 합이 줄어 짧은 문장이 유리하다. 그래서 합을 길이로 나누는 식의 길이 보정을 쓰기도 하는데, 그러면 찾는 대상이 더는 확률이 가장 큰 문장이 아니다.</p>
+<h2 id="이론-2교시-분포를-고쳐서-뽑기">이론 2교시 · 분포를 고쳐서 뽑기</h2>
+<p>표본 추출은 확률대로 토큰을 뽑는다. 뽑기 전에 분포를 고치는 방법이 셋 있다. 온도 <code>T</code> 는 로짓을 나눈다. <code>T</code> 가 1 보다 작으면 뾰족해지고 0 에 가까워지면 탐욕과 같아지며, 1 보다 크면 고르게 퍼진다.</p>
+<pre><code>p_T(i) = exp(z_i/T) / Σ_j exp(z_j/T)
+</code></pre>
+<p><code>T</code> 가 오르면 엔트로피 <code>H</code> 는 줄지 않는다. 분모를 <code>Z_T</code> 라 하면 <code>H = ln Z_T − E[z]/T</code> 이고, 이를 미분하면 <code>dH/dT = Var(z)/T³</code> 이 된다. 여기서 분산은 <code>p_T</code> 로 잰 로짓의 분산이라 음수가 될 수 없다.</p>
+<p>top-k 는 확률이 큰 <code>k</code> 개만, top-p 는 확률이 큰 순서로 더해 누적이 <code>p</code> 이상이 되는 가장 작은 앞부분만 남기고 다시 1 로 맞춘다. top-k 의 개수는 고정이고 top-p 의 개수는 분포에 따라 변한다. 분포가 뾰족하면 한두 개, 평평하면 여러 개가 남는다. 둘 다 확률이 아주 작은 토큰들이 합쳐서 가끔 뽑히는 일을 막는다.</p>
+<p>제약 디코딩은 문법이나 금지어 같은 규칙을 지키게 한다. 지금까지의 출력에 이어 붙일 수 없는 토큰의 로짓을 −∞ 로 두고 정규화한다. 괄호나 JSON 처럼 형식을 상태 기계로 쓸 수 있으면 상태마다 허용 토큰이 정해진다. 형식은 보장되지만 내용이 옳다는 보장은 없고, 뒤에서 보듯 분포도 달라진다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>로짓 <code>(3, 2, 1.5, 1, 0, −1)</code> 의 지수는 <code>20.09, 7.39, 4.48, 2.72, 1.00, 0.37</code>, 합 36.04 다. 확률은 <code>0.557, 0.205, 0.124, 0.075, 0.028, 0.010</code>, 엔트로피는 1.251 이다. 온도 0.5 에서 0.611, 온도 2 에서 1.613 이 된다.</li>
+<li>같은 분포에서 top-p 0.8 을 쓴다. 누적은 <code>0.557, 0.762, 0.887</code> 이므로 셋을 남긴다. 0.887 로 나누면 <code>0.629, 0.231, 0.140</code> 이다. top-k 2 는 <code>0.731, 0.269</code> 다.</li>
+<li>탐욕은 "날이 맑다 끝"으로 <code>0.5·0.35·0.9 = 0.1575</code>. 폭 2 인 빔은 첫 단계에 "날이"와 "비가"를 모두 남기고, 둘째 단계에 <code>0.4·0.9 = 0.36</code> 과 <code>0.5·0.35 = 0.175</code> 를 남겨 "비가 온다 끝" <code>0.4·0.9·0.9 = 0.324</code> 를 찾는다. 전수 열거의 답과 같다.</li>
+<li>"온다"를 금지한다. 단계별 마스크에서 첫 토큰이 "비가"일 확률은 그대로 0.4 다. 원래 모형이 낸 문장 가운데 "온다"가 없는 것만 모으면 "비가"의 몫은 <code>0.4·0.1 / (0.5 + 0.1 + 0.4·0.1) = 0.0625</code> 다. 첫 서술어 뒤에 "온다"를 피할 확률은 어느 쪽이나 같아 약분된다.</li>
+</ol>
+<h2 id="깊이-보기-가장-그럴듯한-문장은-왜-표본답지-않은가">깊이 보기 · 가장 그럴듯한 문장은 왜 표본답지 않은가</h2>
+<p>앞면이 0.6 인 동전을 100번 던진다고 하자. 확률이 가장 큰 결과는 앞면만 100번이다. 하지만 그 확률은 <code>0.6¹⁰⁰ = 6.5e-23</code> 이고, 실제로 던지면 앞면이 50번에서 70번 사이일 확률이 0.968 이다. 앞면 60번인 결과 하나하나는 앞면 100번보다 확률이 낮지만 그런 결과의 수가 압도적으로 많다. 던질 때마다 <code>−ln p</code> 의 평균은 엔트로피 0.673 근처로 모이는데(큰수의 법칙), 최빈 결과는 0.511 로 그 무리에서 벗어나 있다. 긴 글에서도 같다. 단계마다 가장 뻔한 토큰을 고른 글은 모형의 분포에서 뽑은 전형적인 글과 다르며, 되풀이와 밋밋함으로 나타나기 쉽다. 번역처럼 답이 거의 정해진 과제에서는 분포가 뾰족해 이 차이가 작다.</p>
+<p>top-p 가 분포를 얼마나 바꾸는지도 정확히 쓸 수 있다. 남긴 집합을 <code>S</code>, 그 확률을 <code>m</code> 이라 하면 고친 분포는 <code>S</code> 안에서 <code>q = p/m</code>, 밖에서 0 이다.</p>
+<pre><code>KL(q‖p) = Σ_S q·ln(q/p) = Σ_S q·ln(1/m) = −ln m
+총변동거리 = ½·[ Σ_S (p/m − p) + (1 − m) ] = 1 − m
+</code></pre>
+<p>예제의 <code>m = 0.887</code> 에서 KL 은 0.120, 총변동거리는 0.113 이다. 반대 방향의 <code>KL(p‖q)</code> 는 무한대다. <code>q</code> 가 0 으로 만든 토큰을 <code>p</code> 는 내기 때문이다. 잘라 낸 모형의 퍼플렉시티를 보통의 방법으로 잴 수 없는 까닭이다.</p>
+<p>한 단계의 작은 변화는 길이만큼 쌓인다. 단계마다 남긴 확률이 0.9 이고 50 토큰을 만든다면, 원래 모형의 표본이 한 번도 잘린 토큰을 쓰지 않을 확률은 <code>0.9⁵⁰ = 0.0052</code> 다. 곧 원래 모형이 내는 글의 99% 이상이 이 설정에서는 나올 수 없다. 그래도 쓰는 이유는 모형의 꼬리가 믿을 만하지 않기 때문이다. top-p 는 모형을 더 충실히 따르는 방법이 아니라 꼬리를 믿지 않겠다는 선택이다.</p>
+<p>제약 디코딩의 차이도 같은 데서 온다. 조건부 분포 <code>P(문장 | 제약)</code> 에서 뽑으려면 첫 토큰을 고를 때 "이 뒤로 제약을 지키며 끝날 확률"까지 곱해야 한다. 단계별 마스크는 지금 막힌 것만 보므로, 뒤에 가서 거의 막히는 길("비가")로도 평소처럼 들어간다. 정확히 뽑는 한 방법은 제약 없이 뽑고 어긴 문장을 버리는 것이지만 제약이 드물게 지켜지면 너무 느리다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 확률이 더 큰 문장을 찾을수록 글이 좋아진다 → 실제로는 첫 단계의 "끝"이 0.1 이고, 이어서 쓰면 0.9 뒤에 알맞은 토큰이 매번 0.8 로 20번 이어지는 모형에서 그 20 토큰짜리 문장은 <code>0.9·0.8²⁰ = 0.0104</code> 다. 빈 문장이 0.1 로 더 확률이 크다.</li>
+<li><strong>오해</strong> top-p 0.8 은 토큰의 80% 를 남긴다 → 실제로는 확률의 합이 기준이다. 예제에서는 여섯 개 가운데 셋이 남고, 온도 0.5 로 뾰족해진 분포에서는 첫 토큰이 0.829 라 하나만 남는다.</li>
+<li><strong>오해</strong> 온도를 낮추면 틀린 답이 줄어든다 → 실제로는 모형이 가장 믿는 답에 몰릴 뿐이다. 틀린 답의 로짓이 1, 옳은 답이 0 이면 옳은 답의 확률은 온도 1 에서 0.269, 온도 0.5 에서 0.119 로 줄어든다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>로짓 <code>(2, 1, 0)</code> 의 확률을 온도 1 과 2 에서 구하고 어느 쪽의 엔트로피가 큰지 말하라.</li>
+<li>확률이 <code>0.4, 0.3, 0.2, 0.1</code> 이다. top-p 0.6 과 0.75 에서 남는 토큰 수와 <code>KL(q‖p)</code> 를 구하라.</li>
+<li>실습의 모형에서 폭 2 인 빔이 첫 단계와 둘째 단계 뒤에 남기는 앞부분을 쓰라.</li>
+<li><code>S</code> 안에서만 확률을 갖는 모든 분포 <code>q'</code> 가운데 <code>KL(q'‖p)</code> 가 가장 작은 것은 <code>q = p/m</code> 임을 보여라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 온도 1 은 <code>0.665, 0.245, 0.090</code>(엔트로피 0.832), 온도 2 는 <code>0.506, 0.307, 0.186</code>(1.020). 온도 2 가 크다. 2. 0.6 에서는 누적 0.7 로 두 개, KL 은 <code>−ln 0.7 = 0.357</code>. 0.75 에서는 누적 0.9 로 세 개, <code>−ln 0.9 = 0.105</code>. 3. 첫 단계 뒤 "날이"(0.5), "비가"(0.4). 둘째 단계 뒤 "비가 온다"(0.36), "날이 맑다"(0.175). 4. <code>S</code> 안에서 <code>p = m·q</code> 이므로 <code>KL(q'‖p) = Σ q'·ln(q'/(m·q)) = KL(q'‖q) − ln m</code> 이다. 첫 항은 0 이상이고 <code>q' = q</code> 일 때만 0 이므로 최소는 <code>q</code> 에서 <code>−ln m</code> 이다. 자르고 다시 정규화하는 것이 그 토큰만 쓰면서 원래 분포에 가장 가까운 방법이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-가장-확률이-큰-문장을-찾기">이론 1교시 · 가장 확률이 큰 문장을 찾기</a></li><li><a href="#이론-2교시-분포를-고쳐서-뽑기">이론 2교시 · 분포를 고쳐서 뽑기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-가장-그럴듯한-문장은-왜-표본답지-않은가">깊이 보기 · 가장 그럴듯한 문장은 왜 표본답지 않은가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="데이터와 스케일링 법칙">← 8주차</a><a href="../week10/session1_theory.html" title="추론의 효율: KV 캐시와 양자화">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

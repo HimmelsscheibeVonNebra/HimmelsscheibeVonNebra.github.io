@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 · n-단계 방법과 자격 흔적 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="SARSA와 Q-학습">← 7주차</a><a href="../week09/session1_theory.html" title="모형 기반 학습과 계획">9주차 →</a></nav>
+    </div>
+    <h1>n-단계 방법과 자격 흔적</h1>
+    <div class="lead"><p><strong>범위</strong> — n-단계 이득과 n-단계 TD, λ-이득(전방 관점), 자격 흔적과 TD(λ)(후방 관점), 두 관점의 일치. 정책 평가를 중심으로 보고, 5·6주차의 5상태 무작위 행보를 그대로 쓴다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>n-단계 이득과 λ-이득을 손으로 계산한다.</li>
+        <li>자격 흔적으로 TD(λ) 갱신을 추적한다.</li>
+        <li>오프라인 갱신에서 전방 관점과 후방 관점의 갱신량이 같음을 증명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="TD 오차 — δ = r + γV(s&#x27;) - V(s) → 자격 흔적 — e(s) ← γλe(s), 방문 +1 → 갱신 — V(s) ← V(s) + αδe(s)" loading="lazy">
+      <figcaption>방금 생긴 오차를 지나온 상태들에 흔적의 크기만큼 나눠 주어 여러 걸음을 한꺼번에 배웁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: n-단계 방법과 자격 흔적" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-td-와-mc-사이">이론 1교시 · TD 와 MC 사이</h2>
+<p>TD(0) 은 한 걸음의 보상 뒤에 추정값을 잇고, 몬테카를로는 끝까지의 보상을 모두 쓴다. 그 사이에는 <code>n</code> 걸음의 보상을 쓰고 추정값을 잇는 방법이 있다.</p>
+<pre><code>G(n)_t = r_(t+1) + γ·r_(t+2) + … + γ^(n−1)·r_(t+n) + γⁿ·V(s_(t+n))
+V(s_t) ← V(s_t) + α·(G(n)_t − V(s_t))
+</code></pre>
+<p><code>n</code> 걸음 안에 에피소드가 끝나면 <code>G(n)</code> 은 보통의 이득 <code>G</code> 다. <code>n = 1</code> 은 TD(0), <code>n</code> 이 에피소드보다 길면 몬테카를로다. <code>G(n)</code> 은 <code>n</code> 걸음 뒤에야 계산되므로 갱신이 그만큼 늦고 최근 <code>n</code> 걸음을 기억해야 한다.</p>
+<p><code>n</code> 은 편향과 분산을 조절한다. 정책 <code>π</code> 로 움직일 때 <code>V</code> 의 가장 큰 오차를 <code>D</code> 라 하면 <code>G(n)</code> 의 기댓값의 오차는 <code>γⁿ·D</code> 를 넘지 않는다. <code>n</code> 이 크면 편향이 준다. 반대로 <code>n</code> 걸음의 우연이 더해져 분산은 커진다. 무작위 행보의 C 에서 <code>V</code> 가 정확할 때 목표의 분산은 <code>n = 1</code> 에서 0.028, 2 에서 0.056, 4 에서 0.104, 8 에서 0.168 이고 끝까지 가면 0.25 다.</p>
+<p>하나의 <code>n</code> 을 고르는 대신 모든 <code>n</code> 을 섞을 수도 있다. λ 를 0 과 1 사이에 두고 <code>n</code> 걸음 이득에 <code>(1−λ)·λ^(n−1)</code> 의 무게를 준 것이 λ-이득이다. 에피소드가 <code>T</code> 에서 끝나면 끝을 넘어가는 무게를 모두 <code>G_t</code> 에 몰아준다.</p>
+<pre><code>Gλ_t = (1−λ)·Σ_(n=1)^(T−t−1) λ^(n−1)·G(n)_t + λ^(T−t−1)·G_t
+</code></pre>
+<p>무게의 합은 1 이다. λ = 0 이면 1-단계 이득, λ = 1 이면 <code>G_t</code> 다. 같은 뜻의 재귀식이 계산하기 쉽다: <code>Gλ_t = r_(t+1) + γ·[(1−λ)·V(s_(t+1)) + λ·Gλ_(t+1)]</code>, 종료 뒤의 값은 0.</p>
+<h2 id="이론-2교시-자격-흔적">이론 2교시 · 자격 흔적</h2>
+<p>λ-이득은 앞날의 보상을 다 알아야 계산된다. 앞을 내다본다고 해서 전방 관점이라 부른다. 같은 일을 뒤를 돌아보며 걸음마다 하는 방법이 TD(λ) 다. 상태마다 자격 흔적 <code>e(s)</code> 를 두고, 걸음마다 다음을 한다.</p>
+<pre><code>δ = r + γ·V(s') − V(s)
+e(x) ← γ·λ·e(x)      (모든 x),      e(s) ← e(s) + 1
+V(x) ← V(x) + α·δ·e(x)      (모든 x)
+</code></pre>
+<p>흔적은 "얼마나 최근에, 얼마나 자주 왔는가"를 나타낸다. 방금 생긴 오차 <code>δ</code> 를 지나온 상태들에 흔적만큼 나눠 주는 것이 신용 할당이다. 흔적은 에피소드를 시작할 때 0 으로 되돌린다. λ = 0 이면 지금 상태만 고치므로 TD(0) 과 같다.</p>
+<p>위처럼 1 을 더하는 것을 누적 흔적이라 한다. 같은 상태에 거듭 오면 흔적이 1 보다 커지고, <code>α·e(s)</code> 가 실제 스텝 크기 노릇을 하므로 발산할 수 있다. 방문할 때 <code>e(s) = 1</code> 로 덮어쓰는 대체 흔적은 이를 막는다. 표에서는 모든 상태를 훑어야 하는 것처럼 보이지만, 흔적이 아주 작은 상태는 건너뛰면 된다.</p>
+<p>같은 방법을 <code>Q</code> 에 쓰면 n-단계 SARSA 와 SARSA(λ) 가 된다. 정책 밖 학습에서는 여러 걸음을 쓰는 만큼 5주차의 중요도 비가 다시 필요하다. 1-단계 Q-학습이 누리던 이점이 사라진다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>모든 <code>V</code> 가 0.5, α = 0.1, γ = 1 이고 <code>C → D → E → 종료(1)</code> 이 나왔다. 마지막에만 <code>δ = 0.5</code> 다. λ = 0.8 이면 그때 흔적이 C 0.64, D 0.8, E 1 이므로 <code>V</code> 는 0.532, 0.540, 0.550 이 된다. TD(0) 은 E 만 0.550 으로 고친다.</li>
+<li>실습의 에피소드 끝부분은 <code>E, D, E, 종료(1)</code> 이고 <code>V(D) = 0.5</code>, <code>V(E) = 0.9</code>, λ = 0.8 이다. 끝에서부터 재귀식으로 <code>Gλ</code> 를 구하면 마지막 E 는 1, 그 앞 D 는 <code>0.2·0.9 + 0.8·1 = 0.98</code>, 그 앞 E 는 <code>0.2·0.5 + 0.8·0.98 = 0.884</code> 다.</li>
+<li>같은 E 를 정의로 구하면 <code>0.2·0.5 + 0.2·0.8·0.9 + 0.64·1 = 0.100 + 0.144 + 0.640 = 0.884</code> 로 같다.</li>
+<li>그 D 에서 <code>Gλ − V(D) = 0.48</code> 이다. TD 오차로 쓰면 <code>δ = 0.9 − 0.5 = 0.4</code>, 다음이 <code>1 − 0.9 = 0.1</code> 이고 <code>0.4 + 0.8·0.1 = 0.48</code> 이다. 다음 절의 증명이 이 계산이다.</li>
+</ol>
+<h2 id="깊이-보기-전방-관점과-후방-관점은-왜-같은가">깊이 보기 · 전방 관점과 후방 관점은 왜 같은가</h2>
+<p>오프라인 갱신, 곧 에피소드 동안 <code>V</code> 를 고정하고 갱신량을 모았다가 끝에서 한꺼번에 더하는 경우를 증명한다. 첫 단계는 λ-이득의 오차를 TD 오차로 바꾸는 것이다. 재귀식에서 <code>V(s_t)</code> 를 빼고 <code>γ·V(s_(t+1))</code> 을 묶는다.</p>
+<pre><code>Gλ_t − V(s_t) = r_(t+1) + γ·V(s_(t+1)) − V(s_t) + γλ·[Gλ_(t+1) − V(s_(t+1))]
+              = δ_t + γλ·[Gλ_(t+1) − V(s_(t+1))]
+              = Σ_(k≥t) (γλ)^(k−t)·δ_k
+</code></pre>
+<p>마지막 줄은 되풀이해 대입한 것이고, 종료 상태에서는 괄호가 0 이라 합이 끝난다. <code>V</code> 가 고정되어 있어야 앞줄의 <code>V(s_(t+1))</code> 과 다음 <code>δ</code> 속의 <code>V(s_(t+1))</code> 이 같은 값이다. 둘째 단계는 합의 순서를 바꾸는 것이다. 상태 <code>x</code> 가 전방 관점에서 받는 갱신의 합은 <code>x</code> 에 있던 시점들에 대한 합이다. <code>[s_t = x]</code> 는 참이면 1, 아니면 0 이다.</p>
+<pre><code>Σ_t α·[s_t = x]·Σ_(k≥t) (γλ)^(k−t)·δ_k
+  = Σ_k α·δ_k·Σ_(t≤k) (γλ)^(k−t)·[s_t = x]
+  = Σ_k α·δ_k·e_k(x)
+</code></pre>
+<p>안쪽 합은 과거의 방문마다 1 을 더하고 걸음마다 <code>γλ</code> 를 곱한 값, 곧 누적 흔적 <code>e_k(x)</code> 다. 마지막 줄은 TD(λ) 의 갱신량이다. 앞으로 올 오차를 한 시점이 모두 거두나, 오차가 생길 때마다 지난 시점들에 뿌리나 합은 같다. 실습의 에피소드에서 두 갱신량의 차이는 <code>1.1e-16</code> 으로 반올림 오차뿐이다.</p>
+<p>증명은 두 곳에서 깨질 수 있다. 하나는 온라인 갱신이다. 걸음마다 <code>V</code> 를 고치면 첫 단계의 상쇄가 정확하지 않다. 실습에서 α = 0.1 일 때 차이는 0.010 이고, 0.05 에서 0.0029, 0.01 에서 0.00012 다. 한 번의 <code>V</code> 변화가 α 에 비례하고 거기에 α 를 다시 곱하므로 차이는 α 가 작을 때 대략 α 의 제곱에 비례한다. 온라인에서도 정확히 같도록 흔적과 갱신식을 고친 참 온라인 TD(λ) 가 따로 있다. 다른 하나는 흔적의 종류다. 둘째 단계의 안쪽 합은 누적 흔적이어야 나온다. 대체 흔적으로 바꾸면 실습의 오프라인 차이가 0.089 로 벌어진다. 틀린 방법이라는 뜻이 아니라 다른 목표를 따르는 방법이라는 뜻이다.</p>
+<p>λ = 1 이면 <code>Gλ = G</code> 이므로 오프라인 TD(1) 은 매 방문 몬테카를로와 같은 갱신이다. 6주차에서 본 "MC 오차는 TD 오차의 할인된 합"이 이 증명의 특별한 경우다. 그런데 온라인 누적 흔적의 TD(1) 은 실습에서 α = 0.3 이면 오차가 20.8 로 폭주한다. 같은 상태에 일곱 번 오면 흔적이 7 이고 <code>α·e = 2.1</code> 이다. 그때 <code>V(s)</code> 는 자기 오차의 두 배 넘게 움직여 목표를 지나치고, 방문할수록 더 멀리 튄다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> <code>n</code> 이나 λ 를 중간으로 두면 언제나 가장 좋다 → 실제로는 문제와 α 에 달렸다. 실습의 5상태에서 α = 0.1 이면 <code>n = 4</code> 가 0.1544 로 <code>n = 1</code> 의 0.1727 보다 낫지만, 시험한 α 중 가장 좋은 것끼리 견주면 <code>n = 1</code> 이 0.1141 로 <code>n = 2</code> 의 0.1285 와 <code>n = 4</code> 의 0.1492 보다 낫다. 사슬이 짧아 정보가 멀리 갈 필요가 없기 때문이다.</li>
+<li><strong>오해</strong> 자격 흔적은 방문 확률이다 → 실제로는 1 을 넘을 수 있는 가중치다. γλ = 0.8 로 같은 상태에 세 걸음 연속 머물면 누적 흔적은 <code>1 + 0.8 + 0.64 = 2.44</code> 다.</li>
+<li><strong>오해</strong> TD(λ) 는 λ-이득을 계산해야 하므로 에피소드가 끝나야 배운다 → 실제로는 후방 관점이 걸음마다 배운다. 실습의 <code>td_lambda</code> 는 앞으로 올 상태를 쓰지 않고 지금의 <code>δ</code> 와 흔적만 쓴다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>D → E → 종료(1)</code>, <code>V(D) = 0.6</code>, <code>V(E) = 0.8</code>, γ = 1, λ = 0.5, α = 0.1 이다. 두 시점의 λ-이득과 오프라인 갱신량을 구하라.</li>
+<li>문제 1 을 자격 흔적으로 풀어 같은 갱신량이 나오는지 확인하라.</li>
+<li>γ = 0.9 일 때 n-단계 이득의 기댓값이 갖는 오차의 상한이 처음 오차 <code>D</code> 의 1/10 아래가 되는 가장 작은 <code>n</code> 을 구하라.</li>
+<li><code>G(n)</code> 의 기댓값의 오차가 <code>γⁿ·D</code> 를 넘지 않음을 증명하라. <code>D</code> 는 모든 상태에서 <code>V</code> 와 <code>V_π</code> 의 차이의 최댓값이다.</li>
+</ol>
+<p><strong>풀이</strong> — 1. E 는 <code>Gλ = 1</code>, D 는 <code>0.5·0.8 + 0.5·1 = 0.9</code>. 갱신량은 D 가 <code>0.1·0.3 = 0.03</code>, E 가 <code>0.1·0.2 = 0.02</code>. 2. 첫 걸음에서 <code>δ = 0.8 − 0.6 = 0.2</code>, <code>e(D) = 1</code>. 둘째 걸음에서 <code>δ = 1 − 0.8 = 0.2</code>, <code>e(D) = 0.5</code>, <code>e(E) = 1</code>. D 는 <code>0.1·(0.2 + 0.5·0.2) = 0.03</code>, E 는 0.02 로 같다. 3. <code>0.9²¹ = 0.109</code>, <code>0.9²² = 0.098</code> 이므로 22. 4. <code>V_π(s)</code> 도 <code>n</code> 걸음의 보상과 <code>γⁿ·V_π(s_(t+n))</code> 의 기댓값으로 쓸 수 있다. 두 식을 빼면 보상이 상쇄되어 오차는 <code>γⁿ·E[V(s_(t+n)) − V_π(s_(t+n))]</code> 이다. 기댓값 속의 차이는 어느 상태에서나 크기가 <code>D</code> 이하이고(종료 상태에서는 0) 평균도 그러므로 오차의 크기는 <code>γⁿ·D</code> 이하다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-td-와-mc-사이">이론 1교시 · TD 와 MC 사이</a></li><li><a href="#이론-2교시-자격-흔적">이론 2교시 · 자격 흔적</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-전방-관점과-후방-관점은-왜-같은가">깊이 보기 · 전방 관점과 후방 관점은 왜 같은가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session1_theory.html" title="SARSA와 Q-학습">← 7주차</a><a href="../week09/session1_theory.html" title="모형 기반 학습과 계획">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

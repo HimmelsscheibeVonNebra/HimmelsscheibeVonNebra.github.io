@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>9주차 · 모형 기반 학습과 계획 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">09</span><span>모형 기반 학습과 계획</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html" aria-current="page"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">9주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="n-단계 방법과 자격 흔적">← 8주차</a><a href="../week10/session1_theory.html" title="함수 근사와 치명적 삼요소">10주차 →</a></nav>
+    </div>
+    <h1>모형 기반 학습과 계획</h1>
+    <div class="lead"><p><strong>범위</strong> — 배운 모형으로 하는 계획. Dyna-Q, 우선순위 쓸기, 몬테카를로 트리 탐색의 개요, 모형이 틀렸을 때 생기는 일. 4주차의 동적 계획법과 7주차의 Q-학습을 한 틀에 넣는다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>Dyna-Q 의 한 걸음을 직접 학습, 모형 학습, 계획으로 나누어 추적한다.</li>
+        <li>우선순위 쓸기가 갱신 횟수를 줄이는 이유를 설명한다.</li>
+        <li>모형의 오차가 정책의 손실로 이어지는 크기를 식으로 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="실제 경험 — (s, a, r&#x27;, s&#x27;) 한 걸음 → 모형 — 모형(s, a) → (r&#x27;, s&#x27;) → 계획 — 상상한 걸음으로 Q 갱신" loading="lazy">
+      <figcaption>겪은 일을 모형에 적어 두고, 실제로 움직이지 않는 동안에도 모형이 만든 경험으로 가치를 고칩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 모형 기반 학습과 계획" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-모형을-배워서-계획한다">이론 1교시 · 모형을 배워서 계획한다</h2>
+<p><strong>모형</strong>은 상태와 행동을 넣으면 보상과 다음 상태를 알려 주는 것이다. 4주차에는 모형이 주어졌고, 5~8주차에는 모형 없이 표본만으로 배웠다. 그 사이에 길이 하나 더 있다. 겪은 표본으로 모형을 만들고, 그 모형에 동적 계획법과 같은 갱신을 하는 것이다. 환경이 결정적이면 모형은 마지막으로 본 결과를 적은 표 하나로 충분하다. 확률적이면 <code>(s, a)</code> 에서 <code>s'</code> 로 간 횟수의 비율과 보상의 평균을 적는다.</p>
+<p><strong>Dyna-Q</strong> 는 실제로 한 걸음 걸을 때마다 다음 네 일을 한다.</p>
+<pre><code>(가) 행동      s 에서 ε-탐욕으로 a 를 골라 r', s' 을 얻는다
+(나) 직접 학습  Q(s, a) ← Q(s, a) + α·[ r' + γ·max_b Q(s', b) − Q(s, a) ]
+(다) 모형 학습  모형(s, a) ← (r', s')
+(라) 계획      이미 겪은 (p, b) 를 무작위로 골라 모형에게 결과를 묻고 (나)와 같은 갱신을 한다.  n 번 반복
+</code></pre>
+<p><code>n = 0</code> 이면 7주차의 Q-학습과 같다. 직접 학습과 계획은 갱신식이 같고 경험의 출처만 다르다. 실제 한 걸음이 비싸고 계산이 싼 문제, 예를 들어 로봇처럼 한 번 움직이는 데 시간과 위험이 드는 문제에서 <code>n</code> 을 늘리는 것이 이득이다. 표로 된 결정적 모형에서 (라)는 저장해 둔 경험을 다시 꺼내 쓰는 것과 사실상 같다. 이 생각이 11주차의 경험 재생으로 이어진다.</p>
+<h2 id="이론-2교시-어디를-계획할-것인가">이론 2교시 · 어디를 계획할 것인가</h2>
+<p>무작위로 고른 계획은 대부분 헛수고다. 목표에 처음 도착한 직후에는 목표 바로 앞의 <code>Q</code> 하나만 0 이 아니어서, 그 상태로 들어가는 쌍을 고쳐야만 값이 바뀐다. <strong>우선순위 쓸기</strong>는 값이 바뀐 상태에서 거꾸로 간다. 어떤 상태의 값이 바뀌면 그 상태로 들어오는 앞 쌍 <code>(p, b)</code> 마다 바뀔 크기를 재고, 문턱보다 크면 그 크기를 우선순위로 큐에 넣는다. 큐에서 가장 큰 것부터 꺼내 갱신한다.</p>
+<pre><code>크기 = | r + γ·max_c Q(s, c) − Q(p, b) |      여기서 (r, s) = 모형(p, b)
+</code></pre>
+<p>모든 상태에 답을 준비하는 대신, 지금 서 있는 상태에서만 앞을 내다볼 수도 있다. <strong>몬테카를로 트리 탐색(MCTS)</strong> 은 현재 상태를 뿌리로 하는 나무를 키우며 네 단계를 되풀이한다. 선택(나무 안에서 유망한 행동을 따라 내려간다), 확장(새 상태를 나무에 붙인다), 모의 실행(간단한 정책으로 끝까지 가 본다), 되돌리기(얻은 이득을 지나온 쌍들의 평균에 더한다)다. 선택에는 2주차의 UCB 를 쓴다. 상태를 <code>N</code> 번, 그 가운데 행동 <code>a</code> 를 <code>N_a</code> 번 골랐다면 <code>Q_a + c·√(ln N / N_a)</code> 가 가장 큰 행동으로 간다. 정해 둔 횟수가 끝나면 뿌리에서 가장 많이 고른 행동을 실제로 하고, 다음 상태에서 다시 탐색한다.</p>
+<p>모형은 세 가지 까닭으로 틀린다. 표본이 적었거나, 모형의 꼴이 단순하거나, 환경이 변했다. 틀린 모형으로 계획을 많이 하면 틀린 답에 더 정확하게 다가간다. 이때 오차의 방향이 중요하다. 모형이 <strong>실제보다 좋게</strong> 말하면 에이전트가 그 길로 가서 부딪히고, 그 경험이 모형을 고친다. <strong>실제보다 나쁘게</strong> 말하면 그 길로 가지 않으므로 고칠 경험이 생기지 않는다. 오래 시도하지 않은 쌍에 가산점을 주는 방법(Dyna-Q+)은 이 둘째 경우를 겨냥한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>복도 <code>S0 → S1 → S2 → 목표</code>, 목표에 들어갈 때만 보상 1, <code>γ = 0.9</code>, <code>α = 1</code> 이다. 첫 에피소드 뒤 Q-학습의 값은 <code>Q(S2) = 1</code> 하나만 0 이 아니다. 여기서 모형으로 <code>S1</code>, <code>S0</code> 순서로 한 번씩 계획하면 <code>0.9, 0.81</code> 이 되어 끝난다. <code>S0</code>, <code>S1</code> 순서로 하면 <code>0, 0.9</code> 가 되고 <code>S0</code> 를 한 번 더 고쳐야 한다. 계획은 횟수뿐 아니라 순서가 중요하다.</li>
+<li>실습의 미로는 4×6 이고 최단 경로가 8걸음이라 <code>V*(S) = 0.9⁷ = 0.4783</code> 이다. 시드 6개의 평균에서 둘째부터 열두째 에피소드까지의 걸음 합계는 <code>n = 0</code> 이 663.0, <code>n = 5</code> 가 135.3, <code>n = 30</code> 이 106.2 다.</li>
+<li>같은 미로의 72개 쌍에서 <code>Q*</code> 를 얻는 데, 순서대로 훑는 가치 반복은 576번(8바퀴) 갱신하고 우선순위 쓸기는 72번 갱신한다. 결정적인 미로에서는 목표에서 가까운 순서로 고치면 쌍마다 한 번이면 된다.</li>
+<li>MCTS 의 뿌리를 10번 방문했고 세 행동의 평균과 횟수가 <code>(0.6, 5번), (0.5, 4번), (0.0, 1번)</code> 이다. <code>c = 1.4</code> 이면 점수는 <code>1.550, 1.562, 2.124</code> 로 셋째 행동을 고른다. 셋째가 또 0 을 얻으면 <code>N = 11</code> 이고 점수는 <code>1.570, 1.584, 1.533</code> 이 되어 이번에는 둘째로 간다. 평균이 가장 높은 첫째가 아니라는 점을 본다.</li>
+</ol>
+<h2 id="깊이-보기-틀린-모형은-계획을-얼마나-망치는가">깊이 보기 · 틀린 모형은 계획을 얼마나 망치는가</h2>
+<p>보상이 0 과 <code>R</code> 사이인 MDP 를 두고, 모형의 보상 오차가 어느 쌍에서나 <code>ε_R</code> 이하, 전이확률의 오차 <code>Σ_s' |P̂(s') − P(s')|</code> 이 <code>ε_P</code> 이하라 하자. 정책 <code>π</code> 하나를 고정하고 실제 가치 <code>V</code> 와 모형 속 가치 <code>V̂</code> 를 비교한다. 두 벨만 기대 방정식을 빼면 다음과 같다.</p>
+<pre><code>V̂(s) − V(s) = (r̂ − r) + γ·Σ P̂(s')·[ V̂(s') − V(s') ] + γ·Σ [ P̂(s') − P(s') ]·V(s')
+</code></pre>
+<p>셋째 항에서 <code>P̂ − P</code> 의 합은 0 이므로 <code>V</code> 에서 상수를 빼도 값이 같다. <code>V</code> 는 0 과 <code>R/(1 − γ)</code> 사이이므로 그 중간값을 빼면 절댓값이 <code>R/(2(1 − γ))</code> 를 넘지 않는다. 따라서 셋째 항은 <code>γ·ε_P·R/(2(1 − γ))</code> 이하다. 차이의 최댓값을 <code>D</code> 라 하면 <code>D ≤ ε_R + γD + γ·ε_P·R/(2(1 − γ))</code> 이고, 정리하면</p>
+<pre><code>D ≤ η/(1 − γ),     η = ε_R + γ·ε_P·R / (2(1 − γ))
+</code></pre>
+<p>이제 모형 안에서 최적인 정책 <code>π̂</code> 를 실제로 쓰자. 진짜 최적 정책을 <code>π*</code> 라 하면 손실은 세 조각으로 나뉜다. <code>V*(s) − V^π̂(s) = [V^π* − V̂^π*] + [V̂^π* − V̂^π̂] + [V̂^π̂ − V^π̂]</code> 에서 첫째와 셋째는 각각 <code>η/(1 − γ)</code> 이하이고, 가운데는 <code>π̂</code> 가 모형 안의 최적이므로 0 이하다. 그래서 손실은 <code>2η/(1 − γ)</code> 를 넘지 않는다. <code>R = 1</code>, <code>γ = 0.9</code>, <code>ε_R = 0.01</code>, <code>ε_P = 0.02</code> 이면 <code>η = 0.1</code> 이고 손실의 한계는 2.0 이다. 가치의 최댓값이 10 이니 1~2% 의 모형 오차가 최대 20% 의 손실이 될 수 있다. <code>γ</code> 가 1 에 가까울수록, 곧 멀리 내다볼수록 <code>1/(1 − γ)</code> 가 두 번 곱해져 나빠진다. 모형 속에서 몇 걸음만 가고 멈추는 짧은 계획을 쓰는 이유다.</p>
+<p>이 한계는 오차가 어느 쪽인지 묻지 않지만 계획의 <code>max</code> 는 한쪽 오차를 골라낸다. 행동 10개의 실제 평균 보상이 모두 0 이고 보상이 ±1 동전이라 하자. 행동마다 4번씩 해 본 평균으로 모형을 만들면 각 추정값에는 편향이 없지만, 그중 최댓값의 기댓값은 0.726 이다. 표본을 16번으로 늘리면 0.380, 100번이면 0.154 다. 계획은 모형이 우연히 부풀린 곳을 찾아가는 과정이기도 하다. 7주차의 최대화 편향과 같은 현상이고, 새 경험을 모을 수 없는 15주차의 오프라인 학습에서는 더 심각해진다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 계획 횟수를 늘리면 첫 에피소드부터 빨라진다 → 실제로는 보상을 한 번도 못 본 동안 모형 속 보상도 모두 0 이라 계획이 0 을 0 으로 바꿀 뿐이다. 실습의 첫 에피소드 평균은 <code>n = 0, 5, 30</code> 에서 <code>284.7, 127.5, 147.5</code> 인데, 셋 다 같은 무작위 행보이고 차이는 난수의 우연이다. 계획의 효과는 둘째 에피소드의 <code>189.2, 41.0, 17.2</code> 부터 나타난다.</li>
+<li><strong>오해</strong> 모형이 틀려도 경험이 쌓이면 저절로 고쳐진다 → 실제로는 가 보지 않은 곳은 고쳐지지 않는다. 실습에서 12 에피소드 뒤에 4걸음짜리 지름길을 열고 12 에피소드를 더 돌려도 <code>n = 30</code> 의 평균은 9.0 걸음이다. 8걸음 길이 잘 통하니 지름길 자리의 "벽"이라는 옛 기록을 다시 확인할 일이 드물다.</li>
+<li><strong>오해</strong> 모형이 환경과 똑같아야 계획이 쓸모 있다 → 실제로는 행동의 순서만 맞으면 된다. 실습 미로의 모든 보상을 2 로 잘못 적은 모형은 <code>V(S)</code> 를 0.9566 으로 두 배 틀리게 말하지만, 그 탐욕 정책은 똑같이 8걸음에 도착한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>α = 0.5</code>, <code>γ = 0.9</code>, <code>Q(s, a) = 0</code>, 모형은 <code>(s, a) → (0, s')</code>, <code>max_b Q(s', b) = 1</code> 이다. 이 쌍을 계획으로 세 번 연속 갱신한 값을 구하라. 끝없이 반복하면 어디로 가는가.</li>
+<li>상태 하나에서 안전한 행동은 보상 1 로 제자리에 남고, 위험한 행동은 보상 1.5 를 받지만 확률 <code>p</code> 로 끝난다(<code>γ = 0.9</code>). 실제 <code>p</code> 는 0.1 인데 모형은 0.02 로 안다. 각 행동만 계속할 때의 실제 가치와 모형 속 가치를 구하고 무엇을 고르는지 말하라.</li>
+<li>2번에서 실제 <code>p</code> 가 0.02 인데 모형이 0.1 로 안다면 2번의 경우와 무엇이 다른가.</li>
+<li>결정적이고 목표에서만 보상 1 을 주며 <code>γ &lt; 1</code> 인 미로에서, 우선순위 쓸기를 <code>Q = 0</code> 에서 시작하면 목표에 가까운 상태부터 값이 정확히 정해지고 그 뒤로 바뀌지 않음을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 목표값이 <code>0.9</code> 이므로 <code>0.45, 0.675, 0.7875</code> 로 가고 끝없이 반복하면 0.9 에 수렴한다. 모형이 고정되어 있으면 <code>α</code> 는 답이 아니라 속도만 바꾼다. 2. 안전은 <code>1/(1 − 0.9) = 10</code>. 위험은 <code>1.5/(1 − 0.9(1 − p))</code> 이므로 실제로는 7.89, 모형 속에서는 12.71 이다. 모형을 믿으면 위험한 쪽을 골라 2.11 을 잃는다. 3. 이번에는 실제로 12.71 인 행동을 7.89 로 보고 고르지 않는다. 2번의 오차는 위험한 행동을 되풀이하는 동안 종료가 잦다는 경험으로 고쳐지지만, 3번의 오차는 탐험하지 않는 한 드러나지 않는다. 4. 큐의 첫 갱신은 목표로 바로 들어가는 쌍의 1 이고, 이 값은 가능한 최댓값이라 더 커지지 않는다. 값이 <code>γ^k</code> 로 정해진 상태의 앞 쌍은 크기 <code>γ^(k+1)</code> 로 큐에 들어간다. 큐는 큰 것부터 꺼내므로 <code>γ^k</code> 크기의 갱신이 모두 끝난 뒤에야 <code>γ^(k+1)</code> 이 나온다. 따라서 어떤 상태가 처음 양수가 될 때 그 값은 가장 짧은 거리에 해당하는 값이고, 나중에 나오는 후보는 모두 그보다 작아 <code>max</code> 를 바꾸지 못한다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-모형을-배워서-계획한다">이론 1교시 · 모형을 배워서 계획한다</a></li><li><a href="#이론-2교시-어디를-계획할-것인가">이론 2교시 · 어디를 계획할 것인가</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-틀린-모형은-계획을-얼마나-망치는가">깊이 보기 · 틀린 모형은 계획을 얼마나 망치는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week08/session1_theory.html" title="n-단계 방법과 자격 흔적">← 8주차</a><a href="../week10/session1_theory.html" title="함수 근사와 치명적 삼요소">10주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

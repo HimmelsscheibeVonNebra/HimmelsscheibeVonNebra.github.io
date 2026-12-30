@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 실습 · 심층 Q-네트워크 DQN · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week11&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="함수 근사와 치명적 삼요소">← 10주차</a><a href="../week12/session2_lab.html" title="정책 경사와 REINFORCE">12주차 →</a></nav>
+    </div>
+    <h1>심층 Q-네트워크 DQN</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week11</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week11</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week11</span></h2>
+        <p>11주차 · 심층 Q-네트워크: 손으로 짠 신경망, 재생 버퍼, 목표 신경망으로 격자 문제 풀기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">77줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 11주차 · 심층 Q-네트워크: 손으로 짠 신경망, 재생 버퍼, 목표 신경망으로 격자 문제 풀기</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">GRID = ["...G", ".#.X", "S..."]                 # G 도착 +1, X 함정 -1 (둘 다 종료), # 벽</span>
+<span class="ln">GAMMA, STEP_R = 0.9, -0.02                      # 그 밖의 한 걸음은 -0.02</span>
+<span class="ln">HIDDEN, ETA, BATCH, BUFFER = 12, 0.1, 8, 500</span>
+<span class="ln">STEPS, SYNC, EPS, DOUBLE, SEED = 1500, 50, 0.3, False, 1</span>
+<span class="ln">ROWS, COLS, H = len(GRID), len(GRID[0]), HIDDEN</span>
+<span class="ln">CELLS = [(r, c) for r in range(ROWS) for c in range(COLS) if GRID[r][c] in ".S"]</span>
+<span class="ln">WIDTH = ROWS + COLS + 1                         # 은닉 뉴런 하나의 가중치: 행 원-핫, 열 원-핫, 절편</span>
+<span class="ln"> </span>
+<span class="ln">def move(s, a):                                 # → (보상, 다음 상태, 종료)</span>
+<span class="ln">    r, c = s[0] + (-1, 0, 1, 0)[a], s[1] + (0, 1, 0, -1)[a]             # 위, 오른쪽, 아래, 왼쪽</span>
+<span class="ln">    if not (0 &lt;= r &lt; ROWS and 0 &lt;= c &lt; COLS) or GRID[r][c] == "#":</span>
+<span class="ln">        r, c = s</span>
+<span class="ln">    return {"G": 1.0, "X": -1.0}.get(GRID[r][c], STEP_R), (r, c), GRID[r][c] in "GX"</span>
+<span class="ln"> </span>
+<span class="ln">ENV = {(s, a): move(s, a) for s in CELLS for a in range(4)}</span>
+<span class="ln"> </span>
+<span class="ln">def forward(p, s):                              # 가중치는 리스트 p 하나에: 은닉층 H·WIDTH 개, 출력층 4·(H + 1) 개</span>
+<span class="ln">    h = [math.tanh(p[i + s[0]] + p[i + ROWS + s[1]] + p[i + WIDTH - 1]) for i in range(0, H * WIDTH, WIDTH)] + [1.0]</span>
+<span class="ln">    return h, [sum(x * y for x, y in zip(p[i:i + H + 1], h)) for i in range(H * WIDTH, len(p), H + 1)]</span>
+<span class="ln"> </span>
+<span class="ln">def gradient(p, s, a, y):                       # 손실 (Q(s, a) - y)²/2 의 기울기를 (자리, 값) 으로. 나머지는 0</span>
+<span class="ln">    h, q = forward(p, s)</span>
+<span class="ln">    d, out, g = q[a] - y, H * WIDTH + a * (H + 1), []</span>
+<span class="ln">    for j in range(H):</span>
+<span class="ln">        dj, i = d * p[out + j] * (1 - h[j] * h[j]), j * WIDTH           # 역전파: tanh' = 1 - h²</span>
+<span class="ln">        g += [(out + j, d * h[j]), (i + s[0], dj), (i + ROWS + s[1], dj), (i + WIDTH - 1, dj)]</span>
+<span class="ln">    return g + [(out + H, d)]</span>
+<span class="ln"> </span>
+<span class="ln">def numeric_gap(p, s, a, y):                    # 역전파와 중심 차분의 가장 큰 차이</span>
+<span class="ln">    g, worst = dict(gradient(p, s, a, y)), 0.0</span>
+<span class="ln">    for i in range(len(p)):</span>
+<span class="ln">        lo, hi = ((forward(p[:i] + [p[i] + e] + p[i + 1:], s)[1][a] - y) ** 2 / 2 for e in (-1e-5, 1e-5))</span>
+<span class="ln">        worst = max(worst, abs((hi - lo) / 2e-5 - g.get(i, 0.0)))</span>
+<span class="ln">    return worst</span>
+<span class="ln"> </span>
+<span class="ln">def backup(q, chooser, r, s2, end):             # 목표값 y. 보통의 DQN 은 chooser 가 q 자신이다</span>
+<span class="ln">    return r if end else r + GAMMA * q[s2][chooser.index(max(chooser))]</span>
+<span class="ln"> </span>
+<span class="ln">q_star = {s: [0.0] * 4 for s in CELLS}          # 가치 반복으로 구한 정답</span>
+<span class="ln">for _ in range(60):</span>
+<span class="ln">    for s, a in ENV:</span>
+<span class="ln">        q_star[s][a] = backup(q_star, q_star.get(ENV[s, a][1]), *ENV[s, a])</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">p = [rng.uniform(-0.5, 0.5) for _ in range(H * WIDTH + 4 * (H + 1))]</span>
+<span class="ln">gap = numeric_gap(p, (2, 0), 1, 0.7)</span>
+<span class="ln">print(f"가중치 {len(p)}개, 역전파와 수치 미분의 가장 큰 차이 {'1e-8 미만' if gap &lt; 1e-8 else format(gap, '.1e')}")</span>
+<span class="ln">print("걸음 | Q* 와의 차이 평균, 최대 | 최적 행동을 고르는 상태")</span>
+<span class="ln">memory, s, log = [], (2, 0), []</span>
+<span class="ln">for t in range(STEPS + 1):</span>
+<span class="ln">    if t % SYNC == 0:                           # 목표 신경망 교체. 얼려 두므로 모든 상태의 값을 표로 적어 둔다</span>
+<span class="ln">        frozen = {x: forward(p, x)[1] for x in CELLS}</span>
+<span class="ln">    if t % 300 == 0:</span>
+<span class="ln">        now = {x: forward(p, x)[1] for x in CELLS}</span>
+<span class="ln">        err = [abs(now[x][a] - q_star[x][a]) for x, a in ENV]</span>
+<span class="ln">        good = sum(q_star[x][now[x].index(max(now[x]))] &gt; max(q_star[x]) - 1e-9 for x in CELLS)</span>
+<span class="ln">        log.append((sum(err) / len(err), max(err), good))</span>
+<span class="ln">        print(f"{t:4d} | {log[-1][0]:.3f}, {log[-1][1]:.3f} | {good}/{len(CELLS)}")</span>
+<span class="ln">    q = forward(p, s)[1]</span>
+<span class="ln">    a = rng.randrange(4) if rng.random() &lt; EPS else q.index(max(q))</span>
+<span class="ln">    r, s2, end = ENV[s, a]</span>
+<span class="ln">    memory = memory[-BUFFER + 1:] + [(s, a, r, s2, end)] if BUFFER &gt; 1 else [(s, a, r, s2, end)]</span>
+<span class="ln">    s = rng.choice(CELLS) if end else s2        # 끝나면 아무 칸에서나 다시 시작</span>
+<span class="ln">    for ms, ma, *rest in rng.choices(memory, k=BATCH):</span>
+<span class="ln">        chooser = forward(p, rest[1])[1] if DOUBLE else frozen.get(rest[1])</span>
+<span class="ln">        for i, g in gradient(p, ms, ma, backup(frozen, chooser, *rest)):</span>
+<span class="ln">            p[i] -= ETA * g</span>
+<span class="ln">v_net, v_true = max(forward(p, (2, 0))[1]), max(q_star[2, 0])</span>
+<span class="ln">print(f"출발점의 가치: 신경망 {v_net:.3f}, 정답 {v_true:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert gap &lt; 1e-8 and abs(v_true - (GAMMA ** 4 + STEP_R * (1 + GAMMA + GAMMA ** 2 + GAMMA ** 3))) &lt; 1e-12</span>
+<span class="ln">assert log[-1][0] &lt; 0.05 and log[-1][2] == len(CELLS) and abs(v_net - v_true) &lt; 0.05</span>
+<span class="ln">print(f"PASS 신경망이 {len(CELLS)}개 상태 모두에서 최적 행동을 고르고 Q* 와의 평균 차이는 {log[-1][0]:.3f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">가중치 148개, 역전파와 수치 미분의 가장 큰 차이 1e-8 미만
+걸음 | Q* 와의 차이 평균, 최대 | 최적 행동을 고르는 상태
+   0 | 0.737, 1.378 | 4/9
+ 300 | 0.156, 0.851 | 6/9
+ 600 | 0.110, 0.449 | 6/9
+ 900 | 0.044, 0.335 | 9/9
+1200 | 0.021, 0.225 | 9/9
+1500 | 0.016, 0.223 | 9/9
+출발점의 가치: 신경망 0.594, 정답 0.5873
+PASS 신경망이 9개 상태 모두에서 최적 행동을 고르고 Q* 와의 평균 차이는 0.016</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 과 2 를 손으로 풀고, <code>lab.py</code> 의 <code>backup</code> 과 <code>gradient</code> 함수에서 같은 계산을 하는 줄을 찾는다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 역전파와 수치 미분의 차이를 먼저 확인한다. 이 값이 크면 뒤의 결과는 볼 필요가 없다. 이어서 걸음이 늘 때 <code>Q*</code> 와의 차이와 최적 행동을 고르는 상태의 수가 어떻게 변하는지 본다. 평균 차이보다 최대 차이가 훨씬 늦게 줄어드는 점에 주의한다.</p>
+<p>상태가 9개뿐이라 목표 신경망의 출력을 표로 적어 두고, 행과 열의 원-핫을 입력으로 쓴다. 실제 DQN 은 화면 같은 큰 입력에 수많은 가중치를 쓰고, 정답 <code>Q*</code> 를 몰라 에피소드의 이득으로만 학습을 판단한다.</p>
+<p>학습을 실제로 하는 실습이라 브라우저의 가상 머신에서는 결과가 다 나오기까지 20초 안팎이 걸린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>SEED</code> 를 1 부터 6 까지 바꾸며 <code>SYNC</code> 가 1, 50, 300 일 때의 마지막 평균 차이와 최적 행동 상태 수를 적는다. <code>SYNC = 1</code> 은 목표 신경망이 없는 것과 같다. 시드 하나만 보고 결론을 내렸다면 무엇을 놓쳤을지 쓴다. <code>assert</code> 가 멈추는 경우도 그 앞의 출력은 기록한다.</li>
+<li><code>SYNC = 50</code> 으로 되돌리고 <code>BUFFER</code> 를 1, 20, 500 으로 바꿔 같은 표를 만든다. 1 이면 방금 겪은 전이만 여덟 번 되풀이해 배운다.</li>
+<li><code>gradient</code> 의 <code>dj</code> 식에서 <code>* (1 - h[j] * h[j])</code> 를 지우고 실행해 수치 미분과의 차이와 마지막 학습 결과를 적는다. 원래대로 되돌린 뒤 <code>DOUBLE = True</code> 로 바꿔 시드 6개의 결과를 <code>False</code> 와 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>시드 1~6 의 마지막 평균 차이와 최적 행동 상태 수(9개 가운데)는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>평균 차이 (시드 1~6)</th>
+<th>최적 행동 상태 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYNC 50, BUFFER 500</td>
+<td>0.016, 0.056, 0.021, 0.015, 0.017, 0.128</td>
+<td>9, 9, 9, 9, 9, 9</td>
+</tr>
+<tr>
+<td>SYNC 1</td>
+<td>0.083, 0.801, 0.078, 0.029, 0.028, 0.066</td>
+<td>7, 2, 8, 8, 8, 8</td>
+</tr>
+<tr>
+<td>SYNC 300</td>
+<td>0.210, 0.196, 0.136, 0.151, 0.070, 0.296</td>
+<td>3, 2, 9, 6, 9, 4</td>
+</tr>
+<tr>
+<td>BUFFER 1</td>
+<td>0.438, 0.477, 0.107, 0.234, 0.131, 0.225</td>
+<td>2, 4, 8, 5, 9, 7</td>
+</tr>
+<tr>
+<td>BUFFER 20</td>
+<td>0.108, 0.048, 0.152, 0.030, 0.063, 0.089</td>
+<td>8, 9, 6, 9, 9, 8</td>
+</tr>
+<tr>
+<td>DOUBLE</td>
+<td>0.018, 0.016, 0.125, 0.015, 0.037, 0.019</td>
+<td>9, 9, 8, 9, 9, 9</td>
+</tr>
+</tbody>
+</table></div>
+<p>과제 1. <code>SYNC = 1</code> 에서는 시드 2 가 크게 실패한다. 시드 4 와 5 만 보았다면 목표 신경망이 별로 필요 없다고 결론 내렸을 것이다. <code>SYNC = 300</code> 이면 1500걸음 동안 복사가 다섯 번뿐이라 목표의 정보가 출발점까지 다 퍼지지 못한다. <code>K</code> 와 회귀의 정확도가 맞바뀐다는 이론 교안의 식 그대로다.</p>
+<p>과제 2. 버퍼가 1 이면 방금 있던 자리의 값에 여덟 번 맞추면서 나눠 쓰는 가중치가 흔들려 다른 상태의 값이 망가진다. 20 이면 나아지지만 들쭉날쭉하고, 500 에서 여섯 시드가 모두 최적 행동을 고른다.</p>
+<p>과제 3. 식을 지우면 차이가 <code>1e-8</code> 미만에서 <code>2.1e-01</code> 로 커지고 <code>assert</code> 가 멈춘다. 그런데도 시드 1 의 마지막 줄은 9개 상태에서 모두 최적 행동을 고르고 평균 차이만 0.100 으로 나쁘다. 틀린 기울기로도 그럴듯하게 배우므로 결과만 봐서는 버그를 알 수 없다. 이중 DQN 은 이 문제에서 보통의 DQN 과 뚜렷한 차이가 없다. 행동이 4개이고 보상에 잡음이 없어 최대화 편향이 작은 문제이기 때문이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1 과 2 의 시드별 표, 과제 3 의 기울기 차이, 목표 신경망의 복사 주기를 고르는 기준을 한 문단으로 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session2_lab.html" title="함수 근사와 치명적 삼요소">← 10주차</a><a href="../week12/session2_lab.html" title="정책 경사와 REINFORCE">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

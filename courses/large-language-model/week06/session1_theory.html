@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 트랜스포머 블록 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>트랜스포머 블록</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="멀티헤드 어텐션과 위치 정보">← 5주차</a><a href="../week07/session1_theory.html" title="사전 학습: 손실과 최적화">7주차 →</a></nav>
+    </div>
+    <h1>트랜스포머 블록</h1>
+    <div class="lead"><p><strong>범위</strong> — 잔차 연결, 층 정규화, 피드포워드, 디코더 블록의 계산 순서, 매개변수와 곱셈 수. 어텐션은 5주차의 멀티헤드 어텐션을 쓴다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>앞 정규화(pre-norm) 디코더 블록의 순전파를 순서대로 쓰고 구현한다.</li>
+        <li>층 정규화를 손으로 계산하고, 무엇에 대해 평균을 내는지 설명한다.</li>
+        <li><code>d</code>, <code>d_ff</code>, <code>T</code>, <code>L</code> 로 매개변수 수와 곱셈 수를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="정규화 — LN(x): 평균 0, 분산 1 → 변환 — 어텐션 또는 피드포워드 → 잔차 — x + F(LN(x))" loading="lazy">
+      <figcaption>블록은 토큰끼리 섞는 어텐션과 토큰마다 따로 하는 피드포워드를 차례로 거치고, 결과를 입력에 더합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 트랜스포머 블록" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-잔차-연결과-층-정규화">이론 1교시 · 잔차 연결과 층 정규화</h2>
+<p>트랜스포머는 같은 모양의 블록을 <code>L</code> 번 쌓는다. 블록 하나는 두 걸음이다.</p>
+<pre><code>X ← X + Attention(LN(X))          토큰끼리 정보를 섞는다
+X ← X + FFN(LN(X))                토큰마다 따로 변환한다
+</code></pre>
+<p>두 걸음 모두 <code>x + F(x)</code> 꼴이다. 이것이 잔차 연결이다. <code>F</code> 는 입력을 새로 만드는 것이 아니라 고칠 만큼만 더한다. <code>F</code> 가 0 에 가까우면 블록은 입력을 그대로 통과시키므로 층을 더 쌓아도 처음부터 망가지지 않는다. 역전파에서도 <code>∂(x + F)/∂x = I + ∂F/∂x</code> 라 기울기가 지나는 지름길이 늘 하나 있다. 머신러닝 13주차에서 본, 층마다 작은 수가 곱해져 기울기가 사라지는 문제를 줄인다. 더하려면 모양이 같아야 하므로 모든 블록의 입출력은 <code>T × d</code> 다.</p>
+<p>층 정규화는 토큰 벡터 하나의 <code>d</code> 개 성분을 평균 0, 분산 1 로 맞춘 뒤 학습하는 배율 <code>g</code> 와 이동 <code>b</code> 를 적용한다.</p>
+<pre><code>μ = (1/d)·Σ x_i,   σ² = (1/d)·Σ (x_i − μ)²
+LN(x)_i = g_i·(x_i − μ)/√(σ² + ε) + b_i
+</code></pre>
+<p>평균은 한 토큰의 성분에 대해서만 낸다. 다른 토큰이나 다른 문장은 쓰지 않으므로 배치 크기와 문장 길이에 영향을 받지 않고, 뒤 토큰의 정보가 앞으로 새지도 않는다. 블록에 들어오는 값의 크기가 커져도 어텐션과 피드포워드는 늘 비슷한 크기의 입력을 받는다.</p>
+<h2 id="이론-2교시-피드포워드와-크기-계산">이론 2교시 · 피드포워드와 크기 계산</h2>
+<p>피드포워드는 <code>FFN(x) = max(0, x·W_1)·W_2</code> 다. 폭을 <code>d</code> 에서 <code>d_ff</code> 로 넓혔다가 되돌린다. <code>d_ff = 4d</code> 로 두는 구성이 널리 쓰인다. 어텐션의 출력은 가중치가 정해지면 값 벡터의 일차 결합이므로, 토큰 안의 성분을 비선형으로 조합하는 일은 주로 이 층이 맡는다. 활성화 함수는 여러 변형이 있으나 여기서는 ReLU 를 쓴다.</p>
+<p>모형 전체는 임베딩, 블록 <code>L</code> 개, 마지막 층 정규화, 어휘로 가는 출력 행렬이다. 앞 정규화에서는 잔차 경로의 값이 정규화되지 않은 채 끝까지 오므로 마지막에 한 번 더 정규화한다. 이 과목의 셈법은 다음과 같다. 어텐션과 피드포워드에 편향(절편)을 두지 않고, 층 정규화에는 <code>g</code> 와 <code>b</code> 를 둔다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>부분</th>
+<th>매개변수</th>
+<th>토큰 T 개의 곱셈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>투영 W_Q, W_K, W_V, W_O</td>
+<td>4d²</td>
+<td>4Td²</td>
+</tr>
+<tr>
+<td>점수 QKᵀ 와 가중 평균 AV</td>
+<td>0</td>
+<td>2T²d</td>
+</tr>
+<tr>
+<td>피드포워드 W_1, W_2</td>
+<td>2·d·d_ff</td>
+<td>2T·d·d_ff</td>
+</tr>
+<tr>
+<td>층 정규화 두 개</td>
+<td>4d</td>
+<td>세지 않음</td>
+</tr>
+</tbody>
+</table></div>
+<p>곱셈은 행렬 곱에 든 것만 센다. <code>n × m</code> 과 <code>m × r</code> 의 곱에 <code>n·m·r</code> 번이다. 문헌마다 덧셈까지 세어 두 배로 적거나, 편향을 넣거나, 마스크로 가려진 절반을 빼기도 한다. 그래서 수를 비교할 때는 셈법부터 확인한다. <code>T²</code> 이 붙은 항은 점수와 가중 평균뿐이다. 매개변수에는 <code>T</code> 가 아예 없다. 같은 모형으로 더 긴 문맥을 처리할 때 가중치는 그대로인데 계산은 길이보다 빠르게 늘어난다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>x = (1, 2, 3, 6)</code> 의 층 정규화. <code>μ = 3</code>, <code>σ² = (4 + 1 + 0 + 9)/4 = 3.5</code>, <code>σ = 1.871</code> 이므로 <code>(−1.069, −0.535, 0, 1.604)</code> 다(<code>g = 1</code>, <code>b = 0</code>, <code>ε = 0</code>).</li>
+<li><code>d = 8</code>, <code>d_ff = 32</code> 인 블록의 매개변수. <code>4·64 + 2·8·32 + 4·8 = 256 + 512 + 32 = 800</code>. 헤드 수는 들어가지 않는다.</li>
+<li>같은 블록에 토큰 4개를 넣을 때의 곱셈. 어텐션 <code>4·4·64 + 2·16·8 = 1280</code>, 피드포워드 <code>2·4·8·32 = 2048</code>, 합 3328.</li>
+<li>토큰 네 개 가운데 세 번째만 바꾸고 블록 세 개를 통과시키면 위치별 출력 변화가 <code>0, 0, 2.811, 1.211</code> 이다. 앞의 두 자리는 정확히 0 이다.</li>
+</ol>
+<h2 id="깊이-보기-정규화를-어디에-두는가">깊이 보기 · 정규화를 어디에 두는가</h2>
+<p>처음 제안된 트랜스포머는 <code>x ← LN(x + F(x))</code> 로, 더한 뒤에 정규화했다(post-norm). 앞 정규화는 <code>x ← x + F(LN(x))</code> 다. 글자 몇 개의 차이지만 잔차 경로가 달라진다. 앞 정규화를 풀어 쓰면 하위 층 <code>2L</code> 개에 대해</p>
+<pre><code>x_끝 = x_0 + F_1 + F_2 + … + F_2L
+</code></pre>
+<p>이다. 입력에서 출력까지 아무 연산도 거치지 않는 길이 있고, 기울기도 계수 1 로 그 길을 지난다. 뒤 정규화에서는 그 길에도 층 정규화가 <code>2L</code> 번 끼어든다. <code>x</code> 와 <code>F(x)</code> 가 서로 무관하고 분산이 같다고 하자. 합의 분산은 두 배이므로 정규화는 전체를 <code>√2</code> 로 나누고, 지름길로 온 <code>x</code> 의 몫도 매번 <code>1/√2</code> 로 줄어든다. 블록 12개면 하위 층이 24개이므로 지름길의 계수는 <code>2^(−12)</code>, 약 1/4096 이다.</p>
+<p>지름길만 따진 이 계산이 기울기 전체는 아니다. <code>F</code> 를 지나는 길들이 더해지기 때문이다. 실습의 블록(폭 8, 난수 초기화)으로 입력에 대한 기울기의 크기를 재면 여섯 번의 중앙값이 블록 1개에서 앞 정규화 6.2, 뒤 정규화 6.4 로 비슷하고, 16개에서 4.7 과 1.8 이다. 잔차 연결까지 없애면 16개에서 0.1 이다. 다만 16개에서는 초기값에 따라 앞 정규화도 1.6 에서 31 까지 흩어지므로, 이 작은 시험은 방향만 보여 준다.</p>
+<p>앞 정규화에도 대가가 있다. 더하기만 하고 줄이지 않으므로 잔차 경로의 값이 깊이에 따라 커진다. <code>F_i</code> 가 서로 무관하고 분산이 1 이면 끝의 분산은 <code>1 + 2L</code> 이다. 실습에서 블록을 12개로 늘리면 크기(rms)가 0.960 에서 4.556 이 된다. <code>√25 = 5</code> 와 비슷하다. 그러면 뒤쪽 층이 더하는 양은 상대적으로 작아진다. 잔차 경로로 나가는 <code>W_O</code> 와 <code>W_2</code> 의 초기값을 <code>1/√(2L)</code> 배로 줄이면 더해지는 분산의 합이 1 로 묶인다. 같은 실험에서 끝의 크기가 1.232 로 줄어든다.</p>
+<p>층 정규화의 성질 하나가 이 모두에 걸려 있다. 양수 <code>c</code> 에 대해 <code>LN(cx) = LN(x)</code> 이고(<code>ε</code> 무시), 모든 성분에 같은 수를 더해도 그대로다. <code>(1, 2, 3, 6)</code> 과 <code>(10, 20, 30, 60)</code>, <code>(101, 102, 103, 106)</code> 의 결과가 모두 같다. 정규화를 지난 뒤에는 벡터의 크기와 평균이라는 정보가 사라진다. 앞 정규화는 하위 층에 넘기는 사본에서만 이 정보를 버리고, 뒤 정규화는 본류에서 버린다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 층 정규화는 배치 안의 다른 문장이나 다른 토큰과 견주어 맞춘다 → 실제로는 토큰 하나의 성분만 쓴다. <code>(1, 2, 3, 6)</code> 의 결과는 옆 토큰이 무엇이든 <code>(−1.069, −0.535, 0, 1.604)</code> 다.</li>
+<li><strong>오해</strong> 피드포워드도 문맥을 본다 → 실제로는 토큰마다 따로 계산한다. 실습의 <code>feed_forward</code> 에 토큰 네 개를 넣고 세 번째만 바꾸면 출력 변화가 <code>0, 0, 1.092, 0</code> 이다. 네 번째 토큰에 소식이 닿는 것은 어텐션을 거칠 때뿐이다.</li>
+<li><strong>오해</strong> 폭 <code>d</code> 를 두 배로 하면 매개변수도 두 배다 → 실제로는 약 네 배다. <code>d_ff = 4d</code> 에서 블록은 <code>12d² + 4d</code> 개이므로 <code>d = 8</code> 의 800 이 <code>d = 16</code> 에서 3136 이 된다(3.92배).</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>x = (0, 0, 4, 4)</code> 의 층 정규화를 구하라(<code>g = 1</code>, <code>b = 0</code>, <code>ε = 0</code>). <code>x = (5, 5, 5, 5)</code> 라면 <code>ε</code> 이 왜 필요한가.</li>
+<li>어휘 <code>V = 100</code>, <code>d = 12</code>, <code>d_ff = 48</code>, <code>L = 2</code> 인 모형의 매개변수를 구하라. 입력 임베딩과 출력 행렬을 함께 쓰고(가중치 묶기), 위치 정보는 RoPE 로 넣으며, 마지막 층 정규화를 둔다.</li>
+<li><code>d_ff = 4d</code> 일 때 어텐션의 곱셈이 피드포워드의 곱셈과 같아지는 길이 <code>T</code> 를 구하라. <code>d = 8</code> 에서 <code>T = 32</code> 이면 어느 쪽이 큰가.</li>
+<li>블록을 몇 개 쌓아도 위치 <code>t</code> 의 출력이 <code>t</code> 보다 뒤의 토큰에 영향을 받지 않음을 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>μ = 2</code>, <code>σ = 2</code> 이므로 <code>(−1, −1, 1, 1)</code>. 성분이 모두 같으면 <code>σ = 0</code> 이라 0 으로 나누게 되므로 <code>ε</code> 이 막는다. 결과는 모두 0 이다. 2. 임베딩 <code>100·12 = 1200</code>, 블록 하나 <code>12·144 + 48 = 1776</code>, 두 개 3552, 마지막 정규화 24, 합 4776. RoPE 는 매개변수가 없다. 3. <code>4Td² + 2T²d = 8Td²</code> 에서 <code>T = 2d</code>. <code>d = 8</code>, <code>T = 32</code> 이면 어텐션 24576, 피드포워드 16384 로 어텐션이 크다. 4. 귀납법을 쓴다. 블록에 들어온 위치 <code>j</code> 의 벡터가 입력 토큰 <code>1..j</code> 에만 달린다고 하자(임베딩에서는 참이다). 층 정규화는 위치마다 따로 하므로 성질을 유지한다. 인과 마스크가 있는 어텐션의 위치 <code>t</code> 출력은 위치 <code>1..t</code> 벡터의 함수이고, 이들은 가정에 따라 토큰 <code>1..t</code> 에만 달린다. 잔차 덧셈과 피드포워드도 위치마다 따로 한다. 따라서 블록의 출력도 같은 성질을 가지며, 몇 개를 쌓아도 성립한다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-잔차-연결과-층-정규화">이론 1교시 · 잔차 연결과 층 정규화</a></li><li><a href="#이론-2교시-피드포워드와-크기-계산">이론 2교시 · 피드포워드와 크기 계산</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-정규화를-어디에-두는가">깊이 보기 · 정규화를 어디에 두는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="멀티헤드 어텐션과 위치 정보">← 5주차</a><a href="../week07/session1_theory.html" title="사전 학습: 손실과 최적화">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

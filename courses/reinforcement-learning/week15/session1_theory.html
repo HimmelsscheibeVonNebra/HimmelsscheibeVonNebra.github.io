@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 오프라인 학습, 모방, 보상 설계 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="신뢰 영역과 PPO, 연속 행동">← 14주차</a><a href="../week16/session1_theory.html" title="종합 복습과 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>오프라인 학습, 모방, 보상 설계</h1>
+    <div class="lead"><p><strong>범위</strong> — 오프라인 강화학습과 분포 밖 행동의 과대평가, 행동 복제와 오차 누적, 퍼텐셜 기반 보상 성형, 사람의 선호로 만드는 보상, 보상 해킹과 안전. 7주차의 최대화 편향과 10주차의 정책 밖 학습을 이어받는다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>고정된 자료로 Q-학습을 할 때 과대평가가 생기고 고쳐지지 않는 까닭을 설명한다.</li>
+        <li>행동 복제의 기대 비용이 길이의 제곱으로 늘 수 있음을 작은 예에서 계산한다.</li>
+        <li>퍼텐셜 기반 성형이 최적 정책을 바꾸지 않음을 증명하고, 종료 상태에서 지켜야 할 조건을 말한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="고정된 자료 — (s, a, r&#x27;, s&#x27;) 만 있음 → 자료 밖 행동 — max 가 헛된 값을 고름 → 보수적 학습 — 본 행동만, 적게 봤으면 깎기" loading="lazy">
+      <figcaption>더 해 볼 수 없는 자료로 배울 때는 자료에 없는 행동의 가치를 높게 보지 않도록 막아야 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 오프라인 학습, 모방, 보상 설계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-고정된-자료로-배우기">이론 1교시 · 고정된 자료로 배우기</h2>
+<p>의료, 로봇, 추천처럼 마음대로 시도해 볼 수 없는 곳에서는 이미 쌓인 기록 <code>(s, a, r', s')</code> 만으로 정책을 만들어야 한다. 이것이 오프라인 강화학습이다. 정책 밖 학습이므로 Q-학습을 그대로 돌리면 될 것 같지만 문제가 있다. 갱신 목표 <code>r' + γ·max_a Q(s', a)</code> 의 최댓값은 자료에 한 번도 나오지 않은 행동까지 살핀다. 그 행동의 <code>Q</code> 는 초깃값이나 신경망의 어림짐작일 뿐인데, 최댓값은 우연히 높은 것을 고른다.</p>
+<p>온라인 학습에서는 이런 착각이 스스로 고쳐진다. 높다고 믿은 행동을 실제로 해 보면 낮은 보상이 돌아오기 때문이다. 오프라인에서는 해 볼 수 없으므로 헛된 값이 그대로 남고, 부트스트랩을 타고 앞 상태로 번진다. 대책은 크게 둘이다. 자료에 있는 행동 가운데서만 고르게 하거나(정책 제약), 적게 본 행동의 값을 일부러 낮춘다(비관). 실습은 횟수 <code>n</code> 에 대해 <code>C/√n</code> 을 빼는 가장 단순한 비관을 쓴다. CQL 은 자료 밖 행동의 <code>Q</code> 를 누르는 항을 손실에 더하는 방법이다.</p>
+<p>보상 기록조차 없이 전문가의 시연만 있으면 상태를 입력, 행동을 정답으로 하는 지도학습을 한다. 행동 복제라 한다. 간단하고 좋은 출발점이지만 지도학습의 가정이 깨진다. 배운 정책이 실수를 하면 전문가가 가 본 적 없는 상태로 들어가고, 거기서는 무엇을 할지 배운 바가 없어 실수가 실수를 부른다. DAgger 는 배운 정책이 실제로 방문한 상태에서 전문가에게 정답을 다시 물어 자료에 더하는 방법으로 이 어긋남을 줄인다.</p>
+<h2 id="이론-2교시-보상을-어떻게-줄-것인가">이론 2교시 · 보상을 어떻게 줄 것인가</h2>
+<p>목표에 닿을 때만 보상을 주면 배우기 어렵고, 중간에 덤을 주면 덤을 모으는 정책을 배운다. 의도한 목표 대신 적힌 보상만 채우는 현상을 보상 해킹이라 한다. 최적 정책을 바꾸지 않고 힌트를 주는 방법이 퍼텐셜 기반 성형이다. 상태의 함수 <code>Φ</code> 를 하나 정하고 원래 보상에 다음을 더한다.</p>
+<pre><code>F(s, s') = γΦ(s') − Φ(s),        종료 상태에서는 Φ = 0
+</code></pre>
+<p>목표에 가까울수록 <code>Φ</code> 를 크게 두면 다가갈 때 덤을 받고 물러날 때 그만큼 돌려준다. 빙빙 돌아서 얻는 것이 없다. <code>Φ</code> 에 최적 가치와 비슷한 함수를 쓰면 앞을 멀리 내다보지 않아도 좋은 행동이 드러난다.</p>
+<p>보상을 식으로 적기 어려우면 사람에게 두 결과 중 어느 쪽이 나은지 묻는다. 두 결과의 점수 차이에 시그모이드를 씌운 값을 앞의 것이 선택될 확률로 보고 보상 모형을 학습한다.</p>
+<pre><code>P(τ_1 이 τ_2 보다 낫다) = σ( R(τ_1) − R(τ_2) ),      손실 = −ln σ( R(나은 쪽) − R(못한 쪽) )
+</code></pre>
+<p>점수의 차이만 쓰이므로 보상은 상수만큼 더해도 구별되지 않는다. 배운 보상 모형도 자료가 있는 근처에서만 맞으므로, 정책이 그 틈을 파고들지 못하게 14주차의 KL 처럼 원래 정책에서 멀어지는 것을 벌한다. 안전이 중요하면 비용을 보상에 섞는 대신 "비용의 기댓값이 한도 이하"라는 제약으로 따로 두거나, 허용되지 않는 행동을 아예 고를 수 없게 막는다. 평가는 학습에 쓴 보상이 아니라 원래 목표로 한다. 실습은 칸이 다섯 개인 표 문제라서, 실제로는 알 수 없는 정책의 참 가치를 정확히 계산해 볼 수 있다는 점이 현실과 다르다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>실습의 복도에서 칸 1 의 지름길은 자료에 한 번도 없다. 초깃값 0.7115 가 끝까지 남는데 참값 <code>Q*</code> 는 −0.3274 다. 칸 1 의 가장 좋은 행동인 왼쪽의 참값 0.6908 보다 높으니 지름길을 고른다. 칸 3 의 지름길은 한 번 있었고 우연히 성공해 보상 0 으로 칸 5 에 갔다. 이 표본 하나로 계산한 값은 <code>0.9·V(5)</code> 로 높지만 참값은 −0.2481 이다.</li>
+<li>행동 복제가 걸음마다 0.05 의 확률로 실수하고, 한 번 벗어나면 돌아오지 못해 걸음마다 비용 1 을 낸다. <code>T</code> 걸음의 기대 비용은 <code>Σ_{t=1}^{T} (1 − 0.95^t)</code> 이고 <code>T = 20</code> 이면 7.8112 다. 실수해도 바로 돌아올 수 있으면 <code>0.05·20 = 1</code> 이다.</li>
+<li><code>γ = 0.9</code>, <code>Φ(s) = −0.1·(6 − s)</code> 로 칸 3 → 4 → 5 → 6(종료, <code>Φ = 0</code>)을 간다. 덤은 0.12, 0.11, 0.10 이고 할인합은 <code>0.12 + 0.099 + 0.081 = 0.3 = −Φ(3)</code> 이다.</li>
+<li>칸 1 에서 왼쪽 끝(종료)으로 갈 때 종료 칸의 <code>Φ</code> 를 0 으로 두면 덤은 <code>0 + 0.5 = 0.5 = −Φ(1)</code> 이다. <code>Φ(0) = −0.6</code> 을 그대로 쓰면 <code>−0.54 + 0.5 = −0.04</code> 가 되어 왼쪽 끝으로 가는 길만 0.54 손해를 본다. 실습에서 칸 1 의 정책이 왼쪽에서 오른쪽으로 바뀌고 평균 가치가 0.7922 에서 0.7745 로 떨어진다.</li>
+</ol>
+<h2 id="깊이-보기-성형은-왜-무해하고-행동-복제의-오차는-왜-제곱으로-쌓이는가">깊이 보기 · 성형은 왜 무해하고, 행동 복제의 오차는 왜 제곱으로 쌓이는가</h2>
+<p><code>T</code> 걸음에 끝나는 궤적 <code>s_0, s_1, …, s_T</code> 에서 덤의 할인합을 구한다. 이웃한 항이 지워져 처음과 끝만 남는다.</p>
+<pre><code>Σ_{t=0}^{T−1} γ^t·( γΦ(s_(t+1)) − Φ(s_t) ) = γ^T·Φ(s_T) − Φ(s_0)
+</code></pre>
+<p><code>Φ(s_T) = 0</code> 이면 성형한 이득은 원래 이득에서 <code>Φ(s_0)</code> 를 뺀 것이다. 어떤 정책으로 가든 똑같이 <code>Φ(s_0)</code> 가 빠지므로 <code>V'(s) = V(s) − Φ(s)</code>, <code>Q'(s, a) = Q(s, a) − Φ(s)</code> 이고, 상태마다 행동의 순위가 그대로다. 최적 정책뿐 아니라 모든 정책의 순위가 보존된다. 끝나지 않는 궤적에서도 <code>Φ</code> 가 유계이고 <code>γ</code> 가 1 보다 작으면 <code>γ^T·Φ(s_T)</code> 가 0 으로 가므로 같은 결론이다.</p>
+<p>종료 상태의 조건은 형식이 아니다. <code>Φ(s_T)</code> 가 0 이 아니면 <code>γ^T·Φ(s_T)</code> 가 남고, 이 값은 어느 종료 상태에 언제 닿느냐에 따라 달라진다. 곧 종료 보상을 몰래 바꾼 것과 같다. 종료 상태가 하나뿐이어도 <code>Φ</code> 가 0 이 아니면 <code>γ^T</code> 때문에 빨리 끝내거나 늦게 끝내는 쪽이 유리해진다. 라이브러리가 종료 여부와 상관없이 다음 상태의 <code>Φ</code> 를 더하면 이 잘못이 들어온다. 시간 제한으로 끊긴 경우는 종료가 아니므로 <code>Φ</code> 를 그대로 쓰고 부트스트랩하는 것이 맞다.</p>
+<p>행동 복제의 오차는 상태분포가 어긋나서 쌓인다. 전문가가 방문하는 상태에서 배운 정책이 다른 행동을 할 확률이 걸음마다 <code>ε</code> 이하라 하자. t 걸음까지 한 번이라도 어긋났을 확률은 합의 한계로 <code>tε</code> 이하다. 어긋난 뒤에는 자료가 없으니 걸음마다 최악의 비용 1 을 낸다고 볼 수밖에 없다. 따라서 추가 비용은 <code>Σ_{t=1}^{T} tε = εT(T+1)/2</code> 이하이고, 판서 예제 2 의 줄타기는 <code>ε</code> 가 작을 때 이 한계에 가깝다. <code>ε = 0.01</code>, <code>T = 20</code> 이면 1.9728 로 한계 2.10 의 94% 다. 스스로 돌아올 수 있는 환경이거나 DAgger 로 돌아오는 법을 배우면 어긋남이 이어지지 않아 <code>εT</code> 에 비례하는 수준으로 줄어든다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 오프라인에서도 Q-학습을 오래 돌리면 값이 맞아진다 → 실제로는 자료에 없는 쌍은 몇 번을 반복해도 갱신되지 않는다. 실습에서 150번 반복한 뒤 정책의 평균 가치를 0.8508 로 믿지만 진짜 가치는 0.1046 이다.</li>
+<li><strong>오해</strong> 걸음당 정확도가 95% 인 행동 복제는 전문가의 95% 쯤 한다 → 실제로는 길이에 달렸다. 돌아올 수 없는 줄타기에서 20 걸음의 기대 비용은 1 이 아니라 7.8112 이고, 40 걸음이면 23.4417 로 절반이 넘는 걸음을 벗어난 채 보낸다.</li>
+<li><strong>오해</strong> 좋은 상태에 작은 덤을 주는 것은 해가 없다 → 실제로는 되풀이해 받을 수 있으면 목표를 버린다. 칸 4 에 들어갈 때마다 0.3 을 주면 최적 정책이 칸 4 와 그 이웃을 오가게 되고, 원래 보상으로 잰 가치는 0.7922 에서 0.0730 으로 떨어진다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>참값이 모두 0 인 두 행동의 추정값이 각각 반반의 확률로 +1 또는 −1 이고 서로 독립이다. 두 추정값의 최댓값의 기댓값을 구하고 오프라인 학습에서 갖는 뜻을 말하라.</li>
+<li><code>ε = 0.1</code>, <code>T = 3</code> 인 줄타기의 기대 비용을 구하고 한계 <code>εT(T+1)/2</code> 와 비교하라.</li>
+<li>보상 모형이 두 답에 1.2 와 0.4 를 주었다. 앞의 답이 선택될 확률과, 실제로 앞의 답이 선택되었을 때의 손실을 구하라.</li>
+<li><code>Q*</code> 가 원래 문제의 벨만 최적 방정식을 만족할 때 <code>Q*(s, a) − Φ(s)</code> 가 성형한 문제의 벨만 최적 방정식을 만족함을 보이고, 종료 상태의 <code>Φ = 0</code> 이 어디에 쓰였는지 밝혀라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 둘 다 −1 일 확률이 1/4 이므로 <code>3/4 − 1/4 = 0.5</code>. 참값은 0 인데 최댓값을 취하는 것만으로 0.5 를 더 본다. 오프라인에서는 이 착각을 확인할 새 표본이 없다. 2. <code>0.1 + 0.19 + 0.271 = 0.561</code>. 한계는 0.6 이다. 3. <code>σ(0.8) = 0.6900</code>, 손실은 <code>−ln 0.6900 = 0.3711</code>. 4. <code>s'</code> 이 종료가 아니면 <code>max_b (Q*(s', b) − Φ(s')) = V*(s') − Φ(s')</code> 이므로 성형한 문제의 우변은 <code>E[r' + γΦ(s') − Φ(s) + γ(V*(s') − Φ(s'))] = E[r' + γV*(s')] − Φ(s) = Q*(s, a) − Φ(s)</code> 로 좌변과 같다. <code>s'</code> 이 종료 상태이면 그 뒤의 가치는 성형한 문제에서도 0 으로 고정되므로 <code>γΦ(s')</code> 을 지워 줄 항이 없다. 이때 <code>Φ(s') = 0</code> 이어야 같은 식이 된다. <code>Φ(s)</code> 는 행동과 무관하므로 가장 좋은 행동도 같다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-고정된-자료로-배우기">이론 1교시 · 고정된 자료로 배우기</a></li><li><a href="#이론-2교시-보상을-어떻게-줄-것인가">이론 2교시 · 보상을 어떻게 줄 것인가</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-성형은-왜-무해하고-행동-복제의-오차는-왜-제곱으로-쌓이는가">깊이 보기 · 성형은 왜 무해하고, 행동 복제의 오차는 왜 제곱으로 쌓이는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="신뢰 영역과 PPO, 연속 행동">← 14주차</a><a href="../week16/session1_theory.html" title="종합 복습과 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

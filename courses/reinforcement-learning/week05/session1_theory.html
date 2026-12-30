@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 · 몬테카를로 방법 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>몬테카를로 방법</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="동적 계획법: 정책 반복과 가치 반복">← 4주차</a><a href="../week06/session1_theory.html" title="시간차 학습 TD(0)">6주차 →</a></nav>
+    </div>
+    <h1>몬테카를로 방법</h1>
+    <div class="lead"><p><strong>범위</strong> — 첫 방문과 매 방문 몬테카를로 예측, 탐험적 시작을 쓰는 제어, 중요도 표집을 쓰는 정책 밖 학습. 4주차의 동적 계획법과 달리 전이 확률을 모른다고 본다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>에피소드에서 이득을 계산해 첫 방문 추정과 매 방문 추정을 구한다.</li>
+        <li>정책 밖 자료에서 중요도 비 ρ 를 곱하는 까닭을 유도하고 보통 추정과 가중 추정을 계산한다.</li>
+        <li>중요도 표집의 분산이 언제 커지고 언제 무한대가 되는지 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="에피소드 — 끝까지 가서 이득 G 를 얻음 → 가중치 — ρ = 확률비 π/b 의 곱 → 평균 — ρG 의 평균 → V(s)" loading="lazy">
+      <figcaption>모형 없이 겪은 에피소드의 이득을 평균해 가치를 추정하고, 다른 정책의 자료라면 확률비로 가중합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 몬테카를로 방법" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-이득의-평균으로-가치를-잰다">이론 1교시 · 이득의 평균으로 가치를 잰다</h2>
+<p>가치의 정의는 <code>V(s) = E[G_t | s_t = s]</code> 다. 4주차에는 전이 확률로 이 기댓값을 계산했다. 모형을 모르면 직접 해 보고 평균을 낸다. 에피소드를 끝까지 진행한 뒤 뒤에서부터 <code>G_t = r_(t+1) + γ·G_(t+1)</code> 로 이득을 구하고, 상태마다 모아 평균한다.</p>
+<ul>
+<li>첫 방문: 한 에피소드에서 <code>s</code> 에 처음 온 시점의 이득만 쓴다. 에피소드끼리 독립이므로 독립 표본의 평균이고, 편향이 없다.</li>
+<li>매 방문: <code>s</code> 에 온 모든 시점의 이득을 쓴다. 한 에피소드 안의 이득끼리 얽혀 있어 표본이 적을 때 편향이 있지만, 에피소드가 늘면 사라진다.</li>
+</ul>
+<p>이번 주부터 8주차까지 5상태 무작위 행보를 자주 쓴다. 상태 A, B, C, D, E 가 한 줄로 있고 C 에서 출발해 좌우로 한 칸씩 움직인다. 오른쪽 끝으로 나가면 보상 1, 왼쪽 끝으로 나가면 0 이고 γ = 1 이다. 좌우가 반반이면 정확한 가치는 <code>1/6, 2/6, 3/6, 4/6, 5/6</code> 이다. 이득은 0 아니면 1 이므로 가치는 "오른쪽으로 나갈 확률"과 같다.</p>
+<pre><code>종료(0) ← A ↔ B ↔ C ↔ D ↔ E → 종료(보상 1)
+</code></pre>
+<p>몬테카를로는 이웃 상태의 추정값을 쓰지 않는다(부트스트랩하지 않는다). 그래서 관심 있는 상태만 따로 잴 수 있고 마르코프 성질이 깨져도 추정이 성립한다. 대신 에피소드가 끝나야 배울 수 있다.</p>
+<p>제어에는 상태가치보다 행동가치 <code>Q(s, a)</code> 가 필요하다. 모형 없이도 <code>Q</code> 가 가장 큰 행동을 고르면 되기 때문이다. 그런데 결정적 정책만 따르면 고르지 않는 행동의 이득은 영영 관측되지 않는다. 탐험적 시작은 모든 (상태, 행동) 쌍이 출발점이 될 확률을 양수로 두어 이 문제를 푼다. 출발점을 마음대로 고를 수 없는 환경에서는 ε-탐욕 정책처럼 모든 행동에 양의 확률을 주거나, 다음의 정책 밖 학습을 쓴다.</p>
+<h2 id="이론-2교시-정책-밖-학습과-중요도-표집">이론 2교시 · 정책 밖 학습과 중요도 표집</h2>
+<p>자료를 만든 행동 정책 <code>b</code> 와 평가하려는 목표 정책 <code>π</code> 가 다를 수 있다. 같은 에피소드라도 두 정책에서 나올 확률이 다르므로 그 비를 곱해 바로잡는다. 전이 확률은 두 정책에서 같아 약분된다.</p>
+<pre><code>ρ = Π_t  π(a_t|s_t) / b(a_t|s_t)          (방문 시점부터 에피소드 끝까지의 곱)
+E_b[ρ·G] = V_π(s)
+</code></pre>
+<p>약분 덕분에 모형을 몰라도 <code>ρ</code> 를 계산할 수 있다. 조건은 <code>π</code> 가 고르는 행동을 <code>b</code> 도 고를 수 있어야 한다는 것뿐이다(<code>π(a|s) &gt; 0</code> 이면 <code>b(a|s) &gt; 0</code>). 추정량은 두 가지다.</p>
+<pre><code>보통:  V = (1/n)·Σ ρ_i·G_i
+가중:  V = Σ ρ_i·G_i / Σ ρ_i
+</code></pre>
+<p>보통 중요도 표집은 편향이 없지만 <code>ρ</code> 가 크면 결과가 크게 흔들린다. 가중 중요도 표집은 이득의 가중 평균이어서 관측한 이득의 범위를 벗어나지 않는다. 대신 편향이 있다. 에피소드가 하나뿐이면 <code>ρ</code> 가 약분되어 그 이득 자체가 추정값이 되고, 그 기댓값은 <code>V_π</code> 가 아니라 <code>V_b</code> 다. 표본이 늘면 <code>ρ</code> 의 평균이 1 로 가므로 편향은 사라진다. 실무에서는 대개 가중 쪽을 쓴다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>무작위 행보에서 <code>C → D → E → 종료(1)</code> 이 나왔다. <code>b</code> 는 좌우 0.5 씩, <code>π</code> 는 오른쪽 0.7 이다. 걸음마다 비가 <code>0.7/0.5 = 1.4</code> 이므로 <code>ρ = 1.4³ = 2.744</code>, <code>ρG = 2.744</code> 다. 왼쪽 걸음의 비는 <code>0.3/0.5 = 0.6</code> 이다.</li>
+<li>목표 정책의 정확한 가치는 <code>V_π(C) = 1/(1 + (3/7)³) = 343/370 = 0.9270</code> 이고 행동 정책에서는 0.5 다. 둘의 차이를 <code>ρ</code> 가 메운다.</li>
+<li><code>(ρG)²</code> 의 기댓값 <code>M</code> 도 벨만 방정식 꼴이다: <code>M(s) = (0.7²/0.5)·M(s+1) + (0.3²/0.5)·M(s−1)</code>, 오른쪽 끝에서 1, 왼쪽 끝에서 0. 풀면 <code>M(C) = 1.9991</code> 이고 분산은 <code>1.9991 − 0.9270² = 1.1398</code> 이다. <code>π</code> 를 직접 따랐을 때의 분산 <code>0.927·0.073 = 0.0676</code> 의 약 17배다.</li>
+<li>에피소드 50개로 추정하면 보통 중요도 표집의 평균 제곱 오차는 이론값이 <code>1.1398/50 = 0.0228</code> 이고 실습에서 0.0249 가 나온다. 가중 중요도 표집은 0.0005 다.</li>
+</ol>
+<h2 id="깊이-보기-중요도-표집의-분산은-왜-폭발하는가">깊이 보기 · 중요도 표집의 분산은 왜 폭발하는가</h2>
+<p>먼저 편향이 없음을 보이자. 에피소드 <code>τ</code> 가 나올 확률은 정책의 확률과 전이 확률의 곱이다. <code>P_b(τ)·ρ(τ) = P_π(τ)</code> 이므로 <code>E_b[ρG] = Σ P_b(τ)·ρ(τ)·G(τ) = Σ P_π(τ)·G(τ) = V_π</code> 다. 같은 방법으로 제곱의 기댓값을 쓰면 <code>ρ</code> 하나가 남는다.</p>
+<pre><code>E_b[(ρG)²] = Σ P_b·ρ²·G² = Σ P_π·ρ·G² = E_π[ρ·G²]
+</code></pre>
+<p>곧 <code>π</code> 로 자주 나오는 에피소드가 <code>b</code> 에서 드물수록(ρ 가 클수록) 분산이 커진다. 걸음마다 비가 곱해지므로 긴 에피소드일수록 심하다.</p>
+<p>무작위 행보에서는 유한한지 아닌지까지 가려낼 수 있다. 판서 예제 3 의 식에서 오른쪽 계수를 <code>x = π_r²/b_r</code>, 왼쪽 계수를 <code>y = π_l²/b_l</code> 이라 하자. <code>M</code> 은 이 계수로 만든 5×5 삼중대각 행렬의 거듭제곱을 모두 더한 것이고, 그 합은 가장 큰 고윳값 <code>2·√(xy)·cos(π/6) = √(3xy)</code> 가 1 보다 작을 때만 유한하다(여기의 <code>π/6</code> 은 각도 30도다). 목표 정책이 반반이면 <code>xy = 1/(16·b_r·b_l)</code> 이므로 조건은 <code>b_r·b_l &gt; 3/16</code>, 곧 <code>0.25 &lt; b_r &lt; 0.75</code> 다. <code>b_r = 0.3</code> 이면 분산이 5.15 이지만 <code>b_r = 0.2</code> 이면 무한대다.</p>
+<p>분산이 무한해도 기댓값은 0.5 로 멀쩡하고 보통 중요도 표집의 평균도 결국 0.5 로 간다. 다만 가는 길이 험하다. <code>b_r = 0.2</code> 로 에피소드를 1000개, 1만 개, 10만 개, 40만 개까지 늘리며 한 번 돌려 보면 추정값이 0.963, 0.746, 0.568, 0.493 이다. <code>ρG</code> 하나가 1355 인 에피소드가 섞여 평균을 통째로 끌어올린다. 표본에서 잰 분산은 늘 유한한 수로 나오므로 그 값만 보고 안심할 수도 없다.</p>
+<p>가중 중요도 표집은 이득이 유계이면 추정값도 같은 범위에 갇혀 있고 참값으로 수렴하므로, <code>ρ</code> 의 분산이 무한해도 평균 제곱 오차는 0 으로 간다. 치르는 값은 편향이다. <code>b_r = 0.5</code>, <code>π_r = 0.7</code> 에서 추정값의 평균은 에피소드가 1개일 때 0.50, 2개일 때 0.70, 5개일 때 0.87, 20개일 때 0.92 로 참값 0.927 에 다가간다. 에피소드 하나를 통째로 곱하는 대신 짧은 구간만 겪은 값을 쓰고 나머지를 추정값으로 잇는 길이 6주차의 TD 다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 매 방문은 같은 자료에서 표본을 더 얻으니 언제나 더 낫다 → 실제로는 편향이 있고 오차가 더 클 수도 있다. 확률 0.8 로 제자리에 남으며 걸음마다 보상 1 을 받는 상태의 참값은 5 다. 에피소드 1개로 추정한 값의 평균은 첫 방문이 5, 매 방문이 3 이다. 에피소드 10개를 쓴 모의실험에서는 평균 제곱 오차가 첫 방문 1.97, 매 방문 2.61 이었다.</li>
+<li><strong>오해</strong> 편향이 없는 보통 중요도 표집이 더 믿을 만하다 → 실제로는 있을 수 없는 값도 낸다. 판서 예제 1 의 에피소드 하나만 보면 추정값이 2.744 인데, 이 문제의 가치는 확률이라 1 을 넘지 못한다.</li>
+<li><strong>오해</strong> 결정적 정책으로 에피소드를 충분히 많이 모으면 더 나은 행동을 알게 된다 → 실제로는 늘 왼쪽만 가는 정책으로 C 에서 백만 번 출발해도 <code>Q(C, 오른쪽)</code> 의 표본은 0개다. 탐험적 시작이나 확률적 정책이 있어야 한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>상태 <code>X, Y, X</code> 를 지나 끝난 에피소드의 보상이 차례로 1, 0, 2 이고 γ = 0.9 다. <code>V(X)</code> 의 첫 방문 추정과 매 방문 추정을 구하라.</li>
+<li><code>b</code> 는 반반, <code>π</code> 는 오른쪽 0.7 이다. 세 에피소드 <code>C D C D E 종료(1)</code>, <code>C B A 종료(0)</code>, <code>C D E 종료(1)</code> 로 <code>V_π(C)</code> 의 보통 추정과 가중 추정을 구하라.</li>
+<li>목표 정책이 오른쪽 0.7 일 때 <code>ρG</code> 의 분산이 유한한 <code>b_r</code> 의 범위를 구하라.</li>
+<li>가중 중요도 추정이 에피소드가 늘어나면 <code>V_π</code> 로 수렴함을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 첫 방문은 <code>1 + 0.9·0 + 0.81·2 = 2.62</code>. 두 번째 방문의 이득은 2 이므로 매 방문은 <code>(2.62 + 2)/2 = 2.31</code>. 2. <code>ρ</code> 는 <code>1.4⁴·0.6 = 2.305</code>, <code>0.6³ = 0.216</code>, <code>1.4³ = 2.744</code>. 보통은 <code>(2.305 + 0 + 2.744)/3 = 1.683</code>, 가중은 <code>5.049/5.265 = 0.959</code>. 보통 추정은 1 을 넘는다. 3. <code>xy = (0.7·0.3)²/(b_r·b_l) &lt; 1/3</code> 이므로 <code>b_r·b_l &gt; 0.1323</code>, 곧 <code>0.157 &lt; b_r &lt; 0.843</code>. 4. 분자와 분모를 각각 <code>n</code> 으로 나누면 큰 수의 법칙으로 분자는 <code>E_b[ρG] = V_π</code> 로, 분모는 <code>E_b[ρ]</code> 로 간다. <code>E_b[ρ] = Σ P_b·ρ = Σ P_π = 1</code> 이므로 비는 <code>V_π</code> 로 간다. 기댓값이 있기만 하면 되고 분산이 유한할 필요는 없다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-이득의-평균으로-가치를-잰다">이론 1교시 · 이득의 평균으로 가치를 잰다</a></li><li><a href="#이론-2교시-정책-밖-학습과-중요도-표집">이론 2교시 · 정책 밖 학습과 중요도 표집</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-중요도-표집의-분산은-왜-폭발하는가">깊이 보기 · 중요도 표집의 분산은 왜 폭발하는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session1_theory.html" title="동적 계획법: 정책 반복과 가치 반복">← 4주차</a><a href="../week06/session1_theory.html" title="시간차 학습 TD(0)">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

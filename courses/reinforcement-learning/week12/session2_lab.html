@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 정책 경사와 REINFORCE · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="심층 Q-네트워크 DQN">← 11주차</a><a href="../week13/session2_lab.html" title="액터-크리틱과 GAE">13주차 →</a></nav>
+    </div>
+    <h1>정책 경사와 REINFORCE</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 정책 경사와 REINFORCE: 정책의 기울기를 네 가지로 구해 맞추고 학습한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">91줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 정책 경사와 REINFORCE: 정책의 기울기를 네 가지로 구해 맞추고 학습한다</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">N, START, GAMMA, SLIP = 4, 1, 0.9, 0.1          # 복도 0..3. 확률 SLIP 으로 반대쪽으로 미끄러진다</span>
+<span class="ln">LEFT_R, RIGHT_R = 0.5, 1.0                      # 왼쪽 끝 밖, 오른쪽 끝 밖으로 나갈 때의 보상. 둘 다 종료</span>
+<span class="ln">THETA = [-0.3, 0.3, 0.5, -0.5]                  # 상태마다 오른쪽의 파라미터. 왼쪽의 파라미터는 0 으로 고정</span>
+<span class="ln">SAMPLES, EPISODES, ETA, ETA_V, SEED = 2000, 600, 0.3, 0.1, 1</span>
+<span class="ln"> </span>
+<span class="ln">def right(x):                                   # 두 행동의 소프트맥스: e^θ / (e^0 + e^θ)</span>
+<span class="ln">    return 1 / (1 + math.exp(-x))</span>
+<span class="ln"> </span>
+<span class="ln">def land(s, d):                                 # (보상, 다음 상태). 끝나면 다음 상태는 None</span>
+<span class="ln">    s2 = s + d</span>
+<span class="ln">    return (LEFT_R, None) if s2 &lt; 0 else (RIGHT_R, None) if s2 &gt;= N else (0.0, s2)</span>
+<span class="ln"> </span>
+<span class="ln">def q_values(v):                                # 한 걸음 앞을 본 Q(s, 왼쪽), Q(s, 오른쪽)</span>
+<span class="ln">    look = [[r + (GAMMA * v[s2] if s2 is not None else 0.0) for r, s2 in (land(s, -1), land(s, 1))] for s in range(N)]</span>
+<span class="ln">    return [[(1 - SLIP) * lo + SLIP * hi, (1 - SLIP) * hi + SLIP * lo] for lo, hi in look]</span>
+<span class="ln"> </span>
+<span class="ln">def value(theta):                               # 벨만 방정식을 되풀이해 푼다. theta 가 None 이면 V*</span>
+<span class="ln">    v, change = [0.0] * N, 1.0</span>
+<span class="ln">    while change &gt; 1e-13:</span>
+<span class="ln">        new = [max(q) if theta is None else q[0] + right(theta[s]) * (q[1] - q[0]) for s, q in enumerate(q_values(v))]</span>
+<span class="ln">        v, change = new, max(abs(x - y) for x, y in zip(new, v))</span>
+<span class="ln">    return v</span>
+<span class="ln"> </span>
+<span class="ln">def theorem(theta, v):                          # Σ_s d(s) Σ_a ∇π(a|s)·Q(s, a),  d(s) = Σ_t γ^t·P(s_t = s)</span>
+<span class="ln">    d, now = [0.0] * N, [float(s == START) for s in range(N)]</span>
+<span class="ln">    while sum(now) &gt; 1e-13:</span>
+<span class="ln">        d, nxt = [x + y for x, y in zip(d, now)], [0.0] * N</span>
+<span class="ln">        for s in range(N):</span>
+<span class="ln">            go = right(theta[s]) * (1 - SLIP) + (1 - right(theta[s])) * SLIP                # 실제로 오른쪽으로 갈 확률</span>
+<span class="ln">            for s2, prob in ((s - 1, 1 - go), (s + 1, go)):</span>
+<span class="ln">                if 0 &lt;= s2 &lt; N:</span>
+<span class="ln">                    nxt[s2] += GAMMA * now[s] * prob</span>
+<span class="ln">        now = nxt</span>
+<span class="ln">    return [d[s] * right(x) * (1 - right(x)) * (q[1] - q[0]) for s, (x, q) in enumerate(zip(theta, q_values(v)))]</span>
+<span class="ln"> </span>
+<span class="ln">def episode(rng, theta):                        # [(s, a, r')],  a 는 오른쪽이면 1</span>
+<span class="ln">    s, path = START, []</span>
+<span class="ln">    while s is not None:</span>
+<span class="ln">        a = int(rng.random() &lt; right(theta[s]))</span>
+<span class="ln">        r, s2 = land(s, 2 * (a ^ (rng.random() &lt; SLIP)) - 1)</span>
+<span class="ln">        path.append((s, a, r))</span>
+<span class="ln">        s = s2</span>
+<span class="ln">    return path</span>
+<span class="ln"> </span>
+<span class="ln">def reinforce(path, theta, base):               # Σ_t γ^t·(G_t - b(s_t))·∇ln π(a_t|s_t) 와 (s_t, G_t) 목록</span>
+<span class="ln">    grad, ret, returns = [0.0] * N, 0.0, []</span>
+<span class="ln">    for t in range(len(path) - 1, -1, -1):</span>
+<span class="ln">        s, a, r = path[t]</span>
+<span class="ln">        ret = r + GAMMA * ret</span>
+<span class="ln">        grad[s] += GAMMA ** t * (ret - base[s]) * (a - right(theta[s]))                      # ∂ln π/∂θ = [오른쪽] - π(오른쪽)</span>
+<span class="ln">        returns.append((s, ret))</span>
+<span class="ln">    return grad, returns</span>
+<span class="ln"> </span>
+<span class="ln">v, v_star = value(THETA), value(None)</span>
+<span class="ln">exact, numeric = theorem(THETA, v), []</span>
+<span class="ln">for s in range(N):</span>
+<span class="ln">    up, down = ([x + e * (i == s) for i, x in enumerate(THETA)] for e in (1e-5, -1e-5))</span>
+<span class="ln">    numeric.append((value(up)[START] - value(down)[START]) / 2e-5)</span>
+<span class="ln">print("상태별 기울기 ∂V(출발점)/∂θ (상태 0..3)")</span>
+<span class="ln">print("  정책 경사 정리 " + " ".join(f"{g:+.4f}" for g in exact) + "\n  수치 미분      " + " ".join(f"{g:+.4f}" for g in numeric))</span>
+<span class="ln">rng, spread, worst = random.Random(SEED), [], 0.0</span>
+<span class="ln">paths = [episode(rng, THETA) for _ in range(SAMPLES)]</span>
+<span class="ln">for name, base in (("기준선 0", [0.0] * N), ("기준선 V", v)):                               # 같은 에피소드로 두 추정을 비교</span>
+<span class="ln">    gs = [reinforce(path, THETA, base)[0] for path in paths]</span>
+<span class="ln">    mean = [sum(g[s] for g in gs) / SAMPLES for s in range(N)]</span>
+<span class="ln">    var = [sum((g[s] - mean[s]) ** 2 for g in gs) / SAMPLES for s in range(N)]</span>
+<span class="ln">    worst = max([worst] + [abs(m - e) / (x / SAMPLES) ** 0.5 for m, e, x in zip(mean, exact, var)])</span>
+<span class="ln">    spread.append(sum(var))</span>
+<span class="ln">    print(f"  표본, {name} " + " ".join(f"{m:+.4f}" for m in mean) + f"   분산의 합 {sum(var):.4f}")</span>
+<span class="ln">print(f"  표본 평균과 정확한 값의 차이는 가장 커도 표준오차의 {worst:.1f}배")</span>
+<span class="ln"> </span>
+<span class="ln">theta, w = [0.0] * N, [0.0] * N                 # 학습: 기준선 w 도 이득의 평균으로 함께 배운다</span>
+<span class="ln">print("에피소드 | V(출발점) | 오른쪽을 고를 확률 (상태 0..3)")</span>
+<span class="ln">for ep in range(EPISODES + 1):</span>
+<span class="ln">    if ep in (0, 50, 100, 300, EPISODES):</span>
+<span class="ln">        print(f"{ep:8d} | {value(theta)[START]:9.4f} | " + " ".join(f"{right(x):.2f}" for x in theta))</span>
+<span class="ln">    grad, returns = reinforce(episode(rng, theta), theta, w)</span>
+<span class="ln">    theta = [x + ETA * g for x, g in zip(theta, grad)]</span>
+<span class="ln">    for s, ret in returns:</span>
+<span class="ln">        w[s] += ETA_V * (ret - w[s])</span>
+<span class="ln">final = value(theta)[START]</span>
+<span class="ln">print(f"동적 계획법의 V*(출발점) = {v_star[START]:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert max(abs(x - y) for x, y in zip(exact, numeric)) &lt; 1e-8</span>
+<span class="ln">assert worst &lt; 3.5 and spread[1] &lt; spread[0] / 3</span>
+<span class="ln">assert 0.95 * v_star[START] &lt; final &lt;= v_star[START]</span>
+<span class="ln">print(f"PASS 정리와 수치 미분이 같고, 기준선은 분산을 {spread[0] / spread[1]:.1f}배 줄이며, 학습한 가치는 {final:.4f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">상태별 기울기 ∂V(출발점)/∂θ (상태 0..3)
+  정책 경사 정리 -0.0125 +0.0227 +0.0488 +0.0635
+  수치 미분      -0.0125 +0.0227 +0.0488 +0.0635
+  표본, 기준선 0 -0.0081 +0.0283 +0.0484 +0.0634   분산의 합 0.2252
+  표본, 기준선 V -0.0101 +0.0225 +0.0469 +0.0638   분산의 합 0.0363
+  표본 평균과 정확한 값의 차이는 가장 커도 표준오차의 1.8배
+에피소드 | V(출발점) | 오른쪽을 고를 확률 (상태 0..3)
+       0 |    0.4405 | 0.50 0.50 0.50 0.50
+      50 |    0.5445 | 0.47 0.64 0.71 0.65
+     100 |    0.6306 | 0.46 0.81 0.80 0.80
+     300 |    0.7091 | 0.56 0.93 0.93 0.92
+     600 |    0.7345 | 0.66 0.98 0.97 0.96
+동적 계획법의 V*(출발점) = 0.7560
+PASS 정리와 수치 미분이 같고, 기준선은 분산을 6.2배 줄이며, 학습한 가치는 0.7345</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 두 추정값과 분산을 손으로 구한다. 이어서 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 기울기 네 줄(정책 경사 정리, 수치 미분, 기준선 0 의 표본, 기준선 <code>V</code> 의 표본)을 견준다. 앞의 두 줄은 같아야 하고, 뒤의 두 줄은 표준오차 안에서 맞아야 한다. 마지막으로 학습하는 동안 출발점의 가치가 동적 계획법의 최적값 0.7560 에 다가가는 모습을 본다.</p>
+<p>행동이 둘뿐이라 왼쪽의 선호도를 0 으로 고정하고 오른쪽의 선호도 <code>θ</code> 만 배운다. 이때 <code>∂ln π/∂θ</code> 는 오른쪽을 골랐으면 <code>1 − π(오른쪽)</code>, 왼쪽을 골랐으면 <code>−π(오른쪽)</code> 이다. 실제 문제에서는 상태마다 파라미터를 따로 두지 못해 신경망을 쓰고, 정확한 기울기를 몰라 표본 추정만 본다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>두 기준선을 비교하는 목록에 <code>("기준선 0.45", [0.45] * N)</code> 과 <code>("기준선 2", [2.0] * N)</code> 을 뒤에 더해 평균과 분산을 적는다. 평균은 왜 비슷하고 분산은 왜 이렇게 다른지 쓴다.</li>
+<li><code>ETA</code> 를 0.1, 1, 10 으로 바꾸고 <code>SEED</code> 1~6 에서 마지막 가치와 오른쪽을 고를 확률을 적는다. 큰 학습률에서 실패한 시드의 정책이 어떤 모양인지 본다. <code>assert</code> 가 멈추면 그 앞의 출력을 읽는다.</li>
+<li><code>reinforce</code> 의 <code>grad[s] += GAMMA ** t * ...</code> 에서 <code>GAMMA ** t *</code> 를 지운다. 표본 평균이 정책 경사 정리의 값과 표준오차의 몇 배나 어긋나는지, 그래도 학습은 되는지 적는다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 분산의 합은 기준선 0, <code>V</code>, 0.45, 2 에서 <code>0.2252, 0.0363, 0.0408, 1.8157</code> 이다. 상태마다의 <code>V</code> 가 0.45 에서 0.69 사이라 상수 0.45 로도 거의 같은 효과를 얻는다. 기준선 2 에서는 모든 이득이 기준보다 훨씬 낮아 무슨 행동을 하든 크게 끌어내린다. 네 경우 모두 표본 평균은 정확한 값에서 표준오차의 1.9배 안에 있다. 기댓값이 같다는 정리와 맞는다.</p>
+<p>과제 2. 마지막 가치는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>ETA</th>
+<th>시드 1~6 의 가치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>0.6910, 0.6811, 0.6917, 0.6858, 0.6934, 0.6947</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>0.7345, 0.7293, 0.7313, 0.7284, 0.7368, 0.7334</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.7477, 0.7489, 0.7486, 0.7456, 0.7497, 0.7496</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.7554, 0.7557, 0.4739, 0.7388, 0.7416, 0.7555</td>
+</tr>
+</tbody>
+</table></div>
+<p>10 에서 시드 3 은 상태 0 과 1 에서 오른쪽 확률이 0.00 으로 굳었다. 출발점에서 바로 왼쪽으로 가 0.5 를 받는 정책이다. 확률이 0 에 붙으면 오른쪽을 해 볼 일도 없고 기울기도 0 에 가까워 빠져나오지 못한다. 시드 4 와 5 는 상태 0 에서만 왼쪽으로 굳어 손해가 작다. 평균만 보면 큰 학습률의 이런 위험이 가려진다.</p>
+<p>과제 3. 기준선 <code>V</code> 의 표본 평균은 <code>−0.0146, +0.0292, +0.0730, +0.1108</code> 이고, 가장 큰 차이는 표준오차의 11.3배라 우연이 아니다. 출발점에서 늦게 닿는 상태의 기울기가 커진다. 그래도 학습은 되어 600 에피소드 뒤의 가치는 0.7390 이다. <code>J</code> 의 정확한 기울기는 아니지만 늦게 만나는 상태도 충분히 고치게 해 주어 실제 구현에서 흔히 쓰는 근사다.</p>
+<h2 id="제출물">제출물</h2>
+<p>기울기 네 줄의 비교표, 학습률과 시드별 결과표, <code>γ^t</code> 를 뺐을 때의 차이와 기준선의 불편성 증명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="심층 Q-네트워크 DQN">← 11주차</a><a href="../week13/session2_lab.html" title="액터-크리틱과 GAE">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

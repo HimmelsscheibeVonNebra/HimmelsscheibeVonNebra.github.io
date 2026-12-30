@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 강화학습이란: 에이전트, 환경, 보상 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="다중 슬롯머신과 탐험">2주차 →</a></nav>
+    </div>
+    <h1>강화학습이란: 에이전트, 환경, 보상</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차 · 강화학습이란: 짧은 복도에서 정책별 이득과 할인</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">81줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · 강화학습이란: 짧은 복도에서 정책별 이득과 할인</span>
+<span class="ln">import random</span>
+<span class="ln">from fractions import Fraction as F</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"> </span>
+<span class="ln"># 칸 0 1 2 3 4 5. 0 과 5 는 출구(종료 상태), 출발은 2.</span>
+<span class="ln">LEFT_EXIT, RIGHT_EXIT = 3, 5             # 출구에 들어갈 때의 보상. 그 밖의 걸음은 0</span>
+<span class="ln">GAMMA, START, N = F(9, 10), 2, 5</span>
+<span class="ln">GAMMAS = [F(3, 10), F(6, 10), GAMMA, F(99, 100)]</span>
+<span class="ln">EXTRAS = [0, -1, 1]                      # 걸음마다 똑같이 더해 볼 보상</span>
+<span class="ln">SEED, EPISODES = 1, 3000</span>
+<span class="ln"> </span>
+<span class="ln">def step(s, a, extra=0):                 # 환경: (상태, 행동) → (다음 상태, 보상, 끝났는가)</span>
+<span class="ln">    s2 = s + a</span>
+<span class="ln">    r = extra + (LEFT_EXIT if s2 == 0 else RIGHT_EXIT if s2 == N else 0)</span>
+<span class="ln">    return s2, r, s2 in (0, N)</span>
+<span class="ln"> </span>
+<span class="ln">def episode(p_right, rng):               # p_right[s] = 상태 s 에서 오른쪽으로 갈 확률</span>
+<span class="ln">    s, done, path, rewards = START, False, [START], []</span>
+<span class="ln">    while not done:</span>
+<span class="ln">        a = 1 if rng.random() &lt; p_right[s] else -1</span>
+<span class="ln">        s, r, done = step(s, a)</span>
+<span class="ln">        path.append(s)</span>
+<span class="ln">        rewards.append(r)</span>
+<span class="ln">    return path, rewards</span>
+<span class="ln"> </span>
+<span class="ln">def returns(rewards, gamma):             # 뒤에서부터 G_t = r_(t+1) + γ·G_(t+1)</span>
+<span class="ln">    g, out = 0, []</span>
+<span class="ln">    for r in reversed(rewards):</span>
+<span class="ln">        g = r + gamma * g</span>
+<span class="ln">        out.append(g)</span>
+<span class="ln">    return out[::-1]</span>
+<span class="ln"> </span>
+<span class="ln">def exact(p_right, gamma, extra=0):      # 기대 이득의 연립방정식을 가우스 소거로 푼다 (상태 1..4)</span>
+<span class="ln">    m = [[F(int(i == j)) for j in range(N - 1)] + [F(0)] for i in range(N - 1)]</span>
+<span class="ln">    for s in range(1, N):</span>
+<span class="ln">        for a, p in ((1, F(p_right[s])), (-1, 1 - F(p_right[s]))):</span>
+<span class="ln">            s2, r, done = step(s, a, extra)</span>
+<span class="ln">            m[s - 1][-1] += p * r</span>
+<span class="ln">            if not done:</span>
+<span class="ln">                m[s - 1][s2 - 1] -= gamma * p</span>
+<span class="ln">    for c in range(N - 1):</span>
+<span class="ln">        k = next(i for i in range(c, N - 1) if m[i][c] != 0)</span>
+<span class="ln">        m[c], m[k] = m[k], m[c]</span>
+<span class="ln">        m[c] = [x / m[c][c] for x in m[c]]</span>
+<span class="ln">        for i in range(N - 1):</span>
+<span class="ln">            if i != c:</span>
+<span class="ln">                m[i] = [x - m[i][c] * y for x, y in zip(m[i], m[c])]</span>
+<span class="ln">    return [None] + [row[-1] for row in m]</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">ALWAYS_L, ALWAYS_R, COIN = [F(0)] * N, [F(1)] * N, [F(1, 2)] * N</span>
+<span class="ln">path, rewards = episode(ALWAYS_R, rng)</span>
+<span class="ln">gs = returns(rewards, GAMMA)</span>
+<span class="ln">print("오른쪽만: 경로", path, "보상", rewards, "이득", [float(g) for g in gs])</span>
+<span class="ln">assert gs[0] == sum(GAMMA ** k * r for k, r in enumerate(rewards))   # 재귀식 = 정의대로 더한 값</span>
+<span class="ln"> </span>
+<span class="ln">print("  γ    왼쪽만  오른쪽만  동전 던지기   (출발 칸의 기대 이득)")</span>
+<span class="ln">for g in GAMMAS:</span>
+<span class="ln">    print(f"{float(g):5.2f}" + "".join(f"{float(exact(p, g)[START]):9.4f}" for p in (ALWAYS_L, ALWAYS_R, COIN)))</span>
+<span class="ln">assert exact(ALWAYS_R, GAMMA)[START] == gs[0]</span>
+<span class="ln"> </span>
+<span class="ln">coin = exact(COIN, GAMMA)[START]</span>
+<span class="ln">xs = [float(returns(episode(COIN, rng)[1], GAMMA)[0]) for _ in range(EPISODES)]</span>
+<span class="ln">mean = sum(xs) / EPISODES</span>
+<span class="ln">se = (sum((x - mean) ** 2 for x in xs) / (EPISODES - 1) / EPISODES) ** 0.5</span>
+<span class="ln">print(f"동전 던지기: 정확한 값 {float(coin):.4f}, 에피소드 {EPISODES}개 평균 {mean:.4f} (표준오차 {se:.4f})")</span>
+<span class="ln">assert abs(mean - float(coin)) &lt; 4 * se</span>
+<span class="ln"> </span>
+<span class="ln">def best(extra):                         # 결정적 정책 2⁴ = 16개를 모두 풀어 가치의 합이 가장 큰 것</span>
+<span class="ln">    def value(dirs):</span>
+<span class="ln">        return exact([0] + list(dirs), GAMMA, extra)</span>
+<span class="ln">    top = max(product((0, 1), repeat=N - 1), key=lambda dirs: sum(value(dirs)[1:]))</span>
+<span class="ln">    return "".join("←→"[d] for d in top), value(top)[START]</span>
+<span class="ln"> </span>
+<span class="ln">for extra in EXTRAS:</span>
+<span class="ln">    arrows, v = best(extra)</span>
+<span class="ln">    print(f"보상에 {float(extra):+.1f}: 칸 1~4 의 최선 {arrows}, 출발 칸의 이득 {float(v):.4f}")</span>
+<span class="ln">assert best(0)[1] == max(exact(ALWAYS_L, GAMMA)[START], exact(ALWAYS_R, GAMMA)[START])</span>
+<span class="ln">assert best(1)[1] == 1 / (1 - GAMMA)     # 출구를 피해 영원히 왕복하면 1/(1 − γ)</span>
+<span class="ln">print(f"PASS 이득의 재귀식과 정의가 같고, 보상에 1 을 더하면 최선의 정책이 바뀐다 (γ = {float(GAMMA)})")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">오른쪽만: 경로 [2, 3, 4, 5] 보상 [0, 0, 5] 이득 [4.05, 4.5, 5.0]
+  γ    왼쪽만  오른쪽만  동전 던지기   (출발 칸의 기대 이득)
+ 0.30   0.9000   0.4500   0.2960
+ 0.60   1.8000   1.8000   0.8596
+ 0.90   2.7000   4.0500   2.4096
+ 0.99   2.9700   4.9005   3.6101
+동전 던지기: 정확한 값 2.4096, 에피소드 3000개 평균 2.4182 (표준오차 0.0170)
+보상에 +0.0: 칸 1~4 의 최선 →→→→, 출발 칸의 이득 4.0500
+보상에 -1.0: 칸 1~4 의 최선 ←→→→, 출발 칸의 이득 1.3400
+보상에 +1.0: 칸 1~4 의 최선 →←←←, 출발 칸의 이득 10.0000
+PASS 이득의 재귀식과 정의가 같고, 보상에 1 을 더하면 최선의 정책이 바뀐다 (γ = 0.9)</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 과 2 를 손으로 계산한다. 왼쪽만, 오른쪽만 가는 정책의 이득을 <code>γ = 0.3, 0.6, 0.9</code> 에서 구해 표로 적어 둔다. 그다음 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 표의 두 열과 맞춰 본다. <code>step</code> 함수가 환경이고 <code>episode</code> 함수가 상호작용 고리다. <code>returns</code> 가 재귀식을 뒤에서부터 계산하는 방법과, <code>exact</code> 가 판서 예제 3 의 연립방정식을 만드는 방법을 코드에서 찾는다.</p>
+<p>마지막 세 줄은 결정적 정책 16개를 모두 풀어 고른 최선이다. 이 복도는 규칙을 다 알고 상태가 네 개뿐이라 이렇게 할 수 있다. 실제 문제에서는 규칙을 모르거나 상태가 너무 많아 정책을 모두 나열할 수 없다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>GAMMAS</code> 를 <code>[F(5, 10), F(6, 10), F(7, 10), F(1)]</code> 로 바꾸고 세 정책의 순위를 <code>γ</code> 마다 적는다. <code>γ = 1</code> 에서 이득이 유한한 까닭도 쓴다.</li>
+<li><code>EXTRAS</code> 를 <code>[-2, F(-3, 2), F(1, 2), F(6, 10)]</code> 으로 바꾼다. 최선의 정책이 언제 바뀌는지 적고, 깊이 보기의 경계 −5/3, 5/9 와 맞는지 확인한다.</li>
+<li><code>COIN</code> 의 <code>F(1, 2)</code> 를 <code>F(4, 5)</code> 로 바꾸어 오른쪽으로 갈 확률이 0.8 인 정책을 평가한다. 되돌린 뒤 <code>EPISODES</code> 를 100, 1000, 10000 으로 바꾸어 표준오차가 어떻게 주는지 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. <code>γ = 0.5</code> 에서 왼쪽 1.5, 오른쪽 1.25, 동전 0.6220. <code>γ = 0.6</code> 에서 앞의 둘이 1.8 로 같다. <code>γ = 0.7</code> 에서 2.1, 2.45, 1.1844 로 오른쪽이 앞선다. <code>γ = 1</code> 에서는 3, 5, 3.8 이다. 할인이 없어도 유한한 것은 세 정책 모두 확률 1 로 출구에 닿고 출구에서만 보상이 있기 때문이다.</p>
+<p>과제 2. 보상에 −2 를 더하면 최선이 <code>←←→→</code> 이고 출발 칸의 이득은 −1.1 이다. −1.5 이면 <code>←→→→</code> 와 −0.015, +0.5 이면 <code>→→→→</code> 와 5.405, +0.6 이면 <code>→←←←</code> 와 6 이다. 2번 칸의 화살표가 −2 와 −1.5 사이에서, 출구를 피하는지가 0.5 와 0.6 사이에서 바뀌므로 −5/3 과 5/9 에 맞는다. <code>→←←←</code> 는 1번과 2번 칸을 영원히 오가는 정책이다. 1번 칸의 화살표는 −1.5 와 +0.5 에서 이미 다르다. 경계는 출발하는 칸마다 다르다.</p>
+<p>과제 3. 0.8 정책의 정확한 값은 3.4516, 에피소드 3000개의 평균은 3.4454(표준오차 0.0136)다. 동전 던지기로 되돌리면 표준오차는 100개에서 0.0914, 1000개에서 0.0291, 10000개에서 0.0093 이다. 표본을 100배로 늘려야 오차가 약 10분의 1 이 된다.</p>
+<h2 id="제출물">제출물</h2>
+<p><code>γ</code> 별 순위표, 보상에 더한 값과 최선의 정책을 적은 표, 표본 수와 표준오차의 표를 제출한다. 두 경계값을 손으로 유도한 식을 붙인다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="다중 슬롯머신과 탐험">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

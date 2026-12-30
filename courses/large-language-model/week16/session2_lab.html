@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 종합: 작은 언어 모형 처음부터 끝까지 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="평가, 안전, 한계">← 15주차</a></nav>
+    </div>
+    <h1>종합: 작은 언어 모형 처음부터 끝까지</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차 · 작은 언어 모형 처음부터 끝까지: BPE → 어텐션 모형 학습(손으로 쓴 기울기) → 생성 → 평가. 층 하나, 헤드 하나. W_q·W_kᵀ 를 W 하나로 합치고 값(v)은 입력을 그대로 쓴다. 피드포워드와 층 정규화는 없다.</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">141줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차 · 작은 언어 모형 처음부터 끝까지: BPE → 어텐션 모형 학습(손으로 쓴 기울기) → 생성 → 평가</span>
+<span class="ln"># 층 하나, 헤드 하나. W_q·W_kᵀ 를 W 하나로 합치고 값(v)은 입력을 그대로 쓴다. 피드포워드와 층 정규화는 없다.</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"> </span>
+<span class="ln">SEED, MERGES, D, EPOCHS, LR, K = 2, 24, 8, 14, 0.25, 0.5</span>
+<span class="ln">WHEN, WHO, WHAT = ("어제", "내일"), ("나는", "너는", "그는"), ("밥을 먹", "책을 읽", "옷을 입", "문을 열")</span>
+<span class="ln">ALL = [(f"{t} {s} {o}{('었다', '겠다')[i]}", (i + j + k) % 4 == 0) for i, t in enumerate(WHEN)</span>
+<span class="ln">       for j, s in enumerate(WHO) for k, o in enumerate(WHAT)]      # 시제는 맨 앞의 낱말이 정한다</span>
+<span class="ln">TRAIN, TEST = [s for s, held in ALL if not held], [s for s, held in ALL if held]</span>
+<span class="ln">rng, merges = random.Random(SEED), []</span>
+<span class="ln"> </span>
+<span class="ln">def encode(text):            # 단어 앞에 ▁ 를 붙이고 배운 순서대로 이웃 쌍을 합친다</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for word in text.split():</span>
+<span class="ln">        seq = ["▁"] + list(word)</span>
+<span class="ln">        for a, b in merges:</span>
+<span class="ln">            i = 0</span>
+<span class="ln">            while i &lt; len(seq) - 1:</span>
+<span class="ln">                if (seq[i], seq[i + 1]) == (a, b):</span>
+<span class="ln">                    seq[i:i + 2] = [a + b]</span>
+<span class="ln">                i += 1</span>
+<span class="ln">        out += seq</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">for _ in range(MERGES):      # 학습 문장에서 가장 잦은 쌍 (단어의 경계는 넘지 않는다)</span>
+<span class="ln">    pairs = Counter(p for s in TRAIN for w in s.split() for t in [encode(w)] for p in zip(t, t[1:]))</span>
+<span class="ln">    merges += [max(pairs, key=lambda p: (pairs[p], p))] if pairs else []</span>
+<span class="ln">VOCAB = ["&lt;s&gt;", "&lt;/s&gt;"] + sorted({t for s in TRAIN for t in encode(s)})</span>
+<span class="ln">V = len(VOCAB)</span>
+<span class="ln">train, test = ([[0] + [VOCAB.index(t) for t in encode(s)] + [1] for s in part] for part in (TRAIN, TEST))</span>
+<span class="ln">T = max(map(len, train)) - 1</span>
+<span class="ln"> </span>
+<span class="ln">def dot(a, b):</span>
+<span class="ln">    return sum(x * y for x, y in zip(a, b))</span>
+<span class="ln"> </span>
+<span class="ln">def add(a, b, c=1.0):        # a ← a + c·b</span>
+<span class="ln">    for i, y in enumerate(b):</span>
+<span class="ln">        a[i] += c * y</span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z):</span>
+<span class="ln">    e = [math.exp(v - max(z)) for v in z]</span>
+<span class="ln">    return [v / sum(e) for v in e]</span>
+<span class="ln"> </span>
+<span class="ln">def parts(rows):             # 토큰 벡터 E, 위치 벡터 P, 어텐션 W, 출력 U</span>
+<span class="ln">    return rows[:V], rows[V:V + T], rows[V + T:V + T + D], rows[V + T + D:]</span>
+<span class="ln"> </span>
+<span class="ln">def forward(seq):            # 자리마다 (어텐션 a, 가중 평균 c, h = x + c, 확률 p)</span>
+<span class="ln">    x = [[e + q for e, q in zip(E[t], P[i])] for i, t in enumerate(seq)]</span>
+<span class="ln">    keys, out = [[dot(row, v) / math.sqrt(D) for row in W] for v in x], []</span>
+<span class="ln">    for i, xi in enumerate(x):</span>
+<span class="ln">        a = softmax([dot(xi, k) for k in keys[:i + 1]])                    # 인과 마스크: 자기까지만 본다</span>
+<span class="ln">        c = [dot(a, col) for col in zip(*x[:i + 1])]</span>
+<span class="ln">        h = [u + v for u, v in zip(xi, c)]</span>
+<span class="ln">        out.append((a, c, h, softmax([dot(h, u) for u in U])))</span>
+<span class="ln">    return x, keys, out</span>
+<span class="ln"> </span>
+<span class="ln">def zeros(n):</span>
+<span class="ln">    return [[0.0] * D for _ in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln">def backward(seq):           # 한 문장의 손실 합에 대한 기울기</span>
+<span class="ln">    grad, (x, keys, out) = zeros(len(params)), forward(seq[:-1])</span>
+<span class="ln">    (gE, gP, gW, gU), dx, dk = parts(grad), zeros(len(x)), zeros(len(x))</span>
+<span class="ln">    for i, (a, c, h, p) in enumerate(out):</span>
+<span class="ln">        dh = [0.0] * D</span>
+<span class="ln">        for t in range(V):</span>
+<span class="ln">            dz = p[t] - (t == seq[i + 1])                                  # 교차 엔트로피: p − 정답</span>
+<span class="ln">            add(dh, U[t], dz)</span>
+<span class="ln">            add(gU[t], h, dz)</span>
+<span class="ln">        add(dx[i], dh)                                                     # 잔차 연결</span>
+<span class="ln">        for j, w in enumerate(a):</span>
+<span class="ln">            ds = w * (dot(dh, x[j]) - dot(dh, c))                          # 어텐션 점수의 기울기</span>
+<span class="ln">            add(dx[j], dh, w)                                              # 값, 질의, 키의 차례</span>
+<span class="ln">            add(dx[i], keys[j], ds)</span>
+<span class="ln">            add(dk[j], x[i], ds / math.sqrt(D))</span>
+<span class="ln">    for j in range(len(x)):</span>
+<span class="ln">        for r in range(D):</span>
+<span class="ln">            add(gW[r], x[j], dk[j][r])</span>
+<span class="ln">            add(dx[j], W[r], dk[j][r])</span>
+<span class="ln">        add(gE[seq[j]], dx[j])</span>
+<span class="ln">        add(gP[j], dx[j])</span>
+<span class="ln">    return grad</span>
+<span class="ln"> </span>
+<span class="ln">def neural(seq):             # 자리마다 다음 토큰의 확률분포</span>
+<span class="ln">    return [o[3] for o in forward(seq)[2]]</span>
+<span class="ln"> </span>
+<span class="ln">def ngram(order):            # 개수 모형: P_m = (개수 + K·P_(m−1)) / (합 + K), 맨 아래는 균등분포</span>
+<span class="ln">    grams = [tuple(s[i - m:i + 1]) for s in train for i in range(1, len(s)) for m in range(min(order, i + 1))]</span>
+<span class="ln">    count, total = Counter(grams), Counter(g[:-1] for g in grams)</span>
+<span class="ln"> </span>
+<span class="ln">    def last(ctx):</span>
+<span class="ln">        lower = last(ctx[1:]) if ctx else [1 / V] * V</span>
+<span class="ln">        return [(count[ctx + (t,)] + K * q) / (total[ctx] + K) for t, q in enumerate(lower)]</span>
+<span class="ln">    return lambda seq: [last(tuple(seq[max(0, i - order + 1):i])) for i in range(1, len(seq) + 1)]</span>
+<span class="ln"> </span>
+<span class="ln">def loss(model, seq):        # 문장의 손실 합 (nat)</span>
+<span class="ln">    return -sum(math.log(p[t]) for p, t in zip(model(seq[:-1]), seq[1:]))</span>
+<span class="ln"> </span>
+<span class="ln">def evaluate(model):         # 처음 보는 문장의 토큰당 손실, 시제를 맞힌 문장 수(동점은 나누어 센다)</span>
+<span class="ln">    ends = [(model(s[:-2])[-1], s[-2]) for s in test]</span>
+<span class="ln">    hit = sum((p[t] == max(p)) / p.count(max(p)) for p, t in ends)</span>
+<span class="ln">    return sum(loss(model, s) for s in test) / sum(len(s) - 1 for s in test), hit</span>
+<span class="ln"> </span>
+<span class="ln">def generate(prompt, temp):  # 온도로 나눈 분포에서 하나씩 뽑아 이어 붙인다</span>
+<span class="ln">    seq = [0] + [VOCAB.index(t) for t in encode(prompt)]</span>
+<span class="ln">    while seq[-1] != 1 and len(seq) &lt;= T:</span>
+<span class="ln">        seq.append(rng.choices(range(V), [q ** (1 / temp) for q in neural(seq)[-1]])[0])</span>
+<span class="ln">    return "".join(VOCAB[t] for t in seq if t &gt; 1).replace("▁", " ").strip()</span>
+<span class="ln"> </span>
+<span class="ln">print(f"[1] 토큰화: 병합 {len(merges)}번, 어휘 {V}개.  {TEST[0]} → {encode(TEST[0])}")</span>
+<span class="ln">params = [[rng.gauss(0, 0.3) for _ in range(D)] for _ in range(V + T + D + V)]</span>
+<span class="ln">E, P, W, U = parts(params)</span>
+<span class="ln">grad, worst = backward(train[0]), 0.0</span>
+<span class="ln">for r in range(0, len(params), 3):                 # 행 셋마다 하나씩 중심 차분으로 기울기를 검산한다</span>
+<span class="ln">    c, pair = r % D, []</span>
+<span class="ln">    for shift in (1e-5, -2e-5):</span>
+<span class="ln">        params[r][c] += shift</span>
+<span class="ln">        pair.append(loss(neural, train[0]))</span>
+<span class="ln">    params[r][c] += 1e-5</span>
+<span class="ln">    worst = max(worst, abs((pair[0] - pair[1]) / 2e-5 - grad[r][c]))</span>
+<span class="ln">print(f"[2] 매개변수 {len(params) * D}개, 역전파와 수치 미분의 가장 큰 차이 {worst:.1e}")</span>
+<span class="ln">for epoch in range(EPOCHS):</span>
+<span class="ln">    rng.shuffle(train)</span>
+<span class="ln">    for s in train:</span>
+<span class="ln">        for w, g in zip(params, backward(s)):</span>
+<span class="ln">            add(w, g, -LR * (1 - epoch / EPOCHS))  # 학습률은 직선으로 줄인다</span>
+<span class="ln">    if epoch % 4 == 1:</span>
+<span class="ln">        print(f"    에포크 {epoch + 1:2d}  처음 보는 문장의 손실 {evaluate(neural)[0]:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("[3] 생성(온도 0.7): " + " / ".join(generate(f"{t} 그는", 0.7) for t in WHEN for _ in range(3)))</span>
+<span class="ln">print(f"[4] 평가: 처음 보는 문장 {len(test)}개")</span>
+<span class="ln">results = {name: evaluate(m) for name, m in (("바이그램", ngram(2)), ("5그램", ngram(5)), ("어텐션", neural))}</span>
+<span class="ln">for name, (nll, hit) in results.items():</span>
+<span class="ln">    print(f"    {name}: 손실 {nll:.4f}, 퍼플렉시티 {math.exp(nll):.3f}, 시제 {hit:.1f}/{len(test)}")</span>
+<span class="ln">look = forward(test[0][:-2])[2][-1][0]</span>
+<span class="ln">print("    어간 자리의 어텐션: " + ", ".join(f"{VOCAB[t]} {a:.2f}" for t, a in zip(test[0], look)))</span>
+<span class="ln">best = min(results["바이그램"][0], results["5그램"][0])</span>
+<span class="ln">assert worst &lt; 1e-6 and all(abs(sum(p) - 1) &lt; 1e-9 for p in ngram(5)(test[0]) + neural(test[0][:-1]))</span>
+<span class="ln">assert results["어텐션"][0] &lt; best and results["어텐션"][1] == len(test)</span>
+<span class="ln">print(f"PASS 처음 보는 문장의 손실 {results['어텐션'][0]:.4f} &lt; 개수 모형의 최선 {best:.4f}, 시제는 모두 맞힘")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">[1] 토큰화: 병합 24번, 어휘 17개.  어제 나는 밥을 먹었다 → ['▁어제', '▁나는', '▁밥을', '▁먹', '었다']
+[2] 매개변수 384개, 역전파와 수치 미분의 가장 큰 차이 1.9e-10
+    에포크  2  처음 보는 문장의 손실 0.8927
+    에포크  6  처음 보는 문장의 손실 0.6010
+    에포크 10  처음 보는 문장의 손실 0.5806
+    에포크 14  처음 보는 문장의 손실 0.5761
+[3] 생성(온도 0.7): 어제 그는 옷을 입었다 / 어제 그는 문을 열었다 / 어제 그는 문을 열었다 / 내일 그는 문을 열겠다 / 내일 그는 밥을 먹겠다 / 내일 그는 문을 열겠다
+[4] 평가: 처음 보는 문장 6개
+    바이그램: 손실 0.7865, 퍼플렉시티 2.196, 시제 2.0/6
+    5그램: 손실 1.5786, 퍼플렉시티 4.848, 시제 0.0/6
+    어텐션: 손실 0.5761, 퍼플렉시티 1.779, 시제 6.0/6
+    어간 자리의 어텐션: &lt;s&gt; 0.09, ▁어제 0.85, ▁나는 0.02, ▁밥을 0.03, ▁먹 0.01
+PASS 처음 보는 문장의 손실 0.5761 &lt; 개수 모형의 최선 0.7865, 시제는 모두 맞힘</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>"어제 나는 밥을 먹었다"가 어떤 토큰으로 나뉠지 먼저 적어 보고, 이론 교안의 역전파 식을 <code>backward</code> 의 줄과 하나씩 짝짓는다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 [1] 토큰화, [2] 기울기 검산과 학습, [3] 생성, [4] 평가를 차례로 읽는다. 어간 자리의 어텐션이 어느 토큰에 실리는지 본다. 헤드 하나, 층 하나, 문장 24개짜리 언어라서 규모와 구성은 실제 모형과 크게 다르고, 다음 토큰의 교차 엔트로피를 역전파로 줄인다는 점은 같다.</p>
+<p>학습을 실제로 하는 실습이라 브라우저의 가상 머신에서는 결과가 다 나오기까지 20초 안팎이 걸린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>[4]</code> 를 찍는 반복문 뒤에 <code>print({k: round(v[0] * sum(len(s) - 1 for s in test) / len(test), 3) for k, v in results.items()})</code> 를 더해 문장당 손실을 찍는다. <code>MERGES</code> 를 8, 24, 40 으로 바꿔 토큰 수, 토큰당 손실, 문장당 손실, 시제 정답 수를 표로 만든다(8 에서는 마지막 <code>assert</code> 가 실패한다).</li>
+<li><code>forward</code> 의 <code>a = softmax(...)</code> 줄을 <code>a = [0.0] * i + [1.0]</code> 로 바꿔 자기 자리만 보게 한다. 기울기 검산이 여전히 맞는지, 손실과 시제가 어떻게 바뀌는지, 생성된 문장에 어떤 잘못이 있는지 기록한다(마지막 <code>assert</code> 는 실패한다).</li>
+<li>기준 모형을 공정하게 만든다. <code>K</code> 를 0.01, 0.1, 2 로 바꿔 바이그램과 5그램의 손실을 기록하고, 가장 좋은 기준과 어텐션 모형을 다시 견준다. 이어서 <code>K</code> 를 되돌리고 <code>EPOCHS</code> 를 5 와 30 으로 바꿔 본다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>예문은 <code>MERGES = 8</code> 에서 9토큰, 24 에서 5토큰, 40 에서 4토큰이다(40 은 합칠 쌍이 없어 32번에서 멈춘다). 어텐션 모형의 토큰당 손실은 0.4075, 0.5761, 0.7672 로 커지지만 문장당 손실은 4.211, 3.457, 3.836 으로 24 가 가장 작다. 시제는 5, 6, 6개를 맞힌다. 24 에서는 <code>었다</code> 와 <code>겠다</code> 가 따로 있어 동사 넷이 시제의 예를 나누어 쓰고, 40 에서는 <code>▁먹었다</code> 가 통째로 한 토큰이라 동사마다 따로 배워야 한다.</p>
+<p>어텐션을 자기 자리로 묶어도 기울기 검산은 <code>1.2e-10</code> 으로 맞는다. 점수의 기울기가 저절로 0 이 되기 때문이다. 손실은 0.6701 로 오르고 시제는 2개만 맞힌다. "어제 그는 옷을 입겠다", "내일 그는 문을 열었다"처럼 낱말의 순서는 맞고 시제가 틀린 문장이 나온다. 손실이 늘어난 만큼이 앞을 돌아보는 일의 값이다. 검산이 맞는다는 것은 식을 바르게 미분했다는 뜻이지 모형이 좋다는 뜻이 아니다.</p>
+<p>바이그램의 손실은 <code>K = 0.01, 0.1, 2</code> 에서 0.7265, 0.7379, 0.9406, 5그램은 3.3970, 2.2728, 1.2112 다. 가장 좋은 기준 0.7265 도 어텐션 모형의 0.5761 보다 크고, 시제 정답 수는 <code>K</code> 를 바꿔도 2개와 0개 그대로다. 처음 보는 문장에서 틀린 것을 확신하는 5그램은 평활이 클수록 덜 나빠진다. <code>EPOCHS = 5</code> 이면 손실 0.6850 에 시제 3개로 아직 덜 배웠고(<code>assert</code> 실패), 30 이면 0.5825 에 6개로 더 나아지지 않는다.</p>
+<h2 id="제출물">제출물</h2>
+<p>세 과제의 표와 생성 문장, 그리고 기말 프로젝트의 최종 발표 자료를 제출한다. 발표에는 기준 모형, 바꾼 구성 요소 하나, 처음 보는 자료의 결과와 불확실성, 알려진 한계 두 가지를 반드시 넣는다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="평가, 안전, 한계">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

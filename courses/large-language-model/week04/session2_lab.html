@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 실습 · 어텐션: 질의, 키, 값 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week04&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="임베딩과 신경망 언어 모형">← 3주차</a><a href="../week05/session2_lab.html" title="멀티헤드 어텐션과 위치 정보">5주차 →</a></nav>
+    </div>
+    <h1>어텐션: 질의, 키, 값</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week04</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week04</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week04</span></h2>
+        <p>4주차 · 스케일드 내적 셀프 어텐션: 손계산 예, 인과 마스크, 순열 등변성, √d_k 의 효과</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">77줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 4주차 · 스케일드 내적 셀프 어텐션: 손계산 예, 인과 마스크, 순열 등변성, √d_k 의 효과</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln">from itertools import permutations</span>
+<span class="ln"> </span>
+<span class="ln">TOKENS = ["나는", "책을", "어제", "읽었다"]</span>
+<span class="ln">X = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0]]       # 토큰 벡터 (T = 4, d = 3)</span>
+<span class="ln">WQ = [[1, 0, 1, 0], [2, 2, 0, 0], [0, 0, 0, 2]]        # d × d_k (d_k = 4 라서 √d_k = 2)</span>
+<span class="ln">WK = [[-1, 0, 1, 0], [2, 1, 0, 0], [1, 0, 0, 1]]</span>
+<span class="ln">WV = [[4, 0], [0, 8], [2, 2]]                          # d × d_v</span>
+<span class="ln">DIMS, TRIALS, KEYS, SEED = [4, 16, 64], 150, 8, 5      # √d_k 실험: 키 8개, 성분은 평균 0, 분산 1</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matmul(A, B):</span>
+<span class="ln">    return [[sum(a * b for a, b in zip(row, col)) for col in zip(*B)] for row in A]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def softmax(s):</span>
+<span class="ln">    m = max(s)</span>
+<span class="ln">    e = [math.exp(v - m) for v in s]</span>
+<span class="ln">    return [v / sum(e) for v in e]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def attention(X, causal, scale=True):                  # 돌려주는 값: 점수, 가중치, 출력 (모두 T행)</span>
+<span class="ln">    Q, K, V = matmul(X, WQ), matmul(X, WK), matmul(X, WV)</span>
+<span class="ln">    root = math.sqrt(len(WK[0])) if scale else 1.0</span>
+<span class="ln">    S = [[s / root for s in row] for row in matmul(Q, list(zip(*K)))]</span>
+<span class="ln">    if causal:                                         # i 행에서 j &gt; i 인 칸은 소프트맥스 전에 −∞</span>
+<span class="ln">        S = [[s if j &lt;= i else -math.inf for j, s in enumerate(row)] for i, row in enumerate(S)]</span>
+<span class="ln">    A = [softmax(row) for row in S]</span>
+<span class="ln">    return S, A, matmul(A, V)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def far(A, B):                                         # 두 행렬의 성분 차이의 최댓값</span>
+<span class="ln">    return max(abs(a - b) for r, s in zip(A, B) for a, b in zip(r, s))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">for name, M in (("q", WQ), ("k", WK), ("v", WV)):</span>
+<span class="ln">    print(f"{name}: " + "  ".join(f"{t} {row}" for t, row in zip(TOKENS, matmul(X, M))))</span>
+<span class="ln">for causal in (False, True):</span>
+<span class="ln">    S, A, Y = attention(X, causal)</span>
+<span class="ln">    print("인과 마스크 " + ("있음" if causal else "없음") + ": 점수 | 가중치 | 출력")</span>
+<span class="ln">    for t, s, a, y in zip(TOKENS, S, A, Y):</span>
+<span class="ln">        print(f"  {t}\t" + " ".join(f"{v:4.1f}" for v in s) + " | " + " ".join(f"{v:.3f}" for v in a)</span>
+<span class="ln">              + " | " + " ".join(f"{v:.3f}" for v in y))</span>
+<span class="ln"> </span>
+<span class="ln">prefix = [attention(X[:i + 1], False)[2][i] for i in range(4)]     # 검산: 앞부분만 잘라 마스크 없이 계산</span>
+<span class="ln">print(f"앞부분만 넣고 계산한 출력과 마스크 출력의 차이: {far(prefix, Y):.1e}")</span>
+<span class="ln"> </span>
+<span class="ln">free, masked, last = 0.0, 0.0, 0.0</span>
+<span class="ln">for p in permutations(range(4)):                       # 24가지 순서에서 "섞고 계산" 과 "계산하고 섞기" 를 비교</span>
+<span class="ln">    PX = [X[i] for i in p]</span>
+<span class="ln">    free = max(free, far(attention(PX, False)[2], [attention(X, False)[2][i] for i in p]))</span>
+<span class="ln">    masked = max(masked, far(attention(PX, True)[2], [Y[i] for i in p]))</span>
+<span class="ln">    if p[3] == 3:</span>
+<span class="ln">        last = max(last, far(attention(PX, True)[2][3:], Y[3:]))</span>
+<span class="ln">print(f"순열 등변성의 오차: 마스크 없음 {free:.1e}, 있음 {masked:.3f}, 있음(앞 셋만 섞은 마지막 토큰) {last:.1e}")</span>
+<span class="ln"> </span>
+<span class="ln">rng, table = random.Random(SEED), {}</span>
+<span class="ln">print("d_k   q·k 의 분산   최대 가중치(그대로/나눔)   1 − Σp² (그대로/나눔)")</span>
+<span class="ln">for d in DIMS:</span>
+<span class="ln">    dots, stats = [], [0.0] * 4</span>
+<span class="ln">    for _ in range(TRIALS):</span>
+<span class="ln">        q = [rng.gauss(0, 1) for _ in range(d)]</span>
+<span class="ln">        s = [sum(a * rng.gauss(0, 1) for a in q) for _ in range(KEYS)]</span>
+<span class="ln">        dots += s</span>
+<span class="ln">        raw, scaled = softmax(s), softmax([v / math.sqrt(d) for v in s])</span>
+<span class="ln">        for k, v in enumerate((max(raw), max(scaled), 1 - sum(p * p for p in raw), 1 - sum(p * p for p in scaled))):</span>
+<span class="ln">            stats[k] += v / TRIALS</span>
+<span class="ln">    mean = sum(dots) / len(dots)</span>
+<span class="ln">    table[d] = (sum((v - mean) ** 2 for v in dots) / len(dots), *stats)</span>
+<span class="ln">    print(f"{d:3d} {table[d][0]:12.1f} {stats[0]:12.3f} / {stats[1]:.3f} {stats[2]:18.3f} / {stats[3]:.3f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert far(prefix, Y) &lt; 1e-12 and free &lt; 1e-12 and last &lt; 1e-12 and masked &gt; 0.1</span>
+<span class="ln">assert all(abs(sum(row) - 1) &lt; 1e-12 for row in A) and all(A[i][j] == 0 for i in range(4) for j in range(i + 1, 4))</span>
+<span class="ln">assert all(0.7 * d &lt; table[d][0] &lt; 1.3 * d for d in DIMS)          # 분산은 d_k 근처 (표본 1200개, 시드 고정)</span>
+<span class="ln">print("PASS 마스크는 앞부분만 본 계산과 같고, 마스크 없는 어텐션은 순서를 모르며, q·k 의 분산은 d_k 를 따른다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">q: 나는 [1, 0, 1, 0]  책을 [2, 2, 0, 0]  어제 [0, 0, 0, 2]  읽었다 [3, 2, 1, 0]
+k: 나는 [-1, 0, 1, 0]  책을 [2, 1, 0, 0]  어제 [1, 0, 0, 1]  읽었다 [1, 1, 1, 0]
+v: 나는 [4, 0]  책을 [0, 8]  어제 [2, 2]  읽었다 [4, 8]
+인과 마스크 없음: 점수 | 가중치 | 출력
+  나는	 0.0  1.0  0.5  1.0 | 0.124 0.336 0.204 0.336 | 2.247 5.787
+  책을	-1.0  3.0  1.0  2.0 | 0.012 0.657 0.089 0.242 | 1.193 7.370
+  어제	 0.0  0.0  1.0  0.0 | 0.175 0.175 0.475 0.175 | 2.350 3.749
+  읽었다	-1.0  4.0  1.5  3.0 | 0.005 0.686 0.056 0.253 | 1.141 7.625
+인과 마스크 있음: 점수 | 가중치 | 출력
+  나는	 0.0 -inf -inf -inf | 1.000 0.000 0.000 0.000 | 4.000 0.000
+  책을	-1.0  3.0 -inf -inf | 0.018 0.982 0.000 0.000 | 0.072 7.856
+  어제	 0.0  0.0  1.0 -inf | 0.212 0.212 0.576 0.000 | 2.000 2.848
+  읽었다	-1.0  4.0  1.5  3.0 | 0.005 0.686 0.056 0.253 | 1.141 7.625
+앞부분만 넣고 계산한 출력과 마스크 출력의 차이: 0.0e+00
+순열 등변성의 오차: 마스크 없음 0.0e+00, 있음 6.757, 있음(앞 셋만 섞은 마지막 토큰) 0.0e+00
+d_k   q·k 의 분산   최대 가중치(그대로/나눔)   1 − Σp² (그대로/나눔)
+  4          3.7        0.522 / 0.338              0.608 / 0.779
+ 16         15.2        0.758 / 0.357              0.334 / 0.769
+ 64         63.9        0.883 / 0.369              0.167 / 0.763
+PASS 마스크는 앞부분만 본 계산과 같고, 마스크 없는 어텐션은 순서를 모르며, q·k 의 분산은 d_k 를 따른다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>lab.py</code> 의 <code>X</code>, <code>WQ</code>, <code>WK</code>, <code>WV</code> 로 토큰 네 개의 질의, 키, 값을 손으로 구한다. 이어서 읽었다의 점수 네 개와 가중치, 출력을 계산한다(exp 는 계산기를 쓴다). 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 "인과 마스크 없음" 표의 마지막 줄과 맞춘다. 그다음 두 표를 견주어 마지막 토큰의 줄만 같은 이유를 적고, "앞부분만 넣고 계산한 출력"과 "순열 등변성" 줄이 이론의 어느 주장을 확인하는지 표시한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>attention</code> 의 기본값을 <code>scale=False</code> 로 바꿔 읽었다와 어제의 가중치를 전후로 비교한다. 점수의 차이가 몇 배가 되는지, 토큰 둘의 가중치의 비는 어떻게 변하는지 식으로 쓴다.</li>
+<li>마스크를 잘못 거는 실험을 한다. −∞ 로 바꾸는 줄을 지우고, <code>A</code> 를 구한 뒤 <code>causal</code> 이면 j &gt; i 인 칸을 0으로 바꾸게 고친다. 가중치의 행 합, "앞부분만 넣고 계산한 출력과의 차이"를 기록한다. 그 뒤 각 행을 행 합으로 나누면 어떻게 되는지도 확인하고 이유를 설명한다.</li>
+<li><code>√d_k</code> 의 한계를 본다. <code>s = [...]</code> 바로 다음 줄에 <code>s[0] = sum(a * a for a in q)</code> 를 넣어 첫 키를 질의와 똑같게 만들고, <code>√d_k</code> 로 나눈 최대 가중치를 <code>d_k</code> 별로 기록한다. 분산에 대한 마지막 <code>assert</code> 가 실패하는 것은 예상한 결과다. 줄을 지워 되돌린 뒤, 이번에는 <code>math.sqrt(d)</code> 를 <code>d</code> 로 바꾸고 <code>DIMS</code> 에 256 을 넣어 같은 값을 기록한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 나누지 않으면 점수가 모두 두 배다. 읽었다의 가중치는 0.005, 0.686, 0.056, 0.253 에서 0.000, 0.876, 0.006, 0.118 로, 마스크 없는 어제의 가중치는 0.175, 0.175, 0.475, 0.175 에서 0.096, 0.096, 0.711, 0.096 으로 몰린다. 두 토큰의 가중치의 비는 <code>exp(점수의 차이)</code> 이므로 점수가 두 배이면 비는 제곱이 된다. 읽었다에서 책을과 읽었다의 비는 e(약 2.72)에서 e²(약 7.39)이 된다.</p>
+<p>과제 2. 가중치가 나는 0.124, 책을 0.012 + 0.657 처럼 남아 행 합이 1보다 작다. 앞부분만 넣고 계산한 출력과의 차이는 0 에서 3.5 로 커지고 <code>assert</code> 가 실패한다. 남은 가중치의 분모에 미래 토큰의 점수가 들어 있기 때문이다. 각 행을 행 합으로 나누면 <code>p_j / Σ_(m ≤ i) p_m</code> 에서 원래의 분모가 약분되어 −∞ 를 쓴 결과와 같아진다. 차이는 <code>4.4e-16</code>, 곧 반올림 오차다. 답은 같지만 미래에 큰 점수가 있으면 남은 가중치가 모두 아주 작아져 수치가 불안해지므로 −∞ 를 쓰는 편이 낫다.</p>
+<p>과제 3. 결과는 다음과 같다. 원래 값은 모두 <code>√d_k</code> 로 나눈 것이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>d_k</th>
+<th>원래</th>
+<th>첫 키 = 질의</th>
+<th>d_k 로 나눔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>0.338</td>
+<td>0.408</td>
+<td>0.224</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.357</td>
+<td>0.779</td>
+<td>0.174</td>
+</tr>
+<tr>
+<td>64</td>
+<td>0.369</td>
+<td>0.992</td>
+<td>0.149</td>
+</tr>
+<tr>
+<td>256</td>
+<td>–</td>
+<td>–</td>
+<td>0.137</td>
+</tr>
+</tbody>
+</table></div>
+<p>키가 질의와 같으면 <code>√d_k</code> 로 나눈 점수가 <code>√d_k</code> 정도로 자라므로 차원이 클수록 그 키에 집중한다. <code>d_k</code> 로 나누면 독립인 키들의 점수가 0에 모여 최대 가중치가 균등한 값 1/8 = 0.125 로 내려간다. <code>√d_k</code> 는 독립인 키 사이에서는 차원에 상관없이 비슷한 분포를, 정말 맞는 키에는 큰 점수를 주는 중간이다.</p>
+<p>정리하면, 어텐션은 내용으로 비율을 정하는 가중 평균이다. 인과 마스크는 미래를 분모에서까지 없애고, <code>√d_k</code> 는 학습의 출발점에서 기울기를 살려 두며, 순서는 따로 넣어 주어야 한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>손으로 계산한 질의·키·값과 읽었다의 출력, 과제 세 개의 결과표와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session2_lab.html" title="임베딩과 신경망 언어 모형">← 3주차</a><a href="../week05/session2_lab.html" title="멀티헤드 어텐션과 위치 정보">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

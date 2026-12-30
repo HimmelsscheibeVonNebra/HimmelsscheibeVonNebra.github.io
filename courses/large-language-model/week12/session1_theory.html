@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 · 선호 학습: 보상 모형, RLHF, DPO · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="미세조정: 지시 학습과 LoRA">← 11주차</a><a href="../week13/session1_theory.html" title="프롬프트, 문맥 내 학습, 추론">13주차 →</a></nav>
+    </div>
+    <h1>선호 학습: 보상 모형, RLHF, DPO</h1>
+    <div class="lead"><p><strong>범위</strong> — 쌍별 비교와 브래들리-테리 모형, 보상 모형의 손실, KL 벌점이 있는 목적함수와 그 최적해, DPO 의 유도. 정책 경사와 PPO 의 자세한 내용은 강화학습 12~14주차에서 다룬다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>쌍별 비교의 로그가능도를 쓰고 보상이 상수만큼은 정해지지 않음을 보인다.</li>
+        <li>KL 벌점이 있는 목적함수의 최적 정책을 닫힌 식으로 구한다.</li>
+        <li>그 식에서 DPO 의 손실을 유도하고 부호를 확인한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="비교 — 응답 i 가 j 를 이김 → 보상 — P(i 승) = σ(r_i - r_j) → 정책 — π* ∝ π_ref·exp(r/β)" loading="lazy">
+      <figcaption>사람의 쌍별 비교에서 보상을 추정하고, 기준 정책에서 너무 멀어지지 않으면서 보상을 높이는 정책을 구합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 선호 학습: 보상 모형, RLHF, DPO" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-비교에서-보상으로">이론 1교시 · 비교에서 보상으로</h2>
+<p>미세조정에는 모범 답안이 필요하다. 하지만 좋은 답을 쓰기는 어려워도 두 답 가운데 나은 쪽을 고르기는 쉬운 경우가 많다. 점수를 직접 매기게 하면 사람마다 기준이 달라 흔들리므로, 같은 프롬프트에 대한 두 응답을 비교하게 한다.</p>
+<p>비교를 확률로 옮기는 식이 브래들리-테리 모형이다. 응답마다 숫자 <code>r</code> 이 있고 이길 확률은 그 차이에만 달려 있다고 본다. <code>σ</code> 는 시그모이드다.</p>
+<pre><code>P(i 가 j 를 이김) = σ(r_i − r_j) = exp(r_i) / (exp(r_i) + exp(r_j))
+L(r) = − Σ ln σ(r_이긴 쪽 − r_진 쪽)
+</code></pre>
+<p>이것은 특징이 보상의 차이인 로지스틱 회귀다. 응답마다 숫자를 두는 대신 프롬프트 <code>x</code> 와 응답 <code>y</code> 를 읽어 <code>r(x, y)</code> 하나를 내는 신경망을 두면 보상 모형이 된다. 처음 보는 응답에도 점수를 줄 수 있다. 보상에 대한 기울기는 "실제로 이긴 수 − 모형이 기대한 승수"이고, 최적점에서는 응답마다 둘이 같다.</p>
+<p>모형은 가정이기도 하다. 이길 확률이 숫자 하나의 차이로 정해지므로 순환하는 취향(가위바위보)은 나타낼 수 없고, 비교한 사람들의 의견 차이는 하나의 <code>r</code> 로 뭉개진다. 사람이 길거나 자신 있는 답을 좋아하면 보상도 그것을 배운다. 보상은 진실이 아니라 비교의 요약이다.</p>
+<h2 id="이론-2교시-kl-벌점-rlhf-dpo">이론 2교시 · KL 벌점, RLHF, DPO</h2>
+<p>추정한 보상만 크게 하면 정책은 보상 모형이 가장 높게 치는 응답 하나로 몰린다. 보상 모형은 자료에 없던 응답에서 틀리기 쉬운데, 최대화는 바로 그런 틀린 곳을 찾아낸다. 그래서 기준 정책 <code>π_ref</code>(보통 11주차의 미세조정을 마친 모형)에서 멀어지는 만큼 벌점을 준다.</p>
+<pre><code>J(π) = E_(y~π)[ r(y) ] − β·KL(π‖π_ref)
+</code></pre>
+<p>RLHF 는 이 목적함수를 강화학습으로 올린다. 정책에서 응답을 뽑고, 보상 모형으로 점수를 매기고, 정책 경사로 점수가 높은 응답의 확률을 올린다. 응답 하나를 행동 하나로 보면 벌점까지 합친 보상은 <code>r(y) − β·ln(π(y)/π_ref(y))</code> 다. 응답의 수가 어휘의 길이 제곱만큼이라 모두 더할 수 없으므로 표본이 필요하고, 표본의 흔들림을 줄이려고 기준선이나 PPO 를 쓴다.</p>
+<p>응답을 모두 셀 수 있는 작은 문제에서는 최적 정책이 닫힌 식으로 나온다.</p>
+<pre><code>π*(y) = π_ref(y)·exp(r(y)/β) / Z,      Z = Σ_y π_ref(y)·exp(r(y)/β)
+</code></pre>
+<p>기준 확률에 보상의 지수를 곱한 것이다. <code>β</code> 가 크면 <code>π_ref</code> 에, 0 에 가까우면 보상이 가장 큰 응답에 붙는다. DPO 는 이 식을 거꾸로 풀어 보상을 정책으로 나타내고, 보상 모형과 강화학습 없이 비교 자료에서 정책을 곧바로 배운다. 이긴 응답을 <code>w</code>, 진 응답을 <code>l</code> 이라 하면</p>
+<pre><code>u = β·ln(π(w)/π_ref(w)) − β·ln(π(l)/π_ref(l)),      L_DPO = − E[ ln σ(u) ]
+</code></pre>
+<p>이긴 쪽의 항이 앞에 오고 전체에 음의 부호가 붙는다. 손실을 줄이면 <code>u</code> 가 커지고, 이긴 응답의 확률 비가 진 응답의 확률 비보다 커진다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>보상이 1.5 와 0.5 이면 앞이 이길 확률은 <code>σ(1) = 0.731</code> 이다. 거꾸로 두 응답을 100번 비교해 75 대 25 이면 추정한 보상의 차이는 <code>ln(75/25) = ln 3 = 1.099</code> 다.</li>
+<li><code>π_ref = (0.5, 0.5)</code>, <code>r = (ln 3, 0)</code>, <code>β = 1</code> 이면 <code>Z = 0.5·3 + 0.5 = 2</code>, <code>π* = (0.75, 0.25)</code> 다. <code>E[r] = 0.824</code>, <code>KL = 0.131</code> 이므로 <code>J = 0.693 = ln 2 = β·ln Z</code> 다. <code>π_ref</code> 에서는 0.549 다. <code>β = 2</code> 이면 <code>π*</code> 의 첫 확률은 0.634 로 덜 움직인다.</li>
+<li>DPO 는 <code>π = π_ref</code> 에서 출발하므로 <code>u = 0</code>, 손실은 <code>ln 2 = 0.6931</code> 이다. 예제 2 의 <code>π*</code> 에서는 <code>u = ln 1.5 − ln 0.5 = ln 3</code> 으로 보상의 차이와 같다.</li>
+<li>실습의 네 응답에서 추정한 보상은 <code>1.473, 0.438, 0.017, −1.928</code>(참값 <code>1.5, 0.5, 0, −2</code>)이다. <code>π_ref = (0.1, 0.4, 0.1, 0.4)</code>, <code>β = 1</code> 의 <code>π*</code> 는 <code>(0.3588, 0.5097, 0.0836, 0.0479)</code> 이고 DPO 의 해가 이와 일치한다.</li>
+</ol>
+<h2 id="깊이-보기-최적-정책과-dpo-의-유도-보상이-정해지는-범위">깊이 보기 · 최적 정책과 DPO 의 유도, 보상이 정해지는 범위</h2>
+<p>최적 정책은 미분 없이 증명할 수 있다. <code>π*</code> 의 정의에서 <code>r(y) = β·ln(π*(y)/π_ref(y)) + β·ln Z</code> 다. 이것을 <code>J</code> 에 넣는다.</p>
+<pre><code>J(π) = Σ π·[ β·ln(π*/π_ref) + β·ln Z ] − β·Σ π·ln(π/π_ref)
+     = β·ln Z − β·Σ π·ln(π/π*)
+     = β·ln Z − β·KL(π‖π*)
+</code></pre>
+<p>KL 은 0 이상이고 <code>π = π*</code> 일 때만 0 이다. 따라서 최적해는 <code>π*</code> 하나뿐이고 최댓값은 <code>β·ln Z</code> 다. <code>π_ref(y) = 0</code> 인 응답은 보상이 아무리 커도 <code>π*(y) = 0</code> 이다. KL 벌점은 기준 정책이 전혀 내지 않는 응답을 새로 만들지 못한다.</p>
+<p>DPO 는 첫 줄의 관계를 그대로 쓴다. 어떤 정책 <code>π</code> 든 <code>r_π(y) = β·ln(π(y)/π_ref(y)) + β·ln Z</code> 라는 보상의 최적 정책으로 볼 수 있다. 문제는 모든 응답을 더해야 하는 <code>Z</code> 다. 그런데 브래들리-테리 모형에는 보상의 차이만 들어가고 <code>Z</code> 는 프롬프트에만 달려 있어 같은 프롬프트의 두 응답에서 상쇄된다. <code>r_π(w) − r_π(l)</code> 이 바로 위의 <code>u</code> 이고, 이를 비교의 로그가능도에 넣은 것이 DPO 손실이다. 모든 쌍을 비교하고 비교가 정말 <code>σ(r_i − r_j)</code> 를 따르면, 손실의 최소는 모든 쌍에서 <code>u = r_i − r_j</code> 일 때다. 그러면 <code>β·ln(π/π_ref)</code> 와 <code>r</code> 의 차이가 상수이고, 확률의 합이 1 이므로 <code>π = π*</code> 다. 실습은 이것을 <code>10⁻¹⁵</code> 보다 작은 차이로 확인한다.</p>
+<p>상쇄는 동시에 한계다. 모든 <code>r_i</code> 에 <code>c</code> 를 더해도 <code>σ(r_i − r_j)</code> 는 그대로이므로 비교만으로는 보상의 절대값을 알 수 없다. 자유도가 상수 하나뿐인지는 비교의 연결에 달려 있다. 응답을 점, 비교한 쌍을 선으로 그린 그래프가 이어져 있으면, 모든 선에서 차이가 정해지고 길을 따라 더하면 모든 차이가 정해진다. 그래프가 두 덩어리로 나뉘면 덩어리마다 다른 상수를 더할 수 있어 덩어리 사이의 우열은 알 수 없다. <code>π*</code> 는 <code>c</code> 를 더해도 <code>exp(c/β)</code> 가 분자와 <code>Z</code> 에서 약분되어 변하지 않는다. 그래서 상수를 모르는 것은 정책을 구하는 데 문제가 되지 않는다.</p>
+<p>연결되어 있어도 추정이 깨지는 경우가 있다. 한 응답이 모든 비교에서 이기면 그 보상을 키울수록 로그가능도가 계속 올라 최댓값이 없다. 실습의 첫 응답이 전승한 것으로 고치면 추정값이 300번 반복에서 5.6, 3000번에서 7.3 으로 계속 커진다. DPO 에서도 한쪽이 늘 이긴 쌍은 <code>u</code> 를 끝없이 키우려 하고 진 응답의 확률을 0 으로 민다. 비교가 적은 실제 자료에서는 흔한 일이라 일찍 멈추기나 정칙화가 필요하다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 보상이 5 이면 좋은 응답이고 −1 이면 나쁜 응답이다 → 실제로는 절대값에 뜻이 없다. 실습에서 모든 보상에 5 를 더해도 손실은 0.423997 로 같다. 같은 프롬프트의 응답 사이의 차이만 뜻이 있다.</li>
+<li><strong>오해</strong> DPO 는 이긴 응답의 확률을 반드시 올린다 → 실제로는 비의 차이만 본다. <code>π_ref</code> 가 이긴 쪽 0.3, 진 쪽 0.1, 나머지 0.6 일 때 <code>0.25, 0.05, 0.7</code> 로 바꾸면 둘 다 줄었는데도 <code>β = 1</code> 의 <code>u</code> 는 0.511 이고 손실은 0.693 에서 0.470 으로 줄어든다.</li>
+<li><strong>오해</strong> KL 벌점은 성능을 깎으므로 <code>β</code> 는 작을수록 좋다 → 실제로는 보상 추정이 틀렸을 때 피해를 막는다. <code>π_ref = (0.45, 0.45, 0.1)</code>, 참 보상 <code>(1, 0, −2)</code>, 추정 보상 <code>(1, 0, 2)</code> 이면 참 보상의 평균이 <code>β = 0.2</code> 에서 −1.911, <code>β = 5</code> 에서 0.219 다. 추정 보상으로는 1.970 대 0.738 로 거꾸로 보인다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>두 응답을 20번 비교해 16 대 4 였다. 보상의 차이를 추정하라. 진 쪽의 보상을 0 으로 정하면 이긴 쪽은 얼마인가?</li>
+<li><code>π_ref = (0.2, 0.8)</code>, <code>r = (2, 0)</code>, <code>β = 1</code> 의 최적 정책을 구하라.</li>
+<li>응답 A, B, C 를 A 와 B, B 와 C, C 와 A 로 같은 횟수만큼 비교했더니 모두 앞의 것이 70% 이겼다. 브래들리-테리 모형의 추정값과 비교 하나당 손실을 구하라.</li>
+<li>비교한 쌍의 그래프가 이어져 있으면, 모든 비교한 쌍에 같은 승률을 주는 두 보상 <code>r</code> 과 <code>r'</code> 은 상수만큼만 다름을 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>σ(d) = 0.8</code> 이므로 <code>d = ln(16/4) = ln 4 = 1.386</code>. 이긴 쪽은 1.386 이다. 2. 가중치는 <code>0.2·e² = 1.478</code> 과 0.8, <code>π* = (0.649, 0.351)</code>. 3. 세 응답 모두 이긴 비율이 절반(70%와 30%)이라 보상이 모두 같을 때 기대 승수와 실제 승수가 맞는다. 추정한 승률은 0.5, 손실은 <code>ln 2 = 0.693</code> 이다. 승률을 0.7 로 맞힐 수 있는 모형이라면 0.611 이므로, 차이는 숫자 하나로 순환을 나타내지 못한 대가다. 4. <code>σ</code> 는 증가 함수라 일대일이므로 비교한 모든 쌍에서 <code>r_i − r_j = r'_i − r'_j</code>, 곧 <code>r_i − r'_i = r_j − r'_j</code> 다. 그래프가 이어져 있으므로 어느 두 응답도 선을 따라 갈 수 있고, 선마다 <code>r − r'</code> 의 값이 같으니 모든 응답에서 같은 상수다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-비교에서-보상으로">이론 1교시 · 비교에서 보상으로</a></li><li><a href="#이론-2교시-kl-벌점-rlhf-dpo">이론 2교시 · KL 벌점, RLHF, DPO</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-최적-정책과-dpo-의-유도-보상이-정해지는-범위">깊이 보기 · 최적 정책과 DPO 의 유도, 보상이 정해지는 범위</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session1_theory.html" title="미세조정: 지시 학습과 LoRA">← 11주차</a><a href="../week13/session1_theory.html" title="프롬프트, 문맥 내 학습, 추론">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

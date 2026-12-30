@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>7주차 · SARSA와 Q-학습 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">07</span><span>SARSA와 Q-학습</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html" aria-current="page"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">7주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="시간차 학습 TD(0)">← 6주차</a><a href="../week08/session1_theory.html" title="n-단계 방법과 자격 흔적">8주차 →</a></nav>
+    </div>
+    <h1>SARSA와 Q-학습</h1>
+    <div class="lead"><p><strong>범위</strong> — 정책 안 제어 SARSA, 정책 밖 제어 Q-학습, 기대 SARSA, 최대화 편향과 이중 Q-학습. 6주차의 TD(0) 을 행동가치에 적용한다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>같은 전이에 대해 SARSA, Q-학습, 기대 SARSA 의 갱신 목표를 계산한다.</li>
+        <li>절벽 걷기에서 두 방법의 경로와 학습 중 보상이 다른 까닭을 설명한다.</li>
+        <li>max 연산이 값을 크게 추정하는 까닭을 유도하고 이중 Q-학습이 무엇을 고치는지 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="한 걸음 — s, a, r, s&#x27; → SARSA 목표 — r + γQ(s&#x27;, a&#x27;) → Q-학습 목표 — r + γ max Q(s&#x27;, ·)" loading="lazy">
+      <figcaption>다음 행동을 실제로 고른 것으로 보느냐 가장 좋은 것으로 보느냐에 따라 배우는 정책이 달라집니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: SARSA와 Q-학습" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-세-가지-갱신-목표">이론 1교시 · 세 가지 갱신 목표</h2>
+<p>모형 없이 행동을 고르려면 <code>Q(s, a)</code> 를 배워야 한다. 상태 <code>s</code> 에서 <code>a</code> 를 하고 보상 <code>r</code> 과 다음 상태 <code>s'</code> 을 얻었을 때 갱신은 모두 <code>Q(s, a) ← Q(s, a) + α·(목표 − Q(s, a))</code> 꼴이고 목표만 다르다.</p>
+<pre><code>SARSA:       r + γ·Q(s', a')                      a' 은 지금 정책이 실제로 고른 행동
+Q-학습:      r + γ·max_a' Q(s', a')
+기대 SARSA:  r + γ·Σ_a' π(a'|s')·Q(s', a')
+</code></pre>
+<p>SARSA 는 한 번의 갱신에 <code>s, a, r, s', a'</code> 다섯 가지를 쓰는 데서 온 이름이다. 목표가 벨만 기대 방정식의 표본이므로 지금 따르는 정책의 가치를 배운다. 그 정책이 <code>Q</code> 에 대한 ε-탐욕이라 평가와 개선이 번갈아 일어난다. 이것이 정책 안 학습이다.</p>
+<p>Q-학습의 목표는 벨만 최적 방정식의 표본이다. 어떤 정책으로 움직이든 탐욕 정책의 가치를 배우므로 정책 밖 학습이다. 5주차와 달리 중요도 비가 없다. 한 걸음만 쓰고, <code>s</code> 와 <code>a</code> 가 이미 정해져 있으며, 다음 행동은 표본이 아니라 max 로 정하기 때문이다.</p>
+<p>기대 SARSA 는 <code>a'</code> 의 우연을 평균으로 없앤다. 기댓값은 SARSA 의 목표와 같고 분산이 작다. 기댓값을 낼 정책을 탐욕 정책으로 두면 Q-학습이 된다. 계산은 행동 수만큼 더 든다.</p>
+<p>표 기반이고 모든 (상태, 행동)을 끝없이 방문하며 α 가 6주차의 두 조건을 만족하면 Q-학습은 <code>Q*</code> 로 수렴한다. SARSA 가 <code>Q*</code> 에 이르려면 정책도 점차 탐욕 정책으로 가야 한다(모든 행동을 끝없이 해 보면서 ε 를 0 으로 줄인다). ε 를 고정하면 SARSA 는 ε-탐욕으로 움직이는 정책들 가운데 가장 좋은 것의 가치를 향한다.</p>
+<h2 id="이론-2교시-절벽-걷기">이론 2교시 · 절벽 걷기</h2>
+<p>4행 8열 격자의 왼쪽 아래 <code>S</code> 에서 오른쪽 아래 <code>G</code> 로 간다. 걸음마다 보상 −1, 둘 사이의 맨 아랫줄은 절벽이라 들어가면 −100 을 받고 <code>S</code> 로 돌아간다. 에피소드는 <code>G</code> 에서만 끝난다. 최단 경로는 절벽 바로 위를 지나는 9걸음이고 <code>V*(S) = −9</code> 다.</p>
+<p>ε-탐욕(ε = 0.1)으로 움직이면 절벽 옆의 한 걸음마다 <code>0.1/4 = 2.5 %</code> 의 확률로 떨어진다. Q-학습은 목표가 max 라서 앞으로는 실수하지 않는다고 보고 값을 매긴다. 그래서 절벽 옆길을 배우고, 배우는 동안에는 자주 떨어진다. SARSA 의 목표에는 실수로 떨어진 <code>a'</code> 도 섞이므로 절벽 옆 상태의 값이 낮아지고, 위로 돌아가는 길을 배운다.</p>
+<p>이 문제는 작아서 정확히 계산할 수 있다. ε = 0.1 로 움직이는 정책의 가치 <code>V(S)</code> 는, 절벽 옆길을 탐욕 행동으로 삼으면 −29.7 이고 ε-탐욕 정책 중 가장 좋은 것은 −15.8 이다. 뒤의 것은 두 칸 올라가 11걸음에 가는 길이다. 탐험을 끄면 순서가 바뀌어 옆길이 −9, 두 칸 올라간 길이 −11 이다. 어느 방법이 옳다기보다 "실수하면서 움직일 때의 최선"과 "실수하지 않을 때의 최선"이라는 다른 질문에 답한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>Q(s, a) = 2</code>, <code>r = −1</code>, γ = 0.9, α = 0.5, 다음 상태의 값이 <code>(4, 1, 1, 0)</code> 이고 ε-탐욕(ε = 0.1)이 둘째 행동을 골랐다. SARSA 의 목표는 <code>−1 + 0.9·1 = −0.1</code> 이라 새 값이 0.95, Q-학습은 <code>−1 + 0.9·4 = 2.6</code> 이라 2.3 이다. 기대 SARSA 는 <code>0.9·4 + 0.1·(6/4) = 3.75</code> 를 써서 목표 2.375, 새 값 2.1875 다.</li>
+<li>실습(시드 1)의 탐욕 경로는 Q-학습이 9걸음, SARSA 가 13걸음, 기대 SARSA 가 11걸음이다. 마지막 100회의 평균 보상은 차례로 −33.99, −20.95, −15.26 이다.</li>
+<li>참값이 모두 0 인 행동 셋이 있고 보상은 +1 과 −1 이 반반이다. 행동마다 두 번씩 해 본 평균은 1, 0, −1 을 확률 1/4, 1/2, 1/4 로 갖는다. 셋의 최댓값이 1 일 확률은 <code>1 − (3/4)³ = 37/64</code>, −1 일 확률은 <code>1/64</code> 이므로 기댓값은 <code>36/64 = 0.5625</code> 다. 참 최댓값은 0 이다.</li>
+<li>같은 표본을 한 번씩 두 표로 나눠, 첫 표로 행동을 고르고 둘째 표로 값을 재면 기댓값이 0 이다. 실습은 64가지 경우를 모두 더해 확인한다.</li>
+</ol>
+<h2 id="깊이-보기-max-는-왜-위로-치우치고-이중-q-학습은-무엇을-고치는가">깊이 보기 · max 는 왜 위로 치우치고 이중 Q-학습은 무엇을 고치는가</h2>
+<p>행동 <code>k</code> 의 추정값 <code>X_k</code> 가 편향 없이 <code>E[X_k] = μ_k</code> 라 하자. 가장 좋은 행동을 <code>m</code> 이라 하면 어떤 표본에서든 <code>max_k X_k ≥ X_m</code> 이므로 기댓값을 취해 다음을 얻는다.</p>
+<pre><code>E[max_k X_k] ≥ E[X_m] = μ_m = max_k μ_k
+</code></pre>
+<p>하나하나는 편향이 없는데 최댓값은 위로 치우친다. 등호는 <code>X_m</code> 이 거의 언제나 최댓값일 때만 성립한다. 원인은 같은 표본으로 고르기도 하고 재기도 하는 데 있다. 운 좋게 크게 나온 것이 뽑히고, 그 운이 값에 그대로 남는다. 후보가 많고 값이 비슷하고 잡음이 클수록 심하다. 실습의 설정에서 행동이 2개면 0.375, 3개면 0.5625, 5개면 0.7617 이다. Q-학습은 이 최댓값을 목표로 쓰므로 부풀려진 값이 앞 상태로 전해진다.</p>
+<p>이중 추정은 표본을 둘로 나눠 독립인 추정 <code>X</code> 와 <code>Y</code> 를 만들고, <code>X</code> 로 고른 행동 <code>K = argmax_k X_k</code> 를 <code>Y</code> 로 잰다. <code>K</code> 와 <code>Y</code> 가 독립이므로 다음이 성립한다.</p>
+<pre><code>E[Y_K] = Σ_k P(K = k)·E[Y_k] = Σ_k P(K = k)·μ_k ≤ max_k μ_k
+</code></pre>
+<p>위로 치우치지 않는 대신, 잘못 고를 확률이 있으면 아래로 치우친다. +1 이 나올 확률이 0.7, 0.5, 0.5 인 세 행동에서는 참 최댓값 0.4 에 대해 한 표가 0.7075, 두 표가 0.1733 이다. 첫 표가 좋은 행동을 고를 확률이 0.4333 이라 <code>0.4333·0.4 = 0.1733</code> 이 된 것이다. 이중 추정이 정확한 추정은 아니며, 참값이 모두 같을 때만 편향이 0 이라고 보장된다.</p>
+<p>이중 Q-학습은 표 <code>Q_1</code>, <code>Q_2</code> 를 두고 걸음마다 동전을 던져 하나만 고친다. 앞면이면 아래와 같고 뒷면이면 두 표를 바꾼다. 행동은 두 표의 합으로 고른다.</p>
+<pre><code>b = argmax_a Q_1(s', a)
+Q_1(s, a) ← Q_1(s, a) + α·(r + γ·Q_2(s', b) − Q_1(s, a))
+</code></pre>
+<p>기억 공간은 두 배지만 한 걸음에 고치는 양은 같다. 다만 두 표가 서로의 값을 목표로 쓰므로 시간이 지나면 완전히 독립은 아니고, 위의 증명은 한 번의 추정에 대한 것이다. 치우침 자체가 늘 해로운 것도 아니다. 모든 행동이 똑같이 부풀면 순서가 그대로여서 정책은 바뀌지 않는다. 문제는 덜 해 본 행동일수록 잡음이 커 더 부푼다는 데 있다. 이 생각은 11주차의 이중 DQN 과 15주차의 오프라인 학습에서 다시 나온다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> Q-학습이 최적 정책을 배우므로 학습하는 동안의 보상도 더 크다 → 실제로는 절벽 걷기에서 Q-학습의 탐욕 경로가 9걸음으로 가장 짧지만 마지막 100회의 평균 보상은 −33.99 로 SARSA 의 −20.95 보다 나쁘다(시드 1).</li>
+<li><strong>오해</strong> SARSA 는 최적 경로를 배우지 못한다 → 실제로는 ε 에 달렸다. ε = 0 으로 두면 세 방법이 모두 9걸음 경로에 이른다. 이 격자에서는 처음 값 0 이 실제보다 높아 안 해 본 행동을 스스로 해 보게 되기 때문이며, 다른 문제에서는 ε 를 서서히 줄여야 한다.</li>
+<li><strong>오해</strong> 이중 Q-학습은 편향이 없다 → 실제로는 방향이 바뀔 뿐이다. 확률 0.7, 0.5, 0.5 의 예에서 참값 0.4 를 0.1733 으로 작게 추정한다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>Q(s, a) = 0</code>, <code>r = 2</code>, γ = 0.5, α = 0.1, 다음 상태의 값이 <code>(2, 6)</code> 이고 첫째 행동을 골랐다. ε-탐욕(ε = 0.2)일 때 세 방법의 새 값을 구하라.</li>
+<li>행동이 둘이고 각각 +1 과 −1 이 반반이다. 한 번씩만 해 본 값의 최댓값의 기댓값을 구하고, 두 번씩 해 본 평균일 때의 0.375 와 비교하라.</li>
+<li>ε = 0 이고 다음 행동의 탐욕 선택이 갱신에 쓰는 표와 같으면 SARSA 와 Q-학습의 갱신이 같음을 보여라.</li>
+<li>SARSA 목표와 기대 SARSA 목표의 조건부 기댓값이 같고, 분산은 기대 SARSA 가 크지 않음을 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. SARSA 는 목표 <code>2 + 0.5·2 = 3</code> 이라 0.3, Q-학습은 <code>2 + 0.5·6 = 5</code> 라 0.5, 기대 SARSA 는 <code>0.8·6 + 0.2·4 = 5.6</code>, 목표 4.8 이라 0.48. 2. 둘 다 −1 일 확률이 1/4 이므로 <code>3/4 − 1/4 = 0.5</code>. 표본이 적어 잡음이 크니 편향도 더 크다. 3. <code>a' = argmax Q(s', ·)</code> 이므로 <code>Q(s', a') = max Q(s', ·)</code> 이고 두 목표가 같다. 4. <code>s, a, r, s'</code> 을 고정하면 우연은 <code>a'</code> 뿐이고 <code>E[Q(s', a')] = Σ π(a'|s')·Q(s', a')</code> 이므로 두 목표의 기댓값이 같다. 전체 분산은 "조건부 기댓값의 분산 + 조건부 분산의 기댓값"이다. 첫 항은 두 방법이 같고, 둘째 항은 기대 SARSA 에서 0, SARSA 에서 <code>γ²·Var(Q(s', a'))</code> 의 평균으로 0 이상이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-세-가지-갱신-목표">이론 1교시 · 세 가지 갱신 목표</a></li><li><a href="#이론-2교시-절벽-걷기">이론 2교시 · 절벽 걷기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-max-는-왜-위로-치우치고-이중-q-학습은-무엇을-고치는가">깊이 보기 · max 는 왜 위로 치우치고 이중 Q-학습은 무엇을 고치는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week06/session1_theory.html" title="시간차 학습 TD(0)">← 6주차</a><a href="../week08/session1_theory.html" title="n-단계 방법과 자격 흔적">8주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 추론의 효율: KV 캐시와 양자화 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="생성: 디코딩 방법">← 9주차</a><a href="../week11/session1_theory.html" title="미세조정: 지시 학습과 LoRA">11주차 →</a></nav>
+    </div>
+    <h1>추론의 효율: KV 캐시와 양자화</h1>
+    <div class="lead"><p><strong>범위</strong> — KV 캐시, 배치, 메모리 계산, 양자화, 추측 디코딩. 4~6주차의 어텐션과 블록, 9주차의 표본 추출을 쓴다. 특정 장치의 조율은 다루지 않고 연산 수와 메모리만 센다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>캐시가 있을 때와 없을 때의 곱셈 수를 식으로 세고, 캐시의 메모리를 계산한다.</li>
+        <li>대칭 양자화의 간격과 오차 한계를 구한다.</li>
+        <li>추측 디코딩이 큰 모형의 분포를 그대로 보존함을 증명하고, 호출당 토큰 수를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="새 토큰 — q, k, v 한 벌만 계산 → KV 캐시 — 앞 토큰의 K, V 를 재사용 → 출력 — 같은 결과, 적은 곱셈" loading="lazy">
+      <figcaption>앞 토큰의 키와 값은 새 토큰이 붙어도 변하지 않으므로 저장해 두고 다시 씁니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 추론의 효율: KV 캐시와 양자화" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-kv-캐시와-메모리">이론 1교시 · KV 캐시와 메모리</h2>
+<p>토큰을 하나 만들 때마다 전체 문장을 모형에 다시 넣으면 같은 계산을 되풀이한다. 인과 마스크 때문에 <code>i</code> 번째 토큰의 표현은 <code>i</code> 까지의 토큰에만 달려 있다. 뒤에 토큰이 붙어도 앞 토큰의 <code>k</code>, <code>v</code> 는 어느 층에서도 바뀌지 않는다. 그래서 층마다 <code>k</code> 와 <code>v</code> 를 저장해 두고, 새 토큰의 <code>q</code>, <code>k</code>, <code>v</code> 만 계산해 저장된 것과 어텐션을 한다. 이것이 KV 캐시다.</p>
+<p>실습의 단순한 층(헤드 하나, <code>W_Q</code>, <code>W_K</code>, <code>W_V</code>, 잔차 연결)에서 층마다 곱셈을 세면 다음과 같다.</p>
+<pre><code>토큰 하나를 t 번째로 처리:   3d² (q, k, v)  +  2·d·t (내적 t 번과 가중합)
+캐시 있음, T 토큰의 합:      3d²·T  +  d·T(T+1)
+캐시 없음, T 토큰의 합:      3d²·T(T+1)/2  +  d·T(T+1)(T+2)/3
+</code></pre>
+<p>첫 항의 비는 <code>(T+1)/2</code>, 둘째 항의 비는 <code>(T+2)/3</code> 이다. 문장이 길수록 이득이 커진다. 출력 행렬과 피드포워드를 더한 실제 블록에서도 토큰마다 한 번 하는 계산은 첫 항처럼 줄어든다.</p>
+<p>대가는 메모리다. 키와 값의 헤드 수를 <code>h_kv</code> 라 하면 캐시의 크기는 <code>2·L·T·h_kv·d_k·(수 하나의 바이트)·(배치 크기)</code> 다. 보통의 멀티헤드에서는 <code>h_kv·d_k = d</code> 다. 여러 질의 헤드가 키와 값을 나눠 쓰면 <code>h_kv</code> 가 줄어 캐시가 그 비율로 작아진다. 여러 요청을 묶어 한 번에 처리하는 배치는 가중치를 함께 쓰지만 캐시는 요청마다 따로 든다. 길이가 다른 요청을 묶으면 짧은 쪽에 빈자리가 생기므로, 끝난 요청의 자리에 새 요청을 바로 넣는 방식이 쓰인다.</p>
+<h2 id="이론-2교시-양자화와-추측-디코딩">이론 2교시 · 양자화와 추측 디코딩</h2>
+<p>양자화는 가중치를 적은 비트의 정수로 적는다. 대칭 <code>b</code> 비트 양자화는 묶음 안의 절댓값 최대로 간격을 정한다.</p>
+<pre><code>Δ = max|w| / (2^(b−1) − 1),    n = round(w/Δ),    ŵ = n·Δ,    |w − ŵ| ≤ Δ/2
+</code></pre>
+<p>간격 안에서 오차가 고르게 퍼져 있다고 보면 평균제곱오차는 <code>Δ²/12</code> 다. 비트를 하나 줄일 때마다 <code>Δ</code> 가 약 두 배, 제곱오차가 약 네 배가 된다. 간격을 최댓값이 정하므로 큰 값 하나가 나머지 모두의 정밀도를 떨어뜨린다. 그래서 행이나 작은 묶음마다 <code>Δ</code> 를 따로 둔다. 매개변수 70억 개는 2바이트로 14 GB, 4비트로 3.5 GB 이고 묶음마다의 <code>Δ</code> 가 조금 더 든다.</p>
+<p>추측 디코딩은 정밀도가 아니라 호출 횟수를 줄인다. 작은 모형(분포 <code>q</code>)이 토큰 <code>γ</code> 개를 차례로 제안하고, 큰 모형(분포 <code>p</code>)은 그 <code>γ</code> 개를 한 번의 순전파로 함께 검사한다. 앞에서부터 다음 규칙을 쓴다.</p>
+<pre><code>제안된 x 를 확률 min(1, p(x)/q(x)) 로 받아들인다.
+거절하면 잔여 분포 r(x) = max(0, p(x) − q(x)) / Σ_y max(0, p(y) − q(y)) 에서 하나 뽑고 그 라운드를 끝낸다.
+γ 개를 모두 받아들이면 다음 자리의 p 에서 하나를 더 뽑는다.
+</code></pre>
+<p>호출 한 번에 적어도 한 토큰, 많으면 <code>γ + 1</code> 토큰을 얻는다. 받아들일 확률은 <code>α = Σ_x min(p(x), q(x))</code> 다. 자리마다 <code>α</code> 가 같고 독립이라고 단순화하면 호출당 토큰 수의 기댓값은 <code>1 + α + … + α^γ = (1 − α^(γ+1))/(1 − α)</code> 다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>d = 4</code>, <code>L = 2</code>, <code>T = 10</code> 일 때 캐시가 없으면 <code>2·(48·55 + 4·10·11·12/3) = 2·(2640 + 1760) = 8800</code>, 있으면 <code>2·(480 + 440) = 1840</code> 이다. 4.78배 차이고, 저장한 수는 <code>2·2·10·4 = 160</code> 개다.</li>
+<li><code>L = 32</code>, <code>d = 4096</code>, <code>T = 4096</code>, 수 하나 2바이트, 요청 하나이면 캐시는 <code>2·32·4096·4096·2 = 2³¹</code> 바이트, 곧 2 GiB 다. 키와 값의 헤드를 질의의 1/4 로 줄이면 0.5 GiB 다.</li>
+<li>가중치 <code>(0.80, −0.31, 0.05, −0.52)</code> 를 4비트로 적는다. <code>Δ = 0.8/7 = 0.1143</code>, 정수는 <code>(7, −3, 0, −5)</code>, 되돌린 값은 <code>(0.800, −0.343, 0, −0.571)</code> 이다. 가장 큰 오차 0.051 은 <code>Δ/2 = 0.057</code> 안이다.</li>
+<li><code>p = (0.5, 0.3, 0.15, 0.05)</code>, <code>q = (0.3, 0.4, 0.1, 0.2)</code> 이면 <code>α = 0.3 + 0.3 + 0.1 + 0.05 = 0.75</code>. <code>p − q</code> 의 양수 부분은 <code>(0.2, 0, 0.05, 0)</code> 이라 잔여 분포는 <code>(0.8, 0, 0.2, 0)</code> 이다. <code>γ = 3</code> 이면 호출당 <code>(1 − 0.75⁴)/0.25 = 2.734</code> 토큰이다.</li>
+</ol>
+<h2 id="깊이-보기-추측-디코딩은-왜-근사가-아닌가">깊이 보기 · 추측 디코딩은 왜 근사가 아닌가</h2>
+<p>작은 모형이 제안하는데도 결과가 큰 모형의 분포와 정확히 같다는 것을 증명한다. 한 자리에서 토큰 <code>x</code> 가 나오는 길은 둘이다. <code>x</code> 가 제안되어 받아들여지거나, 무엇이든 거절된 뒤 잔여 분포에서 <code>x</code> 가 뽑힌다. 앞의 확률은 <code>q(x)·min(1, p(x)/q(x)) = min(p(x), q(x))</code> 다. 거절될 확률은 <code>1 − Σ_y min(p(y), q(y)) = 1 − α</code> 다.</p>
+<pre><code>Σ_y max(0, p(y) − q(y)) = Σ_y [ p(y) − min(p(y), q(y)) ] = 1 − α
+P(출력 = x) = min(p, q) + (1 − α)·max(0, p − q)/(1 − α)
+            = min(p, q) + max(0, p − q) = p(x)
+</code></pre>
+<p>둘째 줄에서 잔여 분포의 분모가 거절 확률과 정확히 상쇄된다. <code>α = 1</code> 이면 <code>p = q</code> 이고 거절이 없다. 여러 자리로 넓히는 데는 연쇄 법칙이면 된다. 앞의 토큰들이 무엇이든 다음 자리의 출력은 그 앞부분에서 큰 모형이 주는 <code>p</code> 를 따른다. 거절된 자리 뒤의 제안은 틀린 앞부분을 보고 만든 것이라 모두 버린다. 모두 받아들인 뒤의 덤 토큰은 <code>p</code> 에서 직접 뽑는다. 따라서 문장 전체의 분포도 <code>p</code> 의 곱과 같다. 작은 모형이 나쁘면 느려질 뿐 분포는 변하지 않는다. 이 증명은 거절 뒤에 <code>p</code> 가 아니라 <code>r</code> 에서 뽑는다는 데 기대고 있다. 온도나 top-p 를 쓴다면 <code>p</code> 와 <code>q</code> 는 그것을 적용한 뒤의 분포여야 한다.</p>
+<p><code>α</code> 는 두 분포의 거리로 읽을 수 있다. <code>min(a, b) = (a + b − |a − b|)/2</code> 이므로 <code>α = 1 − ½·Σ|p − q|</code>, 곧 1 에서 총변동거리를 뺀 값이다. 호출은 줄지만 총 연산은 늘 수 있다. 작은 모형의 토큰당 연산이 큰 모형의 <code>c</code> 배이면 한 라운드의 연산은 큰 모형 토큰 처리 단위로 <code>γ·c + γ + 1</code> 이다. <code>α = 0.75</code>, <code>c = 0.1</code> 에서 이를 출력 토큰 수로 나누면 <code>γ = 1</code> 은 1.20, <code>γ = 3</code> 은 1.57, <code>γ = 10</code> 은 3.13 이다. 여러 토큰을 한꺼번에 처리하는 것이 하나씩 처리하는 것보다 싼 환경에서만 이득이며, <code>γ</code> 를 키운다고 계속 좋아지지 않는다. <code>α = 0.75</code> 에서 호출당 토큰 수는 아무리 해도 <code>1/(1 − α) = 4</code> 를 넘지 못한다.</p>
+<p>KV 캐시도 근사가 아니다. 다만 조건은 인과 마스크다. 뒤 토큰이 앞 토큰의 표현을 바꾸는 양방향 어텐션에서는 토큰이 하나 붙으면 앞의 <code>k</code>, <code>v</code> 가 모두 낡은 값이 된다. 양자화는 셋 가운데 유일하게 결과를 바꾸는 방법이라, 출력이 같은지가 아니라 손실이 얼마나 나빠졌는지를 재어 판단해야 한다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> KV 캐시를 쓰면 토큰마다 드는 연산이 일정하다 → 실제로는 앞의 모든 키와 내적하므로 길이에 비례하는 항이 남는다. <code>d = 4</code> 인 층 하나에서 <code>48 + 8t</code> 이므로 첫 토큰은 56번, 열째 토큰은 128번, 천째 토큰은 8048번 곱한다.</li>
+<li><strong>오해</strong> 추측 디코딩은 작은 모형의 글이 섞이므로 품질이 조금 떨어진다 → 실제로는 분포가 같다. 품질이 달라지는 것은 규칙을 틀리게 구현했을 때다. 예제 4 에서 거절 뒤에 <code>r</code> 대신 <code>p</code> 에서 뽑으면 제안을 검사한 자리의 분포가 <code>(0.425, 0.375, 0.1375, 0.0625)</code> 로 틀어진다.</li>
+<li><strong>오해</strong> 비트를 반으로 줄이면 오차가 두 배가 된다 → 실제로는 간격의 수가 지수로 준다. 8비트에서 4비트로 가면 <code>Δ</code> 가 <code>127/7 = 18.1</code> 배가 된다. 실습의 가중치에서 0.01033 이 0.18746 이 된다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>d = 4</code>, <code>L = 1</code>, <code>T = 10</code> 에서 캐시가 있을 때와 없을 때의 곱셈 수를 구하라.</li>
+<li>예제 3 의 가중치에 8.0 이 하나 더 있으면 4비트 양자화의 정수가 어떻게 되는가?</li>
+<li><code>p = (0.6, 0.3, 0.1)</code>, <code>q = (0.2, 0.5, 0.3)</code> 의 수락률과 잔여 분포를 구하라.</li>
+<li>자리마다 수락 확률이 <code>α</code> 로 같고 독립일 때 호출당 토큰 수의 기댓값이 <code>1 + α + … + α^γ</code> 임을 보여라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 있음 <code>480 + 440 = 920</code>, 없음 <code>2640 + 1760 = 4400</code>. 예제 1 의 절반이고 비는 같은 4.78 이다. 2. <code>Δ = 8/7 = 1.143</code> 이 되어 정수가 <code>(1, 0, 0, 0, 7)</code> 이다. 네 값의 정보가 거의 사라진다. 묶음을 나누는 이유다. 3. <code>α = 0.2 + 0.3 + 0.1 = 0.6</code>. <code>p − q</code> 의 양수 부분은 첫 토큰의 0.4 뿐이므로 잔여 분포는 <code>(1, 0, 0)</code>. 4. 받아들인 제안의 수를 <code>n</code> 이라 하면 출력은 언제나 <code>n + 1</code> 개다. <code>n ≥ i</code> 는 앞의 <code>i</code> 개가 모두 받아들여졌다는 뜻이라 확률이 <code>α^i</code> 다. 음이 아닌 정수의 기댓값은 <code>Σ_(i≥1) P(n ≥ i)</code> 이므로 <code>E[n] = α + … + α^γ</code> 이고, 여기에 1 을 더하면 된다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-kv-캐시와-메모리">이론 1교시 · KV 캐시와 메모리</a></li><li><a href="#이론-2교시-양자화와-추측-디코딩">이론 2교시 · 양자화와 추측 디코딩</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-추측-디코딩은-왜-근사가-아닌가">깊이 보기 · 추측 디코딩은 왜 근사가 아닌가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="생성: 디코딩 방법">← 9주차</a><a href="../week11/session1_theory.html" title="미세조정: 지시 학습과 LoRA">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

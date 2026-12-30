@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>4주차 · 어텐션: 질의, 키, 값 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html" aria-current="page"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">4주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="임베딩과 신경망 언어 모형">← 3주차</a><a href="../week05/session1_theory.html" title="멀티헤드 어텐션과 위치 정보">5주차 →</a></nav>
+    </div>
+    <h1>어텐션: 질의, 키, 값</h1>
+    <div class="lead"><p><strong>범위</strong> — 순환 신경망의 한계, 가중 평균으로서의 어텐션, 스케일드 내적 셀프 어텐션, 인과 마스크, <code>√d_k</code> 의 근거와 순열 등변성. 컴퓨터공학 개론 13주차는 Q = K = V = X 로 계산 순서를 보았다. 여기서는 변환 행렬을 넣고, 이 계산이 어떤 성질을 갖는지 증명한다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>변환 행렬 <code>W_Q</code>, <code>W_K</code>, <code>W_V</code> 에서 시작해 인과 셀프 어텐션의 출력을 손으로 계산한다.</li>
+        <li>인과 마스크가 "앞부분만 넣고 계산한 것"과 같음을 설명하고, 소프트맥스 뒤에 가리는 방법의 문제를 보인다.</li>
+        <li><code>√d_k</code> 의 근거를 분산으로 유도하고, 위치 정보가 없는 어텐션이 순열 등변임을 증명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="점수 — 질의·키 ÷ √d_k → 가중치 — softmax, 합은 1 → 출력 — 값의 가중 평균" loading="lazy">
+      <figcaption>토큰마다 질의를 앞선 토큰들의 키와 견주어 가중치를 만들고, 그 비율로 값을 섞어 새 벡터를 만듭니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 어텐션: 질의, 키, 값" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-고정된-문맥에서-골라-보는-문맥으로">이론 1교시 · 고정된 문맥에서 골라 보는 문맥으로</h2>
+<p>3주차의 신경망은 앞의 몇 토큰을 이어 붙여 썼다. 문맥의 길이가 고정되고, 같은 단어라도 자리가 다르면 다른 가중치를 지난다. 순환 신경망(RNN)은 상태 벡터 하나를 갱신하며 길이 제한을 없앤다.</p>
+<pre><code>h_t = f(h_(t−1), x_t)
+</code></pre>
+<p>대신 두 가지 문제가 생긴다. 첫째, 지난 내용이 모두 크기가 정해진 h 하나를 거쳐야 하고 <code>h_t</code> 는 <code>h_(t−1)</code> 이 나와야 계산된다. 토큰 T개를 T단계에 걸쳐 차례로 처리하므로 병렬화가 어렵다. 둘째, 먼 토큰까지의 기울기가 단계마다의 미분을 곱한 값이다. 상태가 숫자 하나이고 단계마다 0.9 가 곱해지면 50단계 뒤에는 0.0052, 1.1 이 곱해지면 117.4 가 된다. 사라지거나 넘친다.</p>
+<p>어텐션은 토큰 i 가 필요한 토큰 j 를 직접 본다. 핵심은 가중 평균이다. 토큰마다 내놓을 내용 <code>v_j</code> 가 있고, i 가 j 를 볼 비율 <code>a_ij</code> 가 0 이상이며 합이 1이면 출력은 <code>Σ_j a_ij·v_j</code> 다. 비율은 고정된 표가 아니라 내용에서 나온다. 토큰 i 는 질의 <code>q_i</code> 로 "무엇을 찾는지"를, 토큰 j 는 키 <code>k_j</code> 로 "무엇으로 찾을 수 있는지"를 나타내고, 둘의 내적이 클수록 비율이 크다. 사전에서 정확히 같은 키를 찾아 값을 꺼내는 대신, 모든 키와 견주어 닮은 만큼씩 섞어 꺼내는 셈이다. 표에서 하나를 고르는 일과 달리 이 계산은 매끄러워 기울기로 배울 수 있다.</p>
+<p>질의, 키, 값은 모두 같은 토큰 벡터 x 에서 만들어진다. 그래서 셀프 어텐션이라 한다. 다만 학습되는 행렬이 셋으로 다르다. 찾는 것과 찾히는 것과 내주는 것이 달라도 되기 때문이다. 같은 행렬을 모든 자리에서 쓰므로 매개변수의 수는 문장의 길이와 상관이 없다.</p>
+<h2 id="이론-2교시-스케일드-내적-어텐션과-인과-마스크">이론 2교시 · 스케일드 내적 어텐션과 인과 마스크</h2>
+<p>토큰 벡터를 행으로 쌓은 T×d 행렬을 X 라 하자. <code>W_Q</code> 와 <code>W_K</code> 는 <code>d×d_k</code>, <code>W_V</code> 는 <code>d×d_v</code> 다.</p>
+<pre><code>Q = X·W_Q,   K = X·W_K,   V = X·W_V
+S = Q·Kᵀ / √d_k              (T×T, 행 = 질의하는 토큰, 열 = 보이는 토큰)
+A = softmax(S)               (행마다 따로, 각 행의 합이 1)
+Y = A·V                      (T×d_v)
+</code></pre>
+<p>언어 모형은 i번째 자리에서 i+1번째 토큰을 맞힌다. i번째 출력이 뒤의 토큰을 보면 답을 베끼는 것이므로 j &gt; i 인 점수를 소프트맥스 전에 −∞ 로 바꾼다. exp 가 0이 되어 가중치도 정확히 0이고, 남은 칸의 합은 저절로 1이 된다. 이렇게 하면 i번째 출력은 앞의 i개 토큰만 잘라 마스크 없이 계산한 마지막 출력과 똑같다. 덕분에 길이 T 인 글 하나를 한 번 계산해 T개의 예측 문제를 한꺼번에 학습하면서도 각 문제가 미래를 보지 않는다.</p>
+<p>소프트맥스 뒤에 0을 곱하는 것으로는 부족하다. 합이 1이 되지 않을 뿐 아니라, 남은 가중치의 분모에 미래 토큰의 점수가 이미 들어 있어 정보가 샌다. 어떤 미래 토큰이 오느냐에 따라 과거 자리의 출력이 달라진다. 실습에서 확인한다.</p>
+<p>계산량도 식에서 읽힌다. 점수 하나에 곱셈 <code>d_k</code> 번, 점수는 T×T개다. T = 1000, <code>d_k</code> = 64 이면 점수에만 곱셈이 64,000,000번이고 글이 두 배가 되면 네 배가 된다. 대신 모든 점수를 동시에 계산할 수 있다. 실습은 토큰 4개, d = 3, <code>d_k</code> = 4 인 정수 행렬로 한다. 실제 모형에서는 이 행렬들을 학습으로 얻고 차원도 훨씬 크지만 식은 같다. 여러 헤드로 나누기와 위치 정보는 5주차에서 더한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<p><code>lab.py</code> 의 값이다. 토큰은 나는, 책을, 어제, 읽었다이고 <code>√d_k</code> = 2 다.</p>
+<ol>
+<li>읽었다의 벡터는 (1, 1, 0) 이므로 질의는 <code>W_Q</code> 의 첫 두 행을 더한 (3, 2, 1, 0) 이다. 키는 나는 (−1, 0, 1, 0), 책을 (2, 1, 0, 0), 어제 (1, 0, 0, 1), 읽었다 (1, 1, 1, 0) 이다.</li>
+<li>내적은 −2, 8, 3, 6 이고 2로 나눈 점수는 −1, 4, 1.5, 3 이다. exp 는 0.368, 54.598, 4.482, 20.086 이고 합이 79.533 이므로 가중치는 0.005, 0.686, 0.056, 0.253 이다. 읽었다는 책을을 가장 많이 본다.</li>
+<li>값이 차례로 (4, 0), (0, 8), (2, 2), (4, 8) 이므로 출력은 가중 평균 (1.141, 7.625) 다.</li>
+<li>책을에 마스크를 쓰면 점수 −1, 3 만 남아 가중치는 0.018, 0.982 이고 출력은 (0.072, 7.856) 이다. 마스크가 없을 때의 (1.193, 7.370) 과 다르다. 첫 토큰 나는은 자기만 보므로 출력이 자기 값 (4, 0) 그대로다.</li>
+</ol>
+<h2 id="깊이-보기-d_k-의-근거와-어텐션이-순서를-모른다는-것">깊이 보기 · √d_k 의 근거와, 어텐션이 순서를 모른다는 것</h2>
+<p>q 와 k 의 성분이 모두 독립이고 평균 0, 분산 1 이라 하자. 곱 <code>q_i·k_i</code> 의 평균은 <code>E[q_i]·E[k_i] = 0</code>, 분산은 <code>E[q_i²]·E[k_i²] = 1</code> 이다. 서로 다른 i 의 곱들도 독립이라 분산이 더해지므로 내적의 분산은 <code>d_k</code>, 표준편차는 <code>√d_k</code> 다. <code>√d_k</code> 로 나누면 차원과 상관없이 표준편차가 1이 된다. 실습에서 잰 분산은 <code>d_k</code> = 4, 16, 64 에서 3.7, 15.2, 63.9 다. 이것은 임의의 초깃값으로 시작하는 순간에 대한 설명이다. 학습이 진행되면 q 와 k 는 독립이 아니다. 극단적으로 k = q 이면 내적은 성분 제곱의 합이라 평균이 <code>d_k</code> 이고, <code>√d_k</code> 로 나누어도 <code>√d_k</code> 만큼 크다. 나누기는 출발점을 고르게 할 뿐, 한 토큰에 집중하는 법을 배우는 것을 막지 않는다.</p>
+<p>출발점이 왜 중요할까? 소프트맥스의 미분은 <code>∂p_i/∂s_j = p_i·(i = j 이면 1, 아니면 0) − p_i·p_j</code> 다. 대각 성분을 모두 더하면 <code>Σ p_i(1 − p_i) = 1 − Σ p_i²</code> 이다. 가중치가 한 칸에 몰리면 이 값이 0으로 가고 점수를 고칠 신호가 사라진다. 실습에서 키가 8개일 때 이 값의 평균은 나누지 않으면 <code>d_k</code> = 4, 16, 64 에서 0.608, 0.334, 0.167 로 줄고, 나누면 0.779, 0.769, 0.763 으로 거의 일정하다. <code>d_k</code> 로 나누면 반대쪽으로 지나쳐, 차원이 클수록 가중치가 모두 1/8 에 가까워진다.</p>
+<p>이제 순서를 보자. P 를 행의 순서를 바꾸는 순열 행렬이라 하면 <code>Pᵀ·P = I</code> 다. 토큰을 섞은 PX 를 넣으면 질의, 키, 값은 PQ, PK, PV 가 된다. 소프트맥스는 행마다 따로 하고 행 안에서는 칸의 순서와 무관하므로, 행과 열을 섞은 뒤 계산한 것과 계산한 뒤 섞은 것이 같다. 따라서</p>
+<pre><code>softmax( PQ·(PK)ᵀ / √d_k )·PV = softmax( P·S·Pᵀ )·PV = P·softmax(S)·Pᵀ·P·V = P·softmax(S)·V
+</code></pre>
+<p>입력을 섞으면 출력도 똑같이 섞일 뿐이다. 이 성질을 순열 등변성이라 한다. 토큰마다 얻는 벡터는 "나는 책을"이든 "책을 나는"이든 같다. 실습은 24가지 순서를 모두 시험해 확인한다.</p>
+<p>인과 마스크를 쓰면 등변성은 깨진다. 누가 앞에 있는지에 따라 볼 수 있는 토큰이 달라지기 때문이다. 그러나 이것으로 순서 문제가 풀리지는 않는다. 한 층에서 마지막 토큰은 앞의 토큰을 모두 보므로, 앞의 셋을 어떻게 섞어도 출력이 같다. 층을 쌓으면 사정이 조금 달라진다. 첫 층에서 앞쪽 토큰들의 출력이 이미 순서에 따라 달라졌으므로 둘째 층의 마지막 토큰은 그 차이를 볼 수 있다. 실습의 X 에 Q = K = V = X 인 인과 어텐션(입력을 출력에 더한다)을 쌓아 앞의 두 토큰을 맞바꾸면, 마지막 토큰의 출력은 한 층에서는 같고 두 층에서는 첫 성분이 3.051 에서 2.925 로 달라진다. 순서가 간접적으로만 전해지는 셈이라, 보통은 5주차의 위치 정보로 직접 알려 준다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 인과 마스크가 있으니 어텐션은 단어의 순서를 안다 → 실제로는 한 층의 마지막 토큰은 앞 토큰의 순서를 전혀 구별하지 못한다. 실습에서 앞의 셋을 여섯 가지로 섞어도 읽었다의 출력은 (1.141, 7.625) 로 같다.</li>
+<li><strong>오해</strong> 가중치가 큰 토큰이 출력에 가장 크게 기여한다 → 실제로는 값의 크기도 곱해진다. 가중치가 0.9, 0.1 이고 값이 0.1, 10 이면 기여는 0.09 와 1 로, 가중치가 작은 쪽이 출력의 대부분을 만든다.</li>
+<li><strong>오해</strong> <code>√d_k</code> 로 나누면 가중치가 언제나 고르게 퍼진다 → 실제로는 q 와 k 가 독립에 가까울 때의 이야기다. <code>d_k</code> = 64 에서 성분이 모두 ±1 인 질의와 똑같은 키가 하나 있으면 점수는 64/8 = 8 이고, 나머지 일곱 점수가 0이면 그 키의 가중치는 0.998 이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>d_k</code> = 4 이고 한 질의와 세 키의 내적이 4, 0, 0, 값이 10, 20, 30 이다. 가중치와 출력을 구하라.</li>
+<li>길이 T 인 글에서 인과 마스크가 남기는 칸은 몇 개인가? T = 1000 일 때를 구하고 전체 칸과 비교하라.</li>
+<li>질의의 성분은 분산 4, 키의 성분은 분산 1 이고 모두 평균 0이며 독립이다. <code>d_k</code> = 64 일 때 내적의 표준편차와, <code>√d_k</code> 로 나눈 뒤의 표준편차를 구하라.</li>
+<li>인과 마스크를 쓴 셀프 어텐션에서 i번째 출력이 앞의 i개 토큰만 넣고 마스크 없이 계산한 마지막 출력과 같음을 증명하라. 소프트맥스 뒤에 0을 곱하는 방법에서는 증명의 어느 단계가 무너지는가?</li>
+</ol>
+<p><strong>풀이</strong> — 1. 점수는 2, 0, 0 이고 exp 는 7.389, 1, 1 이므로 가중치는 0.787, 0.107, 0.107, 출력은 13.20 이다. 2. i번째 행에 i칸이 남으므로 1 + 2 + … + T = T(T + 1)/2 개다. T = 1000 이면 500,500개로 전체 1,000,000칸의 절반이 조금 넘는다. 3. 곱 하나의 분산은 4 × 1 = 4 이므로 내적의 분산은 256, 표준편차는 16 이다. 8로 나누면 2 가 된다. 표준편차가 1이 되려면 성분의 분산이 1이라는 가정도 필요하다. 4. Q, K, V 의 각 행은 그 토큰의 벡터에만 달려 있으므로 뒤의 토큰을 잘라도 앞 i개의 행은 그대로다. i번째 행의 점수 가운데 j ≤ i 인 것은 <code>q_i·k_j/√d_k</code> 로 두 경우가 같다. 마스크를 쓴 소프트맥스의 분모는 <code>exp(−∞) = 0</code> 덕분에 j ≤ i 인 항만의 합이고, 이것은 잘라서 계산한 분모와 같다. 가중치와 값이 같으므로 출력도 같다. 뒤에서 0을 곱하면 분모에 j &gt; i 인 항이 남아 이 단계가 무너진다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-고정된-문맥에서-골라-보는-문맥으로">이론 1교시 · 고정된 문맥에서 골라 보는 문맥으로</a></li><li><a href="#이론-2교시-스케일드-내적-어텐션과-인과-마스크">이론 2교시 · 스케일드 내적 어텐션과 인과 마스크</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-d_k-의-근거와-어텐션이-순서를-모른다는-것">깊이 보기 · √d_k 의 근거와, 어텐션이 순서를 모른다는 것</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week03/session1_theory.html" title="임베딩과 신경망 언어 모형">← 3주차</a><a href="../week05/session1_theory.html" title="멀티헤드 어텐션과 위치 정보">5주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

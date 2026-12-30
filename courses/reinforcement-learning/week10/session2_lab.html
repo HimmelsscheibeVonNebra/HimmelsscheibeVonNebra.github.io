@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 실습 · 함수 근사와 치명적 삼요소 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week10&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="모형 기반 학습과 계획">← 9주차</a><a href="../week11/session2_lab.html" title="심층 Q-네트워크 DQN">11주차 →</a></nav>
+    </div>
+    <h1>함수 근사와 치명적 삼요소</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week10</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week10</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week10</span></h2>
+        <p>10주차 · 함수 근사와 치명적 삼요소: 상태 묶음 TD(0) 와 두 상태 발산 예</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">79줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 10주차 · 함수 근사와 치명적 삼요소: 상태 묶음 TD(0) 와 두 상태 발산 예</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">STATES, GROUP, START, GAMMA = 12, 3, 5, 0.95    # 무작위 행보: 왼쪽 끝 밖 -1, 오른쪽 끝 밖 +1</span>
+<span class="ln">EPISODES, ALPHA0, SEED = 2500, 0.05, 1</span>
+<span class="ln">G2, STAY, ALPHA2, UPDATES = 0.95, 0.9, 0.1, 500 # 두 상태: 1 → 2, 2 → 2 (확률 STAY) 또는 종료, 보상 0</span>
+<span class="ln">D1 = 0.5                                        # 정책 밖 분포: 상태 1 을 갱신하는 비율</span>
+<span class="ln"> </span>
+<span class="ln">def solve(a, b):                                # 가우스 소거법으로 a·x = b</span>
+<span class="ln">    m, n = [row[:] + [v] for row, v in zip(a, b)], len(b)</span>
+<span class="ln">    for i in range(n):</span>
+<span class="ln">        p = max(range(i, n), key=lambda r: abs(m[r][i]))</span>
+<span class="ln">        m[i], m[p] = m[p], m[i]</span>
+<span class="ln">        for r in range(n):</span>
+<span class="ln">            if r != i:</span>
+<span class="ln">                f = m[r][i] / m[i][i]</span>
+<span class="ln">                m[r] = [x - f * y for x, y in zip(m[r], m[i])]</span>
+<span class="ln">    return [m[i][n] / m[i][i] for i in range(n)]</span>
+<span class="ln"> </span>
+<span class="ln">N, K = STATES, STATES // GROUP</span>
+<span class="ln">P = [[0.5 if abs(i - j) == 1 else 0.0 for j in range(N)] for i in range(N)]</span>
+<span class="ln">R = [-0.5] + [0.0] * (N - 2) + [0.5]            # 한 걸음의 평균 보상</span>
+<span class="ln">true_v = solve([[(i == j) - GAMMA * P[i][j] for j in range(N)] for i in range(N)], R)</span>
+<span class="ln">visits = solve([[(i == j) - P[j][i] for j in range(N)] for i in range(N)], [float(i == START) for i in range(N)])</span>
+<span class="ln">d = [v / sum(visits) for v in visits]           # 정책을 따를 때 각 상태에 있는 비율</span>
+<span class="ln"> </span>
+<span class="ln">best = [sum(d[s] * true_v[s] for s in range(k * GROUP, (k + 1) * GROUP)) /</span>
+<span class="ln">        sum(d[k * GROUP:(k + 1) * GROUP]) for k in range(K)]                    # 참값에 가장 가까운 가중치</span>
+<span class="ln">A, b = [[0.0] * K for _ in range(K)], [0.0] * K</span>
+<span class="ln">for s in range(N):                              # TD 고정점: A·w = b</span>
+<span class="ln">    A[s // GROUP][s // GROUP] += d[s]</span>
+<span class="ln">    b[s // GROUP] += d[s] * R[s]</span>
+<span class="ln">    for s2 in range(N):</span>
+<span class="ln">        A[s // GROUP][s2 // GROUP] -= d[s] * GAMMA * P[s][s2]</span>
+<span class="ln">fixed = solve(A, b)</span>
+<span class="ln"> </span>
+<span class="ln">rng, w, tail = random.Random(SEED), [0.0] * K, [0.0] * K</span>
+<span class="ln">for ep in range(EPISODES):                      # 준기울기 TD(0): 묶음마다 가중치 하나</span>
+<span class="ln">    s, alpha = START, ALPHA0 / (1 + ep / 200)</span>
+<span class="ln">    while 0 &lt;= s &lt; N:</span>
+<span class="ln">        s2 = s + rng.choice((-1, 1))</span>
+<span class="ln">        r = -1 if s2 &lt; 0 else 1 if s2 &gt;= N else 0</span>
+<span class="ln">        nxt = w[s2 // GROUP] if 0 &lt;= s2 &lt; N else 0.0</span>
+<span class="ln">        w[s // GROUP] += alpha * (r + GAMMA * nxt - w[s // GROUP])</span>
+<span class="ln">        s = s2</span>
+<span class="ln">    if ep &gt;= EPISODES // 2:</span>
+<span class="ln">        tail = [t + x / (EPISODES - EPISODES // 2) for t, x in zip(tail, w)]</span>
+<span class="ln"> </span>
+<span class="ln">def rms(weights):                               # d 로 가중한 제곱평균제곱근 오차</span>
+<span class="ln">    return sum(d[s] * (weights[s // GROUP] - true_v[s]) ** 2 for s in range(N)) ** 0.5</span>
+<span class="ln"> </span>
+<span class="ln">print("참값    :", " ".join(f"{v:+.3f}" for v in true_v))</span>
+<span class="ln">for name, x in (("최선", best), ("TD 고정점", fixed), ("TD 학습", tail)):</span>
+<span class="ln">    print(f"{name:7s}: 묶음별 가중치 " + " ".join(f"{v:+.3f}" for v in x) + f"   오차 {rms(x):.4f}")</span>
+<span class="ln">bound = rms(best) / (1 - GAMMA ** 2) ** 0.5</span>
+<span class="ln">print(f"TD 고정점의 오차 한계 {bound:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">def two_state(d1, features, bootstrap=True):    # 기대 갱신을 UPDATES 번. 참값은 모두 0</span>
+<span class="ln">    (x1, x2), w = features, [1.0] * len(features[0])</span>
+<span class="ln">    for _ in range(UPDATES):</span>
+<span class="ln">        v1, v2 = (sum(a * c for a, c in zip(x, w)) for x in (x1, x2))</span>
+<span class="ln">        e1 = (G2 * v2 if bootstrap else 0.0) - v1                   # 기대 TD 오차. 부트스트랩이 없으면 목표는 참 이득 0</span>
+<span class="ln">        e2 = (G2 * STAY * v2 if bootstrap else 0.0) - v2</span>
+<span class="ln">        w = [c + ALPHA2 * (d1 * e1 * a + (1 - d1) * e2 * z) for c, a, z in zip(w, x1, x2)]</span>
+<span class="ln">    return max(abs(sum(a * c for a, c in zip(x, w))) for x in (x1, x2))</span>
+<span class="ln"> </span>
+<span class="ln">on = (1 - STAY) / (2 - STAY)                    # 정책을 따를 때 상태 1 의 비율</span>
+<span class="ln">factor = 1 + ALPHA2 * (D1 * (2 * G2 - 1) - 4 * (1 - D1) * (1 - G2 * STAY))</span>
+<span class="ln">print(f"두 상태 예 (특징 1, 2, 처음 w = 1): {UPDATES}번 갱신한 뒤 가장 큰 가치")</span>
+<span class="ln">cases = {"세 요소 모두": two_state(D1, ((1,), (2,))), "정책 안 분포": two_state(on, ((1,), (2,))),</span>
+<span class="ln">         "부트스트랩 없음": two_state(D1, ((1,), (2,)), False), "표 (근사 없음)": two_state(D1, ((1, 0), (0, 1)))}</span>
+<span class="ln">for name, v in cases.items():</span>
+<span class="ln">    print(f"  {name}: {v:.3e}")</span>
+<span class="ln"> </span>
+<span class="ln">assert max(abs(x - y) for x, y in zip(tail, fixed)) &lt; 0.03</span>
+<span class="ln">assert rms(best) &lt;= rms(fixed) + 1e-9 and rms(fixed) &lt;= bound + 1e-9</span>
+<span class="ln">assert abs(cases["세 요소 모두"] / (2 * factor ** UPDATES) - 1) &lt; 1e-9 and factor &gt; 1</span>
+<span class="ln">assert all(v &lt; 0.1 for name, v in cases.items() if name != "세 요소 모두")</span>
+<span class="ln">print(f"PASS 묶음 TD 는 고정점에 가고, 두 상태 예는 갱신마다 {factor:.4f}배로 커진다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">참값    : -0.752 -0.529 -0.363 -0.235 -0.132 -0.042 +0.042 +0.132 +0.235 +0.363 +0.529 +0.752
+최선     : 묶음별 가중치 -0.483 -0.124 +0.124 +0.483   오차 0.0998
+TD 고정점 : 묶음별 가중치 -0.267 -0.061 +0.061 +0.267   오차 0.1619
+TD 학습  : 묶음별 가중치 -0.267 -0.065 +0.057 +0.276   오차 0.1600
+TD 고정점의 오차 한계 0.3196
+두 상태 예 (특징 1, 2, 처음 w = 1): 500번 갱신한 뒤 가장 큰 가치
+  세 요소 모두: 5.596e+03
+  정책 안 분포: 2.547e-10
+  부트스트랩 없음: 6.787e-63
+  표 (근사 없음): 2.922e-02
+PASS 묶음 TD 는 고정점에 가고, 두 상태 예는 갱신마다 1.0160배로 커진다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 두 상태 예를 손으로 두 번 갱신해 <code>w</code> 가 <code>1 → 1.016 → 1.0323</code> 으로 가는지 확인한다. 이어서 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다. 앞부분에서는 "최선", "TD 고정점", "TD 학습" 세 줄을 비교해 학습한 가중치가 어느 쪽에 가까운지 본다. 뒷부분에서는 삼요소 가운데 하나씩 뺀 네 경우의 값을 본다. 코드에서 <code>two_state</code> 의 어느 인자가 어떤 요소를 끄는지 표시한다.</p>
+<p>두 상태 예는 발산만 보이려고 만든 가장 작은 모형이라 표본을 뽑지 않고 기대 갱신을 그대로 계산한다. 실제 학습에서는 표본의 잡음과 바뀌는 정책이 겹쳐 발산이 이렇게 깨끗한 등비수열로 보이지 않는다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>GROUP</code> 을 1, 2, 3, 4, 6 으로 바꿔 최선의 오차, TD 고정점의 오차, 한계를 표로 적는다. 묶음이 커질 때 무엇이 좋아지고 무엇이 나빠지는지 쓴다.</li>
+<li><code>D1</code> 을 0.1, 0.3, 0.39, 0.4, 0.9 로 바꿔 "세 요소 모두"의 값을 적고, 발산이 시작되는 경계를 이론 교안의 식으로 계산해 비교한다. <code>D1</code> 이 작으면 발산을 기대하는 <code>assert</code> 가 멈추는데, 그 앞에 출력된 값을 읽으면 된다.</li>
+<li><code>D1 = 0.5</code> 로 되돌리고 <code>G2</code> 를 0.6, 0.8, 0.9, 0.99 로 바꾼다. 경계가 되는 할인율을 식으로 구하고, 할인율이 클수록 위험한 이유를 한 문장으로 쓴다. 이어서 <code>G2 = 0.95</code>, <code>ALPHA2 = 0.01</code>, <code>UPDATES = 5000</code> 으로 학습률의 영향을 확인한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1 의 표는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>묶음 크기</th>
+<th>최선의 오차</th>
+<th>TD 고정점의 오차</th>
+<th>한계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.0628</td>
+<td>0.1059</td>
+<td>0.2011</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.0998</td>
+<td>0.1619</td>
+<td>0.3196</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.1318</td>
+<td>0.1960</td>
+<td>0.4220</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.1907</td>
+<td>0.2471</td>
+<td>0.6107</td>
+</tr>
+</tbody>
+</table></div>
+<p>묶음이 커지면 가중치가 줄어 한 번의 경험이 더 많은 상태에 쓰이지만 표현할 수 있는 모양이 거칠어진다. 묶음 크기 1 은 표와 같아서 두 오차가 모두 0 이고, 표본으로 배운 값의 오차 0.0045 만 남는다.</p>
+<p>과제 2. 값은 차례로 <code>5.1e-10, 2.1e-03, 1.7, 3.6, 1.1e+16</code> 이다. 처음 값이 2 이므로 0.39 는 아주 천천히 줄고 0.4 는 아주 천천히 커진다. 식의 경계는 <code>0.58/1.48 = 0.392</code> 다. <code>D1 = 0.9</code> 에서는 표로 바꾼 경우도 0.484 로 남아 있어 <code>assert</code> 가 멈춘다. 상태 2 를 드물게 고쳐서 느린 것이지 발산이 아니다.</p>
+<p>과제 3. 값은 <code>5.3e-19, 3.8e-06, 5.4, 1.3e+06</code> 이다. <code>2γ − 1 = 4(1 − 0.9γ)</code> 를 풀면 경계는 <code>γ = 5/5.6 = 0.893</code> 이다. 할인율이 클수록 목표가 자기 추정값에 더 많이 기대므로 달아나는 힘이 커진다. 학습률을 열 배 줄이고 횟수를 열 배 늘리면 5924 로 여전히 발산한다.</p>
+<h2 id="제출물">제출물</h2>
+<p>묶음 크기별 오차표, <code>D1</code> 과 <code>G2</code> 의 경계 계산과 실행 결과, 학습률로 발산을 막을 수 없는 이유를 한 문단으로 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session2_lab.html" title="모형 기반 학습과 계획">← 9주차</a><a href="../week11/session2_lab.html" title="심층 Q-네트워크 DQN">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

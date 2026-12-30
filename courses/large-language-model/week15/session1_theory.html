@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 · 평가, 안전, 한계 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>평가, 안전, 한계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="검색 증강 생성과 도구 사용">← 14주차</a><a href="../week16/session1_theory.html" title="종합: 작은 언어 모형 처음부터 끝까지">16주차 →</a></nav>
+    </div>
+    <h1>평가, 안전, 한계</h1>
+    <div class="lead"><p><strong>범위</strong> — 벤치마크 점수의 불확실성, 두 모형의 짝지은 비교, 학습 자료 오염, 판정 모형의 위치 편향, 환각과 보정, 책임 있는 사용. 8주차의 오염과 14주차의 신뢰 경계를 평가의 눈으로 다시 본다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>정답률의 신뢰구간과 두 모형의 짝지은 검정을 계산하고 해석한다.</li>
+        <li>오염과 위치 편향이 점수를 어떻게 바꾸는지 식으로 쓰고, 그것을 드러내는 실험을 설계한다.</li>
+        <li>환각과 보정의 뜻을 설명하고 보정 오차를 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="채점표 — 문제마다 맞음과 틀림 → 불확실성 — 신뢰구간, 짝지은 비교 → 판단 — 오염·편향·보정 점검" loading="lazy">
+      <figcaption>점수 하나는 결론이 아닙니다. 얼마나 흔들리는 값인지, 무엇에 오염되고 치우쳤는지를 함께 보아야 비교할 수 있습니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 평가, 안전, 한계" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-점수는-얼마나-믿을-수-있는가">이론 1교시 · 점수는 얼마나 믿을 수 있는가</h2>
+<p>벤치마크는 고른 문제의 표본이다. 문제 <code>n</code> 개에서 <code>k</code> 개를 맞혔다면 정답률 <code>p̂ = k/n</code> 은 참값 <code>p</code> 의 추정값이고 표준오차는 <code>√(p(1 − p)/n)</code> 이다. <code>p̂ ± 1.96·√(p̂(1 − p̂)/n)</code> 은 계산이 쉽지만 <code>n</code> 이 작거나 <code>p</code> 가 0 이나 1 에 가까우면 잘 맞지 않는다. 20문제 중 18개를 맞히면 이 구간의 위 끝이 1.031 로 확률의 범위를 벗어난다. 윌슨 구간은 분산에 <code>p̂</code> 가 아니라 참값의 후보 <code>p</code> 를 넣고 푼 것이라 이런 일이 없다.</p>
+<pre><code>(p̂ − p)² = z²·p(1 − p)/n   의 두 근   =   [ p̂ + z²/2n ± z·√(p̂(1 − p̂)/n + z²/4n²) ] / (1 + z²/n)
+</code></pre>
+<p>두 모형 A, B 를 <strong>같은 문제</strong>로 시험했다면 문제마다 짝을 지어 비교한다. 둘 다 맞거나 둘 다 틀린 문제는 누가 나은지 말해 주지 않는다. A 만 맞힌 <code>b</code> 개와 B 만 맞힌 <code>c</code> 개만 본다. 두 모형의 실력이 같다면 엇갈린 문제의 승자는 동전 던지기와 같으므로 <code>b + c</code> 번 던져 이만큼 치우칠 확률을 이항분포로 정확히 구한다. 이것이 맥니마 검정의 정확한 형태다. 여러 모형, 여러 프롬프트를 견주면 우연히 유의해 보이는 것이 섞인다. 차이가 없는 비교 20번 가운데 하나라도 <code>p &lt; 0.05</code> 가 나올 확률은 독립일 때 64% 다.</p>
+<p>표본 오차가 아무리 작아도 재는 대상이 틀리면 소용이 없다. 시험 문제가 학습 자료에 섞이는 <strong>오염</strong>이 그렇다. 문제의 비율 <code>c</code> 를 외워서 맞히고 나머지에서 진짜 실력 <code>a</code> 를 낸다면 보이는 점수는 <code>c + (1 − c)·a</code> 다. 문제 문장과 긴 토큰열이 겹치는지 검사하고, 학습 뒤에 새로 만든 문제나 숫자와 이름을 바꾼 문제로 다시 재어 점수가 떨어지는지 본다. 겹침이 없다는 결과가 오염이 없다는 증명은 아니다. 번역되거나 바꿔 쓴 문제는 이 검사에 걸리지 않는다.</p>
+<h2 id="이론-2교시-판정자-환각-보정-책임-있는-사용">이론 2교시 · 판정자, 환각, 보정, 책임 있는 사용</h2>
+<p>자유로운 글은 자동으로 채점하기 어려워 다른 언어 모형에게 두 답을 보이고 나은 쪽을 고르게 하기도 한다. 판정자에게도 버릇이 있다. 앞에 놓인 답, 긴 답, 자기와 말투가 비슷한 답을 더 고를 수 있다. 확률 <code>β</code> 로 내용과 상관없이 앞의 답을 고르고 나머지는 정말 나은 답을 고르는 판정자를 생각하자. A 가 정말 나은 비율이 <code>w</code> 이면</p>
+<pre><code>A 가 늘 앞:  β + (1 − β)·w          A 가 늘 뒤:  (1 − β)·w
+두 순서의 평균:  β/2 + (1 − β)·w = 1/2 + (1 − β)·(w − 1/2)
+</code></pre>
+<p>이다. 순서를 섞으면 누가 이기는지는 뒤집히지 않지만 차이는 <code>1 − β</code> 배로 줄어 보인다. 두 순서로 모두 물어 판정이 같은 것만 세면 <code>w</code> 가 되돌아오고, 판정이 엇갈리는 비율이 <code>β</code> 를 알려 준다(이 단순한 모형에서). 판정자 자체의 정확도는 사람이 채점한 표본과 비교해 따로 잰다.</p>
+<p><strong>환각</strong>은 근거가 없거나 사실과 다른 내용을 그럴듯하게 쓰는 것이다. 사전 학습은 그럴듯한 다음 토큰에 높은 확률을 주는 일이고, 그럴듯함과 참은 같지 않다. 채점 방식도 거든다. 맞으면 1점, 틀리거나 모른다고 하면 0점이면 확신이 5% 여도 찍는 것이 이득이다. 틀릴 때 <code>t/(1 − t)</code> 점을 깎으면 <code>p − (1 − p)·t/(1 − t) &gt; 0</code>, 곧 <code>p &gt; t</code> 일 때만 답하는 것이 최선이 된다. 검색으로 근거를 붙이고, 인용이 주장을 정말 뒷받침하는지 확인하고, 모른다고 말할 길을 열어 두면 줄일 수 있지만 없앨 수는 없다.</p>
+<p><strong>보정</strong>은 "80% 확신한다"고 한 답들이 실제로 80% 맞는가를 묻는다. 자신감을 칸으로 나누어 칸마다 정답률과 평균 자신감의 차이를 재고 답의 수로 가중 평균한 것이 보정 오차(ECE)다. 자신감이 부풀려졌다면 로짓을 온도 <code>T &gt; 1</code> 로 나누어 낮춘다. <code>T</code> 는 시험에 쓰지 않는 자료에서 로그 손실을 가장 작게 하는 값으로 고른다. 온도로 나누어도 답의 순위와 정답률은 그대로다.</p>
+<p>실제로 쓸 때는 평균 점수 밖의 것을 본다. 틀렸을 때 누가 어떤 피해를 입는가, 언어나 집단에 따라 성능이 다른가, 개인정보와 저작물을 어떻게 다루는가, 해로운 요청을 거절하면서 정당한 요청까지 막지는 않는가, 사람이 확인하고 되돌릴 수 있는가. 의료·법률·채용처럼 피해가 큰 일에서는 결과를 책임질 사람과 이의를 제기할 길을 정하고, 배포한 뒤에도 오류를 모아 다시 잰다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>20문제 중 18개 정답. 단순 구간은 <code>0.9 ± 1.96·√(0.09/20) = [0.769, 1.031]</code>, 윌슨 구간은 <code>[0.699, 0.972]</code>. 참값이 0.9 일 때 구간이 참값을 담을 실제 확률은 단순 0.876, 윌슨 0.957 이다. 이름은 둘 다 95% 구간이다.</li>
+<li>같은 200문제에서 A 만 맞힘 18, B 만 맞힘 6, 둘 다 맞힘 150, 둘 다 틀림 26. 정답률은 0.84 와 0.78. 서로 다른 문제로 시험한 것처럼 계산하면 <code>z = 1.53</code> 이지만 짝지으면 <code>z = 2.49</code>, 정확한 <code>p = 0.0227</code> 이다.</li>
+<li>로짓이 두 배로 부풀려진 모의 응답 1000개: 정답률 0.800, 평균 자신감 0.888, ECE 0.088. 다른 1000개에서 고른 온도 2.0 으로 나누면 0.021 이 된다.</li>
+<li><code>w = 0.6</code>, <code>β = 0.3</code>: 늘 앞이면 <code>0.3 + 0.42 = 0.72</code>, 늘 뒤면 0.42, 평균 0.57. 오염이 30% 이고 실력이 0.6 이면 보이는 점수는 <code>0.3 + 0.42 = 0.72</code> 다.</li>
+</ol>
+<h2 id="깊이-보기-짝지으면-왜-작은-차이가-보이는가">깊이 보기 · 짝지으면 왜 작은 차이가 보이는가</h2>
+<p>문제 <code>i</code> 에서 A 의 채점을 <code>a_i</code>, B 의 채점을 <code>b_i</code>(0 또는 1)라 하고 차이를 <code>d_i = a_i − b_i</code> 라 하자. 정답률의 차이는 <code>d_i</code> 의 평균이다. <code>d_i</code> 는 <code>b</code> 개가 1, <code>c</code> 개가 −1, 나머지가 0 이므로 분산은 다음과 같다.</p>
+<pre><code>Var(d) = (b + c)/n − ((b − c)/n)²
+       = p_A(1 − p_A) + p_B(1 − p_B) − 2·Cov(a, b)
+</code></pre>
+<p>둘째 줄이 핵심이다. 따로 본 계산은 공분산을 0 으로 둔다. 실제로는 쉬운 문제는 둘 다 맞히고 어려운 문제는 둘 다 틀리므로 공분산이 양수이고, 그만큼 차이의 분산이 준다. 예제에서 첫 줄은 <code>0.12 − 0.0036 = 0.1164</code>, 따로 본 분산은 <code>0.1344 + 0.1716 = 0.3060</code> 이다. 같은 결론을 내는 데 필요한 문제 수가 분산에 비례하므로 짝짓기는 문제를 약 2.6배로 늘린 것과 같은 효과를 낸다.</p>
+<p>그러므로 정답률 두 개만 적힌 표로는 비교를 끝낼 수 없다. 0.84 와 0.78 이 그대로여도 엇갈림이 30 대 18 이면 <code>p = 0.111</code>, 12 대 0 이면 <code>p = 0.0005</code> 다. 문제별 채점표를 함께 공개해야 하는 까닭이다. 문제들이 한 지문을 나누어 쓰는 것처럼 묶여 있으면 독립 가정이 깨지므로 문제가 아니라 묶음을 단위로 세야 한다.</p>
+<p>보정 오차에도 비슷한 함정이 있다. 자신감이 0 과 1 사이에 고르게 퍼진 <strong>완벽하게 보정된</strong> 모의 모형을 10칸 ECE 로 재면 답이 50개일 때 평균 0.142, 200개일 때 0.071, 1000개일 때 0.031 이 나온다. 칸마다의 우연한 차이에 절댓값을 씌워 더하므로 0 이 되지 않는다. 표본 수가 다른 두 ECE 를 그대로 비교하면 안 되고, 실습의 0.021 도 남은 오차인지 우연인지 이 값만으로는 가를 수 없다.</p>
+<p>ECE 가 작다고 쓸모 있는 것도 아니다. 정답률이 0.8 인 모형이 모든 답에 "80%"라고만 말하면 ECE 는 0 에 가깝지만 어느 답을 의심해야 하는지 알려 주지 않는다. 그래서 정답과 오답을 얼마나 갈라놓는지도 보아야 하고, 로그 손실처럼 두 가지를 함께 재는 점수를 같이 쓴다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 두 모형의 95% 구간이 겹치면 차이가 없다 → 실제로는 예제 2 에서 두 정답률을 따로 보면 <code>z = 1.53</code> 으로 구별되지 않지만 같은 문제로 짝지으면 <code>p = 0.0227</code> 이다. 겹침은 짝지은 정보를 버린 판단이다.</li>
+<li><strong>오해</strong> 20문제를 다 맞혔으니 오류율은 0 이다 → 실제로는 윌슨 구간이 <code>[0.839, 1.000]</code> 이다. 여섯 번에 한 번꼴로 틀리는 모형도 배제하지 못한다. 단순 구간은 <code>[1.000, 1.000]</code> 이라는 터무니없는 확신을 낸다.</li>
+<li><strong>오해</strong> 점수가 높은 모형이 더 뛰어나다 → 실제로는 실력 0.70 에 오염이 없는 모형은 0.70, 실력 0.65 에 30% 가 오염된 모형은 <code>0.3 + 0.7·0.65 = 0.755</code> 를 받는다. 순위가 뒤집힌다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>정답률이 0.8 근처일 때 95% 구간의 반폭을 0.02 로 줄이려면 문제가 몇 개 필요한가(단순 구간으로). 200문제이면 반폭은 얼마인가.</li>
+<li>A 만 맞힌 문제가 9개, B 만 맞힌 문제가 3개다. 정확한 양쪽 <code>p</code> 값을 구하라.</li>
+<li>보이는 점수가 0.76 이고 문제의 20% 가 오염되었다고 추정된다. 오염된 문제는 모두 맞혔다고 보고 진짜 실력을 구하라. 또 위치 편향 <code>β = 0.3</code> 인 판정자가 A 를 늘 앞에 놓고 승률 0.615 를 냈다면 <code>w</code> 는 얼마인가.</li>
+<li>맞으면 1점, 틀리면 0점, 모른다고 하면 0점인 시험에서 "모른다"가 결코 최선이 아님을 보이고, 확신이 <code>t</code> 를 넘을 때만 답하게 하는 감점을 유도하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>n = 1.96²·0.16/0.02² = 1536.6</code> 이므로 1537개. 200문제이면 <code>1.96·√(0.16/200) = 0.055</code>. 반폭을 반으로 줄이려면 네 배가 든다. 2. <code>2·(C(12,0) + C(12,1) + C(12,2) + C(12,3))/2¹² = 2·299/4096 = 0.146</code>. 세 배 차이로 보여도 표본이 작아 결론을 내기 어렵다. 3. <code>(0.76 − 0.2)/0.8 = 0.70</code>. <code>w = (0.615 − 0.3)/0.7 = 0.45</code> 로, 이겼다고 나왔지만 실제로는 A 가 뒤진다. 4. 맞힐 확률이 <code>p</code> 이면 답할 때의 기댓값은 <code>p ≥ 0</code> 이고 모른다고 하면 0 이다. 따라서 답하는 쪽이 나쁠 수 없고 <code>p &gt; 0</code> 이면 늘 낫다. 틀릴 때 <code>λ</code> 를 깎으면 기댓값은 <code>p − (1 − p)λ</code> 이고 이것이 0 보다 클 조건은 <code>p &gt; λ/(1 + λ)</code> 다. <code>λ/(1 + λ) = t</code> 를 풀면 <code>λ = t/(1 − t)</code>. <code>t = 0.75</code> 이면 3점을 깎는다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-점수는-얼마나-믿을-수-있는가">이론 1교시 · 점수는 얼마나 믿을 수 있는가</a></li><li><a href="#이론-2교시-판정자-환각-보정-책임-있는-사용">이론 2교시 · 판정자, 환각, 보정, 책임 있는 사용</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-짝지으면-왜-작은-차이가-보이는가">깊이 보기 · 짝지으면 왜 작은 차이가 보이는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session1_theory.html" title="검색 증강 생성과 도구 사용">← 14주차</a><a href="../week16/session1_theory.html" title="종합: 작은 언어 모형 처음부터 끝까지">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11주차 · 심층 Q-네트워크 DQN · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html" aria-current="page"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">11주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="함수 근사와 치명적 삼요소">← 10주차</a><a href="../week12/session1_theory.html" title="정책 경사와 REINFORCE">12주차 →</a></nav>
+    </div>
+    <h1>심층 Q-네트워크 DQN</h1>
+    <div class="lead"><p><strong>범위</strong> — 신경망으로 하는 Q-학습, 경험 재생, 목표 신경망, 이중 DQN. 역전파는 머신러닝 13주차에서 다룬 것을 쓰고, 10주차의 치명적 삼요소가 왜 문제인지에서 출발한다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>DQN 의 한 갱신을 행동, 저장, 표집, 목표 계산, 경사 한 걸음으로 나누어 설명한다.</li>
+        <li>경험 재생과 목표 신경망이 각각 어떤 문제를 덜어 주는지 구분한다.</li>
+        <li>종료 상태를 포함해 DQN 과 이중 DQN 의 목표값을 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="재생 버퍼 — 겪은 (s, a, r&#x27;, s&#x27;) 를 섞기 → 목표 신경망 — y = r&#x27; + γ·max Q⁻(s&#x27;) → 회귀 — (Q(s, a) − y)² 를 줄이기" loading="lazy">
+      <figcaption>경험을 섞어 꺼내고 목표를 잠시 얼려서, 흔들리는 Q-학습을 잇따른 지도학습 문제로 바꿉니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 심층 Q-네트워크 DQN" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-신경망으로-하는-q-학습과-두-가지-문제">이론 1교시 · 신경망으로 하는 Q-학습과 두 가지 문제</h2>
+<p>상태를 입력으로 받아 행동마다 값을 하나씩 내는 신경망 <code>Q(s, ·; w)</code> 를 둔다. 출력층에 행동 수만큼 뉴런을 두면 한 번의 순전파로 <code>max</code> 를 구할 수 있다. 표본 <code>(s, a, r', s')</code> 하나에 대한 손실과 갱신은 다음과 같다.</p>
+<pre><code>y = r' + γ·max_b Q(s', b)        (s' 이 종료 상태이면 y = r')
+L = ½·( Q(s, a; w) − y )²,        w ← w − η·( Q(s, a; w) − y )·∂Q(s, a; w)/∂w
+</code></pre>
+<p><code>y</code> 는 상수로 본다. 10주차의 준기울기와 같다. 출력 뉴런이 여럿이지만 오차는 실제로 고른 행동 <code>a</code> 의 출력에만 있고, 나머지 출력의 오차는 0 이다. 은닉층의 가중치는 모든 행동이 나눠 쓰므로 고르지 않은 행동의 값도 조금씩 변한다.</p>
+<p>이 갱신을 겪은 순서대로 적용하면 두 가지가 어긋난다. 첫째, 잇따른 표본이 서로 닮았다. 확률적 경사하강법은 표본이 자료 전체에서 고르게 뽑힌다고 가정하는데, 에이전트는 한동안 격자의 한 구석에 머문다. 그 사이 공유된 가중치가 구석에 맞춰지고 다른 곳에서 배운 것이 지워진다. 둘째, 목표 <code>y</code> 가 <code>w</code> 와 함께 움직인다. <code>Q(s, a)</code> 를 <code>y</code> 쪽으로 올리면 이웃한 <code>Q(s', b)</code> 도 함께 올라 <code>y</code> 가 더 멀어진다.</p>
+<h2 id="이론-2교시-경험-재생-목표-신경망-이중-dqn">이론 2교시 · 경험 재생, 목표 신경망, 이중 DQN</h2>
+<p><strong>경험 재생</strong>은 겪은 전이를 버퍼에 쌓아 두고, 갱신할 때마다 거기서 무작위로 몇 개를 뽑는다. 잇따른 표본의 상관이 줄고, 한 경험을 여러 번 쓸 수 있다. 버퍼에는 예전 정책이 만든 경험이 들어 있으므로 정책 밖 학습이 되는 방법에만 쓸 수 있다. Q-학습은 목표에 <code>max</code> 를 쓰므로 그 행동을 누가 골랐는지 묻지 않아도 된다.</p>
+<p><strong>목표 신경망</strong> <code>Q⁻</code> 은 신경망의 사본이다. 목표는 <code>Q⁻</code> 로 계산하고, 갱신은 <code>Q</code> 에만 하며, 정해 둔 <code>C</code> 번마다 <code>Q</code> 를 <code>Q⁻</code> 에 복사한다. 매번 조금씩 섞는 방식 <code>w⁻ ← (1 − τ)w⁻ + τw</code> 도 쓴다. 전체는 다음과 같다.</p>
+<pre><code>걸음마다:  ε-탐욕으로 a 를 고르고 (s, a, r', s', 종료) 를 버퍼에 넣는다
+           버퍼에서 전이를 몇 개 뽑는다
+           y = r'  (종료)   또는   y = r' + γ·max_b Q⁻(s', b)
+           뽑은 전이마다 (Q(s, a) − y)² 을 줄이는 경사 한 걸음
+C 번마다:  Q⁻ ← Q
+</code></pre>
+<p>종료 표시를 빠뜨리면 끝난 뒤에도 가치가 있는 것처럼 배운다. 시간 제한 때문에 끊긴 것은 종료가 아니라는 점도 주의한다. 그때는 <code>s'</code> 의 가치를 그대로 부트스트랩한다.</p>
+<p><code>max</code> 는 7주차에서 본 최대화 편향을 낳는다. 추정값의 오차가 평균 0 이라도 가장 큰 것을 고르면 양의 오차를 고르기 쉽다. <strong>이중 DQN</strong> 은 고르는 일과 재는 일을 나눈다. 행동은 지금의 신경망으로 고르고 값은 목표 신경망으로 읽는다: <code>y = r' + γ·Q⁻(s', argmax_b Q(s', b))</code>. 두 신경망은 완전히 독립이 아니므로 편향이 없어지는 것이 아니라 줄어든다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>r' = 0.5</code>, <code>γ = 0.9</code>, 목표 신경망의 값 <code>Q⁻(s') = (1.0, 1.4, 0.6)</code>, 지금 신경망의 값 <code>Q(s') = (1.2, 1.1, 0.9)</code> 이다. DQN 의 목표는 <code>0.5 + 0.9·1.4 = 1.76</code>, 이중 DQN 은 첫째 행동을 골라 <code>0.5 + 0.9·1.0 = 1.40</code> 이다. <code>s'</code> 이 종료이면 둘 다 0.5 다.</li>
+<li>고른 행동의 출력층이 <code>h = (0.5, −0.2)</code>, <code>v = (1, 2)</code>, 절편 0 이고 목표가 0.7 이다. <code>Q = 0.1</code>, 오차 <code>d = −0.6</code>, <code>∂L/∂v = d·h = (−0.30, 0.12)</code> 다. 은닉층으로는 <code>d·v_j·(1 − h_j²)</code> 이므로 <code>−0.6·1·0.75 = −0.45</code>, <code>−0.6·2·0.96 = −1.152</code> 가 넘어간다.</li>
+<li>실습의 3×4 격자는 목표에 +1, 함정에 −1, 그 밖의 걸음마다 −0.02, <code>γ = 0.9</code> 다. 출발점에서 다섯 걸음이면 목표에 닿으므로 정답은 <code>0.9⁴ − 0.02·(1 + 0.9 + 0.81 + 0.729) = 0.5873</code> 이다.</li>
+<li>가중치 148개짜리 신경망의 기울기를 수치 미분과 견주면 가장 큰 차이가 <code>1e-8</code> 보다 훨씬 작다. 1500걸음 뒤 <code>Q*</code> 와의 평균 차이는 0.737 에서 0.016 으로 줄고, 9개 상태 모두에서 최적 행동을 고른다. 출발점의 가치는 0.594 다.</li>
+</ol>
+<h2 id="깊이-보기-목표를-얼리면-학습은-회귀의-연속이-된다">깊이 보기 · 목표를 얼리면 학습은 회귀의 연속이 된다</h2>
+<p><code>Q⁻</code> 이 고정된 <code>C</code> 번 동안 무슨 문제를 푸는지 보자. 정해진 <code>(s, a)</code> 에서 <code>y</code> 는 다음 상태에 따라 달라지는 확률변수이고, 그 조건부 평균은 벨만 최적 연산자를 적용한 값 <code>(TQ⁻)(s, a)</code> 다. 그러면 기대 손실은 둘로 나뉜다.</p>
+<pre><code>E[ (y − Q(s, a))² ] = ( (TQ⁻)(s, a) − Q(s, a) )² + Var(y)
+</code></pre>
+<p>둘째 항은 <code>Q</code> 와 무관하다. 곧 얼려 둔 동안의 학습은 정답이 <code>TQ⁻</code> 인 보통의 회귀 문제다. 손실 함수가 고정되어 있고 표본도 버퍼에서 섞여 나오므로 지도학습의 지식을 그대로 쓸 수 있다. 복사할 때마다 새 회귀가 시작되고, 회귀를 완벽하게 풀면 <code>Q_(k+1) = TQ_k</code>, 곧 4주차의 가치 반복이 된다.</p>
+<p>회귀가 완벽하지 않으면 어떻게 되는가. 모든 상태와 행동에서 <code>|Q_(k+1) − TQ_k| ≤ ε</code> 이라 하자. <code>T</code> 는 최댓값 노름에서 <code>γ</code> 배 수축이고 <code>TQ* = Q*</code> 이므로</p>
+<pre><code>‖Q_(k+1) − Q*‖ ≤ ‖Q_(k+1) − TQ_k‖ + ‖TQ_k − TQ*‖ ≤ ε + γ·‖Q_k − Q*‖
+‖Q_K − Q*‖ ≤ γ^K·‖Q_0 − Q*‖ + ε/(1 − γ)
+</code></pre>
+<p>첫 항은 복사 횟수 <code>K</code> 로, 둘째 항은 회귀의 정확도로 줄인다. 전체 갱신 수가 정해져 있으면 <code>C</code> 는 이 둘을 맞바꾸는 손잡이다. 작으면 회귀를 다 풀기 전에 목표가 바뀌고, 크면 <code>K</code> 가 작아진다. 실습에서는 1500걸음에 50걸음마다 복사해 <code>K = 30</code>, <code>0.9³⁰ = 0.042</code> 다. 마지막 열 번의 회귀에서 최대 오차는 0.253 이하인데 끝난 뒤 <code>Q*</code> 와의 최대 차이는 0.223 이다. <code>ε/(1 − γ)</code> 로 셈한 2.53 보다 훨씬 작으니, 이 한계는 오차가 매번 같은 쪽으로 쌓이는 최악의 경우를 잡은 것이다.</p>
+<p>이 논증의 약한 고리는 "모든 상태와 행동에서"라는 조건이다. 신경망은 버퍼에 자주 나오는 곳의 <strong>평균</strong> 제곱 오차를 줄이므로, 드물게 해 본 행동의 오차는 클 수 있다. 10주차의 두 상태 예가 그 극단이다. 특징 1 과 2, <code>γ = 0.95</code>, 상태 2 에 남을 확률 0.9, 반반의 비율에서 목표를 <code>w⁻</code> 로 얼리고 회귀를 끝까지 풀면 <code>0.5·(w − 2γw⁻)² + 0.5·(2w − 2·0.9γw⁻)²</code> 을 최소로 하는 <code>w</code> 는 <code>(0.95 + 1.71)/2.5 = 1.064</code> 배의 <code>w⁻</code> 다. 회귀는 매번 완벽하게 풀리는데 복사할 때마다 1.064배로 커진다. 목표 신경망은 움직이는 목표를 다루기 쉬운 문제로 바꾸지만 투영과 정책 밖 분포가 만드는 확대까지 없애지는 못한다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 목표 신경망을 쓰면 발산하지 않는다 → 실제로는 위의 예가 그대로 발산한다. <code>α = 0.1</code> 로 500번 갱신할 때 <code>C = 50</code> 이면 <code>V(2)</code> 가 2 에서 3.72 로, 매번 복사하면 5596 으로 커진다. 훨씬 느려지지만 방향은 같다.</li>
+<li><strong>오해</strong> 손실이 0 에 가까우면 <code>Q*</code> 에 가깝다 → 실제로는 손실은 자기 목표와의 차이일 뿐이다. 보상이 목표 지점에서만 있는데 버퍼에 아직 그 경험이 없다면, 모든 값이 0 인 신경망은 손실이 정확히 0 이지만 가치는 모두 틀렸다.</li>
+<li><strong>오해</strong> 경험 재생은 SARSA 에도 그대로 붙이면 된다 → 실제로는 저장된 다음 행동 <code>a'</code> 이 옛 정책의 것이다. <code>r' = 0</code>, <code>γ = 0.9</code>, <code>Q(s', ·) = (0, 1)</code> 인데 옛 정책이 첫째 행동을 골랐다면 목표는 0 이고, 늘 둘째 행동을 고르는 지금 정책의 목표는 0.9 다. 옛 정책의 가치를 배우게 된다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>r' = −1</code>, <code>γ = 0.5</code>, <code>Q⁻(s') = (2, 4)</code>, <code>Q(s') = (3, 1)</code> 이다. DQN 과 이중 DQN 의 목표를 구하라. <code>s'</code> 이 종료이면 어떤가.</li>
+<li><code>γ = 0.9</code> 이고 매번의 회귀 오차가 0.01 이하, <code>‖Q_0 − Q*‖ = 1</code> 이다. 목표 신경망을 40번 복사한 뒤 오차의 한계를 구하라.</li>
+<li>다음 상태의 두 행동은 실제 가치가 모두 0 인데 추정값은 서로 독립으로 확률 1/2 씩 +1 또는 −1 이다. <code>max</code> 로 잰 값의 기댓값을 구하라. 행동을 고를 때와 잴 때 서로 독립인 두 벌의 추정값을 쓰면 얼마인가.</li>
+<li><code>E[(y − c)²]</code> 을 최소로 하는 상수 <code>c</code> 가 <code>E[y]</code> 임을 보이고, 이를 써서 확률적 환경에서도 목표 표본 하나하나가 아니라 그 평균을 배우게 되는 까닭을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. DQN 은 <code>−1 + 0.5·4 = 1</code>. 이중 DQN 은 첫째를 골라 <code>−1 + 0.5·2 = 0</code>. 종료이면 둘 다 −1. 2. <code>0.9⁴⁰ + 0.01/0.1 = 0.0148 + 0.1 = 0.115</code>. 복사를 더 해도 0.1 아래로는 보장되지 않는다. 3. 둘 다 −1 일 확률이 1/4 이므로 <code>−1/4 + 3/4 = 0.5</code>. 독립인 둘째 벌로 재면 어느 행동을 골랐든 평균이 0 이므로 0 이다. 4. <code>m = E[y]</code> 라 하면 <code>E[(y − c)²] = E[(y − m)²] + 2(m − c)·E[y − m] + (m − c)² = Var(y) + (m − c)²</code> 이고 <code>c = m</code> 에서 최소다. 신경망의 출력 <code>Q(s, a)</code> 는 같은 <code>(s, a)</code> 에서 나온 여러 <code>y</code> 에 하나의 값을 내야 하므로 그 평균인 <code>(TQ⁻)(s, a)</code> 로 끌린다. 표본의 <code>y</code> 가 서로 달라 손실이 0 이 되지 않아도 학습은 옳은 곳으로 간다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-신경망으로-하는-q-학습과-두-가지-문제">이론 1교시 · 신경망으로 하는 Q-학습과 두 가지 문제</a></li><li><a href="#이론-2교시-경험-재생-목표-신경망-이중-dqn">이론 2교시 · 경험 재생, 목표 신경망, 이중 DQN</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-목표를-얼리면-학습은-회귀의-연속이-된다">깊이 보기 · 목표를 얼리면 학습은 회귀의 연속이 된다</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week10/session1_theory.html" title="함수 근사와 치명적 삼요소">← 10주차</a><a href="../week12/session1_theory.html" title="정책 경사와 REINFORCE">12주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

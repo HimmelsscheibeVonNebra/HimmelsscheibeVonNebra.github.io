@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13주차 · 프롬프트, 문맥 내 학습, 추론 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html" aria-current="page"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">13주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="선호 학습: 보상 모형, RLHF, DPO">← 12주차</a><a href="../week14/session1_theory.html" title="검색 증강 생성과 도구 사용">14주차 →</a></nav>
+    </div>
+    <h1>프롬프트, 문맥 내 학습, 추론</h1>
+    <div class="lead"><p><strong>범위</strong> — 지시와 예시로 행동 바꾸기, 단계별 풀이, 자기 일관성(다수결), 검증기로 고르기. 11~12주차는 가중치를 바꾸었고, 이번 주는 가중치를 고정한 채 입력과 표본 수만 바꾼다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>지시, 예시, 질문이 조건부 확률의 조건으로 들어간다는 것을 식으로 쓰고, 문맥 내 학습과 미세조정의 차이를 설명한다.</li>
+        <li>단계별 풀이가 도움이 되는 이유와 단계마다 오류가 쌓이는 정도를 계산한다.</li>
+        <li>다수결과 검증기의 정답률을 표본 수의 함수로 계산하고 그 한계를 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="프롬프트 — 지시 + 예시 + 질문 → 여러 표본 — 풀이 n개를 뽑기 → 고르기 — 다수결 또는 검증기" loading="lazy">
+      <figcaption>가중치는 그대로 두고 입력을 바꾸거나 표본을 늘려 답을 고칩니다. 얼마나 좋아지는지는 표본의 독립성과 검증기의 정확도가 정합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 프롬프트, 문맥 내 학습, 추론" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-프롬프트와-문맥-내-학습">이론 1교시 · 프롬프트와 문맥 내 학습</h2>
+<p>언어 모형이 하는 일은 늘 같다. 앞의 토큰을 조건으로 다음 토큰의 확률을 낸다. 가중치 <code>θ</code> 를 고정하면 바꿀 수 있는 것은 조건뿐이다.</p>
+<pre><code>가중치를 바꾼다 (미세조정):  p_θ'(답 | 질문)
+조건을 바꾼다 (프롬프트):    p_θ(답 | 지시, 예시 1, …, 예시 m, 질문)
+</code></pre>
+<p>예시 없이 지시만 주는 것을 제로샷, 예시 몇 개를 함께 주는 것을 퓨샷이라 한다. 예시를 보고 과제의 규칙을 따라 하는 현상이 문맥 내 학습이다. 이름은 학습이지만 기울기도 갱신도 없다. 대화가 끝나거나 예시가 문맥에서 빠지면 효과도 사라진다. 대신 자료를 모아 학습하지 않고도 바로 시험할 수 있고, 예시를 바꾸면 행동이 곧바로 바뀐다.</p>
+<p>예시의 구실은 "어느 과제인가"를 가려내는 증거로 볼 수 있다. 후보 규칙이 <code>x + 2</code>, <code>2x</code>, <code>x²</code> 이고 사전확률이 1/2, 1/3, 1/6 이라 하자. 예시 <code>2 → 4</code> 는 세 규칙에 모두 맞으므로 아무것도 가려내지 못한다. 예시 <code>3 → 6</code> 은 <code>2x</code> 에만 맞는다. 맞는 규칙이 그 예시를 낼 확률을 0.9, 틀린 규칙이 낼 확률을 0.05 로 두면 <code>2x</code> 의 사후확률은 <code>0.3 / (0.3 + 0.0333) = 0.9</code> 다. 예시는 개수보다 <strong>헷갈리는 경우를 갈라 주는가</strong>가 중요하다. 이것은 현상을 이해하는 한 가지 관점이고, 실제 모형이 내부에서 이 계산을 그대로 한다는 뜻은 아니다.</p>
+<p>프롬프트를 쓸 때는 네 가지를 분명히 한다. 할 일, 입력과 지시의 경계(구분 기호나 표지), 출력의 형식, 모를 때 할 행동이다. 예시의 순서, 정답 표지의 비율, 띄어쓰기 같은 겉모습도 조건의 일부이므로 결과가 달라질 수 있다. 그래서 프롬프트는 감이 아니라 따로 떼어 둔 시험 문제로 비교하고, 여러 개를 시험해 가장 좋은 것을 골랐다면 고르는 데 쓰지 않은 문제로 다시 잰다.</p>
+<h2 id="이론-2교시-단계별-풀이-다수결-검증기">이론 2교시 · 단계별 풀이, 다수결, 검증기</h2>
+<p>답을 곧바로 내지 않고 중간 과정을 쓰게 하면 여러 단계가 필요한 문제에서 나아지는 일이 많다. 토큰 하나를 만들 때 쓰는 층의 수는 정해져 있지만, 중간 결과를 토큰으로 써 두면 그것이 다음 계산의 입력이 되어 순차적인 계산을 더 할 수 있다. 대가는 두 가지다. 토큰이 늘어 비용과 시간이 늘고, 단계가 길수록 어딘가에서 틀릴 기회도 는다. 단계마다 독립으로 확률 <code>r</code> 로 맞고 한 번 틀리면 복구하지 못한다면 <code>k</code> 단계가 모두 맞을 확률은 <code>r^k</code> 다. <code>r = 0.95</code> 라도 20단계면 0.358 이다.</p>
+<p>온도를 0 보다 크게 두고 같은 문제를 <code>n</code> 번 풀게 한 다음 최종 답만 모아 가장 많이 나온 답을 고르는 방법이 <strong>자기 일관성</strong>이다. 답이 맞음과 틀림 두 가지이고 표본이 독립이며 정답률이 <code>p</code> 이면, 홀수 <code>n</code> 의 다수결 정답률은</p>
+<pre><code>M(n) = Σ_{k &gt; n/2} C(n, k)·p^k·(1 − p)^(n−k)
+</code></pre>
+<p>이다. <code>p &gt; 1/2</code> 이면 <code>n</code> 이 커질수록 1 로 간다. 실제 문제는 오답이 여러 가지로 흩어지는 일이 많아 <code>p</code> 가 1/2 보다 작아도 최다 득표는 정답일 수 있다. 필요한 것은 과반이 아니라 "정답이 다른 어떤 오답보다도 자주 나온다"는 조건이다.</p>
+<p>답을 확인하는 수단이 따로 있으면 투표 대신 <strong>검증기</strong>로 고를 수 있다. 코드라면 시험을 돌리고, 방정식이면 해를 대입한다. 정답을 통과시킬 확률을 <code>a</code>, 오답을 통과시킬 확률을 <code>b</code> 라 하면 표본 하나가 통과할 확률은 <code>q = p·a + (1 − p)·b</code> 이고, 통과한 것 가운데 하나를 고를 때(하나도 없으면 아무거나 하나)의 정답률은 다음과 같다.</p>
+<pre><code>B(n) = (1 − (1−q)^n)·(p·a/q) + (1−q)^n·(p·(1−a)/(1−q))
+</code></pre>
+<p>앞 항이 통과한 답이 있을 때, 뒤 항이 모두 떨어졌을 때다. <code>n</code> 을 키우면 뒤 항이 사라지고 <code>p·a/q</code>, 곧 "통과한 답이 정말 맞을 확률"만 남는다. 다수결의 한계는 표본의 상관이, 검증기의 한계는 <code>b</code> 가 정한다. 두 방법 모두 비용은 <code>n</code> 에 비례한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li><code>p = 0.6</code>, <code>n = 3</code> 의 독립 다수결: <code>3·0.6²·0.4 + 0.6³ = 0.432 + 0.216 = 0.648</code>. <code>n = 5</code> 는 0.6826, <code>n = 15</code> 는 0.7869 다. 0.9 를 넘으려면 <code>n = 41</code> 이 필요하다.</li>
+<li>확률 0.3 으로 모든 표본이 같은 답을 베낀다면 <code>n = 15</code> 에서 <code>0.3·0.6 + 0.7·0.7869 = 0.7308</code> 이고, <code>n</code> 을 끝없이 늘려도 <code>0.3·0.6 + 0.7 = 0.88</code> 을 넘지 못한다.</li>
+<li>정답률 0.4 이고 오답이 한 가지뿐이면 5표 다수결은 0.3174 로 떨어진다. 남은 0.6 이 오답 네 가지에 0.15 씩 흩어지면 5표 최다 득표는 0.5491, 9표는 0.6647 로 오른다.</li>
+<li>검증기 <code>a = 0.9</code>, <code>b = 0.2</code>, <code>p = 0.6</code>: <code>q = 0.54 + 0.08 = 0.62</code>. <code>n = 3</code> 에서 0.8318, 한계는 <code>0.54/0.62 = 0.8710</code>. <code>n = 5</code> 의 0.8653 에서 이미 한계에 거의 닿는다.</li>
+</ol>
+<h2 id="깊이-보기-표본을-늘려-얻는-몫은-어디에서-끝나는가">깊이 보기 · 표본을 늘려 얻는 몫은 어디에서 끝나는가</h2>
+<p>표를 두 장 더하면 다수결이 얼마나 나아지는지 정확히 구할 수 있다. <code>n = 2m + 1</code> 장에 두 장을 더할 때 결과가 바뀌는 경우는 둘뿐이다. 정답이 <code>m</code> 표라 지고 있었는데 새 표가 둘 다 정답이거나, 정답이 <code>m + 1</code> 표라 이기고 있었는데 새 표가 둘 다 오답이다. <code>C(n, m) = C(n, m+1)</code> 이므로</p>
+<pre><code>M(n+2) − M(n) = C(n, m)·p^m·(1−p)^(m+1)·p² − C(n, m+1)·p^(m+1)·(1−p)^m·(1−p)²
+              = C(n, m)·(p(1−p))^(m+1)·(2p − 1)
+</code></pre>
+<p>부호는 <code>2p − 1</code> 이 정한다. <code>p &gt; 1/2</code> 이면 늘 오르고 <code>p &lt; 1/2</code> 이면 늘 내리며 <code>p = 1/2</code> 이면 그대로다. <code>p = 0.6</code> 에서 첫 증가분은 <code>0.24·0.2 = 0.048</code>, 다음은 <code>3·0.24²·0.2 = 0.03456</code> 으로 점점 준다.</p>
+<p>이 유도는 모든 문제의 <code>p</code> 가 같고 표본이 독립일 때의 것이다. 실제 시험에는 쉬운 문제와 어려운 문제가 섞여 있다. 절반은 <code>p = 0.9</code>, 절반은 <code>p = 0.3</code> 이고 오답이 한 가지라고 하자. 평균 정답률은 똑같이 0.6 이지만 다수결의 정답률은 <code>n = 1, 3, 5, 15</code> 에서 0.600, 0.594, 0.577, 0.525 로 <strong>내려가고</strong> 0.5 로 간다. 쉬운 문제는 이미 거의 맞고 어려운 문제는 확실하게 틀리게 되기 때문이다. 같은 문제의 표본끼리는 난이도를 공유하므로 전체로 보면 오류가 상관되어 있다. 평균 정답률 하나로는 다수결의 효과를 예측할 수 없고, 문제마다의 <code>p</code> 가 어떻게 퍼져 있는지 알아야 한다.</p>
+<p>검증기의 한계는 승산으로 쓰면 또렷하다. 통과한 답의 정답 승산은 <code>p/(1 − p)</code> 에 <code>a/b</code> 를 곱한 값이다. <code>p = 0.6</code>, <code>a = 0.9</code> 에서 한계를 0.99 로 올리려면 <code>b</code> 가 0.0136 이하여야 한다. 표본을 아무리 늘려도 <code>b</code> 는 줄지 않는다.</p>
+<p>통과·탈락이 아니라 <strong>점수가 가장 높은 답</strong>을 고르면 더 나쁜 일도 생긴다. 정답(확률 0.6)은 점수 1, 보통 오답(0.39)은 0, 검증기를 속이는 드문 오답(0.01)은 10 을 받는다고 하자. <code>n</code> 개 가운데 최고점이 정답일 확률은 <code>0.99^n − 0.39^n</code> 이다. <code>n = 1</code> 에서 0.6, <code>n = 5</code> 에서 0.942 로 가장 높고, <code>n = 100</code> 이면 0.366 으로 떨어진다. 많이 뽑을수록 검증기의 약점을 찾아낼 기회도 는다. 12주차에서 보상 모형을 지나치게 따라갈 때 생기는 문제와 같은 꼴이다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 표본을 늘려 다수결을 하면 적어도 나빠지지는 않는다 → 실제로는 <code>p = 0.4</code> 이고 오답이 한 가지면 <code>n = 1, 5, 15</code> 에서 0.4000, 0.3174, 0.2131 로 계속 나빠진다.</li>
+<li><strong>오해</strong> 예시를 많이 줄수록 과제가 더 분명해진다 → 실제로는 <code>2 → 4</code> 를 열 번 되풀이해도 <code>x + 2</code>, <code>2x</code>, <code>x²</code> 가운데 무엇인지 알 수 없다. <code>3 → 6</code> 하나가 더 많은 것을 알려 준다.</li>
+<li><strong>오해</strong> 정답을 거의 다 통과시키는 검증기면 충분하다 → 실제로는 <code>a = 0.9</code> 여도 <code>b = 0.9</code> 이면 통과 여부가 정보를 주지 않아 표본을 15개 뽑아도 정답률이 0.6 그대로다. 필요한 것은 <code>a</code> 와 <code>b</code> 의 차이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>p = 0.7</code> 일 때 3표와 5표 독립 다수결의 정답률을 구하라.</li>
+<li>단계별 정답률이 0.97 인 12단계 풀이가 모두 맞을 확률을 구하라. 문제를 바꾸어 6단계로 줄이면 얼마인가.</li>
+<li><code>p = 0.5</code>, <code>a = 0.8</code>, <code>b = 0.1</code> 인 검증기로 <code>n = 2</code> 개에서 고를 때의 정답률과, <code>n</code> 을 끝없이 늘린 한계를 구하라.</li>
+<li>확률 <code>ρ</code> 로 모든 표본이 한 답을 베끼고 나머지는 독립일 때, <code>p &gt; 1/2</code> 이면 다수결 정답률의 한계가 <code>1 − ρ(1 − p)</code> 임을 보여라. 또 두 표본의 정답 여부(0 또는 1) 사이의 상관계수가 <code>ρ</code> 임을 보여라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>3·0.49·0.3 + 0.343 = 0.784</code>, 5표는 0.8369. 2. <code>0.97¹² = 0.694</code>, <code>0.97⁶ = 0.833</code>. 3. <code>q = 0.4 + 0.05 = 0.45</code>, 모두 떨어질 확률 <code>0.55² = 0.3025</code>. <code>0.6975·(0.4/0.45) + 0.3025·(0.1/0.55) = 0.62 + 0.055 = 0.675</code>. 한계는 <code>0.4/0.45 = 0.889</code>. 4. 베끼는 경우의 정답률은 <code>n</code> 과 상관없이 <code>p</code> 이고, 독립인 경우는 <code>M(n) → 1</code> 이다. 따라서 <code>ρp + (1 − ρ)M(n) → ρp + 1 − ρ = 1 − ρ(1 − p)</code>. 상관은 두 표본을 <code>X</code>, <code>Y</code> 라 할 때 <code>E[XY] = ρp + (1 − ρ)p²</code> 이므로 공분산이 <code>E[XY] − p² = ρp(1 − p)</code> 이고, 분산 <code>p(1 − p)</code> 로 나누면 <code>ρ</code> 다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-프롬프트와-문맥-내-학습">이론 1교시 · 프롬프트와 문맥 내 학습</a></li><li><a href="#이론-2교시-단계별-풀이-다수결-검증기">이론 2교시 · 단계별 풀이, 다수결, 검증기</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-표본을-늘려-얻는-몫은-어디에서-끝나는가">깊이 보기 · 표본을 늘려 얻는 몫은 어디에서 끝나는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week12/session1_theory.html" title="선호 학습: 보상 모형, RLHF, DPO">← 12주차</a><a href="../week14/session1_theory.html" title="검색 증강 생성과 도구 사용">14주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

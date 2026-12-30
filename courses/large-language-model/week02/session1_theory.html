@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 · 토큰화: BPE와 유니코드 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="언어 모형이란: n-그램에서 시작하기">← 1주차</a><a href="../week03/session1_theory.html" title="임베딩과 신경망 언어 모형">3주차 →</a></nav>
+    </div>
+    <h1>토큰화: BPE와 유니코드</h1>
+    <div class="lead"><p><strong>범위</strong> — 코드 포인트와 UTF-8, 한글의 바이트 표현과 정규화, BPE의 학습과 인코딩, 어휘 크기의 절충. 컴퓨터공학 개론 14주차에서 본 BPE를 바이트 수준에서 다시 만들고, 그 방법이 보장하는 것과 보장하지 않는 것을 가린다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>한글 음절의 코드 포인트에서 UTF-8 바이트를 손으로 구한다.</li>
+        <li>바이트 수준 BPE의 학습과 인코딩을 추적하고, 두 과정에서 쓰는 순서를 구별한다.</li>
+        <li>토큰 수가 글자 수, 바이트 수, 최소 분할과 다른 까닭을 예를 들어 설명한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="글자 — 학 (U+D559) → UTF-8 바이트 — ED 95 99 → 병합 두 번 — 토큰 하나 학" loading="lazy">
+      <figcaption>글자는 바이트로 풀리고, 자주 이웃하는 바이트 쌍부터 차례로 합쳐져 토큰이 됩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 토큰화: BPE와 유니코드" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-글자-코드-포인트-바이트">이론 1교시 · 글자, 코드 포인트, 바이트</h2>
+<p>1주차의 어절 토큰은 처음 보는 어절을 만나면 멈춘다. 한국어는 "학교에", "학교는", "학교에서"처럼 조사가 붙어 어절의 종류가 특히 많다. 반대로 바이트를 토큰으로 쓰면 어휘 256개로 어떤 글이든 나타내지만 토큰열이 길어진다. 부분 단어는 이 사이를 자료에 맞춰 고르는 방법이고, 그 출발점은 바이트다.</p>
+<p>유니코드는 글자마다 코드 포인트라는 번호를 주고, UTF-8 은 그 번호를 1~4바이트로 적는다. 완성형 한글 음절은 U+AC00(가)부터 U+D7A3(힣)까지 11172개이고 모두 3바이트다. 11172 는 초성 19 × 중성 21 × 종성 28(없음 포함)이다. 3바이트 형식은 코드 포인트의 16비트를 4, 6, 6비트로 나누어 담는다.</p>
+<pre><code>코드 포인트 16비트:   aaaa bbbbbb cccccc
+UTF-8 3바이트:        1110aaaa  10bbbbbb  10cccccc
+
+학 = U+D559 = 1101 010101 011001  →  11101101 10010101 10011001 = ED 95 99
+</code></pre>
+<p>첫 바이트는 <code>0</code>, <code>110</code>, <code>1110</code>, <code>11110</code> 가운데 하나로 시작해 글자의 길이를 알려 주고, 이어지는 바이트는 언제나 <code>10</code> 으로 시작한다. 그래서 바이트열의 아무 곳에서나 읽기 시작해도 <code>10</code> 으로 시작하지 않는 바이트를 찾으면 그곳이 글자의 시작이다. 토큰 경계는 글자 경계와 다를 수 있으므로 이 성질이 뒤에서 필요하다.</p>
+<p>눈에 같아 보이는 글자가 다른 바이트일 수도 있다. 한글은 음절 하나로 적을 수도 있고(NFC), 첫소리·가운뎃소리·끝소리 자모를 따로 적어 합쳐 보이게 할 수도 있다(NFD). "학"은 NFC 로 3바이트, NFD 로는 자모 셋이라 9바이트다. 토크나이저는 바이트만 보므로 둘을 전혀 다른 글로 다룬다. 학습과 사용에서 같은 정규화를 쓰는 까닭이다.</p>
+<h2 id="이론-2교시-bpe의-학습과-인코딩">이론 2교시 · BPE의 학습과 인코딩</h2>
+<p>학습은 어휘를 만드는 일이다. 말뭉치를 조각(여기서는 앞 공백을 붙인 어절)으로 나누고 조각마다 바이트열로 바꾼다. 그런 다음 아래를 정한 횟수만큼 되풀이한다.</p>
+<pre><code>1. 이웃한 토큰 쌍의 빈도를 센다 (조각의 경계를 넘는 쌍은 세지 않는다)
+2. 가장 잦은 쌍 (a, b)를 고른다. 동률이면 미리 정한 규칙을 따른다
+3. 말뭉치의 모든 a b 를 새 토큰 ab 로 바꾸고, (a, b)를 규칙 목록의 끝에 적는다
+</code></pre>
+<p>병합을 M번 하면 어휘는 256 + M개다. 처음의 바이트 256개를 지우지 않으므로 모르는 글자라는 것이 없다. 학습하지 않은 글자도 바이트 토큰으로 적히고, 토큰의 바이트를 이어 붙이면 원래의 글이 정확히 돌아온다.</p>
+<p>인코딩은 완성된 규칙을 새 글에 적용하는 일이다. 새 글에서 쌍의 빈도를 다시 세는 것이 아니다. 지금 있는 쌍 가운데 규칙 목록에서 가장 앞에 있는 것을 골라 합치기를, 합칠 쌍이 없을 때까지 되풀이한다. 가장 긴 토큰부터 찾는 방법도 아니다. 규칙의 순서는 어휘의 일부이고, 같은 어휘라도 순서가 다르면 다른 토큰열이 나온다.</p>
+<p>어휘 크기는 절충이다. M 을 늘리면 글이 짧아진다. 토큰 수가 절반이 되면 4주차의 어텐션이 다루는 토큰 쌍은 4분의 1이 된다. 대신 어휘 하나마다 임베딩 벡터가 하나씩 필요하고(3주차), 드문 토큰은 학습할 예가 적다. 어떤 글이 짧아지는지는 말뭉치가 정한다. 실습의 말뭉치에는 영어가 없어 <code>school</code> 은 6바이트가 그대로 6토큰이다. 실습은 71글자의 말뭉치로 20번 병합하지만 실제 토크나이저는 훨씬 큰 말뭉치로 수만 번 이상 병합하고, 조각을 나누는 규칙도 더 자세하다. 병합의 원리는 같다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<p>말뭉치는 <code>lab.py</code> 의 <code>CORPUS</code>(71글자, 179바이트)다. <code>_</code> 는 공백을 나타낸다.</p>
+<ol>
+<li>학 = U+D559 를 4, 6, 6비트로 나누면 <code>1101</code>, <code>010101</code>, <code>011001</code> 이다. 앞에 <code>1110</code>, <code>10</code>, <code>10</code> 을 붙이면 <code>ED 95 99</code> 다.</li>
+<li><code>학</code> 이 18번 나오므로 <code>ED 95</code> 도 <code>95 99</code> 도 18번으로 동률이다. 실습의 규칙(바이트 값이 큰 쪽)은 <code>ED + 95</code> 를 먼저 합친다. 토큰은 179 → 161 이 되고, 둘째 병합 <code>ED 95 + 99</code> 가 <code>학</code> 을 완성해 143 이 된다. 글자 하나를 되찾는 데 병합 두 번이 든다.</li>
+<li>병합 20번 뒤에 말뭉치는 37토큰이다. "대학교에서 학생이"(9글자, 25바이트)는 <code>대학</code>, <code>교</code>, <code>에서</code>, <code>_학생</code>+<code>EC 9D</code>, <code>B4</code> 의 5토큰이다. <code>이</code> = <code>EC 9D B4</code> 가 두 토큰에 걸쳐 잘렸다.</li>
+<li>말뭉치가 bc×5, ab×3, cd×2 이면 병합은 <code>bc</code>, <code>ab</code>, <code>cd</code> 순서다. <code>abcd</code> 는 <code>bc</code> 가 먼저 합쳐져 <code>a</code>, <code>bc</code>, <code>d</code> 의 3토큰이 된다. 어휘에는 <code>ab</code>, <code>cd</code> 가 있어 2토큰으로도 나눌 수 있다.</li>
+</ol>
+<h2 id="깊이-보기-탐욕-병합이-보장하는-것과-보장하지-않는-것">깊이 보기 · 탐욕 병합이 보장하는 것과 보장하지 않는 것</h2>
+<p>먼저 인코딩의 순서를 따져 보자. "지금 있는 쌍 가운데 가장 앞선 규칙부터"와 "규칙 1번부터 M번까지 차례로 한 번씩 훑기"는 같은 결과를 낸다. 서로 다른 규칙이 같은 바이트열을 만들지 않는다고 하자. r번째 규칙을 적용하면 새로 생기는 이웃 쌍은 모두 r번째에 태어난 토큰을 포함한다. 그 토큰이 든 규칙은 토큰이 생긴 뒤에야 배울 수 있으므로 번호가 r보다 크다. 따라서 r번을 적용한 뒤에 r보다 앞선 규칙이 새로 쓸모 있어지는 일은 없고, 적용되는 규칙의 번호는 계속 커지기만 한다. 그것이 곧 차례로 훑는 것이다. <code>lab.py</code> 는 두 방법의 결과가 같은지 검사한다.</p>
+<p>순서가 정해져 있으니 결과는 하나지만 가장 짧지는 않다. 바이트 a, b, c, d 와 토큰 <code>ab</code>, <code>bc</code>, <code>cd</code> 로 <code>abcd</code> 를 나누는 방법은 다섯 가지이고 최소는 <code>ab</code> + <code>cd</code> 다. BPE 는 전체에서 잦았던 <code>bc</code> 를 먼저 합쳐 이 길을 막는다. 최소 분할이 필요하면 앞에서부터 "여기까지의 최소 토큰 수"를 채우는 동적 계획법으로 구할 수 있다. 그래도 BPE 를 그대로 쓰는 까닭은 짧은 것보다 학습 때와 같은 방식으로 나누는 것이 중요하기 때문이다. 언어 모형은 토큰열에 확률을 주므로, 글이 같아도 토큰열이 다르면 모형에게는 다른 입력이다. 글 하나의 확률을 엄밀히 구하려면 그 글이 되는 모든 토큰열의 확률을 더해야 하지만, 보통은 정해진 토큰열 하나의 확률만 계산한다. 1주차에서 토큰화가 다르면 퍼플렉시티를 비교할 수 없다고 한 것과 이어진다.</p>
+<p>학습도 매 순간의 최선만 고르는 탐욕법이라 전체의 최선이 아닐 수 있다. 말뭉치가 baaa×5, ba×3 이면 처음은 26토큰이다. 빈도는 <code>aa</code> 가 10, <code>ba</code> 가 8 이므로 BPE 는 <code>aa</code> 를 합친다. 그런데 <code>aaa</code> 안의 두 쌍은 겹쳐 있어 하나만 합쳐지므로 실제로는 5개만 줄어 21토큰이 되고, 다음에 <code>b</code> + <code>aa</code> 를 합쳐 16토큰이 된다. <code>ba</code> 를 먼저 합치면 18, 이어서 <code>aa</code> 를 합치면 13토큰이다. 두 번의 병합을 모두 시험해 보면 13이 최소다.</p>
+<p>마지막으로 토큰 경계가 글자 경계와 어긋나는 문제다. 실습의 17번째 병합은 <code>에</code> 와 <code>EC</code> 를 붙인다. <code>에서</code> 의 <code>서</code> 가 <code>EC</code> 로 시작하기 때문이다. 이 토큰은 혼자서는 올바른 UTF-8 이 아니다. 모형이 토큰을 하나씩 낼 때마다 곧바로 글자로 바꾸면 깨진 글자가 보일 수 있다. 앞에서 본 UTF-8 의 구조가 해결책이다. 마지막 글자의 첫 바이트가 길이를 알려 주므로, 바이트가 모자라면 다음 토큰을 기다렸다가 화면에 내보낸다. 모형이 바이트를 엉뚱한 순서로 내면 끝내 올바른 글자가 되지 않을 수도 있어, 복원 함수는 오류를 처리할 방법을 정해 두어야 한다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 토큰은 뜻이 있는 단위이거나 적어도 온전한 글자다 → 실제로는 빈도만 보고 자른 바이트열이다. 실습에서 "학생이"의 <code>이</code> 는 앞 두 바이트가 <code>_학생</code> 에 붙고 끝 바이트 <code>B4</code> 만 따로 남는다.</li>
+<li><strong>오해</strong> 어휘에 있는 토큰이면 그 글자열은 언제나 그 토큰으로 나뉜다 → 실제로는 병합 순서에 달렸다. 판서 예제 4에서 <code>ab</code> 와 <code>cd</code> 가 모두 어휘에 있지만 <code>abcd</code> 에서는 어느 쪽도 쓰이지 않는다.</li>
+<li><strong>오해</strong> 같은 단어는 어디에서나 같은 토큰이다 → 실제로는 앞의 공백에 따라 다르다. 실습의 규칙으로 문장 첫머리의 "학생이"는 <code>학</code>, <code>생</code>, <code>EC 9D</code>, <code>B4</code> 의 4토큰이고 공백 뒤의 " 학생이"는 2토큰이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>각 = U+AC01 의 UTF-8 바이트를 구하라. 가 = U+AC00 과 몇 바이트가 다른가?</li>
+<li>말뭉치 ab×4, abab×2, ba×3 에서 병합을 두 번 하라. 병합마다 쌍의 빈도와 전체 토큰 수를 적고, 배운 규칙으로 <code>babab</code> 를 인코딩하라.</li>
+<li>말뭉치가 <code>aaaa</code> 하나일 때 쌍 <code>aa</code> 의 빈도와 첫 병합으로 줄어드는 토큰 수를 구하고, 둘이 다른 까닭을 설명하라.</li>
+<li>바이트 수준 BPE 에서는 어떤 글이든 인코딩한 뒤 디코딩하면 원래 글이 됨을 증명하라. 거꾸로, 임의의 토큰열을 디코딩한 뒤 다시 인코딩하면 원래 토큰열이 되는가?</li>
+</ol>
+<p><strong>풀이</strong> — 1. AC01 은 <code>1010 110000 000001</code> 이므로 <code>EA B0 81</code> 이다. 가는 <code>EA B0 80</code> 이라 마지막 한 바이트만 다르다. 2. 처음은 8 + 8 + 6 = 22토큰이다. <code>ab</code> 는 4 + 2×2 = 8번, <code>ba</code> 는 2 + 3 = 5번이므로 <code>ab</code> 를 합쳐 14토큰이 된다. 이제 <code>ba</code> 는 3번, <code>ab</code>+<code>ab</code> 는 2번이므로 <code>ba</code> 를 합쳐 11토큰이 된다. <code>babab</code> 는 1번 규칙이 먼저라 <code>b</code>, <code>ab</code>, <code>ab</code> 가 되고 <code>ba</code> 는 쓰이지 않는다. 3. 빈도는 자리 1-2, 2-3, 3-4 의 3이지만 겹치지 않게 합치면 두 번뿐이라 토큰은 4에서 2로 2개 준다. 빈도만큼 준다는 말은 쌍끼리 겹치지 않을 때만 맞다. 4. 처음의 바이트 토큰열을 이어 붙이면 원래 바이트열이다. 병합은 이웃한 a, b 를 이어 붙인 ab 로 바꿀 뿐이라 전체를 이어 붙인 바이트열은 변하지 않는다. 귀납법으로 마지막 토큰열도 이어 붙이면 원래 바이트열이고, UTF-8 해석은 하나뿐이므로 글이 복원된다. 거꾸로는 성립하지 않는다. 판서 예제 4의 규칙에서 토큰열 <code>ab</code>, <code>cd</code> 를 디코딩하면 <code>abcd</code> 이고 다시 인코딩하면 <code>a</code>, <code>bc</code>, <code>d</code> 다. 올바른 UTF-8 이 아닌 토큰열은 디코딩부터 되지 않는다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-글자-코드-포인트-바이트">이론 1교시 · 글자, 코드 포인트, 바이트</a></li><li><a href="#이론-2교시-bpe의-학습과-인코딩">이론 2교시 · BPE의 학습과 인코딩</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-탐욕-병합이-보장하는-것과-보장하지-않는-것">깊이 보기 · 탐욕 병합이 보장하는 것과 보장하지 않는 것</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session1_theory.html" title="언어 모형이란: n-그램에서 시작하기">← 1주차</a><a href="../week03/session1_theory.html" title="임베딩과 신경망 언어 모형">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

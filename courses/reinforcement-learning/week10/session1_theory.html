@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10주차 · 함수 근사와 치명적 삼요소 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html" aria-current="page"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">10주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="모형 기반 학습과 계획">← 9주차</a><a href="../week11/session1_theory.html" title="심층 Q-네트워크 DQN">11주차 →</a></nav>
+    </div>
+    <h1>함수 근사와 치명적 삼요소</h1>
+    <div class="lead"><p><strong>범위</strong> — 선형 가치 근사, 준기울기 TD(0), 투영된 벨만 방정식과 TD 고정점, 함수 근사·부트스트랩·정책 밖 학습이 함께 있을 때의 발산.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>선형 근사에서 준기울기 TD 갱신을 쓰고, 왜 "준"기울기인지 설명한다.</li>
+        <li>TD 고정점을 연립방정식으로 구하고 참값에 가장 가까운 근사와 비교한다.</li>
+        <li>두 상태 예에서 가중치가 발산하는 조건을 기대 갱신으로 유도한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="특징 — 상태 s → x(s) → 근사 가치 — V(s, w) = w·x(s) → 준기울기 TD — w ← w + α·δ·x(s)" loading="lazy">
+      <figcaption>상태마다 값을 두는 대신 적은 수의 가중치를 나눠 씁니다. 그 대가로 안정성을 따로 따져야 합니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 함수 근사와 치명적 삼요소" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-표-대신-가중치">이론 1교시 · 표 대신 가중치</h2>
+<p>상태가 수백만 개이면 표를 채울 만큼 방문할 수 없다. 그래서 상태 <code>s</code> 를 특징 벡터 <code>x(s)</code> 로 바꾸고 가치를 <code>V(s, w) = w·x(s)</code> 로 근사한다. 가장 단순한 것이 <strong>상태 묶음</strong>이다. 이웃한 상태들을 한 묶음으로 보고 묶음마다 가중치 하나를 둔다. 특징은 자기 묶음의 자리만 1 이고 나머지는 0 이다. 상태마다 묶음을 따로 두면 6주차의 표와 같다. 가중치 하나를 고치면 같은 묶음의 모든 상태가 함께 바뀐다. 이것이 일반화이고, 동시에 간섭이다.</p>
+<p>모든 상태를 정확히 맞출 수 없으니 어디를 더 맞출지 정해야 한다. 상태의 비중 <code>d(s)</code> 를 두고 오차 <code>VE(w) = Σ_s d(s)·[V(s) − w·x(s)]²</code> 를 줄인다. 보통 <code>d</code> 는 정책을 따를 때 각 상태에 머무는 비율이다. 참 이득 <code>G</code> 를 목표로 쓰면(몬테카를로) 경사하강법은 <code>w ← w + α·[G − w·x(s)]·x(s)</code> 이고, 보통의 확률적 경사하강법이다. TD 는 <code>G</code> 자리에 <code>r' + γ·w·x(s')</code> 를 넣는다.</p>
+<pre><code>δ = r' + γ·w·x(s') − w·x(s),      w ← w + α·δ·x(s)
+</code></pre>
+<p>목표에도 <code>w</code> 가 들어 있는데 미분할 때는 상수로 보았다. 그래서 <strong>준기울기</strong>라 부른다. 이 갱신은 일반적으로 어떤 고정된 손실의 기울기도 아니므로, "경사하강법이니까 손실이 줄어든다"는 보장을 그대로 가져올 수 없다. <code>δ²</code> 을 <code>w</code> 로 제대로 미분하는 방법도 있지만, 표본 하나로 하면 다음 상태의 무작위성까지 줄이려 들어 다른 답으로 간다.</p>
+<h2 id="이론-2교시-투영된-벨만-방정식과-삼요소">이론 2교시 · 투영된 벨만 방정식과 삼요소</h2>
+<p>갱신이 평균적으로 멈추는 <code>w</code> 를 찾자. 특징을 행으로 쌓은 행렬을 <code>X</code>, <code>d</code> 를 대각에 놓은 행렬을 <code>D</code>, 전이행렬을 <code>P</code>, 평균 보상을 <code>R</code> 이라 하면 기대 갱신은 다음과 같다.</p>
+<pre><code>E[Δw] = α·(b − A·w),     A = XᵀD(I − γP)X,     b = XᵀD·R
+</code></pre>
+<p><code>A·w = b</code> 의 해를 <strong>TD 고정점</strong>이라 한다. 이 해는 <code>V̂ = Π(R + γP·V̂)</code> 를 만족한다. <code>Π</code> 는 근사가 표현할 수 있는 함수 가운데 <code>d</code> 로 재서 가장 가까운 것을 고르는 투영이다. 벨만 연산자를 적용하면 표현할 수 없는 곳으로 나가므로 매번 다시 끌어온 것이다. 그래서 TD 고정점은 <code>V</code> 의 투영 <code>ΠV</code> 와 일반적으로 다르다. 정책 안 분포라면 다음 한계가 있다(<code>‖·‖</code> 은 <code>d</code> 로 가중한 길이).</p>
+<pre><code>‖V̂ − V‖ ≤ ‖ΠV − V‖ / √(1 − γ²)
+</code></pre>
+<p><code>V̂ − ΠV</code> 와 <code>ΠV − V</code> 가 직각이라 <code>‖V̂ − V‖² = ‖V̂ − ΠV‖² + ‖ΠV − V‖²</code> 이고, <code>V̂ − ΠV = Π(γP(V̂ − V))</code> 의 길이가 <code>γ‖V̂ − V‖</code> 이하이기 때문이다. 마지막 부등식에 <code>d</code> 가 정책 안 분포라는 사실이 쓰인다.</p>
+<p>위험은 다음 세 가지가 <strong>함께</strong> 있을 때 생긴다. 이를 치명적 삼요소라 한다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>요소</th>
+<th>뜻</th>
+<th>빼면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>함수 근사</td>
+<td>여러 상태가 가중치를 나눠 쓴다</td>
+<td>표가 되어 수렴한다</td>
+</tr>
+<tr>
+<td>부트스트랩</td>
+<td>목표에 자기 추정값이 들어 있다</td>
+<td>몬테카를로 회귀가 되어 수렴한다</td>
+</tr>
+<tr>
+<td>정책 밖 분포</td>
+<td>갱신하는 상태의 비율이 정책이 만드는 비율과 다르다</td>
+<td><code>A</code> 가 양의 정부호가 되어 수렴한다</td>
+</tr>
+</tbody>
+</table></div>
+<p>세 가지 모두 쓸모가 커서 하나를 버리기가 쉽지 않다. Q-학습에 신경망과 경험 재생을 붙이면 셋이 다 모인다. 11주차의 DQN 은 이 조합을 버리지 않고 다스리려는 시도다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>상태 1 의 특징이 1, 상태 2 의 특징이 2, 가중치는 하나다(<code>V(1) = w</code>, <code>V(2) = 2w</code>). <code>1 → 2</code> 는 확률 1, <code>2 → 2</code> 는 확률 0.9 이고 나머지 0.1 은 종료, 보상은 모두 0, <code>γ = 0.95</code> 다. 참값은 모두 0 이다. <code>w = 1</code> 일 때 기대 TD 오차는 상태 1 에서 <code>0.95·2 − 1 = 0.9</code>, 상태 2 에서 <code>0.95·0.9·2 − 2 = −0.29</code> 다. <code>α = 0.1</code> 이고 두 상태를 반반씩 갱신하면 <code>Δw = 0.1·(0.5·0.9·1 − 0.5·0.29·2) = 0.016</code> 이다. 답이 0 인데 <code>w</code> 는 1.016 으로 커진다.</li>
+<li>같은 갱신을 500번 하면 <code>V(2)</code> 는 <code>2·1.016⁵⁰⁰ = 5596</code> 이 된다. 정책을 따를 때의 비율(상태 1 이 1/11)로 바꾸면 <code>2.5e-10</code>, 부트스트랩 없이 참 이득 0 을 목표로 쓰면 <code>6.8e-63</code>, 상태마다 가중치를 두면 가장 큰 값이 0.029 로 모두 0 에 다가간다.</li>
+<li>상태 12개의 무작위 행보(왼쪽 끝 밖 −1, 오른쪽 끝 밖 +1, <code>γ = 0.95</code>)를 셋씩 묶는다. 참값은 −0.752 에서 +0.752 까지인데, 참값에 가장 가까운 묶음별 가중치는 <code>−0.483, −0.124, +0.124, +0.483</code>(오차 0.0998), TD 고정점은 <code>−0.267, −0.061, +0.061, +0.267</code>(오차 0.1619)이다. 한계는 <code>0.0998/√(1 − 0.95²) = 0.3196</code> 으로 지켜진다.</li>
+<li>같은 문제를 표본으로 배운 준기울기 TD(0)의 가중치는 <code>−0.267, −0.065, +0.057, +0.276</code> 으로 최선이 아니라 TD 고정점 근처에 모인다.</li>
+</ol>
+<h2 id="깊이-보기-두-상태에서-발산을-증명하고-정책-안이면-왜-안전한지-본다">깊이 보기 · 두 상태에서 발산을 증명하고, 정책 안이면 왜 안전한지 본다</h2>
+<p>판서 예제 1 을 일반적으로 풀자. 상태 1 과 2 를 갱신하는 비율을 <code>d1, d2</code>(<code>d1 + d2 = 1</code>), 상태 2 에 남을 확률을 <code>q</code> 라 한다. 기대 TD 오차는 상태 1 에서 <code>(2γ − 1)w</code>, 상태 2 에서 <code>−2(1 − γq)w</code> 이고 각각 특징 1 과 2 를 곱해 더하므로</p>
+<pre><code>w ← w·( 1 + α·κ ),     κ = d1·(2γ − 1) − 4·d2·(1 − γq)
+</code></pre>
+<p><code>κ &gt; 0</code> 이면 <code>w = 0</code> 이 아닌 어떤 출발점에서도, 어떤 양수 <code>α</code> 로도 <code>|w|</code> 가 등비수열로 커진다. <code>γ = 0.95</code>, <code>q = 0.9</code> 이면 조건은 <code>0.9·d1 &gt; 0.58·d2</code>, 곧 <code>d1 &gt; 0.392</code> 다. 상태 1 의 갱신은 <code>V(2)</code> 를 향해 <code>w</code> 를 올리는데, 그 갱신이 목표인 <code>V(2) = 2w</code> 를 두 배로 더 올린다. 달아나는 목표를 쫓는 셈이다. 상태 2 의 갱신은 그것을 끌어내린다. 정책대로 다니면 상태 2 에 평균 10번 머물러 충분히 끌어내리지만, 반반씩 고치면 힘이 모자란다.</p>
+<p>정책 안 분포가 안전하다는 것은 이 예만의 이야기가 아니다. 특징들이 서로 독립이고 모든 상태에서 <code>d(s) &gt; 0</code> 이라 하자. 에피소드의 시작 분포를 <code>μ</code>, 시작 횟수의 비율을 <code>c</code> 라 하면 머무는 비율은 <code>d(s') = c·μ(s') + Σ_s d(s)·P(s, s')</code> 를 만족하므로 <code>Σ_s d(s)·P(s, s') ≤ d(s')</code> 다. 임의의 <code>v = Xw</code> 에 대해 <code>2v(s)v(s') ≤ v(s)² + v(s')²</code> 을 쓰면</p>
+<pre><code>vᵀDPv = Σ d(s)P(s, s')v(s)v(s') ≤ ½·Σ d(s)v(s)² + ½·Σ d(s')v(s')² = vᵀDv
+wᵀAw = vᵀDv − γ·vᵀDPv ≥ (1 − γ)·vᵀDv &gt; 0        (w 가 0 이 아닐 때, γ &lt; 1)
+</code></pre>
+<p>그러면 TD 고정점과의 차이 <code>e</code> 는 기대 갱신마다 <code>e ← (I − αA)e</code> 가 되고, <code>‖e‖²</code> 은 <code>−2α·eᵀAe + α²‖Ae‖²</code> 만큼 변한다. 첫 항이 음수이고 <code>α</code> 에 비례하므로 <code>α</code> 가 충분히 작으면 오차가 일정한 비율로 줄어 수렴한다. 정책 밖 분포에서는 <code>Σ_s d(s)P(s, s') ≤ d(s')</code> 가 깨진다. 위 예에서 <code>d = (1/2, 1/2)</code> 이면 상태 2 로 들어오는 비율은 <code>0.5 + 0.45 = 0.95</code> 인데 <code>d(2)</code> 는 0.5 뿐이다. 자주 목표로 쓰이는 상태를 충분히 고치지 않을 때 문제가 생긴다는 뜻이다.</p>
+<p>이 증명은 선형 근사, 고정된 정책, 기대 갱신에 대한 것이다. 신경망을 쓰면 특징 자체가 움직이고, 제어 문제에서는 정책과 <code>d</code> 가 함께 변하므로 같은 결론을 그대로 쓸 수 없다. 반대로 삼요소가 모두 있어도 반드시 발산하는 것은 아니다. 위 예에서도 <code>d1 = 0.3</code> 은 정책 안 비율 0.091 과 다르지만 수렴한다. 삼요소는 발산의 충분조건이 아니라 보장이 사라지는 조건이다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 발산하면 학습률을 줄이면 된다 → 실제로는 위 예에서 배율이 <code>1 + 0.16α</code> 라 양수 <code>α</code> 는 모두 1 을 넘는다. <code>α</code> 를 0.1 에서 0.01 로 줄이고 갱신을 500번에서 5000번으로 늘리면 <code>V(2)</code> 는 5596 대신 5924 가 된다. 느려질 뿐이다.</li>
+<li><strong>오해</strong> 선형 TD 가 수렴하면 표현할 수 있는 것 가운데 가장 좋은 근사를 얻는다 → 실제로는 다른 점으로 간다. 셋씩 묶은 무작위 행보에서 가장 좋은 근사의 오차는 0.0998, TD 고정점의 오차는 0.1619 다.</li>
+<li><strong>오해</strong> 발산은 근사의 표현력이 부족하거나 신경망이 복잡해서 생긴다 → 실제로는 두 상태 예에서 가중치가 하나뿐이고 <code>w = 0</code> 이 참값을 정확히 표현한다. 답을 표현할 수 있어도 갱신이 그곳으로 가지 않는다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li><code>w = (1, 2)</code>, <code>x(s) = (1, 0)</code>, <code>x(s') = (0.5, 0.5)</code>, <code>r' = 1</code>, <code>γ = 0.9</code>, <code>α = 0.1</code> 이다. 준기울기 TD 로 갱신한 <code>w</code> 를 구하라.</li>
+<li>깊이 보기의 예에서 종료가 없고(<code>q = 1</code>) 두 상태를 반반씩 갱신한다. 발산하는 <code>γ</code> 의 범위를 구하라.</li>
+<li>같은 예에서 부트스트랩 대신 참 이득 0 을 목표로 쓰면 <code>w</code> 에 곱해지는 배율은 얼마인가. <code>d1 = d2 = 0.5</code>, <code>α = 0.1</code> 로 계산하라.</li>
+<li>깊이 보기의 예에서 비율이 정책 안 분포 <code>d1 = (1 − q)/(2 − q)</code>, <code>d2 = 1/(2 − q)</code> 이면 <code>q &lt; 1</code>, <code>γ ≤ 1</code> 인 모든 경우에 <code>κ &lt; 0</code> 임을 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>V(s) = 1</code>, <code>V(s') = 1.5</code>, <code>δ = 1 + 1.35 − 1 = 1.35</code>. <code>w = (1 + 0.135, 2) = (1.135, 2)</code>. <code>x(s)</code> 의 둘째 성분이 0 이라 둘째 가중치는 그대로다. 2. <code>2γ − 1 &gt; 4(1 − γ)</code> 에서 <code>γ &gt; 5/6</code>. 3. 상태 1 의 오차는 <code>−w</code>, 상태 2 의 오차는 <code>−2w</code> 이므로 배율은 <code>1 − α(d1 + 4d2) = 1 − 0.1·2.5 = 0.75</code>. 4. 양수 <code>2 − q</code> 를 곱하면 <code>κ</code> 의 부호는 <code>(1 − q)(2γ − 1) − 4(1 − γq)</code> 의 부호와 같다. <code>γ ≤ 1</code> 이므로 <code>2γ − 1 ≤ 1</code> 이고 <code>1 − γq ≥ 1 − q</code> 다. 따라서 이 값은 <code>(1 − q) − 4(1 − q) = −3(1 − q)</code> 이하이고, <code>q &lt; 1</code> 이면 음수다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-표-대신-가중치">이론 1교시 · 표 대신 가중치</a></li><li><a href="#이론-2교시-투영된-벨만-방정식과-삼요소">이론 2교시 · 투영된 벨만 방정식과 삼요소</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-두-상태에서-발산을-증명하고-정책-안이면-왜-안전한지-본다">깊이 보기 · 두 상태에서 발산을 증명하고, 정책 안이면 왜 안전한지 본다</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week09/session1_theory.html" title="모형 기반 학습과 계획">← 9주차</a><a href="../week11/session1_theory.html" title="심층 Q-네트워크 DQN">11주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

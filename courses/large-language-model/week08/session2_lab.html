@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · 데이터와 스케일링 법칙 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="사전 학습: 손실과 최적화">← 7주차</a><a href="../week09/session2_lab.html" title="생성: 디코딩 방법">9주차 →</a></nav>
+    </div>
+    <h1>데이터와 스케일링 법칙</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차 · 데이터와 스케일링 법칙: 민해시 중복 제거, 로그 축의 거듭제곱 법칙, 연산 예산 나누기</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">89줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 · 데이터와 스케일링 법칙: 민해시 중복 제거, 로그 축의 거듭제곱 법칙, 연산 예산 나누기</span>
+<span class="ln">import itertools</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">DOCS = ["the cat sat on the mat and looked at the small bird",</span>
+<span class="ln">        "the cat sat on the mat and looked at the tiny bird",</span>
+<span class="ln">        "a model learns from text and the text must be clean",</span>
+<span class="ln">        "the cat sat on the mat and looked at the small bird again",</span>
+<span class="ln">        "we count tokens before we train and after we filter"]</span>
+<span class="ln">TEST = "a model learns from text and the text must be long"      # 평가 문항: 학습 자료와 겹치는지 본다</span>
+<span class="ln">K, SHINGLE, THRESHOLD, SEED = 128, 3, 0.5, 8                      # 해시 수, 조각 길이(글자), 중복 기준, 시드</span>
+<span class="ln">A_N, ALPHA, B_D, BETA, C0 = 6.0, 0.30, 9.0, 0.40, 1.5             # 지어낸 법칙 L = C0 + A·N^−α + B·D^−β</span>
+<span class="ln">PRIME = 2 ** 31 - 1</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def shingles(text):                                  # 길이 SHINGLE 인 글자 조각의 집합</span>
+<span class="ln">    return {text[i:i + SHINGLE] for i in range(len(text) - SHINGLE + 1)}</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def jaccard(a, b):</span>
+<span class="ln">    return len(a &amp; b) / len(a | b)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">HASHES = [(rng.randrange(1, PRIME), rng.randrange(PRIME)) for _ in range(K)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def signature(items):                                # 해시마다 집합의 최솟값 하나만 남긴다</span>
+<span class="ln">    codes = [int.from_bytes(s.encode(), "big") % PRIME for s in items]</span>
+<span class="ln">    return [min((a * x + b) % PRIME for x in codes) for a, b in HASHES]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">small_a, small_b = {0, 1, 2, 3}, {2, 3, 4}           # 순열 120개를 모두 세어 P(최솟값이 같음) = J 를 확인</span>
+<span class="ln">perms = list(itertools.permutations(range(5)))</span>
+<span class="ln">same = sum(min(p[x] for x in small_a) == min(p[x] for x in small_b) for p in perms)</span>
+<span class="ln">print(f"순열 {len(perms)}개 가운데 최솟값이 같은 것 {same}개, 자카드 {jaccard(small_a, small_b):.2f}")</span>
+<span class="ln"> </span>
+<span class="ln">sets = [shingles(d) for d in DOCS]</span>
+<span class="ln">sigs = [signature(s) for s in sets]</span>
+<span class="ln">print("문서 쌍   자카드  민해시 추정")</span>
+<span class="ln">errors = []</span>
+<span class="ln">for i, j in itertools.combinations(range(len(DOCS)), 2):</span>
+<span class="ln">    exact, guess = jaccard(sets[i], sets[j]), sum(a == b for a, b in zip(sigs[i], sigs[j])) / K</span>
+<span class="ln">    errors.append(abs(exact - guess))</span>
+<span class="ln">    print(f"  {i}-{j}     {exact:.3f}   {guess:.3f}")</span>
+<span class="ln">kept = []</span>
+<span class="ln">for i, s in enumerate(sigs):                         # 이미 남긴 문서와 비슷하면 버린다</span>
+<span class="ln">    if all(sum(a == b for a, b in zip(s, sigs[j])) / K &lt; THRESHOLD for j in kept):</span>
+<span class="ln">        kept.append(i)</span>
+<span class="ln">leak = max((jaccard(shingles(TEST), sets[i]), i) for i in kept)</span>
+<span class="ln">print(f"남긴 문서 {kept}, 평가 문항과 가장 비슷한 문서 {leak[1]} (자카드 {leak[0]:.3f})")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def fit(xs, ys):                                     # 최소제곱 직선: 기울기와 절편</span>
+<span class="ln">    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)</span>
+<span class="ln">    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)</span>
+<span class="ln">    return slope, my - slope * mx</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">sizes = [10 ** (k / 2) for k in range(4, 13)]        # N = 10² … 10⁶, D 는 충분히 커서 그 항을 무시한다</span>
+<span class="ln">loss = [C0 + A_N * n ** -ALPHA * math.exp(rng.gauss(0, 0.02)) for n in sizes]</span>
+<span class="ln">logs = [math.log(n) for n in sizes]</span>
+<span class="ln">slope, cut = fit(logs, [math.log(v - C0) for v in loss])</span>
+<span class="ln">naive = [fit(logs[a:b], [math.log(v) for v in loss[a:b]])[0] for a, b in ((0, 5), (4, 9))]</span>
+<span class="ln">print("크기 N 와 손실:", "  ".join(f"{n:.0f}:{v:.3f}" for n, v in list(zip(sizes, loss))[::2]))</span>
+<span class="ln">print(f"하한을 뺀 맞춤: α = {-slope:.3f} (참값 {ALPHA}), A = {math.exp(cut):.2f} (참값 {A_N})")</span>
+<span class="ln">print(f"하한을 빼지 않은 기울기: 작은 쪽 절반 {naive[0]:.3f}, 큰 쪽 절반 {naive[1]:.3f}")</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def split(budget):                                   # N·D = budget 에서 L 을 최소로 하는 N 의 닫힌 식</span>
+<span class="ln">    return (ALPHA * A_N / (BETA * B_D) * budget ** BETA) ** (1 / (ALPHA + BETA))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def law(n, d):</span>
+<span class="ln">    return C0 + A_N * n ** -ALPHA + B_D * d ** -BETA</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print("예산        N*        D*      손실    격자에서 찾은 N")</span>
+<span class="ln">for budget in (1e8, 1e10, 1e12):</span>
+<span class="ln">    n = split(budget)</span>
+<span class="ln">    grid = min((10 ** (k / 100) for k in range(100, 1100)), key=lambda x: law(x, budget / x))</span>
+<span class="ln">    print(f"{budget:.0e} {n:9.3g} {budget / n:9.3g}   {law(n, budget / n):.4f}   {grid:.3g}")</span>
+<span class="ln">    assert abs(math.log10(grid / n)) &lt;= 0.0051 and law(n, budget / n) &lt;= law(grid, budget / grid)</span>
+<span class="ln"> </span>
+<span class="ln">assert same / len(perms) == jaccard(small_a, small_b)</span>
+<span class="ln">assert max(errors) &lt; 4 * 0.5 / math.sqrt(K) and kept == [0, 2, 4] and leak[1] == 2</span>
+<span class="ln">assert abs(-slope - ALPHA) &lt; 0.02 and naive[0] &lt; naive[1] &lt; 0</span>
+<span class="ln">print(f"PASS 중복 제거로 {len(DOCS)}개 가운데 {len(kept)}개를 남기고, 지수 {-slope:.3f} 와 최적 분할이 닫힌 식과 맞는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">순열 120개 가운데 최솟값이 같은 것 48개, 자카드 0.40
+문서 쌍   자카드  민해시 추정
+  0-1     0.723   0.758
+  0-2     0.104   0.086
+  0-3     0.891   0.891
+  0-4     0.089   0.070
+  1-2     0.120   0.109
+  1-3     0.654   0.680
+  1-4     0.104   0.102
+  2-3     0.098   0.086
+  2-4     0.085   0.102
+  3-4     0.096   0.062
+남긴 문서 [0, 2, 4], 평가 문항과 가장 비슷한 문서 2 (자카드 0.833)
+크기 N 와 손실: 100:2.963  1000:2.252  10000:1.873  100000:1.690  1000000:1.594
+하한을 뺀 맞춤: α = 0.298 (참값 0.3), A = 5.87 (참값 6.0)
+하한을 빼지 않은 기울기: 작은 쪽 절반 -0.101, 큰 쪽 절반 -0.035
+예산        N*        D*      손실    격자에서 찾은 N
+1e+08  1.38e+04  7.22e+03   2.1009   1.38e+04
+1e+10  1.92e+05   5.2e+04   1.7728   1.91e+05
+1e+12  2.67e+06  3.74e+05   1.6239   2.69e+06
+PASS 중복 제거로 5개 가운데 3개를 남기고, 지수 0.298 와 최적 분할이 닫힌 식과 맞는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 두 집합에서 최솟값이 같은 순열이 몇 개일지 증명을 따라 예측하고, 예제 4 의 <code>N*</code> 를 계산기로 구한다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 문서 쌍마다 자카드와 민해시 추정이 얼마나 가까운지, 닫힌 식의 <code>N*</code> 가 격자에서 찾은 값과 같은지 확인한다. 격자는 한 자릿수를 100칸으로 나눈 것이라 끝자리는 조금 다를 수 있다.</p>
+<p>문서는 다섯 줄이고 손실은 지어낸 식에 잡음을 더해 만든 것이다. 실제로는 문서가 훨씬 많아 모든 쌍을 비교하지 못하고, 손실의 점 하나마다 모형을 하나씩 학습해야 한다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>SHINGLE</code> 을 1 과 8 로, 이어서 (<code>SHINGLE = 3</code> 에서) <code>THRESHOLD</code> 를 0.8 과 0.9 로 바꿔 남는 문서를 기록한다. 조각이 너무 짧거나 길면 자카드가 어떻게 되는지 설명한다.</li>
+<li><code>K</code> 를 16 과 512 로 바꿔 문서 쌍 0-1 과 1-3 의 추정값을 참값과 비교하고, 표준오차 <code>√(J(1 − J)/K)</code> 와 견준다.</li>
+<li><code>slope, cut</code> 을 구하는 줄의 <code>v - C0</code> 을 <code>v - 1.4</code> 로 바꿔 지수를 기록한다. 되돌린 뒤 <code>BETA</code> 를 0.30 과 0.60 으로 바꿔 예산이 100배가 될 때 <code>N*</code> 와 <code>D*</code> 가 각각 몇 배가 되는지 재고, 이론의 지수와 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p><code>SHINGLE = 1</code> 이면 관계없는 문서끼리도 자카드가 0.70 이상이다. 영어 문장은 대부분 같은 글자를 쓰기 때문이다. 문서 0 하나만 남는다. <code>SHINGLE = 8</code> 이면 관계없는 쌍이 모두 0.000 이 되고 비슷한 쌍도 0-1 이 0.723 에서 0.642 로 낮아진다. 남는 문서는 <code>0, 2, 4</code> 로 같다. 기준을 0.8 로 올리면 추정값 0.758 인 문서 1 이 살아남아 <code>0, 1, 2, 4</code> 가 되고, 0.9 에서는 0.891 인 문서 3 까지 다섯 개가 모두 남는다. 남는 문서가 바뀐 경우에는 <code>kept == [0, 2, 4]</code> 를 검사하는 <code>assert</code> 가 실패하는데, 이는 고장이 아니라 결과가 달라졌다는 표시다.</p>
+<p>2번의 추정값은 다음과 같다. <code>J = 0.723</code> 의 표준오차는 <code>K = 16</code> 에서 0.112, 512 에서 0.020 이다. 해시를 32배로 늘려도 오차는 <code>√32</code>, 약 5.7분의 1 로만 준다. <code>K = 16</code> 의 1-3 은 표준오차(0.119)의 두 배 가까이 벗어났다. 기준 근처의 쌍을 가리려면 이 정도로는 모자란다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>쌍</th>
+<th>참값</th>
+<th>K = 16</th>
+<th>K = 128</th>
+<th>K = 512</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0-1</td>
+<td>0.723</td>
+<td>0.875</td>
+<td>0.758</td>
+<td>0.725</td>
+</tr>
+<tr>
+<td>1-3</td>
+<td>0.654</td>
+<td>0.875</td>
+<td>0.680</td>
+<td>0.645</td>
+</tr>
+</tbody>
+</table></div>
+<p>3번에서 <code>C</code> 를 1.4 로 잘못 빼면 <code>α = 0.229</code>, <code>A = 4.20</code> 이 되어 지수를 검사하는 <code>assert</code> 가 실패한다. 예산이 10⁸ 에서 10¹⁰ 으로 100배가 될 때 <code>BETA = 0.30</code> 이면 <code>N*</code> 는 5.09×10³ 에서 5.09×10⁴ 로 10배, <code>D*</code> 도 10배다. 두 지수가 같아 똑같이 나눈다. <code>BETA = 0.60</code> 이면 <code>N*</code> 는 6.36×10⁴ 에서 1.37×10⁶ 으로 약 21.5배, <code>D*</code> 는 1.57×10³ 에서 7.3×10³ 으로 약 4.6배다. 이론의 <code>100^(0.6/0.9) = 21.5</code>, <code>100^(0.3/0.9) = 4.64</code> 와 맞는다. 자료를 늘릴 때 오차가 빨리 주는 쪽이면(β 가 크면) 자료는 조금만 늘려도 되고, 예산을 모형 크기에 더 쓴다.</p>
+<h2 id="제출물">제출물</h2>
+<p>조각 길이와 기준별로 남은 문서 표, <code>K</code> 별 추정 오차, <code>BETA</code> 별 <code>N*</code> 와 <code>D*</code> 의 배율과 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="사전 학습: 손실과 최적화">← 7주차</a><a href="../week09/session2_lab.html" title="생성: 디코딩 방법">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6주차 · 시간차 학습 TD(0) · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">06</span><span>시간차 학습 TD(0)</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html" aria-current="page"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">6주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="몬테카를로 방법">← 5주차</a><a href="../week07/session1_theory.html" title="SARSA와 Q-학습">7주차 →</a></nav>
+    </div>
+    <h1>시간차 학습 TD(0)</h1>
+    <div class="lead"><p><strong>범위</strong> — TD(0) 예측과 TD 오차, 부트스트랩의 편향과 분산, 수렴 조건, 같은 자료를 되풀이하는 배치 TD 와 배치 MC. 제어는 7주차, 여러 걸음을 섞는 방법은 8주차에서 다룬다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>TD 오차를 계산해 TD(0) 갱신을 손으로 수행한다.</li>
+        <li>TD 와 MC 의 목표가 갖는 편향과 분산을 비교한다.</li>
+        <li>배치 TD 와 배치 MC 가 각각 무엇으로 수렴하는지 유도하고 작은 자료에서 계산한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="한 걸음 — 보상 r 과 다음 상태 s&#x27; → TD 오차 — δ = r + γV(s&#x27;) - V(s) → 갱신 — V(s) ← V(s) + αδ" loading="lazy">
+      <figcaption>에피소드가 끝나기를 기다리지 않고 다음 상태의 추정값으로 지금 상태의 가치를 고칩니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 시간차 학습 TD(0)" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-추정값으로-추정값을-고친다">이론 1교시 · 추정값으로 추정값을 고친다</h2>
+<p>5주차의 몬테카를로를 한 표본씩 고치는 꼴로 쓰면 <code>V(s) ← V(s) + α·(G − V(s))</code> 다. 목표 <code>G</code> 는 에피소드가 끝나야 안다. 벨만 기대 방정식 <code>V(s) = E[r + γ·V(s')]</code> 을 쓰면 한 걸음 뒤에 목표를 만들 수 있다.</p>
+<pre><code>δ = r + γ·V(s') − V(s)          (TD 오차)
+V(s) ← V(s) + α·δ               (종료 상태의 V 는 0)
+</code></pre>
+<p>모형 없이 표본으로 배운다는 점은 몬테카를로와 같고, 이웃의 추정값을 쓴다는 점(부트스트랩)은 4주차의 동적 계획법과 같다. 걸음마다 배우므로 끝이 없는 문제에도 쓸 수 있다.</p>
+<p>두 오차는 이어져 있다. 에피소드 동안 <code>V</code> 를 고정하면 몬테카를로 오차는 TD 오차의 할인된 합이다.</p>
+<pre><code>G_t − V(s_t) = δ_t + γ·δ_(t+1) + γ²·δ_(t+2) + …
+</code></pre>
+<p><code>G_t = r_(t+1) + γ·G_(t+1)</code> 에 <code>γ·V(s_(t+1))</code> 을 더하고 빼면 <code>G_t − V(s_t) = δ_t + γ·(G_(t+1) − V(s_(t+1)))</code> 이고, 이를 끝까지 되풀이하면 나온다. TD(0) 은 이 합의 첫 항만 지금 상태에 쓰고, 나머지는 다음 상태들이 고쳐진 뒤에 전해 받는다. 이 식은 8주차의 자격 흔적에서 다시 쓴다.</p>
+<h2 id="이론-2교시-편향-분산-수렴">이론 2교시 · 편향, 분산, 수렴</h2>
+<p>MC 의 목표 <code>G</code> 는 기댓값이 정확히 <code>V_π(s)</code> 라 편향이 없지만, 에피소드 끝까지의 우연이 모두 들어가 분산이 크다. TD 의 목표 <code>r + γ·V(s')</code> 은 우연이 한 걸음뿐이라 분산이 작지만, <code>V(s')</code> 이 틀린 만큼 편향이 있다. 5상태 무작위 행보의 C 에서 <code>V</code> 가 정확하다면 TD 목표는 1/3 아니면 2/3 이라 분산이 <code>1/36 = 0.028</code> 이고, MC 목표는 0 아니면 1 이라 <code>1/4 = 0.25</code> 로 9배다.</p>
+<p>편향은 학습이 진행되며 줄어든다. 벨만 연산자가 가치의 오차를 줄이는 방향으로 움직이기 때문이다. 고정된 정책의 표 기반 TD(0) 은 모든 상태를 끝없이 방문하고 α 가 다음 두 조건을 만족하면 확률 1 로 <code>V_π</code> 에 수렴한다.</p>
+<pre><code>Σ α_k = ∞        (어디서 출발해도 참값까지 갈 만큼 크다)
+Σ α_k² &lt; ∞       (잡음이 결국 잦아들 만큼 작다)
+</code></pre>
+<p><code>α_k = 1/k</code> 는 둘 다 만족한다. 고정된 α 는 둘째 조건을 어기므로 참값 둘레에서 계속 흔들린다. 실습에서 <code>α = 0.10</code> 의 TD 는 오차가 50회에 0.050, 100회에 0.055 로 더 내려가지 않는다. 환경이 변하는 문제에서는 오히려 이 성질이 필요해 고정 α 를 쓰기도 한다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>모든 <code>V</code> 가 0.5 이고 α = 0.1 이다. 첫 에피소드가 A 를 지나 왼쪽으로 끝났다. 중간 걸음은 <code>δ = 0 + 0.5 − 0.5 = 0</code> 이라 아무것도 바뀌지 않고, 마지막에만 <code>δ = 0 + 0 − 0.5 = −0.5</code> 가 되어 <code>V(A) = 0.450</code> 이 된다. MC 라면 지나온 상태가 모두 내려간다.</li>
+<li>시드 60개의 평균에서 100회 뒤의 오차는 TD 가 <code>α = 0.05</code> 에서 0.033, MC 가 가장 좋은 <code>α = 0.02</code> 에서 0.074 다.</li>
+<li>에피소드 20개의 전이 횟수(왼쪽, 오른쪽)는 A (10, 22), B (32, 32), C (42, 28), D (18, 18), E (8, 10) 이다. 왼쪽/오른쪽 비를 차례로 곱하면 <code>1, 0.4545, 0.4545, 0.6818, 0.6818, 0.5455</code> 이고 합은 3.8182 다. 앞에서부터 더한 값을 합으로 나누면 <code>V(A) = 1/3.8182 = 0.262</code>, <code>V(B) = 1.4545/3.8182 = 0.381</code>, <code>V(C) = 0.500</code> 이다. 배치 TD 의 수렴값과 같다.</li>
+<li>같은 자료의 배치 MC 는 <code>0.188, 0.250, 0.357, 0.500, 0.722</code> 다. 자료 속 이득과의 평균 제곱 오차는 MC 가 0.2071 로 TD 의 0.2261 보다 작지만, 참값과의 오차는 TD 0.0491, MC 0.1165 로 순서가 뒤집힌다.</li>
+</ol>
+<h2 id="깊이-보기-배치-td-와-배치-mc-는-무엇으로-수렴하는가">깊이 보기 · 배치 TD 와 배치 MC 는 무엇으로 수렴하는가</h2>
+<p>에피소드 몇 개를 고정해 두고 같은 자료를 되풀이해 학습한다. 한 번 훑는 동안 <code>V</code> 를 고정하고 갱신량을 모았다가 한꺼번에 더하며, α 는 충분히 작다고 하자. 더 바뀌지 않는 곳에서는 상태마다 갱신량의 합이 0 이다. MC 에서는 <code>Σ (G − V(s)) = 0</code> 이므로 <code>V(s)</code> 는 그 상태에서 관측한 이득의 평균이다. 평균은 제곱 오차의 합을 가장 작게 하므로, 배치 MC 는 가진 자료를 가장 잘 맞히는 답이다.</p>
+<p>TD 에서는 합이 <code>s</code> 에서 나간 전이에 대한 것이다. 그 횟수를 <code>N(s)</code>, 그중 <code>s'</code> 으로 간 횟수를 <code>N(s, s')</code>, 보상의 평균을 <code>r̂(s)</code> 라 하고 양변을 <code>N(s)</code> 로 나눈다.</p>
+<pre><code>Σ (r + γ·V(s') − V(s)) = 0
+→  V(s) = r̂(s) + γ·Σ_s' p̂(s, s')·V(s'),      p̂(s, s') = N(s, s') / N(s)
+</code></pre>
+<p>이것은 자료에서 센 비율을 참인 전이 확률로 여긴 마르코프 과정의 벨만 방정식이다. 자료의 모든 에피소드가 끝까지 갔다면 어느 상태에서든 종료에 이를 수 있어 해가 하나뿐이다. 그래서 배치 TD 의 답을 확실성 등가 추정이라 부른다. 모형을 만든 적이 없는데도, 최대가능도로 모형을 추정하고 정확히 푼 것과 같은 답에 이른다. 실습은 622번 훑은 결과가 모형의 정확한 해와 <code>1e-6</code> 안에서 같음을 확인한다.</p>
+<p>왜 이쪽이 앞날을 더 잘 맞히는가? 위 자료에서 C 를 지난 에피소드는 우연히 왼쪽으로 많이 끝났다. MC 는 그 결과를 그대로 믿는다. TD 는 D 와 E 를 거친 다른 전이의 정보도 이어 붙여 쓴다. 시드 60개로 에피소드 20개짜리 자료를 만들어 견주면 참값과의 오차가 평균 TD 0.074, MC 0.121 이고, 60번 중 50번 TD 가 이긴다. 나머지 10번은 MC 가 이기므로 자료 하나로 판단하면 안 된다.</p>
+<p>이 이점은 상태가 마르코프일 때의 것이다. 상태가 과거를 다 담지 못하면 이어 붙이는 일이 오히려 틀린 답을 만든다. <code>X</code> 와 <code>Y</code> 가 모두 <code>B</code> 로 가는데 <code>X</code> 에서 왔으면 보상 1, <code>Y</code> 에서 왔으면 0 으로 끝난다고 하자. 에피소드가 하나씩 있으면 배치 TD 는 <code>V(B) = 0.5</code> 를 물려받아 <code>V(X) = V(Y) = 0.5</code> 이고, MC 는 <code>V(X) = 1</code>, <code>V(Y) = 0</code> 으로 옳다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 추정값으로 추정값을 고치면 틀린 값이 돌고 돌아 참값에 이르지 못한다 → 실제로는 종료 상태와 보상이 참 정보를 넣어 준다. 무작위 행보에서 모두 0.5 로 시작한 오차가 첫 에피소드 뒤 0.229 에서 100회 뒤 0.033 으로 준다(<code>α = 0.05</code>).</li>
+<li><strong>오해</strong> 자료를 더 잘 맞히는 추정이 더 정확하다 → 실제로는 판서 예제 4 에서 배치 MC 가 자료 속 이득을 더 잘 맞히지만 참값에서는 두 배 넘게 멀다.</li>
+<li><strong>오해</strong> TD 가 MC 보다 언제나 낫다 → 실제로는 자료와 상태 표현에 달렸다. 실습의 첫 10개 에피소드로는 참값과의 오차가 TD 0.1534, MC 0.0707 로 MC 가 낫고, 위의 <code>X, Y, B</code> 처럼 상태가 마르코프가 아니면 자료가 많아도 TD 가 틀린다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>γ = 0.9, α = 0.2, <code>V(s) = 2</code>, <code>V(s') = 3</code> 이고 보상 −1 을 받았다. <code>δ</code> 와 새 <code>V(s)</code> 를 구하라.</li>
+<li>에피소드 8개가 있다: <code>A, 0, B, 0</code> 이 하나, <code>B, 1</code> 이 여섯, <code>B, 0</code> 이 하나(γ = 1). 배치 MC 와 배치 TD 의 <code>V(A)</code>, <code>V(B)</code> 를 구하라.</li>
+<li>무작위 행보의 D 에서 <code>V</code> 가 정확할 때 TD 목표와 MC 목표의 분산을 구하라.</li>
+<li>표본 하나씩 <code>V(s) ← V(s) + α_k·(G_k − V(s))</code> 로 고칠 때 <code>α_k = 1/k</code> 이면 <code>V(s)</code> 가 이득의 산술 평균임을 보이고, 고정 α 이면 분산이 0 으로 가지 않는 까닭을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>δ = −1 + 2.7 − 2 = −0.3</code>, 새 값은 <code>2 − 0.06 = 1.94</code>. 2. 둘 다 <code>V(B) = 6/8 = 0.75</code>. MC 는 A 에서 본 이득이 0 하나이므로 <code>V(A) = 0</code>, TD 는 A 가 늘 B 로 갔으므로 <code>V(A) = 0 + 0.75 = 0.75</code>. 3. TD 목표는 1/2 또는 5/6 이므로 분산은 <code>(1/6)² = 0.028</code>, MC 목표는 확률 2/3 로 1 이므로 <code>2/9 = 0.222</code>. 4. <code>V_k = V_(k−1) + (G_k − V_(k−1))/k = ((k−1)·V_(k−1) + G_k)/k</code> 이므로 <code>k·V_k = (k−1)·V_(k−1) + G_k</code>, 귀납하면 <code>k·V_k</code> 는 이득의 합이다. 고정 α 이면 <code>V_k = (1−α)·V_(k−1) + α·G_k</code> 이고 이득이 독립이면 분산 <code>u</code> 는 <code>u ← (1−α)²·u + α²·σ²</code> 을 따라 <code>α·σ²/(2−α)</code> 로 간다. α 와 σ 가 양수이면 이 값도 양수다. 최근 표본의 무게가 늘 α 로 남기 때문이다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-추정값으로-추정값을-고친다">이론 1교시 · 추정값으로 추정값을 고친다</a></li><li><a href="#이론-2교시-편향-분산-수렴">이론 2교시 · 편향, 분산, 수렴</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-배치-td-와-배치-mc-는-무엇으로-수렴하는가">깊이 보기 · 배치 TD 와 배치 MC 는 무엇으로 수렴하는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week05/session1_theory.html" title="몬테카를로 방법">← 5주차</a><a href="../week07/session1_theory.html" title="SARSA와 Q-학습">7주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 다중 슬롯머신과 탐험 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="강화학습이란: 에이전트, 환경, 보상">← 1주차</a><a href="../week03/session2_lab.html" title="마르코프 결정 과정과 벨만 방정식">3주차 →</a></nav>
+    </div>
+    <h1>다중 슬롯머신과 탐험</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 · 다중 슬롯머신: 탐욕, ε-탐욕, UCB 의 후회 비교</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">85줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 · 다중 슬롯머신: 탐욕, ε-탐욕, UCB 의 후회 비교</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">MEANS = [0.3, 0.5, 0.7]                  # 팔마다 보상 1 이 나올 확률 (에이전트는 모른다)</span>
+<span class="ln">EPS, C = 0.1, math.sqrt(2)               # ε-탐욕의 ε, UCB 보너스 C·√(ln t / N)</span>
+<span class="ln">T, RUNS, SEED = 500, 40, 1</span>
+<span class="ln">SHORT, SHORT_RUNS = 8, 2000              # 정확한 값과 맞춰 볼 짧은 실험</span>
+<span class="ln">K, BEST = len(MEANS), max(MEANS)</span>
+<span class="ln"> </span>
+<span class="ln">def scores(rule, n, q, t):               # 팔마다 점수. 안 당겨 본 팔이 먼저다</span>
+<span class="ln">    if 0 in n:</span>
+<span class="ln">        return [1 if c == 0 else 0 for c in n]</span>
+<span class="ln">    if rule == "UCB":</span>
+<span class="ln">        return [q[a] + C * math.sqrt(math.log(t) / n[a]) for a in range(K)]</span>
+<span class="ln">    return q</span>
+<span class="ln"> </span>
+<span class="ln">def probs(rule, n, q, t):                # 팔을 고를 확률. 동점이면 번호가 작은 팔</span>
+<span class="ln">    sc = scores(rule, n, q, t)</span>
+<span class="ln">    top = sc.index(max(sc))</span>
+<span class="ln">    e = EPS if rule == "ε-탐욕" and 0 not in n else 0</span>
+<span class="ln">    return [e / K + (1 - e) * (a == top) for a in range(K)]</span>
+<span class="ln"> </span>
+<span class="ln">def run(rule, steps, rng, marks=()):</span>
+<span class="ln">    n, q, regret, log = [0] * K, [0.0] * K, 0.0, []</span>
+<span class="ln">    for t in range(1, steps + 1):</span>
+<span class="ln">        p, u, a = probs(rule, n, q, t), rng.random(), 0</span>
+<span class="ln">        while a &lt; K - 1 and u &gt;= p[a]:</span>
+<span class="ln">            u -= p[a]</span>
+<span class="ln">            a += 1</span>
+<span class="ln">        r = 1 if rng.random() &lt; MEANS[a] else 0</span>
+<span class="ln">        n[a] += 1</span>
+<span class="ln">        q[a] += (r - q[a]) / n[a]        # 점진적 평균</span>
+<span class="ln">        regret += BEST - MEANS[a]</span>
+<span class="ln">        if t in marks:</span>
+<span class="ln">            log.append(regret)</span>
+<span class="ln">    assert abs(regret - sum((BEST - m) * c for m, c in zip(MEANS, n))) &lt; 1e-6   # 후회 = Σ Δ_a·N_a</span>
+<span class="ln">    return regret, n, log</span>
+<span class="ln"> </span>
+<span class="ln">def exact(rule, steps):                  # (당긴 횟수, 성공 횟수) 의 확률을 모두 따라가 기대 후회를 구한다</span>
+<span class="ln">    dist, total = {((0,) * K, (0,) * K): 1.0}, 0.0</span>
+<span class="ln">    for t in range(1, steps + 1):</span>
+<span class="ln">        new = {}</span>
+<span class="ln">        for (n, s), w in dist.items():</span>
+<span class="ln">            q = [s[a] / n[a] if n[a] else 0.0 for a in range(K)]</span>
+<span class="ln">            for a, p in enumerate(probs(rule, n, q, t)):</span>
+<span class="ln">                if p == 0:</span>
+<span class="ln">                    continue</span>
+<span class="ln">                total += w * p * (BEST - MEANS[a])</span>
+<span class="ln">                n2 = n[:a] + (n[a] + 1,) + n[a + 1:]</span>
+<span class="ln">                for r, pr in ((1, MEANS[a]), (0, 1 - MEANS[a])):</span>
+<span class="ln">                    key = (n2, s[:a] + (s[a] + r,) + s[a + 1:])</span>
+<span class="ln">                    new[key] = new.get(key, 0.0) + w * p * pr</span>
+<span class="ln">        dist = new</span>
+<span class="ln">    return total</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">q = 0.0</span>
+<span class="ln">for i, r in enumerate([1, 0, 0, 1, 1], 1):</span>
+<span class="ln">    q += (r - q) / i</span>
+<span class="ln">    print(f"점진적 평균: {i}번째 보상 {r} → Q = {q:.4f}")</span>
+<span class="ln">assert abs(q - 3 / 5) &lt; 1e-12</span>
+<span class="ln"> </span>
+<span class="ln">print(f"\n{SHORT}번 당길 때의 기대 후회      정확한 값   모의실험 {SHORT_RUNS}번")</span>
+<span class="ln">for rule in ("탐욕", "UCB"):</span>
+<span class="ln">    xs = [run(rule, SHORT, rng)[0] for _ in range(SHORT_RUNS)]</span>
+<span class="ln">    m = sum(xs) / SHORT_RUNS</span>
+<span class="ln">    se = (sum((x - m) ** 2 for x in xs) / (SHORT_RUNS - 1) / SHORT_RUNS) ** 0.5</span>
+<span class="ln">    ex = exact(rule, SHORT)</span>
+<span class="ln">    print(f"  {rule:&lt;6} {ex:27.4f} {m:12.4f} ± {se:.4f}")</span>
+<span class="ln">    assert abs(m - ex) &lt; 4 * se</span>
+<span class="ln"> </span>
+<span class="ln">marks = (50, 100, 200, T)</span>
+<span class="ln">print(f"\n평균 후회 ({RUNS}번 반복)" + "".join(f"  t={m:&lt;4}" for m in marks) + " 팔별 평균 횟수")</span>
+<span class="ln">final = {}</span>
+<span class="ln">for rule in ("탐욕", "ε-탐욕", "UCB"):</span>
+<span class="ln">    rs = [run(rule, T, rng, marks) for _ in range(RUNS)]</span>
+<span class="ln">    curve = [sum(r[2][i] for r in rs) / RUNS for i in range(len(marks))]</span>
+<span class="ln">    pulls = [sum(r[1][a] for r in rs) / RUNS for a in range(K)]</span>
+<span class="ln">    stuck = sum(r[1][MEANS.index(BEST)] &lt; T / 2 for r in rs)</span>
+<span class="ln">    final[rule] = curve[-1]</span>
+<span class="ln">    print(f"  {rule:&lt;6}          " + "".join(f"{c:8.2f}" for c in curve) + "  "</span>
+<span class="ln">          + " ".join(f"{p:6.1f}" for p in pulls) + f"  최선의 팔이 절반 미만: {stuck}번")</span>
+<span class="ln">assert final["UCB"] &lt; final["탐욕"] and final["ε-탐욕"] &lt; final["탐욕"]</span>
+<span class="ln">print(f"PASS 후회 = 격차 × 횟수의 합이고, 탐욕의 후회 {final['탐욕']:.1f} 가 가장 크다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">점진적 평균: 1번째 보상 1 → Q = 1.0000
+점진적 평균: 2번째 보상 0 → Q = 0.5000
+점진적 평균: 3번째 보상 0 → Q = 0.3333
+점진적 평균: 4번째 보상 1 → Q = 0.5000
+점진적 평균: 5번째 보상 1 → Q = 0.6000
+
+8번 당길 때의 기대 후회      정확한 값   모의실험 2000번
+  탐욕                          1.3893       1.3684 ± 0.0155
+  UCB                         1.4354       1.4237 ± 0.0062
+
+평균 후회 (40번 반복)  t=50    t=100   t=200   t=500  팔별 평균 횟수
+  탐욕                  6.62   12.33   23.34   56.34    51.8  178.2  270.1  최선의 팔이 절반 미만: 18번
+  ε-탐욕                6.94   10.90   14.36   21.72    29.5   49.6  420.9  최선의 팔이 절반 미만: 1번
+  UCB                 6.85   11.29   18.34   31.52    37.2   83.1  379.6  최선의 팔이 절반 미만: 0번
+PASS 후회 = 격차 × 횟수의 합이고, 탐욕의 후회 56.3 가 가장 크다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 점진적 평균과 예제 2 의 UCB 점수를 손으로 계산한다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 첫 다섯 줄과 맞춘다. 가운데 표는 8번만 당기는 짧은 문제에서 정확한 기대 후회와 모의실험을 비교한 것이다. <code>exact</code> 함수는 (당긴 횟수, 성공 횟수)의 모든 조합에 확률을 매겨 따라간다. 이 검산이 맞으면 같은 <code>run</code> 함수로 돌린 아래쪽 긴 실험도 믿을 수 있다.</p>
+<p>마지막 표에서 <code>t</code> 가 두 배가 될 때 후회가 두 배로 느는 규칙과 그보다 느리게 느는 규칙을 가려낸다. 난수는 <code>SEED = 1</code> 로 고정했다. 실제 추천이나 광고 문제에서는 보상이 늦게 오고 팔의 평균도 시간에 따라 변하지만, 이 모형에서는 둘 다 없다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>EPS</code> 를 0, 0.01, 0.1, 0.3, 1 로 바꾸어 ε-탐욕의 <code>t = 500</code> 후회와 최선의 팔이 절반 미만인 횟수를 표로 적는다. <code>assert</code> 가 실패하는 값이 있으면 그 까닭을 쓴다.</li>
+<li><code>C</code> 를 0.2, 0.5, <code>math.sqrt(2)</code>, 3 으로 바꾸어 UCB 의 후회와 팔별 횟수를 적는다. 이론이 준 값이 가장 좋은 값인지 판단한다.</li>
+<li><code>MEANS</code> 를 <code>[0.45, 0.5, 0.55]</code> 와 <code>[0.1, 0.5, 0.9]</code> 로 바꾼다. 어느 쪽이 배우기 어려운지, 후회는 어느 쪽이 큰지 비교한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 후회는 차례로 61.79, 47.99, 21.72, 34.28, 99.72 이고 최선의 팔이 절반 미만인 실험은 40번 가운데 15, 12, 1, 0, 40번이다. 너무 작으면 잘못된 팔에 갇히고 너무 크면 알고도 나쁜 팔을 당긴다. <code>ε = 0</code> 은 탐욕과 같은 규칙인데 난수가 달라 값이 다를 뿐이고, <code>ε = 1</code> 은 늘 아무 팔이나 당긴다. 둘 다 "탐욕보다 후회가 작다"는 <code>assert</code> 가 실패한다.</p>
+<p>과제 2. 후회는 31.34, 7.91, 31.52, 58.81 이다. <code>C = 0.2</code> 는 11번이나 갇히고 <code>C = 3</code> 은 팔별 횟수가 <code>79.5, 135.1, 285.4</code> 로 탐험이 지나쳐 탐욕보다 나빠지므로 <code>assert</code> 가 실패한다. 이 문제에서 가장 나은 것은 0.5 다. <code>√2</code> 는 어떤 문제에서도 통하도록 넉넉하게 잡은 값이지 이 문제에 맞춘 값이 아니다.</p>
+<p>과제 3. 격차가 0.05 이면 UCB 도 40번 가운데 29번이나 최선의 팔을 절반 미만으로 당긴다. 구별하기는 어렵지만 틀려도 손해가 작아 후회는 탐욕 28.92, ε-탐욕 14.74, UCB 19.32 다. 격차가 0.4 이면 UCB 는 최선의 팔을 446.1번 당기고, 후회는 46.34, 28.25, 26.90 이다. 어려운 문제와 후회가 큰 문제는 같지 않다.</p>
+<p>40번 반복의 평균은 꽤 흔들린다. <code>RUNS</code> 를 2000 으로 늘리면 원래 문제의 후회는 탐욕 50.67, ε-탐욕 20.12, UCB 32.19 다. 순위는 같지만 탐욕의 값은 5 넘게 달라졌다. 가상 머신에서는 오래 걸리므로 이 실험은 자기 컴퓨터에서 한다.</p>
+<h2 id="제출물">제출물</h2>
+<p><code>EPS</code> 와 <code>C</code> 의 표, 격차가 다른 두 문제의 비교표를 제출한다. 표마다 관찰한 점을 두 문장으로 적는다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="강화학습이란: 에이전트, 환경, 보상">← 1주차</a><a href="../week03/session2_lab.html" title="마르코프 결정 과정과 벨만 방정식">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5주차 실습 · 멀티헤드 어텐션과 위치 정보 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week05&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html" aria-current="page"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">5주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="어텐션: 질의, 키, 값">← 4주차</a><a href="../week06/session2_lab.html" title="트랜스포머 블록">6주차 →</a></nav>
+    </div>
+    <h1>멀티헤드 어텐션과 위치 정보</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week05</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week05</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week05</span></h2>
+        <p>5주차 · 멀티헤드 어텐션과 위치 정보: 헤드 나누기, 순서를 모르는 어텐션, 사인파, RoPE</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">99줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 5주차 · 멀티헤드 어텐션과 위치 정보: 헤드 나누기, 순서를 모르는 어텐션, 사인파, RoPE</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">X = [[2, 0, 0, 1], [0, 2, 2, 0], [2, 0, 2, 0]]     # 토큰 3개, d = 4 (앞 두 칸은 헤드 1, 뒤 두 칸은 헤드 2)</span>
+<span class="ln">H, BASE, SEED = 2, 10000.0, 5</span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dot(a, b):</span>
+<span class="ln">    return sum(x * y for x, y in zip(a, b))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z):</span>
+<span class="ln">    e = [math.exp(v - max(z)) for v in z]</span>
+<span class="ln">    return [v / sum(e) for v in e]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def matmul(A, B):</span>
+<span class="ln">    return [[dot(row, col) for col in zip(*B)] for row in A]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def attention(Q, K, V, causal=False):               # softmax(QKᵀ/√d_k)·V</span>
+<span class="ln">    A = []</span>
+<span class="ln">    for t, q in enumerate(Q):</span>
+<span class="ln">        z = [dot(q, k) / math.sqrt(len(q)) for k in K]</span>
+<span class="ln">        A.append(softmax([s if not causal or j &lt;= t else -1e9 for j, s in enumerate(z)]))</span>
+<span class="ln">    return A, matmul(A, V)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def multihead(X, h, W=None, causal=False):          # W = (W_Q, W_K, W_V, W_O), 없으면 모두 단위행렬</span>
+<span class="ln">    Q, K, V = (matmul(X, M) for M in W[:3]) if W else (X, X, X)</span>
+<span class="ln">    dk, maps, outs = len(X[0]) // h, [], []</span>
+<span class="ln">    for i in range(h):                              # 헤드 i 는 i·d_k 부터 d_k 칸만 본다</span>
+<span class="ln">        A, O = attention(*([r[i * dk:(i + 1) * dk] for r in M] for M in (Q, K, V)), causal)</span>
+<span class="ln">        maps.append(A)</span>
+<span class="ln">        outs.append(O)</span>
+<span class="ln">    joined = [sum((O[t] for O in outs), []) for t in range(len(X))]</span>
+<span class="ln">    return maps, matmul(joined, W[3]) if W else joined</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def far(A, B):                                      # 두 행렬의 가장 큰 차이</span>
+<span class="ln">    return max(abs(a - b) for r, s in zip(A, B) for a, b in zip(r, s))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">maps, out = multihead(X, H)</span>
+<span class="ln">one, _ = multihead(X, 1)</span>
+<span class="ln">print("토큰 3 이 토큰 1, 2, 3 에 주는 가중치")</span>
+<span class="ln">for name, A in (("헤드 1", maps[0]), ("헤드 2", maps[1]), ("헤드 하나로 합치면", one[0])):</span>
+<span class="ln">    print(f"  {name}: " + "  ".join(f"{a:.3f}" for a in A[2]))</span>
+<span class="ln">print("토큰 3 의 출력:", " ".join(f"{v:.3f}" for v in out[2]))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def theta(i, d):                                    # i = 0 … d/2 − 1 번째 짝의 각속도</span>
+<span class="ln">    return BASE ** (-2 * i / d)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sinus(pos, d):                                  # (sin, cos) 짝을 이어 붙인다</span>
+<span class="ln">    return [f(pos * theta(i, d)) for i in range(d // 2) for f in (math.sin, math.cos)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rope(x, pos):                                   # 짝 (a, b) 를 각 pos·θ_i 만큼 돌린다</span>
+<span class="ln">    y = []</span>
+<span class="ln">    for i in range(len(x) // 2):</span>
+<span class="ln">        a, b, w = x[2 * i], x[2 * i + 1], pos * theta(i, len(x))</span>
+<span class="ln">        y += [a * math.cos(w) - b * math.sin(w), a * math.sin(w) + b * math.cos(w)]</span>
+<span class="ln">    return y</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">W = [[[rng.gauss(0, 1) for _ in range(4)] for _ in range(4)] for _ in range(4)]</span>
+<span class="ln">perm = [2, 0, 1]</span>
+<span class="ln">XP = [X[p] for p in perm]</span>
+<span class="ln">add, addP = ([[a + b for a, b in zip(x, sinus(t, 4))] for t, x in enumerate(M)] for M in (X, XP))</span>
+<span class="ln">base = multihead(X, H, W)[1]</span>
+<span class="ln">gap0 = far([base[p] for p in perm], multihead(XP, H, W)[1])</span>
+<span class="ln">gap1 = far([multihead(add, H, W)[1][p] for p in perm], multihead(addP, H, W)[1])</span>
+<span class="ln">print(f"토큰 순서를 섞었을 때 출력의 차이: 위치 정보 없음 {gap0:.1e}, 사인파를 더함 {gap1:.3f}")</span>
+<span class="ln"> </span>
+<span class="ln">q, k = [1.0, 0.5, -0.3, 0.8], [0.6, -1.0, 0.9, 0.2]</span>
+<span class="ln">print("RoPE 내적 (행: 질의 위치 m, 열: 키 위치 n)")</span>
+<span class="ln">table = [[dot(rope(q, m), rope(k, n)) for n in range(5)] for m in range(5)]</span>
+<span class="ln">for m, row in enumerate(table):</span>
+<span class="ln">    print(f"  m={m} " + " ".join(f"{v:+.4f}" for v in row))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def closed(delta):                                  # 회전하지 않고 차이 m − n 만으로 계산한 닫힌 식</span>
+<span class="ln">    return sum((q[i] * k[i] + q[i + 1] * k[i + 1]) * math.cos(delta * theta(i // 2, 4))</span>
+<span class="ln">               + (q[i] * k[i + 1] - q[i + 1] * k[i]) * math.sin(delta * theta(i // 2, 4)) for i in (0, 2))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">far_apart = dot(rope(q, 1003), rope(k, 1001))</span>
+<span class="ln">print(f"차이 2: (2,0) {table[2][0]:+.4f}, (1003,1001) {far_apart:+.4f}, 닫힌 식 {closed(2):+.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert all(abs(table[m][n] - closed(m - n)) &lt; 1e-12 for m in range(5) for n in range(5))</span>
+<span class="ln">assert abs(far_apart - closed(2)) &lt; 1e-9 and abs(table[2][0] - table[0][2]) &gt; 0.1</span>
+<span class="ln">assert gap0 &lt; 1e-12 and gap1 &gt; 0.1</span>
+<span class="ln">assert maps[0][2][0] &gt; maps[0][2][1] and maps[1][2][1] &gt; maps[1][2][0]</span>
+<span class="ln">assert all(abs(dot(rope(q, m), rope(q, m)) - dot(q, q)) &lt; 1e-12 for m in range(50))</span>
+<span class="ln">print("PASS 어텐션은 순서를 모르고, RoPE 내적은 상대 위치 m - n 에만 달린다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">토큰 3 이 토큰 1, 2, 3 에 주는 가중치
+  헤드 1: 0.486  0.029  0.486
+  헤드 2: 0.029  0.486  0.486
+  헤드 하나로 합치면: 0.107  0.107  0.787
+토큰 3 의 출력: 1.943 0.057 1.943 0.029
+토큰 순서를 섞었을 때 출력의 차이: 위치 정보 없음 0.0e+00, 사인파를 더함 5.428
+RoPE 내적 (행: 질의 위치 m, 열: 키 위치 n)
+  m=0 -0.0100 +1.0457 +1.0461 -0.0021 -1.1279
+  m=1 -1.1577 -0.0100 +1.0457 +1.0461 -0.0021
+  m=2 -1.3493 -1.1577 -0.0100 +1.0457 +1.0461
+  m=3 -0.4158 -1.3493 -1.1577 -0.0100 +1.0457
+  m=4 +0.7774 -0.4158 -1.3493 -1.1577 -0.0100
+차이 2: (2,0) -1.3493, (1003,1001) -1.3493, 닫힌 식 -1.3493
+PASS 어텐션은 순서를 모르고, RoPE 내적은 상대 위치 m - n 에만 달린다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 토큰 3 에 대해 두 헤드의 점수와 가중치를 손으로 구하고, 헤드 하나일 때와 비교한다. 이어서 판서 예제 4 의 회전을 그려 본다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 가중치가 손 계산과 같은지, RoPE 내적 표에서 왼쪽 위에서 오른쪽 아래로 가는 대각선마다 값이 같은지 확인한다. <code>closed</code> 함수는 회전하지 않고 차이 <code>m − n</code> 만으로 같은 값을 구한다.</p>
+<p>실제 모형은 폭과 헤드 수가 훨씬 크고 투영 행렬을 학습하지만, 여기서는 폭 4 에 단위행렬이나 난수 행렬을 쓴다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li>토큰 3 을 <code>[2, 0, 2, 1]</code> 로 바꾼다. 실행하기 전에 두 헤드의 가중치 가운데 어느 쪽이 바뀔지 예측하고, 실행 결과의 세 줄을 기록한다.</li>
+<li><code>BASE</code> 를 10.0 과 1.0 으로 바꿔 RoPE 표의 첫 열(<code>n = 0</code>)을 기록한다. 대각선의 값이 여전히 같은지, <code>BASE</code> 가 1 이면 두 짝의 각속도가 어떻게 되는지 쓴다.</li>
+<li>두 가지를 하나씩 고쳐 실행한다. (가) <code>table</code> 을 만들 때 <code>rope(k, n)</code> 을 <code>k</code> 로 바꿔 질의만 돌린다. (나) <code>gap0</code> 을 구하는 두 <code>multihead</code> 호출에 <code>True</code> 를 네 번째 인자로 넣어 인과 마스크를 켠다. 표와 "출력의 차이"가 어떻게 바뀌고 어느 <code>assert</code> 가 실패하는지 설명한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>1번에서 앞 두 칸은 그대로이므로 헤드 1 은 <code>0.486, 0.029, 0.486</code> 으로 같다. 헤드 2 는 <code>0.038, 0.318, 0.644</code>, 헤드 하나로 합치면 <code>0.111, 0.067, 0.821</code> 이 된다. 헤드 하나일 때는 어느 칸을 바꿔도 분포 전체가 바뀐다.</p>
+<p>2번의 첫 열은 다음과 같다. 어느 경우든 대각선의 값은 같다. 상대 위치만 남는다는 성질은 각속도의 크기와 무관하기 때문이다. <code>BASE = 1</code> 이면 두 짝의 각속도가 모두 1 이라 짝을 여러 개 둔 이득이 없어진다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>BASE</th>
+<th>m=0</th>
+<th>m=1</th>
+<th>m=2</th>
+<th>m=3</th>
+<th>m=4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10000</td>
+<td>−0.0100</td>
+<td>−1.1577</td>
+<td>−1.3493</td>
+<td>−0.4158</td>
+<td>+0.7774</td>
+</tr>
+<tr>
+<td>10</td>
+<td>−0.0100</td>
+<td>−1.3870</td>
+<td>−1.7735</td>
+<td>−0.9804</td>
+<td>+0.1416</td>
+</tr>
+<tr>
+<td>1</td>
+<td>−0.0100</td>
+<td>−1.7557</td>
+<td>−1.8872</td>
+<td>−0.2836</td>
+<td>+1.5807</td>
+</tr>
+</tbody>
+</table></div>
+<p>3번 (가)는 행마다 값이 하나로 같아진다(<code>m = 1</code> 이면 모두 −1.1577). 질의의 절대 위치만 남고 키의 위치가 사라져 닫힌 식과 비교하는 첫 <code>assert</code> 가 실패한다. (나)는 "위치 정보 없음"의 차이가 0 에서 8.1 로 커져 <code>gap0</code> 의 <code>assert</code> 가 실패한다. 섞인 순서에서는 각 토큰이 볼 수 있는 앞 토큰이 달라지기 때문이다. 마스크는 "앞이냐 뒤냐"를 알려 주지만 앞에 있는 토큰들 사이의 순서는 한 층 안에서 알려 주지 않는다.</p>
+<h2 id="제출물">제출물</h2>
+<p>토큰 3 을 바꾼 뒤의 가중치 표, <code>BASE</code> 별 RoPE 첫 열, 3번 두 실험의 출력과 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week04/session2_lab.html" title="어텐션: 질의, 키, 값">← 4주차</a><a href="../week06/session2_lab.html" title="트랜스포머 블록">6주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

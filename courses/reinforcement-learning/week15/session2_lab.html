@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15주차 실습 · 오프라인 학습, 모방, 보상 설계 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week15&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html" aria-current="page"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">15주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="신뢰 영역과 PPO, 연속 행동">← 14주차</a><a href="../week16/session2_lab.html" title="종합 복습과 프로젝트">16주차 →</a></nav>
+    </div>
+    <h1>오프라인 학습, 모방, 보상 설계</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week15</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week15</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week15</span></h2>
+        <p>15주차 · 오프라인 학습의 과대평가, 행동 복제의 오차 누적, 보상 성형의 불변성 (정확한 값과 비교)</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">87줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 15주차 · 오프라인 학습의 과대평가, 행동 복제의 오차 누적, 보상 성형의 불변성 (정확한 값과 비교)</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">GAMMA, SLIP, FALL = 0.9, 0.1, 0.6    # 지름길은 확률 FALL 로 떨어져 보상 −1 로 끝난다</span>
+<span class="ln">ENDS, STATES, ACTS = {0: 0.7, 6: 1.0}, range(1, 6), (0, 1, 2)   # 행동 0=왼쪽 1=오른쪽 2=지름길(두 칸 앞)</span>
+<span class="ln">BEHAVIOR = (0.35, 0.62, 0.03)        # 자료를 모은 정책: 지름길은 거의 쓰지 않았다</span>
+<span class="ln">SEED, EPISODES, INIT, C = 18, 40, 1.0, 0.3</span>
+<span class="ln">BONUS = 0.3                          # 칸 4 에 들어갈 때마다 주는 덤</span>
+<span class="ln">EPS, T = 0.05, 20                    # 행동 복제의 걸음당 실수 확률과 길이</span>
+<span class="ln">NAMES = "←→↷"</span>
+<span class="ln"> </span>
+<span class="ln">def moves(s, a):                     # (확률, 다음 칸, 보상), 떨어진 곳은 종료 칸 7</span>
+<span class="ln">    if a == 2:</span>
+<span class="ln">        n = min(s + 2, 6)</span>
+<span class="ln">        return [(FALL, 7, -1.0), (1 - FALL, n, ENDS.get(n, 0.0))]</span>
+<span class="ln">    d = 1 if a else -1</span>
+<span class="ln">    return [(p, n, ENDS.get(n, 0.0)) for p, n in ((1 - SLIP, s + d), (SLIP, s - d))]</span>
+<span class="ln">def q(V, s, a, extra=lambda s, n: 0.0):</span>
+<span class="ln">    return sum(p * (r + extra(s, n) + GAMMA * V[n]) for p, n, r in moves(s, a))</span>
+<span class="ln">def solve(backup, sweeps=150):</span>
+<span class="ln">    V = [0.0] * 8</span>
+<span class="ln">    for _ in range(sweeps):</span>
+<span class="ln">        V = [backup(V, s) if s in STATES else 0.0 for s in range(8)]</span>
+<span class="ln">    return V</span>
+<span class="ln">def greedy(Qf):</span>
+<span class="ln">    return [max(ACTS, key=lambda a: Qf(s, a)) for s in STATES]</span>
+<span class="ln">def true_value(pi):                  # 정책을 진짜 환경에서 평가 (원래 보상)</span>
+<span class="ln">    return sum(solve(lambda V, s: q(V, s, pi[s - 1]))) / 5</span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">V_star = solve(lambda V, s: max(q(V, s, a) for a in ACTS))</span>
+<span class="ln">best = greedy(lambda s, a: q(V_star, s, a))</span>
+<span class="ln">top = sum(V_star) / 5</span>
+<span class="ln">log = {(s, a): [] for s in STATES for a in ACTS}</span>
+<span class="ln">for _ in range(EPISODES):            # 고정된 자료: 더 모을 수 없다</span>
+<span class="ln">    s = rng.choice(STATES)</span>
+<span class="ln">    while s in STATES:</span>
+<span class="ln">        a = rng.choices(ACTS, BEHAVIOR)[0]</span>
+<span class="ln">        ms = moves(s, a)</span>
+<span class="ln">        _, n, r = rng.choices(ms, [m[0] for m in ms])[0]</span>
+<span class="ln">        log[s, a].append((r, n))</span>
+<span class="ln">        s = n</span>
+<span class="ln">print("자료의 (칸, 행동) 횟수  ← → ↷")</span>
+<span class="ln">for s in STATES:</span>
+<span class="ln">    print(f"  칸 {s}: " + " ".join(f"{len(log[s, a]):4d}" for a in ACTS))</span>
+<span class="ln">Q0 = {k: rng.uniform(0, INIT) for k in log}   # 자료에 없는 쌍에는 이 초깃값이 끝까지 남는다</span>
+<span class="ln"> </span>
+<span class="ln">def offline(allowed, penalty):       # 자료의 평균으로 하는 Q 반복</span>
+<span class="ln">    Q = dict(Q0)</span>
+<span class="ln">    for _ in range(150):</span>
+<span class="ln">        V = [max((Q[s, a] for a in ACTS if allowed(s, a)), default=0) if s in STATES else 0.0 for s in range(8)]</span>
+<span class="ln">        Q = {k: sum(r + GAMMA * V[n] for r, n in d) / len(d) - penalty / math.sqrt(len(d)) if d else Q0[k]</span>
+<span class="ln">             for k, d in log.items()}</span>
+<span class="ln">    pi = greedy(lambda s, a: Q[s, a] if allowed(s, a) else -9e9)</span>
+<span class="ln">    return pi, sum(Q[s, pi[s - 1]] for s in STATES) / 5, true_value(pi)</span>
+<span class="ln"> </span>
+<span class="ln">print(f"방법              정책     자료로 본 가치  진짜 가치   (최적 {''.join(NAMES[a] for a in best)} {top:.4f})")</span>
+<span class="ln">res = [offline(lambda s, a: True, 0), offline(lambda s, a: len(log[s, a]) &gt; 0, 0), offline(lambda s, a: len(log[s, a]) &gt; 0, C)]</span>
+<span class="ln">for name, (pi, guess, real) in zip(("모든 행동의 max  ", "본 행동만        ", "본 행동 + 비관   "), res):</span>
+<span class="ln">    print(f"{name} {''.join(NAMES[a] for a in pi)}    {guess:+.4f}       {real:+.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">phi = [-0.1 * (6 - s) for s in range(7)] + [-0.6]             # 오른쪽 끝까지의 거리</span>
+<span class="ln">zeroed = [p if s in STATES else 0.0 for s, p in enumerate(phi)]</span>
+<span class="ln">SHAPES = [("퍼텐셜, 종료 칸은 0", lambda s, n: GAMMA * zeroed[n] - zeroed[s]),</span>
+<span class="ln">          ("퍼텐셜, 종료 칸도 거리", lambda s, n: GAMMA * phi[n] - phi[s]),</span>
+<span class="ln">          (f"칸 4 에 들어가면 +{BONUS}", lambda s, n: BONUS * (n == 4))]</span>
+<span class="ln">print("보상 성형             정책     진짜 가치")</span>
+<span class="ln">shaped = []</span>
+<span class="ln">for name, F in SHAPES:</span>
+<span class="ln">    W = solve(lambda V, s: max(q(V, s, a, F) for a in ACTS))</span>
+<span class="ln">    pi = greedy(lambda s, a: q(W, s, a, F))</span>
+<span class="ln">    shaped.append((pi, true_value(pi)))</span>
+<span class="ln">    if F is SHAPES[0][1]:            # Q*' = Q* − Φ 를 확인</span>
+<span class="ln">        assert all(abs(q(W, s, a, F) - q(V_star, s, a) + zeroed[s]) &lt; 1e-6 for s in STATES for a in ACTS)</span>
+<span class="ln">    print(f"{name:14s}  {''.join(NAMES[a] for a in pi)}    {shaped[-1][1]:.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">on, cost, recover = 1.0, 0.0, 0.0    # 줄타기: 한 번 벗어나면 돌아오지 못한다 / 바로 돌아온다</span>
+<span class="ln">for t in range(T):</span>
+<span class="ln">    on *= 1 - EPS</span>
+<span class="ln">    cost, recover = cost + 1 - on, recover + EPS</span>
+<span class="ln">closed = T - (1 - EPS) * (1 - (1 - EPS) ** T) / EPS</span>
+<span class="ln">print(f"행동 복제: 실수 확률 {EPS}, {T} 걸음의 기대 비용  복구 불가 {cost:.4f} / 복구 가능 {recover:.4f} / 상한 εT(T+1)/2 = {EPS * T * (T + 1) / 2:.2f}")</span>
+<span class="ln">assert abs(cost - closed) &lt; 1e-9 and recover &lt; cost &lt;= EPS * T * (T + 1) / 2</span>
+<span class="ln">assert res[0][1] &gt; res[0][2] + 0.2 and res[2][2] &gt; res[0][2] and res[2][1] &lt; res[2][2]</span>
+<span class="ln">assert shaped[0][0] == best and shaped[1][1] &lt; top - 1e-3 and shaped[2][1] &lt; top - 1e-3</span>
+<span class="ln">print("PASS 자료 밖 행동은 과대평가되고, 종료 칸을 0 으로 둔 퍼텐셜 성형만 최적 정책을 지킨다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">자료의 (칸, 행동) 횟수  ← → ↷
+  칸 1:    9   16    0
+  칸 2:   18   45    1
+  칸 3:   30   36    1
+  칸 4:   18   33    1
+  칸 5:   15   29    0
+방법              정책     자료로 본 가치  진짜 가치   (최적 ←→→→→ 0.7922)
+모든 행동의 max   ↷→↷→→    +0.8508       +0.1046
+본 행동만         →→↷→→    +0.8487       +0.2328
+본 행동 + 비관    ←→→→→    +0.6798       +0.7922
+보상 성형             정책     진짜 가치
+퍼텐셜, 종료 칸은 0    ←→→→→    0.7922
+퍼텐셜, 종료 칸도 거리   →→→→→    0.7745
+칸 4 에 들어가면 +0.3  →→→←←    0.0730
+행동 복제: 실수 확률 0.05, 20 걸음의 기대 비용  복구 불가 7.8112 / 복구 가능 1.0000 / 상한 εT(T+1)/2 = 10.50
+PASS 자료 밖 행동은 과대평가되고, 종료 칸을 0 으로 둔 퍼텐셜 성형만 최적 정책을 지킨다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>13주차의 복도에 지름길 행동을 더했다. 지름길은 두 칸 앞으로 가지만 확률 0.6 으로 떨어져 보상 −1 로 끝난다. 자료를 모은 정책은 지름길을 3% 만 썼다. 판서 예제 3 의 덤 세 개와 할인합을 종이에 계산한 뒤, 위의 실행 버튼으로 <code>lab.py</code> 를 돌린다. 횟수 표에서 0 과 1 인 칸을 찾고, 둘째 표에서 "자료로 본 가치"와 "진짜 가치"의 차이를 방법별로 본다. 진짜 가치는 배운 정책을 실제 환경의 확률로 평가한 정확한 값이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>시드 18 은 자료에 없는 행동과 한 번 우연히 성공한 행동이 모두 말썽을 일으키는 예로 골랐다. 다른 시드가 어떤지는 과제 1 에서 본다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>SEED</code> 를 1~6 으로 바꿔 세 방법의 진짜 가치를 표로 만든다. <code>assert</code> 가 실패하는 시드도 있다. 언제 셋이 비슷하고 언제 크게 다른지 지름길의 횟수와 함께 설명한다.</li>
+<li><code>SEED = 18</code> 로 되돌리고 <code>C</code> 를 0.1, 0.6, 1.5 로, 이어서 <code>C = 0.3</code> 에서 <code>INIT</code> 을 0.0 과 3.0 으로 바꿔 결과를 기록한다.</li>
+<li><code>BONUS</code> 를 0.1, 0.15, 0.2, 0.5 로 바꿔 정책과 진짜 가치를 기록한다. 또 <code>T</code> 를 10, 40 으로 바꿔 행동 복제의 기대 비용이 길이에 따라 어떻게 느는지 본다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1 의 진짜 가치는 다음과 같다. 최적은 0.7922 다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>SEED</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>모든 행동의 max</td>
+<td>0.2328</td>
+<td>0.2328</td>
+<td>0.2328</td>
+<td>0.7922</td>
+<td>0.0076</td>
+<td>0.7922</td>
+</tr>
+<tr>
+<td>본 행동만</td>
+<td>0.7922</td>
+<td>0.2328</td>
+<td>0.2328</td>
+<td>0.7922</td>
+<td>0.0076</td>
+<td>0.7922</td>
+</tr>
+<tr>
+<td>본 행동 + 비관</td>
+<td>0.7922</td>
+<td>0.3896</td>
+<td>0.7922</td>
+<td>0.7922</td>
+<td>0.7922</td>
+<td>0.7797</td>
+</tr>
+</tbody>
+</table></div>
+<p>시드 1 은 칸 3 의 지름길이 자료에 없어 초깃값에 속은 경우라 본 행동만 써도 고쳐진다. 시드 3 과 5 는 한 번뿐인 지름길이 우연히 성공한 경우라 비관이 있어야 고쳐진다. 시드 2 는 칸 3 의 지름길을 두 번 보았고 두 번 다 성공해서 <code>0.3/√2</code> 를 깎는 것으로는 모자랐다. 시드 6 에서는 비관이 오히려 조금 손해다. 깎은 값은 부트스트랩을 타고 걸음마다 쌓이므로 끝까지 먼 오른쪽 길이 더 많이 깎인다. 그래서 칸 2 에서 참값의 차이가 0.048 뿐인 두 행동의 순서가 뒤집혔다. 비관은 공짜가 아니라 큰 실패를 막는 보험이다. 시드 1~40 의 평균은 차례로 0.387, 0.515, 0.730 이다.</p>
+<p>과제 2. <code>C = 0.1</code> 이면 칸 3 에서 여전히 지름길을 골라 진짜 가치가 0.3896 이다. 0.6 과 1.5 에서는 최적 정책을 찾지만 자료로 본 가치는 0.5542, 0.1776 으로 참값보다 훨씬 낮다. 정책은 맞고 값은 틀린 것이다. <code>INIT = 0.0</code> 이면 자료 밖 행동의 값이 0 이라 "모든 행동의 max"가 "본 행동만"과 같아진다(0.2328). <code>INIT = 3.0</code> 이면 가치를 1.6641 로 믿지만 진짜는 −0.6200 이다. 환경의 보상은 1 을 넘지 않으므로 1.6641 은 있을 수 없는 값이다.</p>
+<p>과제 3. <code>BONUS</code> 0.1 에서는 최적 정책이 유지되고, 0.15 에서 칸 1 이 오른쪽으로 바뀌어 0.7745, 0.2 에서 칸 5 가 되돌아가 0.2866, 0.5 에서 칸 4 와 5 가 모두 되돌아가 0.0730 이 된다. 작은 덤이 우연히 무해할 수는 있지만 경계가 어디인지는 최적 가치를 알아야 안다. 행동 복제의 비용은 <code>T</code> 가 10, 20, 40 일 때 2.3760, 7.8112, 23.4417 로 길이가 두 배가 될 때마다 약 3.3배, 3.0배가 된다. 복구할 수 있으면 0.5, 1, 2 로 두 배씩만 는다.</p>
+<h2 id="제출물">제출물</h2>
+<p>시드별 비교표와 지름길 횟수에 대한 설명, <code>C</code> 와 <code>INIT</code> 의 결과, <code>BONUS</code> 별 정책 표를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week14/session2_lab.html" title="신뢰 영역과 PPO, 연속 행동">← 14주차</a><a href="../week16/session2_lab.html" title="종합 복습과 프로젝트">16주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

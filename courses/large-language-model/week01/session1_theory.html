@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 · 언어 모형이란: n-그램에서 시작하기 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="토큰화: BPE와 유니코드">2주차 →</a></nav>
+    </div>
+    <h1>언어 모형이란: n-그램에서 시작하기</h1>
+    <div class="lead"><p><strong>범위</strong> — 확률의 연쇄 법칙, n-그램 모형과 최대우도 추정, 평활과 보간, 교차 엔트로피와 퍼플렉시티. 이 과목에서 다루는 모든 모형의 과제와 채점 기준을 가장 단순한 모형으로 세운다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>문장의 확률을 다음 토큰 확률의 곱으로 쓰고, n-그램 가정이 무엇을 버리는지 설명한다.</li>
+        <li>개수에서 최대우도 확률과 평활한 확률을 계산한다.</li>
+        <li>교차 엔트로피와 퍼플렉시티를 계산하고, 엔트로피와 KL 발산으로 나누어 해석한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="문맥 — 나는 (4번 나옴) → 개수의 비율 — 밥을 2/4, 책을 1/4 → 퍼플렉시티 — exp(0.39) = 1.48" loading="lazy">
+      <figcaption>문맥 다음에 온 토큰을 세어 확률로 바꾸고, 그 확률이 글을 얼마나 잘 맞히는지 퍼플렉시티로 잽니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 언어 모형이란: n-그램에서 시작하기" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-다음-토큰을-맞히는-과제와-n-그램">이론 1교시 · 다음 토큰을 맞히는 과제와 n-그램</h2>
+<p>언어 모형은 토큰열에 확률을 주는 함수다. 토큰은 글을 자른 조각이며, 이번 주에는 띄어쓰기로 나눈 어절을 토큰으로 쓴다. 가능한 문장은 너무 많아 문장마다 확률을 따로 적어 둘 수 없다. 그래서 연쇄 법칙으로 쪼갠다.</p>
+<pre><code>P(w1, w2, …, wT) = P(w1) · P(w2 | w1) · P(w3 | w1, w2) · … · P(wT | w1, …, wT−1)
+</code></pre>
+<p>이것은 근사가 아니라 항상 성립하는 등식이다. 덕분에 "문장의 확률"이라는 문제가 "앞의 토큰들이 주어졌을 때 다음 토큰의 확률"이라는 한 가지 문제로 바뀐다. 문장의 처음과 끝에는 특수 토큰 <code>&lt;s&gt;</code> 와 <code>&lt;/s&gt;</code> 를 붙인다. <code>&lt;s&gt;</code> 는 조건으로만 쓰이고 예측되지 않으므로 어휘 크기 V 에 넣지 않는다. <code>&lt;/s&gt;</code> 는 예측 대상이다. 끝을 예측하지 않으면 길이 1인 문장의 확률의 합이 1, 길이 2인 문장의 합도 1이 되어, 길이가 다른 문장까지 합친 하나의 확률분포가 되지 않는다.</p>
+<p>문맥이 길어지면 똑같은 문맥을 다시 만나기 어렵다. n-그램 모형은 바로 앞 n−1개만 남기고 나머지를 버린다. 이것은 근사다. 바이그램(n = 2)이면 <code>P(w | h)</code> 의 문맥 h 가 토큰 하나다. 확률은 학습 말뭉치에서 센 개수의 비율로 추정한다. <code>c(h, w)</code> 는 h 바로 뒤에 w 가 온 횟수, <code>c(h)</code> 는 h 가 문맥으로 쓰인 횟수다.</p>
+<pre><code>P(w | h) = c(h, w) / c(h)
+</code></pre>
+<p>이 비율은 편의로 고른 것이 아니라 학습 말뭉치의 확률을 가장 크게 만드는 값, 곧 최대우도 추정이다. 증명은 깊이 보기에 있다. n 을 키우면 문맥이 자세해지지만 가능한 문맥의 수는 V 의 n−1 제곱으로 늘어난다. V = 9 이면 4-그램의 문맥은 특수 토큰을 빼고도 729가지인데, 실습의 말뭉치에 실제로 나오는 것은 <code>&lt;s&gt;</code> 가 든 것까지 13가지뿐이다. 이 희소성이 n-그램의 근본 한계이고, 비슷한 문맥끼리 정보를 나누는 3주차의 신경망 언어 모형이 필요한 까닭이다.</p>
+<h2 id="이론-2교시-퍼플렉시티와-평활">이론 2교시 · 퍼플렉시티와 평활</h2>
+<p>모형의 채점은 학습에 쓰지 않은 글로 한다. 예측할 토큰이 N 개인 글에서 실제로 나온 토큰에 준 확률의 음의 로그를 평균한 것이 교차 엔트로피 손실이고, 그것을 지수로 되돌린 것이 퍼플렉시티(PPL)다.</p>
+<pre><code>손실 = −(1/N) · Σ ln P(w_i | h_i)          (자연로그, 단위 nat)
+PPL  = exp(손실) = (Π P(w_i | h_i))^(−1/N)
+</code></pre>
+<p>퍼플렉시티는 준 확률의 역수의 기하평균이다. 언제나 V 개에 고르게 1/V 을 주는 모형의 퍼플렉시티는 정확히 V 이므로, "매번 몇 개의 똑같이 그럴듯한 후보 사이에서 고르는 셈인가"로 읽는다. 손실을 ln 2 로 나누면 비트가 된다. 어느 단위로 재든 퍼플렉시티는 같다.</p>
+<p>최대우도 모형은 학습 말뭉치에 없던 쌍에 확률 0을 준다. 시험 글에 그런 쌍이 하나만 있어도 곱이 0이 되고 퍼플렉시티는 무한대다. 못 본 것과 불가능한 것은 다르므로, 본 것에서 확률을 조금 덜어 못 본 것에 나누어 준다. 이것이 평활이다. 가장 단순한 더하기-k 평활은 모든 칸에 k 를 더한다. 보간은 문맥이 짧은 모형과 섞는다.</p>
+<pre><code>더하기-k:  P(w | h) = (c(h, w) + k) / (c(h) + k·V)
+보간:      P(w | h) = λ · P_바이그램(w | h) + (1 − λ) · P_유니그램(w)
+</code></pre>
+<p>둘 다 w 에 대해 더하면 1이다. 더하기-k 는 못 본 토큰을 모두 똑같이 대하지만 보간은 흔한 토큰에 더 많이 준다. k 와 λ 는 학습 손실로 고르면 안 된다. 학습 손실은 언제나 k = 0, λ = 1 에서 가장 작기 때문이다. 학습에도 최종 시험에도 쓰지 않은 검증 자료로 고른다. 실습의 말뭉치는 여섯 문장이고 시험 자료도 두 문장뿐이다. 실제 n-그램 모형은 훨씬 큰 말뭉치와 더 정교한 평활을 쓰지만 세고, 나누고, 평활하는 뼈대는 같다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<p>학습 말뭉치는 "나는 밥을 먹는다" 두 번, "나는 책을 읽는다", "나는 물을 마신다", "너는 밥을 먹는다", "너는 책을 읽는다" 이다. 예측할 토큰은 문장마다 4개씩 N = 24, 어휘는 V = 9 다.</p>
+<ol>
+<li><code>나는</code> 이 문맥으로 4번 나오고 뒤에 <code>밥을</code> 2번, <code>책을</code> 1번, <code>물을</code> 1번이 왔으므로 확률은 0.5, 0.25, 0.25 다. "나는 밥을 먹는다"의 확률은 4/6 × 2/4 × 1 × 1 = 1/3 이다.</li>
+<li>"너는 물을 마신다"는 2/6 × 0 × 1 × 1 = 0 이다. <code>너는</code> 도 <code>물을</code> 도 본 적이 있지만 둘을 이어서 본 적이 없다. k = 0.1 로 평활하면 <code>너는 → 물을</code> 이 0.1/(2 + 0.9) = 0.034 가 되고 문장의 확률은 0.0035 다.</li>
+<li>k = 0 의 학습 손실은 0.3902 nat(0.563비트), 퍼플렉시티는 1.477 이다. 시험 퍼플렉시티는 무한대다. k = 0.1 이면 학습 1.856, 시험 2.826 이고, k = 10 이면 학습 7.606, 시험 8.034 로 균등 모형의 9에 가까워진다.</li>
+<li>k = 0.1 로 n 을 1, 2, 3, 4 로 바꾸면 시험 퍼플렉시티는 9.819, 2.826, 3.572, 4.515 다. 이 작은 말뭉치에서는 바이그램이 가장 좋다.</li>
+</ol>
+<h2 id="깊이-보기-왜-개수의-비율인가-그리고-손실은-무엇으로-이루어지는가">깊이 보기 · 왜 개수의 비율인가, 그리고 손실은 무엇으로 이루어지는가</h2>
+<p>문맥 h 하나를 고정하고 <code>n = c(h)</code>, <code>r(w) = c(h, w)/n</code> 이라 하자. 모형이 h 다음에 q(w) 를 준다면 이 문맥이 로그우도에 보태는 값은 <code>Σ c(h, w)·ln q(w) = n·Σ r(w)·ln q(w)</code> 다. 확률을 r 로 바꿨을 때와의 차이를 보자. 모든 양수 x 에서 <code>ln x ≤ x − 1</code> 이고 등호는 x = 1 에서만 성립하므로, <code>r(w) &gt; 0</code> 인 w 에 대해 더하면</p>
+<pre><code>Σ r(w)·ln q(w) − Σ r(w)·ln r(w) = Σ r(w)·ln( q(w)/r(w) )
+                                ≤ Σ r(w)·( q(w)/r(w) − 1 ) = Σ q(w) − 1 ≤ 0
+</code></pre>
+<p>어떤 q 도 r 보다 로그우도가 클 수 없고, 같으려면 모든 w 에서 q = r 이어야 한다. 문맥마다 확률이 따로 있어 서로 간섭하지 않으므로 문맥별로 최적이면 전체로도 최적이다. 실습에서 <code>나는</code> 다음의 세 확률을 0.05 간격의 171가지로 모두 시험해도 (0.5, 0.25, 0.25) 가 이긴다. 최대우도가 0을 주는 이유도 여기서 보인다. 못 본 토큰에 준 확률은 학습 우도에 아무것도 보태지 않으므로 전부 거두어 본 토큰에 쓰는 것이 이득이다.</p>
+<p>위의 부등식에서 부호를 뒤집은 양 <code>KL(r‖q) = Σ r(w)·ln( r(w)/q(w) )</code> 가 KL 발산이다. 0 이상이고 r = q 일 때만 0이다. 정의를 정리하면 교차 엔트로피가 둘로 갈라진다.</p>
+<pre><code>−Σ r(w)·ln q(w)  =  −Σ r(w)·ln r(w)  +  Σ r(w)·ln( r(w)/q(w) )
+   교차 엔트로피   =      엔트로피 H(r)   +         KL(r‖q)
+</code></pre>
+<p>엔트로피는 자료 자체의 불확실성이라 모형을 바꾸어도 줄지 않고, 학습이 줄일 수 있는 것은 KL 뿐이다. 문맥이 토큰 하나인 모형이라면 어떤 모형이든 이 말뭉치에서 손실의 바닥은 문맥별 엔트로피의 가중 평균 0.3902 다. k = 1 로 평활한 모형의 학습 손실 1.3628 은 바닥 0.3902 에 KL 의 가중 평균 0.9726 을 더한 값이다. 이 바닥은 3주차에서 신경망이 다가갈 목표가 된다.</p>
+<p>더하기-k 의 속뜻도 식을 고쳐 쓰면 드러난다. <code>μ = c(h)/(c(h) + kV)</code> 라 하면</p>
+<pre><code>(c(h, w) + k)/(c(h) + kV)  =  μ · c(h, w)/c(h)  +  (1 − μ) · 1/V
+</code></pre>
+<p>곧 최대우도와 균등분포의 보간이며, 자료를 믿는 정도 μ 가 문맥의 빈도에 따라 저절로 정해진다. k = 1, V = 9 이면 네 번 본 <code>나는</code> 에서도 μ = 4/13 이라 균등분포를 더 믿는다. V 가 수만이면 k = 1 은 수천 번 본 문맥의 통계마저 덮어 버린다. 더하기-k 가 실제로 약한 까닭이고, 균등분포 대신 더 짧은 문맥의 모형으로 물러나는 방법이 나은 까닭이다. 실습의 시험 자료에서는 k = 0.04 가 2.694 로 k = 0.1 의 2.826 보다 낫지만, 시험 자료로 k 를 고른 뒤 그 값을 성적으로 보고하면 낙관적인 수치가 된다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> n 을 키울수록 문맥을 많이 보니 더 잘 맞힌다 → 실제로는 문맥마다 자료가 줄어 나빠질 수 있다. 실습에서 k = 0.1 인 시험 퍼플렉시티는 2-그램 2.826, 3-그램 3.572, 4-그램 4.515 다.</li>
+<li><strong>오해</strong> 평활은 못 본 쌍에만 영향을 준다 → 실제로는 합이 1이어야 하므로 본 쌍에서 덜어 온다. k = 1 이면 <code>나는 → 밥을</code> 이 2/4 = 0.5 에서 3/13 = 0.231 로 절반 아래로 떨어진다.</li>
+<li><strong>오해</strong> 퍼플렉시티가 낮은 모형이 언제나 더 좋은 모형이다 → 실제로는 토큰을 나누는 방법이 같아야 비교할 수 있다. "나는 밥을 먹는다"에 똑같이 확률 1/3 을 주어도, 어절로 4번 예측하면 PPL 은 3의 1/4 제곱인 1.316, 글자(공백 포함)로 10번 예측하면 1/10 제곱인 1.116 이다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>어떤 모형이 네 토큰에 차례로 0.5, 0.25, 0.5, 1 을 주었다. 손실(nat)과 퍼플렉시티를 구하라.</li>
+<li>판서 예제의 말뭉치에서 k = 1 일 때 <code>너는</code> 다음의 <code>밥을</code> 과 <code>물을</code> 의 확률을 구하고, 어휘 9개의 확률의 합이 1임을 확인하라.</li>
+<li>실제 비율이 r = (0.5, 0.5), 모형이 q = (0.9, 0.1) 이다. 엔트로피, 교차 엔트로피, KL(r‖q) 를 구하고 KL(q‖r) 와 비교하라.</li>
+<li>k &gt; 0 인 더하기-k 바이그램의 학습 손실이 k = 0 의 학습 손실보다 작을 수 없음을 증명하고, 그런데도 평활을 쓰는 까닭을 설명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. 곱이 1/16 이므로 퍼플렉시티는 16의 1/4 제곱인 2, 손실은 ln 2 = 0.693 이다. 산술평균이 아니라 기하평균이다. 2. <code>밥을</code> 은 (1 + 1)/(2 + 9) = 2/11, <code>물을</code> 은 1/11 이다. 본 토큰 둘이 2/11 씩, 못 본 일곱이 1/11 씩이므로 합은 11/11 이다. 3. H = ln 2 = 0.693, 교차 엔트로피는 −0.5·ln 0.9 − 0.5·ln 0.1 = 1.204, 차이인 KL(r‖q) 는 0.511 이다. KL(q‖r) 는 0.368 로 다르다. KL 은 대칭이 아니어서 거리가 아니다. 4. 학습 손실은 문맥별 엔트로피의 가중 평균에 KL 의 가중 평균을 더한 값이다. k = 0 이면 문맥마다 q = r 이라 KL 이 0이고, k &gt; 0 이어도 KL 은 0 이상이므로 손실이 더 작을 수 없다. 그러나 목표는 새 글을 맞히는 것이다. k = 0 은 새 글에 못 본 쌍이 하나만 있어도 손실이 무한대가 되므로, 학습 손실을 조금 내주고 새 글에서의 손실을 유한하게 만든다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-다음-토큰을-맞히는-과제와-n-그램">이론 1교시 · 다음 토큰을 맞히는 과제와 n-그램</a></li><li><a href="#이론-2교시-퍼플렉시티와-평활">이론 2교시 · 퍼플렉시티와 평활</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-왜-개수의-비율인가-그리고-손실은-무엇으로-이루어지는가">깊이 보기 · 왜 개수의 비율인가, 그리고 손실은 무엇으로 이루어지는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="토큰화: BPE와 유니코드">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16주차 실습 · 종합 복습과 프로젝트 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week16&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">16</span><span>종합 복습과 프로젝트</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html" aria-current="page"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">16주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="오프라인 학습, 모방, 보상 설계">← 15주차</a></nav>
+    </div>
+    <h1>종합 복습과 프로젝트</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week16</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week16</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week16</span></h2>
+        <p>16주차 · 종합: 미끄러운 격자에서 네 알고리즘을 같은 상호작용 횟수와 같은 시드로 비교하고 신뢰구간을 낸다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">103줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 16주차 · 종합: 미끄러운 격자에서 네 알고리즘을 같은 상호작용 횟수와 같은 시드로 비교하고 신뢰구간을 낸다</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">MAP = ["....", ".#..", "..X.", "S..G"]     # S 출발, G 보상 +1 종료, X 보상 −1 종료, # 벽</span>
+<span class="ln">GAMMA, SLIP, STEP_COST = 0.95, 0.2, -0.02   # 확률 SLIP 로 옆으로(양쪽 반반) 미끄러진다</span>
+<span class="ln">STEPS, SEEDS = 1500, range(1, 9)</span>
+<span class="ln">ALPHA, EPS, PLAN = 0.1, 0.2, 5</span>
+<span class="ln">ALPHA_PI, ALPHA_V, LAM = 0.4, 0.2, 0.9</span>
+<span class="ln">T_95 = 2.365                                # 자유도 7 인 t 분포의 97.5% 점</span>
+<span class="ln">DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]</span>
+<span class="ln">CELL = {(r, c): ch for r, row in enumerate(MAP) for c, ch in enumerate(row) if ch != "#"}</span>
+<span class="ln">IDS = {pos: i for i, pos in enumerate(CELL)}</span>
+<span class="ln">KIND, N = list(CELL.values()), len(CELL)</span>
+<span class="ln">START, LIVE = KIND.index("S"), [i for i in range(N) if KIND[i] not in "GX"]</span>
+<span class="ln">def moves(pos, a):                          # (확률, 다음 칸, 보상)</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for p, b in ((1 - SLIP, a), (SLIP / 2, (a + 1) % 4), (SLIP / 2, (a + 3) % 4)):</span>
+<span class="ln">        to = (pos[0] + DIRS[b][0], pos[1] + DIRS[b][1])</span>
+<span class="ln">        n = IDS.get(to, IDS[pos])</span>
+<span class="ln">        out.append((p, n, STEP_COST + {"G": 1.0, "X": -1.0}.get(KIND[n], 0.0)))</span>
+<span class="ln">    return out</span>
+<span class="ln">P = [[moves(pos, a) for a in range(4)] for pos in CELL]</span>
+<span class="ln">def q(V, s, a):</span>
+<span class="ln">    return sum(p * (r + GAMMA * V[n]) for p, n, r in P[s][a])</span>
+<span class="ln">def solve(backup):                          # 값이 더 변하지 않을 때까지</span>
+<span class="ln">    V, gap = [0.0] * N, 1.0</span>
+<span class="ln">    while gap &gt; 1e-7:</span>
+<span class="ln">        gap = 0.0</span>
+<span class="ln">        for s in LIVE:</span>
+<span class="ln">            new = backup(V, s)</span>
+<span class="ln">            gap, V[s] = max(gap, abs(new - V[s])), new</span>
+<span class="ln">    return V</span>
+<span class="ln">def step(s, a, rng):</span>
+<span class="ln">    u = rng.random()</span>
+<span class="ln">    k = 0 if u &lt; 1 - SLIP else 1 if u &lt; 1 - SLIP / 2 else 2</span>
+<span class="ln">    return P[s][a][k][1:]</span>
+<span class="ln">def value_based(kind, rng):                 # Q-학습, SARSA, Dyna-Q</span>
+<span class="ln">    Q, model, s = [[0.0] * 4 for _ in range(N)], {}, START</span>
+<span class="ln">    pick = lambda s: rng.randrange(4) if rng.random() &lt; EPS else max(range(4), key=lambda a: (Q[s][a], rng.random()))</span>
+<span class="ln">    a = pick(s)</span>
+<span class="ln">    for _ in range(STEPS):</span>
+<span class="ln">        n, r = step(s, a, rng)</span>
+<span class="ln">        b = pick(n)</span>
+<span class="ln">        Q[s][a] += ALPHA * (r + GAMMA * (Q[n][b] if kind == "SARSA" else max(Q[n])) - Q[s][a])</span>
+<span class="ln">        if kind == "Dyna-Q":</span>
+<span class="ln">            model[s, a] = (n, r)            # 마지막으로 본 결과만 기억하는 모형</span>
+<span class="ln">            for x, y in rng.choices(list(model), k=PLAN):</span>
+<span class="ln">                m, w = model[x, y]</span>
+<span class="ln">                Q[x][y] += ALPHA * (w + GAMMA * max(Q[m]) - Q[x][y])</span>
+<span class="ln">        s, a = (n, b) if n in LIVE else (START, pick(START))</span>
+<span class="ln">    return Q</span>
+<span class="ln">def actor_critic(rng):                      # 에피소드마다 GAE 로 갱신</span>
+<span class="ln">    H, V, s, path = [[0.0] * 4 for _ in range(N)], [0.0] * N, START, []</span>
+<span class="ln">    for _ in range(STEPS):</span>
+<span class="ln">        e = [math.exp(h - max(H[s])) for h in H[s]]</span>
+<span class="ln">        a = rng.choices(range(4), e)[0]</span>
+<span class="ln">        n, r = step(s, a, rng)</span>
+<span class="ln">        path.append((s, a, [x / sum(e) for x in e], r + GAMMA * V[n] - V[s]))</span>
+<span class="ln">        s = n</span>
+<span class="ln">        if n not in LIVE:</span>
+<span class="ln">            acc = 0.0</span>
+<span class="ln">            for x, y, pi, delta in reversed(path):</span>
+<span class="ln">                acc = delta + GAMMA * LAM * acc</span>
+<span class="ln">                V[x] += ALPHA_V * acc</span>
+<span class="ln">                for b in range(4):</span>
+<span class="ln">                    H[x][b] += ALPHA_PI * acc * ((b == y) - pi[b])</span>
+<span class="ln">            s, path = START, []</span>
+<span class="ln">    return H</span>
+<span class="ln">def summary(xs):                            # 평균, 표준편차, 95% 신뢰구간의 반폭</span>
+<span class="ln">    m = sum(xs) / len(xs)</span>
+<span class="ln">    sd = math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))</span>
+<span class="ln">    return m, sd, T_95 * sd / math.sqrt(len(xs))</span>
+<span class="ln"> </span>
+<span class="ln">best = solve(lambda V, s: max(q(V, s, a) for a in range(4)))</span>
+<span class="ln">opt = [max(range(4), key=lambda a: q(best, s, a)) for s in range(N)]</span>
+<span class="ln">print(f"상태 {len(LIVE)}개, 출발 칸의 최적 가치 {best[START]:.4f} (가치 반복)")</span>
+<span class="ln">for r in range(4):</span>
+<span class="ln">    print("  " + " ".join(CELL.get((r, c), "#") if CELL.get((r, c), "#") in "#GX" else "↑→↓←"[opt[IDS[r, c]]] for c in range(4)))</span>
+<span class="ln">print(f"상호작용 {STEPS} 걸음, 시드 {SEEDS[0]}~{SEEDS[-1]}, 배운 탐욕 정책의 출발 칸 가치 (정확히 평가)")</span>
+<span class="ln">scores = {}</span>
+<span class="ln">for name in ("Q-학습", "SARSA", "Dyna-Q", "액터-크리틱"):</span>
+<span class="ln">    scores[name] = []</span>
+<span class="ln">    for seed in SEEDS:</span>
+<span class="ln">        rng = random.Random(seed)</span>
+<span class="ln">        table = actor_critic(rng) if name == "액터-크리틱" else value_based(name, rng)</span>
+<span class="ln">        pi = [row.index(max(row)) for row in table]</span>
+<span class="ln">        scores[name].append(solve(lambda V, s: q(V, s, pi[s]))[START])</span>
+<span class="ln">    m, sd, half = summary(scores[name])</span>
+<span class="ln">    print(f"{name:7s}" + " ".join(f"{x:+.2f}" for x in scores[name]) + f"  평균 {m:.4f} ± {half:.4f} (표준편차 {sd:.4f})")</span>
+<span class="ln">print("같은 시드끼리 뺀 차이: 액터-크리틱 − 상대")</span>
+<span class="ln">apart = {}</span>
+<span class="ln">for name in ("Q-학습", "SARSA", "Dyna-Q"):</span>
+<span class="ln">    m, _, half = summary([a - b for a, b in zip(scores["액터-크리틱"], scores[name])])</span>
+<span class="ln">    apart[name] = abs(m) &gt; half</span>
+<span class="ln">    print(f"  {name:7s}{m:+.4f} ± {half:.4f}  {'0 을 포함하지 않음' if apart[name] else '0 을 포함: 판단 보류'}")</span>
+<span class="ln">df = len(SEEDS) - 1                         # T_95 를 t 분포의 밀도를 적분해 검산</span>
+<span class="ln">dens = math.gamma((df + 1) / 2) / math.gamma(df / 2) / math.sqrt(df * math.pi)</span>
+<span class="ln">area = 0.5 + sum(dens * (1 + ((i + 0.5) * T_95 / 1000) ** 2 / df) ** (-(df + 1) / 2) * T_95 / 1000 for i in range(1000))</span>
+<span class="ln">assert abs(area - 0.975) &lt; 1e-4</span>
+<span class="ln">assert abs(solve(lambda V, s: q(V, s, opt[s]))[START] - best[START]) &lt; 1e-5</span>
+<span class="ln">assert all(max(xs) &lt;= best[START] + 1e-5 for xs in scores.values()) and apart["Dyna-Q"]</span>
+<span class="ln">print("PASS 네 알고리즘을 같은 걸음 수로 비교했고, 어느 정책도 정확한 최적 가치를 넘지 않는다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">상태 13개, 출발 칸의 최적 가치 0.5868 (가치 반복)
+  → → → ↓
+  ↓ # ↑ ↓
+  ↓ ← X ↓
+  → → → G
+상호작용 1500 걸음, 시드 1~8, 배운 탐욕 정책의 출발 칸 가치 (정확히 평가)
+Q-학습   +0.35 +0.38 +0.59 +0.38 +0.59 +0.38 +0.59 +0.37  평균 0.4503 ± 0.0947 (표준편차 0.1133)
+SARSA  +0.59 +0.59 +0.59 +0.59 +0.59 +0.38 +0.59 +0.59  평균 0.5603 ± 0.0625 (표준편차 0.0748)
+Dyna-Q +0.37 +0.08 +0.37 +0.59 +0.35 -0.40 +0.37 +0.38  평균 0.2607 ± 0.2509 (표준편차 0.3001)
+액터-크리틱 +0.58 +0.53 +0.58 +0.59 +0.58 +0.59 +0.59 +0.58  평균 0.5769 ± 0.0148 (표준편차 0.0176)
+같은 시드끼리 뺀 차이: 액터-크리틱 − 상대
+  Q-학습   +0.1266 ± 0.0923  0 을 포함하지 않음
+  SARSA  +0.0166 ± 0.0674  0 을 포함: 판단 보류
+  Dyna-Q +0.3162 ± 0.2486  0 을 포함하지 않음
+PASS 네 알고리즘을 같은 걸음 수로 비교했고, 어느 정책도 정확한 최적 가치를 넘지 않는다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>미끄러운 4×4 격자에서 Q-학습, SARSA, Dyna-Q, 액터-크리틱을 똑같이 1500 걸음, 시드 1~8 로 학습시킨다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 가치 반복이 구한 최적 정책의 화살표를 먼저 본다. 함정 X 의 왼쪽 칸이 목표 쪽으로 내려가지 않고 왼쪽으로 물러나는 까닭을 말해 본다(아래로 가면 옆으로 미끄러져 함정에 들어갈 수 있다). 점수는 배운 표에서 탐욕 정책을 뽑아 정확히 평가한 출발 칸의 가치다. Q-학습의 점수 여덟 개로 평균과 신뢰구간의 반폭을 계산기로 구해 출력과 맞춘다(자세한 값은 판서 예제 2 에 있다).</p>
+<p>학습을 실제로 하는 실습이라 브라우저의 가상 머신에서는 결과가 다 나오기까지 20초 안팎이 걸린다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>SEEDS</code> 를 <code>range(9, 17)</code>, <code>range(17, 25)</code> 로 바꿔 액터-크리틱과의 짝지은 차이 세 개를 기록한다. 시드 묶음에 따라 결론이 바뀌는 비교와 바뀌지 않는 비교를 가른다.</li>
+<li>Dyna-Q 의 모형을 고친다. <code>model[s, a] = (n, r)</code> 을 <code>model.setdefault((s, a), []).append((n, r))</code> 로, <code>m, w = model[x, y]</code> 를 <code>m, w = rng.choice(model[x, y])</code> 로 바꾼다. 평균이 어떻게 달라지는지 적고 이유를 9주차의 내용으로 설명한다(이때 마지막 <code>assert</code> 는 실패하는 것이 맞다).</li>
+<li>원래 코드로 되돌리고 <code>ALPHA</code> 를 0.05 와 0.2 로 바꾼다. 이어서 <code>ALPHA = 0.1</code> 에서 <code>STEPS</code> 를 500 으로 줄인다. 네 알고리즘의 순위가 어떻게 바뀌는지 표로 만들고, 기말 프로젝트의 비교 계획(걸음 수, 시드, 조정 방법, 평가 방법)을 다섯 줄로 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 액터-크리틱에서 상대를 뺀 차이다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>시드</th>
+<th>Q-학습</th>
+<th>SARSA</th>
+<th>Dyna-Q</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1~8</td>
+<td>0.1266 ± 0.0923</td>
+<td>0.0166 ± 0.0674</td>
+<td>0.3162 ± 0.2486</td>
+</tr>
+<tr>
+<td>9~16</td>
+<td>0.1684 ± 0.2808</td>
+<td>0.0271 ± 0.0619</td>
+<td>0.4498 ± 0.3035</td>
+</tr>
+<tr>
+<td>17~24</td>
+<td>0.0435 ± 0.0898</td>
+<td>0.0336 ± 0.0947</td>
+<td>0.2346 ± 0.1355</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dyna-Q 와의 차이만 세 묶음 모두 0 을 포함하지 않는다. Q-학습과의 차이는 첫 묶음에서만 뚜렷해 보인다. SARSA 와는 세 번 모두 판단을 보류한다.</p>
+<p>과제 2. Dyna-Q 의 평균이 0.2607 에서 0.5334 로 오르고, 액터-크리틱과의 차이는 <code>0.0435 ± 0.0872</code> 로 0 을 포함하게 된다. 그래서 Dyna-Q 와의 차이를 확인하는 <code>assert</code> 가 실패한다. 원래 모형은 우연히 미끄러진 결과를 그 행동의 유일한 결과로 믿고 다섯 번씩 되풀이해 배웠다. 본 결과를 모두 모아 뽑으면 빈도가 실제 전이 확률에 가까워진다.</p>
+<p>과제 3. 평균 가치는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>Q-학습</th>
+<th>SARSA</th>
+<th>Dyna-Q</th>
+<th>액터-크리틱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ALPHA 0.05</td>
+<td>0.5868</td>
+<td>0.5859</td>
+<td>0.4281</td>
+<td>0.5769</td>
+</tr>
+<tr>
+<td>ALPHA 0.1</td>
+<td>0.4503</td>
+<td>0.5603</td>
+<td>0.2607</td>
+<td>0.5769</td>
+</tr>
+<tr>
+<td>ALPHA 0.2</td>
+<td>0.5066</td>
+<td>0.3120</td>
+<td>0.2163</td>
+<td>0.5769</td>
+</tr>
+<tr>
+<td>ALPHA 0.1, STEPS 500</td>
+<td>0.5508</td>
+<td>0.5470</td>
+<td>0.1726</td>
+<td>0.3053</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ALPHA</code> 는 액터-크리틱에 쓰이지 않으므로 그 열은 변하지 않는다. 0.05 에서는 Q-학습이 여덟 시드 모두 최적이고, 0.1 에서는 액터-크리틱이 앞선다. 500 걸음에서는 가치 기반의 두 방법이 앞선다(액터-크리틱과의 차이는 아직 0 을 포함하며, <code>assert</code> 는 실패한다). 기본 설정의 표 하나로 "액터-크리틱이 가장 좋다"고 쓰면 학습률과 걸음 수를 고른 결과를 알고리즘의 성질로 잘못 말하는 것이다.</p>
+<p>프로젝트 계획에는 최소한 다음이 들어간다. MDP 의 정의와 상태 수, 동적 계획법으로 구한 최적값(가능하면), 두 방법 이상의 같은 걸음 수 비교, 양쪽에 같은 횟수의 하이퍼파라미터 조정, 조정에 쓰지 않은 시드로 낸 시드별 점수와 신뢰구간, 보상 설계의 부작용에 대한 점검이다.</p>
+<h2 id="제출물">제출물</h2>
+<p>시드 묶음 세 개의 차이 표, 고친 Dyna-Q 의 결과와 설명, 설정별 순위표, 프로젝트 비교 계획 다섯 줄을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week15/session2_lab.html" title="오프라인 학습, 모방, 보상 설계">← 15주차</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

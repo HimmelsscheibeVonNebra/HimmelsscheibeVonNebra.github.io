@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2주차 실습 · 토큰화: BPE와 유니코드 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week02&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html" aria-current="page"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">2주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="언어 모형이란: n-그램에서 시작하기">← 1주차</a><a href="../week03/session2_lab.html" title="임베딩과 신경망 언어 모형">3주차 →</a></nav>
+    </div>
+    <h1>토큰화: BPE와 유니코드</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week02</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week02</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week02</span></h2>
+        <p>2주차 · 바이트 수준 BPE: UTF-8 바이트에서 시작해 병합을 배우고, 그 순서대로 인코딩한다</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">80줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 2주차 · 바이트 수준 BPE: UTF-8 바이트에서 시작해 병합을 배우고, 그 순서대로 인코딩한다</span>
+<span class="ln">import re</span>
+<span class="ln">import unicodedata</span>
+<span class="ln">from collections import Counter</span>
+<span class="ln"> </span>
+<span class="ln">CORPUS = ("학교 학생 대학 대학교 대학생 학교 학생 대학교 학교에 학생이 "</span>
+<span class="ln">          "학교에서 대학교에서 학생이 학교에 대학에서 학생은 학교는 대학생은")</span>
+<span class="ln">MERGES = 20</span>
+<span class="ln">TEXTS = ["대학교에서 학생이", "학교에 갔다", "school", "학교★"]</span>
+<span class="ln">TOY = {"bc": 5, "ab": 3, "cd": 2}           # 탐욕 병합이 최소 토큰 수를 놓치는 말뭉치 (단어: 빈도)</span>
+<span class="ln">def split(text):                            # 앞 공백을 단어에 붙여 자른다. 병합은 조각을 넘지 않는다</span>
+<span class="ln">    return re.findall(r" ?[^ ]+| +", text)</span>
+<span class="ln"> </span>
+<span class="ln">def to_bytes(piece):</span>
+<span class="ln">    return [bytes([b]) for b in piece.encode("utf-8")]</span>
+<span class="ln"> </span>
+<span class="ln">def merge(seq, pair):                       # 왼쪽부터 겹치지 않게 pair 를 하나로 합친다</span>
+<span class="ln">    out, i = [], 0</span>
+<span class="ln">    while i &lt; len(seq):</span>
+<span class="ln">        hit = tuple(seq[i:i + 2]) == pair</span>
+<span class="ln">        out.append(b"".join(pair) if hit else seq[i])</span>
+<span class="ln">        i += 2 if hit else 1</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">def train(freq, n):                         # 돌려주는 값: [(쌍, 빈도, 병합 뒤 말뭉치의 토큰 수)]</span>
+<span class="ln">    words, log = [(to_bytes(w), c) for w, c in freq.items()], []</span>
+<span class="ln">    for _ in range(n):</span>
+<span class="ln">        pairs = Counter()</span>
+<span class="ln">        for seq, c in words:</span>
+<span class="ln">            for p in zip(seq, seq[1:]):</span>
+<span class="ln">                pairs[p] += c</span>
+<span class="ln">        if not pairs:</span>
+<span class="ln">            break</span>
+<span class="ln">        best = max(pairs, key=lambda p: (pairs[p], p))      # 동률이면 바이트 값이 큰 쪽 (미리 정한 규칙)</span>
+<span class="ln">        words = [(merge(seq, best), c) for seq, c in words]</span>
+<span class="ln">        log.append((best, pairs[best], sum(len(seq) * c for seq, c in words)))</span>
+<span class="ln">    return log</span>
+<span class="ln"> </span>
+<span class="ln">def encode(text, rules):                    # 조각마다, 지금 있는 쌍 가운데 가장 먼저 배운 것부터 합친다</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for seq in map(to_bytes, split(text)):</span>
+<span class="ln">        while known := [p for p in zip(seq, seq[1:]) if p in rules]:</span>
+<span class="ln">            seq = merge(seq, min(known, key=rules.index))</span>
+<span class="ln">        out += seq</span>
+<span class="ln">    return out</span>
+<span class="ln"> </span>
+<span class="ln">def shortest(data, vocab):                  # 동적 계획법: 어휘만으로 나눌 때의 최소 토큰 수</span>
+<span class="ln">    best = [0]</span>
+<span class="ln">    for j in range(1, len(data) + 1):</span>
+<span class="ln">        best.append(min(best[i] + 1 for i in range(j) if data[i:j] in vocab or j - i == 1))</span>
+<span class="ln">    return best[-1]</span>
+<span class="ln"> </span>
+<span class="ln">def show(tok):                              # 온전한 글자가 아니면 16진수로 보여 준다</span>
+<span class="ln">    text = tok.decode("utf-8", errors="replace")</span>
+<span class="ln">    return "&lt;" + tok.hex(" ").upper() + "&gt;" if "\ufffd" in text else text.replace(" ", "_")</span>
+<span class="ln"> </span>
+<span class="ln">for ch in "학교aé":</span>
+<span class="ln">    print(f"{ch}  U+{ord(ch):04X}  UTF-8 {ch.encode().hex(' ').upper()}, 분해형(NFD) {len(unicodedata.normalize('NFD', ch).encode())}바이트")</span>
+<span class="ln">log, size = train(Counter(split(CORPUS)), MERGES), len(CORPUS.encode())</span>
+<span class="ln">rules = [pair for pair, _, _ in log]</span>
+<span class="ln">print(f"말뭉치 {len(CORPUS)}글자, {size}바이트. 병합 {len(log)}번 → 어휘 256 + {len(log)}개")</span>
+<span class="ln">for i, ((a, b), c, n) in enumerate(log, 1):</span>
+<span class="ln">    print(f"  {i:2d}. {show(a)} + {show(b)} → {show(a + b)}  (빈도 {c}, 토큰 {n})")</span>
+<span class="ln">for t in TEXTS:</span>
+<span class="ln">    toks = encode(t, rules)</span>
+<span class="ln">    print(f"{t!r}: 글자 {len(t)}, 바이트 {len(t.encode())}, 토큰 {len(toks)}  [{' | '.join(map(show, toks))}]")</span>
+<span class="ln">toy = [pair for pair, _, _ in train(TOY, 3)]</span>
+<span class="ln">toy_toks, toy_min = encode("abcd", toy), shortest(b"abcd", {a + b for a, b in toy})</span>
+<span class="ln">print(f"엇갈리는 예: 병합 {[show(a + b) for a, b in toy]}, abcd → {[show(t) for t in toy_toks]}, 최소 {toy_min}토큰")</span>
+<span class="ln"> </span>
+<span class="ln">for cp in range(0xAC00, 0xD7A4, 97):        # 1110xxxx 10xxxxxx 10xxxxxx 에 16비트를 나누어 담는다</span>
+<span class="ln">    assert bytes([0xE0 | cp &gt;&gt; 12, 0x80 | cp &gt;&gt; 6 &amp; 63, 0x80 | cp &amp; 63]) == chr(cp).encode()</span>
+<span class="ln">sizes = [size] + [n for _, _, n in log]</span>
+<span class="ln">assert all(x - y == c for x, y, (_, c, _) in zip(sizes, sizes[1:], log))    # 병합 한 번에 빈도만큼 준다</span>
+<span class="ln">for t in TEXTS + [CORPUS, "처음 보는  글 ñ"]:</span>
+<span class="ln">    in_order = [to_bytes(p) for p in split(t)]</span>
+<span class="ln">    for pair in rules:                      # 검산: 규칙을 배운 순서대로 한 번씩 적용해도 같다</span>
+<span class="ln">        in_order = [merge(s, pair) for s in in_order]</span>
+<span class="ln">    assert len(toy_toks) &gt; toy_min and encode(t, rules) == sum(in_order, []) and b"".join(encode(t, rules)).decode() == t</span>
+<span class="ln">print(f"PASS BPE {len(log)}회 병합, 말뭉치 {size}바이트 → {sizes[-1]}토큰, 모든 글이 손실 없이 복원된다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">학  U+D559  UTF-8 ED 95 99, 분해형(NFD) 9바이트
+교  U+AD50  UTF-8 EA B5 90, 분해형(NFD) 6바이트
+a  U+0061  UTF-8 61, 분해형(NFD) 1바이트
+é  U+00E9  UTF-8 C3 A9, 분해형(NFD) 3바이트
+말뭉치 71글자, 179바이트. 병합 20번 → 어휘 256 + 20개
+   1. &lt;ED&gt; + &lt;95&gt; → &lt;ED 95&gt;  (빈도 18, 토큰 161)
+   2. &lt;ED 95&gt; + &lt;99&gt; → 학  (빈도 18, 토큰 143)
+   3. _ + 학 → _학  (빈도 10, 토큰 133)
+   4. &lt;EA&gt; + &lt;B5&gt; → &lt;EA B5&gt;  (빈도 9, 토큰 124)
+   5. &lt;EA B5&gt; + &lt;90&gt; → 교  (빈도 9, 토큰 115)
+   6. &lt;EC&gt; + &lt;83&gt; → &lt;EC 83&gt;  (빈도 7, 토큰 108)
+   7. &lt;EC 83&gt; + &lt;9D&gt; → 생  (빈도 7, 토큰 101)
+   8. &lt;EB&gt; + &lt;8C&gt; → &lt;EB 8C&gt;  (빈도 7, 토큰 94)
+   9. &lt;EB 8C&gt; + &lt;80&gt; → 대  (빈도 7, 토큰 87)
+  10. 대 + 학 → 대학  (빈도 7, 토큰 80)
+  11. _ + 대학 → _대학  (빈도 7, 토큰 73)
+  12. &lt;EC&gt; + &lt;97&gt; → &lt;EC 97&gt;  (빈도 5, 토큰 68)
+  13. &lt;EC 97&gt; + &lt;90&gt; → 에  (빈도 5, 토큰 63)
+  14. _학 + 생 → _학생  (빈도 5, 토큰 58)
+  15. _학 + 교 → _학교  (빈도 5, 토큰 53)
+  16. &lt;EC&gt; + &lt;9D&gt; → &lt;EC 9D&gt;  (빈도 4, 토큰 49)
+  17. 에 + &lt;EC&gt; → &lt;EC 97 90 EC&gt;  (빈도 3, 토큰 46)
+  18. &lt;EC 97 90 EC&gt; + &lt;84&gt; → &lt;EC 97 90 EC 84&gt;  (빈도 3, 토큰 43)
+  19. &lt;EC 97 90 EC 84&gt; + &lt;9C&gt; → 에서  (빈도 3, 토큰 40)
+  20. _학생 + &lt;EC 9D&gt; → &lt;20 ED 95 99 EC 83 9D EC 9D&gt;  (빈도 3, 토큰 37)
+'대학교에서 학생이': 글자 9, 바이트 25, 토큰 5  [대학 | 교 | 에서 | &lt;20 ED 95 99 EC 83 9D EC 9D&gt; | &lt;B4&gt;]
+'학교에 갔다': 글자 6, 바이트 16, 토큰 10  [학 | 교 | 에 | _ | &lt;EA&gt; | &lt;B0&gt; | &lt;94&gt; | &lt;EB&gt; | &lt;8B&gt; | &lt;A4&gt;]
+'school': 글자 6, 바이트 6, 토큰 6  [s | c | h | o | o | l]
+'학교★': 글자 3, 바이트 9, 토큰 5  [학 | 교 | &lt;E2&gt; | &lt;98&gt; | &lt;85&gt;]
+엇갈리는 예: 병합 ['bc', 'ab', 'cd'], abcd → ['a', 'bc', 'd'], 최소 2토큰
+PASS BPE 20회 병합, 말뭉치 179바이트 → 37토큰, 모든 글이 손실 없이 복원된다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>교 = U+AD50 의 UTF-8 바이트를 4, 6, 6비트로 나누어 손으로 구한다. 이어서 <code>CORPUS</code> 에서 <code>학</code> 이 몇 번 나오는지 세어 첫 두 병합의 빈도를 예상한다. 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 바이트 표와 병합 추적을 확인한다. 추적에서 한글 한 글자가 완성되는 줄과, 글자의 일부가 다른 글자에 붙는 줄(17번)을 각각 표시한다. <code>&lt;...&gt;</code> 는 혼자서는 온전한 글자가 아닌 바이트열이고 <code>_</code> 는 공백이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>MERGES</code> 를 0, 10, 20, 40 으로 바꿔 말뭉치의 토큰 수와 네 문장의 토큰 수를 표로 만든다. 40 을 넣었을 때 실제 병합 횟수가 40 이 아닌 이유와, 25번째 이후의 병합이 새 글에 별로 도움이 되지 않을 이유를 쓴다.</li>
+<li>동률 규칙을 바꾼다. <code>train</code> 의 <code>best</code> 를 <code>min(pairs, key=lambda p: (-pairs[p], p))</code> 로 고쳐 바이트 값이 작은 쪽을 고르게 하고, 말뭉치의 토큰 수와 "대학교에서 학생이"의 토큰 수가 각각 어떻게 되는지 기록한다.</li>
+<li><code>TEXTS</code> 의 첫 문장을 <code>unicodedata.normalize("NFD", "대학교에서 학생이")</code> 로 바꿔 글자·바이트·토큰 수를 기록한다. 이 문제를 막으려면 토크나이저의 어느 단계에 무엇을 넣어야 하는지 쓰고 확인한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 결과는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>병합</th>
+<th>말뭉치</th>
+<th>대학교에서 학생이</th>
+<th>학교에 갔다</th>
+<th>school</th>
+<th>학교★</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>179</td>
+<td>25</td>
+<td>16</td>
+<td>6</td>
+<td>10</td>
+</tr>
+<tr>
+<td>10</td>
+<td>80</td>
+<td>13</td>
+<td>12</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>20</td>
+<td>37</td>
+<td>5</td>
+<td>10</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>40 (실제 34)</td>
+<td>18</td>
+<td>4</td>
+<td>9</td>
+<td>6</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>34번에서 모든 어절이 토큰 하나가 되어(어절 18개, 토큰 18개) 합칠 쌍이 남지 않는다. 25번째부터는 빈도가 1이라 말뭉치를 외우는 병합이다. <code>갔</code>, <code>다</code>, <code>school</code> 처럼 말뭉치에 없던 글자는 아무리 병합해도 바이트로 남는다.</p>
+<p>과제 2. 말뭉치는 똑같이 37토큰이지만 "대학교에서 학생이"는 5토큰에서 10토큰으로 늘어난다. 이 규칙에서는 공백과 <code>대</code> 의 첫 바이트 <code>EB</code> 가 먼저 붙어 공백 뒤의 <code>_대학</code> 만 배우고, 문장 첫머리의 공백 없는 <code>대학</code> 은 바이트 셋과 <code>학</code> 으로 남는다. 동률 규칙은 사소해 보여도 어휘를 바꾸므로 토크나이저의 일부로 함께 배포해야 한다.</p>
+<p>과제 3. 화면에는 같은 글로 보이지만 20글자, 58바이트, 58토큰이 된다. NFC 의 5토큰보다 열 배 넘게 길다. 자모의 바이트가 말뭉치에 없어 병합이 하나도 적용되지 않기 때문이다. 조각으로 나누기 전에 <code>unicodedata.normalize("NFC", text)</code> 를 넣으면 다시 9글자, 25바이트, 5토큰이 된다. 이때 디코딩은 원래의 NFD 글이 아니라 NFC 글을 돌려준다. 정규화를 넣는 순간 바이트까지 똑같이 복원된다는 성질은 포기하는 셈이다.</p>
+<p>정리하면, BPE 는 어떤 글이든 손실 없이 나타내지만 토큰 수는 말뭉치, 병합 횟수, 동률 규칙, 정규화에 따라 크게 달라진다.</p>
+<h2 id="제출물">제출물</h2>
+<p>교 의 바이트 계산, 병합 횟수별 토큰 수 표, 동률 규칙과 정규화 실험의 결과와 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week01/session2_lab.html" title="언어 모형이란: n-그램에서 시작하기">← 1주차</a><a href="../week03/session2_lab.html" title="임베딩과 신경망 언어 모형">3주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

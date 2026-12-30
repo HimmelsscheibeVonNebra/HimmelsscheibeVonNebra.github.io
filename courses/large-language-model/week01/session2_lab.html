@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1주차 실습 · 언어 모형이란: n-그램에서 시작하기 · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week01&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html" aria-current="page"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">1주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="토큰화: BPE와 유니코드">2주차 →</a></nav>
+    </div>
+    <h1>언어 모형이란: n-그램에서 시작하기</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week01</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week01</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week01</span></h2>
+        <p>1주차 · n-그램 언어 모형: 개수 세기, 평활, 교차 엔트로피와 퍼플렉시티</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">79줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 1주차 · n-그램 언어 모형: 개수 세기, 평활, 교차 엔트로피와 퍼플렉시티</span>
+<span class="ln">import math</span>
+<span class="ln">from collections import Counter, defaultdict</span>
+<span class="ln"> </span>
+<span class="ln">TRAIN = ["나는 밥을 먹는다", "나는 밥을 먹는다", "나는 책을 읽는다",</span>
+<span class="ln">         "나는 물을 마신다", "너는 밥을 먹는다", "너는 책을 읽는다"]</span>
+<span class="ln">TEST = ["너는 물을 마신다", "나는 책을 읽는다"]</span>
+<span class="ln">KS = [0.01, 0.1, 0.5, 1.0, 10.0]     # 더하기-k 평활의 k 후보</span>
+<span class="ln">LAM = 0.8                            # 보간에서 바이그램이 갖는 몫</span>
+<span class="ln">BOS, EOS = "&lt;s&gt;", "&lt;/s&gt;"</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def grams(sentences, n=2):           # (문맥 = 앞 n-1개, 다음 토큰)을 차례로 낸다</span>
+<span class="ln">    for s in sentences:</span>
+<span class="ln">        toks = [BOS] * (n - 1) + s.split() + [EOS]</span>
+<span class="ln">        for i in range(n - 1, len(toks)):</span>
+<span class="ln">            yield " ".join(toks[i - n + 1:i]), toks[i]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def count(n):</span>
+<span class="ln">    table = defaultdict(Counter)</span>
+<span class="ln">    for h, w in grams(TRAIN, n):</span>
+<span class="ln">        table[h][w] += 1</span>
+<span class="ln">    return table</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">big, uni = count(2), count(1)[""]</span>
+<span class="ln">VOCAB = sorted(uni)                  # 예측 대상: &lt;/s&gt;는 들어가고 &lt;s&gt;는 들어가지 않는다</span>
+<span class="ln">V, N = len(VOCAB), sum(uni.values())</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def p_addk(k, table=big):            # k = 0 이면 최대우도 추정(개수의 비율)</span>
+<span class="ln">    return lambda h, w: (table[h][w] + k) / (sum(table[h].values()) + k * V)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def p_mix(h, w):</span>
+<span class="ln">    return LAM * p_addk(0)(h, w) + (1 - LAM) * uni[w] / N</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def loss(p, sentences, n=2):         # 토큰당 교차 엔트로피(nat). 확률 0 이 하나라도 있으면 무한대</span>
+<span class="ln">    ps = [p(h, w) for h, w in grams(sentences, n)]</span>
+<span class="ln">    return math.inf if min(ps) == 0 else -sum(map(math.log, ps)) / len(ps)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">print(f"예측할 토큰 N = {N}, 어휘 V = {V}: {' '.join(VOCAB)}")</span>
+<span class="ln">print("문맥별 개수와 최대우도 확률")</span>
+<span class="ln">for h, c in big.items():</span>
+<span class="ln">    print(f"  {h} → " + ", ".join(f"{w} {x}/{sum(c.values())}" for w, x in c.most_common()))</span>
+<span class="ln">mle = p_addk(0)</span>
+<span class="ln">for s in TRAIN[:1] + TEST[:1]:</span>
+<span class="ln">    steps = [mle(h, w) for h, w in grams([s])]</span>
+<span class="ln">    print(f"P({s}) = " + " × ".join(f"{q:.3f}" for q in steps) + f" = {math.prod(steps):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">print("학습 손실  학습 PPL  시험 손실  시험 PPL   모형")</span>
+<span class="ln">rows = [(f"바이그램 k={k}", p_addk(k), 2) for k in [0] + KS] + [(f"보간 λ={LAM}", p_mix, 2)]</span>
+<span class="ln">rows += [(f"{n}-그램 k=0.1 (문맥 {len(count(n))}가지)", p_addk(0.1, count(n)), n) for n in (1, 2, 3, 4)]</span>
+<span class="ln">for name, p, n in rows:</span>
+<span class="ln">    a, b = loss(p, TRAIN, n), loss(p, TEST, n)</span>
+<span class="ln">    print(f"{a:9.4f} {math.exp(a):9.3f} {b:10.4f} {math.exp(b):9.3f}   {name}")</span>
+<span class="ln"> </span>
+<span class="ln"># 검산 1: 모든 문장의 확률을 더하면 1 (이 바이그램에는 순환이 없어 문장 수가 유한하다)</span>
+<span class="ln">def total(h):</span>
+<span class="ln">    return 1.0 if h == EOS else sum(mle(h, w) * total(w) for w in list(big[h]))</span>
+<span class="ln"># 검산 2: "나는" 다음의 확률 세 개를 1/20 간격으로 전부 시험해 가능도가 가장 큰 것을 찾는다</span>
+<span class="ln">nxt = sorted(big["나는"])</span>
+<span class="ln">grid = [(i / 20, j / 20, (20 - i - j) / 20) for i in range(1, 19) for j in range(1, 20 - i)]</span>
+<span class="ln">best = max(grid, key=lambda q: sum(big["나는"][w] * math.log(x) for w, x in zip(nxt, q)))</span>
+<span class="ln">print(f"격자 {len(grid)}점의 최적:", dict(zip(nxt, best)))</span>
+<span class="ln"># 검산 3: 학습 손실의 바닥 = 문맥별 엔트로피의 가중 평균</span>
+<span class="ln">H = -sum(x / N * math.log(x / sum(c.values())) for c in big.values() for x in c.values() if x)</span>
+<span class="ln">print(f"조건부 엔트로피 {H:.4f} = 바이그램 k=0 의 학습 손실 {loss(mle, TRAIN):.4f}")</span>
+<span class="ln"> </span>
+<span class="ln">assert abs(total(BOS) - 1) &lt; 1e-12 and abs(H - loss(mle, TRAIN)) &lt; 1e-12</span>
+<span class="ln">assert all(abs(x - mle("나는", w)) &lt; 1e-12 for w, x in zip(nxt, best))</span>
+<span class="ln">unseen = [g for g in grams(TEST) if g not in set(grams(TRAIN))]</span>
+<span class="ln">assert (loss(mle, TEST) == math.inf) == bool(unseen)</span>
+<span class="ln">assert all(abs(sum(p(h, w) for w in VOCAB) - 1) &lt; 1e-12 for _, p, n in rows[:7] for h in list(big))</span>
+<span class="ln">assert all(loss(p, TRAIN) &gt;= H - 1e-12 for _, p, n in rows[:7])</span>
+<span class="ln">print(f"PASS 개수의 비율이 학습 가능도를 최대로 하고, 그 퍼플렉시티는 exp({H:.4f}) = {math.exp(H):.3f}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">예측할 토큰 N = 24, 어휘 V = 9: &lt;/s&gt; 나는 너는 마신다 먹는다 물을 밥을 읽는다 책을
+문맥별 개수와 최대우도 확률
+  &lt;s&gt; → 나는 4/6, 너는 2/6
+  나는 → 밥을 2/4, 책을 1/4, 물을 1/4
+  밥을 → 먹는다 3/3
+  먹는다 → &lt;/s&gt; 3/3
+  책을 → 읽는다 2/2
+  읽는다 → &lt;/s&gt; 2/2
+  물을 → 마신다 1/1
+  마신다 → &lt;/s&gt; 1/1
+  너는 → 밥을 1/2, 책을 1/2
+P(나는 밥을 먹는다) = 0.667 × 0.500 × 1.000 × 1.000 = 0.3333
+P(너는 물을 마신다) = 0.333 × 0.000 × 1.000 × 1.000 = 0.0000
+학습 손실  학습 PPL  시험 손실  시험 PPL   모형
+   0.3902     1.477        inf       inf   바이그램 k=0
+   0.4178     1.519     1.0622     2.893   바이그램 k=0.01
+   0.6185     1.856     1.0387     2.826   바이그램 k=0.1
+   1.0876     2.967     1.3864     4.001   바이그램 k=0.5
+   1.3628     3.907     1.5994     4.950   바이그램 k=1.0
+   2.0289     7.606     2.0836     8.034   바이그램 k=10.0
+   0.5627     1.755     1.1108     3.037   보간 λ=0.8
+   2.0514     7.778     2.2844     9.819   1-그램 k=0.1 (문맥 1가지)
+   0.6185     1.856     1.0387     2.826   2-그램 k=0.1 (문맥 9가지)
+   0.6581     1.931     1.2731     3.572   3-그램 k=0.1 (문맥 11가지)
+   0.6977     2.009     1.5074     4.515   4-그램 k=0.1 (문맥 13가지)
+격자 171점의 최적: {'물을': 0.25, '밥을': 0.5, '책을': 0.25}
+조건부 엔트로피 0.3902 = 바이그램 k=0 의 학습 손실 0.3902
+PASS 개수의 비율이 학습 가능도를 최대로 하고, 그 퍼플렉시티는 exp(0.3902) = 1.477</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p><code>lab.py</code> 의 <code>TRAIN</code> 여섯 문장을 보고 <code>&lt;s&gt;</code>, <code>나는</code>, <code>너는</code> 다음에 온 토큰의 개수를 손으로 센다. "나는 밥을 먹는다"와 "너는 물을 마신다"의 확률을 곱으로 적은 뒤, 위의 ▶ 버튼으로 <code>lab.py</code> 를 돌려 표와 맞춘다. 이어서 손실 표를 위에서 아래로 읽으며 k 가 커질 때 학습 PPL 은 계속 오르고 시험 PPL 은 내렸다가 오르는지 확인한다. 마지막으로 세 가지 검산(문장 확률의 총합, 격자 탐색, 조건부 엔트로피)이 각각 이론의 어느 주장에 해당하는지 적는다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>KS</code> 에 0.02, 0.04, 0.08 을 넣고 <code>LAM</code> 을 0.5, 0.9, 0.99 로 바꿔 시험 PPL 을 기록한다. 가장 좋은 k 와 λ 를 고르고, 이 값을 그대로 성적으로 보고하면 안 되는 이유를 쓴다.</li>
+<li><code>TEST</code> 를 <code>["너는 물을 마신다"]</code> 와 <code>["물을 너는 마신다"]</code> 로 각각 바꿔 k = 0.1 과 k = 10 의 시험 PPL 을 비교한다. 두 문장의 유니그램 PPL 이 같은 이유와, k 가 클 때 두 문장의 차이가 줄어드는 이유를 설명한다.</li>
+<li><code>TRAIN</code> 의 맨 앞에 "너는 물을 마신다"를 넣어 시험 문장이 학습 자료에 섞인 상황을 만든다. k = 0 의 시험 PPL, 가장 좋은 k, 3-그램과 4-그램의 시험 PPL 이 어떻게 바뀌는지 기록하고 이것을 성능 향상이라고 부를 수 있는지 논한다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1. 시험 PPL 은 k = 0.02 에서 2.750, 0.04 에서 2.694, 0.08 에서 2.766 이고 λ = 0.5, 0.8, 0.9, 0.99 에서 3.629, 3.037, 3.061, 3.823 이다. 시도한 값 가운데 k = 0.04 와 λ = 0.8 이 가장 좋다. λ 가 1에 다가가면 못 본 쌍의 확률이 0에 다가가 다시 나빠진다. 시험 자료를 보고 고른 값이므로 그 성적은 새 자료에서의 성적보다 좋게 나오기 쉽다. 검증 자료를 따로 두어 고르고 시험 자료는 마지막에 한 번만 쓴다.</p>
+<p>과제 2. k = 0.1 에서 자연스러운 순서는 4.106, 뒤섞은 순서는 16.008 이다. k = 10 에서는 8.424 와 9.030 으로 거의 같아진다. 유니그램은 순서를 보지 않고 같은 토큰의 확률을 곱하므로 둘 다 12.549 다. k 가 크면 모든 문맥의 분포가 균등분포에 가까워져 순서에서 얻은 정보가 지워진다. 균등 모형의 PPL 은 V = 9 다. 16.008 처럼 9보다 큰 값은 모형이 자신 있게 틀렸다는 뜻이다.</p>
+<p>과제 3. k = 0 의 시험 PPL 이 무한대에서 1.627 로 내려가 표에서 가장 좋은 값이 되고, k 를 키울수록 나빠지기만 한다. 3-그램은 3.572 에서 2.141 로, 4-그램은 4.515 에서 2.264 로 크게 좋아진다. 모형이 나아진 것이 아니라 답을 미리 본 것이다. 평활이 필요 없어 보이는 결과는 자료 오염의 신호일 수 있다. 8주차와 15주차에서 다시 다룬다.</p>
+<p>정리하면, 언어 모형의 학습 손실은 자료의 엔트로피와 KL 의 합이고, 개수의 비율은 KL 을 0으로 만든다. 그러나 학습 손실의 바닥에 닿은 모형이 새 글에서는 무한히 나쁠 수 있다.</p>
+<h2 id="제출물">제출물</h2>
+<p>손으로 센 개수표와 두 문장의 확률 계산, 과제 세 개의 PPL 표와 해석을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session2_lab.html" title="토큰화: BPE와 유니코드">2주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

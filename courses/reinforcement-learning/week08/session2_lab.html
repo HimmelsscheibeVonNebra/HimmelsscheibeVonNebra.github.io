@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>8주차 실습 · n-단계 방법과 자격 흔적 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week08&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html" aria-current="page"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">8주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="SARSA와 Q-학습">← 7주차</a><a href="../week09/session2_lab.html" title="모형 기반 학습과 계획">9주차 →</a></nav>
+    </div>
+    <h1>n-단계 방법과 자격 흔적</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week08</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week08</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week08</span></h2>
+        <p>8주차 · n-단계 TD 와 TD(λ): 전방 관점과 후방 관점의 일치, n 과 λ 에 따른 오차</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">105줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 8주차 · n-단계 TD 와 TD(λ): 전방 관점과 후방 관점의 일치, n 과 λ 에 따른 오차</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">N = 5                                # 6주차와 같은 무작위 행보: A..E = 1..5, 0 과 6 은 종료</span>
+<span class="ln">START, TRUE = (N + 1) // 2, [s / (N + 1) for s in range(N + 1)]</span>
+<span class="ln">NAMES = "*ABCDEFGHIJKLMNOPQRS"[:N + 1] + "*"</span>
+<span class="ln">RUNS, EPISODES = 40, 10</span>
+<span class="ln">ALPHAS = (0.1, 0.2, 0.3, 0.4)</span>
+<span class="ln">NS, LAMBDAS = (1, 2, 4, 8), (0.0, 0.4, 0.8, 1.0)</span>
+<span class="ln">CHECK_ALPHA, CHECK_LAMBDA = 0.1, 0.8</span>
+<span class="ln">SEED = 8</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def episode(rng):                    # 상태열 s_0 … s_T 와 마지막 보상</span>
+<span class="ln">    s, path = START, [START]</span>
+<span class="ln">    while 0 &lt; s &lt;= N:</span>
+<span class="ln">        s += 1 if rng.random() &lt; 0.5 else -1</span>
+<span class="ln">        path.append(s)</span>
+<span class="ln">    return path, 1.0 if s &gt; N else 0.0</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def new_values():</span>
+<span class="ln">    return [0.0] + [0.5] * N + [0.0]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def rms(v):                          # 발산해도 표가 깨지지 않게 차이를 백만에서 자른다</span>
+<span class="ln">    return (sum(min(abs(v[s] - TRUE[s]), 1e6) ** 2 for s in range(1, N + 1)) / N) ** 0.5</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def n_return(path, last, v, t, n):   # γ = 1: n 걸음 안에 끝나면 이득, 아니면 n 걸음 뒤의 가치</span>
+<span class="ln">    return last if t + n &gt;= len(path) - 1 else v[path[t + n]]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def lambda_return(path, last, v, t, lam):    # (1−λ)·Σ λ^(n−1)·G(n) + λ^(T−t−1)·G</span>
+<span class="ln">    left = len(path) - 1 - t</span>
+<span class="ln">    mix = sum((1 - lam) * lam ** (n - 1) * n_return(path, last, v, t, n) for n in range(1, left))</span>
+<span class="ln">    return mix + lam ** (left - 1) * last</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def n_step(path, last, v, alpha, n):  # 온라인 n-단계 TD: s_t 는 n 걸음 뒤에 갱신된다</span>
+<span class="ln">    for t in range(len(path) - 1):</span>
+<span class="ln">        v[path[t]] += alpha * (n_return(path, last, v, t, n) - v[path[t]])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def td_lambda(path, last, v, alpha, lam, offline=False):     # 후방 관점, 누적 흔적</span>
+<span class="ln">    e, w = [0.0] * (N + 2), v[:] if offline else v           # 오프라인이면 δ 를 처음 값으로만 계산</span>
+<span class="ln">    for t in range(len(path) - 1):</span>
+<span class="ln">        s, nxt = path[t], path[t + 1]</span>
+<span class="ln">        delta = (last if t == len(path) - 2 else 0.0) + w[nxt] - w[s]</span>
+<span class="ln">        for x in range(1, N + 1):</span>
+<span class="ln">            e[x] *= lam</span>
+<span class="ln">        e[s] += 1</span>
+<span class="ln">        for x in range(1, N + 1):</span>
+<span class="ln">            v[x] += alpha * delta * e[x]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rng, v0 = random.Random(SEED), [0.0] + [(0.2, 0.7, 0.4, 0.5, 0.9)[k % 5] for k in range(N)] + [0.0]</span>
+<span class="ln">path, last = episode(rng)</span>
+<span class="ln">while len(path) &lt; 8:                 # 되돌아가는 걸음이 있는 에피소드를 고른다</span>
+<span class="ln">    path, last = episode(rng)</span>
+<span class="ln">print("에피소드:", " ".join(NAMES[s] for s in path), f" 마지막 보상 {last:.0f}")</span>
+<span class="ln">print("t 상태  1-단계  2-단계  4-단계  λ-이득")</span>
+<span class="ln">forward = [0.0] * (N + 2)</span>
+<span class="ln">for t in range(len(path) - 1):</span>
+<span class="ln">    gl = lambda_return(path, last, v0, t, CHECK_LAMBDA)</span>
+<span class="ln">    forward[path[t]] += CHECK_ALPHA * (gl - v0[path[t]])</span>
+<span class="ln">    print(f"{t:&lt;2d} {NAMES[path[t]]}  " + "".join(f"{n_return(path, last, v0, t, n):8.3f}" for n in (1, 2, 4)) + f"{gl:8.3f}")</span>
+<span class="ln">off, on = v0[:], v0[:]</span>
+<span class="ln">td_lambda(path, last, off, CHECK_ALPHA, CHECK_LAMBDA, offline=True)</span>
+<span class="ln">td_lambda(path, last, on, CHECK_ALPHA, CHECK_LAMBDA)</span>
+<span class="ln">backward = [a - b for a, b in zip(off, v0)]</span>
+<span class="ln">online = [a - b for a, b in zip(on, v0)]</span>
+<span class="ln">for name, inc in (("전방(오프라인)", forward), ("후방(오프라인)", backward), ("후방(온라인)  ", online)):</span>
+<span class="ln">    print(f"{name} 갱신량: " + " ".join(f"{x:+.5f}" for x in inc[1:N + 1]))</span>
+<span class="ln">gap = max(abs(a - b) for a, b in zip(forward, backward))</span>
+<span class="ln">gap_on = max(abs(a - b) for a, b in zip(forward, online))</span>
+<span class="ln">print(f"전방과의 차이: 오프라인 {gap:.1e}, 온라인 {gap_on:.1e}")</span>
+<span class="ln"> </span>
+<span class="ln">data = []</span>
+<span class="ln">for run in range(RUNS):              # 모든 설정에 같은 에피소드를 준다</span>
+<span class="ln">    rng = random.Random(SEED * 1000 + run)</span>
+<span class="ln">    data.append([episode(rng) for _ in range(EPISODES)])</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def score(update, alpha, knob):      # 처음 EPISODES 개 에피소드 동안의 평균 오차</span>
+<span class="ln">    total = 0.0</span>
+<span class="ln">    for episodes in data:</span>
+<span class="ln">        v = new_values()</span>
+<span class="ln">        for path, last in episodes:</span>
+<span class="ln">            update(path, last, v, alpha, knob)</span>
+<span class="ln">            total += rms(v)</span>
+<span class="ln">    return total / RUNS / EPISODES</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">table = {}</span>
+<span class="ln">print(f"\n처음 {EPISODES}개 에피소드의 평균 오차 (시드 {RUNS}개)\n설정       " + "".join(f"    α={a:&lt;4}" for a in ALPHAS))</span>
+<span class="ln">for name, update, knobs in (("n", n_step, NS), ("λ", td_lambda, LAMBDAS)):</span>
+<span class="ln">    for knob in knobs:</span>
+<span class="ln">        row = table[name, knob] = [score(update, a, knob) for a in ALPHAS]</span>
+<span class="ln">        print(f"{name} = {knob:&lt;5}  " + "".join(f"{x:10.4f}" for x in row))</span>
+<span class="ln"> </span>
+<span class="ln">assert gap &lt; 1e-12 and gap_on &gt; 1e-5                         # 오프라인에서만 정확히 같다</span>
+<span class="ln">assert max(abs(a - b) for a, b in zip(table["n", 1], table["λ", 0.0])) &lt; 1e-12</span>
+<span class="ln">assert table["n", 4][0] &lt; table["n", 1][0] and table["λ", 0.8][0] &lt; min(table["λ", 0.0][0], table["λ", 1.0][0])</span>
+<span class="ln">print("PASS 오프라인 갱신에서 전방과 후방이 같고, n = 1 과 λ = 0 은 둘 다 TD(0) 이다")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">에피소드: C D C D C D E D E D E *  마지막 보상 1
+t 상태  1-단계  2-단계  4-단계  λ-이득
+0  C     0.500   0.400   0.400   0.581
+1  D     0.400   0.500   0.500   0.601
+2  C     0.500   0.400   0.900   0.652
+3  D     0.400   0.500   0.500   0.690
+4  C     0.500   0.900   0.900   0.762
+5  D     0.900   0.500   0.500   0.828
+6  E     0.500   0.900   0.900   0.810
+7  D     0.900   0.500   1.000   0.887
+8  E     0.500   0.900   1.000   0.884
+9  D     0.900   1.000   1.000   0.980
+10 E     1.000   1.000   1.000   1.000
+전방(오프라인) 갱신량: +0.00000 +0.00000 +0.07953 +0.14863 -0.00062
+후방(오프라인) 갱신량: +0.00000 +0.00000 +0.07953 +0.14863 -0.00062
+후방(온라인)   갱신량: +0.00000 +0.00000 +0.08442 +0.14680 +0.00974
+전방과의 차이: 오프라인 1.1e-16, 온라인 1.0e-02
+
+처음 10개 에피소드의 평균 오차 (시드 40개)
+설정           α=0.1     α=0.2     α=0.3     α=0.4 
+n = 1          0.1727    0.1326    0.1141    0.1152
+n = 2          0.1565    0.1285    0.1302    0.1453
+n = 4          0.1544    0.1492    0.1704    0.1993
+n = 8          0.1676    0.1866    0.2220    0.2571
+λ = 0.0        0.1727    0.1326    0.1141    0.1152
+λ = 0.4        0.1614    0.1248    0.1176    0.1269
+λ = 0.8        0.1565    0.1491    0.1739    0.2103
+λ = 1.0        0.2199    0.3015   20.7570  541.9395
+PASS 오프라인 갱신에서 전방과 후방이 같고, n = 1 과 λ = 0 은 둘 다 TD(0) 이다</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 2 처럼 에피소드의 끝 세 시점의 λ-이득을 뒤에서부터 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 첫 표의 마지막 세 줄과 견준다. 이어서 전방(오프라인), 후방(오프라인), 후방(온라인) 갱신량 세 줄을 비교하고, 마지막 표에서 <code>n = 1</code> 줄과 <code>λ = 0.0</code> 줄이 완전히 같은지 확인한다. 참값은 6주차와 같은 <code>1/6, …, 5/6</code> 이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<p>이 실습은 걸음마다 모든 상태의 흔적을 훑는다. 상태가 많은 실제 문제에서는 흔적이 남은 상태만 고치거나 가중치에 대한 흔적을 쓴다.</p>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>CHECK_ALPHA</code> 를 0.05 와 0.01 로 바꿔 전방과 온라인 후방의 차이를 적는다. α 가 5분의 1 이 될 때 차이가 몇 분의 1 이 되는지 계산한다.</li>
+<li><code>N = 19</code>, <code>RUNS = 5</code> 로 바꿔 긴 사슬에서 오차 표를 다시 만든다. 방법마다 가장 좋은 α 의 오차를 5상태의 결과와 나란히 적고, 가장 좋은 <code>n</code> 이 바뀌는 까닭을 쓴다.</li>
+<li><code>N</code> 과 <code>RUNS</code> 를 되돌리고 <code>td_lambda</code> 의 <code>e[s] += 1</code> 을 <code>e[s] = 1</code> 로 바꿔 대체 흔적을 만든다. <code>λ = 1.0</code> 줄이 어떻게 달라지는지, 어느 <code>assert</code> 가 왜 실패하는지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<p>과제 1 에서 온라인과의 차이는 α = 0.1 에서 <code>1.0e-02</code>, 0.05 에서 <code>2.9e-03</code>, 0.01 에서 <code>1.2e-04</code> 다. 0.05 에서 0.01 로 5분의 1 이 될 때 차이는 약 24분의 1 이 되어 α 의 제곱(25분의 1)에 가깝다. 오프라인의 차이는 어느 α 에서나 <code>1e-15</code> 보다 작다.</p>
+<p>과제 2 에서 네 가지 α 중 가장 작은 오차는 다음과 같다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>5상태</th>
+<th>19상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>n = 1</td>
+<td>0.1141</td>
+<td>0.2051</td>
+</tr>
+<tr>
+<td>n = 2</td>
+<td>0.1285</td>
+<td>0.1523</td>
+</tr>
+<tr>
+<td>n = 4</td>
+<td>0.1492</td>
+<td>0.1259</td>
+</tr>
+<tr>
+<td>n = 8</td>
+<td>0.1676</td>
+<td>0.1319</td>
+</tr>
+<tr>
+<td>λ = 0.4</td>
+<td>0.1176</td>
+<td>0.1645</td>
+</tr>
+<tr>
+<td>λ = 0.8</td>
+<td>0.1491</td>
+<td>0.1217</td>
+</tr>
+</tbody>
+</table></div>
+<p>5상태에서는 <code>n = 1</code> 이 가장 좋고 19상태에서는 <code>n = 4</code> 와 <code>λ = 0.8</code> 이 좋다. 1-단계 방법은 끝의 보상이 한 에피소드에 대략 한 칸씩 안쪽으로 전해지므로, 에피소드 10개로는 긴 사슬의 가운데까지 닿지 않는다. 19상태의 <code>n = 1</code> 은 시험한 α 중 가장 큰 0.4 에서 가장 좋았으므로 더 큰 α 도 시험해야 공정한 비교가 된다. 19상태에서 <code>λ = 1.0</code> 은 α = 0.2 부터 발산한다.</p>
+<p>과제 3 에서 <code>λ = 1.0</code> 줄은 <code>0.2199, 0.3015, 20.7570, 541.9395</code> 에서 <code>0.1841, 0.1709, 0.1793, 0.1988</code> 로 바뀐다. 흔적이 1 을 넘지 않아 폭주가 사라진다. 실패하는 것은 전방과 오프라인 후방이 같다는 첫 <code>assert</code> 다. 차이가 <code>8.9e-02</code> 인데, 두 관점의 일치 증명이 누적 흔적을 쓰기 때문이다. 오차 표는 <code>assert</code> 보다 먼저 출력된다.</p>
+<h2 id="제출물">제출물</h2>
+<p>α 별 차이의 표, 5상태와 19상태의 비교표와 설명, 대체 흔적으로 바꾼 코드와 결과를 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week07/session2_lab.html" title="SARSA와 Q-학습">← 7주차</a><a href="../week09/session2_lab.html" title="모형 기반 학습과 계획">9주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>

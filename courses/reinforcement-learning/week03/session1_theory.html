@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3주차 · 마르코프 결정 과정과 벨만 방정식 · 강화학습</title>
+  <meta name="description" content="강화학습 — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ERL%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">RL</span><span>강화학습</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>강화학습이란: 에이전트, 환경, 보상</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>다중 슬롯머신과 탐험</span></a></li>
+          <li><a href="../week03/session1_theory.html" aria-current="page"><span class="toc-num">03</span><span>마르코프 결정 과정과 벨만 방정식</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>동적 계획법: 정책 반복과 가치 반복</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>몬테카를로 방법</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>시간차 학습 TD(0)</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>SARSA와 Q-학습</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>n-단계 방법과 자격 흔적</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>모형 기반 학습과 계획</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>함수 근사와 치명적 삼요소</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>심층 Q-네트워크 DQN</span></a></li>
+          <li><a href="../week12/session1_theory.html"><span class="toc-num">12</span><span>정책 경사와 REINFORCE</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>액터-크리틱과 GAE</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>신뢰 영역과 PPO, 연속 행동</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>오프라인 학습, 모방, 보상 설계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합 복습과 프로젝트</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html" aria-current="page">교안</a>
+        <a href="session2_lab.html">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">3주차 · 이론 2시간</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="다중 슬롯머신과 탐험">← 2주차</a><a href="../week04/session1_theory.html" title="동적 계획법: 정책 반복과 가치 반복">4주차 →</a></nav>
+    </div>
+    <h1>마르코프 결정 과정과 벨만 방정식</h1>
+    <div class="lead"><p><strong>범위</strong> — MDP 의 구성, 정책, 상태가치와 행동가치, 벨만 기대 방정식과 벨만 최적 방정식. 1주차의 이득의 재귀식에 기댓값을 취해 방정식으로 만든다.</p></div>
+  </header>
+  <div class="chapter-layout">
+    <div class="chapter-main">
+    <section class="objectives" aria-label="학습 목표">
+      <h2 class="section-title">이 주차를 마치면 할 수 있는 것</h2>
+      <ol>
+        <li>말로 된 문제를 상태, 행동, 전이 확률, 보상, 할인율로 옮긴다.</li>
+        <li>정책의 가치를 연립방정식으로 세우고 푼다.</li>
+        <li>벨만 최적 방정식으로 어떤 가치가 최적인지 판정한다.</li>
+      </ol>
+    </section>
+    <article class="notes">
+    <figure class="note-figure fig-concept">
+      <img src="fig-concept.png" alt="MDP — 상태, 행동, 전이, 보상, γ → 벨만 기대식 — V = r + γPV → 벨만 최적식 — V*(s) = max_a Q*(s, a)" loading="lazy">
+      <figcaption>모형과 정책이 정해지면 가치는 연립방정식의 해이고, 최적 가치는 상태마다 가장 좋은 행동의 가치입니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-plan">
+      <img src="fig-plan.png" alt="수업 지도: 마르코프 결정 과정과 벨만 방정식" loading="lazy">
+      <figcaption>이 주차의 진행 순서입니다. 이론 두 교시와 판서 예제를 마친 뒤 실습 페이지에서 같은 값을 실행해 확인합니다.</figcaption>
+    </figure>
+<h2 id="이론-1교시-mdp-와-가치함수">이론 1교시 · MDP 와 가치함수</h2>
+<p>마르코프 결정 과정(MDP)은 상태의 집합, 행동의 집합, 전이 확률 <code>P(s'|s, a)</code>, 기대 보상 <code>r(s, a)</code>, 할인율 <code>γ</code> 로 이루어진다. 마르코프 성질은 다음 상태와 보상의 분포가 현재의 상태와 행동만으로 정해지고 그 이전의 기록은 더 필요 없다는 뜻이다. 이는 세상의 성질이라기보다 상태를 어떻게 정의했느냐의 문제다. 공의 위치만 상태로 두면 다음 위치를 알 수 없지만 속도를 함께 넣으면 된다.</p>
+<p>예로 기계 한 대를 돌리는 공장을 쓴다. 매일 기계를 가동하거나 정비한다. <code>γ = 0.9</code> 다.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>상태</th>
+<th>행동</th>
+<th>기대 보상</th>
+<th>다음 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>좋음</td>
+<td>가동</td>
+<td>10</td>
+<td>좋음 0.7, 낡음 0.3</td>
+</tr>
+<tr>
+<td>좋음</td>
+<td>정비</td>
+<td>0</td>
+<td>좋음 1</td>
+</tr>
+<tr>
+<td>낡음</td>
+<td>가동</td>
+<td>6</td>
+<td>낡음 0.6, 고장 0.4</td>
+</tr>
+<tr>
+<td>낡음</td>
+<td>정비</td>
+<td>−3</td>
+<td>좋음 1</td>
+</tr>
+<tr>
+<td>고장</td>
+<td>가동</td>
+<td>0</td>
+<td>고장 1</td>
+</tr>
+<tr>
+<td>고장</td>
+<td>정비</td>
+<td>−20</td>
+<td>좋음 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>정책 <code>π</code> 를 따를 때 상태 <code>s</code> 에서 출발한 기대 이득이 상태가치 <code>V(s)</code> 다. 첫 행동만 <code>a</code> 로 정하고 그 뒤로 <code>π</code> 를 따를 때의 기대 이득이 행동가치 <code>Q(s, a)</code> 다. <code>G_t = r_(t+1) + γ·G_(t+1)</code> 의 양변에 기댓값을 취하고 마르코프 성질을 쓰면 다음을 얻는다.</p>
+<pre><code>Q(s, a) = r(s, a) + γ·Σ_s' P(s'|s, a)·V(s')
+V(s)    = Σ_a π(a|s)·Q(s, a)
+</code></pre>
+<p>이것이 벨만 기대 방정식이다. 지금의 가치가 바로 다음 상태의 가치로 표현된다. 정책으로 평균을 낸 보상 벡터 <code>r_π</code> 와 전이 행렬 <code>P_π</code> 로 쓰면 <code>V = r_π + γP_π·V</code>, 곧 <code>(I − γP_π)V = r_π</code> 라는 선형 연립방정식이다. 상태가 <code>n</code> 개면 미지수도 식도 <code>n</code> 개다.</p>
+<h2 id="이론-2교시-최적-가치와-최적-정책">이론 2교시 · 최적 가치와 최적 정책</h2>
+<p>모든 상태에서 정책 <code>π'</code> 의 가치가 <code>π</code> 의 가치 이상이면 <code>π'</code> 가 낫다고 한다. 상태마다 낫고 못함이 엇갈리는 정책도 있어서 아무 두 정책이나 비교되는 것은 아니다. 그런데 상태와 행동이 유한하고 <code>γ</code> 가 1 보다 작은 MDP 에는 모든 상태에서 동시에 가장 좋은 결정적 정책이 항상 있다. 그 가치를 <code>V*</code>, <code>Q*</code> 로 쓴다. 증명은 4주차에 한다.</p>
+<pre><code>V*(s)    = max_a Q*(s, a)
+Q*(s, a) = r(s, a) + γ·Σ_s' P(s'|s, a)·V*(s')
+</code></pre>
+<p>벨만 최적 방정식이다. 정책의 평균 자리에 최댓값이 들어갔다. 최댓값 때문에 선형이 아니어서 가우스 소거로 한 번에 풀 수 없고, 4주차의 되풀이 계산이 필요하다. 상태가 셋이고 행동이 둘인 지금은 결정적 정책이 <code>2³ = 8</code>개뿐이라 모두 풀어 가장 좋은 것을 고를 수 있다.</p>
+<p><code>Q*</code> 를 알면 상태마다 <code>Q*</code> 가 가장 큰 행동을 고르는 것이 최적 정책이다. 한 걸음만 내다보고 고르는데도 먼 미래까지 최적인 까닭은 <code>V*(s')</code> 안에 그 뒤의 일이 이미 들어 있기 때문이다. <code>V*</code> 만 있으면 행동을 고를 때 <code>r</code> 과 <code>P</code> 가 필요하지만 <code>Q*</code> 가 있으면 필요 없다. 모형을 모를 때의 방법들이 <code>V</code> 대신 <code>Q</code> 를 배우는 이유다.</p>
+<h2 id="판서-예제">판서 예제</h2>
+<ol>
+<li>두 행동을 절반씩 고르는 정책은 <code>r_π = (5, 1.5, −10)</code> 이고 <code>P_π</code> 의 행은 <code>(0.85, 0.15, 0)</code>, <code>(0.5, 0.3, 0.2)</code>, <code>(0.5, 0, 0.5)</code> 다. <code>(I − 0.9·P_π)V = r_π</code> 를 풀면 <code>V = (37.514, 28.265, 12.511)</code> 이다. 고장 상태로 검산하면 <code>−10 + 0.9·(0.5·37.514 + 0.5·12.511) = 12.511</code> 이다.</li>
+<li>결정적 정책 8개를 모두 풀면 좋음/낡음/고장에서 가동/정비/정비를 하는 정책이 세 상태 모두에서 가장 크다. <code>V* = (72.362, 62.126, 45.126)</code> 이다. 늘 가동만 하면 <code>(36.545, 13.043, 0)</code> 이다.</li>
+<li><code>V*</code> 로 한 걸음을 내다본 <code>Q*</code> 는 낡음에서 가동 <code>6 + 0.9·(0.6·62.126 + 0.4·45.126) = 55.793</code>, 정비 <code>−3 + 0.9·72.362 = 62.126</code> 이다. 큰 쪽이 <code>V*(낡음)</code> 과 같으므로 벨만 최적 방정식이 성립한다.</li>
+<li><code>γ = 1</code> 로 두면 1번의 연립방정식은 특이 행렬이 되어 풀리지 않는다.</li>
+</ol>
+<h2 id="깊이-보기-가치는-정말-하나로-정해지는가">깊이 보기 · 가치는 정말 하나로 정해지는가</h2>
+<p>방정식을 세웠다고 해가 있거나 하나라는 보장은 없다. 상태가 유한하고 <code>γ</code> 가 0 이상 1 미만일 때 <code>(I − γP_π)V = r_π</code> 의 해가 하나뿐임을 보이자. 정사각 행렬이므로 <code>(I − γP)x = 0</code> 의 해가 0 뿐임을 보이면 존재와 유일성이 함께 나온다. <code>x = γPx</code> 라 하자. <code>P</code> 의 각 행은 합이 1 인 음이 아닌 수들이므로 <code>Px</code> 의 각 성분은 <code>x</code> 의 성분들의 가중 평균이고, 그 크기는 <code>x</code> 의 가장 큰 크기 <code>‖x‖</code> 를 넘지 못한다.</p>
+<pre><code>‖x‖ = γ·‖Px‖ ≤ γ·‖x‖   →   (1 − γ)·‖x‖ ≤ 0   →   x = 0
+</code></pre>
+<p>이 해가 정말 기대 이득인지도 확인해야 한다. <code>P^k</code> 의 <code>(s, s')</code> 성분은 <code>s</code> 에서 출발해 <code>k</code> 걸음 뒤 <code>s'</code> 에 있을 확률이므로 기대 이득은 <code>r_π + γP·r_π + γ²P²·r_π + …</code> 다. 방정식을 자기 자신에 <code>K</code> 번 대입하면 <code>V = Σ_(k&lt;K) γ^k·P^k·r_π + γ^K·P^K·V</code> 이고 마지막 항의 크기는 <code>γ^K·‖V‖</code> 이하라 0 으로 간다. 그래서 방정식의 해와 이득의 합이 같다. <code>K</code> 항에서 끊었을 때의 오차는 <code>γ^K·‖r_π‖/(1 − γ)</code> 이하다. 실습에서 <code>K = 300</code> 이면 이 한계는 <code>1.9e-12</code> 다.</p>
+<p><code>γ = 1</code> 이면 논증이 첫 줄에서 멈춘다. <code>P</code> 의 행의 합이 1 이라 <code>x = (1, 1, 1)</code> 이 <code>(I − P)x = 0</code> 을 만족한다. 행렬은 특이하고 해는 없거나 무수히 많다. 절반씩 고르는 정책으로 오래 돌리면 하루 평균 보상이 3.434 라서 보상의 합은 끝없이 커지고 유한한 해가 없다.</p>
+<p>종료 상태가 있으면 <code>γ = 1</code> 도 쓸 수 있다. 어디서 출발하든 결국 끝나는 정책이라면, 종료 상태를 뺀 행렬 <code>P</code> 는 여러 걸음 뒤에 행의 합이 모두 1 보다 작아진다. 어떤 <code>m</code> 에 대해 <code>‖P^m·x‖ ≤ ρ‖x‖</code>(<code>ρ</code> 는 1 미만)이므로 <code>x = Px = P^m·x</code> 에서 다시 <code>x = 0</code> 을 얻는다. 유일성을 지키는 것은 할인이거나 종료이고, 둘 다 없으면 가치가 정의되지 않는다. 끝나지 않는 정책이 하나라도 섞이면 <code>γ = 1</code> 에서 그 정책의 방정식은 다시 무너진다.</p>
+<h2 id="흔한-오해">흔한 오해</h2>
+<ul>
+<li><strong>오해</strong> 그 상태에서 보상이 가장 큰 행동이 최적 행동이다 → 실제로는 다음 상태의 가치까지 더해 비교한다. 낡음에서 가동은 +6, 정비는 −3 을 주지만 <code>Q*</code> 는 55.793 대 62.126 으로 정비가 크다.</li>
+<li><strong>오해</strong> <code>Q(s, a)</code> 는 행동 <code>a</code> 를 계속 되풀이할 때의 가치다 → 실제로는 첫 행동만 <code>a</code> 이고 그 뒤로는 정책을 따른다. 고장에서 가동을 되풀이하면 영원히 0 이지만 <code>Q*(고장, 가동)</code> 은 다음 날 정비한다고 보므로 <code>0.9·45.126 = 40.613</code> 이다.</li>
+<li><strong>오해</strong> 최적 가치가 하나면 최적 정책도 하나다 → 실제로는 <code>Q*</code> 가 같은 행동이 있으면 여럿이다. 고장의 정비 비용을 <code>8271/127</code>(약 65.126)로 올리면 고장에서 가동하든 정비하든 가치가 똑같이 0 이고, 두 정책이 모두 최적이다. <code>V*</code> 는 그래도 하나다.</li>
+</ul>
+<h2 id="확인-문제">확인 문제</h2>
+<ol>
+<li>상태 A 에서 "머문다"는 보상 1 을 주고 A 에 남고, "간다"는 보상 0 을 주고 B 로 간다. B 에서는 매번 보상 2 를 받고 B 에 남는다. <code>γ = 0.9</code> 에서 <code>V*(B)</code>, <code>V*(A)</code>, <code>Q*(A, 머문다)</code> 를 구하라.</li>
+<li>1번에서 A 의 최적 행동이 "간다"가 되는 <code>γ</code> 의 범위를 구하라.</li>
+<li>판서 예제 1 의 <code>V</code> 로 세 상태의 <code>Q</code> 를 계산하고, 상태마다 큰 쪽을 고른 정책을 적어라.</li>
+<li>보상의 크기가 모두 <code>R</code> 이하이고 <code>γ</code> 가 1 보다 작으면 어떤 정책의 가치도 크기가 <code>R/(1 − γ)</code> 이하임을 벨만 방정식만으로 증명하라.</li>
+</ol>
+<p><strong>풀이</strong> — 1. <code>V*(B) = 2/(1 − 0.9) = 20</code>. "간다"는 <code>0.9·20 = 18</code>, 영원히 머물면 10 이므로 <code>V*(A) = 18</code>. <code>Q*(A, 머문다) = 1 + 0.9·18 = 17.2</code>. 2. <code>2γ/(1 − γ)</code> 가 <code>1/(1 − γ)</code> 보다 커야 하므로 <code>γ</code> 가 0.5 보다 클 때. 3. 가동, 정비의 순서로 좋음 41.265, 33.762, 낡음 25.767, 30.762, 고장 11.260, 13.762 다. 정책은 가동/정비/정비로, 이 예에서는 한 번의 개선으로 최적 정책이 나온다. 4. <code>V = r_π + γP_π·V</code> 에서 <code>r_π</code> 는 보상의 평균이라 크기가 <code>R</code> 이하이고 <code>‖P_π·V‖ ≤ ‖V‖</code> 다. 따라서 <code>‖V‖ ≤ R + γ‖V‖</code> 이고, <code>V</code> 가 유한하므로 정리하면 <code>‖V‖ ≤ R/(1 − γ)</code> 다.</p>
+    </article>
+    </div>
+    <aside class="chapter-side">
+      <section class="card">
+        <h2>실습</h2>
+        <a class="btn primary" href="session2_lab.html#run-lab">▶ 가상 머신에서 실습하기</a>
+        <a class="btn" href="session2_lab.html#lab-notes">실습 교안 보기</a>
+        <p>실습 페이지는 브라우저 안에서 Linux를 부팅하고 이 주차의 예제 1개를 터미널에 넣어 줍니다. 판서 예제의 값을 먼저 손으로 구한 뒤 실행해 비교하세요.</p>
+        <p>실습 코드 받기: <a href="lab.py" download>lab.py</a></p>
+      </section>
+      <section class="card chapter-toc">
+        <h2>이 주차의 목차</h2>
+        <nav aria-label="목차"><ul><li><a href="#이론-1교시-mdp-와-가치함수">이론 1교시 · MDP 와 가치함수</a></li><li><a href="#이론-2교시-최적-가치와-최적-정책">이론 2교시 · 최적 가치와 최적 정책</a></li><li><a href="#판서-예제">판서 예제</a></li><li><a href="#깊이-보기-가치는-정말-하나로-정해지는가">깊이 보기 · 가치는 정말 하나로 정해지는가</a></li><li><a href="#흔한-오해">흔한 오해</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></nav>
+      </section>
+    </aside>
+  </div>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn primary" href="session2_lab.html#run-lab">이 주차 실습으로 →</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week02/session1_theory.html" title="다중 슬롯머신과 탐험">← 2주차</a><a href="../week04/session1_theory.html" title="동적 계획법: 정책 반복과 가치 반복">4주차 →</a></nav></div>
+  <footer class="site-foot">
+    강화학습 · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+</body>
+</html>

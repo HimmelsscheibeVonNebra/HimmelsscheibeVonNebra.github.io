@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12주차 실습 · 선호 학습: 보상 모형, RLHF, DPO · 대규모 언어 모형 LLM</title>
+  <meta name="description" content="대규모 언어 모형 LLM — 16주 교안과 브라우저 가상 머신(v86) 실습.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2870'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='15' font-weight='700' fill='%23ffb547'%3ELM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../_site/css/style.css">
+  <link rel="stylesheet" href="/python-language/vendor/xterm/xterm.css">
+  <script src="/python-language/vendor/xterm/xterm.js"></script>
+  <script src="/python-language/build/libv86.js"></script>
+</head>
+<body data-vm="{&quot;root&quot;: &quot;/python-language/&quot;, &quot;ready&quot;: &quot;Lab -- &quot;, &quot;prompt&quot;: &quot;student@python-lab:[^\\n]*\\$ $&quot;, &quot;bootSeconds&quot;: &quot;5–15&quot;, &quot;dir&quot;: &quot;week12&quot;, &quot;files&quot;: [&quot;lab.py&quot;]}">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../"><span class="logo" aria-hidden="true">LM</span><span>대규모 언어 모형 LLM</span></a>
+      <details class="toc">
+        <summary><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span><span class="toc-caret" aria-hidden="true">▾</span></summary>
+        <ol class="toc-menu">
+          <li><a href="../week01/session1_theory.html"><span class="toc-num">01</span><span>언어 모형이란: n-그램에서 시작하기</span></a></li>
+          <li><a href="../week02/session1_theory.html"><span class="toc-num">02</span><span>토큰화: BPE와 유니코드</span></a></li>
+          <li><a href="../week03/session1_theory.html"><span class="toc-num">03</span><span>임베딩과 신경망 언어 모형</span></a></li>
+          <li><a href="../week04/session1_theory.html"><span class="toc-num">04</span><span>어텐션: 질의, 키, 값</span></a></li>
+          <li><a href="../week05/session1_theory.html"><span class="toc-num">05</span><span>멀티헤드 어텐션과 위치 정보</span></a></li>
+          <li><a href="../week06/session1_theory.html"><span class="toc-num">06</span><span>트랜스포머 블록</span></a></li>
+          <li><a href="../week07/session1_theory.html"><span class="toc-num">07</span><span>사전 학습: 손실과 최적화</span></a></li>
+          <li><a href="../week08/session1_theory.html"><span class="toc-num">08</span><span>데이터와 스케일링 법칙</span></a></li>
+          <li><a href="../week09/session1_theory.html"><span class="toc-num">09</span><span>생성: 디코딩 방법</span></a></li>
+          <li><a href="../week10/session1_theory.html"><span class="toc-num">10</span><span>추론의 효율: KV 캐시와 양자화</span></a></li>
+          <li><a href="../week11/session1_theory.html"><span class="toc-num">11</span><span>미세조정: 지시 학습과 LoRA</span></a></li>
+          <li><a href="../week12/session1_theory.html" aria-current="page"><span class="toc-num">12</span><span>선호 학습: 보상 모형, RLHF, DPO</span></a></li>
+          <li><a href="../week13/session1_theory.html"><span class="toc-num">13</span><span>프롬프트, 문맥 내 학습, 추론</span></a></li>
+          <li><a href="../week14/session1_theory.html"><span class="toc-num">14</span><span>검색 증강 생성과 도구 사용</span></a></li>
+          <li><a href="../week15/session1_theory.html"><span class="toc-num">15</span><span>평가, 안전, 한계</span></a></li>
+          <li><a href="../week16/session1_theory.html"><span class="toc-num">16</span><span>종합: 작은 언어 모형 처음부터 끝까지</span></a></li>
+        </ol>
+      </details>
+      <nav class="chapnav" aria-label="바로가기">
+        <a href="session1_theory.html">교안</a>
+        <a href="session2_lab.html" aria-current="page">실습</a>
+        <a href="../#weeks">전체 주차</a>
+      </nav>
+      <a class="portal-link" href="/#courses">전체 과목</a>
+    </div>
+  </div>
+  <div class="page">
+  <header class="page-head">
+    <div class="page-head-top">
+      <p class="eyebrow">12주차 · 실습 2시간 · 예제 1개</p>
+      <nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="미세조정: 지시 학습과 LoRA">← 11주차</a><a href="../week13/session2_lab.html" title="프롬프트, 문맥 내 학습, 추론">13주차 →</a></nav>
+    </div>
+    <h1>선호 학습: 보상 모형, RLHF, DPO</h1>
+    <div class="lead"><p><a href="session1_theory.html">← 이론 교안</a> <span class="muted">·</span> <a href="#sources">소스와 실행 결과 ↓</a> <span class="muted">·</span> <a href="#lab-notes">실습 교안 ↓</a></p></div>
+  </header>
+  <main id="run-lab">
+    <section class="machine">
+      <div class="toolbar">
+        <button id="reset" type="button">재부팅</button>
+        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <form id="download-form" class="download">
+          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
+          <button type="submit">받기</button>
+        </form>
+        <span id="status" role="status" data-state="booting">준비 중…</span>
+      </div>
+      <div class="term-window">
+        <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@python-lab: ~/week12</span></div>
+        <div class="terminal-wrap"><div id="terminal"></div></div>
+      </div>
+      <div class="hint">이 페이지는 Python Lab의 Linux 게스트(Python 3.14, <code>nano</code>)를 브라우저 안의 v86 에뮬레이터로 부팅하고, 이 주차의 실습 파일을 <code>~/week12</code>에 넣습니다. 원본은 <code>/mnt/host</code>에 남아 있습니다. 처음 열 때 이미지를 내려받느라 시간이 걸릴 수 있습니다.</div>
+      <div class="hint">터미널에서 고친 파일은 아래 "소스"에 바로 반영됩니다. 새로고침하거나 재부팅하면 처음 상태로 돌아갑니다. 에뮬레이터는 실제 PC보다 느리고, 탭이 가려지면 멈춥니다.</div>
+      <noscript><p class="callout">가상 머신을 쓰려면 JavaScript를 켜야 합니다. 아래 소스를 내려받아 실행할 수도 있습니다.</p></noscript>
+    </section>
+    <aside class="guide">
+      <section class="ex-panel" data-ex="lab">
+        <h2>lab.py <span class="muted">~/week12</span></h2>
+        <p>12주차 · 선호 학습: 브래들리-테리 보상 추정, KL 벌점의 최적해, DPO</p>
+        <h3>실행 순서</h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="python3 lab.py" title="터미널에서 실행" aria-label="실행: python3 lab.py">▶</button><code>python3 lab.py</code></div>
+            <p>예제를 실행한다. 마지막 줄이 PASS 로 시작하면 모든 검사(assert)를 통과한 것이다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="nano lab.py" title="터미널에서 실행" aria-label="실행: nano lab.py">▶</button><code>nano lab.py</code></div>
+            <p>값을 바꾼다. 저장은 Ctrl+O, Enter, 나가기는 Ctrl+X. 그다음 위의 ▶ 로 다시 실행한다.</p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="cp /mnt/host/lab.py ." title="터미널에서 실행" aria-label="실행: cp /mnt/host/lab.py .">▶</button><code>cp /mnt/host/lab.py .</code></div>
+            <p>원본 코드로 되돌린다.</p>
+          </li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+  <section class="sources" id="sources">
+    <h2>소스와 실행 결과</h2>
+    <div class="ex-sources" data-ex="lab">
+      <details class="source" open data-file="lab.py">
+        <summary>lab.py <span class="muted src-lines">83줄</span><span class="src-edited" hidden>터미널에서 수정됨</span> <a class="src-download" href="lab.py" download>받기</a></summary>
+        <pre class="code"><code><span class="ln"># 12주차 · 선호 학습: 브래들리-테리 보상 추정, KL 벌점의 최적해, DPO</span>
+<span class="ln">import math</span>
+<span class="ln">import random</span>
+<span class="ln"> </span>
+<span class="ln">NAMES = ["정확·간결", "정확·장황", "모른다고 함", "그럴듯한 오답"]   # 한 프롬프트의 응답 네 개</span>
+<span class="ln">TRUE_R = [1.5, 0.5, 0.0, -2.0]            # 비교를 만드는 참 보상 (평균 0)</span>
+<span class="ln">REF = [0.1, 0.4, 0.1, 0.4]                # 기준 정책 π_ref</span>
+<span class="ln">BETA = 1.0                                # KL 벌점의 세기</span>
+<span class="ln">SEED, N = 12, 300                         # 쌍마다 비교 횟수</span>
+<span class="ln">K = len(NAMES)</span>
+<span class="ln">PAIRS = [(i, j) for i in range(K) for j in range(i + 1, K)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def sig(u):</span>
+<span class="ln">    return 1 / (1 + math.exp(-u))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def softmax(z):</span>
+<span class="ln">    e = [math.exp(v - max(z)) for v in z]</span>
+<span class="ln">    return [v / sum(e) for v in e]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def nll(r):                               # 브래들리-테리의 음의 로그가능도 (비교 하나당)</span>
+<span class="ln">    return -sum(wins[i, j] * math.log(sig(r[i] - r[j])) + wins[j, i] * math.log(sig(r[j] - r[i]))</span>
+<span class="ln">                for i, j in PAIRS) / (N * len(PAIRS))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">rng = random.Random(SEED)</span>
+<span class="ln">wins = {}</span>
+<span class="ln">for i, j in PAIRS:                        # i 가 j 를 이길 확률 = σ(r_i − r_j)</span>
+<span class="ln">    wins[i, j] = sum(rng.random() &lt; sig(TRUE_R[i] - TRUE_R[j]) for _ in range(N))</span>
+<span class="ln">    wins[j, i] = N - wins[i, j]</span>
+<span class="ln">r = [0.0] * K</span>
+<span class="ln">for _ in range(300):                      # 경사 상승: (실제 승수 − 기대 승수)</span>
+<span class="ln">    g = [sum(wins[i, j] - N * sig(r[i] - r[j]) for j in range(K) if j != i) for i in range(K)]</span>
+<span class="ln">    r = [a + b / N for a, b in zip(r, g)]</span>
+<span class="ln">shifted = [v + 5 for v in r]</span>
+<span class="ln">print("응답            참 보상   추정 보상")</span>
+<span class="ln">for name, a, b in zip(NAMES, TRUE_R, r):</span>
+<span class="ln">    print(f"{name:&lt;12} {a:8.2f} {b:9.3f}")</span>
+<span class="ln">print(f"손실 {nll(r):.6f}, 모든 보상에 5를 더한 손실 {nll(shifted):.6f}")</span>
+<span class="ln">assert max(map(abs, g)) &lt; 1e-6 and abs(nll(r) - nll(shifted)) &lt; 1e-12</span>
+<span class="ln">assert max(abs(a - b) for a, b in zip(r, TRUE_R)) &lt; 0.4 * math.sqrt(300 / N)    # 표준 오차는 1/√N 에 비례</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def objective(pi):                        # J(π) = E_π[r] − β·KL(π‖π_ref)</span>
+<span class="ln">    return sum(p * v for p, v in zip(pi, r)) - BETA * sum(p * math.log(p / q) for p, q in zip(pi, REF))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">weights = [q * math.exp(v / BETA) for q, v in zip(REF, r)]</span>
+<span class="ln">best = [w / sum(weights) for w in weights]                # 닫힌 해 π* = π_ref·exp(r/β)/Z</span>
+<span class="ln">log_z = math.log(sum(weights))</span>
+<span class="ln">print(f"\nJ(π_ref) {objective(REF):.4f}, J(π*) {objective(best):.4f}, β·ln Z {BETA * log_z:.4f}")</span>
+<span class="ln">assert abs(objective(best) - BETA * log_z) &lt; 1e-12</span>
+<span class="ln">for _ in range(200):                      # 아무 정책이나 뽑아도 J = β·ln Z − β·KL(π‖π*) 이다</span>
+<span class="ln">    pi = softmax([rng.gauss(0, 1.5) for _ in range(K)])</span>
+<span class="ln">    kl = sum(p * math.log(p / q) for p, q in zip(pi, best))</span>
+<span class="ln">    assert abs(objective(pi) - BETA * (log_z - kl)) &lt; 1e-12</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def dpo(theta):                           # 손실 −ln σ(u), u = β[ln π/π_ref (이긴 쪽) − ln π/π_ref (진 쪽)]</span>
+<span class="ln">    pi, loss, grad = softmax(theta), 0.0, [0.0] * K</span>
+<span class="ln">    h = [BETA * math.log(p / q) for p, q in zip(pi, REF)]</span>
+<span class="ln">    for i, j in PAIRS:                    # 비교를 모두 모은 기대값. 승률은 추정한 r 로 준다</span>
+<span class="ln">        for w, l, prob in ((i, j, sig(r[i] - r[j])), (j, i, sig(r[j] - r[i]))):</span>
+<span class="ln">            u = h[w] - h[l]</span>
+<span class="ln">            loss -= prob * math.log(sig(u)) / len(PAIRS)</span>
+<span class="ln">            grad[w] -= prob * (1 - sig(u)) * BETA / len(PAIRS)    # ln Z_θ 는 두 항에서 상쇄된다</span>
+<span class="ln">            grad[l] += prob * (1 - sig(u)) * BETA / len(PAIRS)</span>
+<span class="ln">    return loss, grad</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">theta = [math.log(q) for q in REF]        # 기준 정책에서 출발</span>
+<span class="ln">print("단계   DPO 손실   정책")</span>
+<span class="ln">for step in range(401):</span>
+<span class="ln">    loss, grad = dpo(theta)</span>
+<span class="ln">    if step in (0, 10, 50, 400):</span>
+<span class="ln">        print(f"{step:4d} {loss:10.5f}   " + " ".join(f"{p:.4f}" for p in softmax(theta)))</span>
+<span class="ln">    theta = [t - 2.0 / BETA ** 2 * d for t, d in zip(theta, grad)]</span>
+<span class="ln">print("닫힌 해 π*          " + " ".join(f"{p:.4f}" for p in best))</span>
+<span class="ln">gap = max(abs(a - b) for a, b in zip(softmax(theta), best))</span>
+<span class="ln">assert gap &lt; 1e-6</span>
+<span class="ln">print(f"PASS DPO 의 해와 닫힌 식의 최대 차이 {gap:.1e}")</span></code></pre>
+      </details>
+      <details class="source output" open>
+        <summary>실행 결과 <span class="muted">원본 코드 · python3 lab.py</span></summary>
+        <pre class="output">응답            참 보상   추정 보상
+정확·간결            1.50     1.473
+정확·장황            0.50     0.438
+모른다고 함           0.00     0.017
+그럴듯한 오답         -2.00    -1.928
+손실 0.423997, 모든 보상에 5를 더한 손실 0.423997
+
+J(π_ref) -0.4469, J(π*) 0.1955, β·ln Z 0.1955
+단계   DPO 손실   정책
+   0    0.69315   0.1000 0.4000 0.1000 0.4000
+  10    0.43007   0.3125 0.5182 0.0900 0.0793
+  50    0.42400   0.3583 0.5098 0.0837 0.0483
+ 400    0.42400   0.3588 0.5097 0.0836 0.0479
+닫힌 해 π*          0.3588 0.5097 0.0836 0.0479
+PASS DPO 의 해와 닫힌 식의 최대 차이 9.7e-17</pre>
+      </details>
+    </div>
+  </section>
+  <article class="notes" id="lab-notes">
+    <h2 class="notes-title">실습 교안</h2>
+    <p class="lab-toc"><a href="#따라-하기-30분">따라 하기 · 30분</a><a href="#개인-과제-70분">개인 과제 · 70분</a><a href="#풀이와-정리-20분">풀이와 정리 · 20분</a><a href="#제출물">제출물</a></p>
+    <figure class="note-figure fig-code">
+      <img src="fig-code.png" alt="호출 그래프: lab.py" loading="lazy">
+      <figcaption>lab.py 의 함수와 함수 사이의 호출 관계입니다. 화살표는 부르는 쪽에서 불리는 쪽으로 갑니다.</figcaption>
+    </figure>
+    <figure class="note-figure fig-run">
+      <img src="fig-run.png" alt="실행 결과: lab.py" loading="lazy">
+      <figcaption>lab.py 원본을 그대로 실행한 출력입니다. 값을 바꿔 다시 실행한 결과와 비교합니다.</figcaption>
+    </figure>
+<h2 id="따라-하기-30분">따라 하기 · 30분</h2>
+<p>판서 예제 1 의 승률과 예제 2 의 <code>π*</code>, <code>J(π*)</code> 를 손으로 구한다. 위의 실행 버튼으로 <code>lab.py</code> 를 돌려 추정한 보상이 참값에 가까운지, 모든 보상에 5 를 더해도 손실이 같은지, DPO 의 정책이 단계가 지날수록 닫힌 해에 다가가는지 확인한다. <code>dpo</code> 함수의 <code>u = h[w] - h[l]</code> 이 이론 교안의 식과 같은 부호인지 짚는다. 실습은 한 프롬프트의 응답을 네 개로 고정하고 정책을 로짓 네 개로 두었다. 실제로는 응답이 셀 수 없이 많아 <code>Z</code> 를 계산할 수 없고, 정책은 토큰의 확률을 곱해 응답의 확률을 내는 트랜스포머다. DPO 단계의 승률도 표본이 아니라 추정한 보상에서 계산한 기대값이다.</p>
+<p class="local-run">내 컴퓨터에서 실행할 때의 명령</p>
+<pre><code class="language-sh">python3 lab.py
+</code></pre>
+<h2 id="개인-과제-70분">개인 과제 · 70분</h2>
+<ol>
+<li><code>N</code> 을 30, 100, 3000 으로 바꿔 추정한 보상과 가장 큰 오차를 기록한다. 비교가 열 배일 때 오차가 대략 얼마나 주는지 예상과 비교한다.</li>
+<li><code>BETA</code> 를 0.2 와 5.0 으로 바꿔 <code>π*</code> 와 <code>J(π*)</code> 를 기록한다. 어느 쪽이 <code>π_ref</code> 에 가까운지, 단계별 DPO 손실이 왜 똑같은지 설명한다.</li>
+<li><code>REF</code> 를 <code>[0.0001, 0.4999, 0.1, 0.4]</code> 로 바꾼다. 보상이 가장 큰 응답의 확률이 얼마가 되는지 기록하고, 기준 정책이 거의 내지 않는 좋은 응답을 얻으려면 무엇이 필요한지 쓴다.</li>
+</ol>
+<h2 id="풀이와-정리-20분">풀이와 정리 · 20분</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="표"><table>
+<thead>
+<tr>
+<th>N</th>
+<th>추정한 보상</th>
+<th>가장 큰 오차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30</td>
+<td>1.955, 0.440, −0.193, −2.203</td>
+<td>0.455</td>
+</tr>
+<tr>
+<td>100</td>
+<td>1.626, 0.483, −0.185, −1.924</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>300</td>
+<td>1.473, 0.438, 0.017, −1.928</td>
+<td>0.072</td>
+</tr>
+<tr>
+<td>3000</td>
+<td>1.494, 0.514, 0.015, −2.022</td>
+<td>0.022</td>
+</tr>
+</tbody>
+</table></div>
+<p>오차는 대체로 <code>1/√N</code> 으로 줄어 비교가 열 배이면 약 1/3 이 된다. 한 번의 표본이므로 정확히 그 비율은 아니다.</p>
+<p><code>BETA = 0.2</code> 의 <code>π*</code> 는 <code>(0.9772, 0.0221, 0.0007, 0.0000)</code>, <code>J(π*) = 1.0172</code> 로 보상이 가장 큰 응답에 몰린다. <code>BETA = 5.0</code> 은 <code>(0.1423, 0.4629, 0.1064, 0.2884)</code>, <code>J(π*) = −0.2922</code> 로 <code>π_ref</code> 에 가깝다. <code>J</code> 의 정의가 <code>β</code> 에 따라 달라지므로 두 <code>J</code> 값으로 우열을 가릴 수는 없다. DPO 손실은 세 경우 모두 0.69315, 0.43007, 0.42400 으로 같다. 손실은 <code>u</code> 에만 달려 있고, 코드가 걸음의 크기를 <code>β²</code> 으로 나누므로 <code>u</code> 가 똑같이 움직인다. 같은 <code>u</code> 를 정책으로 옮길 때 <code>β</code> 로 나누는 것만 다르다.</p>
+<p><code>REF</code> 를 바꾸면 가장 좋은 응답의 확률은 0.0001 에서 0.0005 가 될 뿐이고, 둘째 응답이 0.8285 를 차지한다. 확률은 보상의 지수만큼 곱해질 뿐이라 출발이 작으면 여전히 작다. 좋은 응답의 예시로 먼저 지도 미세조정을 해 <code>π_ref</code> 자체를 바꾸거나 <code>β</code> 를 줄여야 한다. <code>β</code> 를 줄이면 보상 추정의 오류에도 그만큼 약해진다.</p>
+<h2 id="제출물">제출물</h2>
+<p>과제 1 과 2 의 표, 과제 3 의 결과와 설명을 제출한다.</p>
+  </article>
+  <div class="page-head-top" style="margin-top:32px"><a class="btn" href="session1_theory.html">← 이론 교안</a><nav class="pager" aria-label="이전·다음 주차"><a href="../week11/session2_lab.html" title="미세조정: 지시 학습과 LoRA">← 11주차</a><a href="../week13/session2_lab.html" title="프롬프트, 문맥 내 학습, 추론">13주차 →</a></nav></div>
+  <footer class="site-foot">
+    대규모 언어 모형 LLM · <a href="/">컴퓨터공학 강의·실습 안내</a> · <a href="https://github.com/HimmelsscheibeVonNebra">GitHub</a>
+  </footer>
+  </div>
+  <script src="../../_site/js/course-lab.js"></script>
+</body>
+</html>
